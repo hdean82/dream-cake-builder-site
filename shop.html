@@ -3412,7 +3412,17 @@ function studioNonEdible(st,summary){const out=[];
  return [...new Set(out)].join(", ")}
 /* ---------- From the Studio: a design becomes a quote ---------- */
 function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;let h=null;try{h=JSON.parse(localStorage.getItem("dcs-shop-handoff"))}catch{}try{localStorage.removeItem("dcs-shop-handoff");history.replaceState(null,"",location.pathname+"#new-order")}catch{}
- if(!h||!h.name)return;const cake=S.types.find(t=>/cake/i.test(t.name)&&t.tiers)||S.types[0];
+ if(!h||!h.name)return;
+ // Update the Quote: the Studio sends a new version of a design that is already on a quote.
+ if(h.update){const o=S.orders.find(x=>x.id===h.update);if(o){draft=clone(o);const old=draft.studio||{},oldImg=(draft.images||[])[0];
+   draft.studio={...old,name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at};draft.imagesOnDoc=true;
+   if(h.img){const imgs=(draft.images||[]).slice();if(old.name&&imgs.length)imgs[0]=h.img;else imgs.unshift(h.img);draft.images=imgs.slice(0,8)}
+   if(h.summary)draft.prodNotes=h.summary;
+   const it=(draft.items||[])[0];if(it){it.notes=`${h.name}${h.servings?` · ${h.servings} servings`:""}`;if(h.usePrice&&h.price)it.price=String(h.price)}
+   logEv(draft,`Design updated to version ${h.rev||"new"}${old.rev?` (was ${old.rev})`:""}${h.usePrice&&h.price?` and the price to $${(+h.price).toFixed(2)}`:""}`);
+   route="new-order";setTimeout(()=>toast(`Design updated to version ${h.rev||"new"}. Save, then send the quote so ${draft.customer||"the customer"} can approve it`),300);return}
+  setTimeout(()=>toast("That quote was not found here, so this starts a new one"),300)}
+ const cake=S.types.find(t=>/cake/i.test(t.name)&&t.tiers)||S.types[0];
  draft=blankOrder();Object.assign(draft,{kind:"Quote",status:"Inquiry",customer:h.client||"",date:h.date||"",
   notes:[h.allergens?`Allergies: ${h.allergens}`:"",...(h.flavors||[])].filter(Boolean).join("\n"),prodNotes:h.summary||"",
   images:h.img?[h.img]:[],imagesOnDoc:true,studio:{name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at},
