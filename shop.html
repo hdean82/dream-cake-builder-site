@@ -3009,7 +3009,7 @@ document.addEventListener("click",e=>{
   case"calFold":{const c=b.parentElement;c.classList.toggle("cbfold");CALF.open=!c.classList.contains("cbfold");b.setAttribute("aria-expanded",String(CALF.open));break}
   case"blPick":{const i=$("bl-why");if(i){i.value=b.dataset.v;i.focus()}break}
   case"blSave":{const c=S.customers.find(x=>x.id===editCust);const v=($("bl-why")||{}).value||"";if(c){c.blReason=v.trim().slice(0,160);save()}closeM();render();toast("Reason saved");break}
-  case"sendProof":ensureTpls();openCompose("proof");break;
+  case"sendProof":{ensureTpls();const go2=()=>openCompose("proof");if(draft.share&&draft.share.token&&!draft.share.off&&CLOUD.state==="on"){toast("Updating their link…");Promise.resolve(typeof uploadPending==="function"?uploadPending():0).catch(()=>{}).then(()=>shareOrder(draft,true)).catch(()=>{}).finally(go2)}else go2();break}
   case"rqDesign":{const id=b.dataset.id;if(S.rqDesigns[id])rqDesignGo(id);else rqDesignDlg(id);break}
   case"rqDesignPick":rqDesignDlg(b.dataset.id);break;
   case"rqDesignNew":{const id=b.dataset.id,r=RQ.list.find(x=>x.id===id);const nm=(($("dz-name")||{}).value||"").trim()||rqDesignSuggest(r||{});S.rqDesigns[id]={name:nm,at:new Date().toISOString(),snap:r?rqSnap(r):((S.rqDesigns[id]||{}).snap||null)};persist();
