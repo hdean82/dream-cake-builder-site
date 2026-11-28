@@ -53,7 +53,7 @@
 .sw input[type=checkbox]{width:44px;height:26px;accent-color:var(--rose)}
 .note{color:var(--muted);font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#4b103d;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
-@media(max-width:900px){.tabs{display:flex}.board{grid-template-columns:1fr}.col{display:none}.col.show{display:block}.col h2{display:none}}
+@media(max-width:900px){.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}.board{grid-template-columns:1fr}.col{display:none}.col.show{display:block}.col h2{display:none}}
 @media(max-width:560px){.modal{padding:0;align-items:flex-end}.dlg{border-radius:16px 16px 0 0;max-height:94dvh}.qh h1{font-size:24px}}
 </style>
 </head>

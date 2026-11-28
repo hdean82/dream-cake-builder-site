@@ -904,6 +904,14 @@ details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
 .msgtx{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:pre-line}
 .msgtx.ok{color:var(--ok)}.msgtx.no{color:#a33}
 .msgat{font-size:12px;color:var(--muted);white-space:nowrap}
+/* No sideways-scrolling tab rows anywhere: tabs share the width, and long labels wrap to two lines */
+#main .tabseg{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible!important;gap:4px}
+#main .tabseg button{min-width:0;white-space:normal!important;line-height:1.2;text-align:center;justify-content:center;padding-left:6px!important;padding-right:6px!important}
+@media(max-width:520px){#main .tabseg button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;padding-top:7px!important;padding-bottom:7px!important}#main .tabseg .note{font-size:11.5px}}
+.rftabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible!important}
+.rftabs button{white-space:normal!important;min-width:0;line-height:1.2;padding:8px 6px!important;text-align:center}
+@media(max-width:700px){.rftabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pjump{flex-wrap:wrap;overflow:visible!important}
 </style>
 </head>
 <body>
@@ -1072,7 +1080,7 @@ function appbar(){const r=ROUTES.find(x=>x[0]===route);const t=document.getEleme
 function siteCurrent(){document.querySelectorAll("[data-site]").forEach(a=>{const on=a.dataset.site===(route==="calendar"?"calendar":"shop");on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")})}
 function render(){nav();siteCurrent();renderView();foldInit();cloudChip();side();appbar();saveBar();tabHints()}
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("#main .lead");if(l&&!e.target.closest("a,button"))l.classList.toggle("open")});
-function tabHints(){document.querySelectorAll("#main .tabseg").forEach(t=>{let w=t.parentElement;if(!w.classList.contains("tabwrap")){w=document.createElement("div");w.className="tabwrap";t.parentNode.insertBefore(w,t);w.appendChild(t);const cur=t.querySelector(".on");if(cur&&cur.offsetLeft+cur.offsetWidth>t.clientWidth)t.scrollLeft=cur.offsetLeft-16;t.addEventListener("scroll",()=>w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4),{passive:true})}w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4)})}
+function tabHints(){return;document.querySelectorAll("#main .tabseg").forEach(t=>{let w=t.parentElement;if(!w.classList.contains("tabwrap")){w=document.createElement("div");w.className="tabwrap";t.parentNode.insertBefore(w,t);w.appendChild(t);const cur=t.querySelector(".on");if(cur&&cur.offsetLeft+cur.offsetWidth>t.clientWidth)t.scrollLeft=cur.offsetLeft-16;t.addEventListener("scroll",()=>w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4),{passive:true})}w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4)})}
 window.addEventListener("resize",()=>{try{tabHints()}catch(e){}});
 function renderView(){({today:vToday,calendar:vCalendar,requests:vRequests,reqform:vReqForm,bake:vBake,money:vMoney,customers:vCustomers,recipes:vRecipes,"new-order":vOrder,orders:vOrders,products:vProducts,packages:vPackages,messages:vMessages,events:vEvents,emails:vEmails,preferences:vPrefs,portfolio:vPortfolio,tools:vTools,help:vHelp,lists:vLists}[route]||vOrder)()}
 
