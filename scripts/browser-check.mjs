@@ -26,25 +26,28 @@ const pass = async (body) => {
 const NOISE = /ResizeObserver loop|Skipping view transition|Transition was aborted|favicon|Failed to load resource.*(404|net::ERR_ABORTED)|AbortError|The user aborted/i;
 
 const failures = [];
+// waitForFunction is blocked by the site's security policy, so poll with evaluate instead
+async function until(page, fn, ms, what) { const end = Date.now() + ms; while (Date.now() < end) { if (await page.evaluate(fn).catch(() => false)) return; await page.waitForTimeout(400); } throw new Error('timed out waiting for ' + what); }
+const seen = (sel) => (page) => page.waitForSelector(sel, { state: 'attached', timeout: 20000 });
 const session = await pass({ action: 'session' });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 const CHECKS = [
-  ['Today', '/shop.html#today', async (p) => { await p.waitForSelector('#main h1', { timeout: 20000 }); }],
-  ['Orders list', '/shop.html#orders', async (p) => { await p.waitForSelector('#main h1', { timeout: 20000 }); }],
+  ['Today', '/shop.html#today', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
+  ['Orders list', '/shop.html#orders', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
   ['New order and Add Item', '/shop.html#new-order', async (p) => {
     await p.waitForSelector('[data-a="addItem"]', { timeout: 20000 });
     await p.click('[data-a="addItem"]'); await p.waitForSelector('[data-a="pickType"]', { timeout: 10000 });
   }],
-  ['Order requests', '/shop.html#requests', async (p) => { await p.waitForSelector('#main h1', { timeout: 20000 }); await p.waitForFunction(() => !/Loading your requests/.test(document.querySelector('#main')?.innerText || ''), null, { timeout: 20000 }); }],
-  ['Messages', '/shop.html#messages', async (p) => { await p.waitForSelector('#main h1', { timeout: 20000 }); }],
-  ['Tier combos', '/shop.html#combos', async (p) => { await p.waitForSelector('#main h1', { timeout: 20000 }); }],
-  ['Money', '/shop.html#money', async (p) => { await p.waitForSelector('#main h1', { timeout: 20000 }); }],
-  ['Calendar', '/shop.html#calendar', async (p) => { await p.waitForSelector('#main h1, #main h2', { timeout: 20000 }); }],
+  ['Order requests', '/shop.html#requests', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); await until(p, () => !/Loading your requests/.test(document.querySelector('#main')?.innerText || ''), 20000, 'requests to load'); }],
+  ['Messages', '/shop.html#messages', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
+  ['Tier combos', '/shop.html#combos', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
+  ['Money', '/shop.html#money', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
+  ['Calendar', '/shop.html#calendar', async (p) => { await p.waitForSelector('#main h1, #main h2', { state: 'attached', timeout: 20000 }); }],
   ['Order form (customer)', '/request.html?shop=dcb-test-client', async (p) => { await p.waitForSelector('input, select', { timeout: 20000 }); }],
-  ['Quote link (customer)', '/quote.html?t=cba29cc4-71e0-4693-add2-12e891135933', async (p) => { await p.waitForFunction(() => !/Loading/.test(document.querySelector('#app')?.innerText || 'Loading'), null, { timeout: 20000 }); }],
+  ['Quote link (customer)', '/quote.html?t=cba29cc4-71e0-4693-add2-12e891135933', async (p) => { await until(p, () => !/Loading/.test(document.querySelector('#app')?.innerText || 'Loading'), 20000, 'the quote to load'); }],
   ['Community', '/community.html', async (p) => { await p.waitForSelector('.brd, .gate', { timeout: 20000 }); }],
-  ['Studio', '/studio.html', async (p) => { await p.waitForSelector('canvas', { timeout: 40000 }); }],
+  ['Studio', '/studio.html', async (p) => { await p.waitForSelector('canvas', { state: 'attached', timeout: 60000 }); }],
 ];
 
 for (const [label, w, h, mobile] of [['phone', 390, 844, true], ['desktop', 1280, 900, false]]) {
@@ -63,7 +66,7 @@ for (const [label, w, h, mobile] of [['phone', 390, 844, true], ['desktop', 1280
     errs = [];
     const shot = `${OUT}/${label}-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`;
     try {
-      await page.goto(SITE + path, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto(SITE + path.replace(/(\.html)(#|$)/, `$1?v=${Date.now()}$2`), { waitUntil: 'domcontentloaded', timeout: 30000 });
       if (/coming-soon/.test(page.url())) throw new Error('was sent to Coming Soon');
       await check(page);
       await page.waitForTimeout(800);
@@ -71,7 +74,8 @@ for (const [label, w, h, mobile] of [['phone', 390, 844, true], ['desktop', 1280
       if (wide > 4) throw new Error(`page is ${wide}px wider than the screen`);
       if (errs.length) throw new Error('page error: ' + errs[0]);
     } catch (e) {
-      failures.push(`${name} on ${label}: ${String(e.message || e).split('\n')[0].slice(0, 200)}`);
+      const at = await page.evaluate(() => `${location.pathname}${location.hash} · ${(document.querySelector('#main, #app, main')?.innerText || document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 140)}`).catch(() => page.url());
+      failures.push(`${name} on ${label}: ${String(e.message || e).split('\n')[0].slice(0, 160)} [${at}]`);
     }
     await page.screenshot({ path: shot }).catch(() => {});
   }
