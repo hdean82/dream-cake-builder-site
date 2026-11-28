@@ -23,7 +23,7 @@ const pass = async (body) => {
 };
 
 // Harmless browser noise that isn't our bug
-const NOISE = /ResizeObserver loop|Skipping view transition|Transition was aborted|favicon|Failed to load resource.*(404|net::ERR_ABORTED)|AbortError|The user aborted/i;
+const NOISE = /Failed to load resource|ResizeObserver loop|Skipping view transition|Transition was aborted|favicon|Failed to load resource.*(404|net::ERR_ABORTED)|AbortError|The user aborted/i;
 
 const failures = [];
 // waitForFunction is blocked by the site's security policy, so poll with evaluate instead
@@ -59,6 +59,8 @@ for (const [label, w, h, mobile] of [['phone', 390, 844, true], ['desktop', 1280
   page.on('pageerror', (e) => { if (!NOISE.test(String(e))) errs.push(String(e.message || e).slice(0, 200)); });
   page.on('console', (m) => { if (m.type() === 'error' && !NOISE.test(m.text())) errs.push(m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.dismiss());
+  // name the exact request that failed, with the server's reason, so a 403 or 500 is easy to trace
+  page.on('response', async (r) => { if (r.status() >= 400 && !/favicon|\.map$/.test(r.url())) { let why = ''; try { why = (await r.text()).replace(/\s+/g, ' ').slice(0, 140); } catch {} errs.push(`${r.status()} from ${r.request().method()} ${r.url().replace(/^https:\/\/[^/]+/, '').split('?')[0]} ${why}`); } });
   // unlock Orders the way a signed-in beta artist does
   await page.goto(SITE + '/', { waitUntil: 'domcontentloaded' });
   const ok = await page.evaluate(async (t) => (await fetch('/team/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })).ok, session.access_token);
