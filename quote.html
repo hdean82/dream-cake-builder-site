@@ -73,6 +73,7 @@ td{padding:8px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top}
 
 /* Customer pages: no site header, just the artist's quote or invoice */
 .custpage .site-head{display:none!important}.custpage main{padding-top:20px}
+.vdisc{margin:0 0 10px;padding:8px 10px;border-left:3px solid #eed3e3;background:#fffafc;border-radius:0 8px 8px 0;font-size:13px}
 .proof{margin:14px 0 16px;border:1px solid #eed3e3;border-radius:14px;padding:12px;background:#fffafc}.proofh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}.proof img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:10px;background:#fff}
 </style>
 </head>
@@ -167,7 +168,7 @@ function answerBox(msgOnly){const isQ=Q.doc.kind==='quote';
   <div class="field"><label for="a-name">Your name</label><input id="a-name" autocomplete="name" maxlength="120" value="${esc(Q.responder_name||Q.doc.customer||'')}"></div>
   <div class="field"><label for="a-msg">Message <span class="note">optional</span></label><textarea id="a-msg" maxlength="2000" placeholder="Anything you'd like to add or change"></textarea></div>
   ${!msgOnly&&isQ?`<div class="sigwrap"><label for="sigPad">Sign to approve</label><canvas class="sigpad" id="sigPad" aria-label="Signature pad. Draw your signature with your finger or mouse."></canvas><div class="sigrow"><span class="note">Use your finger or mouse</span><button type="button" id="sigClear">Clear</button></div></div>`:''}
-  ${!msgOnly&&isQ&&Q.doc.design?`<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px"><input type="checkbox" id="a-design" style="margin-top:3px"> I've checked my cake design and I'm happy with it.</label>`:''}
+  ${!msgOnly&&isQ&&Q.doc.design?`<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px"><input type="checkbox" id="a-design" style="margin-top:3px"> I've checked my cake design and I'm happy with it.</label><p class="note vdisc">This is a virtual design made in a 3D cake studio. Your finished cake is handmade, so colors, sizes and details may look a little different.</p>`:''}
   ${!msgOnly&&isQ&&Q.doc.terms?`<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px"><input type="checkbox" id="a-terms" style="margin-top:3px"> I've read the terms and policies above.</label>`:''}
   <div class="acts">${msgOnly?`<button class="btn primary" type="button" data-act="message">Send Message</button>`:`${isQ?`<button class="btn primary" type="button" data-act="approve">Approve Quote</button>`:''}<button class="btn" type="button" data-act="message">Send A Question</button>${isQ&&Q.doc.design?`<button class="btn" type="button" data-act="design">Ask for Design Changes</button>`:''}${isQ?`<button class="btn" type="button" data-act="decline">Decline</button>`:''}`}</div>
   <p class="msg" id="a-out" role="status"></p></form>`}
