@@ -866,6 +866,24 @@ details.rq:has(.rqbl){border-color:#e4a39b;box-shadow:inset 4px 0 0 #b3261e}
 .aftc .hacts{flex-wrap:wrap;gap:6px;justify-content:flex-start}
 .commc .rowi{text-decoration:none;color:inherit}
 .qlink{flex-basis:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;background:var(--teal-soft,#dff3f1);border:1px solid #b9e0d9;border-radius:8px;padding:6px 9px;color:var(--ink)}.qlink.warn{background:#fff4dc;border-color:#f0d9a6}.qlink .linkbtn{font-size:12.5px}
+.rqstrip{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.rqlive{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--muted)}.rqlive i{width:9px;height:9px;border-radius:50%;background:#c9b3c0}.rqlive.on{color:var(--teal,#177d79)}.rqlive.on i{background:var(--teal,#177d79);box-shadow:0 0 0 3px #dff3f1}
+.rqstripa .linkbtn{font-size:13.5px}
+.rqbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.rqbar .rqseg{flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rqbar select{width:auto;flex:0 0 auto}
+.rqlist{gap:8px!important}
+#main details.rq.card{border-radius:14px;padding:0!important;overflow:hidden}
+.rqrow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 14px!important;background:#fff!important;border-radius:14px}
+details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
+.rqav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#4b103d;background:#fff;box-shadow:inset 0 0 0 3px var(--ev);background:color-mix(in srgb,var(--ev) 16%,#fff)}
+.rqmid{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rqn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rqn .rqname{font-size:15.5px;margin:0}
+.rqline{display:flex;flex-wrap:wrap;gap:2px 0;font-size:13px;color:var(--muted)}.rqline span+span::before{content:"·";margin:0 6px;color:#c9a9bb}
+.rqsnip{font-size:13px;color:#6d4f63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rqend{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.rqdue{font-size:12px;font-weight:600;color:var(--muted)}.rqdue.soon{color:var(--rose,#c12c7e)}
+.rqrow .rqwhen{font-size:11.5px}
+.rqrow .rqmc{margin-left:0}.rqmc.new{background:var(--rose-soft,#fde3f0);color:var(--rose-ink,#9a1b5f)}
+@media(max-width:520px){.rqrow{grid-template-columns:auto minmax(0,1fr);}.rqend{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}.rqav{width:34px;height:34px;font-size:12.5px}}
 .allclear ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.allclear li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px}.allclear li::before{content:"✓";color:var(--teal,#177d79);font-weight:700}.allclear li b{font-weight:600}.allclear li span{color:var(--muted)}
 .gfolded>:not(.cardhead){display:none!important}.gfolded>.cardhead{margin:0}.gfbtn{gap:6px}.gfbtn .fchev{margin:0 0 3px 2px}.gfolded .gfbtn .fchev{transform:rotate(-45deg);margin-bottom:0}
 .rqdz{margin:8px 0 0;font-size:13.5px;background:var(--rose-soft,#fde3f0);border-radius:10px;padding:6px 10px}
@@ -1267,7 +1285,7 @@ async function api(path,{method="GET",body,prefer}={}){const se=window.DCBAuth&&
  const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
  const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch{}
  if(!r.ok){const e=new Error((data&&(data.message||data.msg))||"request failed");e.code=data&&data.code;e.status=r.status;throw e}return data}
-let RQ={state:"idle",biz:null,list:[],events:[],pics:{},filter:"new",err:""};
+let RQ={state:"idle",biz:null,list:[],events:[],pics:{},filter:"new",err:"",sort:"event"};
 async function loadRequests(){RQ.state="loading";RQ.err="";render();
  try{RQ.biz=await api("/rest/v1/rpc/shop_ensure_business",{method:"POST",body:{}});
   const[list,events]=await Promise.all([api("/rest/v1/shop_requests?select=*&order=created_at.desc&limit=200"),api("/rest/v1/shop_event_types?select=id,name,color&order=sort")]);
@@ -1287,23 +1305,25 @@ function vRequests(){
  else if(RQ.state==="error")body=`<div class="card"><h3>Couldn't load requests</h3><p class="hint">${esc(RQ.err)}</p><button class="btn sm" data-a="rqReload">Try again</button></div>`;
  else{const b=RQ.biz||{},link=b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}`:"";
   const counts={new:0,replied:0,converted:0,declined:0};RQ.list.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
-  const shown=RQ.list.filter(r=>RQ.filter==="all"||r.status===RQ.filter);
+  const today0=isoD(new Date());const shown=RQ.list.filter(r=>RQ.filter==="all"||r.status===RQ.filter).slice().sort(RQ.sort==="recv"?(x,y)=>String(y.created_at).localeCompare(String(x.created_at)):(x,y)=>{const ax=x.event_date&&x.event_date>=today0?x.event_date:"9999",ay=y.event_date&&y.event_date>=today0?y.event_date:"9999";return ax.localeCompare(ay)||String(y.created_at).localeCompare(String(x.created_at))});
   const ST={new:["New","new"],replied:["Replied","replied"],converted:["Quoted","quoted"],declined:["Declined","declined"]};
   const cal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   const img='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
   const people='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.9-4-5.7"/></svg>';
-  body=`<div class="card rqformcard2"><div><b>Your Order Form</b><small>${b.accepting_requests&&b.slug?"Live. Customers can send requests.":"Not live yet."}${link?` <span class="note" style="overflow-wrap:anywhere">${esc(link)}</span>`:""}</small></div><span style="display:flex;gap:6px;flex-wrap:wrap">${link?`<button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy link</button>`:""}<button class="btn primary sm" data-a="go" data-r="reqform">Edit order form</button></span></div>
+  body=`<div class="rqstrip"><span class="rqlive${b.accepting_requests&&b.slug?" on":""}"><i></i>${b.accepting_requests&&b.slug?"Order form is live":"Order form isn't live yet"}</span><span class="rqstripa">${link?`<button class="linkbtn" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button> · `:""}<button class="linkbtn" data-a="go" data-r="reqform">Edit Form</button></span></div>
   <div class="psearch rqsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="rqQ" placeholder="Search order requests" aria-label="Search order requests" value="${esc(RQ.q||"")}" oninput="rqSearch(this.value)"></div>
-  <div class="rqpills" role="tablist">${[["all","All"],["new","New"],["replied","Replied"],["converted","Quoted"],["declined","Declined"]].map(([v,l])=>`<button type="button" role="tab" aria-selected="${RQ.filter===v}" class="${RQ.filter===v?"on":""}" data-a="rqFilter" data-v="${v}">${l}${v!=="all"&&counts[v]?` <span class="n">${counts[v]}</span>`:""}</button>`).join("")}</div>
+  <div class="rqbar"><div class="seg rqseg" role="tablist">${[["new","New"],["replied","Replied"],["converted","Quoted"],["declined","Declined"],["all","All"]].map(([v,l])=>`<button type="button" role="tab" aria-selected="${RQ.filter===v}" class="${RQ.filter===v?"on":""}" data-a="rqFilter" data-v="${v}">${l}${v!=="all"&&counts[v]?` <span class="note">${counts[v]}</span>`:""}</button>`).join("")}</div><select id="rqSort" aria-label="Sort requests"><option value="event"${RQ.sort!=="recv"?" selected":""}>Soonest Event First</option><option value="recv"${RQ.sort==="recv"?" selected":""}>Newest Request First</option></select></div>
   <div class="rqlist">${shown.length?shown.map(r=>{const e=rqEvent(r.event_type_id),st=ST[r.status]||[r.status,"new"],nPics=(r.image_paths||[]).length;
    const q=[r.name,r.email,r.phone,r.details,e&&e.name].filter(Boolean).join(" ").toLowerCase();
-   return `<details class="card rq" data-keep="rq-${esc(r.id)}"${OPEN.has("rq-"+r.id)?" open":""} data-q="${esc(q)}"><summary class="rqsum">
-    <div class="rqtop"><span class="rqwhen">${esc(new Date(r.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span><span class="rqst ${st[1]}">${esc(st[0])}</span></div>
-    <b class="rqname">${esc(r.name)}</b>${(()=>{const ms=rqMsgs(r.id),last=ms[ms.length-1];return ms.length?` <span class="rqmc${last.sender==="customer"?" new":""}">${last.sender==="customer"?"New reply · ":""}${ms.length} message${ms.length>1?"s":""}</span>`:""})()}${/^⏳ WAITLIST/.test(r.details||"")?` <span class="pill" style="background:#fff3d6;color:#8a5a00">Waitlist</span>`:""}${blMatch(r.name,r.email)?` <span class="bltag">Blacklisted</span>`:""}${(()=>{const bc=blMatch(r.name,r.email);return bc?`<div class="rqbl">${I_STOP}<span><b>Blacklisted customer.</b> ${esc(fullName(bc))} is not allowed to order${bc.blReason?`: ${esc(bc.blReason)}`:"."}</span></div>`:""})()}
-    ${e?`<div class="rqev"><i class="dot" style="background:${esc(e.color)}"></i>${esc(e.name)}</div>`:""}
-    ${r.event_date?`<div class="rqdate">${cal}${esc(new Date(r.event_date+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}))}</div>`:""}
-    ${r.details?`<p class="rqprev">${esc(r.details)}</p>`:""}
-    ${nPics||r.servings?`<div class="rqfoot">${nPics?`<span>${img}${nPics} attachment${nPics>1?"s":""}</span>`:""}${r.servings?`<span>${people}${esc(r.servings)} servings</span>`:""}</div>`:""}
+   return `<details class="card rq" data-keep="rq-${esc(r.id)}"${OPEN.has("rq-"+r.id)?" open":""} data-q="${esc(q)}"><summary class="rqsum rqrow">
+    ${(()=>{const ini=String(r.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase(),dd=r.event_date?Math.round((Date.parse(r.event_date+"T00:00")-Date.parse(today0+"T00:00"))/864e5):null,ms=rqMsgs(r.id),last=ms[ms.length-1],bc=blMatch(r.name,r.email);
+     const when=dd==null?"":dd<0?"Past":dd===0?"Today":dd===1?"Tomorrow":dd<=60?`in ${dd} days`:`in ${Math.round(dd/30)} months`;
+     return `<span class="rqav" style="--ev:${esc(e?e.color:"#c12c7e")}">${esc(ini)}</span>
+     <span class="rqmid notc"><span class="rqn"><b class="rqname">${esc(r.name)}</b>${ms.length?`<span class="rqmc${last.sender==="customer"?" new":""}">${last.sender==="customer"?"New reply":`${ms.length} message${ms.length>1?"s":""}`}</span>`:""}${/^⏳ WAITLIST/.test(r.details||"")?`<span class="pill" style="background:#fff3d6;color:#8a5a00">Waitlist</span>`:""}${bc?`<span class="bltag">Blacklisted</span>`:""}</span>
+      <span class="rqline">${e?`<span>${esc(e.name)}</span>`:""}${r.event_date?`<span>${esc(new Date(r.event_date+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}</span>`:""}${r.servings?`<span>${esc(r.servings)} servings</span>`:""}${nPics?`<span>📎 ${nPics}</span>`:""}</span>
+      ${r.details?`<span class="rqsnip">${esc(r.details.replace(/\s+/g," ").slice(0,140))}</span>`:""}
+      ${bc?`<span class="rqbl">${I_STOP}<span><b>Blacklisted customer.</b> ${esc(fullName(bc))} is not allowed to order${bc.blReason?`: ${esc(bc.blReason)}`:"."}</span></span>`:""}</span>
+     <span class="rqend notc"><span class="rqst ${st[1]}">${esc(st[0])}</span>${when?`<span class="rqdue${dd!=null&&dd>=0&&dd<=14?" soon":""}">${esc(when)}</span>`:""}<span class="rqwhen">sent ${esc(new Date(r.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span></span>`})()}
    </summary><div class="rqbody">
    <div class="note">${esc([r.email,r.phone].filter(Boolean).join(" · "))}</div>
    ${r.details?`<p style="white-space:pre-wrap;margin:8px 0">${esc(r.details)}</p>`:""}
@@ -3380,6 +3400,7 @@ function emlCard(){const wkAgo=Date.now()-7*864e5,cloud=EML.state==="ready";if(C
   return r.o?`<button class="rowi" data-a="openOrder" data-id="${esc(r.o.id)}">${inner}</button>`:`<div class="rowi">${inner}</div>`}).join("")}</div>
  ${shown.length>6?`<button class="btn sm ghost" data-a="emlAll" style="margin-top:6px">${EML.all?"Show fewer":`Show all ${shown.length}`}</button>`:""}</div>`}
 setInterval(()=>{if(CLOUD.state==="on"&&!EML.at&&EML.state==="idle"&&route==="today")emlLoad()},1500);
+document.addEventListener("change",e=>{if(e.target.id==="rqSort"){RQ.sort=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="bakeDaysSel"){bakeDays=+e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="repPick"){repRange=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="emlType"){EML.type=e.target.value;EML.all=false;render()}});
