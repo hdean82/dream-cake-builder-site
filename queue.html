@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Queue · Dream Cake Builder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.qm{max-width:var(--max);margin:0 auto;padding:16px 16px 40px;min-width:0;width:100%;box-sizing:border-box;overflow-x:clip}
+.qh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 12px}.qh h1{margin:0;font-size:28px}.qh p{margin:2px 0 0;color:var(--muted)}
+.add{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px}
+.add textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:10px 12px;min-height:70px;resize:vertical}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--rose-soft);color:var(--rose-ink)}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs .t{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--rose-soft)}.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .t button{position:absolute;top:2px;right:2px;border:0;border-radius:999px;width:20px;height:20px;background:#4b103dcc;color:#fff;cursor:pointer;font-size:11px}
+.addrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tabs{display:none;gap:4px;margin:0 0 10px;overflow-x:auto}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+.col{background:#fffaf5cc;border:1px solid var(--line);border-radius:14px;padding:8px;min-height:120px}
+.col h2{font-size:14px;margin:4px 4px 8px;display:flex;justify-content:space-between;font-family:Inter,system-ui,sans-serif;font-weight:600}
+.col h2 span{color:var(--muted);font-weight:500}
+.card2{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:0 0 7px;cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+.card2:hover{border-color:#e2b4ca}.card2 b{display:block;font-size:14px;line-height:1.3;margin-bottom:5px}
+.card2 .m{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted)}
+.pl{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;border:1px solid var(--line);background:#fff}
+.pl.studio{background:#efe7fb;border-color:#d9c8f3;color:#5b3a99}.pl.orders{background:var(--rose-soft);border-color:#f3c4da;color:var(--rose-ink)}.pl.website{background:var(--teal-soft);border-color:#b9e0d9;color:var(--teal)}
+.pl.high{background:#fde8e6;border-color:#f3c3bd;color:#b3261e}.pl.discuss{background:#fff4dc;border-color:#f0d9a6;color:#8a5a00}
+.card2.nyou{border-color:#f0d9a6;background:#fffaf0}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 6px}
+.gate{max-width:520px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.modal{position:fixed;inset:0;background:#4b103d59;display:none;align-items:center;justify-content:center;padding:14px;z-index:60}.modal.on{display:flex}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:640px;max-height:92dvh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dh{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:19px}
+.db{padding:14px 16px;overflow:auto}.df{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted);padding:2px 8px}
+.fld{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}.fld>span{font-size:12.5px;color:var(--muted);font-weight:600}
+.fld input,.fld textarea,.fld select{font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:9px 11px;background:#fff;width:100%;box-sizing:border-box}.fld textarea{min-height:110px;resize:vertical}
+.box{border-radius:12px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap;font-size:14.5px}
+.box.res{background:var(--teal-soft);border:1px solid #b9e0d9}.box.q{background:#fff4dc;border:1px solid #f0d9a6}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:0 0 10px}.imgs img{width:100%;border-radius:8px;display:block}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sw:first-child{border-top:0}
+.sw b{display:block;font-size:14.5px}.sw small{color:var(--muted);font-size:12.5px}
+.sw input[type=checkbox]{width:44px;height:26px;accent-color:var(--rose)}
+.note{color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#4b103d;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:900px){.tabs{display:flex}.board{grid-template-columns:1fr}.col{display:none}.col.show{display:block}.col h2{display:none}}
+@media(max-width:560px){.modal{padding:0;align-items:flex-end}.dlg{border-radius:16px 16px 0 0;max-height:94dvh}.qh h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="index.html#how-it-works">How It Works</a>
+   <a href="studio.html">Studio</a>
+   <a href="shop.html#orders" data-team>Orders</a>
+   <a href="shop.html#calendar" data-team>Calendar</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="index.html#launch-list">Join Waitlist</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Join Waitlist</a></div>
+  </details>
+ </div>
+</header>
+<main class="qm" id="app"><p class="note">Loading…</p></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made for creative cake artists.</span>
+  <nav aria-label="Footer"><a href="index.html">Home</a><a href="studio.html">Studio</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Beta Artists</a><a href="privacy.html">Privacy</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a></nav>
+  <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
+<script src="assets/dcb-auth.js"></script>
+<script src="assets/dcb-site.js" defer></script>
+<script>
+(()=>{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const LANES=[['orders','Orders'],['studio','Studio'],['website','Website'],['any','Anything']],PRI=[['high','High'],['normal','Normal'],['low','Low']];
+const COLS=[['queued','Queued'],['working','Working'],['needs_you','Needs You'],['done','Done']];
+const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{if(!t)return'';const s=(Date.now()-Date.parse(t))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+let S=null,ITEMS=[],SET=null,URLS={},TAB='queued',NEW={lane:'orders',priority:'normal',mode:'auto',files:[]},CUR=null;
+async function tok(){S=await DCBAuth.session();return S&&S.access_token}
+async function req(path,{method='GET',body,prefer}={}){const t=await tok();const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch{}if(!r.ok)throw new Error((d&&d.message)||'Something went wrong');return d}
+async function sign(paths){paths=paths.filter(p=>p&&!URLS[p]);if(!paths.length)return;const t=await tok();const r=await fetch(SB+'/storage/v1/object/sign/dev-queue',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:7200,paths})}).catch(()=>null);if(r&&r.ok)(await r.json()).forEach(x=>{if(x.signedURL)URLS[x.path]=SB+'/storage/v1'+x.signedURL})}
+async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>Sign in with the owner account to see the queue.</p><a class="btn primary" href="account.html?next=queue.html">Sign In</a></div>`;return}
+ let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:{}})===true}catch{}
+ if(!adm){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>`;return}
+ shell();await load()}
+function shell(){app.innerHTML=`<div class="qh"><div><h1>Work Queue</h1><p>Add changes you want made. Claude picks them up by lane and reports back here.</p></div><button class="btn" data-a="settings">⚙ Settings</button></div>
+ <div class="add"><textarea id="n-text" placeholder="What should change? e.g. On the Customers page, make the search box bigger on phones" aria-label="New task"></textarea>
+ <div class="opts"><span class="lbl">Where</span><div class="seg" data-g="lane">${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.lane===k?'on':''}">${l}</button>`).join('')}</div>
+ <span class="lbl">Priority</span><div class="seg" data-g="priority">${PRI.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.priority===k?'on':''}">${l}</button>`).join('')}</div>
+ <span class="lbl">How</span><div class="seg" data-g="mode"><button type="button" data-v="auto" class="${NEW.mode==='auto'?'on':''}">Just Do It</button><button type="button" data-v="discuss" class="${NEW.mode==='discuss'?'on':''}">Discuss First</button></div></div>
+ <div class="thumbs" id="n-thumbs"></div>
+ <div class="addrow"><label class="btn sm" style="cursor:pointer">📷 Add Screenshot<input type="file" id="n-files" accept="image/*" multiple hidden></label><button class="btn primary" data-a="add">Add to Queue</button></div></div>
+ <div class="tabs seg" id="tabs"></div><div class="board" id="board"></div>`;drawThumbs()}
+function drawThumbs(){const t=$('n-thumbs');if(t)t.innerHTML=NEW.files.map((f,i)=>`<div class="t"><img src="${esc(f.url)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('')}
+async function load(){try{[ITEMS,SET]=await Promise.all([req('/rest/v1/dev_queue?select=*&status=neq.cancelled&order=sort.asc&limit=300'),req('/rest/v1/dev_queue_settings?select=*&id=eq.1').then(a=>a[0])]);draw()}catch(e){$('board').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+function sorted(st){const pr={high:0,normal:1,low:2};let L=ITEMS.filter(x=>x.status===st);if(st==='done')return L.sort((a,b)=>(b.done_at||'').localeCompare(a.done_at||'')).slice(0,30);return L.sort((a,b)=>(pr[a.priority]-pr[b.priority])||(a.sort-b.sort))}
+function card(x){return `<button type="button" class="card2${x.status==='needs_you'?' nyou':''}" data-open="${esc(x.id)}"><b>${esc(x.title)}</b><span class="m"><span class="pl ${esc(x.lane)}">${esc((LANES.find(l=>l[0]===x.lane)||[])[1])}</span>${x.priority==='high'?'<span class="pl high">High</span>':''}${x.mode==='discuss'?'<span class="pl discuss">Discuss</span>':''}${x.images.length?`<span>📷 ${x.images.length}</span>`:''}<span>${esc(ago(x.status==='done'?x.done_at:x.status==='working'?x.started_at:x.created_at))}</span>${x.worked_by?`<span>· ${esc(x.worked_by)}</span>`:''}</span></button>`}
+function draw(){const n=k=>ITEMS.filter(x=>x.status===k).length;
+ $('tabs').innerHTML=COLS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${TAB===k?'on':''}">${l} ${n(k)}</button>`).join('');
+ $('board').innerHTML=COLS.map(([k,l])=>{const L=sorted(k);return `<section class="col${TAB===k?' show':''}"><h2>${l} <span>${n(k)}</span></h2>${L.map(card).join('')||`<p class="empty">${k==='queued'?'Nothing waiting. Add a task above.':k==='needs_you'?'No questions right now.':k==='working'?'Nothing in progress.':'Finished tasks show here.'}</p>`}</section>`}).join('')}
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function upload(files){const t=await tok(),out=[];for(const f of files){const p=`${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SB}/storage/v1/object/dev-queue/${p}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg'},body:f.blob});if(!r.ok)throw new Error("A screenshot couldn't upload");out.push(p)}return out}
+async function add(btn){const txt=$('n-text').value.trim();if(!txt){$('n-text').focus();return}btn.disabled=true;btn.textContent='Adding…';
+ try{const imgs=await upload(NEW.files);const lines=txt.split('\n'),title=lines[0].slice(0,200),body=txt.length>200||lines.length>1?txt:'';
+  await req('/rest/v1/dev_queue',{method:'POST',body:{title,body,lane:NEW.lane,priority:NEW.priority,mode:NEW.mode,images:imgs},prefer:'return=minimal'});
+  NEW.files=[];$('n-text').value='';drawThumbs();TAB='queued';toast('Added to the queue');await load()}catch(e){toast(e.message)}btn.disabled=false;btn.textContent='Add to Queue'}
+async function open(id){CUR=ITEMS.find(x=>x.id===id);if(!CUR)return;await sign(CUR.images);const x=CUR,L=(LANES.find(l=>l[0]===x.lane)||[])[1];
+ $('dlg').innerHTML=`<div class="dh"><div><h2>${esc(x.title)}</h2><p class="note" style="margin:2px 0 0"><span class="pl ${esc(x.lane)}">${esc(L)}</span> · ${esc(COLS.find(c=>c[0]===x.status)[1])} · added ${esc(ago(x.created_at))}${x.worked_by?' · '+esc(x.worked_by):''}</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
+ <div class="db">${x.status==='needs_you'&&x.question?`<div class="box q"><b>Question for you</b>\n${esc(x.question)}</div><div class="fld"><span>Your answer</span><textarea id="d-ans" placeholder="Type your answer, then send it back to the queue"></textarea></div>`:''}
+ ${x.result?`<div class="box res"><b>What was done</b>\n${esc(x.result)}</div>`:''}
+ ${x.status==='queued'?`<div class="fld"><span>Task</span><textarea id="d-text">${esc(x.body||x.title)}</textarea></div>
+  <div class="opts"><span class="lbl">Where</span><div class="seg" data-g="d-lane">${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${x.lane===k?'on':''}">${l}</button>`).join('')}</div><span class="lbl">Priority</span><div class="seg" data-g="d-priority">${PRI.map(([k,l])=>`<button type="button" data-v="${k}" class="${x.priority===k?'on':''}">${l}</button>`).join('')}</div><span class="lbl">How</span><div class="seg" data-g="d-mode"><button type="button" data-v="auto" class="${x.mode==='auto'?'on':''}">Just Do It</button><button type="button" data-v="discuss" class="${x.mode==='discuss'?'on':''}">Discuss First</button></div></div>`
+  :`<p style="white-space:pre-wrap">${esc(x.body||x.title)}</p>`}
+ ${x.images.length?`<div class="imgs" style="margin-top:10px">${x.images.map(p=>URLS[p]?`<a href="${esc(URLS[p])}" target="_blank" rel="noopener"><img src="${esc(URLS[p])}" alt="Screenshot"></a>`:'').join('')}</div>`:''}</div>
+ <div class="df">${x.status==='queued'?`<button class="btn" data-a="cancel">Remove</button><button class="btn" data-a="top">Move to Top</button><button class="btn primary" data-a="save">Save</button>`:x.status==='needs_you'?`<button class="btn" data-a="cancel">Remove</button><button class="btn primary" data-a="answer">Send Answer</button>`:x.status==='done'?`<button class="btn" data-a="redo">Not Quite Right · Queue Again</button><button class="btn primary" data-a="close">Close</button>`:`<button class="btn" data-a="requeue">Put Back in Queue</button><button class="btn primary" data-a="close">Close</button>`}</div>`;
+ $('modal').classList.add('on')}
+const segVal=g=>{const b=document.querySelector(`[data-g="${g}"] .on`);return b&&b.dataset.v};
+async function patch(body,msg){try{await req('/rest/v1/dev_queue?id=eq.'+CUR.id,{method:'PATCH',body,prefer:'return=minimal'});close();toast(msg);await load()}catch(e){toast(e.message)}}
+function close(){$('modal').classList.remove('on');CUR=null}
+function settings(){const s=SET||{};$('dlg').innerHTML=`<div class="dh"><div><h2>Queue Settings</h2><p class="note" style="margin:2px 0 0">The automatic runs read these every time they start.</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
+ <div class="db"><div class="sw"><div><b>Automatic runs</b><small>Work through “Just Do It” tasks on a schedule, without a chat open.</small></div><input type="checkbox" id="s-auto"${s.auto_on?' checked':''}></div>
+ <div class="sw"><div><b>Lanes the automatic runs may take</b><small>Leave Studio off while a chat is working on it.</small></div><div class="seg" id="s-lanes">${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${(s.auto_lanes||[]).includes(k)?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="sw"><div><b>Tasks per run</b><small>Keeps each run small and easy to check.</small></div><select id="s-max" style="width:auto;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #e3c3d4">${[1,2,3,5,10].map(n=>`<option${+s.max_per_run===n?' selected':''}>${n}</option>`).join('')}</select></div>
+ <div class="sw"><div><b>Quiet hours</b><small>No automatic runs between these times (your time).</small></div><span><select id="s-qf" style="width:auto">${opts(s.quiet_from)}</select> to <select id="s-qt" style="width:auto">${opts(s.quiet_to)}</select></span></div>
+ <div class="sw"><div><b>Tell me when a task is done</b><small>A phone notification after each run that finished something.</small></div><input type="checkbox" id="s-nd"${s.notify_done?' checked':''}></div>
+ <div class="sw"><div><b>Tell me when there's a question</b><small>When a task moves to Needs You.</small></div><input type="checkbox" id="s-nq"${s.notify_question?' checked':''}></div>
+ <p class="note" style="margin:10px 0 0">How often runs happen: <b>${esc(s.schedule||'off')}</b>. To change it, ask Claude in a chat.</p></div>
+ <div class="df"><button class="btn" data-a="close">Cancel</button><button class="btn primary" data-a="savesettings">Save Settings</button></div>`;$('modal').classList.add('on')}
+const opts=v=>`<option value="">None</option>`+Array.from({length:24},(_,h)=>`<option value="${h}"${v===h?' selected':''}>${(h%12)||12} ${h<12?'AM':'PM'}</option>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ const g=b.closest('.seg[data-g]');if(g&&b.dataset.v){g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(['lane','priority','mode'].includes(g.dataset.g))NEW[g.dataset.g]=b.dataset.v;return}
+ if(b.closest('#s-lanes')){b.classList.toggle('on');return}
+ if(b.dataset.tab){TAB=b.dataset.tab;draw();return}if(b.dataset.open){open(b.dataset.open);return}if(b.dataset.rm){NEW.files.splice(+b.dataset.rm,1);drawThumbs();return}
+ const a=b.dataset.a;if(!a)return;
+ if(a==='add')add(b);else if(a==='close')close();else if(a==='settings')settings();
+ else if(a==='save'){const t=$('d-text').value.trim();const lines=t.split('\n');patch({title:lines[0].slice(0,200),body:t.length>200||lines.length>1?t:'',lane:segVal('d-lane'),priority:segVal('d-priority'),mode:segVal('d-mode')},'Saved')}
+ else if(a==='top'){const min=Math.min(...ITEMS.filter(x=>x.status==='queued').map(x=>+x.sort));patch({sort:min-1},'Moved to the top')}
+ else if(a==='cancel'){if(confirm('Remove this task from the queue?'))patch({status:'cancelled'},'Removed')}
+ else if(a==='answer'){const v=($('d-ans').value||'').trim();if(!v){$('d-ans').focus();return}patch({answer:v,status:'queued',body:(CUR.body||CUR.title)+'\n\nQ: '+CUR.question+'\nA: '+v,question:''},'Answer sent. Back in the queue')}
+ else if(a==='redo'){const v=prompt('What still needs changing?');if(v===null)return;patch({status:'queued',body:(CUR.body||CUR.title)+'\n\nFollow-up: '+v,result:'Previous attempt: '+CUR.result},'Queued again')}
+ else if(a==='requeue')patch({status:'queued'},'Back in the queue');
+ else if(a==='savesettings'){const lanes=[...document.querySelectorAll('#s-lanes .on')].map(x=>x.dataset.v);const qv=id=>$(id).value===''?null:+$(id).value;
+  try{await req('/rest/v1/dev_queue_settings?id=eq.1',{method:'PATCH',body:{auto_on:$('s-auto').checked,auto_lanes:lanes,max_per_run:+$('s-max').value,quiet_from:qv('s-qf'),quiet_to:qv('s-qt'),notify_done:$('s-nd').checked,notify_question:$('s-nq').checked,updated_at:new Date().toISOString()},prefer:'return=minimal'});close();toast('Settings saved');load()}catch(err){toast(err.message)}}
+});
+document.addEventListener('change',async e=>{if(e.target.id==='n-files'){for(const f of [...e.target.files].slice(0,6-NEW.files.length)){try{const b=await shrink(f);NEW.files.push({blob:b,url:URL.createObjectURL(b)})}catch{toast("A screenshot couldn't be read")}}e.target.value='';drawThumbs()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.target.id==='n-text'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){const b=document.querySelector('[data-a="add"]');if(b)add(b)}});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('board'))load()});setInterval(()=>{if(!document.hidden&&$('board')&&!$('modal').classList.contains('on'))load()},45000);
+boot();
+})();
+</script>
+</body>
+</html>
