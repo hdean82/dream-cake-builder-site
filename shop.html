@@ -1019,8 +1019,10 @@ function defaults(){
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+/* Saved data from an account can be missing whole lists (an older save, or a brand-new account): fill them in so the app never opens blank */
+function fillCore(){if(!S||typeof S!=="object")S=defaults();const D=defaults();S.settings=Object.assign({},D.settings,S.settings||{});for(const k of ["taxes","types","events","tpls","orders"])if(!Array.isArray(S[k]))S[k]=D[k]}
 function migrateS(){
-if(!S||!S.settings)S=defaults();
+if(!S||!S.settings)S=defaults();fillCore();
 S.customers=S.customers||[];
 if(Array.isArray(S.tpls)&&!S.tpls.some(t=>t.id==="cancel")){const c=TPL.find(x=>x[0]==="cancel");const at=S.tpls.findIndex(t=>t.id==="invoice");S.tpls.splice(at<0?0:at+1,0,{id:c[0],group:c[1],name:c[2],desc:c[3],subject:c[4],body:c[5],on:true})}
 S.ingredients=S.ingredients||[];S.recipes=S.recipes||[];
@@ -1888,7 +1890,7 @@ function publicInfo(){const P=S.portfolio||{},RP=rfPublic();return{full_dates:fu
  portfolio_on:!!P.on,portfolio_intro:P.intro||"",portfolio:(P.items||[]).filter(x=>String(x.src).startsWith("sb:")).map(x=>({path:x.src.slice(3),title:x.title||"",note:x.note||"",event:x.event||"",servings:x.servings||null}))}}
 function forCloud(){const d=clone(S);(d.orders||[]).forEach(o=>{o.images=(o.images||[]).filter(x=>String(x).startsWith("sb:"))});if(d.portfolio)d.portfolio.items=(d.portfolio.items||[]).filter(x=>String(x.src).startsWith("sb:"));(d.packages||[]).forEach(p=>{if(String(p.img||"").startsWith("data:"))p.img=""});d.public=publicInfo();delete d.__local;return d}
 function mergeCloud(data){const localImgs={};(S.orders||[]).forEach(o=>{if((o.images||[]).length)localImgs[o.id]=o.images});
- S=data;S.customers=S.customers||[];S.recipes=S.recipes||[];S.ingredients=S.ingredients||[];S.expenses=S.expenses||[];S.trips=S.trips||[];
+ S=data;fillCore();S.customers=S.customers||[];S.recipes=S.recipes||[];S.ingredients=S.ingredients||[];S.expenses=S.expenses||[];S.trips=S.trips||[];
  (S.orders||[]).forEach(o=>{const loc=(localImgs[o.id]||[]).filter(x=>String(x).startsWith("data:"));if(loc.length)o.images=[...(o.images||[]),...loc].slice(0,8)});
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function cloudChip(){const m=$("main");if(!m)return;let html="";const st=CLOUD.state;
