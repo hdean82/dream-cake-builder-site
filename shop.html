@@ -3013,7 +3013,7 @@ document.addEventListener("click",e=>{
   case"rqDesign":{const id=b.dataset.id;if(S.rqDesigns[id])rqDesignGo(id);else rqDesignDlg(id);break}
   case"rqDesignPick":rqDesignDlg(b.dataset.id);break;
   case"rqDesignNew":{const id=b.dataset.id,r=RQ.list.find(x=>x.id===id);const nm=(($("dz-name")||{}).value||"").trim()||rqDesignSuggest(r||{});S.rqDesigns[id]={name:nm,at:new Date().toISOString(),snap:r?rqSnap(r):((S.rqDesigns[id]||{}).snap||null)};persist();
-   const goS=()=>{location.href="studio.html"};try{(navigator.clipboard?navigator.clipboard.writeText(nm):Promise.reject()).then(()=>{toast("Name copied. Paste it when you save in the Studio");setTimeout(goS,700)}).catch(goS)}catch{goS()}break}
+   try{localStorage.setItem("dcs-new-design",JSON.stringify({name:nm,client:(r&&r.name)||"",date:(r&&r.event_date)||"",at:Date.now()}))}catch{}location.href="studio.html";break}
   case"rqDesignAttach":{const id=b.dataset.id,r=RQ.list.find(x=>x.id===id);S.rqDesigns[id]={name:b.dataset.n,at:new Date().toISOString(),snap:r?rqSnap(r):((S.rqDesigns[id]||{}).snap||null)};persist();closeM();render();toast(`“${b.dataset.n}” is linked to this request`);break}
   case"rqDesignOff":delete S.rqDesigns[b.dataset.id];persist();closeM();render();toast("Design unlinked");break;
   case"afterMail":{const o=S.orders.find(x=>x.id===b.dataset.id);if(!o)break;if(!o.email){toast("Add their email on the order first");draft=clone(o);go("new-order");break}ensureTpls();save();draft=clone(o);go("new-order");setTimeout(()=>openCompose(b.dataset.k),80);break}
@@ -3304,8 +3304,8 @@ async function rqDesignGo(id){const L=S.rqDesigns[id];if(!L)return;let d=null;tr
  rqDesignDlg(id,true)}
 function rqDesignDlg(id,missing){const r=RQ.list.find(x=>x.id===id)||{};const L=S.rqDesigns[id],sug=(L&&L.name)||rqDesignSuggest(r);
  $("dialog").innerHTML=`<div class="dhead"><div><h2>${missing?"Finish Saving the Design":"Design for "+esc(r.name||"This Request")}</h2><p class="hint">${missing?`We couldn't find a saved Studio design called “${esc(sug)}” yet.`:"Start a design now and come back to it anytime from this request."}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
- <div class="dbody"><div class="card white" style="margin:0 0 10px"><h3 style="margin:0 0 4px">Start a New Design</h3><p class="hint" style="margin:0 0 8px">In the Studio, tap <b>💾 Save</b> and use this name. Save whenever you take a break. Tapping <b>Continue Design</b> on this request reopens it right where you left off.</p>
- <div class="field" style="margin:0 0 8px"><label for="dz-name">Design name</label><input id="dz-name" value="${esc(sug)}" maxlength="80"></div><button class="btn primary sm" data-a="rqDesignNew" data-id="${esc(id)}">Copy Name and Open the Studio</button></div>
+ <div class="dbody"><div class="card white" style="margin:0 0 10px"><h3 style="margin:0 0 4px">Start a New Design</h3><p class="hint" style="margin:0 0 8px">The Studio opens a fresh cake already named for this request, so <b>💾 Save</b> keeps it linked. Save whenever you take a break. Tapping <b>Continue Design</b> on this request reopens it right where you left off.</p>
+ <div class="field" style="margin:0 0 8px"><label for="dz-name">Design name</label><input id="dz-name" value="${esc(sug)}" maxlength="80"></div><button class="btn primary sm" data-a="rqDesignNew" data-id="${esc(id)}">Open the Studio</button></div>
  <div class="card white" style="margin:0"><h3 style="margin:0 0 4px">Attach a Saved Design</h3><p class="hint" style="margin:0 0 8px">Already started one? Pick it from your saved Studio designs.</p><div id="dz-list"><p class="hint">Loading your saved designs…</p></div></div></div>
  <div class="dfoot">${L?`<button class="btn danger" data-a="rqDesignOff" data-id="${esc(id)}">Unlink Design</button>`:""}<button class="btn" data-a="closeM">Close</button></div>`;
  $("dialog").classList.remove("wide");$("modal").classList.add("on");
