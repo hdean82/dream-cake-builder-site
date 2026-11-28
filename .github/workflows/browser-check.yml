@@ -1,0 +1,35 @@
+name: Browser check
+# A real browser signs in as the Health Check Robot and clicks through the live site.
+# Runs every Monday morning, after site changes to the main pages, and on demand. Problems are emailed to support@.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13 * * 1"   # Mondays, about 7:17 AM Central
+  push:
+    branches: [main]
+    paths: [".github/workflows/browser-check.yml", "scripts/browser-check.mjs", "shop.html", "quote.html", "request.html", "community.html", "studio.html", "assets/dcb-site.js", "functions/**", "_headers"]
+permissions:
+  contents: read
+  id-token: write   # lets the robot-pass function confirm the request comes from this repository
+concurrency:
+  group: browser-check
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Wait for the new version to go live
+        if: github.event_name == 'push'
+        run: sleep 90
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: node scripts/browser-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-check-screenshots
+          path: browser-check/
+          retention-days: 14
