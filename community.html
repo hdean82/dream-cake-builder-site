@@ -23,18 +23,34 @@
 .topics button.on{background:var(--rose);border-color:var(--rose);color:#fff}
 .srch{flex:1 1 200px;max-width:340px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 10px}
 .srch input{border:0;outline:0;font:inherit;font-size:15px;padding:9px 0;width:100%;background:none}
-.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
-.pc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0}
-.pc:hover{border-color:#e2b4ca}
-.pc .ph{aspect-ratio:1/1;background:var(--rose-soft);overflow:hidden;position:relative}.pc .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.pc .ph .n{position:absolute;right:8px;bottom:8px;background:#4b103dcc;color:#fff;font-size:12px;border-radius:999px;padding:2px 8px}
-.pc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.pc .tp{font-size:12px;color:var(--rose-ink);font-weight:600}
-.pc b{font-size:15px;line-height:1.3}
-.pc .ex{color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pc .mt{margin-top:auto;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);padding-top:6px}
-.pc .mt .au{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc.thread{background:#fffafc}
+.notc,.notc *{text-transform:none!important}
+.crumb{font-size:13.5px;color:var(--muted);margin:0 0 8px}.crumb a{color:var(--rose-ink)}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 14px}
+.boxh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#fffafc;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.boxh small{font-weight:500;color:var(--muted)}
+.brd{display:grid;grid-template-columns:44px minmax(0,1fr) 90px minmax(0,220px);gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.brd:first-of-type{border-top:0}.brd:hover,.thr:hover{background:#fffafb}
+.bic{width:44px;height:44px;border-radius:12px;background:var(--rose-soft);display:grid;place-items:center;font-size:22px}
+.brd b{font-size:15.5px;display:block}.brd .d{font-size:13px;color:var(--muted)}
+.bst{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.3}.bst b{display:block;font-size:15px;color:var(--ink)}
+.blast{font-size:12.5px;color:var(--muted);min-width:0}.blast .lt{display:block;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;text-align:left}
+.box .thr:first-child,.boxh+.thr{border-top:0}
+.tth{width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--rose-soft);display:grid;place-items:center;font-size:20px}.tth img{width:100%;height:100%;object-fit:cover}
+.thr b{font-size:15px;display:block;line-height:1.3}.thr .d{font-size:12.5px;color:var(--muted);display:block;margin-top:2px}
+.tcount{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap;line-height:1.35}.tcount b{color:var(--ink)}
+.pin{color:var(--rose-ink);font-weight:600;font-size:12.5px;margin-right:4px}
+.zoom{border:0;padding:0;background:none;cursor:zoom-in;display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--rose-soft)}.zoom img{width:100%;height:100%;object-fit:cover;display:block}
+.cmbar .seg{flex:0 0 auto}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.post h1{font-size:24px;margin:0 0 4px}
+.post .vmeta{margin:0 0 12px}
+.vthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:0 0 12px}.vthumbs a{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--rose-soft)}.vthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.replies .cmt{border-radius:0;border:0;border-top:1px solid var(--line);padding:10px 14px;background:#fff}
+.replies .cmt:first-child{border-top:0}
+.replybox{padding:10px 14px;border-top:1px solid var(--line);background:#fffafc}
+@media(max-width:760px){.brd{grid-template-columns:40px minmax(0,1fr) auto}.brd .blast{grid-column:2/-1;margin-top:-4px}.bic{width:40px;height:40px;font-size:19px}.bst{text-align:right}.blast:has(.none){display:none}}
+@media(max-width:560px){.thr{grid-template-columns:42px minmax(0,1fr) auto;gap:10px;padding:10px 12px}.tth{width:42px;height:42px}.post{padding:14px}.post h1{font-size:21px}}
 .badge{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:#fff4dc;color:#8a5a00;border:1px solid #f0d9a6}
 .badge.hid{background:#fde8e6;color:#b3261e;border-color:#f3c3bd}
 .badge.sd{background:var(--teal-soft);color:var(--teal);border-color:#b9e0d9}
@@ -75,7 +91,7 @@
 .rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
 .rv .t{flex:1;min-width:200px}.rv .t span{display:block;font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#4b103d;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
-@media(max-width:560px){.cmhead h1{font-size:25px}.feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pc .bd{padding:8px 10px 10px}.pc b{font-size:14px}.pc .ex{-webkit-line-clamp:2}.modal{padding:0;align-items:flex-end}.dlg{max-height:94dvh;border-radius:16px 16px 0 0}}
+@media(max-width:560px){.cmhead h1{font-size:25px}.modal{padding:0;align-items:flex-end}.dlg{max-height:94dvh;border-radius:16px 16px 0 0}}
 </style>
 </head>
 <body>
@@ -139,28 +155,47 @@ async function boot(){
  let ok=false;try{ok=await rpc('dcb_has_artist_access')===true}catch{}
  if(!ok){app.innerHTML=`<div class="gate"><h1>Cake Artist Community</h1><p>The community is for Dream Cake Builder artists. Join as an artist and you can post your cakes, ask questions and remix other artists' Studio designs.</p><p><a class="btn primary" href="pricing.html">See Artist Plans</a> <a class="btn" href="beta">Become a Beta Artist</a></p></div>`;return}
  try{ST.admin=await rpc('is_site_admin')===true}catch{}
- shell();route()}
-function shell(){app.innerHTML=`<div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips, and remix designs from other artists.</p></div><button class="btn primary" data-a="new">+ New Post</button></div>
- <div class="cmbar"><div class="seg" role="tablist">${[['','Everything'],['photo','Photos'],['thread','Discussions']].map(([k,l])=>`<button type="button" role="tab" data-kind="${k}" class="${ST.kind===k?'on':''}">${l}</button>`).join('')}</div>
-  <label class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search posts" aria-label="Search posts" value="${esc(ST.q)}"></label>
-  <button type="button" class="btn${ST.mine?' on':''}" data-a="mine">My Posts</button>${ST.admin?`<button type="button" class="btn" data-a="review">Review Queue</button>`:''}</div>
- <div class="topics">${[['','All Topics'],...TOPICS].map(([k,l])=>`<button type="button" data-topic="${k}" class="${ST.topic===k?'on':''}">${l}</button>`).join('')}</div>
- <div id="feed"></div>`}
-function route(){const h=location.hash;const m=h.match(/^#p=([0-9a-f-]{36})$/i);if(h==='#review'&&ST.admin)openReview();else if(m)openPost(m[1]);load(true)}
-async function load(reset){const f=$('feed');if(!f)return;if(reset){ST.posts=[];ST.done=false;f.innerHTML='<p class="empty">Loading…</p>'}
- try{const more=await rpc('community_feed',{p_topic:ST.topic||null,p_kind:ST.kind||null,p_before:reset||!ST.posts.length?null:ST.posts[ST.posts.length-1].created_at,p_q:ST.q.trim()||null,p_mine:ST.mine});
+ route()}
+const TI={show:['📸','Finished cakes and works in progress.'],tips:['🧁','Recipes, methods and how-tos.'],pricing:['💲','What to charge and how to quote it.'],business:['📋','Clients, orders, licenses and growing.'],help:['🛟','Something went wrong? Ask here.'],chat:['☕','Everything else.']};
+const SRCH=ph=>`<label class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="${ph}" aria-label="${ph}" value="${esc(ST.q)}"></label>`;
+const NEWB='<button class="btn primary" data-a="new">+ New Post</button>';
+const KINDS=()=>`<div class="seg" role="tablist">${[['','All'],['photo','📷 Photos'],['thread','💬 Discussions']].map(([k,l])=>`<button type="button" role="tab" data-kind="${k}" class="${ST.kind===k?'on':''}">${l}</button>`).join('')}</div>`;
+const ptitle=p=>p.title||(p.body?p.body.slice(0,70)+(p.body.length>70?'…':''):(p.kind==='photo'?'Cake Photo':'Discussion'));
+const pinned=p=>p.team&&Date.now()-Date.parse(p.created_at)<30*864e5;
+const badges=p=>(p.status==='pending'?' <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' <span class="badge hid">Hidden</span>':'')+(p.has_design?' <span class="badge sd">Studio Design</span>':'');
+function home(){ST.view='home';
+ app.innerHTML=`<div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips and remix designs from other artists.</p></div>${NEWB}</div>
+ <div class="cmbar">${SRCH('Search all posts')}<a class="btn" href="#mine">My Posts</a>${ST.admin?`<button type="button" class="btn" data-a="review">Review Queue</button>`:''}</div>
+ <div class="box" id="bbox"${ST.q?' hidden':''}><div class="boxh">Boards<small>Latest Post</small></div><div id="boards"><p class="empty">Loading…</p></div></div>
+ <div class="box"><div class="boxh" id="listH">${ST.q?'Search Results':'Latest Activity'}</div><div id="list"></div></div>`;
+ loadBoards();load(true)}
+async function loadBoards(){const el=$('boards');if(!el)return;let B={};try{B=await rpc('community_boards')||{}}catch{}
+ el.innerHTML=TOPICS.map(([k,l])=>{const b=B[k]||{threads:0,replies:0},L=b.last;
+  return `<a class="brd" href="#b=${k}"><span class="bic" aria-hidden="true">${TI[k][0]}</span><span><b>${l}</b><span class="d">${TI[k][1]}</span></span><span class="bst"><b>${b.threads||0}</b>${b.threads===1?'thread':'threads'}<br>${b.replies||0} ${b.replies===1?'reply':'replies'}</span><span class="blast">${L?`<span class="lt notc">${esc(L.title||'Cake Photo')}</span><span class="notc">${esc(L.author)}</span> · ${esc(ago(L.at))}`:'<span class="none">No posts yet</span>'}</span></a>`}).join('')}
+function board(k){ST.view='board';ST.topic=k;
+ app.innerHTML=`<p class="crumb"><a href="#">Community</a> › ${esc(tname(k))}</p><div class="cmhead"><div><h1>${TI[k][0]} ${esc(tname(k))}</h1><p>${TI[k][1]}</p></div>${NEWB}</div>
+ <div class="cmbar">${KINDS()}${SRCH('Search this board')}</div><div class="box"><div id="list"></div></div>`;load(true)}
+function mine(){ST.view='mine';
+ app.innerHTML=`<p class="crumb"><a href="#">Community</a> › My Posts</p><div class="cmhead"><div><h1>My Posts</h1><p>Everything you have shared, including posts waiting for approval.</p></div>${NEWB}</div>
+ <div class="cmbar">${KINDS()}${SRCH('Search my posts')}</div><div class="box"><div id="list"></div></div>`;load(true)}
+function route(){const h=location.hash;let m;window.scrollTo(0,0);
+ if((m=h.match(/^#p=([0-9a-f-]{36})$/i)))return thread(m[1]);
+ if((m=h.match(/^#b=(\w+)$/))&&TI[m[1]])return board(m[1]);
+ if(h==='#mine')return mine();
+ home();if(h==='#review'&&ST.admin)openReview()}
+async function load(reset){const f=$('list');if(!f)return;if(reset){ST.posts=[];ST.done=false;f.innerHTML='<p class="empty">Loading…</p>'}
+ const bd=ST.view==='board'||ST.view==='mine';
+ try{const more=await rpc('community_feed',{p_topic:ST.view==='board'?ST.topic:null,p_kind:bd&&ST.kind?ST.kind:null,p_before:reset||!ST.posts.length?null:ST.posts[ST.posts.length-1].created_at,p_q:ST.q.trim()||null,p_mine:ST.view==='mine'});
   ST.posts=ST.posts.concat(more||[]);ST.done=(more||[]).length<30;await sign(ST.posts.map(p=>(p.images||[])[0]));draw()}catch(e){f.innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
-function card(p){const img=(p.images||[])[0],u=img&&URLS[img];
- return `<button type="button" class="pc ${p.kind}" data-open="${esc(p.id)}">${p.kind==='photo'&&u?`<span class="ph"><img src="${esc(u)}" alt="${esc(p.title||'Cake photo')}" loading="lazy">${p.images.length>1?`<span class="n">${p.images.length} photos</span>`:''}</span>`:''}
- <span class="bd"><span class="tp">${esc(tname(p.topic))}${p.status==='pending'?' <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' <span class="badge hid">Hidden</span>':''}${p.has_design?' <span class="badge sd">Studio Design</span>':''}</span>${p.title?`<b>${esc(p.title)}</b>`:''}${p.body?`<span class="ex">${esc(p.body)}</span>`:''}
- <span class="mt"><span class="au">${p.team?'🎂 ':''}${esc(p.author)} · ${esc(ago(p.created_at))}</span><span>♥ ${p.likes}</span><span>💬 ${p.comments}</span></span></span></button>`}
-function draw(){const f=$('feed');if(!f)return;
- f.innerHTML=ST.posts.length?`<div class="feed">${ST.posts.map(card).join('')}</div>${ST.done?'':'<div class="more"><button class="btn" data-a="more">Show More</button></div>'}`
-  :`<div class="empty">${ST.q||ST.topic||ST.kind||ST.mine?'Nothing here yet. Try another topic or search.':'Be the first to post! Share a cake you are proud of, or ask the community a question.'}<p style="margin:12px 0 0"><button class="btn primary" data-a="new">+ New Post</button></p></div>`}
+function row(p){const img=(p.images||[])[0],u=img&&URLS[img];
+ return `<a class="thr" href="#p=${esc(p.id)}"><span class="tth" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:(p.kind==='photo'?'📷':'💬')}</span><span style="min-width:0"><b>${pinned(p)?'<span class="pin">📌 Pinned</span>':''}<span class="notc">${esc(ptitle(p))}</span></b><span class="d">${ST.view!=='board'?esc(tname(p.topic))+' · ':''}<span class="notc">${p.team?'🎂 ':''}${esc(p.author)}</span> · ${esc(ago(p.created_at))}${p.kind==='photo'&&(p.images||[]).length>1?' · '+p.images.length+' photos':''}${badges(p)}</span></span><span class="tcount"><b>${p.comments}</b> ${p.comments===1?'reply':'replies'}<br>♥ ${p.likes}</span></a>`}
+function draw(){const f=$('list');if(!f)return;const short=ST.view==='home'&&!ST.q,list=short?ST.posts.slice(0,10):ST.posts;
+ f.innerHTML=list.length?list.map(row).join('')+(!short&&!ST.done?'<div class="more"><button class="btn" data-a="more">Show More</button></div>':'')
+  :`<div class="empty">${ST.q||ST.kind&&ST.view!=='home'?'Nothing matches. Try other words or a different filter.':ST.view==='mine'?'You have not posted yet.':'No posts here yet. Start the first one!'}<p style="margin:12px 0 0">${NEWB}</p></div>`}
 
 // ---------- New post
 let NP=null;
-function openNew(){NP={kind:'photo',topic:'show',title:'',body:'',imgs:[],design:null,designName:'',busy:false,team:false};drawNew()}
+function openNew(){NP={kind:'photo',topic:ST.view==='board'?ST.topic:(ST.view==='thread'&&CUR?CUR.topic:'show'),title:'',body:'',imgs:[],design:null,designName:'',busy:false,team:false};drawNew()}
 function drawNew(){const d=$('dlg');
  d.innerHTML=`<div class="dh"><div><h2>New Post</h2><p class="vmeta" style="margin:2px 0 0">Your first post is checked by our team before it goes live.</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
  <div class="db"><div class="seg" style="margin-bottom:12px">${[['photo','📷 Photo Post'],['thread','💬 Discussion']].map(([k,l])=>`<button type="button" data-nk="${k}" class="${NP.kind===k?'on':''}">${l}</button>`).join('')}</div>
@@ -186,23 +221,27 @@ async function submitNew(){keepNew();const m=$('n-msg');m.className='msg bad';
  NP.busy=true;drawNew();const s=await sess();const paths=[];
  try{for(const x of NP.imgs){const path=`${s.user.id}/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SB}/storage/v1/object/community/${path}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'image/jpeg','x-upsert':'false'},body:x.blob});if(!r.ok)throw new Error("A photo couldn't upload. Try a smaller one.");paths.push(path)}
   const out=await rpc('community_post_save',{p_id:null,p_kind:NP.kind,p_topic:NP.topic,p_title:NP.title,p_body:NP.body,p_images:paths,p_design:NP.design,p_design_name:NP.designName||null,p_as_team:!!NP.team});
-  closeM();toast(out.status==='live'?'Posted!':'Thanks! Your post shows once our team checks it.');if(out.status!=='live')ping();load(true)}
+  closeM();toast(out.status==='live'?'Posted!':'Thanks! Your post shows once our team checks it.');if(out.status!=='live')ping();if(out.id&&out.status==='live')location.hash='#p='+out.id;else route()}
  catch(e){NP.busy=false;drawNew();const mm=$('n-msg');mm.className='msg bad';mm.textContent=e.message}}
 
-// ---------- View a post
+// ---------- Read a thread
 let CUR=null;
-async function openPost(id){$('dlg').innerHTML='<div class="db"><p class="vmeta">Loading…</p></div>';$('modal').classList.add('on');
- try{CUR=await rpc('community_post_get',{p_id:id});if(!CUR){$('dlg').innerHTML='<div class="dh"><h2>Post not found</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="db"><p>It may have been removed.</p></div>';return}
-  await sign(CUR.images||[]);drawPost();if(location.hash!=='#p='+id)history.replaceState(null,'','#p='+id)}catch(e){$('dlg').innerHTML=`<div class="dh"><h2>Couldn't open the post</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="db"><p>${esc(e.message)}</p></div>`}}
-function drawPost(){const p=CUR;
- $('dlg').innerHTML=`<div class="dh"><div><h2>${esc(p.title||(p.kind==='photo'?'Cake Photo':'Discussion'))}</h2><p class="vmeta" style="margin:2px 0 0">${esc(p.author)} · ${esc(tname(p.topic))} · ${esc(ago(p.created_at))}${p.status==='pending'?' · <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' · <span class="badge hid">Hidden</span>':''}</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
- <div class="db">${(p.images||[]).length?`<div class="vimgs">${p.images.map(x=>URLS[x]?`<img src="${esc(URLS[x])}" alt="${esc(p.title||'Cake photo')}" loading="lazy">`:'').join('')}</div>`:''}
- ${p.body?`<p class="vbody">${esc(p.body)}</p>`:''}
- ${p.design?`<div class="dz"><div><b>${esc(p.design_name||'Studio design')}</b><span>Open a copy in your Studio and make it your own.</span></div><button type="button" class="btn primary" data-a="remix">Remix in Studio</button></div>`:''}
- <div class="acts"><button type="button" class="btn${p.liked?' on':''}" data-a="like"${p.status!=='live'?' disabled':''}>${p.liked?'♥ Liked':'♡ Like'} · ${p.likes}</button>${p.mine||p.admin?`<button type="button" class="btn" data-a="delpost">Delete</button>`:`<button type="button" class="btn" data-a="report">Report</button>`}${p.admin&&p.status!=='live'?`<button type="button" class="btn primary" data-a="approve">Approve</button>`:''}${p.admin&&p.status==='live'&&!p.mine?`<button type="button" class="btn" data-a="hide">Hide Post</button>`:''}</div>
- <h3 style="margin:0 0 8px;font-size:16px">Comments${p.comments.length?' · '+p.comments.length:''}</h3>
- <div class="cmts">${p.comments.map(c=>`<div class="cmt"><div class="h"><span><b>${esc(c.author)}</b> · ${esc(ago(c.created_at))}${c.status==='hidden'?' · <span class="badge hid">Hidden</span>':''}</span><span>${c.mine||p.admin?`<button class="lnk" data-delc="${esc(c.id)}">Delete</button>`:`<button class="lnk" data-repc="${esc(c.id)}">Report</button>`}</span></div><p>${esc(c.body)}</p></div>`).join('')||'<p class="vmeta">No comments yet.</p>'}</div>
- ${p.status==='live'?`<div class="cadd"><textarea id="c-body" maxlength="3000" placeholder="Add a comment" aria-label="Add a comment"></textarea><button type="button" class="btn primary" data-a="comment">Send</button></div>`:`<p class="vmeta">Comments open once the post is approved.</p>`}</div>`}
+async function thread(id,keep){ST.view='thread';if(!keep)app.innerHTML='<p class="empty">Loading…</p>';
+ try{CUR=await rpc('community_post_get',{p_id:id});if(!CUR){app.innerHTML='<p class="crumb"><a href="#">Community</a></p><div class="empty">This post was removed or does not exist.</div>';return}
+  await sign(CUR.images||[]);drawPost()}catch(e){app.innerHTML=`<p class="crumb"><a href="#">Community</a></p><div class="empty">${esc(e.message)}</div>`}}
+const openPost=id=>{if(location.hash==='#p='+id)thread(id,true);else location.hash='#p='+id};
+function drawPost(){const p=CUR,im=(p.images||[]).filter(x=>URLS[x]);
+ app.innerHTML=`<p class="crumb"><a href="#">Community</a> › <a href="#b=${esc(p.topic)}">${esc(tname(p.topic))}</a></p>
+ <article class="post"><h1><span class="notc">${esc(ptitle(p))}</span></h1><p class="vmeta"><span class="notc">${p.team?'🎂 ':''}${esc(p.author)}</span> · ${esc(ago(p.created_at))}${badges(p)}</p>
+ ${im.length?`<div class="vthumbs">${im.map((x,i)=>`<button type="button" class="zoom" data-zoom="${i}" aria-label="Enlarge photo ${i+1}"><img src="${esc(URLS[x])}" alt="${esc(p.title||'Cake photo')}" loading="lazy"></button>`).join('')}</div>`:''}
+ ${p.body?`<p class="vbody notc">${esc(p.body)}</p>`:''}
+ ${p.design?`<div class="dz"><div><b class="notc">${esc(p.design_name||'Studio design')}</b><span>Open a copy in your Studio and make it your own.</span></div><button type="button" class="btn primary" data-a="remix">🎨 Remix in Studio</button></div>`:''}
+ <div class="acts" style="margin:12px 0 0"><button type="button" class="btn${p.liked?' on':''}" data-a="like"${p.status!=='live'?' disabled':''}>${p.liked?'♥ Liked':'♡ Like'} · ${p.likes}</button>${p.mine||p.admin?`<button type="button" class="btn" data-a="delpost">🗑 Delete</button>`:`<button type="button" class="btn" data-a="report">⚑ Report</button>`}${p.admin&&p.status!=='live'?`<button type="button" class="btn primary" data-a="approve">Approve</button>`:''}${p.admin&&p.status==='live'&&!p.mine?`<button type="button" class="btn" data-a="hide">Hide Post</button>`:''}</div></article>
+ <div class="box replies"><div class="boxh">${p.comments.length?p.comments.length+(p.comments.length===1?' Reply':' Replies'):'Replies'}</div>
+ ${p.comments.map(c=>`<div class="cmt"><div class="h"><span><b class="notc">${esc(c.author)}</b> · ${esc(ago(c.created_at))}${c.status==='hidden'?' · <span class="badge hid">Hidden</span>':''}</span><span>${c.mine||p.admin?`<button class="lnk" data-delc="${esc(c.id)}">Delete</button>`:`<button class="lnk" data-repc="${esc(c.id)}">Report</button>`}</span></div><p class="notc">${esc(c.body)}</p></div>`).join('')||'<p class="vmeta" style="padding:10px 14px;margin:0">No replies yet. Be the first.</p>'}
+ <div class="replybox">${p.status==='live'?`<div class="cadd"><textarea id="c-body" maxlength="3000" placeholder="Write a reply" aria-label="Write a reply"></textarea><button type="button" class="btn primary" data-a="comment">Reply</button></div>`:`<p class="vmeta" style="margin:0">Replies open once the post is approved.</p>`}</div></div>`}
+function zoom(i){const p=CUR,x=(p.images||[]).filter(y=>URLS[y])[i];if(!x)return;
+ $('dlg').innerHTML=`<div class="dh"><h2>Photo ${i+1}</h2><button class="x" data-a="close" aria-label="Close">✕</button></div><div class="db"><img src="${esc(URLS[x])}" alt="${esc(p.title||'Cake photo')}" style="width:100%;border-radius:10px;display:block"></div>`;$('modal').classList.add('on')}
 function remix(){try{const j=JSON.stringify(CUR.design);const code='DCS1:'+btoa(unescape(encodeURIComponent(j)));localStorage.setItem('dcs-open-code',code);location.href='studio.html'}catch{toast("This design couldn't be opened")}}
 
 // ---------- Admin review
@@ -213,32 +252,32 @@ async function openReview(){$('dlg').innerHTML='<div class="db"><p class="vmeta"
   <h3 style="margin:14px 0 8px;font-size:16px">Reports · ${reps.length}</h3>${reps.map(r=>`<div class="rv"><div class="t"><b>${esc(r.comment?'Comment: “'+r.comment+'”':(r.title||'A post'))}</b><span>${esc(r.reason||'No reason given')} · reported by ${esc(r.reporter)} · ${esc(ago(r.created_at))}</span></div><span>${r.post_id?`<button class="btn" data-open="${esc(r.post_id)}">Open</button> `:''}<button class="btn" data-mod="hide" ${r.comment_id?`data-c="${esc(r.comment_id)}"`:`data-p="${esc(r.post_id)}"`}>Hide</button> <button class="btn" data-mod="dismiss" ${r.comment_id?`data-c="${esc(r.comment_id)}"`:`data-p="${esc(r.post_id)}"`}>Keep</button></span></div>`).join('')||'<p class="vmeta">No open reports.</p>'}</div>`}
  catch(e){$('dlg').innerHTML=`<div class="db"><p>${esc(e.message)}</p></div>`}}
 
-function closeM(){$('modal').classList.remove('on');CUR=null;NP=null;if(location.hash)history.replaceState(null,'',location.pathname)}
+function closeM(){$('modal').classList.remove('on');NP=null;if(location.hash==='#review')history.replaceState(null,'',location.pathname)}
 async function report(postId,commentId){const why=prompt('What is wrong with it? (spam, rude, off-topic…)');if(why===null)return;try{await rpc('community_report',{p_post:postId||null,p_comment:commentId||null,p_reason:why.slice(0,500)});ping();toast('Thanks. Our team will take a look.')}catch(e){toast(e.message)}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-open]');if(!b)return;
- if(b.dataset.kind!==undefined&&b.closest('.cmbar')){ST.kind=b.dataset.kind;shell();load(true);return}
- if(b.dataset.topic!==undefined){ST.topic=b.dataset.topic;shell();load(true);return}
- if(b.dataset.open){openPost(b.dataset.open);return}
+ if(b.dataset.kind!==undefined&&b.closest('.cmbar')){ST.kind=b.dataset.kind;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));load(true);return}
+ if(b.dataset.open){closeM();openPost(b.dataset.open);return}
+ if(b.dataset.zoom!==undefined){zoom(+b.dataset.zoom);return}
  if(b.dataset.nk){keepNew();NP.kind=b.dataset.nk;drawNew();return}
  if(b.dataset.rmimg){keepNew();NP.imgs.splice(+b.dataset.rmimg,1);drawNew();return}
- if(b.dataset.delc){if(!confirm('Delete this comment?'))return;try{await rpc('community_comment_delete',{p_id:b.dataset.delc});openPost(CUR.id)}catch(err){toast(err.message)}return}
+ if(b.dataset.delc){if(!confirm('Delete this comment?'))return;try{await rpc('community_comment_delete',{p_id:b.dataset.delc});thread(CUR.id,true)}catch(err){toast(err.message)}return}
  if(b.dataset.repc){report(null,b.dataset.repc);return}
- if(b.dataset.mod){try{await rpc('community_moderate',{p_post:b.dataset.p||null,p_comment:b.dataset.c||null,p_action:b.dataset.mod});toast({approve:'Approved',hide:'Hidden',dismiss:'Kept'}[b.dataset.mod]);openReview();load(true)}catch(err){toast(err.message)}return}
+ if(b.dataset.mod){try{await rpc('community_moderate',{p_post:b.dataset.p||null,p_comment:b.dataset.c||null,p_action:b.dataset.mod});toast({approve:'Approved',hide:'Hidden',dismiss:'Kept'}[b.dataset.mod]);openReview();if(ST.view!=='thread')route()}catch(err){toast(err.message)}return}
  const a=b.dataset.a;if(!a)return;
- if(a==='new')openNew();else if(a==='close')closeM();else if(a==='more')load(false);else if(a==='mine'){ST.mine=!ST.mine;shell();load(true)}else if(a==='review')openReview();
+ if(a==='new')openNew();else if(a==='close')closeM();else if(a==='more')load(false);else if(a==='review')openReview();
  else if(a==='pickdesign')pickDesign();else if(a==='nodesign'){keepNew();NP.design=null;NP.designName='';drawNew()}else if(a==='post')submitNew();
  else if(a==='remix')remix();else if(a==='report')report(CUR.id,null);
- else if(a==='like'){try{const on=!CUR.liked;CUR.likes=await rpc('community_like',{p_post:CUR.id,p_on:on});CUR.liked=on;drawPost();const fp=ST.posts.find(x=>x.id===CUR.id);if(fp){fp.likes=CUR.likes;draw()}}catch(err){toast(err.message)}}
- else if(a==='comment'){const t=$('c-body').value.trim();if(!t)return;b.disabled=true;try{const cid=await rpc('community_comment_add',{p_post:CUR.id,p_body:t});if(cid)fetch(SB+'/functions/v1/shop-notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ccomment',id:cid}),keepalive:true}).catch(()=>{});await openPost(CUR.id);const fp=ST.posts.find(x=>x.id===CUR.id);if(fp){fp.comments++;draw()}}catch(err){b.disabled=false;toast(err.message)}}
- else if(a==='delpost'){if(!confirm('Delete this post for good?'))return;try{await rpc('community_post_delete',{p_id:CUR.id});closeM();toast('Post deleted');load(true)}catch(err){toast(err.message)}}
- else if(a==='approve'||a==='hide'){try{await rpc('community_moderate',{p_post:CUR.id,p_comment:null,p_action:a});toast(a==='approve'?'Approved':'Hidden');openPost(CUR.id);load(true)}catch(err){toast(err.message)}}
+ else if(a==='like'){try{const on=!CUR.liked;CUR.likes=await rpc('community_like',{p_post:CUR.id,p_on:on});CUR.liked=on;drawPost()}catch(err){toast(err.message)}}
+ else if(a==='comment'){const t=$('c-body').value.trim();if(!t)return;b.disabled=true;try{const cid=await rpc('community_comment_add',{p_post:CUR.id,p_body:t});if(cid)fetch(SB+'/functions/v1/shop-notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'ccomment',id:cid}),keepalive:true}).catch(()=>{});await thread(CUR.id,true)}catch(err){b.disabled=false;toast(err.message)}}
+ else if(a==='delpost'){if(!confirm('Delete this post for good?'))return;try{const t=CUR.topic;await rpc('community_post_delete',{p_id:CUR.id});toast('Post deleted');location.hash='#b='+t}catch(err){toast(err.message)}}
+ else if(a==='approve'||a==='hide'){try{await rpc('community_moderate',{p_post:CUR.id,p_comment:null,p_action:a});toast(a==='approve'?'Approved':'Hidden');thread(CUR.id,true)}catch(err){toast(err.message)}}
 });
 document.addEventListener('change',e=>{if(e.target.id==='n-files'){addFiles(e.target.files);e.target.value=''}if(e.target.id==='n-design')chooseDesign(e.target.value)});
-let qT;document.addEventListener('input',e=>{if(e.target.id==='q'){ST.q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>load(true),350)}});
+let qT;document.addEventListener('input',e=>{if(e.target.id==='q'){ST.q=e.target.value;if(ST.view==='home'){$('bbox').hidden=!!ST.q.trim();$('listH').textContent=ST.q.trim()?'Search Results':'Latest Activity'}clearTimeout(qT);qT=setTimeout(()=>load(true),350)}});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('on'))closeM()});
-window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#p=([0-9a-f-]{36})$/i);if(m&&(!CUR||CUR.id!==m[1]))openPost(m[1])});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#review')route()});
 boot();
 })();
 </script>
