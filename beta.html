@@ -47,6 +47,8 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 .send .btn{min-height:48px;padding:0 24px;font-weight:600}
 .st{font-size:14px}.st.bad{color:#b3261e}.st.good{color:#22703c}
 .chips{border:0;padding:0;margin:0}
+.fgrid [hidden]{display:none!important}
+.qh{font:600 19px Fraunces,Georgia,serif;margin:10px 0 -4px;padding-top:12px;border-top:1px solid #f0dbe6}
 .chips legend{font-weight:600;font-size:14px;margin-bottom:8px;padding:0}.chips legend i{font-style:normal;font-weight:400;color:var(--muted)}
 .chipset{display:flex;flex-wrap:wrap;gap:8px}
 .chip{position:relative;flex-direction:row!important;font-weight:500!important;background:none!important;padding:0!important;border-radius:999px}
@@ -122,17 +124,28 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   <div class="perk"><b>You shape what's next</b><p>Tell us what you need. Beta artists' ideas go to the top of our list.</p></div>
  </section>
  <section class="card bform" id="apply">
-  <h2>Ask to join</h2>
-  <p class="sub">Spots are limited. We'll email you if there's a place for you.</p>
+  <h2>Ask to Join</h2>
+  <p class="sub">Spots are limited. These questions help us build a well-rounded team, from artists who love new tech to ones who just want it simple. Takes about 2 minutes.</p>
   <form id="bForm" class="fgrid" novalidate>
    <div class="row2"><label>Your name<input name="name" autocomplete="name" maxlength="100" required></label><label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
    <div class="row2"><label>Business name<input name="business" maxlength="120" autocomplete="organization" required></label><label>Instagram or website<input name="social" maxlength="200" placeholder="@yourbakery" required></label></div>
-   <fieldset class="chips"><legend>What cakes do you make most? <i>Pick all that fit.</i></legend><div class="chipset"><label class="chip"><input type="checkbox" name="cakes" value="Wedding"><span>Wedding</span></label><label class="chip"><input type="checkbox" name="cakes" value="Birthday"><span>Birthday</span></label><label class="chip"><input type="checkbox" name="cakes" value="Kids and baby"><span>Kids and baby</span></label><label class="chip"><input type="checkbox" name="cakes" value="Sculpted and 3D"><span>Sculpted and 3D</span></label><label class="chip"><input type="checkbox" name="cakes" value="Cupcakes and treats"><span>Cupcakes and treats</span></label><label class="chip"><input type="checkbox" name="cakes" value="Cookies"><span>Cookies</span></label><label class="chip"><input type="checkbox" name="cakes" value="Holiday and seasonal"><span>Holiday and seasonal</span></label><label class="chip"><input type="checkbox" name="cakes" value="Something else"><span>Something else</span></label></div></fieldset>
+   <label>City and state<input name="place" maxlength="80" autocomplete="address-level2" placeholder="Tupelo, MS" required></label>
+   <h3 class="qh">Your Cakes</h3>
+      <fieldset class="chips"><legend>What cakes do you make most? <i>Pick all that fit.</i></legend><div class="chipset"><label class="chip"><input type="checkbox" name="cakes" value="Wedding"><span>Wedding</span></label><label class="chip"><input type="checkbox" name="cakes" value="Birthday"><span>Birthday</span></label><label class="chip"><input type="checkbox" name="cakes" value="Kids and baby"><span>Kids and baby</span></label><label class="chip"><input type="checkbox" name="cakes" value="Sculpted and 3D"><span>Sculpted and 3D</span></label><label class="chip"><input type="checkbox" name="cakes" value="Cupcakes and treats"><span>Cupcakes and treats</span></label><label class="chip"><input type="checkbox" name="cakes" value="Cookies"><span>Cookies</span></label><label class="chip"><input type="checkbox" name="cakes" value="Holiday and seasonal"><span>Holiday and seasonal</span></label><label class="chip"><input type="checkbox" name="cakes" value="Something else"><span>Something else</span></label></div></fieldset>
+   <fieldset class="chips"><legend>About how many cakes do you make a month?</legend><div class="chipset"><label class="chip"><input type="radio" name="volume" value="1-5"><span>1–5</span></label><label class="chip"><input type="radio" name="volume" value="6-15"><span>6–15</span></label><label class="chip"><input type="radio" name="volume" value="16-40"><span>16–40</span></label><label class="chip"><input type="radio" name="volume" value="More than 40"><span>More than 40</span></label></div></fieldset>
+   <h3 class="qh">How You Work Today</h3>
+   <fieldset class="chips"><legend>How do you take orders now? <i>Pick all that fit.</i></legend><div class="chipset"><label class="chip"><input type="checkbox" name="orders" value="Instagram or Facebook messages"><span>Instagram or Facebook messages</span></label><label class="chip"><input type="checkbox" name="orders" value="Texts and calls"><span>Texts and calls</span></label><label class="chip"><input type="checkbox" name="orders" value="Email"><span>Email</span></label><label class="chip"><input type="checkbox" name="orders" value="Paper or a notebook"><span>Paper or a notebook</span></label><label class="chip"><input type="checkbox" name="orders" value="A website form"><span>A website form</span></label><label class="chip"><input type="checkbox" name="orders" value="Another baking app"><span>Another baking app</span></label></div></fieldset>
+   <label class="appq" hidden>Which app?<input name="app" maxlength="80" placeholder="For example, BakeGenie or Castiron"></label>
+   <fieldset class="chips"><legend>How do you show clients a design before you bake?</legend><div class="chipset"><label class="chip"><input type="radio" name="show" value="Sketches"><span>Sketches</span></label><label class="chip"><input type="radio" name="show" value="Photos of other cakes"><span>Photos of other cakes</span></label><label class="chip"><input type="radio" name="show" value="Digital mockups"><span>Digital mockups</span></label><label class="chip"><input type="radio" name="show" value="I describe it in words"><span>I describe it in words</span></label><label class="chip"><input type="radio" name="show" value="Something else"><span>Something else</span></label></div></fieldset>
    <fieldset class="chips"><legend>What will you use it on?</legend><div class="chipset"><label class="chip"><input type="radio" name="devices" value="Phone" required><span>Phone</span></label><label class="chip"><input type="radio" name="devices" value="Tablet" required><span>Tablet</span></label><label class="chip"><input type="radio" name="devices" value="Computer" required><span>Computer</span></label><label class="chip"><input type="radio" name="devices" value="A mix" required><span>A mix</span></label></div></fieldset>
+   <fieldset class="chips"><legend>How do you feel about new apps? <i>Every answer is welcome. We want a mix.</i></legend><div class="chipset"><label class="chip"><input type="radio" name="tech" value="I keep it simple"><span>I keep it simple</span></label><label class="chip"><input type="radio" name="tech" value="I'm comfortable"><span>I'm comfortable</span></label><label class="chip"><input type="radio" name="tech" value="I love trying new tech"><span>I love trying new tech</span></label></div></fieldset>
+   <h3 class="qh">What You Want</h3>
+   <fieldset class="chips"><legend>What matters most to you in an app? <i>Pick up to 3.</i></legend><div class="chipset"><label class="chip"><input type="checkbox" name="wants" value="Easy to learn"><span>Easy to learn</span></label><label class="chip"><input type="checkbox" name="wants" value="Fast on my phone"><span>Fast on my phone</span></label><label class="chip"><input type="checkbox" name="wants" value="Saves me time"><span>Saves me time</span></label><label class="chip"><input type="checkbox" name="wants" value="Looks beautiful"><span>Looks beautiful</span></label><label class="chip"><input type="checkbox" name="wants" value="Impresses my clients"><span>Impresses my clients</span></label><label class="chip"><input type="checkbox" name="wants" value="Helps me price cakes"><span>Helps me price cakes</span></label><label class="chip"><input type="checkbox" name="wants" value="Lots of features"><span>Lots of features</span></label></div></fieldset>
+   <fieldset class="chips"><legend>How much time could you give us each week? <i>Trying it on real orders and telling us what you think.</i></legend><div class="chipset"><label class="chip"><input type="radio" name="time" value="About 15 minutes"><span>About 15 minutes</span></label><label class="chip"><input type="radio" name="time" value="About 30 minutes"><span>About 30 minutes</span></label><label class="chip"><input type="radio" name="time" value="An hour or more"><span>An hour or more</span></label></div></fieldset>
    <label>Why do you want to try it?<textarea name="why" maxlength="1500" required placeholder="Tell us how you show clients their cake today, and what you'd love to be easier."></textarea></label>
    <p class="note">Everything here is saved to your Dream Cake Builder account if you join, so you won't need to tell us twice.</p>
    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-   <div class="send"><button class="btn primary" type="submit">Ask to join the beta</button><p class="st" id="bStatus" role="status" aria-live="polite"></p></div>
+   <div class="send"><button class="btn primary" type="submit">Ask to Join the Beta</button><p class="st" id="bStatus" role="status" aria-live="polite"></p></div>
   </form>
  </section>
 </main>
@@ -167,14 +180,23 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
     if(window.DCBAuth)await DCBAuth.signInWithPassword(j.email||email,a.value);
     document.getElementById('bSetup').hidden=true;W.hidden=false;document.getElementById('bHi').textContent="You're all set! You're signed in.";try{history.replaceState(null,'','beta')}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
    catch(err){b.disabled=false;st.className='st bad';st.textContent='Your password was saved, but signing in didn’t finish. Go to the Account page and sign in with your email and new password.'}})}
- const f=document.getElementById('bForm'),st=document.getElementById('bStatus'),btn=f.querySelector('button');const say=(t,c)=>{st.textContent=t;st.className='st '+(c||'')};
- f.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),d=Object.fromEntries(fd);d.cakes=fd.getAll('cakes');d.action='apply';
+ const f=document.getElementById('bForm'),st=document.getElementById('bStatus'),btn=f.querySelector('button');
+ f.addEventListener('change',e=>{if(e.target.name==='wants'){const on=f.querySelectorAll('[name=wants]:checked');if(on.length>3){e.target.checked=false;say('Pick up to 3.','bad')}}
+  if(e.target.name==='orders')f.querySelector('.appq').hidden=!f.querySelector('[name=orders][value="Another baking app"]').checked});const say=(t,c)=>{st.textContent=t;st.className='st '+(c||'')};
+ f.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),d=Object.fromEntries(fd);d.cakes=fd.getAll('cakes');d.orders=fd.getAll('orders');d.wants=fd.getAll('wants');d.action='apply';
   if(!d.name.trim())return say('Add your name.','bad'),f.name.focus();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()))return say('Check your email address.','bad'),f.email.focus();
   if(!d.business.trim())return say('Add your business name.','bad'),f.business.focus();
   if(!d.social.trim())return say('Add your Instagram or website.','bad'),f.social.focus();
+  if(!d.place.trim())return say('Add your city and state.','bad'),f.place.focus();
   if(!d.cakes.length)return say('Pick at least one kind of cake you make.','bad'),f.querySelector('[name=cakes]').focus();
+  if(!d.volume)return say('Pick about how many cakes you make a month.','bad'),f.querySelector('[name=volume]').focus();
+  if(!d.orders.length)return say('Pick how you take orders now.','bad'),f.querySelector('[name=orders]').focus();
+  if(!d.show)return say('Pick how you show clients a design.','bad'),f.querySelector('[name=show]').focus();
   if(!d.devices)return say("Pick what you'll use it on.",'bad'),f.querySelector('[name=devices]').focus();
+  if(!d.tech)return say('Pick how you feel about new apps.','bad'),f.querySelector('[name=tech]').focus();
+  if(!d.wants.length)return say('Pick what matters most to you in an app.','bad'),f.querySelector('[name=wants]').focus();
+  if(!d.time)return say('Pick how much time you could give us.','bad'),f.querySelector('[name=time]').focus();
   if(d.why.trim().length<10)return say("Tell us a little about why you'd like to try it.",'bad'),f.why.focus();
   btn.disabled=true;say('Sending…');
   try{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
