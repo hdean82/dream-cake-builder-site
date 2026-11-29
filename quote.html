@@ -223,7 +223,8 @@ new MutationObserver(()=>sigInit()).observe(document.body,{childList:true,subtre
 // Pay by card straight to the cake artist (Stripe), when they've switched it on.
 let PAY=null,PAID=null;
 const fm=c=>'$'+(c/100).toFixed(2);
-async function payCall(body){const r=await fetch(`${SB}/functions/v1/shop-pay`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Payments are unavailable right now.');return j}
+let PAYFN='shop-pay';
+async function payCall(body,fn){const r=await fetch(`${SB}/functions/v1/${fn||PAYFN}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Payments are unavailable right now.');return j}
 let TIP={pct:0,custom:''},TIPPED=0;
 function tipCents(){if(!PAY||!PAY.tips||PAY.deposit)return 0;if(TIP.pct==='c'){const v=Math.round(parseFloat(String(TIP.custom).replace(/[^0-9.]/g,''))*100)||0;return Math.max(0,Math.min(v,PAY.balance,100000))}return Math.round(PAY.balance*(+TIP.pct||0)/100)}
 function tipHtml(){const o=[[0,'No tip'],[10,'10%'],[15,'15%'],[20,'20%'],['c','Custom']];const t=tipCents();
@@ -255,11 +256,14 @@ function payDraw(){schedDraw();const box=$('payBox');if(!box)return;const d=Q.do
  box.innerHTML=h;document.querySelectorAll('.payjump').forEach(x=>{x.hidden=!(PAY&&PAY.enabled&&(PAY.deposit||PAY.balance)&&!d.cancelled);const bt=x.querySelector('button');if(bt)bt.textContent=PAY&&PAY.deposit?'Pay your deposit now':'Pay now'})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-payjump]')){const pb=$('payBox');if(pb)pb.scrollIntoView({behavior:'smooth',block:'center'})}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;const m=$('payMsg');document.querySelectorAll('[data-pay]').forEach(x=>x.disabled=true);b.textContent='Opening secure checkout…';
- try{const tip=b.dataset.pay==='balance'?tipCents():0;const j=await payCall({action:'checkout',token,what:b.dataset.pay,...(tip?{tip}:{})});if(!/^https:\/\/checkout\.stripe\.com\//.test(j.url||''))throw new Error('Payments are unavailable right now.');location.href=j.url}
+ try{const tip=b.dataset.pay==='balance'?tipCents():0;const j=await payCall({action:'checkout',token,what:b.dataset.pay,...(tip?{tip}:{})});if(!/^https:\/\/(checkout\.stripe\.com|([a-z0-9-]+\.)*(square\.link|squareup\.com|squareupsandbox\.com|square\.site))\//.test(j.url||''))throw new Error('Payments are unavailable right now.');location.href=j.url}
  catch(err){if(m)m.textContent=err.message;payDraw()}});
 async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.get('paid')||'';
   if(/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid)){const j=await payCall({action:'confirm',token,session:sid}).catch(()=>null);if(j&&j.ok){PAID=j.amount-(j.tip||0);TIPPED=j.tip||0;if(Q&&Q.status==='sent'){Q.status='approved';Q.responded_at=new Date().toISOString();draw()}}try{history.replaceState(null,'',location.pathname+'?t='+token)}catch{}}
-  PAY=await payCall({action:'options',token}).catch(()=>null);payDraw()}catch{}}
+  if(u.get('sq')){const j=await payCall({action:'confirm',token},'square-connect').catch(()=>null);if(j&&j.ok){PAID=j.amount-(j.tip||0);TIPPED=j.tip||0;if(Q&&Q.status==='sent'){Q.status='approved';Q.responded_at=new Date().toISOString();draw()}}try{history.replaceState(null,'',location.pathname+'?t='+token)}catch{}}
+  PAY=await payCall({action:'options',token},'shop-pay').catch(()=>null);
+  if(!(PAY&&PAY.enabled)){const sq=await payCall({action:'options',token},'square-connect').catch(()=>null);if(sq&&sq.enabled){PAY=sq;PAYFN='square-connect'}}
+  payDraw()}catch{}}
 (async()=>{
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
  try{Q=await rpc('shop_quote_view',{p_token:token});
