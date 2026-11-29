@@ -35,6 +35,7 @@
       else if (raw.includes('not confirmed')) msg = 'Please confirm your email first. Check your inbox for the link.';
       else if (raw.includes('rate') || res.status === 429) msg = 'Too many tries. Please wait a minute and try again.';
       else if (raw.includes('signups not allowed') || raw.includes('user not found')) msg = 'We couldn’t find an account for that email.';
+      else if (raw.includes('totp') || raw.includes('invalid code') || raw.includes('mfa_verification')) msg = 'That code didn’t work. Use the newest 6-digit code in your app.';
       else if (raw.includes('password')) msg = data.msg || data.message || msg;
       const e = new Error(msg); e.status = res.status; throw e;
     }
@@ -91,6 +92,31 @@
     history.replaceState(null, '', location.pathname + location.search);
     return h.get('type') || 'signin';
   }
+  // Two-step sign-in (authenticator app codes).
+  const claims = t => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return {}; } };
+  async function mfaStatus() {
+    const s = await session(); if (!s) return null;
+    const u = await call('user', { method: 'GET', token: s.access_token }); write({ ...read(), user: u });
+    const all = (u.factors || []).filter(f => f.factor_type === 'totp'), verified = all.filter(f => f.status === 'verified');
+    const aal = claims(read().access_token).aal || 'aal1';
+    return { aal, verified, pending: all.filter(f => f.status !== 'verified'), needCode: verified.length > 0 && aal !== 'aal2' };
+  }
+  async function mfaEnroll() {
+    const st = await mfaStatus(); if (!st) throw new Error('Please sign in again.');
+    for (const f of st.pending) { try { await call('factors/' + f.id, { method: 'DELETE', token: read().access_token }); } catch { /* old unfinished setup */ } }
+    return call('factors', { body: { factor_type: 'totp', friendly_name: 'Authenticator app' }, token: read().access_token });
+  }
+  async function mfaVerify(id, code) {
+    const s = await session(); if (!s) throw new Error('Please sign in again.');
+    const c = await call('factors/' + id + '/challenge', { body: {}, token: s.access_token });
+    const d = await call('factors/' + id + '/verify', { body: { challenge_id: c.id, code: String(code).replace(/\D/g, '') }, token: s.access_token });
+    write({ ...read(), ...d }); return read();
+  }
+  async function mfaRemove(id) {
+    const s = await session(); if (!s) throw new Error('Please sign in again.');
+    await call('factors/' + id, { method: 'DELETE', token: s.access_token });
+    try { const d = await call('token?grant_type=refresh_token', { body: { refresh_token: read().refresh_token } }); write(d); } catch { /* keeps working */ }
+  }
   // Call a database function as the signed-in person.
   async function rpc(fn, body = {}) {
     const s = await session();
@@ -103,5 +129,5 @@
     return res.json();
   }
 
-  window.DCBAuth = { session, signInWithPassword, sendLink, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
+  window.DCBAuth = { mfaStatus, mfaEnroll, mfaVerify, mfaRemove, session, signInWithPassword, sendLink, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
 })();

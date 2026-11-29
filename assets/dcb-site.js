@@ -509,3 +509,24 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
+
+// Two-step sign-in: a signed-in account that has it turned on must enter its code before using the site.
+(() => {
+  if (/\/account(\.html)?$/.test(location.pathname)) return;
+  const STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
+  let s = null; try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  if (!s || !s.access_token) return;
+  let aal = 'aal1'; try { aal = JSON.parse(atob(s.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; } catch (e) {}
+  if (aal === 'aal2') return;
+  const key = 'dcb-mfa-chk', mark = s.access_token.slice(-16);
+  try { if (sessionStorage.getItem(key) === mark) return; } catch (e) {}
+  const u = s.user && Array.isArray(s.user.factors) ? s.user : null;
+  const go = user => {
+    const need = (user.factors || []).some(f => f.factor_type === 'totp' && f.status === 'verified');
+    if (need) location.replace('/account?next=' + encodeURIComponent(location.pathname.replace(/^\//, '') + location.search + location.hash));
+    else try { sessionStorage.setItem(key, mark); } catch (e) {}
+  };
+  if (u) { go(u); return; }
+  fetch('https://gcorvodfcxhumesttwvj.supabase.co/auth/v1/user', { headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', Authorization: 'Bearer ' + s.access_token } })
+    .then(r => r.ok ? r.json() : null).then(user => { if (user) go(user); }).catch(() => {});
+})();
