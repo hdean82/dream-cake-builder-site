@@ -2,6 +2,7 @@
 // Signs in as Health Check Robot A (sign-in handed out by the robot-pass function, which only answers this repo's
 // GitHub runs), unlocks Orders the same way a beta artist does, then opens each page at phone and desktop size.
 // Any page error, broken page or missing piece is a failure. Screenshots land in ./browser-check for the run.
+// Studio: stuck-on-Preheating fix (import map before modulepreload) confirmed by this check.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
