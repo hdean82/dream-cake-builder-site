@@ -406,6 +406,7 @@ html.viewer .movepad{display:none}
 #proofBtn[hidden],#reviewBtn[hidden],#sendShopBtn[hidden],#sendQuoteAct[hidden]{display:none!important}
 .sendpop{position:fixed;z-index:10000;min-width:230px;padding:6px;border-radius:14px;background:#fffaf5;border:1px solid var(--line);box-shadow:0 10px 30px rgba(75,16,61,.18);display:flex;flex-direction:column;gap:2px}.sendpop button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit;color:var(--ink)}.sendpop button:hover,.sendpop button:focus-visible{background:#fbeaf3}.sendpop .spi{font-size:18px;width:24px;text-align:center}.sendpop b{display:block;font-size:14px}.sendpop small{display:block;font-size:12px;color:var(--muted)}
 .librecent{margin:4px 0 10px}.librecent .libsec{margin:0 0 6px}.librow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;overscroll-behavior-x:contain}.librow .libtile{flex:0 0 78px}
+.numstarts{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;overscroll-behavior-x:contain;scrollbar-width:thin}.numst{flex:0 0 96px;display:flex;flex-direction:column;gap:4px;align-items:stretch;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit}.numst.on{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose-soft)}.numst .nsimg{display:block;height:68px;border-radius:8px;background:#efe9ea center/cover no-repeat}.numst .nsn{font-size:11.5px;line-height:1.2;color:var(--ink);text-align:center;min-height:2.4em}
 </style>
 <style>
 /* Side-scrolling toolbars scroll only themselves, never the whole page */
@@ -4557,6 +4558,11 @@ function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.
  let p=$('#p-tiers');p.innerHTML='';
  p.append(H3('Cake type'));p.appendChild(seg({tiered:'Tiered cake',number:'Number or letter cake'},design.cakeType==='number'?'number':'tiered',v=>commit(d=>{d.cakeType=v==='number'?'number':'tiered';if(v==='number'){d.number={text:(d.number&&d.number.text)||'1',height:12,layers:2,cake:'vanilla',cream:'#fbf7f1',style:'frosted',kissSize:1};d.themeKey=null;d.topper='none';d.tiers=[newTier(8,5,{decor:[]})];sel=0}})));
  if(design.cakeType==='number'){const N=design.number||{},setN=(k,v,rb=true)=>commit(d=>{d.number={...(d.number||{}),[k]:v}},{rebuild:rb});
+  {// Starting styles: tap one to dress this number in a ready-made look, keeping the number or letters typed here.
+   const KS=['numplain','numnaked','numfloral','numfruit','numsprinkle','numcandy','numchoc','numunicorn','numcarnival','num30','num1','letter'].map(k=>THEMES.find(t=>t.key===k)).filter(Boolean);
+   if(KS.length){p.append(H3('Start From a Style','Tap a look to start from it. Your number or letters stay the same.'));const row=p.appendChild(el('<div class="numstarts"></div>'));
+    KS.forEach(th=>{const b=el('<button type="button" class="numst"><span class="nsimg"></span><span class="nsn"></span></button>');b.querySelector('.nsn').textContent=th.name.replace(/ Number( Cake)?$/,'').replace(/^Plain /,'');if(STATIC_THUMBS.has(th.key))b.querySelector('.nsimg').style.backgroundImage='url(/assets/themes/'+th.key+'.jpg)';if(design.themeKey===th.key)b.classList.add('on');
+     b.onclick=()=>{const keep=(design.number&&design.number.text)||'1';applyTheme(th);commit(d=>{if(d.number)d.number={...d.number,text:keep}});renderPanels()};row.appendChild(b)})}}
   p.append(H3('Number or letters','Up to 3 characters, for example 1, 30, 18 or AB.','number'));const ni=el('<input type="text" maxlength="3" placeholder="1">');ni.value=N.text||'1';ni.dataset.focus='number';ni.onchange=()=>setN('text',(ni.value||'1').toUpperCase().slice(0,3));p.appendChild(ni);
   p.append(H3('Size'));p.appendChild(slider('Height',N.height||12,8,18,1,v=>v+'" tall',v=>setN('height',v)));
   p.append(H3('Layers'));p.appendChild(seg({1:'1 layer',2:'2 layers'},String(N.layers===1?1:2),v=>setN('layers',+v)));
