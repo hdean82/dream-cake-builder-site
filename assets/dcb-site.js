@@ -318,7 +318,7 @@
       document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') d.open = false; });
     }
-    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => { const m = document.createElement('div'); m.className = 'dcb-privm'; m.innerHTML = '<small>Private pages</small>' + html; p.appendChild(m); });
+    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => { const m = document.createElement('div'); m.className = 'dcb-privm'; m.innerHTML = '<small>Private pages</small>' + html; p.insertBefore(m, p.querySelector('.dcb-out')); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
   new MutationObserver(add).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -529,4 +529,32 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   if (u) { go(u); return; }
   fetch('https://gcorvodfcxhumesttwvj.supabase.co/auth/v1/user', { headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', Authorization: 'Bearer ' + s.access_token } })
     .then(r => r.ok ? r.json() : null).then(user => { if (user) go(user); }).catch(() => {});
+})();
+
+// Sign Out in every menu (site menu, Studio menu, Orders app) for anyone signed in.
+(() => {
+  const STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
+  const signedIn = () => { try { const s = JSON.parse(localStorage.getItem(STORE)); return !!(s && s.access_token); } catch (e) { return false; } };
+  const ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>';
+  const add = () => {
+    if (!signedIn()) return;
+    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
+      if (p.querySelector('.dcb-out')) return;
+      const a = document.createElement('a'); a.href = '/account'; a.className = 'dcb-out'; a.setAttribute('data-signout', '');
+      a.style.cssText = 'display:flex;align-items:center;gap:8px;border-top:1px dashed #e3a8c7;margin-top:6px;padding-top:10px';
+      a.innerHTML = ICON + 'Sign Out'; p.appendChild(a);
+    });
+  };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-signout]'); if (!b) return;
+    e.preventDefault(); b.style.opacity = '.6';
+    try {
+      if (!window.DCBAuth) await new Promise(res => { const s = document.createElement('script'); s.src = '/assets/dcb-auth.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+      if (window.DCBAuth) await window.DCBAuth.signOut(); else localStorage.removeItem(STORE);
+    } catch (err) { try { localStorage.removeItem(STORE); } catch (e2) {} }
+    location.href = '/account';
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+  window.addEventListener('dcb-auth', add);
+  setTimeout(add, 1500);
 })();
