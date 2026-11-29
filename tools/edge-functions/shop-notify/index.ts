@@ -12,6 +12,7 @@
 // emailed once and only while it is fresh, so the endpoint can't be used to spam.
 // Automatic customer emails respect each customer's Send/Skip choices and carry the artist's logo.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { btn, bodyHtml, frame } from "./frame.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const okOrigin = (o: string | null) =>
@@ -21,20 +22,17 @@ const EMAIL = /^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/;
 const LOGO = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/;
 const plain = (v: unknown) => String(v || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(div|p|li)>/gi, "\n").replace(/<li>/gi, "• ").replace(/<[^>]+>/g, "")
   .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim();
-// Keep the light pink look when a phone is in dark mode (Apple Mail and most apps honor this).
-const LIGHT = `<head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head>`;
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
 function shell(title: string, inner: string, button?: [string, string]) {
-  return `<!doctype html><html>${LIGHT}<body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d">
-<div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55">
-<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:#c12c7e;margin-bottom:10px">${esc(title)}</div>${inner}
-${button ? `<p style="margin:18px 0 0"><a href="${button[1]}" style="background:#c12c7e;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600;display:inline-block">${esc(button[0])}</a></p>` : ""}
-</div><p style="text-align:center;font-size:11px;color:#79536e;margin:14px 0 0">Dream Cake Builder · Turn these emails off in Orders → Preferences → Notifications</p></body></html>`;
+  const t = `<div class="e-ac" style="font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;color:#c12c7e;margin:0 0 10px">${esc(title)}</div>`;
+  return frame({ accent: "#c12c7e", biz: "Dream Cake Builder", logo: false, inner: t + inner + (button ? `<p style="margin:18px 0 8px">${btn(button[1], button[0], "#c12c7e")}</p>` : ""),
+    foot: "Dream Cake Builder · Turn these emails off in Orders → Studio Settings → Notifications" });
 }
 
 async function recipient(businessId: string) {
@@ -98,15 +96,7 @@ function fillTpl(str: string, v: Record<string, string>) {
     .join("\n").replace(/\{\{([A-Z_]+)\}\}/g, (_m, k) => (k in v ? v[k] : "")).replace(/\n{3,}/g, "\n\n").trim();
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean) {
-  const body = esc(text).replace(/(https:\/\/[^\s<]+)/g, `<a href="$1" style="color:${accent}">$1</a>`)
-    .split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${p.replace(/\n/g, "<br>")}</p>`).join("");
-  const head = logo
-    ? `<div style="text-align:center;margin:0 0 16px"><img src="cid:logo" alt="${esc(biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:inline-block;border:0"></div>`
-    : `<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:${accent};margin-bottom:14px">${esc(biz)}</div>`;
-  return `<!doctype html><html>${LIGHT}<body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d">
-<div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:24px 22px;font-size:15px;line-height:1.55">
-${head}${body}</div>
-<p style="text-align:center;font-size:11px;color:#79536e;margin:14px 0 0">Sent with Dream Cake Builder</p></body></html>`;
+  return frame({ accent, biz, logo, inner: bodyHtml(text, accent), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 // The customer's own Send/Skip choice for an automatic email (set on their profile in Orders).
 function skipped(d: any, o: any, tplId: string) {

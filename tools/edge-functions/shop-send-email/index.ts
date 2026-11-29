@@ -3,6 +3,7 @@
 // "<Business name> <hello@dreamcakebuilder.com>" with replies going to the artist.
 // If the artist added a logo, it is embedded at the top of the email (inline image, cid:logo).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { btn, bodyHtml, frame } from "./frame.ts";
 
 const ORIGINS = new Set([
   "https://dreamcakebuilder.com",
@@ -14,22 +15,12 @@ const EMAIL = /^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/;
 const DAILY_LIMIT = 150;
 const LOGO = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/;
 
-// Keep the light pink look when a phone is in dark mode (Apple Mail and most apps honor this).
-const LIGHT = `<head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head>`;
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
+
 function html(text: string, biz: string, accent: string, logo: boolean) {
-  const body = esc(text)
-    .replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" style="color:' + accent + '">$1</a>')
-    .split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${p.replace(/\n/g, "<br>")}</p>`).join("");
-  const head = logo
-    ? `<div style="text-align:center;margin:0 0 16px"><img src="cid:logo" alt="${esc(biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:inline-block;border:0"></div>`
-    : `<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:${accent};margin-bottom:14px">${esc(biz)}</div>`;
-  return `<!doctype html><html>${LIGHT}<body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d">
-<div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:24px 22px;font-size:15px;line-height:1.55">
-${head}${body}</div>
-<p style="text-align:center;font-size:11px;color:#79536e;margin:14px 0 0">Sent with Dream Cake Builder</p></body></html>`;
+  return frame({ accent, biz, logo, inner: bodyHtml(text, accent), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 
 Deno.serve(async (req) => {
