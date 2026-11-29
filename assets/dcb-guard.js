@@ -25,7 +25,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function pass(form) {
     let t = tok[form] || '';
-    for (let i = 0; i < 40 && !t && window.turnstile && wid[form] != null; i++) { await sleep(200); t = tok[form] || window.turnstile.getResponse(wid[form]) || ''; }
+    for (let i = 0; i < 50 && !t && window.turnstile && wid[form] != null; i++) { await sleep(200); t = tok[form] || window.turnstile.getResponse(wid[form]) || ''; }
+    if (!t && window.turnstile && wid[form] != null) throw new Error('Tap the “I’m not a robot” box just above the button, then send again.');
     const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form, token: t }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     tok[form] = ''; try { if (window.turnstile && wid[form] != null) window.turnstile.reset(wid[form]); } catch (e) {}
