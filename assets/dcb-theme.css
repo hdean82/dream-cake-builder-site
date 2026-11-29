@@ -141,3 +141,12 @@ input,select,textarea{max-width:100%;min-width:0}
   input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
   select{-webkit-appearance:none;appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2379536e' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
 }
+
+/* Beta Artists: phone header bar + top of the menu */
+.mbeta{display:none}
+.menu-panel a.mpbeta{background:#c12c7e;color:#fff;font-weight:700;margin-bottom:4px}
+.menu-panel a.mpbeta:hover{background:#9a1b5f;color:#fff}
+@media (max-width:860px){
+  .mbeta{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:1;height:38px;padding:0 12px;background:#c12c7e;color:#fff;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
+  .mbeta b{background:#fff;color:#9a1b5f;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+}

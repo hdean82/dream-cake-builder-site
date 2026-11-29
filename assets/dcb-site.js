@@ -492,3 +492,20 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   window.DCBTitle = (s) => String(s).split(/(\s+)/).map((t, i, a) => /[A-Za-z]/.test(t) ? word(t, i === 0 || i === a.length - 1) : t).join('');
 })();
+
+// Beta Artists: a pink "Now picking Beta Artists · Apply" bar under the phone header, and a button at the top of the menu.
+(() => {
+  const page = (location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index').split('/').pop() || 'index';
+  if (!['index', 'contact', 'pricing', 'privacy', 'terms', 'community', 'account', '404', 'coming-soon', 'leave-list'].includes(page)) return;
+  try { if (localStorage.getItem('dcb-beta-code') || sessionStorage.getItem('dcb-beta-auth') === '1') return; } catch (e) {}
+  const add = () => {
+    const head = document.querySelector('.site-head .head-in'), menu = head && head.querySelector('.menu');
+    if (!head || !menu || head.querySelector('.mbeta')) return;
+    const a = document.createElement('a'); a.className = 'mbeta'; a.href = '/beta#apply';
+    a.innerHTML = '<span>★ Now Picking Beta Artists</span><b>Apply</b>';
+    head.after(a);
+    const panel = menu.querySelector('.menu-panel');
+    if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/beta#apply'; b.textContent = '★ Become a Beta Artist'; panel.prepend(b); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
