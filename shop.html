@@ -210,6 +210,7 @@ button.rowi:hover{background:#fffafb}
 .suprices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .suprices .li{justify-content:space-between}
 @media (max-width:480px){.suprices{grid-template-columns:minmax(0,1fr)}}
+.a2tip .a2row{display:flex;gap:12px;align-items:center}.a2tip .a2btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.a2steps{margin:6px 0 0;padding-left:20px;line-height:1.6}.prow .pic img{margin:auto}
 /* countdown & today */
 .tlist{display:grid;gap:6px}
 .trow{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
@@ -1136,7 +1137,7 @@ function vOrder(){
  <div class="card" data-fold="pics" data-fopen="${(d.images||[]).length?1:0}" data-fsum="${esc((d.images||[]).length?(d.images.length+" photo"+(d.images.length===1?"":"s")):"No photos yet")}"><div class="cardhead"><div><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Inspiration photos</h3><p class="hint" style="margin:0">Reference pictures from the customer. Up to 8.</p></div><label class="toggle" style="margin:0;padding:6px 10px"><span class="d" style="font-size:12.5px">Show on Quote</span><span class="sw2"><input type="checkbox" data-o="imagesOnDoc"${d.imagesOnDoc?" checked":""}><i></i></span></label></div>
   <div class="pics">${(d.images||[]).map((src,i)=>`<div class="pic">${imgTag(src,"Inspiration photo "+(i+1))}<button type="button" class="mv del" data-a="delPic" data-i="${i}" aria-label="Remove photo">✕</button></div>`).join("")}${(d.images||[]).length<8?`<label class="pic add"><input type="file" id="picIn" accept="image/*" multiple hidden><span>+ Add photos</span></label>`:""}</div>
  </div>
- ${d.kind==="Order"&&d.date?`<div class="card"><div class="cardhead"><div><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Countdown</h3><p class="hint" style="margin:0">Your prep steps, worked back from the event date.</p></div><button class="btn ghost sm" data-a="go" data-r="preferences">Edit steps</button></div><div class="tlist">${orderTasks(d).map(t=>taskRow(t,false)).join("")}</div></div>`:""}
+ ${d.kind==="Order"&&d.date&&S.settings.countdown!==false?`<div class="card"><div class="cardhead"><div><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Countdown</h3><p class="hint" style="margin:0">Your prep steps, worked back from the event date.</p></div><button class="btn ghost sm" data-a="go" data-r="preferences">Edit steps</button></div><div class="tlist">${orderTasks(d).map(t=>taskRow(t,false)).join("")}</div></div>`:""}
  <div class="card" data-fold="pay" data-fopen="${(d.payments||[]).length?1:0}" data-fsum="${esc((()=>{const t=totals(d);return t.total?(t.paid?money(t.paid)+" paid · "+money(t.bal)+" due":"Nothing paid yet · "+money(t.total)+" total"):"No payments yet"})())}"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>Payments</h3>
   ${(d.payments||[]).length?`<div class="rows">${d.payments.map((p,i)=>`<div class="rowi" style="cursor:default"><span class="bd"><span class="t">${money(p.amount)}</span><br><span class="d">${esc(p.method)} · ${esc(new Date(p.date+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))}${p.note?" · "+esc(p.note):""}</span></span><button class="mv del" data-a="delPay" data-i="${i}" aria-label="Remove payment">✕</button></div>`).join("")}</div>`:`<p class="hint">No payments recorded yet.</p>`}
   <div class="grid3" style="align-items:end"><div class="field"><label for="p-amt">Amount ($)</label><input type="number" id="p-amt" min="0" step="0.01" placeholder="${totals(d).depLeft>0?totals(d).depLeft.toFixed(2):totals(d).bal>0?totals(d).bal.toFixed(2):"0.00"}"></div><div class="field"><label for="p-method">Method</label><select id="p-method">${["Cash","Card","Cash App","Venmo","Zelle","PayPal","Check","Other"].map(m=>`<option>${m}</option>`).join("")}</select></div><div class="field"><label for="p-date">Date</label><input type="date" id="p-date" value="${new Date().toISOString().slice(0,10)}"></div></div>
@@ -1151,7 +1152,7 @@ function vOrder(){
   <div class="field"><label for="o-notes">Additional notes <span class="note">· Shown On The Quote And Invoice</span></label><textarea id="o-notes" data-o="notes" placeholder="Allergies, dietary needs, special requests">${esc(d.notes)}</textarea></div>
   <div class="field"><label for="o-prod">Private notes <span class="note">· Only You See These</span></label><textarea id="o-prod" data-o="prodNotes" placeholder="Assembly, decorating and production notes. Never shown to the customer">${esc(d.prodNotes)}</textarea></div>
  </div>
- ${d.items.length&&d.date?checksHtml(d):""}
+ ${d.items.length&&d.date&&S.settings.dsCheck!==false?checksHtml(d):""}
  ${historyHtml(d)}
  <div class="sticky"><button class="btn primary" data-a="saveOrder">${d.id?"Save changes":`Create ${d.kind.toLowerCase()}`}</button><button class="btn smore" type="button" data-a="stickyMore" aria-expanded="false">⋯ More</button><span class="ssec"><button class="btn" data-a="docPreview">👁 Preview</button><button class="btn" data-a="jobSheet">📋 Job sheet</button><button class="btn" data-a="compose">✉️ Email</button>${d.id?`<button class="btn" data-a="shareQuick">🔗 Share link</button>`:""}<button class="btn" data-a="resetOrder">${d.id?"✕ Close":"Clear"}</button></span></div>
  </div>`;
@@ -1738,6 +1739,8 @@ function icsText(list){const esc2=v=>String(v||"").replace(/\\/g,"\\\\").replace
 function downloadIcs(list,name){const txt=icsText(list);try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("Calendar file downloaded. Open it to add to your calendar")}catch(e){toast("Downloads aren't available here")}return txt}
 
 /* ---------- Delivery & structure check ---------- */
+const TC_SMALL=new Set("a an the and but for nor or so yet at by in of on to up".split(" "));
+function tcase(s){const w=String(s).split(" ");return w.map((x,i)=>{const m=x.match(/^([^A-Za-z]*)([a-z])(.*)$/);if(!m)return x;const bare=x.replace(/[^A-Za-z]/g,"").toLowerCase();if(i&&i<w.length-1&&TC_SMALL.has(bare)&&!/[:]$/.test(w[i-1]))return x;return m[1]+m[2].toUpperCase()+m[3].replace(/-([a-z])/g,(_,c)=>"-"+c.toUpperCase())}).join(" ")}
 function checks(o){const out=[];const tiers=Math.max(0,...o.items.map(it=>it.tiers?it.tiers.length:0));const del=o.handoff==="Delivered",ship=o.handoff==="Shipped";const mon=o.date?+o.date.slice(5,7):0;
  const add=(id,text,flag)=>out.push({id,text,flag});
  if(tiers>=2)add("support","Supports in every lower tier, with a board under each tier");
@@ -1750,7 +1753,7 @@ function checks(o){const out=[];const tiers=Math.max(0,...o.items.map(it=>it.tie
  if((o.allergens||[]).length)add("allergen","Cake card printed with allergens: "+o.allergens.join(", "));
  if(!out.length)add("box","Box sized right, labeled with the customer's name and date");
  return out}
-function checksHtml(d){const c=checks(d);return `<div class="card"><div class="cardhead"><div><h3>Delivery & structure check</h3><p class="hint" style="margin:0">Built from this order's tiers, handoff, date and notes.</p></div></div><div class="tlist">${c.map(x=>`<label class="trow${(d.check||{})[x.id]?" done":""}"><input type="checkbox" data-chk="${x.id}"${(d.check||{})[x.id]?" checked":""}><span class="tb"><b>${x.flag?"⚠ ":""}${esc(x.text)}</b></span></label>`).join("")}</div></div>`}
+function checksHtml(d){const c=checks(d);return `<div class="card"><div class="cardhead"><div><h3>Delivery & Structure Check</h3><p class="hint" style="margin:0">A safety list for this cake, made from its tiers, pickup or delivery, date and notes. Tick each one off as you pack.</p></div><button class="btn ghost sm" data-a="go" data-r="preferences">Turn Off</button></div><div class="tlist">${c.map(x=>`<label class="trow${(d.check||{})[x.id]?" done":""}"><input type="checkbox" data-chk="${x.id}"${(d.check||{})[x.id]?" checked":""}><span class="tb notc"><b>${x.flag?"⚠ ":""}${esc(tcase(x.text))}</b></span></label>`).join("")}</div></div>`}
 
 /* ---------- Order history ---------- */
 const logEv=(o,text)=>{o.log=o.log||[];o.log.push({at:new Date().toISOString(),text})};
@@ -1772,7 +1775,7 @@ function capNote(k,exceptId){if(!k)return"";const c=capacity(k,exceptId);if(c.da
 
 /* ---------- Countdown schedule ---------- */
 const addDays=(iso,n)=>{const d=new Date(iso+"T00:00");d.setDate(d.getDate()+n);return isoD(d)};
-function orderTasks(o){if(!o.date||o.kind!=="Order"||["Cancelled","Completed"].includes(o.status))return[];
+function orderTasks(o){if(S.settings.countdown===false||!o.date||o.kind!=="Order"||["Cancelled","Completed"].includes(o.status))return[];
  return S.prepSteps.slice().sort((a,b)=>b.days-a.days).map(st=>({o,st,due:addDays(o.date,-(+st.days||0)),done:!!(o.tasks&&o.tasks[st.id])}))}
 const allTasks=()=>S.orders.flatMap(orderTasks);
 /* ---------- Re-book reminders: last year's birthdays and anniversaries coming round again ---------- */
@@ -1811,6 +1814,19 @@ function setupSave(){const s=S.settings,i=SU.step,v=id=>($(id)||{}).value;
  save();return true}
 
 /* ---------- Today ---------- */
+/* ---------- Add to Home Screen ---------- */
+let A2HS=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();A2HS=e;if(route==="today"||route==="preferences")render()});
+window.addEventListener("appinstalled",()=>{A2HS=null;S.settings.a2hsSeen=true;save()});
+const inApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const onIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const MASCOT=(n=22)=>`<img src="assets/app/icon-192.png" alt="" width="${n}" height="${n}" style="width:${n}px;height:${n}px;border-radius:${Math.round(n/4.5)}px;display:block">`;
+function a2hsHow(){
+ if(inApp())return `<p class="hint" style="margin:0">✓ Dream Cake Orders is on your Home Screen. Open it from the cake icon anytime.</p>`;
+ if(A2HS)return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. No app store needed.</p><button class="btn sm primary" data-a="a2hs">📲 Add to Home Screen</button>`;
+ if(onIOS())return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. In Safari:</p><ol class="a2steps"><li>Tap <b>Share</b> <span aria-hidden="true">(the square with an arrow)</span> at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;
+ return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. On your phone, open this page in Chrome or Safari, then choose <b>Add to Home Screen</b> (or <b>Install App</b>) from the browser menu.</p>`}
+function a2hsTip(){if(inApp()||S.settings.a2hsSeen||!matchMedia("(max-width:760px)").matches)return"";
+ return `<div class="card a2tip"><div class="a2row">${MASCOT(44)}<div><h3 style="margin:0">Put Your Orders on Your Home Screen</h3><p class="hint" style="margin:2px 0 0">One tap from the cake icon, like an app.</p></div></div><div class="a2btns">${A2HS?`<button class="btn sm primary" data-a="a2hs">📲 Add to Home Screen</button>`:`<button class="btn sm primary" data-a="a2hsShow">📲 Show Me How</button>`}<button class="btn sm ghost" data-a="a2hsNo">✕ Not Now</button></div></div>`}
 function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(today,7);const fd=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
  const tasks=allTasks().filter(t=>!t.done&&t.due<=today).sort((a,b)=>a.due.localeCompare(b.due));
  const soon=allTasks().filter(t=>!t.done&&t.due>today&&t.due<=addDays(today,3)).sort((a,b)=>a.due.localeCompare(b.due));
@@ -1825,6 +1841,7 @@ function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(t
  $("main").innerHTML=`<div class="wrap"><h1>${hello}</h1><p class="lead">${esc(fd(today))}${S.settings.biz?" · "+esc(S.settings.biz):""}</p>
  <div class="kpis">${kpi(wkOrders.length,"Orders this week","calendar")}${kpi(money(toCollect),late?`To collect · ${late} overdue`:"To collect this week","orders",toCollect>0?"warn":"")}${kpi(openQ.length,"Open quotes","orders")}${kpi(money(monSales),"Sales this month","money")}</div>
  ${setupCard()}
+ ${a2hsTip()}
  ${lowStock().length?card("Running Low",`<div class="chips" style="margin-top:0">${lowStock().map(g=>`<span class="chip">${esc(g.name)} · ${esc((+g.onHand||0).toString())} ${esc(g.unit)}</span>`).join("")}</div><button class="btn sm" style="margin-top:8px" data-a="go" data-r="recipes" onclick="recTab='stock'">Update Stock</button>`,""):""}
  ${(()=>{const ans=S.orders.filter(o=>o.approval&&o.approval.at&&!o.approval.seen).sort((a,b)=>b.approval.at.localeCompare(a.approval.at));return ans.length?card("Customer Answers",`<div class="rows">${ans.map(o=>orow(o,approvalBadge(o))).join("")}</div><p class="hint" style="margin:8px 0 0"><a href="#messages">See All Messages</a></p>`,""):""})()}
  ${todoCard(today)}
@@ -2444,7 +2461,7 @@ function docData(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
   customer:o.customer||"",date:o.date?f(o.date):"",time:o.time?t12(o.time):"",event:e?.name||"",handoff:{Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipped"}[o.handoff]||"",address:o.handoff!=="Collected"?(o.address||""):pickupText(o),dlv:o.handoff==="Delivered"?{place:o.dlvType||"",contact:o.dlvWho==="other"?[o.dlvName,o.dlvPhone].filter(Boolean).join(" · "):""}:null,
   validLabel:isQ?"Valid until":"Issued",validDate:f(isQ?isoD(exp):issued),stage:o.kind==="Order"?o.status:"",slug:(typeof RQ!=="undefined"&&RQ.biz&&RQ.biz.slug)||CLOUD.slug||"",iso:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:"",t24:/^\d{1,2}:\d{2}$/.test(o.time||"")?o.time:"",
   items:o.items.map(it=>({title:itemTitle(it),lines:itemLines(it),qty:String(it.qty),price:money(it.price),total:money(itemSub(it))})),
-  sub:money(t.sub),tax:t.tax?money(t.tax):"",fee:t.fee?money(t.fee):"",total:money(t.total),paid:t.paid?money(t.paid):"",depLabel:isQ?"Deposit to book":"Deposit due",dep:money(t.depLeft),bal:money(t.bal),
+  sub:money(t.sub),tax:t.tax?money(t.tax):"",fee:t.fee?money(t.fee):"",total:money(t.total),paid:t.paid?money(t.paid):"",depLabel:isQ?"Deposit to book":"Deposit due",dep:money(t.depLeft),bal:money(t.bal),sched:(()=>{const sc=o.status==="Cancelled"?[]:schedDue(o,t);return sc.length>1?sc.map(x=>({label:tcase(x.label),amt:Math.round(x.amt*100),due:x.due||""})):[]})(),
   images:o.imagesOnDoc?(o.images||[]).filter(x=>String(x).startsWith("sb:")).map(x=>x.slice(3)):[],design:o.studio&&o.imagesOnDoc&&String((o.images||[])[0]||"").startsWith("sb:")?{name:String(o.studio.name||"").slice(0,80),rev:String(o.studio.rev||"").slice(0,20),servings:String(o.studio.servings||"").slice(0,10)}:null,notes:o.notes||"",payNote:L.payNote||"",payLink:/^https:\/\/\S+$/.test(L.payLink||"")?L.payLink:"",
   terms:L.showTerms&&s.terms?s.terms:"",footer:s.footer||"",policies:polList().map(([t,h])=>({t,h})),cancelled:o.status==="Cancelled"?{at:o.cancel&&o.cancel.at||"",note:o.cancel&&o.cancel.clientNote||""}:null}}
 async function shareOrder(o,quiet){if(CLOUD.state!=="on")throw new Error("Sign in to share a link");if(!o.id)throw new Error("Save the order first");
@@ -2688,6 +2705,7 @@ function vPrefs(){
  ${sec("Business","Who you are and where customers collect their cakes.",
    row("biz",IC.biz,"Business profile",short(s.biz),`${f("biz","Business name")}<div class="grid2">${f("email","Email","email")}${f("phone","Phone","tel")}</div>`,"Name, email and phone")
   +row("addr",IC.pin,"Pickup address",s.address?short(s.address):`<span class="reqtag">Required</span>`,`<p class="hint" style="margin-top:0">Where customers collect their cakes. It's on quotes, invoices and emails as {{PICKUP_ADDRESS}}.</p>${f("address","Pickup address <span class=\"req\">*</span>","text",'placeholder="Street, city, state, ZIP" autocomplete="street-address"')}<label class="toggle"><div><div class="t">Only show it once the invoice is paid</div><div class="d">Until an order is paid in full, quotes, invoices and emails say “Address shared once your invoice is paid”.</div></div><span class="sw2"><input type="checkbox" data-s="pickupPaidOnly"${s.pickupPaidOnly?" checked":""}><i></i></span></label>`,s.pickupPaidOnly?"Shown once paid":"Where customers collect cakes")
+  +row("install",MASCOT(),"Add to Home Screen",inApp()?"Added":"Not Yet",a2hsHow(),"Open your orders from a cake icon")
   +row("account",IC.biz,"Your sign-in and password","Account Settings",`<p class="hint" style="margin-top:0">Your own name, phone, sign-in email and password are on your Account page.</p><a class="btn sm" href="account.html">Open account settings</a>`,"Personal details for logging in"))}
  ${sec("Quotes & invoices","How your quotes and invoices are numbered, worded and taxed.",
    row("nextNo",IC.hash,"Next order number",esc(s.nextNo),f("nextNo","Next order number","number",'min="1"'))
@@ -2712,7 +2730,9 @@ function vPrefs(){
   +row("terms",IC.doc,"Full terms & conditions",set(s.terms),`<p class="hint" style="margin-top:0">Shows last, as a tap-to-open section on quotes and invoices. Customers tick a box saying they read them before approving.</p>${richEd("terms","Full terms & conditions","",140)}`))}
  ${sec("Orders & planning","Your order form, prep steps, how much you take on and cake cards.",
    row("form",IC.link,"Your order form","In Requests",`<p class="hint">Customers can send cake requests from a page with your name on it. Sign in, then choose your link name in Requests. It will look like this:</p><p style="font-weight:500;overflow-wrap:anywhere;margin:6px 0">www.dreamcakebuilder.com/request.html?shop=your-shop-name</p><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn primary sm" data-a="go" data-r="requests">Set up in Requests</button><a class="btn sm" href="request.html" target="_blank" rel="noopener">See what customers see</a></span>`,"Where customers send cake requests")
-  +row("prep",IC.steps,"Prep countdown",`${S.prepSteps.length} steps`,`<p class="hint">Steps every order goes through, and how many days before the event each one happens. They appear on each order and on your Today page.</p>${S.prepSteps.map((st,i)=>`<div class="li"><input type="text" class="nm" data-ps="${i}:name" value="${esc(st.name)}" aria-label="Step name"><input type="number" min="0" max="60" data-ps="${i}:days" value="${esc(st.days)}" style="width:70px" aria-label="Days before"><span class="note">days before</span><button class="mv del" data-a="psDel" data-i="${i}" aria-label="Remove step">✕</button></div>`).join("")}
+  +tog("countdown",IC.steps,"Prep Countdown","Show your prep steps on each order and on your Today page.",s.countdown!==false)
+  +tog("dsCheck",IC.steps,"Delivery & Structure Check","A safety list on each order: supports, delivery packing, heat, flowers and allergens.",s.dsCheck!==false)
+  +row("prep",IC.steps,"Prep Countdown Steps",s.countdown===false?"Off":`${S.prepSteps.length} steps`,`<p class="hint">Steps every order goes through, and how many days before the event each one happens. They appear on each order and on your Today page.</p>${S.prepSteps.map((st,i)=>`<div class="li"><input type="text" class="nm" data-ps="${i}:name" value="${esc(st.name)}" aria-label="Step name"><input type="number" min="0" max="60" data-ps="${i}:days" value="${esc(st.days)}" style="width:70px" aria-label="Days before"><span class="note">days before</span><button class="mv del" data-a="psDel" data-i="${i}" aria-label="Remove step">✕</button></div>`).join("")}
  <button class="btn sm" data-a="psAdd" style="margin-top:8px">+ Add a step</button>`)
   +row("cap",IC.cap,"How much you can take on",(s.maxDay||s.maxWeek)?`${s.maxDay?esc(s.maxDay)+"/day":""}${s.maxDay&&s.maxWeek?" · ":""}${s.maxWeek?esc(s.maxWeek)+"/week":""}`:"No limit",`<p class="hint">Confirmed orders only. Full days are marked on the calendar, and you'll get a heads-up when booking past your limit. Leave blank for no limit.</p><div class="grid2"><div class="field"><label for="s-maxDay">Most orders per day</label><input type="number" id="s-maxDay" data-s="maxDay" min="0" value="${esc(s.maxDay)}"></div><div class="field"><label for="s-maxWeek">Most orders per week</label><input type="number" id="s-maxWeek" data-s="maxWeek" min="0" value="${esc(s.maxWeek)}"></div></div>`)
   +row("slice",IC.slice,"Slice sizes",`${esc(S.settings.servingBasis.wedding)} / ${esc(S.settings.servingBasis.party)} sq in`,`<p class="hint">Used by the servings planner. Square inches of cake per serving, for 4-inch-tall tiers.</p><div class="grid2"><div class="field"><label>Wedding slice (sq in)</label><input type="number" min="0.5" step="0.5" data-sb="wedding" value="${esc(S.settings.servingBasis.wedding)}"></div><div class="field"><label>Party slice (sq in)</label><input type="number" min="0.5" step="0.5" data-sb="party" value="${esc(S.settings.servingBasis.party)}"></div></div>`,"Wedding / party servings")
@@ -2859,6 +2879,9 @@ document.addEventListener("click",e=>{
  if(b.type==="checkbox"||b.type==="radio"){return}
  switch(a){
   case"go":go(b.dataset.r);break;
+  case"a2hs":if(A2HS){const ev=A2HS;ev.prompt();ev.userChoice.then(c=>{A2HS=null;if(c.outcome==="accepted"){S.settings.a2hsSeen=true;save();toast("Added to your Home Screen")}render()}).catch(()=>{})}break;
+  case"a2hsShow":OPEN.add("pr-install");go("preferences");setTimeout(()=>{const x=document.querySelector('[data-keep="pr-install"]');if(x)x.scrollIntoView({block:"center"})},120);break;
+  case"a2hsNo":S.settings.a2hsSeen=true;save();render();toast("You can add it anytime in Preferences");break;
   case"calDay":calSel=b.dataset.d;{const d=new Date(calSel+"T00:00");if(d.getMonth()!==calCur.getMonth())calCur=new Date(d.getFullYear(),d.getMonth(),1)}render();if(matchMedia("(max-width:900px)").matches)$("side").scrollIntoView({behavior:"smooth"});break;
   case"calPrev":calCur.setMonth(calCur.getMonth()-1);render();break;
   case"calNext":calCur.setMonth(calCur.getMonth()+1);render();break;

@@ -75,6 +75,12 @@ td{padding:8px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top}
 .custpage .site-head{display:none!important}.custpage main{padding-top:20px}
 .vdisc{margin:0 0 10px;padding:8px 10px;border-left:3px solid #eed3e3;background:#fffafc;border-radius:0 8px 8px 0;font-size:13px}
 .proof{margin:14px 0 16px;border:1px solid #eed3e3;border-radius:14px;padding:12px;background:#fffafc}.proofh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}.proof img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:10px;background:#fff}
+.sched{border:1px solid var(--line,#eed3e3);border-radius:12px;overflow:hidden}
+.srow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line,#eed3e3)}.srow:first-child{border-top:0}
+.srow .sl small{display:block;color:var(--muted);font-size:12px}.srow .sa{font-weight:600;font-variant-numeric:tabular-nums}
+.stag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.stag.paid{background:#e3f5e8;color:#22703c}.stag.due{background:#fde3f0;color:#9a1b5f}.stag.late{background:#fde2df;color:#b3261e}.stag.up{background:#f4eef2;color:#79536e}
+.srow.paid .sl b,.srow.paid .sa{color:var(--muted)}
 </style>
 </head>
 <body class="custpage">
@@ -145,7 +151,7 @@ function draw(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
   <div class="dtot"><div class="kv"><span>Subtotal</span><span>${esc(d.sub)}</span></div>${d.tax?`<div class="kv"><span>Tax</span><span>${esc(d.tax)}</span></div>`:''}${d.fee?`<div class="kv"><span>Delivery</span><span>${esc(d.fee)}</span></div>`:''}
    <div class="kv tot"><span>Total</span><span>${esc(d.total)}</span></div>${d.paid?`<div class="kv"><span>Paid</span><span>${esc(d.paid)}</span></div>`:''}
    <div class="kv"><span>${esc(d.depLabel)}</span><span>${esc(d.dep)}</span></div><div class="kv" id="paidRow" hidden><span>Paid online</span><span id="paidAmt"></span></div><div class="kv tot"><span>Balance due</span><span id="balAmt">${esc(d.bal)}</span></div></div>
-  <div id="payBox" class="noprint"></div>
+  <div id="schedBox"></div><div id="payBox" class="noprint"></div>
   ${(d.images||[]).slice(d.design?1:0).length?`<span class="lbl">${d.design?'More Photos':'Your cake'}</span><div class="dpics">${d.images.slice(d.design?1:0).map(p=>urls[p]?`<img src="${esc(urls[p])}" alt="Cake design" loading="lazy">`:'').join('')}</div>`:''}
   ${d.notes?`<span class="lbl">Additional Notes</span><p class="pre">${esc(d.notes)}</p>`:''}
   ${(()=>{const sec=[],pay=safeLink(d.payLink)&&!d.cancelled?`<p class="noprint" style="margin:8px 0 0"><a class="btn primary paybtn" href="${esc(safeLink(d.payLink))}" target="_blank" rel="noopener noreferrer">Pay Online</a></p>`:'';
@@ -159,8 +165,8 @@ function draw(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
   :st==='declined'?`<div class="state no"><b>You declined this ${isQ?'quote':'invoice'}${when?' on '+esc(when):''}.</b> Changed your mind? Send ${esc(d.biz)} a message below.</div>${answerBox(true)}`
   :Q.expired?`<div class="state no"><b>This quote has expired.</b> Send ${esc(d.biz)} a message below to ask for a new one.</div>${answerBox(true)}`
   :answerBox(false)}
- <p class="noprint" style="text-align:center;margin:12px 0 0"><button class="btn sm" type="button" onclick="print()">Print Or Save As PDF</button></p>`;
- fillRv()
+ <p class="noprint" style="text-align:center;margin:12px 0 0"><button class="btn sm" type="button" onclick="print()">📄 Save as PDF or Print</button></p>`;
+ fillRv();schedDraw()
 }
 function answerBox(msgOnly){const isQ=Q.doc.kind==='quote';
  return `<form class="answer noprint" id="ans" novalidate><h2>${msgOnly?'Send A Message':isQ?'Ready To Book?':'Questions?'}</h2>
@@ -226,7 +232,19 @@ function tipHtml(){const o=[[0,'No tip'],[10,'10%'],[15,'15%'],[20,'20%'],['c','
  <p class="tipsum" id="tipSum">Balance ${esc(fm(PAY.balance))}${t?` + tip ${esc(fm(t))} = <b>${esc(fm(PAY.balance+t))}</b>`:''}</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;TIP.pct=b.dataset.tip==='c'?'c':+b.dataset.tip;payDraw();if(TIP.pct==='c'&&$('tipAmt'))$('tipAmt').focus()});
 document.addEventListener('input',e=>{if(e.target.id!=='tipAmt')return;TIP.custom=e.target.value;const t=tipCents();$('tipSum').innerHTML=`Balance ${esc(fm(PAY.balance))}${t?` + tip ${esc(fm(t))} = <b>${esc(fm(PAY.balance+t))}</b>`:''}`;if($('payBal'))$('payBal').textContent=`Pay balance ${fm(PAY.balance+t)}`});
-function payDraw(){const box=$('payBox');if(!box)return;const d=Q.doc;let h='';
+function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Array.isArray(d.sched)?d.sched:[];
+ if(sc.length<2||d.cancelled){box.innerHTML='';return}
+ const cents=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
+ let left=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0),first=true;
+ const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+ const day=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ const rows=sc.map((x,i)=>{const amt=Math.max(0,+x.amt||0),got=Math.min(amt,left);left-=got;let tag,cls;
+  if(amt&&got>=amt-1){tag='Paid';cls='paid'}
+  else{const late=x.due&&x.due<today;if(late){tag='Overdue';cls='late'}else if(x.due===today){tag='Due Today';cls='due';first=false}else if(first){tag=got>0?'Part Paid':'Due Next';cls='due';first=false}else{tag='Upcoming';cls='up'}}
+  const when=i===0&&Q.doc.kind==='quote'?'To book your date':x.due?'By '+day(x.due):'Before the event';
+  return `<div class="srow ${cls}"><span class="sl"><b>${esc(x.label)}</b><small>${esc(when)}${got>0&&got<amt?` · ${esc(fm(got))} paid`:''}</small></span><span class="sa">${esc(fm(amt))}</span><span class="stag ${cls}">${tag==='Paid'?'✓ ':''}${tag}</span></div>`}).join('');
+ box.innerHTML=`<span class="lbl" style="margin-top:14px">Payment Schedule</span><div class="sched">${rows}</div>`}
+function payDraw(){schedDraw();const box=$('payBox');if(!box)return;const d=Q.doc;let h='';
  const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cents=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
  if(online>0&&$('paidRow')){$('paidRow').hidden=false;$('paidAmt').textContent='−'+fm(online);const left=Math.max(0,cents(d.bal)-online);$('balAmt').textContent=fm(left);if(!left){if($('howPay'))$('howPay').hidden=true;document.querySelectorAll('.depnote').forEach(x=>x.textContent=' Your date is booked.')}
   if(!PAID)h+=`<div class="paydone"><b>${left?'Payment received.':'Paid in full, thank you!'}</b> ${esc(fm(online))} paid online to ${esc(d.biz)}.</div>`}
