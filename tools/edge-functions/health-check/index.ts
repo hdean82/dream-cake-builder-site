@@ -51,7 +51,10 @@ async function journey() {
   });
   let reqId = "";
   await step("Customer can send a request", async () => {
-    reqId = await anonRpc("shop_submit_request", { p_slug: TEST_SLUG, p_name: "Weekly Check", p_email: "hello@dreamcakebuilder.com", p_phone: "", p_event_date: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), p_event_type_id: null, p_servings: 12, p_details: "Automatic weekly check. This request is deleted right away.", p_image_paths: [], p_answers: [{ id: "f_handoff", a: "Delivery" }, { id: "f_time", a: "2:00 PM" }, { id: "f_daddr", a: "1 Test Lane" }, { id: "f_dtype", a: "House" }, { id: "f_dwho", a: "Me" }, { id: "f_tiers", a: "2" }, ...((form?.form?.packages || [])[0] ? [{ id: "f_pkg", a: form.form.packages[0].name }] : [])] });
+    // A one-time bot-check pass, the way the Turnstile widget earns one for a real visitor.
+    const pass = crypto.randomUUID();
+    await admin.from("form_passes").insert({ token: pass, form: "request" });
+    reqId = await anonRpc("shop_submit_request", { p_pass: pass, p_slug: TEST_SLUG, p_name: "Weekly Check", p_email: "hello@dreamcakebuilder.com", p_phone: "", p_event_date: new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), p_event_type_id: null, p_servings: 12, p_details: "Automatic weekly check. This request is deleted right away.", p_image_paths: [], p_answers: [{ id: "f_handoff", a: "Delivery" }, { id: "f_time", a: "2:00 PM" }, { id: "f_daddr", a: "1 Test Lane" }, { id: "f_dtype", a: "House" }, { id: "f_dwho", a: "Me" }, { id: "f_tiers", a: "2" }, ...((form?.form?.packages || [])[0] ? [{ id: "f_pkg", a: form.form.packages[0].name }] : [])] });
     if (!reqId) throw new Error("no request id");
   });
   if (reqId) await step("Delivery details reach the request", async () => {

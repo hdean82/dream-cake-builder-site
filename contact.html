@@ -99,7 +99,7 @@
     </div>
     <label>Your message<textarea name="message" rows="6" maxlength="4000" required placeholder="Tell us what you expected and what happened instead. If you have a screenshot, mention it and we'll ask for it in our reply."></textarea></label>
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-    <div class="send"><button class="btn primary" type="submit">Send message</button><p id="cStatus" role="status" aria-live="polite"></p></div>
+    <div id="cfContact" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Send Message</button><p id="cStatus" role="status" aria-live="polite"></p></div>
     <p class="fine">We use your details only to answer you. See our <a href="privacy.html">privacy page</a>.</p>
    </form>
   </div>
@@ -135,12 +135,14 @@
   if(!d.topic)return say("Pick what your message is about.",'bad'),f.topic.focus();
   if(d.message.trim().length<5)return say('Write a little more about what you need.','bad'),f.message.focus();
   btn.disabled=true;say('Sending…');
-  try{const r=await fetch('https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/contact-message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
+  try{if(window.DCBGuard)d.pass=await DCBGuard.pass('contact');const r=await fetch('https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/contact-message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
    if(r.ok&&j.ok){f.reset();say("Thanks! Your message is on its way. We'll reply to your email.",'good')}else say(j.error||"Your message couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
-  catch(err){say("Your message couldn't be sent. Check your connection, or email support@dreamcakebuilder.com.",'bad')}
+  catch(err){say(err&&/robot/i.test(err.message||'')?err.message:"Your message couldn't be sent. Check your connection, or email support@dreamcakebuilder.com.",'bad')}
   btn.disabled=false});
 })();
 </script>
+<script src="assets/dcb-guard.js" defer></script>
+<script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfContact');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'contact')});</script>
 <script src="assets/dcb-site.js" defer></script>
 <script>
 {

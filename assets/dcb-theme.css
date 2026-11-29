@@ -150,3 +150,4 @@ input,select,textarea{max-width:100%;min-width:0}
   .mbeta{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:1;height:38px;padding:0 12px;background:#c12c7e;color:#fff;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}
   .mbeta b{background:#fff;color:#9a1b5f;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
 }
+.cfbox{display:flex;justify-content:center;margin:8px 0}.cfbox:empty{margin:0}

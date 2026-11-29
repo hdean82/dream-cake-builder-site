@@ -116,6 +116,8 @@ html.lk.cardon .req-card{border:1px solid var(--line);border-radius:20px;box-sha
 
 <footer class="site-foot"><div class="foot-in"><span>Order requests powered by <a href="index.html">Dream Cake Builder</a>.</span><a href="beta">Beta Artists</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 
+<script src="assets/dcb-guard.js" defer></script>
+<script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfReq');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'request')});</script>
 <script src="assets/dcb-site.js" defer></script>
 <script>
 {
@@ -196,7 +198,7 @@ function form(){
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
   ${c.note?`<div class="prenote">${esc(c.note)}</div>`:''}
   <div id="rmsg" role="status" aria-live="polite"></div>
-  <button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send my request')}${PREVIEW?' (preview)':''}</button>
+  ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send my request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
  </form>${WEB()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Order form by Dream Cake Builder</a></p>`:''}`;
  drawPics();sizeUp();draftInit();pkgImgs();
@@ -282,7 +284,8 @@ document.addEventListener('submit',async e=>{
  try{
   const paths=[];
   for(const p of pics){const path=`${info.shop_id}/requests/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/shop-files/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:p.blob,signal:AbortSignal.timeout(30000)});if(r.ok)paths.push(path)}
-  const r=await rpc('shop_submit_request',{p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:details||'(No details given)',p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a}))});
+  let pass=null;try{pass=window.DCBGuard?await DCBGuard.pass('request'):null}catch(ge){throw ge}
+  const r=await rpc('shop_submit_request',{p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:details||'(No details given)',p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a}))});
   if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.message||'send failed')}
   try{const rid=await r.clone().json();if(typeof rid==='string')fetch(`${SUPABASE_URL}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}catch{}
   try{localStorage.removeItem(DKEY())}catch{}

@@ -145,7 +145,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    <label>Why do you want to try it?<textarea name="why" maxlength="1500" required placeholder="Tell us how you show clients their cake today, and what you'd love to be easier."></textarea></label>
    <p class="note">Everything here is saved to your Dream Cake Builder account if you join, so you won't need to tell us twice.</p>
    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-   <div class="send"><button class="btn primary" type="submit">Ask to Join the Beta</button><p class="st" id="bStatus" role="status" aria-live="polite"></p></div>
+   <div id="cfBeta" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Ask to Join the Beta</button><p class="st" id="bStatus" role="status" aria-live="polite"></p></div>
   </form>
  </section>
 </main>
@@ -199,12 +199,14 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   if(!d.time)return say('Pick how much time you could give us.','bad'),f.querySelector('[name=time]').focus();
   if(d.why.trim().length<10)return say("Tell us a little about why you'd like to try it.",'bad'),f.why.focus();
   btn.disabled=true;say('Sending…');
-  try{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
+  try{if(window.DCBGuard)d.pass=await DCBGuard.pass('beta');const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
    if(r.ok&&j.ok){f.reset();say("Thanks! We've got your request and we'll email you soon.",'good')}else say(j.error||"Your request couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
-  catch(err){say("Your request couldn't be sent. Check your connection and try again.",'bad')}btn.disabled=false});
+  catch(err){say(err&&/robot/i.test(err.message||'')?err.message:"Your request couldn't be sent. Check your connection and try again.",'bad')}btn.disabled=false});
 })();
 </script>
 <script src="assets/dcb-auth.js" defer></script>
+<script src="assets/dcb-guard.js" defer></script>
+<script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfBeta');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'beta')});</script>
 <script src="assets/dcb-site.js" defer></script>
 </body>
 </html>
