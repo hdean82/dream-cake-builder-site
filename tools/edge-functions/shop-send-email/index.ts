@@ -3,7 +3,7 @@
 // "<Business name> <hello@dreamcakebuilder.com>" with replies going to the artist.
 // If the artist added a logo, it is embedded at the top of the email (inline image, cid:logo).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
-import { btn, bodyHtml, frame } from "./frame.ts";
+import { bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 
 const ORIGINS = new Set([
   "https://dreamcakebuilder.com",
@@ -19,8 +19,9 @@ const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 
-function html(text: string, biz: string, accent: string, logo: boolean) {
-  return frame({ accent, biz, logo, inner: bodyHtml(text, accent), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
+function html(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
+  const acc = brand?.btn || accent;
+  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 
 Deno.serve(async (req) => {
@@ -82,9 +83,11 @@ Deno.serve(async (req) => {
 
     const name = (b.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
     const replyTo = (b.email && EMAIL.test(b.email)) ? b.email : auth.data.user!.email;
+    // Business plan: the artist's email branding (colors, font, header, signature).
+    const brand = p?.brand ? ((await admin.rpc("shop_has_business", { p_business: b.id })).data === true ? cleanBrand(p.brand) : null) : null;
     const mail: Record<string, unknown> = {
       from: `${name} <hello@dreamcakebuilder.com>`,
-      to: [to], subject, text, html: html(text, name, accent, !!lm),
+      to: [to], subject, text, html: html(text, name, accent, !!lm, brand),
       tags: [{ name: "kind", value: "shop" }],
     };
     if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];

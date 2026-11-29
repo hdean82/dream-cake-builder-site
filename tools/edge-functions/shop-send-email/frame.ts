@@ -1,6 +1,17 @@
-// Shared by shop-send-email and shop-notify (deployed with each).
+// Shared by shop-send-email and shop-notify (deployed with each), and copied into shop.html for the live preview.
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-// Branded email frame: works in light and dark mode (Apple Mail, iOS adaptive dark mode, Outlook), and in apps that invert colors.
+// Business plan email branding (checked on the server before it's used).
+export type Brand = { bg?: string; card?: string; ink?: string; btn?: string; font?: string; header?: string; phone?: string; website?: string; instagram?: string; facebook?: string; hideBadge?: boolean };
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const FONTS: Record<string, string> = { serif: "Georgia,'Times New Roman',serif", sans: "Inter,Helvetica,Arial,sans-serif", round: "'Trebuchet MS','Avenir Next',Verdana,sans-serif" };
+export function cleanBrand(b: any): Brand | null {
+  if (!b || typeof b !== "object") return null;
+  const s = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[<>"\r\n]/g, "").trim().slice(0, n) : "";
+  const c = (v: unknown) => typeof v === "string" && HEX.test(v) ? v : "";
+  return { bg: c(b.bg), card: c(b.card), ink: c(b.ink), btn: c(b.btn), font: FONTS[b.font] ? b.font : "", header: b.header === "left" ? "left" : "center",
+    phone: s(b.phone, 30), website: s(b.website, 80).replace(/^https?:\/\//i, ""), instagram: s(b.instagram, 40).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""),
+    facebook: s(b.facebook, 60).replace(/^https?:\/\/(www\.)?facebook\.com\//i, "").replace(/[^A-Za-z0-9.\-_]/g, ""), hideBadge: !!b.hideBadge };
+}
 const HEAD = `<head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>
 :root{color-scheme:light dark;supported-color-schemes:light dark}
 a{text-decoration:underline}
@@ -25,17 +36,33 @@ export function bodyHtml(text: string, accent: string) {
     return `<p style="margin:0 0 14px">${lines.join("<br>")}</p>`;
   }).join("");
 }
-export function frame(o: { accent: string; biz: string; logo: boolean; inner: string; foot: string; pre?: string }) {
+function signature(biz: string, b: Brand, accent: string) {
+  const bits: string[] = [];
+  if (b.phone) bits.push(esc(b.phone));
+  if (b.website) bits.push(`<a class="e-ac" href="https://${esc(b.website)}" style="color:${accent}">${esc(b.website)}</a>`);
+  const soc: string[] = [];
+  if (b.instagram) soc.push(`<a class="e-ac" href="https://instagram.com/${esc(b.instagram)}" style="color:${accent}">Instagram</a>`);
+  if (b.facebook) soc.push(`<a class="e-ac" href="https://facebook.com/${esc(b.facebook)}" style="color:${accent}">Facebook</a>`);
+  if (!bits.length && !soc.length) return "";
+  return `<div class="e-rule" style="border-top:1px solid #eed3e3;margin:6px 0 4px;padding:12px 0 4px;font-size:13.5px;line-height:1.6"><b>${esc(biz)}</b>${bits.length ? "<br>" + bits.join(" · ") : ""}${soc.length ? "<br>" + soc.join(" · ") : ""}</div>`;
+}
+export function frame(o: { accent: string; biz: string; logo: boolean; inner: string; foot: string; pre?: string; brand?: Brand | null }) {
+  const b = o.brand || {};
+  const bg = b.bg || "#fff4ed", card = b.card || "#fffaf5", ink = b.ink || "#4b103d", font = FONTS[b.font || ""] || FONTS.sans, left = b.header === "left";
+  const name = `<span class="e-ac" style="font-family:${b.font === "sans" || b.font === "round" ? font : FONTS.serif};font-size:22px;font-weight:700;color:${o.accent}">${esc(o.biz)}</span>`;
   const top = o.logo
-    ? `<div style="text-align:center;margin:0 0 18px"><span class="e-lg" style="display:inline-block;background:#fffaf5;border-radius:14px;padding:6px 10px"><img src="cid:logo" alt="${esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>`
-    : `<div class="e-ac" style="font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:${o.accent};margin:0 0 16px;text-align:center">${esc(o.biz)}</div>`;
-  return `<!doctype html><html lang="en">${HEAD}<body class="e-bg" style="margin:0;padding:0;background:#fff4ed">
+    ? (left ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td class="e-lg" style="background:#fffaf5;border-radius:12px;padding:4px 8px"><img src="cid:logo" alt="${esc(o.biz)}" style="max-height:52px;max-width:140px;height:auto;width:auto;display:block;border:0"></td><td style="padding-left:12px">${name}</td></tr></table>`
+      : `<div style="text-align:center;margin:0 0 18px"><span class="e-lg" style="display:inline-block;background:#fffaf5;border-radius:14px;padding:6px 10px"><img src="cid:logo" alt="${esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>`)
+    : `<div style="margin:0 0 16px;text-align:${left ? "left" : "center"}">${name}</div>`;
+  const sig = o.brand ? signature(o.biz, b, o.accent) : "";
+  const foot = o.brand && b.hideBadge ? "" : o.foot;
+  return `<!doctype html><html lang="en">${HEAD}<body class="e-bg" style="margin:0;padding:0;background:${bg}">
 ${o.pre ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(o.pre)}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="e-bg" style="background:#fff4ed"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" class="e-card" style="max-width:560px;width:100%;background:#fffaf5;border:1px solid #eed3e3;border-radius:18px;overflow:hidden">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="e-bg" style="background:${bg}"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" class="e-card" style="max-width:560px;width:100%;background:${card};border:1px solid #eed3e3;border-radius:18px;overflow:hidden">
 <tr><td style="height:6px;line-height:6px;font-size:0;background:${o.accent}">&nbsp;</td></tr>
-<tr><td class="e-tx" style="padding:24px 24px 10px;font-family:Inter,Helvetica,Arial,sans-serif;font-size:15.5px;line-height:1.6;color:#4b103d">${top}${o.inner}</td></tr>
+<tr><td class="e-tx" style="padding:24px 24px 10px;font-family:${font};font-size:15.5px;line-height:1.6;color:${ink}">${top}${o.inner}${sig}</td></tr>
 </table>
-<p class="e-ft" style="font-family:Inter,Helvetica,Arial,sans-serif;text-align:center;font-size:11.5px;line-height:1.5;color:#79536e;margin:14px 0 0">${o.foot}</p>
+${foot ? `<p class="e-ft" style="font-family:Inter,Helvetica,Arial,sans-serif;text-align:center;font-size:11.5px;line-height:1.5;color:#79536e;margin:14px 0 0">${foot}</p>` : ""}
 </td></tr></table></body></html>`;
 }

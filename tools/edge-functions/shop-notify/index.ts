@@ -12,7 +12,7 @@
 // emailed once and only while it is fresh, so the endpoint can't be used to spam.
 // Automatic customer emails respect each customer's Send/Skip choices and carry the artist's logo.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
-import { btn, bodyHtml, frame } from "./frame.ts";
+import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const okOrigin = (o: string | null) =>
@@ -95,8 +95,9 @@ function fillTpl(str: string, v: Record<string, string>) {
       && !(/\{\{PICKUP_ADDRESS\}\}/.test(line) && !v.PICKUP_ADDRESS) && !(/\{\{DELIVERY_ADDRESS\}\}/.test(line) && !v.DELIVERY_ADDRESS) && !(/^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
     .join("\n").replace(/\{\{([A-Z_]+)\}\}/g, (_m, k) => (k in v ? v[k] : "")).replace(/\n{3,}/g, "\n\n").trim();
 }
-function customerHtml(text: string, biz: string, accent: string, logo: boolean) {
-  return frame({ accent, biz, logo, inner: bodyHtml(text, accent), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
+function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
+  const acc = brand?.btn || accent;
+  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 // The customer's own Send/Skip choice for an automatic email (set on their profile in Orders).
 function skipped(d: any, o: any, tplId: string) {
@@ -115,7 +116,8 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   const text = fillTpl(tpl.body, v) + (st.emailFooter ? "\n\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
-  const mail: Record<string, unknown> = { from: `${name} <hello@dreamcakebuilder.com>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm), tags: [{ name: "kind", value: "auto" }] };
+  const brand = st.emailBrand && typeof st.emailBrand === "object" && st.emailBrand.on !== false && (await admin.rpc("shop_has_business", { p_business: businessId })).data === true ? cleanBrand(st.emailBrand) : null;
+  const mail: Record<string, unknown> = { from: `${name} <hello@dreamcakebuilder.com>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand), tags: [{ name: "kind", value: "auto" }] };
   if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
   if (EMAIL.test(replyTo || "")) { mail.reply_to = replyTo; if (st.copyMe) mail.bcc = [replyTo]; }
   const r = await fetch("https://api.resend.com/emails", {
