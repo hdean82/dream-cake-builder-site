@@ -99,6 +99,13 @@ export async function onRequest({ request, next, env }) {
     h.append('Set-Cookie', keyCookie(tok)); h.append('Set-Cookie', uiCookie);
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers: h });
   }
+  // Signing out locks this device again (the private pages and the Private menu), team and beta alike.
+  if (path === '/team/out') {
+    if (request.method !== 'POST') return new Response('Not found', { status: 404 });
+    const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    for (const c of [...clear, 'dcb_beta=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax']) h.append('Set-Cookie', c);
+    return new Response('{"ok":true}', { status: 200, headers: h });
+  }
   if (path === '/team' || path === '/team/') {
     if (url.searchParams.has('off')) return go('/', ...clear);
     // setup check: says only whether a password is configured, never anything about it

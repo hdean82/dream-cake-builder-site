@@ -79,6 +79,11 @@
     const s = read();
     write(null);
     if (s && s.access_token) { try { await call('logout', { token: s.access_token }); } catch { /* already signed out */ } }
+    // Lock this device's private pages too; signing back in unlocks them again.
+    try { await fetch('/team/out', { method: 'POST', credentials: 'same-origin' }); } catch { /* offline */ }
+    try { document.cookie = 'dcb_team_ui=; Path=/; Max-Age=0; Secure'; document.cookie = 'dcb_beta_ui=; Path=/; Max-Age=0; Secure'; sessionStorage.removeItem('dcb-team-tried'); } catch { /* ignore */ }
+    document.documentElement.classList.remove('team');
+    document.querySelectorAll('.dcb-priv, .dcb-privm').forEach(x => x.remove());
   }
   // After clicking an email link, Supabase returns here with the session in the address.
   async function fromRedirect() {
