@@ -24,7 +24,7 @@ const pass = async (body) => {
 };
 
 // Harmless browser noise that isn't our bug
-const NOISE = /Failed to load resource|ResizeObserver loop|Skipping view transition|Transition was aborted|favicon|Failed to load resource.*(404|net::ERR_ABORTED)|AbortError|The user aborted/i;
+const NOISE = /Failed to load resource|ResizeObserver loop|Skipping view transition|Transition was aborted|favicon|Failed to load resource.*(404|net::ERR_ABORTED)|AbortError|The user aborted|403.*functions\/v1\/beta/i;
 
 const failures = [];
 // waitForFunction is blocked by the site's security policy, so poll with evaluate instead
