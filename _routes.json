@@ -20,7 +20,12 @@
     "/team/auth",
     "/pricing",
     "/pricing.html",
-    "/pricing/"
+    "/pricing/",
+    "/tools/*",
+    "/scripts/*",
+    "/.github/*",
+    "/README.md",
+    "/.gitignore"
   ],
   "exclude": []
 }
