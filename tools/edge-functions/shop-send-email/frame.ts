@@ -5,13 +5,13 @@ const HEAD = `<head><meta name="color-scheme" content="light dark"><meta name="s
 :root{color-scheme:light dark;supported-color-schemes:light dark}
 a{text-decoration:underline}
 @media (prefers-color-scheme: dark){
-.e-bg{background:#1c1017 !important}.e-card{background:#29171f !important;border-color:#4b2b3b !important}
-.e-tx,.e-tx p,.e-tx td{color:#f7e8ef !important}.e-mu{color:#d9b5c8 !important}.e-ac{color:#ff9ccc !important}
-.e-ft{color:#b9909f !important}.e-lg{background:#fffaf5 !important}.e-rule{border-color:#4b2b3b !important}
-.e-tx p,.e-tx div,.e-tx span,.e-tx td,.e-tx li,.e-tx b,.e-tx strong,.e-tx h1,.e-tx h2,.e-tx a{color:#f7e8ef !important}.e-tx .e-mu{color:#d9b5c8 !important}.e-tx .e-ac{color:#ff9ccc !important}.e-tx a.e-btn{color:#ffffff !important}
-.e-tx div[style*="background"],.e-tx td[style*="background"],.e-tx p[style*="background"],.e-tx blockquote{background:#3a2230 !important;border-color:#5a3549 !important}}
-[data-ogsc] .e-tx,[data-ogsc] .e-tx p{color:#f7e8ef !important}[data-ogsc] .e-mu{color:#d9b5c8 !important}[data-ogsc] .e-ac{color:#ff9ccc !important}[data-ogsc] .e-ft{color:#b9909f !important}
-[data-ogsb] .e-bg{background:#1c1017 !important}[data-ogsb] .e-card{background:#29171f !important}
+.e-bg{background:#151416 !important}.e-card{background:#222024 !important;border-color:#3a373d !important}
+.e-tx,.e-tx p,.e-tx td{color:#f2eff1 !important}.e-mu{color:#c9c3c8 !important}.e-ac{color:#f4a9cb !important}
+.e-ft{color:#a19ba0 !important}.e-lg{background:#fffaf5 !important}.e-rule{border-color:#3a373d !important}
+.e-tx p,.e-tx div,.e-tx span,.e-tx td,.e-tx li,.e-tx b,.e-tx strong,.e-tx h1,.e-tx h2,.e-tx a{color:#f2eff1 !important}.e-tx .e-mu{color:#c9c3c8 !important}.e-tx .e-ac{color:#f4a9cb !important}.e-tx a.e-btn{color:#ffffff !important}
+.e-tx div[style*="background"],.e-tx td[style*="background"],.e-tx p[style*="background"],.e-tx blockquote{background:#2e2b31 !important;border-color:#45414a !important}}
+[data-ogsc] .e-tx,[data-ogsc] .e-tx p{color:#f2eff1 !important}[data-ogsc] .e-mu{color:#c9c3c8 !important}[data-ogsc] .e-ac{color:#f4a9cb !important}[data-ogsc] .e-ft{color:#a19ba0 !important}
+[data-ogsb] .e-bg{background:#151416 !important}[data-ogsb] .e-card{background:#222024 !important}
 </style></head>`;
 export const btn = (href: string, label: string, accent: string) => `<a class="e-btn" href="${href}" style="display:inline-block;background:${accent};color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;mso-padding-alt:0">${esc(label)}</a>`;
 // Plain text -> paragraphs. A line like "Pay online: https://…" becomes a button; other links stay links.
