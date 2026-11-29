@@ -186,7 +186,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  // ---------- Launch checklist
  const LN=[
   ['Customers & Money',[
-   {k:'pay_live',t:'Card payments live on your shop',a:s=>s.pay_live,h:s=>s.pay_live?'Customers can pay deposits and balances by card.':s.pay_test?'Stripe is connected in test mode. Switch it to live in Orders › Preferences so customers can really pay.':s.pay_connected?'Card payments are switched off.':'Connect Stripe in Orders › Preferences.',l:'shop.html#preferences'},
+   {k:'pay_live',t:'Card payments live on your shop',a:s=>s.pay_live,h:s=>s.pay_live?'Customers can pay deposits and balances by card.':s.pay_test?'Stripe is connected in test mode. Switch it to live in Orders › Studio Settings so customers can really pay.':s.pay_connected?'Card payments are switched off.':'Connect Stripe in Orders › Studio Settings.',l:'shop.html#preferences'},
    {k:'emails',t:'Emails reach customers',a:s=>s.emails_7d>0&&!s.bounces,h:s=>s.bounces?'Some emails bounced in the last day. See the Health tab.':s.emails_7d?s.emails_7d+' sent this week, none bounced.':'Nothing sent this week yet. Send yourself a test quote.'},
    {k:'mailboxes',t:'Business mailboxes moved to Microsoft',m:1,h:()=>'hello@ and support@ through the GoDaddy transfer (about 5–7 days).'},
    {k:'plans',t:'Artist plans can be bought',m:1,h:()=>'The pricing page shows live prices and a test purchase worked.',l:'pricing.html'},

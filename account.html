@@ -102,7 +102,7 @@ async function signedIn(s,st){
  <div class="go"><a class="btn primary" href="studio.html">Open The Studio</a><a class="btn" data-team href="shop.html#calendar">Open Orders</a></div>
  <button class="btn wide" data-out style="margin-top:10px">Sign Out</button>`;
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
- <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Preferences.</p>
+ <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Studio Settings.</p>
   <form id="pfDetails" novalidate><div class="g2"><div class="field"><label for="d-name">Your Name</label><input type="text" id="d-name" autocomplete="name" maxlength="120" value="${esc(name)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
   <div class="rowbtn"><button class="btn primary" type="submit">Save Details</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card"><h2>Email</h2><p class="sub">You sign in with <b>${esc(email)}</b>. ${u.new_email?`Waiting for you to confirm <b>${esc(u.new_email)}</b>. Check that inbox.`:'To change it, we email a link to the new address and the change happens when you click it.'}</p>
