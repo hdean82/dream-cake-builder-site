@@ -80,7 +80,7 @@ const next=()=>{const n=new URLSearchParams(location.search).get('next')||'';ret
 
 function signedOut(){
  app.innerHTML=`<span class="eyebrow">Your account</span><h1>${mode==='reset'?'Reset your password':'Sign in'}</h1>
- <p class="lead">${mode==='link'?'We’ll email you a link that signs you in, with no password needed.':mode==='reset'?'Enter your email and we’ll send a link to set a new password.':'Use the same account as the Dream Cake Builder Studio.'}</p>
+ <p class="lead">${mode==='link'?'We’ll email you a link that signs you in, with no password needed.':mode==='reset'?'Enter your email and we’ll send a link to set a new password.':'Use the same account as the Dream Cake Builder Studio.'}</p>${/[?&]idle=1/.test(location.search)?'<p class="msg" style="display:block">You were signed out because this device sat idle. Sign in again to pick up where you left off.</p>':''}
  <form id="af" novalidate>
   <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" required></div>
   ${mode==='password'?`<div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" autocomplete="current-password" required></div>`:''}
@@ -90,6 +90,8 @@ function signedOut(){
  <div class="alt">${mode!=='password'?`<button class="linkbtn" data-mode="password">Sign in with a password</button>`:`<button class="linkbtn" data-mode="link">Email me a link instead</button><button class="linkbtn" data-mode="reset">Forgot password?</button>`}</div>
  <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">New here? Dream Cake Builder is in early access. <a href="index.html#launch-list">Join the waitlist</a>.</p>`;
 }
+function idleCard(){let v;try{v=localStorage.getItem('dcb-idle-min')}catch{}v=v===null||v===undefined?'60':v;const o=[['15','15 Minutes'],['30','30 Minutes'],['60','1 Hour'],['240','4 Hours'],['0','Never']];return `<div class="card" id="idleCard"><h2>Sign Out When Idle</h2><p class="sub">Signs this device out after no taps or typing for a while. Great for a shared iPad at the counter. You get a 1-minute warning first. This setting is just for this device.</p><div class="field" style="max-width:240px"><label for="idle-min">Sign Me Out After</label><select id="idle-min">${o.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></div><p class="msg ok" id="idleMsg" hidden>Saved for this device.</p></div>`}
+document.addEventListener('change',e=>{if(e.target.id!=='idle-min')return;try{localStorage.setItem('dcb-idle-min',e.target.value);localStorage.setItem('dcb-last-act',String(Date.now()))}catch{}const m=document.getElementById('idleMsg');if(m){m.hidden=false;setTimeout(()=>{m.hidden=true},2000)}});
 function mfaCard(st){
  const on=st&&st.verified.length;
  return `<div class="card" id="mfaCard"><h2>Two-Step Sign-In</h2>${on?`<p class="sub"><b style="color:#22703c">✓ On.</b> Each time you sign in, we ask for a 6-digit code from your authenticator app, so your password alone can't open your account.</p><div class="rowbtn"><button class="btn" type="button" data-mfa-off="${esc(st.verified[0].id)}">Turn Off</button></div>`:`<p class="sub">Adds a 6-digit code from an authenticator app (like Google Authenticator, Microsoft Authenticator or 1Password) after your password. Even if someone learns your password, they can't get in.</p><div class="rowbtn"><button class="btn primary" type="button" data-mfa-on>Turn On</button></div>`}<div id="mfaSetup"></div><p class="msg" id="mfaMsg" hidden></p></div>`}
@@ -111,7 +113,7 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit">Change Email</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card"><h2>Password</h2><p class="sub">At least 8 characters. Other devices stay signed in until they sign out.</p>
   <form id="pfPass" novalidate><div class="g2"><div class="field"><label for="p-new">New Password</label><input type="password" id="p-new" autocomplete="new-password" minlength="8"></div><div class="field"><label for="p-new2">Type It Again</label><input type="password" id="p-new2" autocomplete="new-password" minlength="8"></div></div>
-  <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}`;
+  <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}${idleCard()}`;
  document.getElementById('accMore')?.remove();app.after(more);
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full access':'Studio Lite'}</b></div><div data-team><span>Orders</span><b>${a&&a.artist_cloud?'Included':'Needs artist access'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}

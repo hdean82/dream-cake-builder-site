@@ -14,7 +14,9 @@
       if (!s) { localStorage.removeItem(STORE); }
       else {
         const expires_at = s.expires_at || (now() + (+s.expires_in || 3600));
+        const fresh = !localStorage.getItem(STORE);
         localStorage.setItem(STORE, JSON.stringify({ ...s, expires_at }));
+        if (fresh) localStorage.setItem('dcb-last-act', String(Date.now()));
       }
     } catch { /* storage unavailable: session lasts for this page only */ }
     window.dispatchEvent(new Event('dcb-auth'));
@@ -133,6 +135,46 @@
     if (!res.ok) throw new Error('request failed');
     return res.json();
   }
+
+  // Sign out when idle (protects shared iPads at the counter). Minutes are set per device on Account Settings; 0 = never.
+  (function idleGuard() {
+    const K = 'dcb-idle-min', L = 'dcb-last-act';
+    const mins = () => { const v = localStorage.getItem(K); return v === null ? 60 : +v || 0; };
+    const touch = () => { try { localStorage.setItem(L, String(Date.now())); } catch { /* ignore */ } };
+    let t = 0, warn = null;
+    const hideWarn = () => { if (warn) { warn.remove(); warn = null; } };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, () => { hideWarn(); const n = Date.now(); if (n - t > 10000) { t = n; touch(); } }, { passive: true, capture: true }));
+    async function check() {
+      const m = mins(); const s = read(); if (!m || !s || !s.access_token) { hideWarn(); return; }
+      const last = +localStorage.getItem(L) || 0; const si = Date.parse((s.user && s.user.last_sign_in_at) || '') || 0; if (!last || si > last) { touch(); return; }
+      const left = m * 60000 - (Date.now() - last);
+      if (left <= 0) { hideWarn(); await signOut(); try { localStorage.removeItem(L); } catch { /* ignore */ } location.href = '/account.html?idle=1'; return; }
+      if (left <= 60000 && !warn && !document.hidden) {
+        warn = document.createElement('div'); warn.setAttribute('role', 'alert');
+        warn.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:10000;background:#4b103d;color:#fff;border-radius:14px;padding:10px 16px;font:500 14px/1.4 Inter,system-ui,sans-serif;max-width:calc(100vw - 28px);text-align:center;box-shadow:0 10px 30px -10px #4b103d99';
+        warn.textContent = 'Still there? For safety, you’ll be signed out in 1 minute. Tap anywhere to stay signed in.';
+        document.body.appendChild(warn);
+      }
+    }
+    setInterval(check, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
+  })();
+  // Owner and admin accounts must use two-step sign-in. Shows a reminder until it's on.
+  (function adminMfaNudge() {
+    const go = async () => {
+      try {
+        if (/account\.html|\/account$/.test(location.pathname) || sessionStorage.getItem('dcb-amfa') === 'ok') return;
+        const s = read(); if (!s || !s.access_token) return;
+        const need = await rpc('dcb_admin_mfa_needed');
+        if (!need || !need.needed) { sessionStorage.setItem('dcb-amfa', 'ok'); return; }
+        const b = document.createElement('a'); b.href = '/account.html#mfaCard';
+        b.style.cssText = 'display:block;background:#fde3f0;color:#9a1b5f;border-bottom:1px solid #eed3e3;padding:9px 14px;text-align:center;font:500 14px/1.4 Inter,system-ui,sans-serif;text-decoration:none';
+        b.textContent = need.locked ? 'Owner Tools Are Locked: Turn On Two-Step Sign-In to Unlock Them ›' : 'Owner Accounts Need Two-Step Sign-In. Turn It On by ' + need.by + ' to Keep Owner Access ›';
+        document.body.prepend(b);
+      } catch { /* offline */ }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 800)); else setTimeout(go, 800);
+  })();
 
   window.DCBAuth = { mfaStatus, mfaEnroll, mfaVerify, mfaRemove, session, signInWithPassword, sendLink, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
 })();
