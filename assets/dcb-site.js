@@ -499,6 +499,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   if (!['index', 'contact', 'pricing', 'privacy', 'terms', 'community', 'account', '404', 'coming-soon', 'leave-list'].includes(page)) return;
   try { if (localStorage.getItem('dcb-beta-code') || sessionStorage.getItem('dcb-beta-auth') === '1') return; } catch (e) {}
   const add = () => {
+    if (document.documentElement.classList.contains('team') || /(?:^|; )dcb_(team|beta)_ui=/.test(document.cookie)) { document.querySelectorAll('.mbeta,.mpbeta').forEach(x => x.remove()); return; }
     const head = document.querySelector('.site-head .head-in'), menu = head && head.querySelector('.menu');
     if (!head || !menu || head.querySelector('.mbeta')) return;
     const a = document.createElement('a'); a.className = 'mbeta'; a.href = '/beta#apply';
@@ -557,4 +558,37 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
   window.addEventListener('dcb-auth', add);
   setTimeout(add, 1500);
+})();
+
+// One app menu: signed-in cake artists (owner or beta) see the same menu everywhere, in the same order as Orders.
+(() => {
+  const MENU = [
+    ['Overview', [['shop.html#today', 'Today']]],
+    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#new-order', 'New Order'], ['shop.html#calendar', 'Calendar'], ['shop.html#requests', 'Order Requests'], ['shop.html#messages', 'Messages'], ['shop.html#reqform', 'Order Form'], ['shop.html#bake', 'Bake Sheet']]],
+    ['Design', [['studio.html', 'Studio'], ['shop.html#portfolio', 'Portfolio']]],
+    ['Customers', [['shop.html#customers', 'Customers']]],
+    ['Your Menu', [['shop.html#events', 'Event Types'], ['shop.html#products', 'Product Types'], ['shop.html#packages', 'Packages'], ['shop.html#combos', 'Tier Combos'], ['shop.html#recipes', 'Recipe Box']]],
+    ['Business', [['shop.html#money', 'Money'], ['shop.html#lists', 'Lists & Reports']]],
+    ['Settings', [['shop.html#emails', 'Email Templates'], ['shop.html#preferences', 'Studio Settings'], ['account.html', 'Account Settings']]],
+    ['Website', [['index.html', 'Home'], ['community.html', 'Community'], ['contact.html', 'Contact']]],
+    ['Help', [['shop.html#tools', "Baker's Tools"], ['shop.html#help', 'Help & Guides']]],
+  ];
+  const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
+  const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(s && s.access_token); } catch (e) { return false; } };
+  const here = h => { const [p, hash] = h.split('#'); const cur = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index'; return p.replace(/\.html$/, '') === cur && (!hash || hash === location.hash.slice(1)); };
+  const build = () => {
+    if (!artist() || !signedIn()) return;
+    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
+      if (p.dataset.app === '1') return;
+      const keep = [...p.querySelectorAll('.mp-tour, .dcb-privm, .dcb-out')];
+      p.innerHTML = MENU.map(([sec, links]) => `<div class="mp-sec dcb-ms">${sec}</div>` + links.map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
+      const st = p.querySelector('a[href="studio.html"]');
+      keep.forEach(k => { if (k.classList.contains('mp-tour')) { if (st) st.after(k); } else p.appendChild(k); });
+      p.dataset.app = '1';
+    });
+    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(build, 1500);
 })();
