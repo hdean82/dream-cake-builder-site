@@ -75,6 +75,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.addrow input{flex:1 1 200px;font:inherit;padding:10px 12px;border:1px solid #e3c3d4;border-radius:10px}
 
 .hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.hgrid .ht{background:#fff;border:1px solid #eed3e3;border-radius:12px;padding:10px 12px}.hgrid .ht b{display:block;font-size:13px;color:#79536e;font-weight:600}.hgrid .ht .v{font-size:20px;font-weight:700;margin:2px 0}.hgrid .ht.ok .v{color:#2f7d5b}.hgrid .ht.bad .v{color:#b3261e}.hgrid .ht small{color:#79536e;font-size:12px}@media(max-width:560px){.hgrid{grid-template-columns:1fr}}.hsteps{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px}.hsteps li{padding:3px 0;border-top:1px solid #f3e0ea}.hsteps li:first-child{border-top:0}.hsteps .d{color:#79536e}
+.lbar{height:8px;border-radius:99px;background:#f6e3ee;overflow:hidden;margin:8px 0}.lbar i{display:block;height:100%;background:#c12c7e;border-radius:99px;transition:width .4s}.lgrp{margin:12px 0 4px;font:600 13px Inter,sans-serif;color:#79536e}.lrow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;background:#fff;border:1px solid #eed3e3;border-radius:12px;margin:0 0 6px}.lrow .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid #e3c3d4;color:#b98aa6}.lrow.ok .ic{background:#2f7d5b;border-color:#2f7d5b;color:#fff}.lrow b{font-size:14.5px}.lrow .m{margin:2px 0 0}.lrow .la{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.lrow .la:empty{display:none}@media(max-width:560px){.lrow{grid-template-columns:26px minmax(0,1fr)}.lrow .la{grid-column:2;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -103,7 +104,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  <p class="lede" style="color:var(--muted);margin-top:6px">Requests to join, your testers, and everything they've reported.</p>
  <p class="st bad" id="aErr" hidden></p>
  <div id="aBody" hidden>
-  <div class="tabs2" role="tablist"><button class="on" data-t="reports">Reports <span id="nR"></span></button><button data-t="apps">Requests <span id="nA"></span></button><button data-t="testers">Testers <span id="nT"></span></button><button data-t="activity">Activity</button><button data-t="notices">Notices</button><button data-t="health">Health <span id="nH"></span></button></div>
+  <div class="tabs2" role="tablist"><button class="on" data-t="reports">Reports <span id="nR"></span></button><button data-t="apps">Requests <span id="nA"></span></button><button data-t="testers">Testers <span id="nT"></span></button><button data-t="activity">Activity</button><button data-t="notices">Notices</button><button data-t="health">Health <span id="nH"></span></button><button data-t="launch">Launch <span id="nL"></span></button></div>
   <section data-p="reports"><div class="addrow"><input id="rq" type="search" placeholder="Search reports"><select id="rs" style="font:inherit;padding:10px;border:1px solid #e3c3d4;border-radius:10px"><option value="">Any status</option><option value="sent">Sent</option><option value="reviewing">Reviewing</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="wontfix">Not planned</option></select></div><div class="list" id="lR"></div></section>
   <section data-p="apps" hidden><div class="list" id="lA"></div></section>
   <section data-p="testers" hidden>
@@ -118,6 +119,9 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
     <input name="link" maxlength="300" placeholder="Link (optional), e.g. shop#reqform or https://…" style="font:inherit;padding:10px 12px;border:1px solid #e3c3d4;border-radius:10px">
     <div class="acts"><button class="btn primary" type="submit">Send notice</button><span class="m" id="ntOk"></span></div></form>
    <div class="list" id="lN"></div></section>
+  <section data-p="launch" hidden>
+   <div class="it"><div class="top"><b>Launch Checklist</b><span class="m" id="lnScore"></span></div><div class="lbar"><i id="lnBar"></i></div><p class="m" style="margin:0">What should be ready before inviting more artists. Most items check themselves; tick the others when they're done.</p></div>
+   <div id="lLaunch"></div></section>
   <section data-p="health" hidden>
    <div class="it"><div class="top"><b>Site Health</b><button class="btn sm primary" id="hRun" type="button">▶ Run Checks Now</button></div><p class="m" style="margin:0">Automatic checks: a daily database and security check, a weekly walk-through with the Health Check Robots, and a weekly real-browser test. You get an email only when something fails.</p><p class="m" id="hMsg" style="margin:4px 0 0"></p></div>
    <div class="hgrid" id="hTiles"></div>
@@ -176,8 +180,40 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   out+=`<div class="it"><b>Recent Runs</b><ul class="hsteps">${(H.recent||[]).map(r=>`<li>${r.ok?'✅':'⚠️'} ${HK[r.kind]||r.kind} · ${r.kind==='daily'?'':r.passed+' of '+r.total+' · '}${when(r.created_at)}</li>`).join('')||'<li>No runs yet.</li>'}</ul><p class="m" style="margin:6px 0 0">Test robots: ${(H.robots||[]).map(esc).join(', ')||'not set up yet'}. Their shops are private and hidden from customers.</p></div>`;
   $('lHealth').innerHTML=out}catch(e){$('lHealth').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
  $('hRun').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;$('hMsg').textContent='';try{const r=await rpc('dcb_health_run_now');if(r.ok){$('hMsg').textContent='Running now. Results show here in about a minute.';setTimeout(health,70000)}else $('hMsg').textContent='Checks just ran. Try again in '+r.wait+' min.'}catch(x){$('hMsg').textContent=x.message}finally{setTimeout(()=>b.disabled=false,4000)}});
+
+ // ---------- Launch checklist
+ const LN=[
+  ['Customers & Money',[
+   {k:'pay_live',t:'Card payments live on your shop',a:s=>s.pay_live,h:s=>s.pay_live?'Customers can pay deposits and balances by card.':s.pay_test?'Stripe is connected in test mode. Switch it to live in Orders › Preferences so customers can really pay.':s.pay_connected?'Card payments are switched off.':'Connect Stripe in Orders › Preferences.',l:'shop.html#preferences'},
+   {k:'emails',t:'Emails reach customers',a:s=>s.emails_7d>0&&!s.bounces,h:s=>s.bounces?'Some emails bounced in the last day. See the Health tab.':s.emails_7d?s.emails_7d+' sent this week, none bounced.':'Nothing sent this week yet. Send yourself a test quote.'},
+   {k:'mailboxes',t:'Business mailboxes moved to Microsoft',m:1,h:()=>'hello@ and support@ through the GoDaddy transfer (about 5–7 days).'},
+   {k:'plans',t:'Artist plans can be bought',m:1,h:()=>'The pricing page shows live prices and a test purchase worked.',l:'pricing.html'},
+   {k:'terms',t:'Terms of Service page',a:(s,x)=>x.terms,h:(s,x)=>x.terms?'Live.':'No terms page yet. Needed before selling artist plans. I can draft one for a lawyer to review.'},
+   {k:'privacy',t:'Privacy page',a:(s,x)=>x.privacy,h:(s,x)=>x.privacy?'Live.':'Missing.',l:'privacy.html'}]],
+  ['Your Shop',[
+   {k:'form',t:'Your order form is taking requests',a:s=>s.form_live,h:s=>s.form_live?'Live at request.html?shop='+s.form_slug:'Turn it on in Orders › Order Form.',l:'shop.html#reqform'},
+   {k:'community',t:'Community has starter posts',a:s=>s.community_live>=3,h:s=>s.community_live+' live post'+(s.community_live===1?'':'s')+'. A few real threads make new artists feel welcome.',l:'community.html'}]],
+  ['Safety',[
+   {k:'walk',t:'Weekly robot walk-through passes',a:s=>s.walk&&s.walk.ok,h:s=>s.walk?s.walk.passed+' of '+s.walk.total+' passed · '+when(s.walk.at):'Not run yet. Use Run Checks Now on the Health tab.'},
+   {k:'browser',t:'Real-browser test passes',a:s=>s.browser&&s.browser.ok,h:s=>s.browser?s.browser.passed+' of '+s.browser.total+' pages passed · '+when(s.browser.at):'Runs Mondays and after site changes.'},
+   {k:'security',t:'Database locks are all in place',a:s=>s.security_ok,h:s=>s.security||'Runs with the daily check.'},
+   {k:'errors',t:'No visitor errors in the last day',a:s=>!+s.errors_24h,h:s=>+s.errors_24h?s.errors_24h+' error'+(s.errors_24h==1?'':'s')+' reported. See the Health tab.':'All quiet.'},
+   {k:'backups',t:'Daily database backups on',m:1,h:()=>'Included with the Supabase Pro plan. Check Database › Backups in Supabase.'}]],
+  ['Beta Artists',[
+   {k:'testers',t:'At least 5 beta artists',a:s=>s.testers>=5,h:s=>s.testers+' active.'},
+   {k:'apps',t:'Join requests answered',a:s=>!s.apps_new,h:s=>s.apps_new?s.apps_new+' waiting on the Requests tab.':'None waiting.'},
+   {k:'reports',t:'Problem reports looked at',a:s=>!s.reports_open,h:s=>s.reports_open?s.reports_open+' new or in review on the Reports tab.':'All caught up.'},
+   {k:'promo',t:'Beta promo posted on Instagram and Facebook',m:1,h:()=>'The Reel and the feed video from Nov 28.'}]]];
+ async function launch(){try{const s=await rpc('dcb_launch_status'),M=s.marks||{};
+  const head=async p=>{try{const r=await fetch(p,{method:'HEAD',cache:'no-store'});return r.ok&&!/coming-soon|404/.test(r.url)}catch{return false}};
+  const x={terms:await head('/terms.html'),privacy:await head('/privacy.html')};
+  let n=0,d=0,html='';
+  for(const [g,items] of LN){html+=`<div class="lgrp">${esc(g)}</div>`;for(const it of items){const ok=it.m?!!(M[it.k]&&M[it.k].done):!!it.a(s,x);n++;if(ok)d++;
+   html+=`<div class="lrow${ok?' ok':''}"><span class="ic">${ok?'✓':''}</span><span><b>${esc(it.t)}</b><p class="m">${esc(it.h(s,x))}${it.m&&M[it.k]&&M[it.k].done?' · ticked '+when(M[it.k].at):''}</p></span><span class="la">${it.l&&!ok?`<a class="btn sm" href="${it.l}">Open</a>`:''}${it.m?`<button class="btn sm${ok?'':' primary'}" data-lmark="${it.k}" data-on="${ok?0:1}">${ok?'Undo':'✓ Mark Done'}</button>`:''}</span></div>`}}
+  $('lLaunch').innerHTML=html;$('lnScore').textContent=d+' of '+n+' ready';$('lnBar').style.width=Math.round(d/n*100)+'%';$('nL').textContent='('+d+'/'+n+')'}catch(e){$('lLaunch').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-lmark]');if(!b)return;b.disabled=true;try{await rpc('dcb_launch_mark',{p_key:b.dataset.lmark,p_done:b.dataset.on==='1'});await launch()}catch(x){err(esc(x.message));b.disabled=false}});
  const showTab=t=>{const b=document.querySelector(`.tabs2 [data-t="${t}"]`);if(b)b.click()};
- (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
+ (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
 <script src="assets/dcb-site.js" defer></script>
