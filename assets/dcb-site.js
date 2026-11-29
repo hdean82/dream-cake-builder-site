@@ -223,7 +223,7 @@
 <label class="f">Where did it happen?<select name="area" required><option value="">Choose one</option>${AREAS.map(a => `<option${a === area ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
 <label class="f"><span data-w>What happened?</span><textarea name="what" maxlength="4000" required placeholder="What were you trying to do, and what did you see?"></textarea></label>
 <label class="f"><span data-e>What did you expect to happen?</span><textarea name="expected" maxlength="2000" required style="min-height:64px"></textarea></label>
-<div class="r"><p class="s" role="status" aria-live="polite"></p><button type="button" data-x>Cancel</button><button type="submit" class="p">Send report</button></div></form>`;
+<div class="r"><p class="s" role="status" aria-live="polite"></p><button type="button" data-x>Cancel</button><button type="submit" class="p">Send Report</button></div></form>`;
     document.body.appendChild(d);
     const f = d.querySelector('form'), s = d.querySelector('.s'), send = f.querySelector('.p'), dup = d.querySelector('.dup');
     const close = () => { d.remove(); document.removeEventListener('keydown', key); (document.querySelector('.dcb-bug') || document.querySelector('[data-report]'))?.focus(); };
