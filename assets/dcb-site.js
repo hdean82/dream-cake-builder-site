@@ -586,6 +586,15 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       keep.forEach(k => { if (k.classList.contains('mp-tour')) { if (st) st.after(k); } else p.appendChild(k); });
       p.dataset.app = '1';
     });
+    // Desktop top bar and phone quick bar: app links instead of the marketing ones.
+    document.querySelectorAll('.site-nav').forEach(n => {
+      if (n.dataset.app === '1') return;
+      const TOP = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders'], ['shop.html#calendar', 'Calendar'], ['studio.html', 'Studio'], ['shop.html#customers', 'Customers'], ['account.html', 'Account']];
+      n.innerHTML = TOP.map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('') + '<a class="btn primary sm cta" href="shop.html#new-order">+ New Order</a>';
+      n.dataset.app = '1';
+    });
+    const mb = document.getElementById('mbar');
+    if (mb && mb.dataset.app !== '1') { mb.innerHTML = '<a class="btn" href="shop.html#today">Today</a><a class="btn primary" href="shop.html#new-order">+ New Order</a>'; mb.dataset.app = '1'; }
     if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
