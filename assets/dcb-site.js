@@ -569,7 +569,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     ['Customers', [['shop.html#customers', 'Customers']]],
     ['Your Menu', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
     ['Business', [['shop.html#money', 'Money'], ['shop.html#lists', 'Lists & Reports']]],
-    ['Settings', [['shop.html#emails', 'Email Templates'], ['shop.html#preferences', 'Studio Settings'], ['account.html', 'Account Settings']]],
+    ['Settings', [['shop.html#events', 'Event Types'], ['shop.html#emails', 'Email Templates'], ['shop.html#preferences', 'Studio Settings'], ['account.html', 'Account Settings']]],
     ['Website', [['index.html', 'Home'], ['community.html', 'Community'], ['contact.html', 'Contact']]],
     ['Help', [['shop.html#tools', "Baker's Tools"], ['shop.html#help', 'Help & Guides']]],
   ];
