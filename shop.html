@@ -1159,7 +1159,7 @@ function vOrder(){
   <div class="grid2" style="margin-top:6px"><div class="field"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label for="o-ne" style="margin:0">Remove before serving</label>${d.studio&&d.studio.code&&studioNonEdible(d.studio)?`<button type="button" class="btn ghost sm" data-a="neStudio">Fill From Studio</button>`:""}</div><input type="text" id="o-ne" data-o="nonEdible" value="${esc(d.nonEdible||"")}" placeholder="e.g. wired sugar flowers, dowels, topper"></div><div class="field"><label for="o-care">Care & storage <span class="note">· On the cake card</span></label><textarea id="o-care" data-o="care" rows="2" placeholder="e.g. Keep in the fridge. Take out 1 hour before serving.">${esc(d.care??richText(S.settings.care||""))}</textarea></div></div>
  </div>
  <div class="card"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></span>Notes</h3>
-  <div class="field"><label for="o-notes">Additional notes <span class="note">· Shown On The Quote And Invoice</span></label><textarea id="o-notes" data-o="notes" placeholder="Allergies, dietary needs, special requests">${esc(d.notes)}</textarea></div>
+  <div class="field"><label for="o-notes">Additional notes <span class="note">· ${d.notesOffInv?"Shown On The Quote Only":"Shown On The Quote And Invoice"}</span></label><textarea id="o-notes" data-o="notes" placeholder="Allergies, dietary needs, special requests">${esc(d.notes)}</textarea></div><label class="toggle" style="margin:-4px 0 10px;padding:6px 10px;justify-content:space-between"><span class="d" style="font-size:12.5px">Hide From Invoice</span><span class="sw2"><input type="checkbox" data-o="notesOffInv"${d.notesOffInv?" checked":""}><i></i></span></label>
   <div class="field"><label for="o-prod">Private notes <span class="note">· Only You See These</span></label><textarea id="o-prod" data-o="prodNotes" placeholder="Assembly, decorating and production notes. Never shown to the customer">${esc(d.prodNotes)}</textarea></div>
  </div>
  ${d.items.length&&d.date&&S.settings.dsCheck!==false?checksHtml(d):""}
@@ -2495,7 +2495,7 @@ function docData(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
   validLabel:isQ?"Valid until":"Issued",validDate:f(isQ?isoD(exp):issued),stage:o.kind==="Order"?o.status:"",slug:(typeof RQ!=="undefined"&&RQ.biz&&RQ.biz.slug)||CLOUD.slug||"",iso:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:"",t24:/^\d{1,2}:\d{2}$/.test(o.time||"")?o.time:"",
   items:o.items.map(it=>({title:itemTitle(it),lines:itemLines(it),qty:String(it.qty),price:money(it.price),total:money(itemSub(it))})),
   sub:money(t.sub),tax:t.tax?money(t.tax):"",fee:t.fee?money(t.fee):"",total:money(t.total),paid:t.paid?money(t.paid):"",depLabel:isQ?"Deposit to book":"Deposit due",dep:money(t.depLeft),bal:money(t.bal),sched:(()=>{const sc=o.status==="Cancelled"?[]:schedDue(o,t);return sc.length>1?sc.map(x=>({label:tcase(x.label),amt:Math.round(x.amt*100),due:x.due||""})):[]})(),
-  images:o.imagesOnDoc?(o.images||[]).filter(x=>String(x).startsWith("sb:")).map(x=>x.slice(3)):[],design:o.studio&&o.imagesOnDoc&&String((o.images||[])[0]||"").startsWith("sb:")?{name:String(o.studio.name||"").slice(0,80),rev:String(o.studio.rev||"").slice(0,20),servings:String(o.studio.servings||"").slice(0,10)}:null,notes:o.notes||"",payNote:L.payNote||"",payLink:/^https:\/\/\S+$/.test(L.payLink||"")?L.payLink:"",
+  images:o.imagesOnDoc?(o.images||[]).filter(x=>String(x).startsWith("sb:")).map(x=>x.slice(3)):[],design:o.studio&&o.imagesOnDoc&&String((o.images||[])[0]||"").startsWith("sb:")?{name:String(o.studio.name||"").slice(0,80),rev:String(o.studio.rev||"").slice(0,20),servings:String(o.studio.servings||"").slice(0,10)}:null,notes:o.notesOffInv&&!isQ?"":o.notes||"",payNote:L.payNote||"",payLink:/^https:\/\/\S+$/.test(L.payLink||"")?L.payLink:"",
   terms:L.showTerms&&s.terms?s.terms:"",footer:s.footer||"",policies:polList().map(([t,h])=>({t,h})),cancelled:o.status==="Cancelled"?{at:o.cancel&&o.cancel.at||"",note:o.cancel&&o.cancel.clientNote||""}:null}}
 async function shareOrder(o,quiet){if(CLOUD.state!=="on")throw new Error("Sign in to share a link");if(!o.id)throw new Error("Save the order first");
  try{await uploadPending()}catch{}
@@ -2554,7 +2554,7 @@ function docHtml(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
  <table class="dtable"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>${o.items.map(it=>`<tr><td><b>${esc(itemTitle(it))}</b>${itemLines(it).map(l=>`<div class="note">${esc(l)}</div>`).join("")}</td><td class="n">${esc(it.qty)}</td><td class="n">${money(it.price)}</td><td class="n">${money(itemSub(it))}</td></tr>`).join("")||`<tr><td colspan="4" class="note">No items yet</td></tr>`}</tbody></table>
  <div class="dtot"><div class="kv"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.tax?`<div class="kv"><span>Tax</span><span>${money(t.tax)}</span></div>`:""}${t.fee?`<div class="kv"><span>Delivery</span><span>${money(t.fee)}</span></div>`:""}<div class="kv tot"><span>Total</span><span>${money(t.total)}</span></div>${t.paid?`<div class="kv"><span>Paid</span><span>${money(t.paid)}</span></div>`:""}<div class="kv"><span>${isQ?"Deposit to book":"Deposit due"}</span><span>${money(t.depLeft)}</span></div><div class="kv tot"><span>Balance due</span><span>${money(t.bal)}</span></div></div>
  ${o.imagesOnDoc&&(o.images||[]).length?`<span class="lbl">Inspiration</span><div class="dpics">${o.images.map(src=>imgTag(src,"")).join("")}</div>`:""}
- ${o.notes?`<span class="lbl">Additional Notes</span><p class="note" style="white-space:pre-wrap">${esc(o.notes)}</p>`:""}
+ ${o.notes&&!(o.notesOffInv&&!isQ)?`<span class="lbl">Additional Notes</span><p class="note" style="white-space:pre-wrap">${esc(o.notes)}</p>`:""}
  ${docSecs(L.payNote,"",s.footer,polList(),L.showTerms?s.terms:"")}</div>`}
 
 /* Delivery details: kind of place, access code, arrival instructions and who to call on the day */
@@ -3284,6 +3284,7 @@ document.addEventListener("change",e=>{
  if(el.dataset.docc){S.settings.doc.accent=el.value;save();render();return}
  if(el.dataset.docb){S.settings.doc[el.dataset.docb]=el.checked;save();return}
  if(el.dataset.o==="imagesOnDoc"){draft.imagesOnDoc=el.checked;return}
+ if(el.dataset.o==="notesOffInv"){draft.notesOffInv=el.checked;render();return}
  if(el.dataset.o==="pickupAlt"){draft.pickupAlt=el.checked;render();if(el.checked)setTimeout(()=>{const n=$("o-paddr");if(n)n.focus()},0);return}
  if(a==="tOn"){ptype(el.dataset.id).on=el.checked;save();side();return}
  if(a==="tplOn"){S.tpls.find(x=>x.id===el.dataset.id).on=el.checked;save();return}
