@@ -77,7 +77,8 @@ function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.spl
 function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function vars(o: any, d: any, link: string) {
   const st = d.settings || {}, t = withTax(o, d.taxes || []);
-  const dep = o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * (+st.depositPct || 0)) / 100;
+  const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
+  const dep = o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
   const addr = (o.handoff === "Collected" && o.pickupAlt && String(o.pickupAddr || "").trim()) || st.address || "";
@@ -87,13 +88,13 @@ function vars(o: any, d: any, link: string) {
     ORDER_NUMBER: String(o.no || ""), EVENT_DATE: fmtDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
     QUOTE_EXPIRY: fmtDate(addDaysIso(issued, +o.expiryDays || 0)), QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
-    BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup,
+    BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
     REVIEW_LINK: d._slug ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) : ""}` : "",
   } as Record<string, string>;
 }
 function fillTpl(str: string, v: Record<string, string>) {
   return String(str || "").split("\n").filter((line) => !(/\{\{QUOTE_LINK\}\}/.test(line) && !v.QUOTE_LINK) && !(/\{\{REVIEW_LINK\}\}/.test(line) && !v.REVIEW_LINK)
-      && !(/\{\{PICKUP_ADDRESS\}\}/.test(line) && !v.PICKUP_ADDRESS) && !(/^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
+      && !(/\{\{PICKUP_ADDRESS\}\}/.test(line) && !v.PICKUP_ADDRESS) && !(/\{\{DELIVERY_ADDRESS\}\}/.test(line) && !v.DELIVERY_ADDRESS) && !(/^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
     .join("\n").replace(/\{\{([A-Z_]+)\}\}/g, (_m, k) => (k in v ? v[k] : "")).replace(/\n{3,}/g, "\n\n").trim();
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean) {
@@ -121,7 +122,7 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   if (claim.error) return false; // already sent once
   const name = String(st.biz || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const subject = fillTpl(tpl.subject, v).replace(/[\r\n]+/g, " ").slice(0, 200);
-  const text = fillTpl(tpl.body, v) + (st.footer ? "\n\n" + plain(st.footer) : "");
+  const text = fillTpl(tpl.body, v) + (st.emailFooter ? "\n\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
   const mail: Record<string, unknown> = { from: `${name} <hello@dreamcakebuilder.com>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm), tags: [{ name: "kind", value: "auto" }] };
@@ -157,7 +158,11 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     const go = (tpl: string) => skipped(d, o, tpl) ? Promise.resolve(false) : autoSend(businessId, d, o.id, tpl, o.email, v, replyTo);
     if (o.kind === "Order" && o.date) {
       const t = withTax(o, d.taxes || []);
-      if (o.date === remindOn && o.status !== "Completed") n += +(await go("remind"));
+      if (o.date === remindOn && o.status !== "Completed") {
+        // Delivery orders get the delivery reminder (if the artist has it); everyone else gets the pickup one.
+        const del = o.handoff === "Delivered" && (d.tpls || []).some((x: any) => x.id === "remindDel");
+        n += +(await go(del ? "remindDel" : "remind"));
+      }
       if (o.date <= payOn && o.date >= day && t.bal > 0.005) n += +(await go("payrem"));
       if (o.date === yest) n += +(await go("followup"));
     }
