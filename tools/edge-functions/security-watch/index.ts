@@ -2,6 +2,7 @@
 //  {"kind":"signins"} every 10 minutes: emails an account holder when their account signs in on a new device.
 //  {"kind":"weekly"} once a week: emails support@ only if the security scan finds something new.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { dcbMail, dcbRows } from "./dcb.ts";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const send = (to: string, subject: string, html: string, text: string) => fetch("https://api.resend.com/emails", {
@@ -15,7 +16,6 @@ function device(ua: string) {
   const br = /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "";
   return br ? `${br} on ${/^[AEIOU]/.test(os) ? "an" : "a"} ${os}` : `a ${os}`;
 }
-const shell = (body: string) => `<div style="background:#fff4ed;padding:24px 12px;font-family:Helvetica,Arial,sans-serif"><div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #eed3e3;border-radius:16px;padding:24px;color:#4b103d;font-size:15px;line-height:1.55">${body}<p style="color:#8a6a80;font-size:12.5px;margin:22px 0 0;border-top:1px solid #f3e1ea;padding-top:12px">Dream Cake Builder security alert. Questions? Reply to this email.</p></div></div>`;
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Use POST", { status: 405 });
   const given = req.headers.get("x-cron-secret") || "";
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     if (r.error) return Response.json({ ok: false, error: r.error.message }, { status: 500 });
     const d: any = r.data || {}; const items: string[] = d.new || [];
     if (items.length) {
-      await send("support@dreamcakebuilder.com", "Dream Cake Builder: new security finding", shell(`<h2 style="font:600 20px Georgia,serif;color:#c12c7e;margin:0 0 8px">Weekly Security Check</h2><p>This week's check found something new:</p><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p>It may be on purpose. Ask Claude to look at it ("check the security warning").</p>`), "Weekly security check found:\n" + items.join("\n"));
+      await send("support@dreamcakebuilder.com", "Dream Cake Builder: new security finding", dcbMail({ kicker: "Weekly Security Check", title: "Something New to Look At", body: `<p style="margin:0 0 10px">This week's check found something that wasn't there last week:</p><ul style="margin:0;padding-left:18px">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p style="margin:12px 0 0">It may be on purpose. Ask Claude to look at it ("check the security warning").</p>`, help: false, foot: "Dream Cake Builder · Weekly security check" }), "Weekly security check found:\n" + items.join("\n"));
     }
     return Response.json({ ok: true, ...d });
   }
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
   for (const a of list.slice(0, 25)) {
     const when = new Date(a.at).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " Central";
     const dev = device(a.ua);
-    const html = shell(`<h2 style="font:600 20px Georgia,serif;color:#c12c7e;margin:0 0 8px">New Sign-In to Your Account</h2><p>Your Dream Cake Builder account was just signed in on a device we haven't seen before.</p><table style="font-size:14px;margin:8px 0 14px"><tr><td style="color:#8a6a80;padding:2px 14px 2px 0">Device</td><td>${esc(dev)}</td></tr><tr><td style="color:#8a6a80;padding:2px 14px 2px 0">When</td><td>${esc(when)}</td></tr>${a.ip ? `<tr><td style="color:#8a6a80;padding:2px 14px 2px 0">Network</td><td>${esc(a.ip)}</td></tr>` : ""}</table><p><b>Was this you?</b> Then you're all set. Nothing to do.</p><p><b>Not you?</b> Change your password now and turn on two-step sign-in.</p><p style="margin:18px 0 4px"><a href="https://www.dreamcakebuilder.com/account.html" style="background:#c12c7e;color:#ffffff;text-decoration:none;border-radius:10px;padding:11px 18px;font-weight:600;display:inline-block">Secure My Account</a></p>`);
+    const html = dcbMail({ pre: "Your account was signed in on a new device.", kicker: "Account Security", title: "New Sign-In to Your Account", body: `<p style="margin:0">Your Dream Cake Builder account was just signed in on a device we haven't seen before.</p>${dcbRows([["Device", esc(dev)], ["When", esc(when)], ...(a.ip ? [["Network", esc(a.ip)] as [string, string]] : [])])}<p style="margin:16px 0 0"><b>Was this you?</b> You're all set. There's nothing to do.</p><p style="margin:6px 0 0"><b>Not you?</b> Change your password right away and turn on two-step sign-in.</p>`, button: ["Secure My Account", "https://www.dreamcakebuilder.com/account.html"], foot: "Dream Cake Builder · Account security alert. We never ask for your password by email." });
     await send(a.email, "New sign-in to your Dream Cake Builder account", html, `New sign-in to your Dream Cake Builder account\nDevice: ${dev}\nWhen: ${when}\n${a.ip ? "Network: " + a.ip + "\n" : ""}\nWas this you? Then you're all set.\nNot you? Change your password now: https://www.dreamcakebuilder.com/account.html`);
   }
   return Response.json({ ok: true, alerts: list.length });
