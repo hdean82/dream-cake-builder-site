@@ -32,6 +32,17 @@ body.hp{background-color:#fffaf9}
 .hero{padding:clamp(28px,5vw,64px) 0 var(--pad);background:linear-gradient(180deg,rgba(255,241,246,.55) 0%,rgba(255,250,249,.6) 100%)}
 .hero .wrap{display:grid;gap:clamp(28px,5vw,64px);align-items:center}
 @media(min-width:900px){.hero .wrap{grid-template-columns:1fr 1.05fr}}
+.bsoon{text-decoration:none;background:#c12c7e!important;color:#fff!important;border-color:#c12c7e!important;font-weight:600!important;box-shadow:0 6px 16px -6px #c12c7e99}.bsoon i{background:#fff!important}.bsoon b{text-decoration:underline;text-underline-offset:3px}
+.betaband{padding:36px 0;background:linear-gradient(180deg,#fde3f0,#fff4f9);border-top:1px solid #f3c9de;border-bottom:1px solid #f3c9de}
+.betaband .bbhead{display:flex;gap:16px;align-items:flex-start}.betaband .bbhead img{width:72px;height:72px;border-radius:18px;flex:0 0 auto;box-shadow:0 8px 20px -10px #9a1b5f88}
+.betaband .bbk{display:inline-block;background:#c12c7e;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:6px}
+.betaband h2{margin:0 0 6px}.betaband .lede{margin:0}
+.bbsteps{list-style:none;counter-reset:s;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bbsteps li{counter-increment:s;background:#fff;border:1px solid #f0d3e2;border-radius:16px;padding:14px 14px 14px 52px;position:relative;display:flex;flex-direction:column;gap:4px}
+.bbsteps li::before{content:counter(s);position:absolute;left:14px;top:13px;width:28px;height:28px;border-radius:50%;background:#c12c7e;color:#fff;display:grid;place-items:center;font:600 15px Fraunces,Georgia,serif}
+.bbsteps b{font-size:15.5px}.bbsteps span{font-size:14px;color:var(--muted,#79536e);line-height:1.45}
+.bbcta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px}.bbcta span{font-size:13.5px;color:var(--muted,#79536e)}
+@media(max-width:899px){.bbsteps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.bbsteps{grid-template-columns:1fr}.betaband .bbhead img{width:56px;height:56px}}
 .soon{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--rose-ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 10px}
 .soon i{width:8px;height:8px;border-radius:50%;background:#2fa36b;box-shadow:0 0 0 3px #2fa36b26}
 .hero h1{font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.02em;margin:18px 0 0;max-width:13ch}
@@ -281,7 +292,7 @@ body.hp{background-color:#fffaf9}
    <a href="shop.html#calendar" data-team>Calendar</a>
    <a href="contact.html">Contact</a>
    <a href="account.html" data-acct>Sign In</a>
-   <a class="btn primary sm cta" href="#launch-list">Join Waitlist</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
@@ -294,7 +305,7 @@ body.hp{background-color:#fffaf9}
  <section class="hero">
   <div class="wrap">
    <div>
-    <span class="soon"><i></i>Opening soon for cake artists</span>
+    <a class="soon bsoon" href="beta#apply"><i></i>Now picking Beta Artists · <b>Apply</b></a>
     <h1>Show your client the cake before you bake it.</h1>
     <p class="lede">Design cakes in 3D, send your client one link, and get their approval on any phone. No more guessing from sketches.</p>
     <form class="join" data-launch novalidate>
@@ -310,6 +321,18 @@ body.hp{background-color:#fffaf9}
   </div>
  </section>
 
+<section class="betaband" id="beta-artists" aria-labelledby="bbT">
+  <div class="wrap">
+   <div class="bbhead"><img src="assets/app/icon-192.png" alt="" width="72" height="72"><div><span class="bbk">★ Beta Artist Program</span><h2 id="bbT">Help us build the cake app you want</h2><p class="lede">We're inviting a small group of cake artists to use Dream Cake Builder on real cakes before launch, and to tell us what to fix and what to build next.</p></div></div>
+   <ol class="bbsteps">
+    <li><b>Use It on Real Cakes</b><span>Design in 3D, send quotes and run your orders before anyone else.</span></li>
+    <li><b>Tell Us in Seconds</b><span>A Report a Problem button sits on every page. Share what broke, what's confusing or what you wish it did.</span></li>
+    <li><b>Watch It Get Done</b><span>Your Beta board follows every report from Sent to Completed.</span></li>
+    <li><b>Your Ideas Jump the Line</b><span>Beta artists' requests go to the top of our build list.</span></li>
+   </ol>
+   <div class="bbcta"><a class="btn primary" href="beta#apply">★ Become a Beta Artist</a><span>Invite only. Spots are limited. Takes about 2 minutes.</span></div>
+  </div>
+ </section>
 <section id="how-it-works" class="how">
   <div class="wrap">
    <h2>From idea to a yes in three steps</h2>
@@ -474,9 +497,9 @@ body.hp{background-color:#fffaf9}
  <div class="top"><span class="stamp">Only a few spots</span><button class="x" type="button" data-bpx aria-label="Close">×</button><img src="lilac/assets/favicon.svg" alt="" width="86" height="86"></div>
  <div class="bd"><h2 id="bpopT">Calling all cake artists!</h2><p>We're picking a small group of Beta Artists to bake with Dream Cake Studio before anyone else.</p>
  <ul><li>Design real client cakes in 3D, free during the beta</li><li>Your ideas go straight to the top of our list</li><li>A direct line to the people building it</li></ul>
- <div class="acts"><a class="btn primary" href="beta#apply" data-bpgo>Become a Beta Artist</a><button class="later" type="button" data-bpx>Maybe later</button></div></div>
+ <div class="acts"><a class="btn primary" href="beta#apply" data-bpgo>Become a Beta Artist</a><button class="later" type="button" data-bpx>Maybe Later</button></div></div>
 </div></div>
-<nav class="mbar" id="mbar" aria-label="Quick actions"><a class="btn" href="studio.html">Try the Studio</a><a class="btn primary" href="#launch-list">Join the waitlist</a></nav>
+<nav class="mbar" id="mbar" aria-label="Quick actions"><a class="btn" href="studio.html">Try the Studio</a><a class="btn primary" href="beta#apply">★ Become a Beta Artist</a></nav>
 
 <script>
 const LAMBETH='DCS1:eyJuYW1lIjoiQmx1c2ggTGFtYmV0aCIsInRpZXJzIjpbeyJkIjoxMCwiaCI6NC40LCJjb2xvciI6IiNmOGRkZTQiLCJmaW5pc2giOiJidXR0ZXJjcmVhbSIsInRleHR1cmUiOiJzbW9vdGgiLCJ0b3AiOiJwZWFybHMiLCJib3R0b20iOiJzaGVsbHMiLCJzaWRlIjoibGFtYmV0aCIsInBpcGUiOiIjZmJmN2YxIiwiYWNjZW50IjoiI2U5YTZiYSIsInBlYXJsQ29sb3IiOm51bGwsImJvd3MiOnRydWUsImJvd0NvbG9yIjoiI2YyOWJiNCIsImdvbGRMZWFmIjpmYWxzZSwiZHJvcHMiOmZhbHNlfSx7ImQiOjcsImgiOjQsImNvbG9yIjoiI2ZiZjdmMSIsImZpbmlzaCI6ImJ1dHRlcmNyZWFtIiwidGV4dHVyZSI6InNtb290aCIsInRvcCI6InNoZWxscyIsImJvdHRvbSI6InNoZWxscyIsInNpZGUiOiJsYW1iZXRoIiwicGlwZSI6IiNmYmY3ZjEiLCJhY2NlbnQiOiIjZTlhNmJhIiwicGVhcmxDb2xvciI6bnVsbCwiYm93cyI6dHJ1ZSwiYm93Q29sb3IiOiIjZjI5YmI0IiwiZ29sZExlYWYiOmZhbHNlLCJkcm9wcyI6ZmFsc2V9XSwiYm9hcmQiOiJ3aGl0ZSIsImJvYXJkQ29sb3IiOiIjZjI5YmI0IiwidG9wcGVyIjoicm9zZXMiLCJ0b3BwZXJDb2xvciI6IiNmM2Q2ZGMiLCJtZXNzYWdlIjp7InRleHQiOiIiLCJ0aWVyIjowLCJjb2xvciI6IiNjMjVkN2QifSwiY2hhcmFjdGVyIjo3MCwic2NlbmUiOnsicHJlc2V0Ijoic29mdCIsInNoaW5lIjo4NSwic29mdG5lc3MiOjEwMCwic3RyZW5ndGgiOjEwMCwiY3JldmljZSI6NTMsImJyaWdodCI6ODF9LCJub3RlcyI6IiJ9';
@@ -520,7 +543,7 @@ const CAKEV={"berry":"abe26fb7b9","butterfly":"955d9e5ed7","cherry":"8f987f40e7"
  const key=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...d.querySelectorAll('a,button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
  const show=()=>{if(shown||document.querySelector('.dcb-bugd,.hcake iframe:hover'))return;shown=true;last=document.activeElement;d.hidden=false;requestAnimationFrame(()=>d.classList.add('on'));d.querySelector('[data-bpgo]').focus({preventScroll:true});document.addEventListener('keydown',key)};
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-bpx]'))close();if(e.target.closest('[data-bpgo]'))try{localStorage.setItem(K,Date.now())}catch(x){}});
- setTimeout(show,20000);const r=document.getElementById('real');if(r&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();setTimeout(show,1500)}},{threshold:.5});io.observe(r)}
+ setTimeout(show,9000);const r=document.getElementById('real');if(r&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();setTimeout(show,1500)}},{threshold:.5});io.observe(r)}
 })();
 // phone quick bar appears once the hero is off screen
 (function(){const m=document.getElementById('mbar'),h=document.querySelector('.hero'),f=document.getElementById('launch-list');if(!m||!h||!('IntersectionObserver'in window))return;let past=false,atEnd=false;const u=()=>m.classList.toggle('on',past&&!atEnd);
