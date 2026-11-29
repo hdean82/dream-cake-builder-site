@@ -1,0 +1,22 @@
+/* Clean Candy + Sprinkles: buttons, fields and chips for the Orders app and quotes. */
+:root{--cc-lilac:#efeafd;--cc-lilac-2:#e3dcfb;--cc-lilac-ink:#3f3388;--cc-field:#f2c6d8;--cc-spr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='40'%3E%3Cg stroke-linecap='round' stroke-width='2.4'%3E%3Cpath d='M6 7l6 3' stroke='%23fac775'/%3E%3Cpath d='M60 5l5-4' stroke='%239fe1cb'/%3E%3Cpath d='M50 33l6 2' stroke='%23cecbf6'/%3E%3Cpath d='M14 34l5-3' stroke='%23ffffff' stroke-opacity='.85'/%3E%3Cpath d='M33 3l4 2' stroke='%23ffffff' stroke-opacity='.55'/%3E%3C/g%3E%3C/svg%3E")}
+.btn{background:var(--cc-lilac);border:1px solid transparent;color:var(--cc-lilac-ink);border-radius:10px;font-weight:500;transition:background .15s,transform .08s}
+.btn:hover{background:var(--cc-lilac-2);border-color:transparent}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.primary,.btn.primary:hover{color:#fff;border-color:transparent;background-color:var(--rose);background-image:var(--cc-spr);background-repeat:space;background-size:72px 40px;background-position:center}
+.btn.primary:hover{background-color:#a92470}
+.btn.ghost,.btn.ghost:hover{background:none;border-color:transparent;color:inherit}
+.btn.ghost:hover{background:var(--cc-lilac)}
+.btn.danger{background:#fdeaee;color:#a3324f}
+.btn.danger:hover{background:#fad7df}
+.btn:disabled,.btn[disabled]{opacity:.5;transform:none}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{border-color:var(--cc-field);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft);outline:none}
+input::placeholder,textarea::placeholder{color:#b896a8}
+.seg button{border-color:var(--cc-field);border-radius:999px;background:#fff;color:var(--rose-ink)}
+.seg button:hover{background:#fff4f8}
+.seg button.on,.seg button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+.seg button.on::before,.seg button[aria-pressed=true]::before{content:"";width:6px;height:6px;border-radius:50%;background:#fac775;flex:none}
+.chip{border-color:var(--cc-field)}
+.chip.on,.chip[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
