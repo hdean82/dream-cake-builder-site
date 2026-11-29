@@ -74,6 +74,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}.kv span{color:var(--muted)}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.addrow input{flex:1 1 200px;font:inherit;padding:10px 12px;border:1px solid #e3c3d4;border-radius:10px}
 
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.hgrid .ht{background:#fff;border:1px solid #eed3e3;border-radius:12px;padding:10px 12px}.hgrid .ht b{display:block;font-size:13px;color:#79536e;font-weight:600}.hgrid .ht .v{font-size:20px;font-weight:700;margin:2px 0}.hgrid .ht.ok .v{color:#2f7d5b}.hgrid .ht.bad .v{color:#b3261e}.hgrid .ht small{color:#79536e;font-size:12px}@media(max-width:560px){.hgrid{grid-template-columns:1fr}}.hsteps{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px}.hsteps li{padding:3px 0;border-top:1px solid #f3e0ea}.hsteps li:first-child{border-top:0}.hsteps .d{color:#79536e}
 </style>
 </head>
 <body>
@@ -102,7 +103,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  <p class="lede" style="color:var(--muted);margin-top:6px">Requests to join, your testers, and everything they've reported.</p>
  <p class="st bad" id="aErr" hidden></p>
  <div id="aBody" hidden>
-  <div class="tabs2" role="tablist"><button class="on" data-t="reports">Reports <span id="nR"></span></button><button data-t="apps">Requests <span id="nA"></span></button><button data-t="testers">Testers <span id="nT"></span></button><button data-t="activity">Activity</button><button data-t="notices">Notices</button></div>
+  <div class="tabs2" role="tablist"><button class="on" data-t="reports">Reports <span id="nR"></span></button><button data-t="apps">Requests <span id="nA"></span></button><button data-t="testers">Testers <span id="nT"></span></button><button data-t="activity">Activity</button><button data-t="notices">Notices</button><button data-t="health">Health <span id="nH"></span></button></div>
   <section data-p="reports"><div class="addrow"><input id="rq" type="search" placeholder="Search reports"><select id="rs" style="font:inherit;padding:10px;border:1px solid #e3c3d4;border-radius:10px"><option value="">Any status</option><option value="sent">Sent</option><option value="reviewing">Reviewing</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="wontfix">Not planned</option></select></div><div class="list" id="lR"></div></section>
   <section data-p="apps" hidden><div class="list" id="lA"></div></section>
   <section data-p="testers" hidden>
@@ -117,6 +118,10 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
     <input name="link" maxlength="300" placeholder="Link (optional), e.g. shop#reqform or https://…" style="font:inherit;padding:10px 12px;border:1px solid #e3c3d4;border-radius:10px">
     <div class="acts"><button class="btn primary" type="submit">Send notice</button><span class="m" id="ntOk"></span></div></form>
    <div class="list" id="lN"></div></section>
+  <section data-p="health" hidden>
+   <div class="it"><div class="top"><b>Site Health</b><button class="btn sm primary" id="hRun" type="button">▶ Run Checks Now</button></div><p class="m" style="margin:0">Automatic checks: a daily database and security check, a weekly walk-through with the Health Check Robots, and a weekly real-browser test. You get an email only when something fails.</p><p class="m" id="hMsg" style="margin:4px 0 0"></p></div>
+   <div class="hgrid" id="hTiles"></div>
+   <div class="list" id="lHealth"></div></section>
  </div>
 </main>
 <script src="assets/dcb-auth.js"></script>
@@ -157,8 +162,22 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  $('ntForm').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),btn=e.target.querySelector('button');btn.disabled=true;$('ntOk').textContent='';
   try{await rpc('dcb_post_notice',{p_kind:d.kind,p_title:d.title,p_body:d.body||'',p_link:d.link||'',p_audience:d.audience,p_email:d.email||null});e.target.reset();$('ntEmail').hidden=true;$('ntOk').textContent='Sent. It’s in their bell now.';notices()}catch(x){$('ntOk').textContent=x.message}finally{btn.disabled=false}});
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-ndel]');if(!b)return;if(!confirm('Delete this notice? It disappears from everyone’s bell.'))return;try{await rpc('dcb_delete_notice',{p_id:b.dataset.ndel});notices()}catch(x){err(esc(x.message))}});
+
+ // ---------- Health: results of the automatic checks
+ const HK={daily:'Daily Check',walk:'Weekly Walk-Through',browser:'Browser Test'};
+ async function health(){try{const H=await rpc('dcb_health_latest'),L=H.latest||{};
+  const bad=Object.values(L).filter(x=>x&&!x.ok).length;$('nH').textContent=bad?'('+bad+' ⚠)':'';
+  $('hTiles').innerHTML=['daily','walk','browser'].map(k=>{const x=L[k];return x?`<div class="ht ${x.ok?'ok':'bad'}"><b>${HK[k]}</b><div class="v">${x.ok?'✓ All Good':'⚠ '+(x.total-x.passed||1)+' to Check'}</div><small>${k==='daily'?'':x.passed+' of '+x.total+' passed · '}${when(x.created_at)}</small></div>`:`<div class="ht"><b>${HK[k]}</b><div class="v">–</div><small>Not run yet</small></div>`}).join('');
+  const w=L.walk,b=L.browser,d=L.daily;let out='';
+  const iss=[...((d&&d.details&&d.details.issues)||[])];
+  if(iss.length&&d&&!d.ok)out+=`<div class="it"><b>Daily Check Found</b><ul class="hsteps">${iss.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  if(b&&(b.details.failures||[]).length)out+=`<div class="it"><b>Browser Test Problems</b><ul class="hsteps">${b.details.failures.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${b.details.run?`<p class="m"><a href="${esc(b.details.run)}" target="_blank" rel="noopener">See screenshots</a></p>`:''}</div>`;
+  if(w&&(w.details.steps||[]).length)out+=`<div class="it"><b>Last Walk-Through</b> <span class="m">${when(w.created_at)}${w.details.security?' · '+esc(w.details.security):''}</span><ul class="hsteps">${w.details.steps.map(x=>`<li>${x.ok?'✅':'❌'} ${esc(x.n)}${x.d?` <span class="d">(${esc(x.d)})</span>`:''}</li>`).join('')}</ul></div>`;
+  out+=`<div class="it"><b>Recent Runs</b><ul class="hsteps">${(H.recent||[]).map(r=>`<li>${r.ok?'✅':'⚠️'} ${HK[r.kind]||r.kind} · ${r.kind==='daily'?'':r.passed+' of '+r.total+' · '}${when(r.created_at)}</li>`).join('')||'<li>No runs yet.</li>'}</ul><p class="m" style="margin:6px 0 0">Test robots: ${(H.robots||[]).map(esc).join(', ')||'not set up yet'}. Their shops are private and hidden from customers.</p></div>`;
+  $('lHealth').innerHTML=out}catch(e){$('lHealth').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+ $('hRun').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;$('hMsg').textContent='';try{const r=await rpc('dcb_health_run_now');if(r.ok){$('hMsg').textContent='Running now. Results show here in about a minute.';setTimeout(health,70000)}else $('hMsg').textContent='Checks just ran. Try again in '+r.wait+' min.'}catch(x){$('hMsg').textContent=x.message}finally{setTimeout(()=>b.disabled=false,4000)}});
  const showTab=t=>{const b=document.querySelector(`.tabs2 [data-t="${t}"]`);if(b)b.click()};
- (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();if(location.hash==='#notices')showTab('notices')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
+ (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
 <script src="assets/dcb-site.js" defer></script>

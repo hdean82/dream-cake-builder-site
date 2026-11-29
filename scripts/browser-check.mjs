@@ -88,5 +88,5 @@ for (const [label, w, h, mobile] of [['phone', 390, 844, true], ['desktop', 1280
 await browser.close();
 
 console.log(failures.length ? 'Problems:\n- ' + failures.join('\n- ') : `All ${CHECKS.length * 2} page checks passed`);
-await pass({ action: 'report', failures, run: RUN }).catch((e) => console.log('report not sent: ' + e.message));
+await pass({ action: 'report', failures, run: RUN, total: CHECKS.length * 2 }).catch((e) => console.log('report not sent: ' + e.message));
 process.exit(failures.length ? 1 : 0);
