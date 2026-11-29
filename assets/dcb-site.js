@@ -299,7 +299,7 @@
 
 // Owner and team devices: a "Private" menu with every locked page, so they're one tap away from anywhere on the site.
 (() => {
-  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Cake request form'], ['quote.html', 'Quote page'], ['portfolio.html', 'Cake gallery'], ['beta-admin', 'Beta admin'], ['beta-board', 'Beta board'], ['pricing', 'Pricing (draft)']];
+  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Cake request form'], ['quote.html', 'Quote page'], ['portfolio.html', 'Cake gallery'], ['beta-admin', 'Beta admin'], ['beta-board', 'Beta board'], ['pricing', 'Pricing (draft)'], ['https://claude.ai/artifact/XnPeWmb416pfwgLN4PQ6cM', 'Edit Studio Themes ↗']];
   function add() {
     if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
@@ -309,7 +309,7 @@
 .dcb-priv .pp small{padding:6px 12px 4px;color:#8a6a80;font-size:12px}
 .menu-panel .dcb-privm,.dcb-menu-panel .dcb-privm{border-top:1px dashed #e3a8c7;margin-top:6px;padding-top:6px;display:flex;flex-direction:column}.dcb-privm small{color:#9a1b5f;font-weight:600;padding:6px 0;font-size:12.5px}`;
     document.head.appendChild(st);
-    const html = LINKS.map(([h, l]) => `<a href="${h}">${l}</a>`).join('');
+    const html = LINKS.map(([h, l]) => `<a href="${h}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}</a>`).join('');
     const nav = document.querySelector('.site-nav');
     if (nav) {
       const d = document.createElement('details'); d.className = 'dcb-priv';
