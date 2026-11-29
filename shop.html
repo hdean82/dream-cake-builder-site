@@ -187,7 +187,9 @@ button.rowi:hover{background:#fffafb}
 .dpics{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.dpics img{width:90px;height:90px;object-fit:cover;border-radius:8px}
 .doc .lbl{margin-top:8px}
 .docfoot{text-align:center;color:var(--acc,var(--rose-ink));font-family:Fraunces,Georgia,serif;margin:14px 0 0}
-@media (max-width:600px){.doc{padding:16px}.dmeta{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.doc{padding:16px;overflow-wrap:anywhere}.dmeta{grid-template-columns:minmax(0,1fr)}.dtop{flex-wrap:wrap;align-items:flex-start}.dtop>div:first-child{min-width:0;flex:1 1 60%}.dtop img{max-width:72px;max-height:72px;height:auto}.dno{flex:0 0 auto;margin-left:auto}.dbrand{font-size:20px}.dtable{font-size:12.5px}.dtot{max-width:none}}
+/* no rubber-band bounce or page scroll behind an open window */
+.dbody{overscroll-behavior:contain;overflow-x:hidden}.modal{overscroll-behavior:contain}body:has(.modal.on){overflow:hidden}
 @media print{body.printing *{visibility:hidden}body.printing #docPrint,body.printing #docPrint *{visibility:visible}body.printing #docPrint{position:absolute;left:0;top:0;width:100%;box-shadow:none}}
 /* option prices */
 .optprice{display:inline-flex;align-items:center;gap:2px;color:var(--muted);font-size:13px}
@@ -913,6 +915,12 @@ details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
 .rftabs button{white-space:normal!important;min-width:0;line-height:1.2;padding:8px 6px!important;text-align:center}
 @media(max-width:700px){.rftabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pjump{flex-wrap:wrap;overflow:visible!important}
+/* Order footer: on phones just Save + More, the rest folds into a tidy panel on a solid bar */
+.sticky .ssec{display:contents}.sticky .smore{display:none}
+@media(max-width:600px){#main .sticky{background:var(--bg);border-top:1px solid var(--line);margin:0 -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:8px;box-shadow:0 -6px 16px -12px rgba(75,16,61,.35)}
+ #main .sticky .primary{flex:1 1 auto}#main .sticky .smore{display:inline-flex;flex:0 0 auto}
+ #main .sticky .ssec{display:none}#main .sticky.open .ssec{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1 1 100%;order:-1}
+ #main .sticky.open .ssec .btn{width:100%;font-size:14px}}
 </style>
 </head>
 <body>
@@ -1077,7 +1085,7 @@ function openDiscount(i){const it=i!=null?draft.items[i]:null,d=it?it.discount:{
  <div class="dbody"><div class="field"><label for="ds-label">Name on the invoice</label><input type="text" id="ds-label" list="ds-presets" maxlength="60" value="${esc(d.label||"")}" placeholder="e.g. Friends & family"><datalist id="ds-presets">${presets.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
   <div class="grid2"><div class="field"><label for="ds-kind">Type</label><select id="ds-kind"><option value="%"${d.kind==="%"?" selected":""}>Percent off (%)</option><option value="$"${d.kind==="$"?" selected":""}>Amount off ($)</option></select></div><div class="field"><label for="ds-val">Amount</label><input type="number" id="ds-val" min="0" step="0.01" value="${esc(d.value)}" placeholder="10"></div></div></div>
  <div class="dfoot">${it?`<button class="btn danger" data-a="dscDel">Remove</button>`:`<button class="btn" data-a="closeM">Cancel</button>`}<button class="btn primary" data-a="dscSave">${it?"Save":"Add Discount"}</button></div>`;$("modal").classList.add("on");setTimeout(()=>{const f=$("ds-label");if(f)f.focus()},50)}
-function itemTitle(it){if(it.discount)return it.discount.label||"Discount";if(it.tiers){const first=it.tiers[0]?.opts||{};return `${it.tiers.length}-tier ${(Object.values(first)[1]||"").toLowerCase()} ${it.typeName.replace(/s$/,"").toLowerCase()}`.replace(/\s+/g," ").trim().replace(/^./,c=>c.toUpperCase())}return it.typeName}
+function itemTitle(it){if(it.discount)return it.discount.label||"Discount";if(it.tiers){const first=it.tiers[0]?.opts||{};return `${it.tiers.length}-Tier ${Object.values(first)[1]||""} ${it.typeName.replace(/s$/,"")}`.replace(/\s+/g," ").trim().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase())}return it.typeName}
 
 function nav(){$("nav").innerHTML=`<button class="gsbtn" data-a="gsOpen" aria-label="Search everything"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search<kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?"⌘":"Ctrl "}K</kbd></button>`+ROUTES.map(r=>r[0]==="sec"?`<div class="navsec">${r[1]}</div>`:r[3]?`<a class="navbtn" href="${r[3]}">${r[2]}${r[1]}</a>`:`<button class="navbtn${route===r[0]?" on":""}" data-a="go" data-r="${r[0]}"${route===r[0]?' aria-current="page"':""}>${r[2]}${r[1]}${r[0]==="messages"&&msgUnread()?`<span class="ncount">${msgUnread()}</span>`:""}</button>`).join("")}
 function appbar(){{const m=document.getElementById("abMsg");if(m){const n=msgUnread();m.hidden=!n||route==="messages";m.querySelector("span").textContent=n+" New";m.setAttribute("aria-label",n+" new customer message"+(n===1?"":"s"))}}const r=ROUTES.find(x=>x[0]===route);const t=document.getElementById("abTitle");if(t)t.textContent=route==="new-order"&&draft&&draft.id?`${draft.kind} #${draft.no}`:(r?r[1]:"");const b=document.getElementById("abBack");if(b)b.hidden=!(route==="new-order"||document.querySelector("#main .back"));document.body.classList.remove("navopen")}
@@ -1145,7 +1153,7 @@ function vOrder(){
  </div>
  ${d.items.length&&d.date?checksHtml(d):""}
  ${historyHtml(d)}
- <div class="sticky"><button class="btn primary" data-a="saveOrder">${d.id?"Save changes":`Create ${d.kind.toLowerCase()}`}</button><button class="btn" data-a="docPreview">Preview</button><button class="btn" data-a="jobSheet">Job sheet</button><button class="btn" data-a="compose">Email</button>${d.id?`<button class="btn" data-a="shareQuick">Share link</button>`:""}<button class="btn" data-a="resetOrder">${d.id?"Close":"Clear"}</button></div>
+ <div class="sticky"><button class="btn primary" data-a="saveOrder">${d.id?"Save changes":`Create ${d.kind.toLowerCase()}`}</button><button class="btn smore" type="button" data-a="stickyMore" aria-expanded="false">⋯ More</button><span class="ssec"><button class="btn" data-a="docPreview">👁 Preview</button><button class="btn" data-a="jobSheet">📋 Job sheet</button><button class="btn" data-a="compose">✉️ Email</button>${d.id?`<button class="btn" data-a="shareQuick">🔗 Share link</button>`:""}<button class="btn" data-a="resetOrder">${d.id?"✕ Close":"Clear"}</button></span></div>
  </div>`;
  foldInit();
 }
@@ -3088,6 +3096,7 @@ document.addEventListener("click",e=>{
   case"delTier":M.item.tiers.splice(M.tier,1);M.tier=Math.max(0,M.tier-1);renderItem();break;
   case"saveItem":{const it=M.item;if(it.tiers&&!it.tiers.every(tr=>Object.entries(tr.opts).every(([k,v])=>!/size|flavor/i.test(k)||v))){toast("Pick a size and flavor for every tier");break}
    if(M.i!=null)draft.items[M.i]=it;else draft.items.push(it);closeM();render();toast("Item saved");break}
+  case"stickyMore":{const st=b.closest(".sticky");const on=!st.classList.contains("open");st.classList.toggle("open",on);b.setAttribute("aria-expanded",on);b.textContent=on?"✕ Less":"⋯ More";break}
   case"saveOrder":{applyDiscounts(draft);if(!draft.customer.trim()){toast("Add the customer's name first");$("o-customer").focus();break}{const bl=!draft.id&&blMatch(draft.customer,draft.email,draft.customerId);if(bl&&!confirm(`${fullName(bl)} is blacklisted${bl.blReason?" ("+bl.blReason+")":""}. Save this order anyway?`))break}if(!draft.date){toast("Pick the event date");$("o-date").focus();break}if(draft.handoff==="Collected"&&draft.pickupAlt&&!String(draft.pickupAddr||"").trim()&&$("o-paddr")){toast("Add the pickup address for this order");$("o-paddr").focus();break}if(!draft.id){const need=[["o-phone",String(draft.phone||"").replace(/\D/g,"").length<7,"Add the customer's phone number"],["o-email",!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(draft.email||"").trim()),"Add the customer's email"],["o-event",!draft.eventId,"Choose the event type"],["o-time",!draft.time,"Add the event time"]].find(x=>x[1]&&$(x[0]));if(need){toast(need[2]);const n=$(need[0]);n.setAttribute("aria-invalid","true");n.focus();n.addEventListener("input",()=>n.removeAttribute("aria-invalid"),{once:true});n.addEventListener("change",()=>n.removeAttribute("aria-invalid"),{once:true});break}}
    const o=clone(draft);if(!o.id){o.id=uid();o.no=S.settings.nextNo;S.settings.nextNo=+S.settings.nextNo+1;o.issued=new Date().toISOString().slice(0,10);logEv(o,`Created as ${o.kind.toLowerCase()} · ${money(totals(o).total)}`)}else{const prev=S.orders.find(x=>x.id===o.id);if(prev)diffLog(prev,o)}linkCustomer(o);const k=S.orders.findIndex(x=>x.id===o.id);k>=0?S.orders[k]=o:S.orders.push(o);save();toast(`${o.kind} #${o.no} saved`);if(o.share&&o.share.token&&!o.share.off&&CLOUD.state==="on")shareOrder(o,true).catch(()=>{});draft=blankOrder();{const tab=ORD_TABS.find(t=>t[2](o));ordTab=tab?tab[0]:"all"}go("orders");break}
   case"resetOrder":draft=blankOrder();render();break;
