@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your Cake Orders · Dream Cake Builder</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your cake orders">
+<meta property="og:description" content="Your quotes, invoices and payments in one place.">
+<meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.custpage main{padding-top:20px}
+.p-wrap{max-width:640px;margin:0 auto;padding:6px 14px 30px}
+.phead{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:4px solid var(--acc)}
+.phead img{max-height:54px;max-width:110px;object-fit:contain}
+.phead b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--acc);line-height:1.15}
+.phead span{color:var(--muted);font-size:13.5px}
+h1.hi{font-family:Fraunces,Georgia,serif;font-size:24px;margin:18px 2px 2px}
+.lead{color:var(--muted);margin:0 2px 12px;font-size:14.5px}
+.pdoc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.pdtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pdtop b{font-size:16px}.pdtop small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#f4eef2;color:#79536e}
+.chip.ok{background:#e3f5e8;color:#22703c}.chip.due{background:#fde3f0;color:#9a1b5f}.chip.off{background:#fde2df;color:#b3261e}
+.pmoney{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0;font-size:13.5px;color:var(--muted)}.pmoney b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pacts a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:#fff}
+.pacts a.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+.pfoot{margin:16px 2px 0;display:flex;gap:8px;flex-wrap:wrap}
+.pfoot a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink);text-decoration:none;background:#fff}
+.note{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body class="custpage">
+<main class="band"><div class="p-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
+<footer class="site-foot"><div class="foot-in"><span>Sent with <a href="index.html">Dream Cake Builder</a>.</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<script src="assets/dcb-site.js?v=m10" defer></script>
+<script>
+{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>+String(v??'').replace(/[^0-9.-]/g,'')||0;
+const token=new URLSearchParams(location.search).get('t')||'';
+const msg=(h,p)=>{$('app').innerHTML=`<div class="empty" style="margin-top:30px"><b style="display:block;font-size:18px;color:var(--ink);margin-bottom:4px">${esc(h)}</b>${esc(p)}</div>`};
+const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'numeric'}):'';
+function chip(d){
+ if(d.cancelled)return['Cancelled','off'];
+ const bal=num(d.bal),tot=num(d.total);
+ if(d.status==='declined')return['Declined',''];
+ if(d.kind!=='invoice'&&d.status!=='approved')return['Waiting on You','due'];
+ if(tot>0&&bal<=0.005)return['Paid in Full ✓','ok'];
+ if(num(d.paid)>0)return['Balance Due','due'];
+ return[d.status==='approved'?'Booked':'Payment Due','due'];
+}
+function draw(P){
+ const acc=/^#[0-9a-f]{6}$/i.test(P.accent||'')?P.accent:'#c12c7e';document.documentElement.style.setProperty('--acc',acc);
+ const today=new Date().toISOString().slice(0,10);
+ const docs=(P.docs||[]),up=docs.filter(d=>!d.date||d.date>=today),past=docs.filter(d=>d.date&&d.date<today);
+ const card=d=>{const[c,k]=chip(d),bal=num(d.bal),open='quote.html?t='+encodeURIComponent(d.token);
+  return `<div class="pdoc"><div class="pdtop"><div><b>${esc(d.title||(d.kind==='invoice'?'Invoice':'Quote'))}${d.no?' #'+esc(d.no):''}</b><small>${esc([d.event,fmt(d.date),d.item].filter(Boolean).join(' · '))}</small></div><span class="chip ${k}">${esc(c)}</span></div>
+  ${num(d.total)?`<div class="pmoney"><span>Total <b>${esc(d.total)}</b></span>${num(d.paid)?`<span>Paid <b>${esc(d.paid)}</b></span>`:''}${bal>0.005?`<span>Left <b>${esc(d.bal)}</b></span>`:''}</div>`:''}
+  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">📄 ${d.kind!=='invoice'&&d.status!=='approved'&&!d.cancelled?'View & Answer':bal>0.005&&!d.cancelled?'View & Pay':'View'}</a></div></div>`};
+ const contact=[P.phone&&`<a href="tel:${esc(P.phone.replace(/[^0-9+]/g,''))}">📞 Call</a>`,P.phone&&`<a href="sms:${esc(P.phone.replace(/[^0-9+]/g,''))}">💬 Text</a>`,P.email&&`<a href="mailto:${esc(P.email)}">✉ Email</a>`,P.slug&&`<a href="o/${encodeURIComponent(P.slug)}">🎂 Order Another Cake</a>`].filter(Boolean).join('');
+ document.title=(P.biz?P.biz+' · ':'')+'Your Cake Orders';
+ $('app').innerHTML=`<div class="phead">${P.logo?`<img src="${esc(P.logo)}" alt="">`:''}<div><b>${esc(P.biz||'Your Cake Artist')}</b><span>Your quotes, invoices and payments</span></div></div>
+ <h1 class="hi">Hi ${esc(P.first||'there')}!</h1><p class="lead">Everything ${esc(P.biz||'your cake artist')} has sent you is here. Bookmark this page to check back anytime.</p>
+ ${up.length?up.map(card).join(''):(past.length?'':`<div class="empty">Nothing here yet. Your quotes and invoices will show up as soon as they're sent.</div>`)}
+ ${past.length?`<h2 style="font-size:15px;margin:16px 2px 8px;color:var(--muted)">Past Orders</h2>${past.map(card).join('')}`:''}
+ ${contact?`<div class="pfoot">${contact}</div>`:''}`;
+}
+(async()=>{
+ if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
+ try{const r=await fetch(`${SB}/rest/v1/rpc/shop_portal_view`,{method:'POST',headers:H,body:JSON.stringify({p_token:token}),signal:AbortSignal.timeout(15000)});
+  const P=await r.json().catch(()=>null);
+  if(!r.ok)throw 0;
+  if(!P)return msg('This link is no longer active','Please contact your cake artist for a new link.');
+  draw(P);
+ }catch{msg('We couldn’t load this page','Please check your connection and try again.')}
+})();
+}
+</script>
+</body>
+</html>
