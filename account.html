@@ -34,6 +34,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 .go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (max-width:420px){input{font-size:16px}.go{grid-template-columns:minmax(0,1fr)}}
 .mfasteps{display:grid;gap:12px;margin:12px 0}.mfastep{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px;border:1px solid #eed3e3;border-radius:14px;background:#fff}.mfastep>i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#c12c7e;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}.mfastep h4{margin:3px 0 4px;font-size:16px}.mfastep p{margin:0 0 8px;font-size:14px;color:#6b5563}.mfaopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.mfaopt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:10px;border:1px solid #f0d9e6;border-radius:12px;background:#fff8fb}.mfaopt>b{font-size:14.5px}.mfaopt>span{font-size:13px;color:#6b5563}.mfanote{font-size:12.5px!important}.mfakey{font-size:15px;letter-spacing:.06em;word-break:break-all;background:#fff;border:1px dashed #e3c3d4;border-radius:8px;padding:6px 8px}.mfaqr{align-self:center}
+.fbadge{display:inline-block;margin:3px 0;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a;width:max-content}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css">
 </head>
@@ -71,7 +72,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-billing.js?v=3" defer></script>
+<script src="assets/dcb-billing.js?v=4" defer></script>
 <script src="assets/dcb-site.js" defer></script>
 <script>
 {
@@ -108,7 +109,7 @@ async function signedIn(s,st){
  let u=s.user||{};try{u=await A.getUser()}catch{}
  const md=u.user_metadata||{},email=u.email||'your account',name=md.name||'';
  $('accWrap').classList.add('wide2');
- app.innerHTML=`<span class="eyebrow">Your account</span><h1>Account Settings</h1><div class="who"><span class="avatar">${esc((name||email)[0].toUpperCase())}</span><span><b>${esc(name||email)}</b><span class="muted" style="font-size:13px">${esc(name?email:'Signed in on this device')}</span></span></div>
+ app.innerHTML=`<span class="eyebrow">Your account</span><h1>Account Settings</h1><div class="who"><span class="avatar">${esc((name||email)[0].toUpperCase())}</span><span><b>${esc(name||email)}</b><span id="fbWho"></span><span class="muted" style="font-size:13px">${esc(name?email:'Signed in on this device')}</span></span></div>
  <div class="access" id="acc"><div><span>Checking your access…</span></div></div>
  <div class="go"><a class="btn primary" href="studio.html">Open The Studio</a><a class="btn" data-team href="shop.html#calendar">Open Orders</a></div>
  <button class="btn wide" data-out style="margin-top:10px">Sign Out</button>`;
@@ -125,6 +126,7 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}${idleCard()}`;
  document.getElementById('accMore')?.remove();app.after(more);
  try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="staff.html">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
+ A.rpc('dcb_my_founding').then(k=>{const w=$('fbWho');if(w&&(k==='beta'||k==='first50'))w.innerHTML=`<span class="fbadge">★ ${k==='beta'?'Founding Beta Artist':'Founding Artist'}</span>`}).catch(()=>{});
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full access':'Studio Lite'}</b></div><div data-team><span>Orders</span><b>${a&&a.artist_cloud?'Included':'Needs artist access'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }

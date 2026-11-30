@@ -40,6 +40,7 @@
 .planbox{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
 .planbox .pn{font:700 20px/1.2 Fraunces,Georgia,serif;color:#4b103d}.planbox .ps{color:#6b4a62;font-size:14px;margin-top:3px}
 .planchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.planchips span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fde3f0;color:#9a1b5f}.planchips span.ok{background:#e3f5e8;color:#22703c}.planchips span.warn{background:#fff2d6;color:#7a5410}
+.planchips span.fbadge,.fbadge{background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a}.fnote{margin-top:8px;font-size:12.5px;line-height:1.45;color:#6b4a62;background:#fff8ef;border:1px solid #f4dfb8;border-radius:10px;padding:7px 10px;max-width:520px}
 .planbtns{display:flex;flex-wrap:wrap;gap:8px}`;
   document.head.appendChild(css);
 
@@ -103,12 +104,14 @@
       else if (p.cancel_at_end) { line = `Ends on ${day(p.period_end)}${per}. You can turn it back on in Manage Billing.`; chips.push('<span class="warn">Ending</span>'); }
       else { line = `Renews on ${day(p.period_end)}${per}.`; chips.push('<span class="ok">Active</span>'); }
     } else if (p.grant) {
-      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Beta artist access: everything is on during the beta. When plans open, you keep the founding price for life.';
+      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Beta artist access: everything is on during the beta. When plans open, you keep the founding price for life, as long as your account stays active.';
       chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Beta Artist') + '</span>');
     } else line = 'No plan yet. Every plan starts with 14 days free, no card needed.';
-    if (p.founding) chips.push('<span>' + (p.founding === 'beta' ? 'Founding Beta Artist' : 'Founding Artist') + '</span>');
+    const fk = p.founding || (p.grant === 'beta' ? 'beta' : null);
+    if (fk) chips.push('<span class="fbadge">★ ' + (fk === 'beta' ? 'Founding Beta Artist' : 'Founding Artist') + '</span>');
+    const fnote = fk ? (fk === 'beta' ? 'Your founding price is yours for life' : 'Your founding price lasts for your first year') + ' as long as your account stays active. If your account is inactive for more than 30 days (for example, your plan is canceled or unpaid), the founding price and your Founding badge end for good.' : '';
     if (p.test) chips.push('<span class="warn">Test Mode</span>');
-    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? 'Everything' : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
+    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? 'Everything' : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${fnote ? `<div class="fnote">${esc(fnote)}</div>` : ''}${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
       <div class="planbtns"><a class="btn${has ? '' : ' primary'}" href="pricing.html">${has ? 'Change Plan' : 'See Plans'}</a>${p.status ? '<button class="btn" type="button" data-billportal>Manage Billing</button>' : ''}</div></div>
       <p class="msg" id="billMsg" hidden></p>`;
     if (q.get('billing') === 'success') toast(p.status === 'trialing' ? 'Your free trial has started.' : 'Your plan is on.');
