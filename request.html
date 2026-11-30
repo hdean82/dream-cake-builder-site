@@ -228,8 +228,8 @@ function form(){
   ${(c.menu||[]).length&&byId('f_menu')?`<h2 class="sh">Our Menu</h2><p class="fine" style="margin:-4px 0 8px">Pick one of our cakes, or skip this and describe your own below.</p><input type="hidden" data-q="f_menu" id="q-f_menu"><div class="pkgs mnus">${c.menu.map((m,k)=>`<label class="pkgc mnu"><input type="radio" name="mnu" value="${k}"><span class="pkgi">${(m.img||[])[0]?`<img data-pkimg="${esc(m.img[0])}" alt="">`:''}</span><span class="pkgb"><b>${esc(m.name)}</b>${(m.sizes||[]).length?`<em>${(m.sizes.length>1?'From ':'')+'$'+Math.min(...m.sizes.map(z=>+z.p||0).filter(Boolean).concat([0]).filter((v,i,a)=>v||a.length===1)).toFixed(2).replace(/\.00$/,'')}</em>`:''}${m.desc?`<span class="fine">${esc(m.desc)}</span>`:''}${(m.sizes||[]).length>1?`<span class="mnsz" hidden>${m.sizes.map((z,j)=>`<button type="button" data-mz="${k}:${j}">${esc(z.n||'Standard')}${z.p?` · $${(+z.p).toFixed(2).replace(/\.00$/,'')}`:''}${z.s?` <small>serves ${esc(z.s)}</small>`:''}</button>`).join('')}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="mnu" value="" checked><span class="pkgb"><b>Something custom</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
   ${(c.packages||[]).length&&byId('f_pkg')?`<h2 class="sh">Packages</h2><p class="fine" style="margin:-4px 0 8px">Pick a package, or skip this and tell us what you'd like below.</p><input type="hidden" data-q="f_pkg" id="q-f_pkg"><div class="pkgs">${c.packages.map(p=>`<label class="pkgc"><input type="radio" name="pkg" value="${esc(p.name)}"><span class="pkgi">${p.img?`<img data-pkimg="${esc(p.img)}" alt="">`:''}</span><span class="pkgb"><b>${esc(p.name)}</b><em>${esc(p.price)}</em>${p.contents&&p.contents.length?`<span class="pkgl">${p.contents.map(x=>esc(x)).join('<br>')}</span>`:''}${p.desc?`<span class="fine">${esc(p.desc)}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="pkg" value="" checked><span class="pkgb"><b>No package</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
   <h2 class="sh">${esc(TW('cake','Your Cake'))}</h2>
-  ${f.theme.on&&byId('f_theme')?qField(byId('f_theme')).replace('maxlength="1000"','maxlength="200" placeholder="Like Lion King, garden party or pink and gold"'):''}
-  <div class="field"><label for="f-details">${esc(LB('details',TW('about','Tell Us About Your Cake')))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000" placeholder="Flavors, colors, theme, tiers, any writing on the cake, allergies…">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea></div>
+  ${f.theme.on&&byId('f_theme')?qField(byId('f_theme')).replace('maxlength="1000"',`maxlength="200" placeholder="${esc(PH('theme','Like Lion King, garden party or pink and gold'))}"`):''}
+  <div class="field"><label for="f-details">${esc(LB('details',TW('about','Tell Us About Your Cake')))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000" placeholder="${esc(PH('details','Flavors, colors, theme, tiers, any writing on the cake, allergies…'))}">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea></div>
   ${f.photos.on?`<div class="field"><span class="lbl">${esc(LB('photos',TW('photos','Inspiration Photos')))} (up to 8)${req(f.photos.req)}</span>${HB('photos')}<div class="pics" id="pics"></div></div>`:''}
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
   ${c.note?`<div class="prenote">${esc(c.note)}</div>`:''}
@@ -339,6 +339,7 @@ document.addEventListener('submit',async e=>{
 // ---------- Field labels, hints, budget chips, servings helper, delivery areas
 const LBK={f_budget:'budget',f_handoff:'handoff',f_theme:'theme'};
 const LB=(k,d)=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&typeof L.l==='string'&&L.l.trim()?L.l.trim():d};
+const PH=(k,d)=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&L.p&&String(L.p).trim()?String(L.p).trim():d};
 const HB=k=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&L.h&&String(L.h).trim()?`<div class="fine fhint">${esc(String(L.h).trim())}</div>`:''};
 function labelQs(){(info.questions||[]).forEach(q=>{const k=LBK[q.id];if(!k)return;if(!q._q)q._q=q.q;q.q=LB(k,q._q)})}
 function budgetField(q){const lab=`${esc(q.q)}${req(q.required)}`;return `<div class="field"><span class="lbl">${lab}</span><div class="bchips" role="radiogroup" aria-label="${esc(q.q)}">${(q.options||[]).map(o=>`<label class="bchip"><input type="radio" name="q-f_budget" data-q="f_budget" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>${HB('budget')}</div>`}
@@ -375,7 +376,7 @@ const stepOf=el=>{const w=el&&el.closest('[data-step]');return w?+w.dataset.step
 const pnum=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d{1,2})?)/);return m?+m[1]:0};
 const money=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
 function formUpgrade(){const f=$('rf');if(!f)return;const c=F();
- condSync();calInit();if(c.studio!==false)studioBtn();brandExtras();
+ condSync();calInit();brandExtras();
  const old=f.querySelector('.estbar');if(!old){const r=$('rmsg');if(r)r.insertAdjacentHTML('beforebegin','<div class="estbar"><span class="est"></span><small>An estimate from the listed prices. Your quote has the final price.</small></div>')}
  if(c.steps!==false&&!f.classList.contains('stp'))stepsInit(f);
  estUpdate();sizeUp()}
