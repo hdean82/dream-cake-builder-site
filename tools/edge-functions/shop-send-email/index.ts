@@ -1,10 +1,11 @@
 // Sends an email from a cake artist's Orders page through Resend.
 // The artist must be signed in and have artist access. Mail goes out from
-// "<Business name> <hello@dreamcakebuilder.com>" with replies going to the artist.
+// "<Business name> <hello@dreamcakebuilder.com>" (or from the artist's own verified domain on the Business plan)
+// with replies going to the artist.
 // If the artist added a logo, it is embedded at the top of the email (inline image, cid:logo).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
-import { careCardPdf, cleanCard, fileAttachments } from "./attach.ts";
+import { careCardPdf, cleanCard, cleanDoc, docPdf, fileAttachments } from "./attach.ts";
 
 const ORIGINS = new Set([
   "https://dreamcakebuilder.com",
@@ -15,10 +16,6 @@ const okOrigin = (o: string | null) =>
 const EMAIL = /^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/;
 const DAILY_LIMIT = 150;
 const LOGO = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/;
-
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
-
 
 function html(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
   const acc = brand?.btn || accent;
@@ -46,7 +43,7 @@ Deno.serve(async (req) => {
   let p: any;
   try {
     const raw = await req.text();
-    if (raw.length > 420000) return respond(400, { error: "That email is too long" });
+    if (raw.length > 1400000) return respond(400, { error: "That email is too long" });
     p = JSON.parse(raw);
   } catch { return respond(400, { error: "Bad request" }); }
 
@@ -84,18 +81,24 @@ Deno.serve(async (req) => {
 
     const name = (b.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
     const replyTo = (b.email && EMAIL.test(b.email)) ? b.email : auth.data.user!.email;
-    // Business plan: the artist's email branding (colors, font, header, signature).
-    const brand = p?.brand ? ((await admin.rpc("shop_has_business", { p_business: b.id })).data === true ? cleanBrand(p.brand) : null) : null;
+    // Business plan: the artist's email branding (colors, fonts, header) and their own sending domain.
+    const isBiz = (await admin.rpc("shop_has_business", { p_business: b.id })).data === true;
+    const brand = p?.brand && isBiz ? cleanBrand(p.brand) : null;
+    const dom = isBiz ? (await admin.from("shop_mail_domains").select("domain,from_local,status").eq("business_id", b.id).maybeSingle()).data : null;
+    const fromAddr = dom && dom.status === "verified" ? `${dom.from_local}@${dom.domain}` : "hello@dreamcakebuilder.com";
     const mail: Record<string, unknown> = {
-      from: `${name} <hello@dreamcakebuilder.com>`,
+      from: `${name} <${fromAddr}>`,
       to: [to], subject, text, html: html(text, name, accent, !!lm, brand),
       tags: [{ name: "kind", value: "shop" }],
     };
     if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
-    // The artist's attachments (their own files) and the order's care card as a PDF.
+    // The artist's attachments (their own files), the order's care card and the quote or invoice, as PDFs.
     const extra: any[] = await fileAttachments(admin, b.id, p?.files);
+    const logoImg = lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null;
     const cc = cleanCard(p?.card);
-    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
+    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, logoImg), content_type: "application/pdf" });
+    const dd = cleanDoc(p?.doc);
+    if (dd) extra.push({ filename: `${dd.title}${dd.no ? " #" + dd.no : ""}.pdf`, content: await docPdf(dd, brand?.btn || accent, logoImg), content_type: "application/pdf" });
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
     if (replyTo) mail.reply_to = replyTo;
     if ((p?.copy === true || b.bcc_me) && replyTo && replyTo.toLowerCase() !== to) mail.bcc = [replyTo];
@@ -103,12 +106,19 @@ Deno.serve(async (req) => {
     const log = await admin.from("shop_email_log").insert({ business_id: b.id, template_key: template, to_email: to, subject, status: "queued", dedupe_key: dedupe || null }).select("id").single();
     if (log.error) throw log.error;
 
-    const r = await fetch("https://api.resend.com/emails", {
+    const post = (m: Record<string, unknown>) => fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(25000),
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": "shop/" + log.data.id },
-      body: JSON.stringify(mail),
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": "shop/" + log.data.id + (m.from === mail.from ? "" : "/dcb") },
+      body: JSON.stringify(m),
     });
-    const out = await r.json().catch(() => ({}));
+    let r = await post(mail);
+    let out = await r.json().catch(() => ({}));
+    // If the artist's own domain stopped working, send from Dream Cake Builder instead of not at all.
+    if (!r.ok && fromAddr !== "hello@dreamcakebuilder.com" && [403, 422].includes(r.status)) {
+      const m2 = { ...mail, from: `${name} <hello@dreamcakebuilder.com>` };
+      r = await post(m2);
+      out = await r.json().catch(() => ({}));
+    }
     if (!r.ok) {
       await admin.from("shop_email_log").update({ status: "failed", error: String(out?.message || r.status).slice(0, 300) }).eq("id", log.data.id);
       return respond(502, { error: "The email didn't go through. Please try again" });

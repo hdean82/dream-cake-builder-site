@@ -13,7 +13,7 @@
 // Automatic customer emails respect each customer's Send/Skip choices and carry the artist's logo.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
-import { careCardPdf, cleanCard, fileAttachments } from "./attach.ts";
+import { careCardPdf, cleanCard, cleanDoc, docPdf, fileAttachments } from "./attach.ts";
 import { dcbMail } from "./dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
@@ -72,7 +72,7 @@ function withTax(o: any, taxes: any[]) {
 }
 
 // ---------- Automatic emails to customers (only when the artist switches them on)
-function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "your event date"; }
+function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
 function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function vars(o: any, d: any, link: string) {
@@ -92,21 +92,66 @@ function vars(o: any, d: any, link: string) {
     REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) : ""}` : "",
   } as Record<string, string>;
 }
+// When nothing is owed on an order: the balance line says Paid in Full and any "pay online" line is left out.
+const paidLine = (l: string) => /^\s*[^:{}.]*:\s*\{\{BALANCE_DUE\}\}\s*\.?\s*$/.test(l) ? "Paid in Full ✓" : l.replace(/[A-Za-z][A-Za-z ]*balance[^:{}.]*:\s*\{\{BALANCE_DUE\}\}\.?/i, "Paid in Full ✓");
 function fillTpl(str: string, v: Record<string, string>) {
+  const paid = v.BALANCE_DUE === "$0.00" && !!v.ORDER_TOTAL && v.ORDER_TOTAL !== "$0.00";
   return String(str || "").split("\n").filter((line) => !(/\{\{QUOTE_LINK\}\}/.test(line) && !v.QUOTE_LINK) && !(/\{\{REVIEW_LINK\}\}/.test(line) && !v.REVIEW_LINK)
-      && !(/\{\{PICKUP_ADDRESS\}\}/.test(line) && !v.PICKUP_ADDRESS) && !(/\{\{DELIVERY_ADDRESS\}\}/.test(line) && !v.DELIVERY_ADDRESS) && !(/^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
+      && !(/\{\{PICKUP_ADDRESS\}\}/.test(line) && !v.PICKUP_ADDRESS) && !(/\{\{DELIVERY_ADDRESS\}\}/.test(line) && !v.DELIVERY_ADDRESS)
+      && !(paid && /\{\{QUOTE_LINK\}\}/.test(line) && /pay/i.test(line))
+      && !(!paid && /^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
+    .map((line) => paid ? paidLine(line) : line)
     .join("\n").replace(/\{\{([A-Z_]+)\}\}/g, (_m, k) => (k in v ? v[k] : "")).replace(/\n{3,}/g, "\n\n").trim();
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
   const acc = brand?.btn || accent;
   return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
+// Emails that carry the order as a PDF (quote or invoice) unless the artist turned it off on the template.
+const PDF_TPL = ["quote", "invoice", "autoinv", "receipt", "paythanks", "payrem", "remind", "remindDel"];
+function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
+  const st = d.settings || {}, dc = st.doc || {}, taxes = d.taxes || [], t = withTax(o, taxes);
+  const rate = (id: string) => +(taxes.find((x: any) => x.id === id)?.rate || 0);
+  const line = (it: any) => (+it.price || 0) * (+it.qty || 1);
+  const sub = (o.items || []).reduce((a: number, it: any) => a + line(it), 0);
+  const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * rate(it.tax) / 100, 0);
+  const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
+  const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
+  const dep = o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
+  const opts = (x: any) => Object.values(x || {}).filter(Boolean).join(" \u00b7 ");
+  const items = (o.items || []).map((it: any) => ({
+    name: it.discount ? (it.discount.label || "Discount") : it.tiers ? `${it.tiers.length}-Tier ${it.typeName || "Cake"}` : (it.typeName || it.name || "Item"),
+    lines: it.discount ? [] : it.tiers ? it.tiers.map((tr: any, i: number) => `Tier ${i + 1}: ` + [opts(tr.opts), tr.notes && `"${tr.notes}"`].filter(Boolean).join(" \u00b7 ")) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
+    qty: +it.qty || 1, price: +it.price || 0,
+  }));
+  return {
+    title: isQ ? (dc.quoteTitle || "Quote") : (dc.invoiceTitle || "Invoice"), no: String(o.no || ""), issued: o.issued || new Date().toISOString().slice(0, 10),
+    date: o.date || "", time: o.time ? t12(o.time) : "", customer: o.customer || "", email: o.email || "", phone: o.phone || "", handoff: o.handoff || "",
+    address: o.handoff === "Delivered" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
+    total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? dep : 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
+    payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "band",
+    notes: [cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : ""].filter(Boolean).join("\n\n"),
+    terms: dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [],
+    photos: o.imagesOnDoc ? (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]) : [],
+  };
+}
+// The artist's custom fields marked "On Quote & Invoice", as "Label: answer" lines.
+function cfText(o: any, st: any) {
+  const L = Array.isArray(st.customFields) ? st.customFields : [];
+  return L.filter((f: any) => f && f.onDoc && f.label).map((f: any) => {
+    let v = (o.custom || {})[f.id];
+    if (v === undefined || v === null || v === "") return "";
+    if (f.type === "yesno") v = v === true || v === "yes" ? "Yes" : v === false || v === "no" ? "No" : "";
+    else if (f.type === "date" && /^\d{4}-\d\d-\d\d$/.test(v)) v = fmtDate(v);
+    return v ? `${f.label}: ${v}` : "";
+  }).filter(Boolean).join("\n");
+}
 // The customer's own Send/Skip choice for an automatic email (set on their profile in Orders).
 function skipped(d: any, o: any, tplId: string) {
   const c = (Array.isArray(d.customers) ? d.customers : []).find((x: any) => x && o && x.id === o.customerId);
   return !!(c && c.emailSkip && c.emailSkip[tplId]);
 }
-async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null) {
+async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null, order: any = null) {
   const st = d.settings || {};
   if (!st.autoSend || !EMAIL.test(to || "")) return false;
   const tpl = (d.tpls || []).find((t: any) => t.id === tplId);
@@ -115,25 +160,36 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   if (claim.error) return false; // already sent once
   const name = String(st.biz || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const subject = fillTpl(tpl.subject, v).replace(/[\r\n]+/g, " ").slice(0, 200);
-  const text = fillTpl(tpl.body, v) + (st.emailFooter ? "\n\n" + plain(st.emailFooter) : "");
+  const text = fillTpl(tpl.body, v) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
-  const brand = st.emailBrand && typeof st.emailBrand === "object" && st.emailBrand.on !== false && (await admin.rpc("shop_has_business", { p_business: businessId })).data === true ? cleanBrand(st.emailBrand) : null;
-  const mail: Record<string, unknown> = { from: `${name} <hello@dreamcakebuilder.com>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand), tags: [{ name: "kind", value: "auto" }] };
+  const isBiz = (await admin.rpc("shop_has_business", { p_business: businessId })).data === true;
+  const brand = st.emailBrand && typeof st.emailBrand === "object" && st.emailBrand.on !== false && isBiz ? cleanBrand(st.emailBrand) : null;
+  const dom = isBiz ? (await admin.from("shop_mail_domains").select("domain,from_local,status").eq("business_id", businessId).maybeSingle()).data : null;
+  const fromAddr = dom && dom.status === "verified" ? `${dom.from_local}@${dom.domain}` : "hello@dreamcakebuilder.com";
+  const mail: Record<string, unknown> = { from: `${name} <${fromAddr}>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand), tags: [{ name: "kind", value: "auto" }] };
   if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
   // The artist's own files on this template, and the order's care card if the template asks for it.
   try {
     const extra: any[] = await fileAttachments(admin, businessId, tpl.files);
     const cc = tpl.careCard ? cleanCard(card) : null;
     if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
+    // The order itself as a quote or invoice PDF.
+    if (order && (tpl.pdf ?? PDF_TPL.includes(tplId))) {
+      const doc = cleanDoc(orderDoc(order, d, tplId, v));
+      if (doc) extra.push({ filename: `${doc.title}${doc.no ? " #" + doc.no : ""}.pdf`, content: await docPdf(doc, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
+    }
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
   } catch (_e) { /* send without attachments rather than not at all */ }
   if (EMAIL.test(replyTo || "")) { mail.reply_to = replyTo; if (st.copyMe) mail.bcc = [replyTo]; }
-  const r = await fetch("https://api.resend.com/emails", {
+  const post = (m: Record<string, unknown>, k: string) => fetch("https://api.resend.com/emails", {
     method: "POST", signal: AbortSignal.timeout(25000),
-    headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json", "Idempotency-Key": `auto/${businessId}/${ref}/${tplId}` },
-    body: JSON.stringify(mail),
+    headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json", "Idempotency-Key": k },
+    body: JSON.stringify(m),
   });
+  let r = await post(mail, `auto/${businessId}/${ref}/${tplId}`);
+  // If the artist's own domain stopped working, send from Dream Cake Builder instead.
+  if (!r.ok && fromAddr !== "hello@dreamcakebuilder.com" && [403, 422].includes(r.status)) r = await post({ ...mail, from: `${name} <hello@dreamcakebuilder.com>` }, `auto/${businessId}/${ref}/${tplId}/dcb`);
   if (!r.ok) { await admin.from("shop_auto_sent").delete().match({ business_id: businessId, order_ref: ref, template: tplId }); return false; }
   await admin.from("shop_email_log").insert({ business_id: businessId, template_key: "auto:" + tplId, to_email: to.toLowerCase(), subject, status: "sent" });
   return true;
@@ -156,7 +212,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   for (const o of orders) {
     if (!o?.id || !o.email || o.status === "Cancelled" || o.imported) continue;
     const v = vars(o, d, links[o.id] || "");
-    const go = (tpl: string) => skipped(d, o, tpl) ? Promise.resolve(false) : autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card);
+    const go = (tpl: string) => skipped(d, o, tpl) ? Promise.resolve(false) : autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card, o);
     if (o.kind === "Order" && o.date) {
       const t = withTax(o, d.taxes || []);
       if (o.date === remindOn && o.status !== "Completed") {
@@ -256,7 +312,7 @@ Deno.serve(async (req) => {
         const o = (who.data?.orders || []).find((x: any) => x.id === n.order_ref);
         if (o?.email && !skipped(who.data, o, "autoinv")) {
           const links = await linksFor(n.business_id);
-          await autoSend(n.business_id, who.data, o.id, "autoinv", o.email, vars(o, who.data, links[o.id] || ""), who.to).catch(() => false);
+          await autoSend(n.business_id, who.data, o.id, "autoinv", o.email, vars(o, who.data, links[o.id] || ""), who.to, null, o).catch(() => false);
         }
       }
       if (!who.to || who.settings.alerts === false) return respond(200, { ok: true });
@@ -296,7 +352,7 @@ Deno.serve(async (req) => {
       // The order in the saved copy may not have this payment yet, so count it in.
       const oo = { ...o, payments: [...(o.payments || []).filter((x: any) => x.id !== "stripe:" + pay.id), { id: "stripe:" + pay.id, amount: pay.amount_cents / 100 }] };
       const links = await linksFor(pay.business_id);
-      await autoSend(pay.business_id, who.data, "pay:" + pay.id, "paythanks", to, vars(oo, who.data, links[o.id] || ""), who.to).catch(() => false);
+      await autoSend(pay.business_id, who.data, "pay:" + pay.id, "paythanks", to, vars(oo, who.data, links[o.id] || ""), who.to, null, oo).catch(() => false);
       return respond(200, { ok: true });
     }
     if (p?.kind === "review" && /^[a-z0-9-]{2,60}$/.test(p.slug || "")) {
@@ -337,9 +393,19 @@ Deno.serve(async (req) => {
         vars({ customer: n.name, date: n.event_date || "", no: "" }, who.data, ""), who.to).catch(() => false);
       if (!who.to || who.settings.alerts === false) return respond(200, { ok: true });
       const rows: [string, string][] = [["From", `${n.name} · ${n.email}${n.phone ? " · " + n.phone : ""}`]];
-      if (n.event_date) rows.push(["Date", new Date(n.event_date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) + (n.event ? " · " + n.event : "")]);
+      if (n.event_date) rows.push(["Date", new Date(n.event_date + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) + (n.event ? " · " + n.event : "")]);
       if (n.servings) rows.push(["Servings", String(n.servings)]);
-      for (const a of (n.answers || []).slice(0, 14)) rows.push([a.q, /^\d\d:\d\d$/.test(String(a.a)) ? t12(String(a.a)) : a.a]);
+      // Tier answers ("Tier 1 (bottom): Vanilla · Tier 2 (top): Lemon") are grouped by tier, top tier first.
+      const tiers = new Map<string, string[]>();
+      const TR = /^(All \d+ tiers|Tier (\d+)(?: \((?:bottom|top)\))?): (.+)$/i;
+      for (const a of (n.answers || []).slice(0, 20)) {
+        const parts = String(a.a ?? "").split(" · ").map((x) => x.match(TR));
+        if (parts.length && parts.every(Boolean)) {
+          for (const m of parts as RegExpMatchArray[]) { const k = m[1].replace(/\b\w/g, (c) => c.toUpperCase()); tiers.set(k, [...(tiers.get(k) || []), `${a.q}: ${m[3]}`]); }
+        } else rows.push([a.q, /^\d\d:\d\d$/.test(String(a.a)) ? t12(String(a.a)) : a.a]);
+      }
+      const tn = (k: string) => /^all/i.test(k) ? 999 : +((k.match(/\d+/) || [0])[0]);
+      for (const k of [...tiers.keys()].sort((x, y) => tn(y) - tn(x))) rows.push([k, tiers.get(k)!.join(" · ")]);
       if (n.photos) rows.push(["Photos", `${n.photos} attached`]);
       const inner = rows.map(([k, v]) => `<div style="border-top:1px solid #eed3e3;padding:6px 0"><span style="color:#79536e;font-size:13px">${esc(k)}</span><br>${esc(v)}</div>`).join("") +
         (n.details ? `<p style="white-space:pre-wrap;margin:10px 0 0">${esc(n.details)}</p>` : "");
