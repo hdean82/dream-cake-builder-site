@@ -89,7 +89,7 @@ function vars(o: any, d: any, link: string) {
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
     QUOTE_EXPIRY: fmtDate(addDaysIso(issued, +o.expiryDays || 0)), QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
     BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
-    REVIEW_LINK: d._slug ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) : ""}` : "",
+    REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) : ""}` : "",
   } as Record<string, string>;
 }
 function fillTpl(str: string, v: Record<string, string>) {
@@ -150,7 +150,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   if (!st.autoSend) return 0;
   const orders: any[] = Array.isArray(d.orders) ? d.orders : [];
   const links = await linksFor(businessId);
-  if (!d._slug) { const sb = await admin.from("shop_businesses").select("slug").eq("id", businessId).maybeSingle(); d._slug = sb.data?.slug || ""; }
+  if (!d._slug) { const sb = await admin.from("shop_businesses").select("slug,owner_id").eq("id", businessId).maybeSingle(); d._slug = sb.data?.slug || ""; const t = sb.data ? await admin.rpc("dcb_tier_for", { p_user: sb.data.owner_id }) : null; d._reviews = (+(t?.data) || 0) >= 3; }
   const remindOn = addDaysIso(day, +st.remindDays || 3), payOn = addDaysIso(day, 3), yest = addDaysIso(day, -1);
   let n = 0;
   for (const o of orders) {

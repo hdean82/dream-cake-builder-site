@@ -565,8 +565,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const MENU = [
     ['Studio', [['studio.html', '✨ Open the Studio']]],
     ['Overview', [['shop.html#today', 'Today'], ['shop.html#new-order', 'New Order'], ['shop.html#messages', 'Messages'], ['shop.html#requests', 'Order Requests'], ['community.html', 'Community']]],
-    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#bake', 'Bake Sheet']]],
-    ['Customers', [['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
+    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#bake', 'Bake Sheet'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
     ['Design', [['shop.html#portfolio', 'Portfolio & Reviews']]],
     ['Business', [['shop.html#money', 'Money'], ['shop.html#lists', 'Lists & Reports']]],
     ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
