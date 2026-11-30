@@ -24,6 +24,7 @@
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs .t{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--rose-soft)}.thumbs img{width:100%;height:100%;object-fit:cover}
 .thumbs .t button{position:absolute;top:2px;right:2px;border:0;border-radius:999px;width:20px;height:20px;background:#4b103dcc;color:#fff;cursor:pointer;font-size:11px}
 .addrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.qs{display:flex;gap:8px;align-items:center;margin:0 0 10px}.qs input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:8px 11px;background:#fff;box-sizing:border-box}.qs .note{white-space:nowrap}
 .tabs{display:none;gap:4px;margin:0 0 10px;overflow-x:auto}
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
 .col{background:#fffaf5cc;border:1px solid var(--line);border-radius:14px;padding:8px;min-height:120px}
@@ -99,7 +100,7 @@ const COLS=[['queued','Queued'],['working','Working'],['needs_you','Needs You'],
 const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ago=t=>{if(!t)return'';const s=(Date.now()-Date.parse(t))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
-let S=null,ITEMS=[],SET=null,URLS={},TAB='queued',NEW={lane:'auto',priority:'normal',mode:'auto',files:[]},CUR=null;
+let Q='',S=null,ITEMS=[],SET=null,URLS={},TAB='queued',NEW={lane:'auto',priority:'normal',mode:'auto',files:[]},CUR=null;
 async function tok(){S=await DCBAuth.session();return S&&S.access_token}
 async function req(path,{method='GET',body,prefer}={}){const t=await tok();const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch{}if(!r.ok)throw new Error((d&&d.message)||'Something went wrong');return d}
 async function sign(paths){paths=paths.filter(p=>p&&!URLS[p]);if(!paths.length)return;const t=await tok();const r=await fetch(SB+'/storage/v1/object/sign/dev-queue',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:7200,paths})}).catch(()=>null);if(r&&r.ok)(await r.json()).forEach(x=>{if(x.signedURL)URLS[x.path]=SB+'/storage/v1'+x.signedURL})}
@@ -114,6 +115,7 @@ function shell(){app.innerHTML=`<div class="qh"><div><h1>Work Queue</h1><p>Add c
  <span class="lbl">How</span><div class="seg" data-g="mode"><button type="button" data-v="auto" class="${NEW.mode==='auto'?'on':''}">Just Do It</button><button type="button" data-v="discuss" class="${NEW.mode==='discuss'?'on':''}">Discuss First</button></div></div>
  <div class="thumbs" id="n-thumbs"></div>
  <div class="addrow"><label class="btn sm" style="cursor:pointer">📷 Add Screenshot<input type="file" id="n-files" accept="image/*" multiple hidden></label><button class="btn primary" data-a="add">Add to Queue</button></div></div>
+ <div class="qs"><span class="lbl">🔍 Search</span><input type="search" id="q-find" placeholder="Type keywords to find a task" aria-label="Search Tasks" value="${esc(Q)}"><span class="note" id="q-count"></span></div>
  <div class="tabs seg" id="tabs"></div><div class="board" id="board"></div>`;drawThumbs()}
 const GUESS=[['studio',/\b(studio|3d|3-d|render|designer|design tool|decor(ation)?s?|flowers?|sprinkles? on the cake|tiers? editor|cake builder|proof|camera|lighting|topper|piping|fondant|drip|texture|turntable|cake box|remix)\b/i],
  ['orders',/\b(orders?|quotes?|invoices?|customers?|payments?|deposit|balance|money|expenses?|mileage|reports?|recipes?|ingredients?|bake sheet|job sheet|calendar|requests?|order form|product types?|packages?|preferences|settings|email templates?|emails?|to-?dos?|today page|delivery|pickup|blacklist|cake card|servings|stripe|portfolio)\b/i],
@@ -123,11 +125,15 @@ function guessLane(t){t=String(t||'');let best='any',bi=1e9;for(const [k,re] of 
 function showGuess(){const g=$('n-guess');if(!g)return;const t=($('n-text')||{}).value||'';g.textContent=NEW.lane==='auto'&&t.trim()?'→ '+((LANES.find(l=>l[0]===guessLane(t))||[])[1]||'Anything'):''}
 function drawThumbs(){const t=$('n-thumbs');if(t)t.innerHTML=NEW.files.map((f,i)=>`<div class="t"><img src="${esc(f.url)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('')}
 async function load(){try{[ITEMS,SET]=await Promise.all([req('/rest/v1/dev_queue?select=*&status=neq.cancelled&order=sort.asc&limit=300'),req('/rest/v1/dev_queue_settings?select=*&id=eq.1').then(a=>a[0])]);draw()}catch(e){$('board').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
-function sorted(st){const pr={high:0,normal:1,low:2};let L=ITEMS.filter(x=>x.status===st);if(st==='done')return L.sort((a,b)=>(b.done_at||'').localeCompare(a.done_at||'')).slice(0,30);return L.sort((a,b)=>(pr[a.priority]-pr[b.priority])||(a.sort-b.sort))}
+const words=()=>Q.toLowerCase().split(/\s+/).filter(Boolean);
+function hit(x){const w=words();if(!w.length)return true;const t=[x.title,x.body,x.result,x.question,x.answer].join(' ').toLowerCase();return w.every(k=>t.includes(k))}
+function sorted(st){const pr={high:0,normal:1,low:2};let L=ITEMS.filter(x=>x.status===st&&hit(x));if(st==='done'){L.sort((a,b)=>(b.done_at||'').localeCompare(a.done_at||''));return Q.trim()?L:L.slice(0,30)}return L.sort((a,b)=>(pr[a.priority]-pr[b.priority])||(a.sort-b.sort))}
 function card(x){return `<button type="button" class="card2${x.status==='needs_you'?' nyou':''}" data-open="${esc(x.id)}"><b>${esc(x.title)}</b><span class="m"><span class="pl ${esc(x.lane)}">${esc((LANES.find(l=>l[0]===x.lane)||[])[1])}</span>${x.priority==='high'?'<span class="pl high">High</span>':''}${x.mode==='discuss'?'<span class="pl discuss">Discuss</span>':''}${x.images.length?`<span>📷 ${x.images.length}</span>`:''}<span>${esc(ago(x.status==='done'?x.done_at:x.status==='working'?x.started_at:x.created_at))}</span>${x.worked_by?`<span>· ${esc(x.worked_by)}</span>`:''}</span></button>`}
-function draw(){const n=k=>ITEMS.filter(x=>x.status===k).length;
+function draw(){const n=k=>ITEMS.filter(x=>x.status===k&&hit(x)).length,qs=Q.trim();
+ if(qs&&!n(TAB)){const f=COLS.find(([k])=>n(k));if(f)TAB=f[0]}
+ const qc=$('q-count');if(qc)qc.textContent=qs?(()=>{const t=COLS.reduce((a,[k])=>a+n(k),0);return t?t+' match'+(t>1?'es':''):'No matches'})():'';
  $('tabs').innerHTML=COLS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${TAB===k?'on':''}">${l} ${n(k)}</button>`).join('');
- $('board').innerHTML=COLS.map(([k,l])=>{const L=sorted(k);return `<section class="col${TAB===k?' show':''}"><h2>${l} <span>${n(k)}</span></h2>${L.map(card).join('')||`<p class="empty">${k==='queued'?'Nothing waiting. Add a task above.':k==='needs_you'?'No questions right now.':k==='working'?'Nothing in progress.':'Finished tasks show here.'}</p>`}</section>`}).join('')}
+ $('board').innerHTML=COLS.map(([k,l])=>{const L=sorted(k);return `<section class="col${TAB===k?' show':''}"><h2>${l} <span>${n(k)}</span></h2>${L.map(card).join('')||`<p class="empty">${qs?'No matches here.':k==='queued'?'Nothing waiting. Add a task above.':k==='needs_you'?'No questions right now.':k==='working'?'Nothing in progress.':'Finished tasks show here.'}</p>`}</section>`}).join('')}
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 async function upload(files){const t=await tok(),out=[];for(const f of files){const p=`${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SB}/storage/v1/object/dev-queue/${p}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg'},body:f.blob});if(!r.ok)throw new Error("A screenshot couldn't upload");out.push(p)}return out}
 async function add(btn){const txt=$('n-text').value.trim();if(!txt){$('n-text').focus();return}btn.disabled=true;btn.textContent='Adding…';
@@ -173,7 +179,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   try{await req('/rest/v1/dev_queue_settings?id=eq.1',{method:'PATCH',body:{auto_on:$('s-auto').checked,auto_lanes:lanes,max_per_run:+$('s-max').value,quiet_from:qv('s-qf'),quiet_to:qv('s-qt'),notify_done:$('s-nd').checked,notify_question:$('s-nq').checked,updated_at:new Date().toISOString()},prefer:'return=minimal'});close();toast('Settings saved');load()}catch(err){toast(err.message)}}
 });
 document.addEventListener('change',async e=>{if(e.target.id==='n-files'){for(const f of [...e.target.files].slice(0,6-NEW.files.length)){try{const b=await shrink(f);NEW.files.push({blob:b,url:URL.createObjectURL(b)})}catch{toast("A screenshot couldn't be read")}}e.target.value='';drawThumbs()}});
-document.addEventListener('input',e=>{if(e.target.id==='n-text')showGuess()});
+document.addEventListener('input',e=>{if(e.target.id==='n-text')showGuess();if(e.target.id==='q-find'){Q=e.target.value;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.target.id==='n-text'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){const b=document.querySelector('[data-a="add"]');if(b)add(b)}});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('board'))load()});setInterval(()=>{if(!document.hidden&&$('board')&&!$('modal').classList.contains('on'))load()},45000);
