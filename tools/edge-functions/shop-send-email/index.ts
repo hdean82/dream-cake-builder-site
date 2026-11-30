@@ -4,6 +4,7 @@
 // If the artist added a logo, it is embedded at the top of the email (inline image, cid:logo).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
+import { careCardPdf, cleanCard, fileAttachments } from "./attach.ts";
 
 const ORIGINS = new Set([
   "https://dreamcakebuilder.com",
@@ -91,6 +92,11 @@ Deno.serve(async (req) => {
       tags: [{ name: "kind", value: "shop" }],
     };
     if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
+    // The artist's attachments (their own files) and the order's care card as a PDF.
+    const extra: any[] = await fileAttachments(admin, b.id, p?.files);
+    const cc = cleanCard(p?.card);
+    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, accent) });
+    if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
     if (replyTo) mail.reply_to = replyTo;
     if ((p?.copy === true || b.bcc_me) && replyTo && replyTo.toLowerCase() !== to) mail.bcc = [replyTo];
 
@@ -98,7 +104,7 @@ Deno.serve(async (req) => {
     if (log.error) throw log.error;
 
     const r = await fetch("https://api.resend.com/emails", {
-      method: "POST", signal: AbortSignal.timeout(10000),
+      method: "POST", signal: AbortSignal.timeout(25000),
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": "shop/" + log.data.id },
       body: JSON.stringify(mail),
     });

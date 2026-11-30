@@ -13,6 +13,7 @@
 // Automatic customer emails respect each customer's Send/Skip choices and carry the artist's logo.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
+import { careCardPdf, cleanCard, fileAttachments } from "./attach.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const okOrigin = (o: string | null) =>
@@ -104,7 +105,7 @@ function skipped(d: any, o: any, tplId: string) {
   const c = (Array.isArray(d.customers) ? d.customers : []).find((x: any) => x && o && x.id === o.customerId);
   return !!(c && c.emailSkip && c.emailSkip[tplId]);
 }
-async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string) {
+async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null) {
   const st = d.settings || {};
   if (!st.autoSend || !EMAIL.test(to || "")) return false;
   const tpl = (d.tpls || []).find((t: any) => t.id === tplId);
@@ -119,9 +120,16 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   const brand = st.emailBrand && typeof st.emailBrand === "object" && st.emailBrand.on !== false && (await admin.rpc("shop_has_business", { p_business: businessId })).data === true ? cleanBrand(st.emailBrand) : null;
   const mail: Record<string, unknown> = { from: `${name} <hello@dreamcakebuilder.com>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand), tags: [{ name: "kind", value: "auto" }] };
   if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
+  // The artist's own files on this template, and the order's care card if the template asks for it.
+  try {
+    const extra: any[] = await fileAttachments(admin, businessId, tpl.files);
+    const cc = tpl.careCard ? cleanCard(card) : null;
+    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, accent) });
+    if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
+  } catch (_e) { /* send without attachments rather than not at all */ }
   if (EMAIL.test(replyTo || "")) { mail.reply_to = replyTo; if (st.copyMe) mail.bcc = [replyTo]; }
   const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", signal: AbortSignal.timeout(10000),
+    method: "POST", signal: AbortSignal.timeout(25000),
     headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json", "Idempotency-Key": `auto/${businessId}/${ref}/${tplId}` },
     body: JSON.stringify(mail),
   });
@@ -147,7 +155,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   for (const o of orders) {
     if (!o?.id || !o.email || o.status === "Cancelled" || o.imported) continue;
     const v = vars(o, d, links[o.id] || "");
-    const go = (tpl: string) => skipped(d, o, tpl) ? Promise.resolve(false) : autoSend(businessId, d, o.id, tpl, o.email, v, replyTo);
+    const go = (tpl: string) => skipped(d, o, tpl) ? Promise.resolve(false) : autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card);
     if (o.kind === "Order" && o.date) {
       const t = withTax(o, d.taxes || []);
       if (o.date === remindOn && o.status !== "Completed") {
