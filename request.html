@@ -210,12 +210,12 @@ function form(){
  <form id="rf" novalidate>
   <h2 class="sh" data-sh="details">${esc(TW('details','Your Details'))}</h2>
   <div class="grid2"><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
-  <div class="field"><label for="f-email">${esc(LB('email','Email'))}${req(1)}</label><input type="email" id="f-email" required maxlength="254" autocomplete="email">${HB('email')}</div>
-  <div class="field"><label for="f-phone">${esc(LB('phone','Phone'))}${req(!c.phoneOpt)}</label><input type="tel" id="f-phone" maxlength="40" autocomplete="tel">${HB('phone')}</div>${byId('f_contact')?qField(byId('f_contact')):''}${byId('f_textok')?`<div class="field textok">${qField(byId('f_textok'))}</div>`:''}</div>
+  <div class="field"><label for="f-email">${esc(LB('email','Email'))}${req(1)}</label><input type="email" id="f-email" required maxlength="254" autocomplete="email" placeholder="${esc(PH('email',''))}">${HB('email')}</div>
+  <div class="field"><label for="f-phone">${esc(LB('phone','Phone'))}${req(!c.phoneOpt)}</label><input type="tel" id="f-phone" maxlength="40" autocomplete="tel" placeholder="${esc(PH('phone',''))}">${HB('phone')}</div>${byId('f_contact')?qField(byId('f_contact')):''}${byId('f_textok')?`<div class="field textok">${qField(byId('f_textok'))}</div>`:''}</div>
   <h2 class="sh" data-sh="event">${esc(TW('event','Your Event'))}</h2>
   <div class="grid2"><div class="field"><label for="f-date">${esc(LB('date','Event Date'))}${req(!WAIT)}</label><input type="date" id="f-date" min="${leadMin()}">${HB('date')}${+c.minDays?`<div class="fine" style="margin-top:4px">Please order at least ${+c.minDays} day${+c.minDays===1?"":"s"} ahead.</div>`:""}<div id="dmsg" class="fine" style="margin-top:4px"></div></div>
   ${f.event.on&&info.event_types.length?`<div class="field"><label for="f-event">${esc(LB('event','Occasion'))}${req(1)}</label><select id="f-event"><option value="">Choose…</option>${info.event_types.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>${HB('event')}</div>`:''}
-  ${f.servings.on?`<div class="field"><label for="f-serv">${esc(LB('servings','Servings or Guests'))}${req(f.servings.req)}</label><input type="number" id="f-serv" min="0" max="10000" inputmode="numeric">${HB('servings')}<div class="fine" id="servHelp" style="margin-top:4px"></div></div>`:''}
+  ${f.servings.on?`<div class="field"><label for="f-serv">${esc(LB('servings','Servings or Guests'))}${req(f.servings.req)}</label><input type="number" id="f-serv" min="0" max="10000" inputmode="numeric" placeholder="${esc(PH('servings',''))}">${HB('servings')}<div class="fine" id="servHelp" style="margin-top:4px"></div></div>`:''}
   ${f.budget.on&&byId('f_budget')?budgetField(byId('f_budget')):''}
   ${f.handoff.on&&byId('f_handoff')?qField(byId('f_handoff')):''}</div>
   <div class="grid2">${byId('f_time')?`<div id="tWrap">${qField(byId('f_time'))}</div>`:''}${byId('f_daddr')?`<div id="daWrap"${handoff()!=='Delivery'?' hidden':''}>${qField(byId('f_daddr'))}</div>`:''}</div>
@@ -339,8 +339,9 @@ document.addEventListener('submit',async e=>{
 // ---------- Field labels, hints, budget chips, servings helper, delivery areas
 const LBK={f_budget:'budget',f_handoff:'handoff',f_theme:'theme'};
 const LB=(k,d)=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&typeof L.l==='string'&&L.l.trim()?L.l.trim():d};
-const PH=(k,d)=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&L.p&&String(L.p).trim()?String(L.p).trim():d};
-const HB=k=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&L.h&&String(L.h).trim()?`<div class="fine fhint">${esc(String(L.h).trim())}</div>`:''};
+const TYPEK=['email','phone','servings','theme','details'];
+const PH=(k,d)=>{const L=info&&info.form&&info.form.labels&&info.form.labels[k];const v=L&&String(L.h||L.p||'').trim();return v||d};
+const HB=k=>{if(TYPEK.includes(k))return '';const L=info&&info.form&&info.form.labels&&info.form.labels[k];return L&&L.h&&String(L.h).trim()?`<div class="fine fhint">${esc(String(L.h).trim())}</div>`:''};
 function labelQs(){(info.questions||[]).forEach(q=>{const k=LBK[q.id];if(!k)return;if(!q._q)q._q=q.q;q.q=LB(k,q._q)})}
 function budgetField(q){const lab=`${esc(q.q)}${req(q.required)}`;return `<div class="field"><span class="lbl">${lab}</span><div class="bchips" role="radiogroup" aria-label="${esc(q.q)}">${(q.options||[]).map(o=>`<label class="bchip"><input type="radio" name="q-f_budget" data-q="f_budget" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>${HB('budget')}</div>`}
 const SERV=[[12,'6 inch round'],[24,'8 inch round'],[32,'9 inch round'],[38,'10 inch round'],[56,'12 inch round'],[62,'2 tiers (6 and 10 inch)'],[74,'3 tiers (6, 8 and 10 inch)'],[100,'3 tiers (6, 9 and 12 inch)'],[118,'3 tiers (8, 10 and 12 inch)'],[156,'3 tiers (10, 12 and 14 inch)'],[200,'4 tiers (6, 8, 10 and 12 inch)']];
