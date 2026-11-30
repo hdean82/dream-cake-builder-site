@@ -205,7 +205,7 @@ function form(){
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
   ${c.note?`<div class="prenote">${esc(c.note)}</div>`:''}
   <div id="rmsg" role="status" aria-live="polite"></div>
-  ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send my request')}${PREVIEW?' (preview)':''}</button>
+  ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
  </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Order form by Dream Cake Builder</a></p>`:''}`;
  drawPics();sizeUp();draftInit();pkgImgs();
@@ -301,7 +301,7 @@ document.addEventListener('submit',async e=>{
   const PT=BRANDED()&&info.pro&&info.form&&info.form.look||{};const go=/^https:\/\/[^\s"'<>]+$/.test(PT.redirect||'')?PT.redirect:'';
   app.innerHTML=`<div class="done"><div class="big">${esc(PT.thanksTitle||'Request sent!')}</div><p class="muted" style="white-space:pre-wrap">${PT.thanks?esc(PT.thanks.replace(/\{name\}/g,name.split(' ')[0])):`Thank you, ${esc(name.split(' ')[0])}. ${esc(info.business)} will reply to ${esc(email)} soon.`}</p>${go?`<p><a class="btn primary" href="${esc(go)}" target="_top">Continue</a></p>`:''}</div>`;sizeUp();
   if(go)setTimeout(()=>{try{window.top.location.href=go}catch(e){location.href=go}},2500);
- }catch(err){m.className='msg';m.textContent=/fully booked/i.test(err.message)?'That date is fully booked. Please pick another date.':/too many/i.test(err.message)?'You have sent a few requests already. Please wait a little and try again.':/not taking/i.test(err.message)?'This shop is not taking requests right now.':'We couldn’t send your request. Please check your connection and try again.';btn.disabled=false;btn.textContent='Send my request'}
+ }catch(err){m.className='msg';m.textContent=/fully booked/i.test(err.message)?'That date is fully booked. Please pick another date.':/too many/i.test(err.message)?'You have sent a few requests already. Please wait a little and try again.':/not taking/i.test(err.message)?'This shop is not taking requests right now.':'We couldn’t send your request. Please check your connection and try again.';btn.disabled=false;btn.textContent='Send My Request'}
  finally{busy=false}
 });
 
