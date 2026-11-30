@@ -3375,6 +3375,7 @@ function cleanBrand(b) {
   if (!b || typeof b !== "object") return null;
   const s = (v, n) => typeof v === "string" ? v.replace(/[<>"\r\n]/g, "").trim().slice(0, n) : "";
   const c = (v) => typeof v === "string" && HEX.test(v) ? v : "";
+  const gf = (v) => typeof v === "string" && /^[A-Za-z0-9 ]{2,40}$/.test(v.trim()) ? v.trim() : "";
   return {
     bg: c(b.bg),
     card: c(b.card),
@@ -3386,7 +3387,9 @@ function cleanBrand(b) {
     website: s(b.website, 80).replace(/^https?:\/\//i, ""),
     instagram: s(b.instagram, 40).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""),
     facebook: s(b.facebook, 60).replace(/^https?:\/\/(www\.)?facebook\.com\//i, "").replace(/[^A-Za-z0-9.\-_]/g, ""),
-    hideBadge: !!b.hideBadge
+    hideBadge: !!b.hideBadge,
+    gfont: gf(b.gfont),
+    hfont: gf(b.hfont)
   };
 }
 const HEAD = `<head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>
@@ -3424,12 +3427,14 @@ function signature(biz, b, accent) {
 }
 function frame(o) {
   const b = o.brand || {};
-  const bg = b.bg || "#fff4ed", card = b.card || "#fffaf5", ink = b.ink || "#4b103d", font = FONTS[b.font || ""] || FONTS.sans, left = b.header === "left";
-  const name = `<span class="e-ac" style="font-family:${b.font === "sans" || b.font === "round" ? font : FONTS.serif};font-size:22px;font-weight:700;color:${o.accent}">${EF_esc(o.biz)}</span>`;
+  const fams = [...new Set([b.gfont, b.hfont].filter(Boolean))];
+  const link = fams.length ? `<link href="https://fonts.googleapis.com/css2?${fams.map((f) => "family=" + f.replace(/ /g, "+")).join("&")}&display=swap" rel="stylesheet">` : "";
+  const bg = b.bg || "#fff4ed", card = b.card || "#fffaf5", ink = b.ink || "#4b103d", font = (b.gfont ? `'${b.gfont}',` : "") + (FONTS[b.font || ""] || FONTS.sans), left = b.header === "left";
+  const name = `<span class="e-ac" style="font-family:${b.hfont ? `'${b.hfont}',` + (b.font === "sans" || b.font === "round" ? FONTS[b.font] : FONTS.serif) : b.font === "sans" || b.font === "round" ? font : FONTS.serif};font-size:22px;font-weight:700;color:${o.accent}">${EF_esc(o.biz)}</span>`;
   const top = o.logo ? left ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td class="e-lg" style="border-radius:12px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:52px;max-width:140px;height:auto;width:auto;display:block;border:0"></td><td style="padding-left:12px">${name}</td></tr></table>` : `<div style="text-align:center;margin:0 0 18px"><span class="e-lg" style="display:inline-block;border-radius:14px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>` : `<div style="margin:0 0 16px;text-align:${left ? "left" : "center"}">${name}</div>`;
   const sig = o.brand ? signature(o.biz, b, o.accent) : "";
   const foot = o.brand && b.hideBadge ? "" : o.foot;
-  return `<!doctype html><html lang="en">${HEAD}<body class="e-bg" style="margin:0;padding:0;background:${bg}">
+  return `<!doctype html><html lang="en">${HEAD.replace("<style>", link + "<style>")}<body class="e-bg" style="margin:0;padding:0;background:${bg}">
 ${o.pre ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${EF_esc(o.pre)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="e-bg" style="background:${bg}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" class="e-card" style="max-width:560px;width:100%;background:${card};border:1px solid #eed3e3;border-radius:18px;overflow:hidden">
@@ -3457,7 +3462,9 @@ let EB_DARK=false;
 function ebDraw(){const f=document.getElementById("ebPrev");if(!f)return;f.onload=()=>{try{const d=f.contentDocument;if(d&&d.body)f.style.height=Math.min(900,Math.max(320,d.documentElement.scrollHeight+4))+"px"}catch{}};f.srcdoc=ebPreviewHtml(EB_DARK)}
 const ebFontOf=n=>/serif|fraunces|playfair|lora|georgia|cormorant|garamond|abril|baskerville|cinzel|merriweather|crimson/i.test(n||"")?"serif":/nunito|quicksand|comfortaa|baloo|pacifico|fredoka|round|sniglet|bubblegum/i.test(n||"")?"round":"sans";
 const ebTint=(hex,t)=>{const m=/^#([0-9a-f]{6})$/i.exec(hex||"");if(!m)return "#ffffff";const n=parseInt(m[1],16),c=[n>>16,n>>8&255,n&255].map(x=>Math.round(x+(255-x)*t));return "#"+c.map(x=>x.toString(16).padStart(2,"0")).join("")};
-const ebPresetVals=p=>{const v=p.v,bg=v.bg&&v.bg!=="none"?v.bg:ebTint(v.accent,.94);return {bg,card:"#ffffff",ink:v.ink,btn:v.accent,font:ebFontOf(v.hfont==="same"?v.font:v.hfont),preset:p.k}};
+const ebGF=n=>n&&n!=="same"&&n!=="BrandFont"&&/^[A-Za-z0-9 ]{2,40}$/.test(n)?n:"";
+const EB_FONT_LIST=()=>[...new Set([...RF_FONTS,...RF_HFONTS.map(x=>x[0]),...RF_MORE_FONTS].filter(ebGF))].sort();
+const ebPresetVals=p=>{const v=p.v,bg=v.bg&&v.bg!=="none"?v.bg:ebTint(v.accent,.94);return {bg,card:"#ffffff",ink:v.ink,btn:v.accent,font:ebFontOf(v.hfont==="same"?v.font:v.hfont),gfont:ebGF(v.font),hfont:ebGF(v.hfont),preset:p.k}};
 function ebCard(){const b=ebGet(),has=rfAddon(),col=(k,l)=>`<label class="rfcol"><input type="color" data-eb="${k}" value="${esc(b[k]||"#ffffff")}"><span>${l}</span></label>`,seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button type="button" class="${b[k]===v?"on":""}" data-a="ebSet" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div>`,on=S.settings.emailBrand&&S.settings.emailBrand.on!==false;
  return `<details class="card tplgen ebcard" data-keep="tpl-brand"${OPEN.has("tpl-brand")?" open":""}><summary><span class="tic">🎨</span><span class="bd"><span class="t">Email Branding <span class="rfbadge${has?" on":""}" style="margin-left:6px">${has?(BIZPLAN&&BIZPLAN.free?"Free in Beta":"Business"):"Business"}</span></span><span class="d">${on?"On · your colors, font and header on every customer email":"Your colors, font and header on every customer email"}</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary>
  <div class="tplgen-b">${has?"":`<p class="note" style="margin:0 0 8px">Part of the Business plan. Try it here; your emails use it once you're on Business.</p>`}
@@ -3466,7 +3473,8 @@ function ebCard(){const b=ebGet(),has=rfAddon(),col=(k,l)=>`<label class="rfcol"
   <button type="button" class="btn sm" data-a="ebFromForm">✨ Match My Order Form</button>
   <span class="lbl" style="margin-top:10px">Designer Looks</span><div class="rfpresets">${RF_PRESETS.map(p=>`<button type="button" class="rfpreset${b.preset===p.k?" on":""}" data-a="ebPreset" data-v="${p.k}"><span class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(p.t)}</b></button>`).join("")}</div>
   <div class="rfsub">Colors</div><div class="rfcols">${col("bg","Background")}${col("card","Message Box")}${col("ink","Text")}<label class="rfcol"><input type="color" data-eb="btn" value="${esc(b.btn||(S.settings.doc&&S.settings.doc.accent)||"#c12c7e")}"><span>Buttons</span></label></div>
-  <div class="rfsub">Font</div>${seg("font",[["sans","Clean"],["serif","Classic"],["round","Friendly"]])}<small class="note">Email apps only show a few safe fonts, so we pick the closest match.</small>
+  <div class="rfsub">Fonts</div><div class="grid2">${[["gfont","Text"],["hfont","Business Name"]].map(([k,l])=>`<div class="field" style="margin:0"><label for="eb-${k}">${l}</label><select id="eb-${k}" data-eb="${k}"><option value="">Email Safe Font</option>${EB_FONT_LIST().map(f=>`<option value="${esc(f)}"${b[k]===f?" selected":""}>${esc(f)}</option>`).join("")}</select></div>`).join("")}</div>
+  <span class="lbl" style="margin-top:8px">Backup Style</span>${seg("font",[["sans","Clean"],["serif","Classic"],["round","Friendly"]])}<small class="note">Your fonts show on iPhone and Apple Mail. Gmail and Outlook use the backup style.</small>
   <div class="rfsub">Header</div>${seg("header",[["center","Logo Centered"],["left","Logo Left + Name"]])}
   <div class="rfrow" style="margin-top:12px"><span><b>Use This Branding on My Emails</b><small>Off goes back to the standard design.</small></span><span class="sw2"><input type="checkbox" data-eb="on"${on?" checked":""}><i></i></span></div>
   <details class="rfmore" data-keep="eb-more"${OPEN.has("eb-more")?" open":""}><summary>⚙ More Options</summary>
@@ -3771,7 +3779,7 @@ document.addEventListener("click",e=>{
   case"ebSet":ebSave(b.dataset.k,b.dataset.v);b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));break;
   case"ebPreset":{const p=RF_PRESETS.find(x=>x.k===b.dataset.v);if(!p)break;S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},ebPresetVals(p));save();render();toast(`${p.t} look on your emails`);break}
   case"ebDark":EB_DARK=b.dataset.v==="1";b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));ebDraw();break;
-  case"ebFromForm":{const L=(rfCfg().look)||{},h=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:"";const font=/serif|fraunces|playfair|lora|georgia/i.test(L.hfont||L.font||"")?"serif":/nunito|quicksand|comfortaa|baloo|round/i.test(L.font||"")?"round":"sans";S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},{bg:h(L.bg)||(h(L.accent)?ebTint(L.accent,.94):EB_DEF.bg),card:"#ffffff",ink:h(L.ink)||EB_DEF.ink,btn:h(L.accent)||"",font:ebFontOf(L.hfont&&L.hfont!=="same"?L.hfont:L.font),preset:""});save();render();toast("Matched to your order form");break}
+  case"ebFromForm":{const L=(rfCfg().look)||{},h=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:"";const font=/serif|fraunces|playfair|lora|georgia/i.test(L.hfont||L.font||"")?"serif":/nunito|quicksand|comfortaa|baloo|round/i.test(L.font||"")?"round":"sans";S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},{bg:h(L.bg)||(h(L.accent)?ebTint(L.accent,.94):EB_DEF.bg),card:"#ffffff",ink:h(L.ink)||EB_DEF.ink,btn:h(L.accent)||"",font:ebFontOf(L.hfont&&L.hfont!=="same"?L.hfont:L.font),gfont:ebGF(L.font),hfont:ebGF(L.hfont),preset:""});save();render();toast("Matched to your order form");break}
   case"ebReset":{if(!confirm("Go back to the standard email design? Your footer is kept."))break;S.settings.emailBrand={on:false,sigMoved:true};save();render();toast("Standard design restored");break}
   case"ordEdit":ORD_EDIT_ID=draft.id;render();toast("Editing. Tap Save Changes when you're done");break;
   case"delPay":(draft.payments[i].creditUse||[]).forEach(u=>{const c=(S.credits||[]).find(x=>x.id===u.id);if(c)c.used=Math.max(0,Math.round(((+c.used||0)-u.amt)*100)/100)});logEv(draft,`Payment of ${money(draft.payments[i].amount)} removed`);draft.payments.splice(i,1);render();break;
