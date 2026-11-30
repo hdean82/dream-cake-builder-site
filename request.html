@@ -418,7 +418,11 @@ function reviewHtml(){const v=id=>($(id)&&$(id).value||'').trim(),rows=[];
  rows.push([1,'Name',[v('f-first'),v('f-last')].filter(Boolean).join(' ')],[1,'Email',v('f-email')],[1,'Phone',v('f-phone')]);
  const d=v('f-date');rows.push([2,'Event Date',d?new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(WAIT&&isFull(d)?' (waitlist)':''):'']);
  const ev=$('f-event');if(ev&&ev.value)rows.push([2,'Occasion',ev.options[ev.selectedIndex].text]);rows.push([2,'Servings',v('f-serv')]);
- answers().filter(a=>a.a&&a.id!=='f_tiers').forEach(a=>rows.push([stepOf(qEl(a.id)),a.id==='f_time'?timeLabel():a.q,/^\d\d:\d\d$/.test(a.a)?t12s(a.a):a.a]));
+ const TQ=(info.questions||[]).filter(q=>q.tiers&&q.type==='choice'&&shown(q)),tn=tierN(),tq=new Set();
+ if(tn>1&&TQ.length){const val=(q,k)=>{const sw=document.querySelector(`[data-tqsame="${CSS.escape(q.id)}"]`);if(sw&&sw.checked){const o=document.querySelector(`[data-q="${CSS.escape(q.id)}"]`);return o&&o.value||''}const x=document.querySelector(`select[data-tqi="${CSS.escape(q.id)}"][data-tier="${k}"]`);return x&&x.value||''};
+  TQ.forEach(q=>tq.add(q.id));const st=stepOf(qEl(TQ[0].id));rows.push([st,'Tiers',`${tn} tiers`]);
+  for(let k=tn;k>=1;k--){const parts=TQ.map(q=>{const v=val(q,k);return v?`${q.q}: ${v}`:''}).filter(Boolean);if(parts.length)rows.push([st,k===tn?'Top Tier':k===1?'Bottom Tier':'Tier '+k,parts.join('\n')])}}
+ answers().filter(a=>a.a&&a.id!=='f_tiers'&&!tq.has(a.id)).forEach(a=>rows.push([stepOf(qEl(a.id)),a.id==='f_time'?timeLabel():a.q,/^\d\d:\d\d$/.test(a.a)?t12s(a.a):a.a]));
  rows.push([3,'About Your Cake',v('f-details')]);if(pics.length)rows.push([3,'Photos',`${pics.length} attached`]);
  const e=estCalc();
  return rows.filter(r=>r[2]).map(([s,k,val])=>`<div class="rvrow"><span>${esc(k)}</span><b>${esc(val)}</b><button type="button" class="linkish" data-go="${s}">Edit</button></div>`).join('')+(F().estimate!==false&&e.total>0?`<div class="rvest">${e.base?'Estimated total':'Extras so far'}: <b>${money(e.total)}</b><small>An estimate from the listed prices. Your quote has the final price.</small></div>`:'')}
