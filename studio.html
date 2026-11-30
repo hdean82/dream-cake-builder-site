@@ -816,17 +816,17 @@ function bowGeo(q,sc,clear=0){const parts=[],W=.37*sc,th=.058*sc,jit=a=>(q()-.5)
 function glOpts(t){const n=typeof t.glAmt==='number'?t.glAmt:{light:15,medium:30,heavy:55,cover:85}[t.glAmt||'medium']??30,size=typeof t.glSize==='number'?t.glSize/100:({small:.6,medium:1,large:1.6}[t.glSize||'medium']||1),wh=t.glWhere||'all',band=wh==='top'?[.55,1]:wh==='bottom'?[0,.45]:wh==='middle'?[.28,.72]:wh==='edge'?[.8,1]:[0,1];return{n,size,band,lay:t.glLay||'scatter',ang:t.glA??0,flakes:t.glFlakes!==false,color:t.glColor||'#e2b25a'}}
 // Metal leaf: bright foil with a little self-glow so it never reads brown in a dim room.
 function metalLeafMat(c){const col=new T.Color(c);return new T.MeshPhysicalMaterial({color:col,metalness:1,roughness:.3,clearcoat:.15,envMapIntensity:1.7,emissive:col.clone().multiplyScalar(.22),side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2})}
-function goldPatch(a0,y0,sz,seed,rad,radAt,fl){const q=rng(seed),f=fbm(3,3,seed),cr=fbm(5,3,seed+7),P=[],I=[];
+function goldPatch(a0,y0,sz,seed,rad,radAt,fl,ylo,yhi){const q=rng(seed),f=fbm(3,3,seed),cr=fbm(5,3,seed+7),P=[],I=[];
  // A torn, crinkled sheet of leaf: a fan mesh with a ragged edge, small wrinkles that catch the light, and optional loose flakes near it.
  const put=(x,y,lift)=>{const ang=a0-x/rad,yy=y0+y,R=(radAt?radAt(ang,yy):rad)+.004+lift,v=radial(ang).multiplyScalar(R);P.push(v.x,yy,v.z);return P.length/3-1};
- const sheet=(cx,cy,s0,n,M,el,rot,wr)=>{const rs=[];for(let i=0;i<n;i++){const u=i/n;rs.push(Math.max(.35,.6+.5*f(u+cx,.3+cy)+.22*(q()-.5)*(q()<.3?1.6:1)))}
+ const sheet=(cx,cy,s0,n,M,el,rot,wr)=>{const rs=[];for(let i=0;i<n;i++){const u=i/n;rs.push(Math.max(.4,.62+.5*f(u+cx,.3+cy)+.09*(q()-.5)+(q()<.08?-.18:0)))}
   const L=(x,y)=>{const xe=x*el;return[cx+xe*Math.cos(rot)-y*Math.sin(rot),cy+xe*Math.sin(rot)+y*Math.cos(rot)]},w=(x,y)=>wr*s0*(cr(x/s0*1.3+3,y/s0*1.3+3)-.5);
-  const c=put(...L(0,0),Math.max(0,w(0,0)+wr*s0*.5)),ring=[];
-  for(let k=1;k<=M;k++){const row=[];for(let i=0;i<n;i++){const th=i/n*2*PI+(q()-.5)*.08,rr=s0*rs[i]*k/M*(k<M?1+(q()-.5)*.12:1),[x,y]=L(Math.cos(th)*rr,Math.sin(th)*rr);row.push(put(x,y,Math.max(0,w(x,y)+wr*s0*.5)*(1-.5*k/M)))}ring.push(row)}
+  const c=put(...L(0,0),Math.max(0,w(0,0)+wr*s0*.3)),ring=[];
+  for(let k=1;k<=M;k++){const row=[];for(let i=0;i<n;i++){const th=i/n*2*PI+(q()-.5)*.08,rr=s0*rs[i]*k/M*(k<M?1+(q()-.5)*.12:1),[x,y]=L(Math.cos(th)*rr,Math.sin(th)*rr);row.push(put(x,y,Math.max(0,w(x,y)+wr*s0*.3)*(1-.6*k/M)))}ring.push(row)}
   for(let i=0;i<n;i++){const i2=(i+1)%n;I.push(c,ring[0][i2],ring[0][i])}
   for(let k=1;k<M;k++)for(let i=0;i<n;i++){const i2=(i+1)%n,a=ring[k-1][i],b=ring[k-1][i2],d=ring[k][i],e=ring[k][i2];I.push(a,b,e,a,e,d)}};
- sheet(0,0,sz,44,5,.75+q()*.55,q()*PI,.09);
- const nf=fl===false?0:Math.floor(q()*4)+(sz>.3?2:0);for(let k=0;k<nf;k++){const th=q()*2*PI,dd=sz*(1+q()*.7);sheet(Math.cos(th)*dd,Math.sin(th)*dd,sz*(.08+q()*.14),9,1,.7+q()*.6,q()*PI,.05)}
+ sheet(0,0,sz,40,5,.75+q()*.55,q()*PI,.045);
+ const nf=fl===false?0:Math.floor(q()*4)+(sz>.3?2:0);for(let k=0;k<nf;k++){const th=q()*2*PI,dd=sz*(1+q()*.7),fs=sz*(.08+q()*.14);if(ylo!=null&&(y0+Math.sin(th)*dd-fs<ylo||y0+Math.sin(th)*dd+fs>yhi))continue;sheet(Math.cos(th)*dd,Math.sin(th)*dd,fs,9,1,.7+q()*.6,q()*PI,.05)}
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g=g.toNonIndexed();g.computeVertexNormals();return g}
 
 // ---------------------------------------------------------------- Decoration library (3D models)
@@ -4212,8 +4212,8 @@ function buildCake(){
    wl(s=>[2*PI*s,y+h-.16],lw*1.4,dmM,Math.round(r*40));wl(s=>[2*PI*s,y+.14],lw*1.4,dmM,Math.round(r*40))}
   if(t.side==='none'&&t.bows){for(let k=0;k<4;k++){const a=k/4*2*PI+PI/4+rot,bg=bowGeo(rng(700+i*31+k),ps*(t.bowScale??1));add(bowMat(t.bowColor),place(bg,a,y+h*.55+(t.sideY||0)+(t.bowY||0),R_at(a,y+h*.55+(t.sideY||0)+(t.bowY||0))+.03),'bow')}}
   if(t.goldLeaf){const gr=rng(900+i+(t.glSeed||0)),G=glOpts(t),gc=G.color,gm=gc==='#e2b25a'?goldMat:mkMat('leaf'+gc,()=>metalLeafMat(gc)),[f0,f1]=G.band,ca=PI/2+frontRad()+G.ang*PI/180,lim=Math.round(t.d*G.n/100*9*(G.lay==='scatter'?1:.6)),gs=()=>{let v=0;for(let k=0;k<3;k++)v+=gr();return(v/3-.5)*2};
-   for(let c=0;c<lim;c++){let a,u;if(G.lay==='cluster'){a=ca+gs()*.75;u=.5+gs()*.55}else if(G.lay==='sweep'){const sv=gr();a=ca-.85+1.7*sv+gs()*.18;u=1-sv+gs()*.18}else{a=gr()*2*PI;u=gr()}u=Math.max(0,Math.min(1,u));const yy=y+.3+(f0+(f1-f0)*u)*(h-.6),sz=(.16+gr()*.32)*G.size*(G.lay==='cluster'?1-.35*Math.abs(u-.5):1);
-    add(gm,goldPatch(a,yy,sz,1200+i*50+c+(t.glSeed||0),r,(ang,yv)=>R_at(ang,yv)+.008,G.flakes),'gold')}}
+   for(let c=0;c<lim;c++){let a,u;if(G.lay==='cluster'){a=ca+gs()*.75;u=.5+gs()*.55}else if(G.lay==='sweep'){const sv=gr();a=ca-.85+1.7*sv+gs()*.18;u=1-sv+gs()*.18}else{a=gr()*2*PI;u=gr()}u=Math.max(0,Math.min(1,u));let sz=Math.min((.16+gr()*.32)*G.size*(G.lay==='cluster'?1-.35*Math.abs(u-.5):1),h*.4);const pad=sz*1.05+.06,yy=Math.max(y+pad,Math.min(y+h-pad,y+.3+(f0+(f1-f0)*u)*(h-.6)));
+    add(gm,goldPatch(a,yy,sz,1200+i*50+c+(t.glSeed||0),r,(ang,yv)=>R_at(ang,yv)+.008,G.flakes,y+.05,y+h-.05),'gold')}}
   // Rosette cake: rows of rosettes around the side and rings across the top, optionally shaded light to dark (ombre).
   if(t.texture==='rosettes'&&t.roseWrap==='pillow'){
    curPart='rosettes';
@@ -4863,7 +4863,7 @@ function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.
    grp('Where on the Tier');box.appendChild(seg({all:'All Over',top:'Top Half',middle:'Middle',bottom:'Bottom Half',edge:'Top Edge'},t.glWhere||'all',v=>setT('glWhere',v)));
    grp('Details');box.appendChild(toggle('Loose Flakes Around Each Piece',G.flakes,v=>setT('glFlakes',v)));
    const rg=el('<button class="btn" type="button" style="margin-top:10px">New Gold Pattern</button>');rg.onclick=()=>setT('glSeed',Math.floor(Math.random()*1e4));box.appendChild(rg)}
-  p.appendChild(el('<p class="hint">For loose flakes you can place anywhere, add Gold Leaf Flakes from the Decor tab.</p>'))}
+  p.appendChild(el('<p class="hint">For flakes you can place anywhere, add Gold Leaf Flakes in Decor.</p>'))}
  p=fxSec('drip','Drip',!!t.drip);
  const dh=H3('Drip','Ganache or glaze rolling over the top edge.','ganache');p.append(dh);const dT=p.appendChild(toggle('Drip on this tier',t.drip,v=>setT('drip',v)));dT.onpointerenter=()=>highlightParts(['ganache']);dT.onpointerleave=()=>clearHighlight();
  if(t.drip){const box=p.appendChild(el('<div class="subbox"></div>'));box.appendChild(el('<p class="fxgrp">Finish and Color</p>'));{const DT=dripType(t),cur=t.dripColor||'#3b2216',segRow=(lab,opts,c0,fn)=>{box.appendChild(el('<p class="plabel">'+lab+'</p>'));const sg=box.appendChild(el('<div class="seg"></div>'));opts.forEach(([k,l])=>{const b=el('<button type="button"></button>');b.textContent=l;if(c0===k)b.classList.add('on');b.onclick=()=>fn(k);sg.appendChild(b)})};
