@@ -476,6 +476,25 @@ html body aside.left>#selBar[hidden]{display:none!important}
 html:not(.has-ai) #aiBtn,html:not(.has-ai) .msai{display:none!important}.ai2beta{font:600 11px Inter,system-ui,sans-serif;background:var(--rose-soft);color:var(--rose-ink,#8a2357);border-radius:999px;padding:2px 8px;vertical-align:4px}.ai2photo{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}#aiPrev[hidden]{display:none}#aiPrev{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.ai2opt{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin:4px 0;cursor:pointer;background:#fff}.ai2opt span{display:flex;flex-direction:column;font-size:13px}.ai2opt em{font-style:normal;color:var(--muted);font-size:12px}.ai2sw{display:inline-block;width:13px;height:13px;border-radius:50%;margin-left:4px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.ai2um{color:#a0522d}#aiPlan{max-height:52vh;overflow:auto}
 .refrow{display:flex;gap:8px;align-items:center;margin:6px 0;padding:6px;border:1px solid var(--line);border-radius:10px;background:#fff}.refrow img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#f4eef0}.refin{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.refin input{width:100%;font-size:12.5px;padding:5px 7px}.rb-refs{margin-top:8px}.rb-refs>b{font-size:12.5px}.rb-refstrip{display:flex;gap:8px;overflow-x:auto;padding:6px 0 2px}.rb-ref{flex:none;width:84px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px;cursor:pointer;text-align:center}.rb-ref img{width:100%;height:64px;object-fit:cover;border-radius:7px;display:block}.rb-ref span{display:block;font-size:10.5px;line-height:1.2;margin-top:3px;color:var(--ink);overflow:hidden;max-height:2.4em}.rb-lb{position:fixed;inset:0;z-index:300;background:rgba(40,20,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}.rb-lbc{background:#fff;border-radius:16px;padding:12px;max-width:min(560px,100%);max-height:92vh;overflow:auto;text-align:center}.rb-lbc img{max-width:100%;max-height:62vh;border-radius:10px;display:block;margin:0 auto}.rb-lbc p{margin:8px 0;font-size:14px}.rb-lbc a{display:inline-block;margin:0 8px 8px 0;color:var(--rose-ink,#8a2357);font-weight:600}
 @media screen{#proofModal{align-items:flex-start;padding:8px;overscroll-behavior:contain;overflow:hidden}#proofModal .dialog{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;max-height:calc(100vh - 16px);max-height:calc(100svh - 16px);max-width:min(920px,100%);width:100%;box-sizing:border-box}#proofModal .dialog *{max-width:100%;box-sizing:border-box}#proofModal .dialog .btn,#proofModal .dialog button{white-space:normal;height:auto;min-height:36px;line-height:1.25;text-align:center}#proofModal .row{flex-wrap:wrap}}body:has(.modal.on){overflow:hidden;overscroll-behavior:none}
+
+/* Decor library: readable names and filters (Nov 30, 2026) */
+#p-decor .catcur{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;row-gap:0;align-items:center;padding:6px 10px 7px}
+#p-decor .catcur .cl{grid-column:1/-1;font-size:9.5px;line-height:1.2;letter-spacing:.06em}
+#p-decor .catcur b{font-size:13.5px;line-height:1.25}
+#p-decor .libtile .tnm,#p-decor .libtile .tnm.hasq{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;text-overflow:clip;max-height:3.6em;font-size:10.5px;line-height:1.2;color:#4f3f45;overflow-wrap:anywhere;hyphens:auto}
+#p-decor .libtile .tnm.hasq{display:block;-webkit-line-clamp:unset;max-height:none}#p-decor .libtile .tnm .tq{display:block;font-size:9px;line-height:1.2;color:#9a858c;white-space:normal}
+#p-decor .libtile .t3d{top:2px;right:2px;font-size:7px;padding:1px 2.5px;border-radius:3px}
+#p-decor .libtile{flex:0 0 80px}
+
+.betaf{top:50px;left:12px;flex-direction:column;align-items:flex-start;z-index:6}
+.betapill{display:inline-flex;align-items:center;gap:6px;font-weight:600}.betapill b{color:var(--rose-ink)}.bpdot{width:8px;height:8px;border-radius:50%;background:#e8478f;box-shadow:0 0 0 3px #fde3ee}.betapill.done .bpdot{background:#3aa56b;box-shadow:0 0 0 3px #dff3e7}
+.betacard{margin-top:6px;width:min(320px,calc(100vw - 24px));background:rgba(255,253,251,.98);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(60,30,40,.18);padding:12px 14px 12px}
+.bchead{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--ink)}.bcx{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:8px}.bcx:hover{background:var(--rose-soft)}
+.bcsub{margin:4px 0 8px;font-size:12.5px;color:var(--muted)}
+.bclist{list-style:none;margin:0;padding:0;display:grid;gap:4px}.bclist label{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:9px;cursor:pointer;font-size:13px;line-height:1.35;color:var(--ink)}.bclist label:hover{background:#fdf3f6}.bclist input{width:18px;height:18px;margin:1px 0 0;accent-color:#c2367a;flex:none}.bclist input:checked+span{color:#8a7b80;text-decoration:line-through}
+.bcacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.bcacts .btn{text-decoration:none}
+@media(max-width:700px){.betaf{top:46px;left:8px}}
+html.client .betaf{display:none!important}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css">
 </head>
@@ -520,6 +539,11 @@ html:not(.has-ai) #aiBtn,html:not(.has-ai) .msai{display:none!important}.ai2beta
   <span class="tpwrap"><button type="button" class="chip" id="moveHelpBtn" aria-expanded="false" aria-controls="moveHelp" title="How to move the cake"><span class="mhi">i</span><span class="mhl"> How to Move</span></button><div id="moveHelp" class="tpop mhpop" hidden role="dialog" aria-label="How to move the cake"><p class="mhh">On a Computer</p><ul><li><b>Turn:</b> drag with the left mouse button</li><li><b>Slide:</b> drag with the right mouse button, or hold Shift and drag</li><li><b>Zoom:</b> scroll the mouse wheel or pinch the trackpad</li></ul><p class="mhh">On a Phone or iPad</p><ul><li><b>Turn:</b> drag with one finger</li><li><b>Slide:</b> drag with two fingers</li><li><b>Zoom:</b> pinch in or out</li></ul><p class="mhh">Everywhere</p><ul><li>Use 3/4, Front, Top and Back below the cake to jump to a view</li><li>Tap a decoration to select it, then drag it to move it</li></ul></div></span>
   
  </div>
+ <div class="float betaf" id="betaWrap" hidden><button type="button" class="chip betapill" id="betaPill" aria-expanded="false" aria-controls="betaCard"><span class="bpdot"></span>Beta Today <b id="betaCount">0/5</b></button>
+  <div class="betacard" id="betaCard" hidden role="dialog" aria-label="Beta tester checklist"><div class="bchead"><b>Your Beta Checklist</b><button type="button" class="bcx" id="betaClose" aria-label="Close">×</button></div>
+   <p class="bcsub">Every day you test, try these. Tap each one when it's done.</p>
+   <ul class="bclist" id="betaList"></ul>
+   <div class="bcacts"><a class="btn primary sm" id="betaBoard" href="https://www.dreamcakebuilder.com/beta-board.html" target="_blank" rel="noopener">Report on the Beta Board</a><button type="button" class="btn sm" id="betaHide">Hide for Today</button></div></div></div>
  <div id="selBar" class="selbar" hidden role="toolbar" aria-label="Adjust selected piece">
   <div class="selinfo"><div class="seltxt"><b id="selName"></b><span id="selDims"></span><em class="selhint" id="selHint">Drag it on the cake to move it anywhere.</em></div><button type="button" data-act="close" class="seldone" title="Done" aria-label="Done">✓ Done</button></div>
   <div class="selbtns">
@@ -5867,5 +5891,21 @@ html.client #wlCard{display:none!important}
 })();
 </script><style>body>.dcb-menu-panel{display:none!important}body>.dcb-menu-panel.portal{display:flex!important;position:fixed;z-index:400}</style>
 <script>(()=>{const b=document.getElementById('moveHelpBtn'),pp=document.getElementById('moveHelp');if(!b||!pp)return;b.onclick=e=>{e.stopPropagation();const o=pp.hidden;pp.hidden=!o;b.setAttribute('aria-expanded',String(o))};document.addEventListener('pointerdown',e=>{if(!pp.hidden&&!pp.contains(e.target)&&e.target!==b&&!b.contains(e.target)){pp.hidden=true;b.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pp.hidden){pp.hidden=true;b.setAttribute('aria-expanded','false')}})})()</script>
+<script>(()=>{try{
+ const q=new URLSearchParams(location.search),ck=document.cookie;
+ const isBeta=q.get('betacard')==='1'||/(?:^|; )dcb_beta_ui=/.test(ck)||!!localStorage.getItem('dcb-beta-code')||sessionStorage.getItem('dcb-beta-auth')==='1';
+ if(!isBeta)return;
+ const W=document.getElementById('betaWrap'),pill=document.getElementById('betaPill'),card=document.getElementById('betaCard'),list=document.getElementById('betaList'),cnt=document.getElementById('betaCount');if(!W)return;
+ const ITEMS=['Build a new cake or change one you saved','Add three decorations, then move, resize and delete them','Try a finish, effect or theme you have not used yet','Check something on your phone or iPad','Report anything broken, slow or confusing on your Beta Board'];
+ const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),KEY='dcb-beta-day-'+day;
+ let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ if(st.hidden)return;
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+ const draw=()=>{list.innerHTML='';let n=0;ITEMS.forEach((t,i)=>{const li=document.createElement('li'),lb=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.checked=!!(st.c&&st.c[i]);if(cb.checked)n++;sp.textContent=t;cb.onchange=()=>{st.c=st.c||{};st.c[i]=cb.checked;save();draw()};lb.append(cb,sp);li.append(lb);list.append(li)});cnt.textContent=n+'/'+ITEMS.length;pill.classList.toggle('done',n===ITEMS.length)};
+ const open=o=>{card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save()}};
+ pill.onclick=()=>open(card.hidden);document.getElementById('betaClose').onclick=()=>open(false);
+ document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
+ draw();W.hidden=false;if(!st.seen&&!document.documentElement.classList.contains('client'))open(true);
+}catch(e){}})()</script>
 </body>
 </html>
