@@ -70,7 +70,7 @@ html.lk.f-line .req-card :is(input[type=text],input[type=email],input[type=tel],
 html.lk.f-soft .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){background:color-mix(in srgb,var(--lk-ink) 6%,transparent);border:1px solid transparent}
 html.lk .req-card :is(input,select,textarea):focus{outline:2px solid var(--lk-accent);outline-offset:1px}
 .brandline{text-align:center;font-size:12px;margin:14px 0 2px;opacity:.75}.brandline a{color:inherit}
-.cover{margin:-4px -4px 16px;border-radius:14px;overflow:hidden;aspect-ratio:3/1;background:#f6e8ef}.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover{margin:-4px -4px 16px;border-radius:14px;overflow:hidden;aspect-ratio:3/1;background:#f6e8ef}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover.whole{aspect-ratio:auto;background:none;border-radius:0}.cover.whole img{height:auto;max-height:420px;object-fit:contain}
 .flogo{display:block;max-height:90px;max-width:240px;width:auto;margin:0 0 12px}html.lk .req-card:has(.rtop[style*="center"]) .flogo{margin:0 auto 12px}
 html.lk.bs-outline .btn.primary{background:transparent;color:var(--lk-accent);border:2px solid var(--lk-accent)}html.lk.bs-soft .btn.primary{background:color-mix(in srgb,var(--lk-accent) 16%,transparent);color:var(--lk-accent);border-color:transparent}
 html.lk:not(.bw) .submit{width:auto;padding-left:28px;padding-right:28px}
@@ -169,7 +169,7 @@ function applyLook(){const R=document.documentElement,L=(info.form&&info.form.lo
 function form(){
  applyLook();const LK=BRANDED()&&info.form&&info.form.look||{};
  const today=new Date().toISOString().slice(0,10),c=F(),f=c.f,qs=info.questions||[],byId=id=>qs.find(q=>q.id===id);
- const PL=BRANDED()&&info.pro&&info.form&&info.form.look||{},okImg=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'');const cover=okImg(PL.cover)?`<div class="cover"><img src="${PL.cover}" alt=""></div>`:'',flogo=okImg(PL.logo)?`<img class="flogo" src="${PL.logo}" alt="${esc(info.business)}">`:'';
+ const PL=BRANDED()&&info.pro&&info.form&&info.form.look||{},okImg=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'');const cover=okImg(PL.cover)?`<div class="cover${PL.coverFit==='whole'?' whole':''}"><img src="${PL.cover}" alt=""></div>`:'',flogo=okImg(PL.logo)?`<img class="flogo" src="${PL.logo}" alt="${esc(info.business)}">`:'';
  const head=c.header&&!WEB()?`<div class="rfhead">${c.logo?`<img src="${esc(c.logo)}" alt="${esc(info.business)}">`:''}<div><b>${esc(info.business)}</b>${c.phone||c.email?`<span>${esc([c.phone,c.email].filter(Boolean).join(' · '))}</span>`:''}</div></div>`:'';
  let tpDone=false;
  const sec=s=>{const list=qs.filter(q=>q.sec===s.id);if(s.mode==='pick')return `<div class="pick${picked.has(s.id)?' on':''}" data-sec="${esc(s.id)}"><label class="pickhead"><input type="checkbox" data-pick="${esc(s.id)}"${picked.has(s.id)?' checked':''}><span>${esc(s.title||'Extra')}</span>${s.price?`<em>${esc(s.price)}</em>`:''}</label><div class="pickbody">${list.map(qField).join('')}</div></div>`;
