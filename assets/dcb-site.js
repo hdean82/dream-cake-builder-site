@@ -299,7 +299,7 @@
 
 // Owner and team devices: a "Private" menu with every locked page, so they're one tap away from anywhere on the site.
 (() => {
-  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Cake request form'], ['quote.html', 'Quote page'], ['portfolio.html', 'Cake gallery'], ['beta-admin', 'Beta admin'], ['beta-board', 'Beta board'], ['queue', 'Work Queue'], ['pricing', 'Pricing (draft)'], ['https://claude.ai/artifact/XnPeWmb416pfwgLN4PQ6cM', 'Edit Studio Themes ↗']];
+  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Beta Board'], ['queue', 'Work Queue'], ['pricing', 'Pricing (Draft)'], ['https://claude.ai/artifact/XnPeWmb416pfwgLN4PQ6cM', 'Edit Studio Themes ↗']];
   function add() {
     if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
@@ -318,7 +318,7 @@
       document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') d.open = false; });
     }
-    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => { const m = document.createElement('div'); m.className = 'dcb-privm'; m.innerHTML = '<small>Private pages</small>' + html; p.insertBefore(m, p.querySelector('.dcb-out')); });
+    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => { const m = document.createElement('div'); m.className = 'dcb-privm'; m.innerHTML = '<small>Private Pages</small>' + html; p.insertBefore(m, p.querySelector('.dcb-out')); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
   new MutationObserver(add).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -563,14 +563,14 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 // One app menu: signed-in cake artists (owner or beta) see the same menu everywhere, in the same order as Orders.
 (() => {
   const MENU = [
-    ['Studio', [['studio.html', '✨ Open the Studio']]],
-    ['Today', [['shop.html#today', 'Today'], ['shop.html#new-order', 'New Order'], ['shop.html#messages', 'Messages'], ['shop.html#requests', 'Order Requests']]],
-    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#bake', 'Bake Sheet'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
+    ['', [['studio.html', 'Open the Studio']]],
+    ['Today', [['shop.html#today', 'Today'], ['shop.html#new-order', 'New Order'], ['shop.html#requests', 'Inbox']]],
+    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
     ['Grow', [['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
-    ['Business', [['shop.html#money', 'Money'], ['shop.html#lists', 'Lists & Reports']]],
-    ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box'], ['shop.html#tools', "Baker's Tools"]]],
+    ['Business', [['shop.html#money', 'Money']]],
+    ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
     ['Storefront', [['shop.html#counter', 'Storefront']]],
-    ['Settings', [['shop.html#preferences', 'Studio Settings'], ['account.html', 'Account Settings']]],
+    ['Settings', [['shop.html#preferences', 'Studio Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
     ['Help', [['shop.html#help', 'Help & Guides'], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
@@ -581,14 +581,9 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     const inApp = /shop(\.html)?$/.test(location.pathname);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1') return;
-      // Outside the app the menu stays short: one way into My Bake Shop, plus Account and Contact.
-      if (!inApp) {
-        const keep = [...p.querySelectorAll('.dcb-privm, .dcb-out')];
-        p.innerHTML = [['shop.html#today', '🧁 My Bake Shop'], ['index.html', 'Home'], ['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
-        keep.forEach(k => p.appendChild(k)); p.dataset.app = '1'; return;
-      }
+      // The same app menu on every page, so it looks and works the same everywhere.
       const keep = [...p.querySelectorAll('.mp-tour, .dcb-privm, .dcb-out')];
-      p.innerHTML = MENU.map(([sec, links]) => `<div class="mp-sec dcb-ms">${sec}</div>` + links.map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
+      p.innerHTML = MENU.map(([sec, links]) => (sec ? `<div class="mp-sec dcb-ms">${sec}</div>` : '') + links.map(([h, l]) => `<a href="${h}"${h === 'studio.html' ? ' class="dcb-studiobtn"' : ''}${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
       const st = p.querySelector('a[href="studio.html"]');
       keep.forEach(k => { if (k.classList.contains('mp-tour')) { if (st) st.after(k); } else p.appendChild(k); });
       p.dataset.app = '1';
@@ -603,7 +598,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     });
     const mb = document.getElementById('mbar');
     if (mb && mb.dataset.app !== '1') { mb.innerHTML = '<a class="btn primary" href="shop.html#today">🧁 My Bake Shop</a>'; mb.dataset.app = '1'; }
-    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
+    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '#x{}.menu-panel a.dcb-studiobtn{background:linear-gradient(135deg,#c12c7e,#9b4fd1)!important;color:#fff!important;border-radius:12px;font-weight:600;margin:4px 0 6px}.menu-panel a.dcb-studiobtn svg{color:#fff}.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
