@@ -1,13 +1,8 @@
 name: Browser check
 # A real browser signs in as the Health Check Robot and clicks through the live site.
-# Runs every Monday morning, after site changes to the main pages, and on demand. Problems are emailed to support@.
+# Runs only when started by hand. Problems are emailed to support@.
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "17 13 * * 1"   # Mondays, about 7:17 AM Central
-  push:
-    branches: [main]
-    paths: [".github/workflows/browser-check.yml", "scripts/browser-check.mjs", "shop.html", "quote.html", "request.html", "community.html", "studio.html", "assets/dcb-site.js", "functions/**", "_headers"]
+  workflow_dispatch:   # run by hand only (Actions → Browser check → Run workflow); automatic runs were sending too many emails
 permissions:
   contents: read
   id-token: write   # lets the robot-pass function confirm the request comes from this repository
