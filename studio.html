@@ -893,6 +893,19 @@ const SPRINKLE_MIXES=[{key:'rainbow',name:'Rainbow',cols:['#e8475f','#f6a623','#
 const SPRINKLE_SHAPES={mix:'Jimmies and Confetti',jimmies:'Jimmies Only',confetti:'Confetti Only',nonpareils:'Nonpareils',stars:'Stars and Confetti'};
 function savedMixes(){try{const v=JSON.parse(localStorage.getItem('dcs-mixes')||'[]');return Array.isArray(v)?v.filter(m=>m&&Array.isArray(m.cols)&&m.cols.length):[]}catch(e){return[]}}
 let MIXB_OPEN=false;
+// Saved sprinkle mixes: kept in this browser, and in the signed-in account (studio_sprinkle_mixes) so they follow the user to any device.
+const MIXSYNC={on:false,busy:null};
+const mixLocalSet=A=>{try{localStorage.setItem('dcs-mixes',JSON.stringify(A))}catch(e){}};
+const mixClean=m=>({name:String(m.name||'').trim().slice(0,30)||'My Mix',cols:[...new Set((m.cols||[]).map(c=>String(c).toLowerCase()).filter(c=>/^#[0-9a-f]{6}$/.test(c)))].slice(0,6),shapes:((m.shapes&&m.shapes.length?m.shapes:['jimmies','quins']).filter(k=>SPR_NAME[k])).slice(0,5)});
+function mixPut(m){const c=mixClean(m);if(!c.cols.length)return Promise.resolve(null);return cbFetch('/rest/v1/studio_sprinkle_mixes?on_conflict=user_id,name_key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(c)})}
+function mixDel(name){return cbFetch('/rest/v1/studio_sprinkle_mixes?name_key=eq.'+encodeURIComponent(String(name).trim().toLowerCase()),{method:'DELETE'})}
+function mixSync(){if(MIXSYNC.busy)return MIXSYNC.busy;MIXSYNC.busy=(async()=>{const se=window.DCBAuth&&await DCBAuth.session().catch(()=>null);if(!se){MIXSYNC.on=false;return false}
+ const uid=(se.user&&se.user.id)||'',Q='/rest/v1/studio_sprinkle_mixes?select=name,cols,shapes&order=created_at.asc';let rows=await cbFetch(Q);if(!Array.isArray(rows))return false;
+ let first=true;try{first=localStorage.getItem('dcs-mixes-user')!==uid}catch(e){}
+ const have=new Set(rows.map(m=>m.name.trim().toLowerCase())),up=savedMixes().filter(m=>(first||m.local)&&!have.has(String(m.name).trim().toLowerCase()));
+ for(const m of up)await mixPut(m).catch(()=>null);if(up.length){const r2=await cbFetch(Q).catch(()=>null);if(Array.isArray(r2))rows=r2}
+ mixLocalSet(rows.map(m=>({name:m.name,cols:m.cols,shapes:m.shapes})));try{localStorage.setItem('dcs-mixes-user',uid)}catch(e){}MIXSYNC.on=true;return true})().catch(()=>false).finally(()=>{MIXSYNC.busy=null});return MIXSYNC.busy}
+setTimeout(()=>{const before=JSON.stringify(savedMixes());mixSync().then(ok=>{if(ok&&JSON.stringify(savedMixes())!==before&&document.querySelector('.sprshapes')&&!document.activeElement?.closest?.('.mixsave'))renderPanels()})},2500);
 function sprMixUI(b,cur,apply){const lab=t=>{const e=b.appendChild(el('<p class="plabel"></p>'));e.textContent=t;return e};
  const palBtn=(name,cols,sub)=>{const bt=el('<button type="button" class="pal"><span class="pdots"></span><span class="pnm"><span></span><small></small></span></button>');bt.querySelector('.pnm span').textContent=name;bt.querySelector('small').textContent=sub||'';bt.querySelector('.pdots').innerHTML=[...new Set(cols)].slice(0,6).map(c=>'<i style="background:'+c+'"></i>').join('');return bt};
  const custom=!!(cur.cols&&cur.cols.length),shp=cur.shapes&&cur.shapes.length?cur.shapes:(SPR_LEGACY[cur.shape||'mix']||SPR_LEGACY.mix),preset=SPRINKLE_MIXES.find(m=>m.key===cur.key)||SPRINKLE_MIXES[0];
@@ -903,13 +916,13 @@ function sprMixUI(b,cur,apply){const lab=t=>{const e=b.appendChild(el('<p class=
    if(custom&&cur.cols.join()===m.cols.join()&&(!m.shapes||m.shapes.join()===shp.join()))bt.classList.add('on');
    bt.onclick=()=>apply({cols:m.cols.slice(),name:m.name,shapes:m.shapes&&m.shapes.length?m.shapes.slice():null});
    const x=el('<button type="button" class="smx-x" aria-label="Delete this saved mix">×</button>');x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure='1';x.textContent='Delete';x.classList.add('sure');setTimeout(()=>{if(x.isConnected){delete x.dataset.sure;x.textContent='×';x.classList.remove('sure')}},3000);return}
-    const A=savedMixes();A.splice(mi,1);try{localStorage.setItem('dcs-mixes',JSON.stringify(A))}catch(e){}toast('Deleted “'+m.name+'”.');renderPanels()};
+    const A=savedMixes();A.splice(mi,1);mixLocalSet(A);mixDel(m.name).catch(()=>toast('Removed here, but your account could not be reached, so it may come back later.'));toast('Deleted “'+m.name+'”.');renderPanels()};
    w.append(bt,x);sx.appendChild(w)})}
  lab('Shapes');const sc=b.appendChild(el('<div class="seg sprshapes"></div>'));
  SPR_SHAPES.forEach(([k,n])=>{const on=shp.includes(k),bt=el('<button type="button"></button>');bt.textContent=n;bt.classList.toggle('on',on);bt.setAttribute('aria-pressed',on?'true':'false');
   bt.onclick=()=>{let ns=shp.slice();if(on){if(ns.length===1){toast('Keep at least one shape.');return}ns=ns.filter(z=>z!==k)}else ns.push(k);apply({shapes:SPR_SHAPES.map(z=>z[0]).filter(z=>ns.includes(z))})};sc.appendChild(bt)});
  const det=b.appendChild(el('<details class="mixb"><summary>＋ Build and Save Your Own Mix</summary></details>'));det.open=custom||MIXB_OPEN;det.ontoggle=()=>{MIXB_OPEN=det.open};
- det.appendChild(el('<p class="hint" style="margin:6px 0">Pick up to 6 colors, choose shapes above, then name and save it. Saved mixes show up on every cake, in sprinkles, drips and fault lines.</p>'));
+ det.appendChild(el('<p class="hint" style="margin:6px 0">Pick up to 6 colors, choose shapes above, then name and save it. Saved mixes show up on every cake, in sprinkles, drips and fault lines.</p>'));det.appendChild(el('<p class="hint mixacct" style="margin:0 0 6px"></p>')).textContent=MIXSYNC.on?'✓ Saved to your account, so your mixes follow you to any device.':'Saved on this device. Sign in to keep your mixes on every device.';
  const mine=custom?cur.cols.slice():[],cm=det.appendChild(el('<div class="sw"></div>'));
  const tog=c=>{const n=mine.slice(),i=n.indexOf(c);if(i>=0)n.splice(i,1);else{if(n.length>=6){toast('A mix holds up to 6 colors. Tap one to remove it first.');return}n.push(c)}apply(n.length?{cols:n}:{key:preset.key})};
  [...new Set([...SPR_COLS,...mine])].forEach(c=>{const bt=el('<button type="button"></button>');bt.style.background=c;bt.setAttribute('aria-label','Color '+c);if(mine.includes(c))bt.classList.add('on');bt.onclick=()=>tog(c);cm.appendChild(bt)});
@@ -918,8 +931,10 @@ function sprMixUI(b,cur,apply){const lab=t=>{const e=b.appendChild(el('<p class=
  const row=det.appendChild(el('<div class="mixsave"><input type="text" maxlength="30" placeholder="Name your mix" aria-label="Mix name"><button type="button" class="btn">★ Save Mix</button></div>')),inp=row.querySelector('input');inp.value=cur.name||'';
  row.querySelector('button').onclick=()=>{const A=savedMixes(),name=(inp.value.trim()||'My Mix '+(A.length+1)).slice(0,30),rec={name,cols:(mine.length?mine:[...new Set(preset.cols)]).slice(0,6),shapes:shp.slice()};
   const k=A.findIndex(m=>m.name.toLowerCase()===name.toLowerCase());if(k>=0)A[k]=rec;else A.push(rec);
-  try{localStorage.setItem('dcs-mixes',JSON.stringify(A.slice(-24)))}catch(e){toast('This browser blocked saving. Try again outside private browsing.');return}
-  toast((k>=0?'Updated':'Saved')+' “'+name+'”. Find it under Your Saved Mixes on any cake.');apply({cols:rec.cols,name,shapes:rec.shapes})}}
+  try{localStorage.setItem('dcs-mixes',JSON.stringify(A.slice(-40)))}catch(e){toast('This browser blocked saving. Try again outside private browsing.');return}
+  const done=(acct)=>toast((k>=0?'Updated':'Saved')+' “'+name+'”'+(acct?' to your account. It’s on every cake, on any device.':'. Sign in to keep it on every device.'));
+  mixPut(rec).then(r=>{if(r===null){const B=savedMixes(),z=B.find(x=>String(x.name).toLowerCase()===name.toLowerCase());if(z){z.local=true;mixLocalSet(B)}done(false)}else{MIXSYNC.on=true;done(true)}}).catch(e=>toast('Saved on this device, but your account said: '+e.message));
+  apply({cols:rec.cols,name,shapes:rec.shapes})}}
 function sprinklePal(dc,c){if(dc&&dc.mix&&dc.mix.length)return dc.mix;const m=dc&&SPRINKLE_MIXES.find(x=>x.key===dc.mixKey);return m?m.cols:(SPRINKLE_PALS[c]||[c])}
 function starGeo(){const sh=new T.Shape();for(let i=0;i<10;i++){const a=i/10*2*PI+PI/2,rr=i%2?.032:.075;i?sh.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):sh.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}const g=new T.ExtrudeGeometry(sh,{depth:.018,bevelEnabled:false});g.rotateX(-PI/2);return g}
 const SPR_SHAPES=[['jimmies','Jimmies'],['nonpareils','Nonpareils'],['quins','Quins'],['pearls','Sugar Pearls'],['stars','Stars']],SPR_NAME=Object.fromEntries(SPR_SHAPES),SPR_W={jimmies:3,nonpareils:2.4,quins:1.2,pearls:.6,stars:1};
