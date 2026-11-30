@@ -578,8 +578,15 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const here = h => { const [p, hash] = h.split('#'); const cur = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index'; return p.replace(/\.html$/, '') === cur && (!hash || hash === location.hash.slice(1)); };
   const build = () => {
     if (!artist() || !signedIn()) return;
+    const inApp = /shop(\.html)?$/.test(location.pathname);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1') return;
+      // Outside the app the menu stays short: one way into Cake HQ, plus Account and Contact.
+      if (!inApp) {
+        const keep = [...p.querySelectorAll('.dcb-privm, .dcb-out')];
+        p.innerHTML = [['shop.html#today', '🎂 Cake HQ'], ['index.html', 'Home'], ['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+        keep.forEach(k => p.appendChild(k)); p.dataset.app = '1'; return;
+      }
       const keep = [...p.querySelectorAll('.mp-tour, .dcb-privm, .dcb-out')];
       p.innerHTML = MENU.map(([sec, links]) => `<div class="mp-sec dcb-ms">${sec}</div>` + links.map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
       const st = p.querySelector('a[href="studio.html"]');
@@ -589,12 +596,13 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     // Desktop top bar and phone quick bar: app links instead of the marketing ones.
     document.querySelectorAll('.site-nav').forEach(n => {
       if (n.dataset.app === '1') return;
-      const TOP = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders'], ['shop.html#calendar', 'Calendar'], ['studio.html', 'Studio'], ['shop.html#customers', 'Customers'], ['account.html', 'Account']];
-      n.innerHTML = TOP.map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('') + '<a class="btn primary sm cta" href="shop.html#new-order">+ New Order</a>';
+      // One way into the app: Cake HQ. Everything else lives in its sidebar.
+      const inApp = /shop(\.html)?$/.test(location.pathname);
+      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="shop.html#today"${inApp ? ' aria-current="page"' : ''}>🎂 Cake HQ</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
       n.dataset.app = '1';
     });
     const mb = document.getElementById('mbar');
-    if (mb && mb.dataset.app !== '1') { mb.innerHTML = '<a class="btn" href="shop.html#today">Today</a><a class="btn primary" href="shop.html#new-order">+ New Order</a>'; mb.dataset.app = '1'; }
+    if (mb && mb.dataset.app !== '1') { mb.innerHTML = '<a class="btn primary" href="shop.html#today">🎂 Cake HQ</a>'; mb.dataset.app = '1'; }
     if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
