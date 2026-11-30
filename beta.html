@@ -138,7 +138,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   <h2>Ask to Join</h2>
   <p class="sub">Spots are limited. These questions help us build a well-rounded team, from artists who love new tech to ones who just want it simple. Takes about 2 minutes.</p>
   <form id="bForm" class="fgrid" novalidate>
-   <div class="row2"><label>Your name<input name="name" autocomplete="name" maxlength="100" required></label><label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
+   <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div><label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
    <div class="row2"><label>Business name<input name="business" maxlength="120" autocomplete="organization" required></label><label>Instagram or website<input name="social" maxlength="200" placeholder="@yourbakery" required></label></div>
    <label>City and state<input name="place" maxlength="80" autocomplete="address-level2" placeholder="Tupelo, MS" required></label>
    <h3 class="qh">Your Cakes</h3>
@@ -195,7 +195,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  f.addEventListener('change',e=>{if(e.target.name==='wants'){const on=f.querySelectorAll('[name=wants]:checked');if(on.length>3){e.target.checked=false;say('Pick up to 3.','bad')}}
   if(e.target.name==='orders')f.querySelector('.appq').hidden=!f.querySelector('[name=orders][value="Another baking app"]').checked});const say=(t,c)=>{st.textContent=t;st.className='st '+(c||'')};
  f.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),d=Object.fromEntries(fd);d.cakes=fd.getAll('cakes');d.orders=fd.getAll('orders');d.wants=fd.getAll('wants');d.action='apply';
-  if(!d.name.trim())return say('Add your name.','bad'),f.name.focus();
+  if(!(d.first||'').trim())return say('Add your first name.','bad'),f.first.focus();if(!(d.last||'').trim())return say('Add your last name.','bad'),f.last.focus();d.name=(d.first.trim()+' '+d.last.trim()).trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()))return say('Check your email address.','bad'),f.email.focus();
   if(!d.business.trim())return say('Add your business name.','bad'),f.business.focus();
   if(!d.social.trim())return say('Add your Instagram or website.','bad'),f.social.focus();

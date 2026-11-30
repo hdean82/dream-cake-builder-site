@@ -180,7 +180,7 @@ function form(){
  <p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}</div>
  <form id="rf" novalidate>
   <h2 class="sh">Your details</h2>
-  <div class="grid2"><div class="field"><label for="f-name">Your name${req(1)}</label><input type="text" id="f-name" required maxlength="120" autocomplete="name"></div>
+  <div class="grid2"><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
   <div class="field"><label for="f-email">Email${req(1)}</label><input type="email" id="f-email" required maxlength="254" autocomplete="email"></div>
   ${true?`<div class="field"><label for="f-phone">Phone${req(1)}</label><input type="tel" id="f-phone" maxlength="40" autocomplete="tel"></div>`:''}</div>
   <h2 class="sh">Your event</h2>
@@ -281,9 +281,9 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(
 document.addEventListener('submit',async e=>{
  if(e.target.id!=='rf')return;e.preventDefault();if(busy)return;
  const m=$('rmsg'),btn=e.target.querySelector('button[type=submit]');m.className='';m.textContent='';
- const name=$('f-name').value.trim(),email=$('f-email').value.trim(),details=(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+$('f-details').value.trim();
+ const first=$('f-first').value.trim(),last=$('f-last').value.trim(),name=[first,last].filter(Boolean).join(' '),email=$('f-email').value.trim(),details=(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+$('f-details').value.trim();
  if($('f-web').value)return;
- const cf=F().f;if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg';m.textContent='Please add your name and a valid email.';return}
+ const cf=F().f;if(!first||!last||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg';m.textContent='Please add your first name, last name and a valid email.';(!first?$('f-first'):!last?$('f-last'):$('f-email')).focus();return}
  const need=[[$('f-phone')&&$('f-phone').value.replace(/\D/g,'').length<7,'your phone number'],[!WAIT&&!$('f-date').value,'the event date'],[slotPick()&&$('q-f_ptime')&&!$('q-f_ptime').value,'a pickup time'],[$('f-event')&&!$('f-event').value,'the occasion'],[cf.servings.on&&cf.servings.req&&$('f-serv')&&!$('f-serv').value,'how many servings'],[cf.details.req&&!$('f-details').value.trim(),'what you would like'],[cf.photos.on&&cf.photos.req&&!pics.length,'at least one inspiration photo']].find(x=>x[0]);
  if(need){m.className='msg';m.textContent=`Please add ${need[1]}.`;return}
  if(isFull($('f-date').value)&&!WAIT){m.className='msg';m.innerHTML='That date is fully booked. Pick another date, or <button type="button" class="linkish" id="waitBtn">join the waitlist for it</button>.';$('f-date').focus();return}

@@ -108,7 +108,7 @@ function mfaCard(st){
 async function signedIn(s,st){
  const n=next();if(n){location.replace(n);return}
  let u=s.user||{};try{u=await A.getUser()}catch{}
- const md=u.user_metadata||{},email=u.email||'your account',name=md.name||'';
+ const md=u.user_metadata||{},email=u.email||'your account',name=md.name||'',nFirst=md.first_name!=null?md.first_name:name.split(' ')[0]||'',nLast=md.last_name!=null?md.last_name:name.split(' ').slice(1).join(' ');
  $('accWrap').classList.add('wide2');
  app.innerHTML=`<span class="eyebrow">Your account</span><h1>Account Settings</h1><div class="who"><span class="avatar">${esc((name||email)[0].toUpperCase())}</span><span><b>${esc(name||email)}</b><span id="fbWho"></span><span class="muted" style="font-size:13px">${esc(name?email:'Signed in on this device')}</span></span></div>
  <div class="access" id="acc"><div><span>Checking your access…</span></div></div>
@@ -117,7 +117,7 @@ async function signedIn(s,st){
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
  <div class="card" id="billingPanel" hidden></div>
  <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Studio Settings.</p>
-  <form id="pfDetails" novalidate><div class="g2"><div class="field"><label for="d-name">Your Name</label><input type="text" id="d-name" autocomplete="name" maxlength="120" value="${esc(name)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
+  <form id="pfDetails" novalidate><div class="g2"><div class="field"><label for="d-first">First Name</label><input type="text" id="d-first" autocomplete="given-name" maxlength="60" value="${esc(nFirst)}"></div><div class="field"><label for="d-last">Last Name</label><input type="text" id="d-last" autocomplete="family-name" maxlength="60" value="${esc(nLast)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
   <div class="rowbtn"><button class="btn primary" type="submit">Save Details</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card"><h2>Email</h2><p class="sub">You sign in with <b>${esc(email)}</b>. ${u.new_email?`Waiting for you to confirm <b>${esc(u.new_email)}</b>. Check that inbox.`:'To change it, we email a link to the new address and the change happens when you click it.'}</p>
   <form id="pfEmail" novalidate><div class="field"><label for="e-new">New Email</label><input type="email" id="e-new" autocomplete="email" maxlength="254"></div>
@@ -135,7 +135,7 @@ const fsay=(f,t,ok)=>{const m=f.querySelector('[data-msg]');m.className='msg'+(o
 document.addEventListener('submit',async e=>{if(e.target.id!=='mfaConfirm')return;e.preventDefault();const b=e.target.querySelector('button');const c=$('mfa-code').value.replace(/\D/g,'');const x=$('mfaMsg');const mm=(t,ok)=>{x.className='msg'+(ok?' ok':'');x.textContent=t;x.hidden=!t};if(c.length!==6){mm('Enter all 6 digits.');return}b.disabled=true;mm('');try{await A.mfaVerify(b.dataset.fid,c);await draw();setTimeout(()=>{const y=$('mfaMsg');if(y){y.className='msg ok';y.textContent='Two-step sign-in is on.';y.hidden=false}},50)}catch(err){mm(err.message);b.disabled=false}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!['pfDetails','pfEmail','pfPass'].includes(f.id))return;e.preventDefault();const b=f.querySelector('button[type=submit]');if(b.disabled)return;fsay(f,'');
  try{
-  if(f.id==='pfDetails'){const nm=$('d-name').value.trim(),ph=$('d-phone').value.trim();if(ph&&ph.replace(/\D/g,'').length<7){fsay(f,'Check the phone number.');return}b.disabled=true;await A.updateUser({data:{name:nm,phone_number:ph}});fsay(f,'Saved.',true);const w=document.querySelector('.who b');if(w&&nm)w.textContent=nm}
+  if(f.id==='pfDetails'){const fn=$('d-first').value.trim(),ln=$('d-last').value.trim(),nm=[fn,ln].filter(Boolean).join(' '),ph=$('d-phone').value.trim();if(ph&&ph.replace(/\D/g,'').length<7){fsay(f,'Check the phone number.');return}b.disabled=true;await A.updateUser({data:{name:nm,first_name:fn,last_name:ln,phone_number:ph}});fsay(f,'Saved.',true);const w=document.querySelector('.who b');if(w&&nm)w.textContent=nm}
   if(f.id==='pfEmail'){const em=$('e-new').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fsay(f,'Enter a valid email address.');return}b.disabled=true;await A.updateUser({email:em},location.origin+location.pathname);fsay(f,`We sent a link to ${em}. Click it to finish the change. Until then, keep signing in with your current email.`,true);$('e-new').value=''}
   if(f.id==='pfPass'){const p1=$('p-new').value,p2=$('p-new2').value;if(p1.length<8){fsay(f,'Use at least 8 characters.');return}if(p1!==p2){fsay(f,'The two passwords don’t match.');return}b.disabled=true;await A.updatePassword(p1);fsay(f,'Password changed.',true);$('p-new').value='';$('p-new2').value=''}
  }catch(err){fsay(f,err.message||'Something went wrong. Please try again.')}finally{b.disabled=false}});

@@ -89,10 +89,8 @@
    <p class="lead">Questions about the Studio, a problem with your account, or an idea for something you'd like to see? Send us a message here and we'll reply by email.</p>
    <form id="cForm" class="cform" novalidate>
     <h2>Help us help you faster</h2>
-    <div class="row2">
-     <label>Your name<input name="name" autocomplete="name" maxlength="100" required></label>
-     <label>Your email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div>
+    <label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
     <label>What's this about?<select name="topic" required><option value="">Choose one</option><option>A question about the Studio</option><option>A problem with my account</option><option>Something isn't working</option><option>An idea or request</option><option>Business or press</option><option>Something else</option></select></label>
     <div class="row2">
      <div class="acct"><label class="cb"><input type="checkbox" id="acctDiff"> I sign in with a different email</label><label id="acctBox" hidden><span>Sign-in email</span><input name="account" type="email" maxlength="254" autocomplete="off"></label></div>
@@ -131,7 +129,7 @@
 (function(){const f=document.getElementById('cForm');if(!f)return;const ad=document.getElementById('acctDiff'),ab=document.getElementById('acctBox');ad.addEventListener('change',()=>{ab.hidden=!ad.checked;if(ad.checked)ab.querySelector('input').focus();else ab.querySelector('input').value=''});f.addEventListener('reset',()=>setTimeout(()=>{ab.hidden=true},0));const st=document.getElementById('cStatus'),btn=f.querySelector('button[type=submit]');
  const say=(t,c)=>{st.textContent=t;st.className=c||''};
  f.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
-  if(!d.name.trim())return say('Add your name.','bad'),f.name.focus();
+  if(!(d.first||'').trim())return say('Add your first name.','bad'),f.first.focus();if(!(d.last||'').trim())return say('Add your last name.','bad'),f.last.focus();d.name=(d.first.trim()+' '+d.last.trim()).trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()))return say('Check your email address.','bad'),f.email.focus();
   if(!d.topic)return say("Pick what your message is about.",'bad'),f.topic.focus();
   if(d.message.trim().length<5)return say('Write a little more about what you need.','bad'),f.message.focus();
