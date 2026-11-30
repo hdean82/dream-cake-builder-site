@@ -449,7 +449,7 @@ function estCalc(){const c=F();let base=0,extra=0;
  const mn=document.querySelector('#rf input[name="mnu"]:checked');if(mn&&mn.value!==''){const k=+mn.value,m=(c.menu||[])[k];if(m){const on=document.querySelector(`.mnus [data-mz^="${k}:"].on`),z=(m.sizes||[])[on?+on.dataset.mz.split(':')[1]:0];if(z)base+=+z.p||0}}
  const pk=document.querySelector('#rf input[name="pkg"]:checked');if(pk&&pk.value){const p=(c.packages||[]).find(x=>x.name===pk.value);if(p)base+=pnum(p.price)}
  (c.secs||[]).forEach(s=>{if(s.mode==='pick'&&picked.has(s.id)&&s.price)extra+=pnum(s.price)});
- document.querySelectorAll('#rf select,#rf input[data-qm]:checked').forEach(el=>{if(el.closest('[hidden]'))return;const m=String(el.value||'').match(/\(\+\s*\$?\s*(\d+(?:\.\d{1,2})?)\)\s*$/);if(m)extra+=+m[1]});
+ document.querySelectorAll('#rf select,#rf input[data-qm]:checked').forEach(el=>{if(el.closest('[hidden]'))return;const m=String(el.value||'').match(/\(\+\s*\$?\s*(\d+(?:\.\d{1,2})?)\)\s*$/);if(!m)return;const each=el.closest('.tqone')&&tierN()>1?tierN():1;extra+=(+m[1])*each});
  const dz=dzip();if(dz.fee)extra+=dz.fee;
  return{base,extra,total:base+extra}}
 function estUpdate(){const on=F().estimate!==false,e=on?estCalc():{total:0},t=e.total>0?`${e.base?'Estimate':'Extras'}: <b>${money(e.total)}</b>`:'';document.querySelectorAll('#rf .est').forEach(x=>x.innerHTML=t)}
