@@ -1703,6 +1703,8 @@ function rfPushNow(){const fr=$("rfFrame");if(!fr||!fr.contentWindow)return;try{
  ["cover","logo","bgImg"].forEach(k=>{const v=L[k]||"",sig=v.length+":"+v.slice(-48);if(rfImgSent[k]!==sig){imgs[k]=v;rfImgSent[k]=sig}if(v)L[k]="@img"});
  info.form={...info.form,look:L};fr.contentWindow.postMessage({type:"dcb-form-preview",info,imgs},location.origin)}catch{}}
 addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.type==="dcb-form-need-imgs"){rfImgSent={};rfPushNow()}});
+// The preview box hugs the form: as tall as the form, up to the screen height (then it scrolls inside).
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.type!=="dcb-pv-height")return;const fr=$("rfFrame");if(!fr||e.source!==fr.contentWindow)return;const max=Math.max(320,innerHeight-(innerWidth<900?230:190));fr.style.minHeight="0";fr.style.height=Math.min(Math.max(+e.data.h||0,200),max)+"px"});
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.type==="dcb-form-ready")rfPushNow()});
 function rfLink(){const b=RQ.biz||{},x=RFI>=0&&(S.reqForms||[])[RFI];return b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}${x&&x.key?"&form="+x.key:""}`:""}
 // Order form stats: opened, started and sent in the last 30 days.
