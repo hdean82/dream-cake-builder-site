@@ -2110,12 +2110,12 @@ Object.assign(DECOR,{
  nametop:{label:'Name Topper',layouts:['cluster'],layout:'cluster',count:1,max:1,color:'#d4ae5a',colors:NAMETOP_COLS,sp:.4,side:'up',sink:.9,tilt:[0,0],spin:0,noTilt:true,faceFront:true,nameText:'Words on the topper',textDef:'Happy|Birthday',fontPick:true,make:nameTopParts},
  numcandle:{label:'Number and Letter Candles',layouts:['cluster','crown'],layout:'cluster',count:1,max:3,color:'#f3c1cf',colors:['#f3c1cf','#fbf7f1','#d4ae5a','#c9ccd2','#d9a08a','#7fb0e8','#e8475f','#2f2a2c','#b79be0'],sp:2.2,side:'up',sink:.12,tilt:[0,0],spin:0,noTilt:true,faceFront:true,nameText:'Numbers or letters (up to 4)',textDef:'1',textMax:4,styles:CANDLE_STYLES,make:numCandleParts},
  gyp:{label:"Baby's Breath",layouts:['cascade','band','crown','scatter','cluster'],layout:'cascade',count:16,max:90,color:'#fbf9f4',colors:['#fbf9f4','#f6eee3','#f6d9e2','#e9a6ba','#e6dcf3','#cfe3f2','#d4ae5a'],sp:.8,side:'face',sink:.02,embed:.02,spin:1.7,roll:2,tilt:[-.12,.6],make:gypParts},
- geode:{label:'Geode Cut-Out',layouts:['band','cluster'],layout:'band',count:1,max:4,color:'#7b3fa0',colors:GEODE_COLS,sp:2.6,side:'face',sink:0,embed:-.01,roll:.15,goldToggle:true,make:geodeParts}});
+ geode:{hidden:true,label:'Geode Cut-Out',layouts:['band','cluster'],layout:'band',count:1,max:4,color:'#7b3fa0',colors:GEODE_COLS,sp:2.6,side:'face',sink:0,embed:-.01,roll:.15,goldToggle:true,make:geodeParts}});
 DECOR_ICONS.nametop=di('<text x="20" y="22" font-size="11" text-anchor="middle" fill="#d4ae5a" font-style="italic" font-family="cursive">Name</text><path d="M14 25v9M26 25v9" stroke="#d4ae5a" stroke-width="1.4"/>');
 DECOR_ICONS.numcandle=di('<text x="20" y="30" font-size="20" font-weight="700" text-anchor="middle" fill="#f3a6c0" font-family="sans-serif">21</text><path d="M14 10v-3M26 10v-3" stroke="#2a2220" stroke-width="1.4"/><ellipse cx="14" cy="5" rx="1.6" ry="2.6" fill="#f6a623"/><ellipse cx="26" cy="5" rx="1.6" ry="2.6" fill="#f6a623"/>');
 DECOR_ICONS.gyp=di('<g fill="#fff" stroke="#c9ccd2" stroke-width=".5"><circle cx="12" cy="12" r="2.4"/><circle cx="16" cy="9" r="2.2"/><circle cx="24" cy="10" r="2.4"/><circle cx="28" cy="14" r="2.2"/><circle cx="20" cy="14" r="2.3"/><circle cx="15" cy="16" r="2"/></g><path d="M20 34L20 16M20 26L13 15M20 24L26 12" stroke="#8fa27a" stroke-width="1.2" fill="none"/>');
 DECOR_ICONS.geode=di('<ellipse cx="20" cy="20" rx="12" ry="15" fill="#4a2366" stroke="#d4ae5a" stroke-width="2.4"/><ellipse cx="20" cy="20" rx="8" ry="11" fill="#b58ad0"/><ellipse cx="20" cy="20" rx="4" ry="6" fill="#7b3fa0"/>');
-{const f=c=>DECOR_CATS.find(x=>x.key===c);f('flowers')?.items.push('gyp');f('party')?.items.unshift('numcandle','nametop');f('sparkle')?.items.push('geode')}
+{const f=c=>DECOR_CATS.find(x=>x.key===c);f('flowers')?.items.push('gyp');f('party')?.items.unshift('numcandle','nametop')}
 
 // ===== Wafer bar wall + fondant side letters (Nov 2026) =====
 const WAFER_COLS=['#5b3420','#3b2216','#8a5a3a','#f4ecdf','#e9a6ba'];
@@ -5425,7 +5425,7 @@ $('#sampleLambeth').onclick=()=>loadSample('lambeth');$('#sampleGrad').onclick=(
 const AI_HEX=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
 const AI_NUM=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 function aiPrompt(req){
- const dec=Object.entries(DECOR).filter(([k,v])=>!v.model).map(([k,v])=>k+'('+(v.layouts||[]).join('/')+')').join(', ');
+ const dec=Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden).map(([k,v])=>k+'('+(v.layouts||[]).join('/')+')').join(', ');
  const mods=Object.entries(DECOR).filter(([k,v])=>v.model&&!v.hidden).map(([k,v])=>k+' = '+v.label.replace(' (3D)','')).join(', ');
  return `You are a cake design assistant inside a 3D cake studio. Turn the client's request into a starting design.
 Reply with ONLY one JSON object, no other text, in this shape:
