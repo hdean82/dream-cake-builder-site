@@ -1633,7 +1633,7 @@ function rfCfg(){let F=S.reqForm;
 const RF_MODES=[["always","Always show"],["pick","Customer picks it"],["delivery","Only for delivery"]];
 const RF_QT=[["text","Short Answer"],["long","Paragraph"],["choice","Pick One"],["multi","Pick Any"],["yes","Yes or No"]];
 const RF_SHOW=[["always","Always","Every customer sees it"],["delivery","Delivery Only","Shows when they pick delivery"],["pick","Optional Extra","They tick it to add it, like cupcakes"]];
-const rfOpts=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+const rfOpts=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,40);
 const t12s=t=>{const[h,m]=t.split(":").map(Number);return `${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`};
 function slotTimes(from,to,step){const st=Math.max(15,+step||60),toM=v=>{const[h,m]=String(v||"").split(":").map(Number);return h*60+(m||0)};const out=[];for(let m=toM(from);m+st<=toM(to)+0.1&&out.length<48;m+=st)out.push(t12s(`${Math.floor(m/60)}:${m%60}`));return out}
 function rfSlots(F){const sl=F.slots||{};if(!sl.on)return null;const days=sl.days.map(d=>d&&d.on&&/^\d\d:\d\d$/.test(d.from||"")&&/^\d\d:\d\d$/.test(d.to||"")&&d.to>d.from?{from:d.from,to:d.to}:null);return days.some(Boolean)?{step:+sl.step||60,days}:null}
