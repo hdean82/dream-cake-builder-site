@@ -564,14 +564,14 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 (() => {
   const MENU = [
     ['Overview', [['shop.html#today', 'Today']]],
-    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#new-order', 'New Order'], ['shop.html#calendar', 'Calendar'], ['shop.html#requests', 'Order Requests'], ['shop.html#messages', 'Messages'], ['shop.html#reqform', 'Order Form'], ['shop.html#bake', 'Bake Sheet'], ['shop.html#counter', 'Counter']]],
+    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#new-order', 'New Order'], ['shop.html#calendar', 'Calendar']]],
+    ['Customers', [['shop.html#customers', 'Customers'], ['shop.html#requests', 'Order Requests'], ['shop.html#messages', 'Messages'], ['shop.html#reqform', 'Order Form']]],
     ['Design', [['studio.html', 'Studio'], ['shop.html#portfolio', 'Portfolio']]],
-    ['Customers', [['shop.html#customers', 'Customers']]],
-    ['Your Menu', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
+    ['Kitchen', [['shop.html#bake', 'Bake Sheet'], ['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
+    ['Storefront', [['shop.html#counter', 'Counter'], ['shop.html#staffnav', 'Staff Logins']]],
     ['Business', [['shop.html#money', 'Money'], ['shop.html#lists', 'Lists & Reports']]],
-    ['Settings', [['shop.html#events', 'Event Types'], ['shop.html#emails', 'Email Templates'], ['shop.html#preferences', 'Studio Settings'], ['account.html', 'Account Settings']]],
-    ['Website', [['index.html', 'Home'], ['community.html', 'Community'], ['contact.html', 'Contact']]],
-    ['Help', [['shop.html#tools', "Baker's Tools"], ['shop.html#help', 'Help & Guides']]],
+    ['Settings', [['shop.html#preferences', 'Studio Settings'], ['shop.html#events', 'Event Types'], ['shop.html#emails', 'Email Templates'], ['account.html', 'Account Settings']]],
+    ['More', [['community.html', 'Community'], ['shop.html#help', 'Help & Guides'], ['shop.html#tools', "Baker's Tools"], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(s && s.access_token); } catch (e) { return false; } };
