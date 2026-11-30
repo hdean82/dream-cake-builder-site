@@ -3394,7 +3394,7 @@ a{text-decoration:underline}
 @media (prefers-color-scheme: dark){
 .e-bg{background:#151416 !important}.e-card{background:#222024 !important;border-color:#3a373d !important}
 .e-tx,.e-tx p,.e-tx td{color:#f2eff1 !important}.e-mu{color:#c9c3c8 !important}.e-ac{color:#f4a9cb !important}
-.e-ft{color:#a19ba0 !important}.e-lg{background:#fffaf5 !important}.e-rule{border-color:#3a373d !important}
+.e-ft{color:#a19ba0 !important}.e-lg{background:#fffaf5 !important;padding:4px 8px !important}.e-rule{border-color:#3a373d !important}
 .e-tx p,.e-tx div,.e-tx span,.e-tx td,.e-tx li,.e-tx b,.e-tx strong,.e-tx h1,.e-tx h2,.e-tx a{color:#f2eff1 !important}.e-tx .e-mu{color:#c9c3c8 !important}.e-tx .e-ac{color:#f4a9cb !important}.e-tx a.e-btn{color:#ffffff !important}
 .e-tx div[style*="background"],.e-tx td[style*="background"],.e-tx p[style*="background"],.e-tx blockquote{background:#2e2b31 !important;border-color:#45414a !important}}
 [data-ogsc] .e-tx,[data-ogsc] .e-tx p{color:#f2eff1 !important}[data-ogsc] .e-mu{color:#c9c3c8 !important}[data-ogsc] .e-ac{color:#f4a9cb !important}[data-ogsc] .e-ft{color:#a19ba0 !important}
@@ -3425,7 +3425,7 @@ function frame(o) {
   const b = o.brand || {};
   const bg = b.bg || "#fff4ed", card = b.card || "#fffaf5", ink = b.ink || "#4b103d", font = FONTS[b.font || ""] || FONTS.sans, left = b.header === "left";
   const name = `<span class="e-ac" style="font-family:${b.font === "sans" || b.font === "round" ? font : FONTS.serif};font-size:22px;font-weight:700;color:${o.accent}">${EF_esc(o.biz)}</span>`;
-  const top = o.logo ? left ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td class="e-lg" style="background:#fffaf5;border-radius:12px;padding:4px 8px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:52px;max-width:140px;height:auto;width:auto;display:block;border:0"></td><td style="padding-left:12px">${name}</td></tr></table>` : `<div style="text-align:center;margin:0 0 18px"><span class="e-lg" style="display:inline-block;background:#fffaf5;border-radius:14px;padding:6px 10px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>` : `<div style="margin:0 0 16px;text-align:${left ? "left" : "center"}">${name}</div>`;
+  const top = o.logo ? left ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td class="e-lg" style="border-radius:12px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:52px;max-width:140px;height:auto;width:auto;display:block;border:0"></td><td style="padding-left:12px">${name}</td></tr></table>` : `<div style="text-align:center;margin:0 0 18px"><span class="e-lg" style="display:inline-block;border-radius:14px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>` : `<div style="margin:0 0 16px;text-align:${left ? "left" : "center"}">${name}</div>`;
   const sig = o.brand ? signature(o.biz, b, o.accent) : "";
   const foot = o.brand && b.hideBadge ? "" : o.foot;
   return `<!doctype html><html lang="en">${HEAD}<body class="e-bg" style="margin:0;padding:0;background:${bg}">
