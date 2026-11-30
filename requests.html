@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Piece Requests · Dream Cake Builder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.qm{max-width:var(--max);margin:0 auto;padding:52px 16px 40px;min-width:0;width:100%;box-sizing:border-box}
+.qh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 12px}.qh h1{margin:0;font-size:28px}.qh p{margin:2px 0 0;color:var(--muted)}
+.gate{max-width:520px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--rose-soft);color:var(--rose-ink)}.seg button small{font-weight:500;opacity:.75;margin-left:3px}
+.how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 12px;font-size:14px}.how summary{cursor:pointer;font-weight:600}.how ol{margin:8px 0 4px;padding-left:20px;line-height:1.6}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
+.rq{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.rq:hover{border-color:#e2b4ca}.rq img,.rq .ph{width:84px;height:84px;border-radius:10px;object-fit:cover;flex:none;background:var(--rose-soft)}
+.rq b{display:block;font-size:15px;line-height:1.3}.rq .m{font-size:12.5px;color:var(--muted);margin:2px 0 6px}.rq .n{font-size:13px;color:#5a3a50;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pl{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;border:1px solid var(--line);background:#fff;margin:0 4px 4px 0}
+.pl.new{background:#fff4dc;border-color:#f0d9a6;color:#8a5a00}.pl.making{background:#efe7fb;border-color:#d9c8f3;color:#5b3a99}.pl.ready{background:#e8f6ec;border-color:#bfe3c9;color:#245c33}.pl.declined{background:#f3f0f2;color:#7a6a74}.pl.share{background:var(--teal-soft);border-color:#b9e0d9;color:var(--teal)}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;background:#fff;border:1px dashed var(--line);border-radius:14px}
+.modal{position:fixed;inset:0;background:#2a0f2299;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal.on{display:flex}
+.dlg{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:92dvh;overflow:auto;padding:18px;box-sizing:border-box}
+.dlg h2{margin:0 0 4px;font-size:22px}.dlg .m{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.big{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:var(--rose-soft);display:block}
+.note2{white-space:pre-wrap;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.fld{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:600}.fld input,.fld textarea{font:inherit;font-size:16px;font-weight:400;border:1px solid #e3c3d4;border-radius:10px;padding:8px 11px;box-sizing:border-box;width:100%}.fld textarea{min-height:64px;resize:vertical}.fld small{font-weight:400;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;position:sticky;bottom:-18px;background:#fff;padding:10px 0 4px}
+.err{color:#b3261e;font-size:13.5px;margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#4b103d;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:60}.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:560px){.modal{padding:0;align-items:flex-end}.dlg{border-radius:16px 16px 0 0;max-height:94dvh}.qh h1{font-size:24px}.list{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="assets/dcb-candy.css">
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="index.html#how-it-works">How It Works</a>
+   <a href="studio.html">Studio</a>
+   <a href="shop.html#orders" data-team>Orders</a>
+   <a href="shop.html#calendar" data-team>Calendar</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+  </details>
+ </div>
+</header>
+<main class="qm" id="app"><p class="note">Loading…</p></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made for creative cake artists.</span>
+  <nav aria-label="Footer"><a href="index.html">Home</a><a href="studio.html">Studio</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Beta Artists</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a></nav>
+  <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
+<script src="assets/dcb-auth.js"></script>
+<script src="assets/dcb-site.js" defer></script>
+<script>
+(()=>{
+const FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/custom-piece',SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const ST=[['new','New'],['making','Making'],['ready','Ready'],['declined','Declined'],['all','All']];
+const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+let ROWS=[],TAB='new',CUR=null;
+async function tok(){const s=await DCBAuth.session();return s&&s.access_token}
+async function call(body){const t=await tok();const r=await fetch(FN,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Something went wrong');return j}
+async function boot(){if(!await tok()){app.innerHTML='<div class="gate"><h1>Custom Piece Requests</h1><p>Sign in with the team account to see requests.</p><a class="btn primary" href="account.html?next=requests.html">Sign In</a></div>';return}
+ let adm=false;try{const t=await tok();const r=await fetch(SB+'/rest/v1/rpc/is_site_admin',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}'});adm=(await r.json())===true}catch{}
+ if(!adm){app.innerHTML='<div class="gate"><h1>Custom Piece Requests</h1><p>This page is only for the Dream Cake Builder team.</p></div>';return}
+ app.innerHTML=`<div class="qh"><div><h1>Custom Piece Requests</h1><p>Photos customers sent from the Studio. Sculpt them in 3D, then mark them Ready to email the customer.</p></div><button class="btn" data-a="reload">↻ Refresh</button></div>
+ <details class="how"><summary>How It Works</summary><ol><li>Open a request and make the piece in Meshy from the photo.</li><li>Send the GLB to Claude with the request number. Claude adds it to the site and tells you the model name.</li><li>Type the model name here and tap <b>Mark Ready</b>. The customer gets an email with a link that puts the piece on their cake.</li><li>Can't make it (a trademarked character, a blurry photo)? Tap <b>Decline</b> and write a short, kind note.</li></ol></details>
+ <div class="seg" id="tabs"></div><div class="list" id="list"><p class="note">Loading…</p></div>`;
+ await load()}
+async function load(){try{ROWS=(await call({action:'list'})).rows||[];draw()}catch(e){$('list').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+function draw(){const n=k=>k==='all'?ROWS.length:ROWS.filter(r=>r.status===k).length;
+ $('tabs').innerHTML=ST.map(([k,l])=>`<button type="button" data-tab="${k}" class="${TAB===k?'on':''}">${l}<small>${n(k)}</small></button>`).join('');
+ const L=ROWS.filter(r=>TAB==='all'||r.status===TAB);
+ $('list').innerHTML=L.length?L.map(r=>`<button type="button" class="rq" data-id="${r.id}">${r.photo?`<img src="${esc(r.photo)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b>${esc(r.what)}</b><span class="m">#${r.id} · ${esc(r.name)} · ${ago(r.created_at)}</span><span class="pl ${r.status}">${ST.find(s=>s[0]===r.status)[1]}</span>${r.may_share?'<span class="pl share">OK to Share</span>':''}${r.note?`<span class="n">${esc(r.note)}</span>`:''}</span></button>`).join(''):`<div class="empty">No ${TAB==='all'?'':ST.find(s=>s[0]===TAB)[1].toLowerCase()+' '}requests right now.</div>`}
+function openRq(id){CUR=ROWS.find(r=>r.id===id);if(!CUR)return;const r=CUR;
+ $('dlg').innerHTML=`<h2>${esc(r.what)}</h2><p class="m">#${r.id} · ${esc(r.name)} · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · ${new Date(r.created_at).toLocaleString()}</p>
+ ${r.photo?`<a href="${esc(r.photo)}" target="_blank" rel="noopener"><img class="big" src="${esc(r.photo)}" alt="Customer photo"></a><p class="m" style="margin-top:4px">Tap the photo to open it full size, then save it for Meshy.</p>`:''}
+ ${r.note?`<div class="note2">${esc(r.note)}</div>`:''}
+ <p class="m">${r.may_share?'✅ The customer said it’s OK to add this to the Studio library.':'🔒 Keep this piece private to the customer.'}</p>
+ <div class="seg" id="st">${ST.filter(s=>s[0]!=='all').map(([k,l])=>`<button type="button" data-st="${k}" class="${r.status===k?'on':''}">${l}</button>`).join('')}</div>
+ <label class="fld">Model Name<input id="f-key" value="${esc(r.model_key||'')}" placeholder="e.g. max_golden_retriever" autocapitalize="off" spellcheck="false"><small>The file name Claude gives you after adding the model.</small></label>
+ <label class="fld">Display Name<input id="f-label" value="${esc(r.model_label||'')}" placeholder="${esc(r.what)}"><small>What the customer sees. Leave blank to use their wording.</small></label>
+ <label class="fld">Message to Customer<textarea id="f-reply" placeholder="Optional. Included in the Ready or Decline email.">${esc(r.reply||'')}</textarea></label>
+ <label class="fld">Team Note<textarea id="f-team" placeholder="Only the team sees this.">${esc(r.team_note||'')}</textarea></label>
+ <label class="chk"><input type="checkbox" id="f-lib" ${r.in_library?'checked':''}> Added to the Studio library for everyone</label>
+ ${r.emailed_ready_at?`<p class="m">Ready email sent ${ago(r.emailed_ready_at)}.</p>`:''}
+ <p class="err" id="f-err"></p>
+ <div class="acts"><button class="btn" data-a="close">Close</button>${r.status==='ready'?'<button class="btn" data-a="resend">Resend Ready Email</button>':''}<button class="btn primary" data-a="save">Save</button></div>`;
+ $('modal').classList.add('on')}
+async function save(resend){const r=CUR,st=$('st').querySelector('.on').dataset.st,err=$('f-err');err.textContent='';
+ if(st==='ready'&&r.status!=='ready'&&!confirm('This emails '+r.name+' a link to their finished piece. Send it now?'))return;
+ if(st==='declined'&&r.status!=='declined'){if(!$('f-reply').value.trim()){err.textContent='Add a short message to the customer explaining why.';return}if(!confirm('This emails '+r.name+' that we can’t make this piece. Send it now?'))return}
+ const b=$('dlg').querySelector('[data-a=save]');b.disabled=true;b.textContent='Saving…';
+ try{const j=await call({action:'update',id:r.id,status:st,model_key:$('f-key').value.trim(),model_label:$('f-label').value.trim(),reply:$('f-reply').value.trim(),team_note:$('f-team').value.trim(),in_library:$('f-lib').checked,resend:!!resend});
+  toast(j.emailed?'Saved and emailed '+r.name+'.':'Saved.');$('modal').classList.remove('on');await load()}
+ catch(e){err.textContent=e.message;b.disabled=false;b.textContent='Save'}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-id],[data-st],[data-a]');if(!t)return;
+ if(t.dataset.tab){TAB=t.dataset.tab;draw()}else if(t.dataset.id)openRq(+t.dataset.id);else if(t.dataset.st){$('st').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t))}
+ else{const a=t.dataset.a;if(a==='reload')load();else if(a==='close')$('modal').classList.remove('on');else if(a==='save')save(false);else if(a==='resend'){if(confirm('Email '+CUR.name+' the Ready link again?')){$('st').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.st==='ready'));save(true)}}}});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('on')});
+boot();
+})();
+</script>
+</body>
+</html>
