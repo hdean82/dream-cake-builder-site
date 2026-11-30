@@ -115,6 +115,7 @@ async function signedIn(s,st){
   <form id="pfPass" novalidate><div class="g2"><div class="field"><label for="p-new">New Password</label><input type="password" id="p-new" autocomplete="new-password" minlength="8"></div><div class="field"><label for="p-new2">Type It Again</label><input type="password" id="p-new2" autocomplete="new-password" minlength="8"></div></div>
   <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}${idleCard()}`;
  document.getElementById('accMore')?.remove();app.after(more);
+ try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="staff.html">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full access':'Studio Lite'}</b></div><div data-team><span>Orders</span><b>${a&&a.artist_cloud?'Included':'Needs artist access'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }
