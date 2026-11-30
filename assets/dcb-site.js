@@ -601,3 +601,122 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   setTimeout(build, 1500);
 })();
+
+// Every menu looks like the Orders app drawer: sections, an icon beside each link, and a search box.
+(() => {
+  const S = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = {
+    sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    list: S('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
+    plus: S('<path d="M12 5v14M5 12h14"/>'),
+    cal: S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    user: S('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+    inbox: S('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'),
+    chat: S('<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>'),
+    form: S('<rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+    cube: S('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>'),
+    pic: S('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'),
+    whisk: S('<path d="M12 3c-3 0-5 3.5-5 7.5S9.5 16 12 16s5-1.5 5-5.5S15 3 12 3z"/><path d="M12 3v13M9 5.5c.6 3 .6 6.5 0 10M15 5.5c-.6 3-.6 6.5 0 10M12 16v5"/>'),
+    cake: S('<path d="M4 20h16v-6H4zM6 14v-4h12v4M8 10V8M12 10V7M16 10V8"/><path d="M4 17c2 1 4-1 6 0s4 1 6 0 3-1 4 0"/>'),
+    book: S('<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6"/><path d="M14 7a3 3 0 0 1 3-3h3v14h-6"/>'),
+    shop: S('<rect x="3" y="11" width="18" height="9" rx="2"/><path d="M6 11V6h9v5M15 7h3l1 4M7 15h2M11 15h2M15 15h2"/>'),
+    coin: S('<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>'),
+    gear: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+    tag: S('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'),
+    mail: S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    people: S('<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14.5 14.2c.8-.5 1.7-.7 2.5-.7 2.5 0 4 1.8 4 4.5"/>'),
+    home: S('<path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5V15h-5v5.5H5a1 1 0 0 1-1-1z"/>'),
+    help: S('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>'),
+    star: S('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'),
+    shield: S('<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>'),
+    doc: S('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+    lock: S('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    signin: S('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 17l5-5-5-5M19 12H9"/>'),
+  };
+  const RULES = [
+    [/#today\b/, 'sun'], [/#new-order/, 'plus'], [/#orders|^orders$/i, 'list'], [/#calendar|calendar/i, 'cal'], [/#customers/, 'user'],
+    [/#requests|requests?$/i, 'inbox'], [/#messages/, 'chat'], [/#reqform|order form/i, 'form'], [/studio\.html|^studio$/i, 'cube'],
+    [/portfolio/i, 'pic'], [/#bake/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
+    [/#money/, 'coin'], [/#lists/, 'list'], [/#preferences|#events/, 'gear'], [/#events/, 'tag'], [/#emails/, 'mail'],
+    [/account\.html|my account|sign in/i, 'signin'], [/community/i, 'people'], [/#help/, 'help'], [/#tools/, 'whisk'],
+    [/how-it-works/, 'help'], [/launch-list|waitlist|beta/i, 'star'], [/contact/i, 'mail'], [/privacy/i, 'shield'], [/terms/i, 'doc'],
+    [/pricing/i, 'tag'], [/queue|board|admin/i, 'list'], [/index\.html$|^\/?$|home/i, 'home'],
+  ];
+  const pick = a => {
+    const h = (a.getAttribute('href') || '').replace(/^\//, ''), t = a.textContent.trim();
+    if (/#events/.test(h)) return IC.tag;
+    for (const [re, k] of RULES) if (re.test(h) || re.test(t)) return IC[k];
+    return a.closest('.dcb-privm') ? IC.lock : IC.doc;
+  };
+  // Signed-out menus get the same sections as the app.
+  const GROUPS = [['Explore', /^(index\.html)?$|how-it-works|studio|portfolio|community/], ['Your Account', /#orders|#calendar|account|launch-list|beta/], ['Help', /contact|privacy|terms|help/]];
+  const group = p => {
+    if (p.dataset.app === '1' || p.dataset.grp === '1' || p.querySelector('.mp-sec')) return;
+    const links = [...p.children].filter(a => a.tagName === 'A' && !a.matches('.mpbeta,.dcb-out'));
+    if (links.length < 3) return;
+    const extra = ['privacy.html', 'terms.html'].filter(h => !links.some(a => (a.getAttribute('href') || '').replace(/^\//, '') === h)).map(h => { const a = document.createElement('a'); a.href = (location.pathname.split('/').length > 2 ? '/' : '') + h; a.textContent = h === 'privacy.html' ? 'Privacy' : 'Terms'; return a; });
+    const all = links.concat(extra), used = new Set(), frag = document.createDocumentFragment();
+    GROUPS.forEach(([name, re]) => {
+      const mine = all.filter(a => !used.has(a) && re.test((a.getAttribute('href') || '').replace(/^\//, '')));
+      if (!mine.length) return;
+      const s = document.createElement('div'); s.className = 'mp-sec dcb-ms'; s.textContent = name; frag.appendChild(s);
+      mine.forEach(a => { used.add(a); frag.appendChild(a); });
+    });
+    const rest = all.filter(a => !used.has(a));
+    if (rest.length) { const s = document.createElement('div'); s.className = 'mp-sec dcb-ms'; s.textContent = 'More'; frag.appendChild(s); rest.forEach(a => frag.appendChild(a)); }
+    const before = p.querySelector('.dcb-privm, .dcb-out');
+    p.insertBefore(frag, before);
+    p.dataset.grp = '1';
+  };
+  const search = p => {
+    if (p.querySelector('.dcb-msearch')) return;
+    const w = document.createElement('label'); w.className = 'dcb-msearch';
+    w.innerHTML = S('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>') + '<input type="search" placeholder="Search" aria-label="Search the menu" autocomplete="off">';
+    p.prepend(w);
+    const inp = w.querySelector('input');
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      let sec = null, any = false; const secs = [];
+      [...p.querySelectorAll('a, .mp-sec, .dcb-privm small')].forEach(el => {
+        if (el.matches('.mp-sec, .dcb-privm small')) { sec = { el, n: 0 }; secs.push(sec); return; }
+        if (el.matches('.dcb-out')) return;
+        const hit = !q || el.textContent.toLowerCase().includes(q);
+        el.toggleAttribute('data-mhide', !hit); if (hit && sec) sec.n++; if (hit) any = true;
+      });
+      secs.forEach(s => { s.el.toggleAttribute('data-mhide', !!q && !s.n); });
+      let e = p.querySelector('.dcb-mnone'); if (!e) { e = document.createElement('div'); e.className = 'dcb-mnone'; e.textContent = 'Nothing Matches'; w.after(e); }
+      e.hidden = any;
+    });
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const a = [...p.querySelectorAll('a')].find(x => !x.hasAttribute('data-mhide') && !x.matches('.dcb-out')); if (a) a.click(); } });
+  };
+  const deco = () => {
+    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
+      group(p);
+      p.querySelectorAll('a').forEach(a => { if (a.querySelector('svg') || a.matches('.mpbeta')) return; a.insertAdjacentHTML('afterbegin', pick(a)); });
+      search(p);
+      p.classList.add('dcb-mx');
+    });
+    if (!document.getElementById('dcb-mx-css')) {
+      const c = document.createElement('style'); c.id = 'dcb-mx-css';
+      c.textContent = `.dcb-mx{min-width:250px}
+.dcb-mx a{display:flex!important;align-items:center;gap:12px}
+.dcb-mx a>svg{width:19px;height:19px;flex:none;color:#b0457f}
+.dcb-mx a[aria-current=page]>svg,.dcb-mx a:hover>svg{color:inherit}
+.dcb-mx .mp-sec,.dcb-mx .dcb-ms{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:12px 12px 4px;padding:0}
+.dcb-mx .dcb-msearch+.mp-sec,.dcb-mx .dcb-msearch+.dcb-mnone+.mp-sec,.dcb-mx .mpbeta+.mp-sec{margin-top:8px}
+.dcb-msearch{display:flex;align-items:center;gap:8px;margin:2px 2px 6px;padding:0 12px;border:1px solid #eed3e3;border-radius:12px;background:#fff;color:#8a6a80;cursor:text}
+.dcb-msearch svg{width:16px;height:16px;flex:none}
+.dcb-msearch input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:9px 0!important;font:inherit;font-size:15px;color:#3a1030}
+.dcb-msearch:focus-within{border-color:#c12c7e;box-shadow:0 0 0 3px #c12c7e22}
+.dcb-mnone{padding:10px 12px;color:#8a6a80;font-size:14px}
+.dcb-mnone[hidden]{display:none}
+.dcb-mx [data-mhide],.dcb-mx .mpbeta[data-mhide]{display:none!important}`;
+      document.head.appendChild(c);
+    }
+  };
+  const run = () => setTimeout(deco, 0);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details')) { deco(); if (e.target.open) { const i = e.target.querySelector('.dcb-msearch input'); if (i && i.value) { i.value = ''; i.dispatchEvent(new Event('input')); } } } }, true);
+  window.addEventListener('dcb-auth', run);
+  setTimeout(deco, 1700);
+})();

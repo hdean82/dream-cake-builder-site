@@ -381,7 +381,7 @@ h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-
 #nav .navbtn{transition:background-color .15s,color .15s}
 #appbar{display:none}
 @media (max-width:900px){
- .site-head{display:none!important} #main h1.dupt,#main h1.dupt+.lead,#main h1.dupt+p.hint{display:none} #main .cloudchip.allok{display:none} #appbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:2px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:rgba(255,250,245,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+ .site-head{display:none!important} #main .cloudchip.allok{display:none} #appbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:2px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:rgba(255,250,245,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
  #appbar h2{margin:0 auto 0 6px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} #appbar::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:28px;pointer-events:none;background:url("assets/drip.svg") 0 0/280px 28px repeat-x;filter:drop-shadow(0 3px 3px #da6aa33a)} #appbar .abmascot{width:30px;height:30px;border-radius:8px;flex:none;margin-left:4px} #appbar .dcb-bell{margin:0 2px} #appbar .dcb-bell>button{width:40px;height:40px}
  .abtn{width:42px;height:42px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:11px;color:var(--ink);cursor:pointer}
  .abtn:hover,.abtn:active{background:var(--rose-soft)}
@@ -854,7 +854,12 @@ details.rq:has(.rqbl){border-color:#e4a39b;box-shadow:inset 4px 0 0 #b3261e}
 .cnext2{display:flex;gap:10px;align-items:center;background:var(--rose-soft,#fbe7f1);border-radius:12px;padding:10px 12px}.cnext2>div{flex:1;display:flex;flex-direction:column}.cnext2 .ci{font-size:22px}
 .shsec{margin:0 0 12px}.shsec h4{margin:0 0 6px;font-size:14px;color:var(--plum,#4b103d)}.shrow{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:6px;cursor:pointer}.shrow input{accent-color:var(--teal,#177d79);width:20px;height:20px;flex:none}.shrow .bd{flex:1;display:flex;flex-direction:column;min-width:0}.shrow .qv{font-weight:600;white-space:nowrap;font-size:13.5px}.shrow.got{opacity:.5}.shrow.got b{text-decoration:line-through}
 .ltool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}.ltool select{width:auto;flex:1 1 200px;max-width:320px}.ltool #lstDays{flex:0 1 160px}.ltool .btn{align-self:stretch;min-width:84px}@media(max-width:520px){.ltool #lstPick{flex:1 1 100%;max-width:none}.ltool #lstDays{flex:1 1 auto}}.lmore{margin:0 0 12px;font-size:13.5px;color:var(--muted)}.lmore .linkbtn{font-size:13.5px}
-#abTitle{display:flex;align-items:center;gap:4px;min-width:0}
+#abTitle.sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important}
+.abbrand{display:flex;flex-direction:column;min-width:0;margin:0 auto 0 8px;text-decoration:none;color:var(--ink,#3a1030);line-height:1.1}
+.abbrand b{font:600 18px/1.1 Fraunces,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abbrand b span{color:#c12c7e}
+.abbrand small{font:500 11px/1.3 Inter,system-ui,sans-serif;color:var(--muted,#8a6a80);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:370px){.abbrand b{font-size:16px}.abbrand small{font-size:10px}}
 .otabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.otabs button{padding-left:4px!important;padding-right:4px!important;white-space:nowrap;justify-content:center}
 @media(max-width:520px){.otabs button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:13px;line-height:1.2;padding-top:7px!important;padding-bottom:7px!important}.otabs .note{font-size:11.5px}}
 .tabwrap{position:relative}.tabwrap.more::after{content:"›";position:absolute;right:0;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:22px;font-weight:700;color:var(--rose,#c12c7e);background:linear-gradient(90deg,rgba(255,250,245,0),rgba(255,250,245,.95) 55%);pointer-events:none}
@@ -1020,7 +1025,8 @@ details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
 <div id="appbar" role="toolbar" aria-label="Section">
  <button class="abtn" id="abBack" type="button" aria-label="Back" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
  <img class="abmascot" src="assets/app/icon-192.png" alt="" width="30" height="30">
- <h2 id="abTitle"></h2>
+ <a class="abbrand" href="index.html" aria-label="Dream Cake Builder home"><b>Dream <span>Cake</span> Builder</b><small>See It Before You Bake It.</small></a>
+ <h2 id="abTitle" class="sr-only"></h2>
  <button class="abmsg" id="abMsg" type="button" data-a="go" data-r="messages" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span></span></button>
  <button class="abtn" id="abSearch" type="button" aria-label="Search everything" data-a="gsOpen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
  <button class="abtn" id="abMenu" type="button" aria-label="Open menu" aria-controls="nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
