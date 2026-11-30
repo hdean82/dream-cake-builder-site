@@ -1658,7 +1658,7 @@ const RF_DEF=()=>({title:"",eyebrow:"",eyebrowOn:true,headingOn:true,intro:"",in
  f:{phone:{on:true,req:false},date:{req:false},event:{on:true,req:false},servings:{on:true,req:false},budget:{on:false,req:false,opts:"Under $100, $100 to $200, $200 to $350, $350 and up"},handoff:{on:true,req:true},theme:{on:true,req:false},details:{req:true},photos:{on:true,req:false}},
  secs:[],hideBrand:false,pickupMode:"prefs",pickupAddr:"",minDays:0,slots:{on:false,step:"60",days:[0,1,2,3,4,5,6].map(d=>({on:d===5||d===6,from:d===6?"10:00":"14:00",to:d===6?"14:00":"18:00"}))},look:{font:"Inter",hfont:"Fraunces",accent:"#c12c7e",ink:"#3a1030",bg:"none",field:"box",corner:"round",size:"m",btn:"",heading:true,btnStyle:"solid",btnWide:true,secStyle:"line",cols:2,space:"m",card:"none",cover:"",coverFit:"fill",logo:"",bgImg:"",bgFade:30,thanksTitle:"",thanks:"",redirect:"",css:""}});
 // Extra forms (Business): S.reqForms holds {id,key,name,cfg}; RFI picks which one the editor shows (-1 = main form).
-let RFI=-1;
+var RFI=-1;
 function rfCfg(){if(RFI>=0){const x=(S.reqForms||[])[RFI];if(x){if(!x.cfg||typeof x.cfg!=="object")x.cfg=RF_DEF();return rfNorm(x.cfg)}RFI=-1}let F=S.reqForm;
  if(!F||typeof F!=="object"){F=S.reqForm=RF_DEF();const old=(S.formQ||[]).filter(q=>q&&q.q&&q.q.trim());if(old.length)F.secs.push({id:"s"+uid(),title:"More about your cake",mode:"always",price:"",qs:old.map(q=>({id:q.id||"q"+uid(),q:q.q,type:q.type||"text",opts:q.opts||"",required:!!q.required}))})}
  return rfNorm(F)}
@@ -1696,9 +1696,9 @@ function rfPublic(){const F=rfCfg(),f=F.f,qs=[];
 let rfTab="top",rfWide=matchMedia("(min-width:700px) and (max-width:1299px)").matches,rfLastTab="top";
 function rfSw(path,on,dis){return `<label class="sw2"><input type="checkbox" data-rf="${path}" aria-label="${path.endsWith(".req")?"Required":path.endsWith(".on")?"Show":"Switch"}"${on?" checked":""}${dis?" disabled":""}><i></i></label>`}
 function rfInfo(){const b=RQ.biz||{},P=rfPublic();return{pvEmbed:(rfTab==="preview"?rfLastTab:rfTab)==="look",pro:true,brand:!(P.form.hideBrand&&rfAddon()),shop_id:"preview",business:S.settings.biz||b.name||"Your cake shop",accepting:true,event_types:S.events.map(e=>({id:e.id,name:e.name})),full_dates:fullDates(),questions:P.questions,form:P.form}}
-let rfT=0,rfT2=0;function rfPush(){clearTimeout(rfT);rfT=setTimeout(rfPushNow,160);clearTimeout(rfT2);rfT2=setTimeout(()=>{try{rfHist()}catch{}rfCheckPaint()},1500)}
+var rfT=0,rfT2=0;function rfPush(){clearTimeout(rfT);rfT=setTimeout(rfPushNow,160);clearTimeout(rfT2);rfT2=setTimeout(()=>{try{rfHist()}catch{}rfCheckPaint()},1500)}
 // Photos are sent to the preview only when they change, so typing stays quick even with a big cover photo.
-let rfImgSent={};
+var rfImgSent={};
 function rfPushNow(){const fr=$("rfFrame");if(!fr||!fr.contentWindow)return;try{const info=rfInfo(),L={...(info.form.look||{})},imgs={};
  ["cover","logo","bgImg"].forEach(k=>{const v=L[k]||"",sig=v.length+":"+v.slice(-48);if(rfImgSent[k]!==sig){imgs[k]=v;rfImgSent[k]=sig}if(v)L[k]="@img"});
  info.form={...info.form,look:L};fr.contentWindow.postMessage({type:"dcb-form-preview",info,imgs},location.origin)}catch{}}
@@ -1706,7 +1706,7 @@ addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.typ
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.type==="dcb-form-ready")rfPushNow()});
 function rfLink(){const b=RQ.biz||{},x=RFI>=0&&(S.reqForms||[])[RFI];return b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}${x&&x.key?"&form="+x.key:""}`:""}
 // Order form stats: opened, started and sent in the last 30 days.
-let RFSTATS=null,rfStatsBusy=false;
+var RFSTATS=null,rfStatsBusy=false;
 function rfStatsHtml(){const t=RFSTATS||{};if(!(+t.opens||+t.sends))return "";const rate=+t.opens?Math.round(100*(+t.sends||0)/+t.opens):0;return `<span class="rfst" title="Last 30 days"><b>${+t.opens||0}</b> Opened</span><span class="rfst"><b>${+t.starts||0}</b> Started</span><span class="rfst"><b>${+t.sends||0}</b> Sent</span>${+t.opens>=5?`<span class="rfst note">${rate}% Sent It</span>`:""}<span class="note">Last 30 Days</span>`}
 async function rfStatsLoad(){if(rfStatsBusy||RFSTATS)return;rfStatsBusy=true;try{RFSTATS=await api("/rest/v1/rpc/shop_form_stats",{method:"POST",body:{p_days:30}})||{};const el=$("rfStats");if(el)el.innerHTML=rfStatsHtml()}catch{}rfStatsBusy=false}
 function rfFormCreate(){if(!rfAddon()){toast("Extra forms come with the Business plan");return}const n=String(prompt("Name your new form, like Wedding Cakes or Cupcakes","")||"").trim().slice(0,60);if(!n)return
@@ -1721,10 +1721,8 @@ document.addEventListener("change",e=>{if(e.target.id!=="rfFormSel")return;const
 const rfBase=()=>location.origin+location.pathname.replace(/[^/]*$/,"");
 function rfShort(){const b=RQ.biz||{},x=RFI>=0&&(S.reqForms||[])[RFI];return b.slug?`${location.origin}/o/${b.slug}${x&&x.key?"/"+x.key:""}`:""}
 function rfBioLink(){const b=RQ.biz||{};return b.slug?`${location.origin}/l/${b.slug}`:""}
-let rfEmbedKind="full";
+var rfEmbedKind="full";
 function rfEmbedCode(kind){const b=RQ.biz||{};if(!b.slug)return"";const x=RFI>=0&&(S.reqForms||[])[RFI];return `<script src="${location.origin}/embed.js" data-shop="${b.slug}"${x&&x.key?` data-form="${x.key}"`:""} data-type="${kind}" async><\/script>`}
- const css=kind==="float"?`position:fixed;right:18px;bottom:18px;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.2);`:"";
- return `<button type="button" id="dcbOrderBtn" style="${css}background:${acc};color:#fff;border:0;border-radius:999px;padding:14px 22px;font:600 16px system-ui,sans-serif;cursor:pointer">🎂 ${t}</button>\n<script>(function(){var b=document.getElementById("dcbOrderBtn");if(!b)return;b.onclick=function(){var w=document.createElement("div");w.style.cssText="position:fixed;inset:0;z-index:2147483001;background:rgba(30,10,25,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px";w.innerHTML='<div style="position:relative;background:#fff;border-radius:18px;width:min(720px,100%);margin:auto 0"><button type="button" aria-label="Close" style="position:absolute;right:10px;top:8px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer;z-index:2">✕</button><iframe src="${l}&embed=1" title="Cake order form" style="width:100%;min-height:80vh;border:0;border-radius:18px;display:block"></iframe></div>';document.body.appendChild(w);var f=w.querySelector("iframe");function c(){w.remove();removeEventListener("message",m)}function m(e){if(e.data&&e.data.type==="dcb-form-height")f.style.height=e.data.h+"px";if(e.data&&e.data.type==="dcb-form-top")w.scrollTop=0}addEventListener("message",m);w.querySelector("button").onclick=c;w.onclick=function(e){if(e.target===w)c()}}})()<\/script>`}
 function rfShareMore(F){const b=RQ.biz||{};if(!b.slug)return"";const sl=rfShort(),bio=rfBioLink(),main=RFI<0,links=F.bioLinks||[],done=F.shareDone||{};
  const copy=(v,l)=>`<button class="btn sm" data-a="rqCopy" data-v="${esc(v)}">${l}</button>`;
  const CK=[["website","On Your Website","Share → Website Code → Copy. In your site builder add an Embed or Custom HTML block on your Order page and paste it."],["instagram","In Your Instagram Bio","Instagram → Edit Profile → Links → Add External Link. Paste your Link in Bio page or short link."],["google","On Your Google Business Profile","Google Business Profile → Edit Profile → Contact → Website, or add it as your Order link."],["facebook","On Your Facebook Page","Facebook Page → Edit Details → Website, and pin a post with your short link."]];
@@ -1737,7 +1735,7 @@ function rfShareMore(F){const b=RQ.biz||{};if(!b.slug)return"";const sl=rfShort(
  <div class="card"><h3>Social Media Kit</h3><p class="hint">Ready-made images in your colors with your link, for Instagram and Facebook.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="rfSocial" data-v="story">📱 Story (9:16)</button><button class="btn sm" data-a="rfSocial" data-v="post">🖼️ Post (4:5)</button><button class="btn sm" data-a="qrOpen" data-v="${esc(sl)}" data-t="Scan to order your cake">🔳 QR Code</button></div></div>
  <div class="card"><h3>Where Your Form Is Shared</h3><p class="hint">Tick each place once your link is there.</p>${CK.map(([k,t,h])=>`<div class="rfck"><label class="rfchk"><input type="checkbox" data-rf="shareDone.${k}"${done[k]?" checked":""}> <b>${t}</b></label><details><summary>How</summary><p class="note">${esc(h)}</p></details></div>`).join("")}</div>`}
 // Social images: a story or post in the artist's colors with their logo, name and short link.
-let SOC={};
+var SOC={};
 function socDraw(){const cv=$("socCv");if(!cv)return;const F=rfCfg(),L=F.look||{},acc=/^#[0-9a-f]{6}$/i.test(L.accent||"")?L.accent:((S.settings.doc&&S.settings.doc.accent)||"#c12c7e"),ink=/^#[0-9a-f]{6}$/i.test(L.ink||"")?L.ink:"#3a1030";
  const W=1080,H=SOC.kind==="story"?1920:1350,c=cv.getContext("2d");cv.width=W;cv.height=H;c.fillStyle="#fff8fb";c.fillRect(0,0,W,H);
  const spr=["#f77fbd","#ffd458","#77d8cf","#b798e6","#ffad7d","#6fb6ef"];let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -1832,14 +1830,14 @@ function rfChecks(F){const has=re=>F.secs.some(s=>s.qs.some(q=>re.test(q.q||"")|
   [F.f.photos&&F.f.photos.on!==false,"Customers can add inspiration photos","Turn On","rfTab","fields"]]}
 function rfCheckHtml(F){const C=rfChecks(F),ok=C.filter(c=>c[0]).length,pct=Math.round(100*ok/C.length);
  return `<details class="rfcheck"${ok<C.length&&rfCheckOpen?" open":""}><summary><span class="rfcs"><b>Form Strength</b> ${ok} of ${C.length}</span><span class="rfcbar"><i style="width:${pct}%"></i></span><span class="note">${ok===C.length?"All set":"See What's Missing"}</span></summary><ul>${C.map(([g,t,l,a,v])=>`<li class="${g?"ok":""}"><span>${g?"✓":"○"}</span><span>${esc(t)}</span>${g?"":`<button type="button" class="btn sm" data-a="${a}" ${a==="go"?`data-r="${v}"`:`data-v="${v}"`}>${esc(l)}</button>`}</li>`).join("")}</ul></details>`}
-let rfCheckOpen=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("rfcheck"))rfCheckOpen=e.target.open},true);
+var rfCheckOpen=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("rfcheck"))rfCheckOpen=e.target.open},true);
 function rfCheckPaint(){const w=document.getElementById("rfCheck");if(w)w.innerHTML=rfCheckHtml(rfCfg())}
 // Daily and weekly capacity live in Studio Settings; edited here too.
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.vis)return;const F=rfCfg(),k=el.dataset.vis,v=el.value;if(!F.look)F.look={};["label","heading","intro"].forEach(x=>{if(F.look[x]===undefined)F.look[x]=F.look.heading!==false});F[RF_VIS[k]]=v!=="none";F.look[k]=v==="all";save();rfPaint();setTimeout(()=>{const n=$("rfv-"+k);if(n)n.focus()},0)});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.phoneopt)return;rfCfg().phoneOpt=!el.checked;save();rfPaint()});
 document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.cap)return;const v=el.value.replace(/\D/g,"").slice(0,3);S.settings[el.dataset.cap]=v;save();rfPush();rfCheckPaint()});
 // Drag to reorder sections and questions (works with mouse and touch).
-let DRG=null;
+var DRG=null;
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-drag]");if(!h||!h.closest(".rfpanel"))return;e.preventDefault();
  const k=h.dataset.drag,sel=k==="q"?".rfq":".rfsec",row=h.closest(sel),box=row.parentElement,rows=[...box.querySelectorAll(":scope>"+sel)];
  DRG={k,sel,row,box,from:rows.indexOf(row),i:+h.dataset.i,y:e.clientY};row.classList.add("dragging");try{h.setPointerCapture(e.pointerId)}catch{}});
