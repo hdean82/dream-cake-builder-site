@@ -62,11 +62,16 @@ h1,h2,h3,.btn,summary{text-transform:none}
 .cmp thead small{display:block;font:500 13px Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}
 .cmp thead th.hl,.cmp td:nth-child(3){background:#fff5fa}.cmp td.no{color:#c9b3c0}.cmp td svg{margin:0 auto;display:block}
 .cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
-.faq{margin-top:40px;max-width:780px}.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+.faq{margin-top:40px}
+.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--rose-soft,#fde3f0);color:#9a1b5f;font-weight:700;font-size:17px;line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+@media(min-width:900px){.faq{display:grid;grid-template-columns:240px 1fr;column-gap:32px;align-items:start}.faq>h2{grid-column:1;grid-row:1 / span 12}.faq>details{grid-column:2}}
+@media(min-width:1000px){.plan .for{min-height:4.35em}}.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:10px}
 .faq summary{cursor:pointer;font-weight:600;font-size:16px}.faq p{color:var(--muted);line-height:1.6;margin:8px 0 0}
-.end{text-align:center;margin-top:44px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px 20px}
-.end h2{font-size:clamp(26px,3.2vw,34px);margin:0}.end p{color:var(--muted);margin:8px 0 16px}.end div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.end .btn{min-height:48px;padding:0 22px;font-weight:600}
+.pr .end{text-align:center;margin-top:44px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px 20px}
+.pr .end h2{font-size:clamp(26px,3.2vw,34px);margin:0}.pr .end p{color:var(--muted);margin:8px 0 16px}.pr .end div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pr .end .btn{min-height:48px;padding:0 22px;font-weight:600}
 @media(max-width:899px){.plans{max-width:520px;margin-left:auto;margin-right:auto}.plan.star{order:-1}}
 @media(max-width:600px){
 .pr{padding:66px 14px 60px}
@@ -101,13 +106,13 @@ h1,h2,h3,.btn,summary{text-transform:none}
    <a href="studio.html">Studio</a>
    <a href="shop.html#orders" data-team>Orders</a>
    <a href="shop.html#calendar" data-team>Calendar</a>
-   <a href="contact.html" aria-current="page">Contact</a>
+   <a href="contact.html">Contact</a>
    <a href="account.html" data-acct>Sign In</a>
-   <a class="btn primary sm cta" href="index.html#launch-list">Join Waitlist</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html" aria-current="page">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Join Waitlist</a></div>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Join Waitlist</a></div>
   </details>
  </div>
 </header>
@@ -136,21 +141,21 @@ h1,h2,h3,.btn,summary{text-transform:none}
    <ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The 3D Studio with every theme cake</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Unlimited saved designs</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Photos and printable proofs</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your logo as a watermark</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send for review: clients approve the design from a link</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI 3D toppers: 5 quick toppers and 2 picture designs a month</span></li></ul>
   </article>
   <article data-plan="orders" class="plan star">
-   <span class="pop">Most popular</span>
+   <span class="pop">Most Popular</span>
    <h3>Studio + Orders</h3><p class="for">Design, approval and your whole order book.</p>
    <div class="price" data-m="29" data-y="290"><b>$29</b><span>/month</span></div><p class="bnote" data-mt="Billed monthly" data-yt="$290 billed yearly">Billed monthly</p>
    <a class="btn primary" href="index.html#launch-list">Start free trial</a>
    <ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Everything in Studio</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Quotes and invoices with your logo and policies</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Customers, statements and a blacklist</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Calendar, cake requests and your online order form</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Automatic emails and payment reminders</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Recipe costing and shopping lists</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bring your customers and orders over from other software</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>More AI 3D toppers: 10 quick toppers and 5 picture designs a month</span></li></ul>
   </article>
   <article data-plan="business" class="plan soon">
-   <span class="pop soon">Coming soon</span>
+   <span class="pop soon">Coming Soon</span>
    <h3>Business</h3><p class="for">For growing cake businesses with their own brand.</p>
    <div class="price" data-m="49" data-y="490"><b>$49</b><span>/month</span></div><p class="bnote" data-mt="Billed monthly" data-yt="$490 billed yearly">Billed monthly</p>
    <a class="btn" href="index.html#launch-list">Get notified</a>
    <ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Everything in Studio + Orders</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your branding on emails and your order form: colors, fonts, cover photo, signature, and no Dream Cake Builder line</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f9a8cc"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#4b103d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Your gallery on your own web address</span></li></ul>
   </article>
   <article data-plan="bakery" class="plan soon">
-   <span class="pop soon">Coming soon</span>
+   <span class="pop soon">Coming Soon</span>
    <h3>Bakery</h3><p class="for">For bakeries with a storefront and a team.</p>
    <div class="price" data-m="89" data-y="890"><b>$89</b><span>/month</span></div><p class="bnote" data-mt="Billed monthly, per location" data-yt="$890 billed yearly, per location">Billed monthly, per location</p>
    <a class="btn" href="index.html#launch-list">Get notified</a>

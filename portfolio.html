@@ -32,7 +32,7 @@
 .cake .meta{font-size:12.5px;color:var(--muted)}
 .cake p{margin:2px 0 6px;font-size:13.5px}
 .cake .btn{margin-top:auto;align-self:flex-start}
-.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty{text-align:center;padding:32px 22px;color:var(--muted);background:var(--panel,#fffaf5);border:1px solid var(--line);border-radius:18px;max-width:520px;margin:28px auto;box-shadow:0 10px 30px -20px #4b103d55}
 .big{font-family:Fraunces,Georgia,serif;font-size:26px;color:var(--ink);margin-bottom:6px}
 .revs{margin:22px 0 10px}.revs h2{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0 0 4px}.revs .sum{color:var(--muted);margin:0 0 12px}.revs .sum b{color:#f2a900;letter-spacing:1px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.rcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -58,7 +58,7 @@
    <a href="shop.html#calendar" data-team>Calendar</a>
    <a href="contact.html">Contact</a>
    <a href="account.html" data-acct>Sign In</a>
-   <a class="btn primary sm cta" href="index.html#launch-list">Join Waitlist</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
@@ -101,18 +101,18 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
 
 (async()=>{
- if(!slug)return msg('Gallery not found','Check the link you were given.');
+ if(!slug)return msg('Gallery Not Found','Check the link you were given.');
  try{
   const r=await fetch(`${SB}/rest/v1/rpc/shop_portfolio`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug}),signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw 0;P=await r.json();
-  if(!P)return msg('Gallery coming soon','This cake artist hasn’t shared their gallery yet, but you can still ask about a cake.',true);
+  if(!P)return msg('Gallery Coming Soon','This cake artist hasn’t shared their gallery yet, but you can still ask about a cake.',true);
   document.title=`${P.business} · Cake gallery`;
   draw();
   fetch(`${SB}/rest/v1/rpc/shop_reviews_public`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.reviews&&j.reviews.length){RV=j.reviews;draw()}}).catch(()=>{});
   const paths=P.items.map(x=>x.path);
   if(paths.length){const s=await fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths}),signal:AbortSignal.timeout(15000)});
    if(s.ok){(await s.json()).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL});draw()}}
- }catch{msg('We couldn’t load the gallery','Please check your connection and try again.')}
+ }catch{msg('We Couldn’t Load the Gallery','Please check your connection and try again.')}
 })();
 }
 </script>

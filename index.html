@@ -32,6 +32,7 @@ body.hp{background-color:#fffaf9}
 .hero{padding:clamp(28px,5vw,64px) 0 var(--pad);background:linear-gradient(180deg,rgba(255,241,246,.55) 0%,rgba(255,250,249,.6) 100%)}
 .hero .wrap{display:grid;gap:clamp(28px,5vw,64px);align-items:center}
 @media(min-width:900px){.hero .wrap{grid-template-columns:1fr 1.05fr}}
+@media(max-width:900px){.mbeta~* .bsoon,body:has(.mbeta) .bsoon{display:none!important}}
 .bsoon{text-decoration:none;background:#c12c7e!important;color:#fff!important;border-color:#c12c7e!important;font-weight:600!important;box-shadow:0 6px 16px -6px #c12c7e99}.bsoon i{background:#fff!important}.bsoon b{text-decoration:underline;text-underline-offset:3px}
 .betaband{padding:36px 0;background:linear-gradient(180deg,#fde3f0,#fff4f9);border-top:1px solid #f3c9de;border-bottom:1px solid #f3c9de}
 .betaband .bbhead{display:flex;gap:16px;align-items:flex-start}.betaband .bbhead img{width:72px;height:72px;border-radius:18px;flex:0 0 auto;box-shadow:0 8px 20px -10px #9a1b5f88}
@@ -81,9 +82,10 @@ body.hp{background-color:#fffaf9}
 .hcake .hcplay{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);border-radius:999px;min-height:48px;padding:0 24px;font-weight:600;box-shadow:0 10px 24px #c12c7e55}
 .hcake .hchint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#fffffff0;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;pointer-events:none}
 .hcake.loading::after{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid #fff;border-top-color:var(--rose);animation:spin .9s linear infinite}
-@media(max-width:899px){.hcake{order:-1}}
+@media(max-width:899px){.hcake{order:-1}.hero .wrap>div:first-child{display:contents}.hero .wrap>div:first-child>.bsoon{order:-5;justify-self:start;align-self:flex-start}.hero h1{order:-4;margin-bottom:0}.hero .wrap>div:first-child>.lede{order:-3;margin-top:0}}
 @media(prefers-reduced-motion:reduce){.hcake img.poster{transition:none}}
 .realsec .cmpbox{max-width:760px;margin-top:28px}
+@media(min-width:1000px){.realsec .wrap{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);column-gap:56px;align-items:center}.realsec .wrap>h2,.realsec .wrap>.lede{grid-column:1}.realsec .cmpbox{display:contents}.realsec .pair{grid-column:2;grid-row:1 / span 4}.realsec #cmptabs{grid-column:1;align-self:start;margin-top:18px}.realsec .wrap>h2{align-self:end}}
 /* real cake next to its 3D design */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pair figure{margin:0;position:relative}
@@ -306,7 +308,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
  <section class="hero">
   <div class="wrap">
    <div>
-    <a class="soon bsoon" href="beta#apply"><i></i>Now picking Beta Artists · <b>Apply</b></a>
+    <a class="soon bsoon" href="beta#apply"><i></i>Now Picking Beta Artists · <b>Apply</b></a>
     <h1>Show your client the cake before you bake it.</h1>
     <p class="lede">Design cakes in 3D, send your client one link, and get their approval on any phone. No more guessing from sketches.</p>
     <form class="join" data-launch novalidate>
