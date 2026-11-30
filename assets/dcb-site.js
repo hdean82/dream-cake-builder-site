@@ -563,15 +563,15 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 // One app menu: signed-in cake artists (owner or beta) see the same menu everywhere, in the same order as Orders.
 (() => {
   const MENU = [
-    ['Overview', [['shop.html#today', 'Today']]],
-    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#new-order', 'New Order'], ['shop.html#calendar', 'Calendar']]],
+    ['Overview', [['shop.html#today', 'Today'], ['community.html', 'Community']]],
+    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#new-order', 'New Order'], ['shop.html#calendar', 'Calendar'], ['shop.html#bake', 'Bake Sheet']]],
     ['Customers', [['shop.html#customers', 'Customers'], ['shop.html#requests', 'Order Requests'], ['shop.html#messages', 'Messages'], ['shop.html#reqform', 'Order Form']]],
     ['Design', [['studio.html', 'Studio'], ['shop.html#portfolio', 'Portfolio']]],
-    ['Kitchen', [['shop.html#bake', 'Bake Sheet'], ['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
+    ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
     ['Storefront', [['shop.html#counter', 'Storefront']]],
     ['Business', [['shop.html#money', 'Money'], ['shop.html#lists', 'Lists & Reports']]],
     ['Settings', [['shop.html#preferences', 'Studio Settings'], ['shop.html#events', 'Event Types'], ['shop.html#emails', 'Email Templates'], ['account.html', 'Account Settings']]],
-    ['More', [['community.html', 'Community'], ['shop.html#help', 'Help & Guides'], ['shop.html#tools', "Baker's Tools"], ['index.html', 'Home'], ['contact.html', 'Contact']]],
+    ['More', [['shop.html#help', 'Help & Guides'], ['shop.html#tools', "Baker's Tools"], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(s && s.access_token); } catch (e) { return false; } };
