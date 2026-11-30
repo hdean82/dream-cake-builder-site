@@ -91,6 +91,30 @@ html.lk.cardon .req-card{border:1px solid var(--line);border-radius:20px;box-sha
 /* Business branding on the order form link: the artist's own page, not ours */
 html.lkpage .site-head,html.lkpage .site-foot,html.lkpage .mbeta,html.lkpage .dcb-drip{display:none!important}
 html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!important}html.lkpage body::before,html.lkpage body::after{display:none!important}
+[hidden]{display:none!important}
+/* Steps, review, estimate, calendar, 3D design */
+#rf.stp[data-cur="1"]>[data-step]:not([data-step="0"]):not([data-step="1"]),#rf.stp[data-cur="2"]>[data-step]:not([data-step="0"]):not([data-step="2"]),#rf.stp[data-cur="3"]>[data-step]:not([data-step="0"]):not([data-step="3"]),#rf.stp[data-cur="4"]>[data-step]:not([data-step="0"]):not([data-step="4"]){display:none!important}
+#rf:not(.stp) .stepbar,#rf:not(.stp) .stepnav,#rf:not(.stp) .rvw{display:none!important}
+.stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:4px 0 14px;padding:0}
+.stepbar li{margin:0}.stepbar button{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;font:600 12px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer}
+.stepbar button::before{content:"";display:block;width:100%;height:5px;border-radius:9px;background:var(--line)}
+.stepbar li.past button::before,.stepbar li.on button::before{background:var(--lk-accent,var(--rose))}.stepbar li.on button{color:var(--lk-accent,var(--rose-ink))}
+.stepnav{display:flex;align-items:center;gap:10px;margin:16px 0 4px}.stepnav .grow{flex:1;min-width:0}.stepnav .btn{min-width:96px}
+.stepmsg{margin:10px 0 0;color:#b3261e;font-size:14px}.stepmsg:empty{display:none}
+.est{font-size:13.5px;color:var(--ink)}.est:empty{display:none}.est b{color:var(--lk-accent,var(--rose-ink))}
+.estbar{margin:10px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;font-size:13.5px}.estbar:has(.est:empty){display:none}.estbar small{display:block;color:var(--muted);font-size:12px}
+.rvw .rvrow{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.rvw .rvrow span{color:var(--muted);font-size:13px}.rvw .rvrow b{font-weight:500;white-space:pre-wrap;word-break:break-word}.rvw .rvrow .linkish{font-size:13px}
+.rvest{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--lk-accent,var(--rose)) 10%,#fff);font-size:14.5px}.rvest small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}#rf.stp .estbar{display:none}
+.calhid{position:absolute!important;opacity:0;pointer-events:none;width:1px!important;height:1px!important}
+.cal{border:1px solid var(--line);border-radius:14px;padding:8px;background:#fff;max-width:360px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.calh b{font-size:14.5px}.calh button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}.calh button:disabled{opacity:.35;cursor:default}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cdow{font-size:11.5px;color:var(--muted);padding:2px 0}
+.cd{aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:#f3fbf8;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
+.cd:hover{border-color:var(--lk-accent,var(--rose))}.cd.full{background:#fde8e8;color:#b3261e;text-decoration:line-through}.cd.past{background:none;color:#c9bdc4;cursor:default}
+.cd.on{background:var(--lk-accent,var(--rose));color:#fff;text-decoration:none}
+.calk{display:flex;gap:12px;flex-wrap:wrap;margin:8px 2px 0;font-size:12px;color:var(--muted)}.calk .k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:#f3fbf8;border:1px solid #cfe9e1}.calk .k.full{background:#fde8e8;border-color:#f3c2c2}.calk .k.past{background:#fff;border-color:var(--line)}
+.s3d{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--lk-accent,var(--rose)) 6%,#fff)}.s3d .fine{margin:0;flex:1 1 200px}.s3d .ok{flex-basis:100%;font-size:13.5px;color:#0f6b5c}.s3d .ok:empty{display:none}
 </style>
 </head>
 <body class="custpage">
@@ -208,7 +232,7 @@ function form(){
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
  </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Order form by Dream Cake Builder</a></p>`:''}`;
- drawPics();sizeUp();draftInit();pkgImgs();
+ drawPics();sizeUp();draftInit();pkgImgs();formUpgrade();
 }
 // Package photos come from the artist's portfolio; signed links let the customer's browser load them.
 async function pkgImgs(){const els=[...document.querySelectorAll('[data-pkimg]')];if(!els.length)return;
@@ -259,7 +283,7 @@ function slotPick(){const w=$('ptWrap');return !!w&&!w.hidden}
 function timeLabel(){const h=handoff();return h==='Delivery'?'Delivery time':h==='Pickup'?'Pickup time':'Time needed'}
 function tSync(){const t=$('tWrap'),d=$('daWrap');if(t){t.hidden=slotPick();const l=t.querySelector('label');if(l)l.innerHTML=esc(timeLabel())+req(1)}if(d)d.hidden=handoff()!=='Delivery';const dw=$('dlvWrap');if(dw)dw.hidden=handoff()!=='Delivery';const dt=$('dothWrap');if(dt)dt.hidden=!otherContact()}
 function otherContact(){const el=document.querySelector('[data-q="f_dwho"]');return handoff()==='Delivery'&&!!el&&el.value==='Someone else'}
-function shown(q){if(q.id==='f_time')return !slotPick();if(q.sec==='_tiers')return true;if(q.sec==='_delivery')return handoff()==='Delivery';if(q.sec==='_dother')return otherContact();if(!q.sec||q.sec==='_event')return true;if(q.sec==='_pick')return false;const s=F().secs.find(x=>x.id===q.sec);if(!s)return true;if(s.mode==='pick')return picked.has(s.id);if(s.mode==='delivery')return handoff()==='Delivery';return true}
+function shown0(q){if(q.id==='f_time')return !slotPick();if(q.sec==='_tiers')return true;if(q.sec==='_delivery')return handoff()==='Delivery';if(q.sec==='_dother')return otherContact();if(!q.sec||q.sec==='_event')return true;if(q.sec==='_pick')return false;const s=F().secs.find(x=>x.id===q.sec);if(!s)return true;if(s.mode==='pick')return picked.has(s.id);if(s.mode==='delivery')return handoff()==='Delivery';return true}
 function answers(){const c=F(),out=(info.questions||[]).map(q=>{let v='';if(!shown(q))return{id:q.id,q:q.q,a:'',required:false};if(q.type==='multi'){v=[...document.querySelectorAll(`input[data-qm="${CSS.escape(q.id)}"]:checked`)].map(x=>x.value).join(', ')}else if(q.type==='yes'){const x=document.querySelector(`input[data-q="${CSS.escape(q.id)}"]:checked`);v=x?x.value:''}else if(q.tiers&&tierN()>1){const n=tierN(),vals=[];for(let k=1;k<=n;k++){const s=document.querySelector(`select[data-tqi="${CSS.escape(q.id)}"][data-tier="${k}"]`);vals.push(`Tier ${k}${k===1?' (bottom)':''}: ${s&&s.value?s.value:'Not sure'}`)}v=vals.some(x=>!/Not sure$/.test(x))?vals.join(' · '):''}else{const el=document.querySelector(`[data-q="${CSS.escape(q.id)}"]`);v=el?el.value.trim():'';if(q.type==='time'&&/^\d\d:\d\d$/.test(v)){const[h,m]=v.split(':').map(Number);v=`${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}}return{id:q.id,q:q.q,a:v,required:q.required}});
  const tn=out.find(a=>a.id==='f_tiers');if(tn&&(!tn.a||tn.a==='1'))tn.a='';
  const pk=out.find(a=>a.id==='f_pick');if(pk)pk.a=c.secs.filter(s=>s.mode==='pick'&&picked.has(s.id)).map(s=>s.title+(s.price?` (${s.price})`:'')).join(', ');return out}
@@ -296,8 +320,9 @@ document.addEventListener('submit',async e=>{
   let pass=null;try{pass=window.DCBGuard?await DCBGuard.pass('request'):null}catch(ge){throw ge}
   const r=await rpc('shop_submit_request',{p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:details||'(No details given)',p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a}))});
   if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.message||'send failed')}
-  try{const rid=await r.clone().json();if(typeof rid==='string')fetch(`${SUPABASE_URL}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}catch{}
+  try{const rid=await r.clone().json();if(typeof rid==='string'){fetch(`${SUPABASE_URL}/functions/v1/shop-request-copy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid}),keepalive:true}).catch(()=>{})}if(typeof rid==='string')fetch(`${SUPABASE_URL}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}catch{}
   try{localStorage.removeItem(DKEY())}catch{}
+  track('send');STEP=1;
   const PT=BRANDED()&&info.pro&&info.form&&info.form.look||{};const go=/^https:\/\/[^\s"'<>]+$/.test(PT.redirect||'')?PT.redirect:'';
   app.innerHTML=`<div class="done"><div class="big">${esc(PT.thanksTitle||'Request sent!')}</div><p class="muted" style="white-space:pre-wrap">${PT.thanks?esc(PT.thanks.replace(/\{name\}/g,name.split(' ')[0])):`Thank you, ${esc(name.split(' ')[0])}. ${esc(info.business)} will reply to ${esc(email)} soon.`}</p>${go?`<p><a class="btn primary" href="${esc(go)}" target="_top">Continue</a></p>`:''}</div>`;sizeUp();
   if(go)setTimeout(()=>{try{window.top.location.href=go}catch(e){location.href=go}},2500);
@@ -305,6 +330,96 @@ document.addEventListener('submit',async e=>{
  finally{busy=false}
 });
 
+// ---------- Order form extras: steps with a review, price estimate, availability calendar, show-only-if questions, 3D design, form stats
+let STEP=1;const STEPS=['Your Details','Your Event','Your Cake','Review'];
+const qEl=id=>document.querySelector(`[data-q="${CSS.escape(id)}"],[data-qm="${CSS.escape(id)}"],[data-tqi="${CSS.escape(id)}"]`);
+const stepOf=el=>{const w=el&&el.closest('[data-step]');return w?+w.dataset.step||3:3};
+const pnum=v=>{const m=String(v||'').replace(/,/g,'').match(/(\d+(?:\.\d{1,2})?)/);return m?+m[1]:0};
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');
+function formUpgrade(){const f=$('rf');if(!f)return;const c=F();
+ condSync();calInit();if(c.studio!==false)studioBtn();
+ const old=f.querySelector('.estbar');if(!old){const r=$('rmsg');if(r)r.insertAdjacentHTML('beforebegin','<div class="estbar"><span class="est"></span><small>An estimate from the listed prices. Your quote has the final price.</small></div>')}
+ if(c.steps!==false&&!f.classList.contains('stp'))stepsInit(f);
+ estUpdate();sizeUp()}
+// Steps: tag every part of the form with the step it belongs to, then show one step at a time.
+function stepsInit(f){let s=1;
+ for(const el of [...f.children]){if(el.matches('h2.sh')&&/your event/i.test(el.textContent))s=2;else if(s===2&&el.matches('h2.sh,.rsec,.like,.pkgs,.picks,.s3d'))s=3;if(el.matches('.trap'))s=4;el.dataset.step=s}
+ f.insertAdjacentHTML('afterbegin',`<ol class="stepbar" data-step="0" aria-label="Steps">${STEPS.map((t,i)=>`<li data-n="${i+1}"><button type="button" data-go="${i+1}">${t}</button></li>`).join('')}</ol>`);
+ for(let n=1;n<=3;n++){const els=f.querySelectorAll(`:scope>[data-step="${n}"]`),last=els[els.length-1];if(!last)continue;
+  last.insertAdjacentHTML('afterend',`<p class="stepmsg" data-step="${n}" role="alert"></p><div class="stepnav" data-step="${n}">${n>1?`<button type="button" class="btn" data-go="${n-1}">Back</button>`:''}<span class="grow est"></span><button type="button" class="btn primary" data-go="${n+1}">Next: ${STEPS[n]}</button></div>`)}
+ const trap=f.querySelector(':scope>.trap');if(trap)trap.insertAdjacentHTML('beforebegin','<div class="rvw" data-step="4"><h2 class="sh">Review Your Request</h2><div id="rvwBody"></div></div>');
+ const sub=f.querySelector(':scope>button[type=submit]');if(sub)sub.insertAdjacentHTML('beforebegin','<div class="stepnav" data-step="4" style="margin:0 0 8px"><button type="button" class="btn" data-go="3">Back</button></div>');
+ f.classList.add('stp');stepShow(Math.min(STEP,4),true)}
+function stepShow(n,quiet){const f=$('rf');if(!f)return;STEP=n;f.dataset.cur=n;
+ f.querySelectorAll('.stepbar li').forEach(li=>{const k=+li.dataset.n;li.classList.toggle('on',k===n);li.classList.toggle('past',k<n);li.querySelector('button').setAttribute('aria-current',k===n?'step':'false')});
+ f.querySelectorAll('.stepmsg').forEach(m=>m.textContent='');if(n===4){const b=$('rvwBody');if(b)b.innerHTML=reviewHtml()}
+ estUpdate();sizeUp();if(quiet)return;
+ if(EMBED&&parent!==window){try{parent.postMessage({type:'dcb-form-top'},'*')}catch(e){}}else{const top=f.getBoundingClientRect().top+scrollY-12;if(top<scrollY)scrollTo({top,behavior:'smooth'})}}
+function stepGo(n){const f=$('rf');if(!f||!f.classList.contains('stp'))return;n=Math.max(1,Math.min(4,n));
+ if(n>STEP&&!PREVIEW){for(let k=STEP;k<n;k++){const bad=stepCheck(k);if(bad){if(k!==STEP)stepShow(k);const m=f.querySelector(`.stepmsg[data-step="${k}"]`);if(m)m.textContent=bad[0];if(bad[1]&&bad[1].focus)try{bad[1].focus({preventScroll:false})}catch(e){}sizeUp();return}}}
+ stepShow(n)}
+function stepCheck(n){const cf=F().f,v=id=>($(id)&&$(id).value||'').trim();
+ if(n===1){if(!v('f-first'))return['Please add your first name.',$('f-first')];if(!v('f-last'))return['Please add your last name.',$('f-last')];
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('f-email')))return['Please add a valid email.',$('f-email')];if($('f-phone')&&v('f-phone').replace(/\D/g,'').length<7)return['Please add your phone number.',$('f-phone')]}
+ if(n===2){const d=v('f-date');if(!WAIT&&!d)return['Please pick your event date.',$('cal')];if(d&&isFull(d)&&!WAIT)return['That date is fully booked. Pick another date, or join the waitlist for it below the calendar.',$('cal')];
+  if(d&&d<leadMin())return[`Please pick a date at least ${+F().minDays} day${+F().minDays===1?'':'s'} from today.`,$('cal')];
+  if(slotPick()&&$('q-f_ptime')&&!v('q-f_ptime'))return['Please pick a pickup time.',$('q-f_ptime')];
+  if($('f-event')&&!v('f-event'))return['Please pick the occasion.',$('f-event')];
+  if(cf.servings.on&&cf.servings.req&&$('f-serv')&&!v('f-serv'))return['Please add how many servings.',$('f-serv')]}
+ if(n===3){if(cf.details.req&&!v('f-details'))return['Please tell us about your cake.',$('f-details')];if(cf.photos.on&&cf.photos.req&&!pics.length)return['Please add at least one inspiration photo.',null]}
+ const miss=answers().find(a=>a.required&&!a.a&&stepOf(qEl(a.id))===n);
+ return miss?[`Please answer: ${miss.id==='f_time'?timeLabel():miss.q}`,qEl(miss.id)]:null}
+function reviewHtml(){const v=id=>($(id)&&$(id).value||'').trim(),rows=[];
+ rows.push([1,'Name',[v('f-first'),v('f-last')].filter(Boolean).join(' ')],[1,'Email',v('f-email')],[1,'Phone',v('f-phone')]);
+ const d=v('f-date');rows.push([2,'Event Date',d?new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(WAIT&&isFull(d)?' (waitlist)':''):'']);
+ const ev=$('f-event');if(ev&&ev.value)rows.push([2,'Occasion',ev.options[ev.selectedIndex].text]);rows.push([2,'Servings',v('f-serv')]);
+ answers().filter(a=>a.a&&a.id!=='f_tiers').forEach(a=>rows.push([stepOf(qEl(a.id)),a.id==='f_time'?timeLabel():a.q,/^\d\d:\d\d$/.test(a.a)?t12s(a.a):a.a]));
+ rows.push([3,'About Your Cake',v('f-details')]);if(pics.length)rows.push([3,'Photos',`${pics.length} attached`]);
+ const e=estCalc();
+ return rows.filter(r=>r[2]).map(([s,k,val])=>`<div class="rvrow"><span>${esc(k)}</span><b>${esc(val)}</b><button type="button" class="linkish" data-go="${s}">Edit</button></div>`).join('')+(F().estimate!==false&&e.total>0?`<div class="rvest">${e.base?'Estimated total':'Extras so far'}: <b>${money(e.total)}</b><small>An estimate from the listed prices. Your quote has the final price.</small></div>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rf [data-go]');if(!b)return;e.preventDefault();stepGo(+b.dataset.go)});
+// Price estimate: chosen menu cake or package, picked extras, and choices priced like "Pistachio (+$5)".
+function estCalc(){const c=F();let base=0,extra=0;
+ const mn=document.querySelector('#rf input[name="mnu"]:checked');if(mn&&mn.value!==''){const k=+mn.value,m=(c.menu||[])[k];if(m){const on=document.querySelector(`.mnus [data-mz^="${k}:"].on`),z=(m.sizes||[])[on?+on.dataset.mz.split(':')[1]:0];if(z)base+=+z.p||0}}
+ const pk=document.querySelector('#rf input[name="pkg"]:checked');if(pk&&pk.value){const p=(c.packages||[]).find(x=>x.name===pk.value);if(p)base+=pnum(p.price)}
+ (c.secs||[]).forEach(s=>{if(s.mode==='pick'&&picked.has(s.id)&&s.price)extra+=pnum(s.price)});
+ document.querySelectorAll('#rf select,#rf input[data-qm]:checked').forEach(el=>{if(el.closest('[hidden]'))return;const m=String(el.value||'').match(/\(\+\s*\$?\s*(\d+(?:\.\d{1,2})?)\)\s*$/);if(m)extra+=+m[1]});
+ return{base,extra,total:base+extra}}
+function estUpdate(){const on=F().estimate!==false,e=on?estCalc():{total:0},t=e.total>0?`${e.base?'Estimate':'Extras'}: <b>${money(e.total)}</b>`:'';document.querySelectorAll('#rf .est').forEach(x=>x.innerHTML=t)}
+// Show-only-if questions
+function ansOf(id){const ms=[...document.querySelectorAll(`input[data-qm="${CSS.escape(id)}"]:checked`)].map(x=>x.value);if(ms.length)return ms;const r=document.querySelector(`input[type=radio][data-q="${CSS.escape(id)}"]:checked`);if(r)return[r.value];
+ const el=document.querySelector(`[data-q="${CSS.escape(id)}"]:not([type=radio])`);if(el&&el.value)return[el.value];return[...document.querySelectorAll(`select[data-tqi="${CSS.escape(id)}"]`)].map(x=>x.value).filter(Boolean)}
+function condOk(si,depth){if(!si||!si.q)return true;if((depth||0)>5)return true;const t=(info.questions||[]).find(q=>q.id===si.q);if(t&&t.showIf&&!condOk(t.showIf,(depth||0)+1))return false;const v=ansOf(si.q);return si.a?v.includes(si.a):v.length>0}
+function condSync(){(info.questions||[]).forEach(q=>{if(!q.showIf)return;const el=qEl(q.id),w=el&&el.closest('.field');if(w){const was=w.hidden;w.hidden=!condOk(q.showIf);if(was!==w.hidden)sizeUp()}})}
+function shown(q){if(q.showIf&&!condOk(q.showIf))return false;return shown0(q)}
+document.addEventListener('change',e=>{if(!e.target.closest||!e.target.closest('#rf'))return;condSync();estUpdate()});
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#rf'))return;condSync()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rf .mnus,#rf .pkgs,#rf .pick'))setTimeout(estUpdate,0)});
+// Availability calendar: open days, booked days (waitlist) and days that are too soon.
+let calM='';const p2=n=>String(n).padStart(2,'0');
+function calInit(){const inp=$('f-date');if(!inp||$('cal'))return;inp.classList.add('calhid');inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');
+ inp.insertAdjacentHTML('afterend','<div class="cal" id="cal" tabindex="-1"></div>');calM=(inp.value||leadMin()).slice(0,7);calDraw();
+ inp.addEventListener('input',()=>{if(inp.value)calM=inp.value.slice(0,7);calDraw()})}
+function calDraw(){const box=$('cal'),inp=$('f-date');if(!box||!inp)return;const[y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),min=leadMin(),sel=inp.value,now=new Date(),thisM=now.getFullYear()+'-'+p2(now.getMonth()+1);
+ let h=`<div class="calh"><button type="button" data-cm="-1" aria-label="Previous month"${calM<=thisM?' disabled':''}>‹</button><b>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div><div class="calg">${['S','M','T','W','T','F','S'].map(d=>`<span class="cdow" aria-hidden="true">${d}</span>`).join('')}`;
+ for(let i=0;i<first.getDay();i++)h+='<span></span>';
+ for(let d=1;d<=n;d++){const ds=`${y}-${p2(m)}-${p2(d)}`,past=ds<min,full=!past&&isFull(ds),lab=new Date(ds+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+(full?', fully booked':past?', not available':'');
+  h+=`<button type="button" class="cd${past?' past':''}${full?' full':''}${ds===sel?' on':''}" data-cd="${ds}"${past?' disabled':''} aria-label="${esc(lab)}" aria-pressed="${ds===sel}">${d}</button>`}
+ h+=`</div><div class="calk"><span><i class="k"></i>Open</span>${(info.full_dates||[]).length?'<span><i class="k full"></i>Booked (Waitlist)</span>':''}<span><i class="k past"></i>Not Available</span></div>`;box.innerHTML=h;sizeUp()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cal [data-cm],#cal [data-cd]');if(!t)return;e.preventDefault();
+ if(t.dataset.cm){const[y,m]=calM.split('-').map(Number),d=new Date(y,m-1+(+t.dataset.cm),1);calM=d.getFullYear()+'-'+p2(d.getMonth()+1);calDraw();return}
+ const inp=$('f-date');inp.value=t.dataset.cd;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const s=document.querySelector(`#cal [data-cd="${t.dataset.cd}"]`);if(s)s.focus()});
+// Design It in 3D: opens the Studio; its Attach button sends a picture and a description back here.
+function studioBtn(){if($('d3Btn'))return;const det=$('f-details'),w=det&&det.closest('.field');if(!w)return;
+ w.insertAdjacentHTML('beforebegin','<div class="s3d"><button type="button" class="btn" id="d3Btn">🎂 Design It in 3D</button><p class="fine">Optional. Build your cake in our 3D studio, then attach it to this request.</p><div class="ok" id="d3Ok"></div></div>')}
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#d3Btn'))return;const w=window.open(`studio.html?attach=1&shop=${encodeURIComponent(slug||'')}`,'dcbstudio');if(!w){const o=$('d3Ok');if(o)o.textContent='Your browser blocked the new tab. Allow pop-ups for this site and tap again.'}});
+addEventListener('message',async e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='dcb-studio-design'||!$('rf'))return;const d=e.data;
+ try{if(typeof d.img==='string'&&/^data:image\/(jpeg|png);base64,/.test(d.img)&&d.img.length<4e6){const blob=await (await fetch(d.img)).blob();const old=pics.findIndex(p=>p.d3);const it={blob,url:URL.createObjectURL(blob),d3:true};if(old>=0)pics[old]=it;else if(pics.length<8)pics.unshift(it);else pics[0]=it;drawPics()}}catch(err){}
+ const det=$('f-details');if(det&&typeof d.summary==='string'){const sm=d.summary.slice(0,1500),cur=det.value.replace(/\n*3D design[\s\S]*$/,'').trim();det.value=(cur?cur+'\n\n':'')+sm;det.dispatchEvent(new Event('input',{bubbles:true}))}
+ const o=$('d3Ok');if(o)o.textContent='✓ Your 3D design is attached. Its picture is with your photos and its details are in the box below.';sizeUp()});
+// Form stats for the artist: opened, started and sent (once each per visit).
+function track(kind){if(PREVIEW||!slug)return;const k='dcb-ft:'+slug+':'+kind;try{if(kind!=='send'&&sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}rpc('shop_form_track',{p_slug:slug,p_kind:kind}).catch(()=>{})}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#rf'))track('start')},{passive:true});
 if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='dcb-form-preview')return;const nx=JSON.stringify(e.data.info);if(nx===lastPv)return;lastPv=nx;
   const keep={};document.querySelectorAll('#rf input:not([type=file]):not([type=radio]):not([type=checkbox]),#rf select,#rf textarea').forEach(x=>{const k=x.id||x.dataset.q;if(k&&x.value)keep[k]=x.value});document.querySelectorAll('#rf input[type=radio]:checked').forEach(x=>keep['r:'+x.name]=x.value);
   const y=scrollY;info=e.data.info;picked=new Set([...picked].filter(id=>(info.form&&info.form.secs||[]).some(s=>s.id===id)));form();
@@ -316,7 +431,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
  try{const r=await rpc('shop_form_info',{p_slug:slug});if(!r.ok)throw 0;info=await r.json();
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
   if(!info.accepting)return closed(`${info.business} isn't taking requests right now`,'Please check back soon or contact them directly.');
-  form();
+  form();track('open');
   if(info.business)document.title='Order a cake from '+info.business;
   rpc('shop_reviews_public',{p_slug:slug}).then(r=>r.ok?r.json():null).then(j=>{const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(!R.length||!app.querySelector('#rf'))return;
    const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.filter(x=>+x.rating>=4&&x.body).slice(0,2);
