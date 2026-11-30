@@ -69,7 +69,7 @@ html.lk.f-box .req-card :is(input[type=text],input[type=email],input[type=tel],i
 html.lk.f-line .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){background:transparent;border:0;border-bottom:1.5px solid var(--line);border-radius:0!important;padding-left:2px}
 html.lk.f-soft .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){background:color-mix(in srgb,var(--lk-ink) 6%,transparent);border:1px solid transparent}
 html.lk .req-card :is(input,select,textarea):focus{outline:2px solid var(--lk-accent);outline-offset:1px}
-.brandline{text-align:center;font-size:12px;margin:14px 0 2px;opacity:.75}.brandline a{color:inherit}
+.brandline{text-align:center;font-size:12px;margin:16px 0 2px}.brandline a{position:relative;display:inline-flex;align-items:center;gap:4px;padding:6px 16px;border-radius:999px;background:#fde3f0;border:1px solid #f6c3da;color:#8f1f5c;text-decoration:none;font-weight:500;transition:transform .15s}.brandline a:hover{transform:translateY(-1px)}.brandline b{font-weight:700}.brandline .sp{position:absolute;width:9px;height:3px;border-radius:3px}.brandline .sp.a{left:-6px;top:4px;background:#77d8cf;transform:rotate(-30deg)}.brandline .sp.b{left:-2px;bottom:2px;background:#ffd458;transform:rotate(25deg)}.brandline .sp.c{right:-6px;top:3px;background:#b798e6;transform:rotate(35deg)}.brandline .sp.d{right:-3px;bottom:3px;background:#f77fbd;transform:rotate(-20deg)}
 .cover{margin:-4px -4px 16px;border-radius:14px;overflow:hidden;aspect-ratio:3/1;background:#f6e8ef}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover.whole{aspect-ratio:auto;background:none;border-radius:0}.cover.whole img{height:auto;max-height:420px;object-fit:contain}
 .flogo{display:block;max-height:90px;max-width:240px;width:auto;margin:0 0 12px}html.lk .req-card:has(.rtop[style*="center"]) .flogo{margin:0 auto 12px}
 html.lk.bs-outline .btn.primary{background:transparent;color:var(--lk-accent);border:2px solid var(--lk-accent)}html.lk.bs-soft .btn.primary{background:color-mix(in srgb,var(--lk-accent) 16%,transparent);color:var(--lk-accent);border-color:transparent}
@@ -236,7 +236,7 @@ function form(){
   <div id="rmsg" role="status" aria-live="polite"></div>
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
- </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Order form by Dream Cake Builder</a></p>`:''}`;
+ </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener"><i class="sp a"></i><i class="sp b"></i>✨ Sprinkled With Love by <b>Dream Cake Builder</b><i class="sp c"></i><i class="sp d"></i></a></p>`:''}`;
  drawPics();sizeUp();draftInit();pkgImgs();formUpgrade();
 }
 // Package photos come from the artist's portfolio; signed links let the customer's browser load them.
