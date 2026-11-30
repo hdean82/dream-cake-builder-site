@@ -14,6 +14,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 import { careCardPdf, cleanCard, fileAttachments } from "./attach.ts";
+import { dcbMail } from "./dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const okOrigin = (o: string | null) =>
@@ -30,9 +31,9 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+// Alerts to artists use Dream Cake Builder's own email look.
 function shell(title: string, inner: string, button?: [string, string]) {
-  const t = `<div class="e-ac" style="font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;color:#c12c7e;margin:0 0 10px">${esc(title)}</div>`;
-  return frame({ accent: "#c12c7e", biz: "Dream Cake Builder", logo: false, inner: t + inner + (button ? `<p style="margin:18px 0 8px">${btn(button[1], button[0], "#c12c7e")}</p>` : ""),
+  return dcbMail({ pre: title, title, body: inner, button, help: false,
     foot: "Dream Cake Builder · Turn these emails off in Orders → Studio Settings → Notifications" });
 }
 
@@ -263,7 +264,7 @@ Deno.serve(async (req) => {
       const label = `${n.kind === "invoice" ? "invoice" : "quote"} #${n.no}`;
       const subject = `${n.name} ${what} ${label}`;
       const inner = `<p style="margin:0 0 10px"><b>${esc(n.name)}</b> ${what} ${esc(label)}${n.total ? ` (${esc(n.total)})` : ""}.</p>${n.message ? `<blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px">${esc(n.message)}</blockquote>` : ""}`;
-      await send(who.to, subject, shell(subject, inner, ["Open the order", SITE + "/shop.html#orders"]),
+      await send(who.to, subject, shell(subject, inner, ["Open the Order", SITE + "/shop.html#orders"]),
         `${n.name} ${what} ${label}.${n.message ? `\n\n"${n.message}"` : ""}\n\nOpen Orders: ${SITE}/shop.html#orders`, `quote/${p.token}/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
     }
@@ -307,7 +308,7 @@ Deno.serve(async (req) => {
       const stars = "★".repeat(n.rating) + "☆".repeat(5 - n.rating);
       const subject = `${n.name} left you a ${n.rating}-star review`;
       const inner = `<p style="margin:0 0 6px;font-size:20px;color:#e0a100;letter-spacing:2px">${stars}</p><p style="margin:0 0 10px"><b>${esc(n.name)}</b>${n.cake ? ` · ${esc(n.cake)}` : ""}</p>${n.body ? `<blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px;white-space:pre-wrap">${esc(n.body)}</blockquote>` : ""}<p style="margin:12px 0 0;color:#79536e;font-size:13px">Tap Show in Reviews to put it on your gallery page, order form and quotes.</p>`;
-      await send(who.to, subject, shell(subject, inner, ["See your reviews", SITE + "/shop.html#portfolio"]),
+      await send(who.to, subject, shell(subject, inner, ["See Your Reviews", SITE + "/shop.html#portfolio"]),
         `${subject}\n\n${stars}\n${n.body || ""}\n\nSee your reviews: ${SITE}/shop.html#portfolio`, `review/${p.slug}/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
     }
@@ -344,7 +345,7 @@ Deno.serve(async (req) => {
         (n.details ? `<p style="white-space:pre-wrap;margin:10px 0 0">${esc(n.details)}</p>` : "");
       const title = bl ? `Blacklisted customer: new cake request from ${n.name}` : `New cake request from ${n.name}`;
       const warn = bl ? `<div style="background:#b3261e;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 10px"><b>This customer is on your blacklist.</b> Not allowed to order${bl.blReason ? ": " + esc(bl.blReason) : "."}</div>` : "";
-      await send(who.to, title, shell(title, warn + inner, ["See the request", SITE + "/shop.html#requests"]),
+      await send(who.to, title, shell(title, warn + inner, ["See the Request", SITE + "/shop.html#requests"]),
         (bl ? `BLACKLISTED CUSTOMER${bl.blReason ? " (" + bl.blReason + ")" : ""}\n\n` : "") + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${n.details || ""}\n\nSee it: ${SITE}/shop.html#requests`, `request/${p.id}`);
       return respond(200, { ok: true });
     }
@@ -372,7 +373,7 @@ Deno.serve(async (req) => {
       const row = (h: string, b: string) => `<div style="border-top:1px solid #eed3e3;padding:8px 0"><b>${h}</b>${b ? `<br><span style="color:#79536e">${b}</span>` : ""}</div>`;
       const inner = (reps.length ? `<p style="margin:0 0 6px"><b>Reported</b></p>` + reps.map((r: any) => row(esc(r.title || "A comment"), esc([r.comment ? `“${r.comment}”` : "", r.reason ? "Reason: " + r.reason : "", "Reported by " + r.reporter].filter(Boolean).join(" · ")))).join("") : "") +
         (pend.length ? `<p style="margin:12px 0 6px"><b>First posts from new members</b></p>` + pend.map((r: any) => row(esc(r.title || (r.kind === "photo" ? "Photo post" : "Post")), esc(r.author + (r.body ? " · " + r.body : "")))).join("") : "");
-      await send("support@dreamcakebuilder.com", subject, shell(subject, inner, ["Open the community", SITE + "/community.html#review"]),
+      await send("support@dreamcakebuilder.com", subject, shell(subject, inner, ["Open the Community", SITE + "/community.html#review"]),
         `${subject}\n\nOpen the community: ${SITE}/community.html#review`, `community/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
     }
