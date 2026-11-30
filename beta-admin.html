@@ -219,6 +219,6 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
-<script src="assets/dcb-site.js?v=m3" defer></script>
+<script src="assets/dcb-site.js?v=m4" defer></script>
 </body>
 </html>
