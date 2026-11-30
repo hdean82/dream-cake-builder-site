@@ -54,6 +54,8 @@ body.hp{background-color:#fffaf9}
 .join .stat{flex-basis:100%;font-size:14px;min-height:1px}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .alt{margin-top:16px;font-size:15px;color:var(--muted)}
+.hcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hcta .btn{min-height:50px;padding:0 22px;font-size:16px}@media(max-width:520px){.hcta .btn{flex:1 1 100%;justify-content:center}}
+.newsx{margin-top:18px;border-top:1px dashed #ffffff55;padding-top:14px}.newsx>summary{cursor:pointer;font-weight:600;color:#ffd6ea;list-style:none;display:flex;align-items:center;gap:8px}.newsx>summary:hover{color:#fff}.newsx>summary::-webkit-details-marker{display:none}.newsx>summary::after{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffffff26;font-size:15px;line-height:1}.newsx[open]>summary::after{content:"−"}.newsx form{margin-top:12px}
 .alt a{font-weight:600}
 /* sections */
 /* each section reads as its own panel */
@@ -311,14 +313,8 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <a class="soon bsoon" href="beta#apply"><i></i>Now Picking Beta Artists · <b>Apply</b></a>
     <h1>Show your client the cake before you bake it.</h1>
     <p class="lede">Design cakes in 3D, send your client one link, and get their approval on any phone. No more guessing from sketches.</p>
-    <form class="join" data-launch novalidate>
-     <label class="sr" for="hEmail">Email address</label>
-     <input id="hEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Your email">
-     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-     <button class="btn primary" type="submit">Join the waitlist</button>
-     <p class="stat" data-launch-status role="status" aria-live="polite"></p>
-    </form>
-    <p class="alt">Or <a href="studio.html">try the Studio now</a>. You get a free 15-minute preview while we get ready to launch: no account or download needed, and it runs in the web browser on your phone or computer. Pricing will be announced at launch.</p>
+    <div class="hcta"><a class="btn primary" href="beta#apply">★ Apply to Be a Beta Artist</a><a class="btn" href="studio.html">Try the Studio Free</a></div>
+    <p class="alt">The Studio runs in your web browser on any phone or computer, with a free 15-minute preview and nothing to download. Not ready to apply? <a href="#launch-list" data-open-news>Get launch news by email</a>.</p>
    </div>
    <figure class="hshot"><picture><source media="(max-width:899px)" srcset="assets/home/studio-hero-phone.webp?v=4" type="image/webp"><source media="(max-width:899px)" srcset="assets/home/studio-hero-phone.jpg?v=4"><source srcset="assets/home/studio-hero-desktop.webp?v=4" type="image/webp"><img src="assets/home/studio-hero-desktop.jpg?v=4" alt="Dream Cake Studio with the Blush Lambeth open: the 3D cake in the middle and the design tools beside it" width="1440" height="900" fetchpriority="high"></picture></figure>
   </div>
@@ -475,18 +471,21 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
  <section class="final" id="launch-list">
   <div class="wrap">
    <div class="panel">
-    <div><h2>Be first in the Studio</h2><p class="lede">Leave your email and we'll tell you the moment Dream Cake Studio opens, with a few sneak peeks along the way.</p></div>
+    <div><h2>Ready to Try It on Real Cakes?</h2><p class="lede">We're picking a small group of cake artists to use Dream Cake Builder on real orders before launch. Beta artists get early access and the founding price for life.</p>
+     <div class="hcta"><a class="btn primary" href="beta#apply">★ Apply to Be a Beta Artist</a></div></div>
+    <details class="newsx" id="newsBox"><summary>Not ready? Get launch news by email</summary>
     <form id="launchForm" novalidate>
-     <div class="join"><label class="sr" for="fEmail">Email address</label><input id="fEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"><button class="btn primary" type="submit">Join the waitlist</button></div>
+     <div class="join"><label class="sr" for="fEmail">Email address</label><input id="fEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"><button class="btn primary" type="submit">Get Launch News</button></div>
      <label class="check"><input name="news" type="checkbox"> Also send me occasional sneak peeks and product news.</label>
      <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
      <p id="launchStatus" role="status" aria-live="polite"></p>
      <p class="fine">You'll get a launch email. Product news is optional. See our <a href="privacy.html">privacy page</a>.</p>
-    </form>
+    </form></details>
    </div>
   </div>
  </section>
 </main>
+<script>(()=>{const open=()=>{const d=document.getElementById("newsBox");if(d)d.open=true};if(location.hash==="#launch-list")open();addEventListener("hashchange",()=>{if(location.hash==="#launch-list")open()});document.addEventListener("click",e=>{if(e.target.closest("[data-open-news]"))open()})})();</script>
 
 <footer class="site-foot">
  <div class="foot-in">

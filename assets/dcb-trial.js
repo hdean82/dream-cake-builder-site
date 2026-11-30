@@ -43,8 +43,8 @@
     const x = document.createElement('div');
     x.className = 'dcb-pvx';
     x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd">
-<h2 id="pvT">That's your free 15 minutes!</h2><p>Thanks for trying Dream Cake Studio. We're opening it to cake artists soon.</p><p>Join the waitlist to hear the moment it opens, or apply to be a Beta Artist and keep designing now.</p>
-<div class="acts"><a class="p" href="index.html#launch-list">Join the waitlist</a><a href="beta#apply">Become a Beta Artist</a></div>
+<h2 id="pvT">That's your free 15 minutes!</h2><p>Thanks for trying Dream Cake Studio. We're opening it to cake artists soon.</p><p>Apply to be a Beta Artist to keep designing now, or get launch news to hear the moment it opens.</p>
+<div class="acts"><a class="p" href="beta#apply">★ Apply to Be a Beta Artist</a><a href="index.html#launch-list">Get Launch News</a></div>
 <p class="small">Already a member? <a href="account.html?next=${encodeURIComponent('/studio.html')}">Sign in</a></p></div></div>`;
     document.body.appendChild(x);
     [...document.body.children].forEach(el => { if (el !== x) el.setAttribute('inert', ''); });
