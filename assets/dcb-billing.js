@@ -40,7 +40,7 @@
 .planbox{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
 .planbox .pn{font:700 20px/1.2 Fraunces,Georgia,serif;color:#4b103d}.planbox .ps{color:#6b4a62;font-size:14px;margin-top:3px}
 .planchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.planchips span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fde3f0;color:#9a1b5f}.planchips span.ok{background:#e3f5e8;color:#22703c}.planchips span.warn{background:#fff2d6;color:#7a5410}
-.planchips span.fbadge,.fbadge{background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a}.fnote{margin-top:8px;font-size:12.5px;line-height:1.45;color:#6b4a62;background:#fff8ef;border:1px solid #f4dfb8;border-radius:10px;padding:7px 10px;max-width:520px}
+.planchips span.fbadge{background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a}.planbox .fnote{margin-top:8px;font-size:12.5px;line-height:1.45;color:#6b4a62;background:#fff8ef;border:1px solid #f4dfb8;border-radius:10px;padding:7px 10px;max-width:520px}
 .planbtns{display:flex;flex-wrap:wrap;gap:8px}`;
   document.head.appendChild(css);
 
