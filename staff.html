@@ -76,7 +76,7 @@ async function start(){
  if(!s){signInForm('');return}
  $('outBtn').hidden=false;
  let me=[];try{me=await A.rpc('shop_staff_me')}catch{}
- if(!me.length){app.innerHTML=`<h1>No Bakery Yet</h1><div class="card"><p>This account isn't set up as staff for a bakery. Ask the bakery owner to invite <b>${esc((s.user||{}).email||'this email')}</b> from Studio Settings → Staff Logins.</p><p class="hint" style="margin:0">Bakery owner? Open <a href="shop.html" style="color:var(--rose-ink)">Orders</a> instead.</p></div>`;return}
+ if(!me.length){app.innerHTML=`<h1>No Bakery Yet</h1><div class="card"><p>This account isn't set up as staff for a bakery. Ask the bakery owner to invite <b>${esc((s.user||{}).email||'this email')}</b> from Storefront → Staff in their Orders app.</p><p class="hint" style="margin:0">Bakery owner? Open <a href="shop.html" style="color:var(--rose-ink)">Orders</a> instead.</p></div>`;return}
  const pick=localStorage.getItem('dcb-staff-biz');ST.me=me.find(x=>x.business_id===pick)||me[0];ST.biz=ST.me.business_id;ST.role=ST.me.role;ST.tab=ST.role==='counter'?'counter':'bake';
  $('hb').textContent=ST.me.business;$('hs').textContent=`${ST.me.name} · ${ST.role==='counter'?'Counter':'Kitchen'} Staff`;
  if(me.length>1){$('hs').innerHTML+=` · <a href="#" id="sw" style="color:var(--rose-ink)">Switch Bakery</a>`;$('sw').onclick=e=>{e.preventDefault();const i=me.indexOf(ST.me);const n=me[(i+1)%me.length];localStorage.setItem('dcb-staff-biz',n.business_id);location.reload()}}
