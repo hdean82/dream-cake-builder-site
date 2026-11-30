@@ -96,6 +96,7 @@ button.rowi:hover{background:#fffafb}
 .addbar{display:flex;gap:8px;margin:8px 0}
 .addbar input{flex:1}
 .li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 8px 7px 12px;margin-top:6px}
+.cfrow{padding:2px 0 8px;border-bottom:1px dashed var(--line);margin-bottom:4px}.cfrow .li select{width:auto;max-width:130px;padding:6px 8px}.cfrow .li .nm{flex:1;min-width:0}
 .li .nm{flex:1}
 .li input[type=text]{border-color:transparent;background:transparent;padding:4px 6px}
 .li input[type=text]:hover,.li input[type=text]:focus{border-color:var(--line);background:#fff}
@@ -1312,6 +1313,7 @@ function vOrder(){
  <div class="card"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></span>Notes</h3>
   <div class="field"><label for="o-notes">Additional notes <span class="note">· ${d.notesOffInv?"Shown On The Quote Only":"Shown On The Quote And Invoice"}</span></label><textarea id="o-notes" data-o="notes" placeholder="Allergies, dietary needs, special requests">${esc(d.notes)}</textarea></div><label class="toggle" style="margin:-4px 0 10px;padding:6px 10px;justify-content:space-between"><span class="d" style="font-size:12.5px">Hide From Invoice</span><span class="sw2"><input type="checkbox" data-o="notesOffInv"${d.notesOffInv?" checked":""}><i></i></span></label>
  </div>
+ ${cfEditor(d)}
  ${kitHtml(d)}
  ${d.items.length&&d.date&&S.settings.dsCheck!==false?checksHtml(d):""}
  ${historyHtml(d)}
@@ -2213,7 +2215,7 @@ function pdfDocData(o,key){const s=S.settings,d=s.doc||{},t=totals(o),isQ=key===
  return{title:isQ?(d.quoteTitle||"Quote"):(d.invoiceTitle||"Invoice"),no:String(o.no||""),issued:o.issued||isoD(new Date()),date:o.date||"",time:o.time?t12(o.time):"",customer:o.customer||"",email:o.email||"",phone:o.phone||"",handoff:o.handoff||"",
   address:o.handoff==="Delivered"?(o.address||""):(pickupText(o)||""),items:(o.items||[]).map(it=>({name:itemTitle(it)||"Item",lines:itemLines(it),qty:+it.qty||1,price:+it.price||0})),
   sub:t.sub,tax:t.tax,fee:t.fee,total:t.total,paid:t.paid,balance:Math.max(0,t.bal),deposit:isQ?t.dep:0,biz:s.biz||"",contact:[s.phone,s.email].filter(Boolean).join(" · "),payNote:richText(d.payNote||""),footer:richText(s.footer||""),layout:d.pdfLayout||"band",
-  notes:o.notes&&!(o.notesOffInv&&!isQ)?String(o.notes):"",terms:[...polList().map(([t,h])=>({t,b:richText(h)})),...(d.showTerms&&s.terms?[{t:"Terms & Conditions",b:richText(s.terms)}]:[])].filter(x=>x.b)}}
+  notes:cfNotes(o,isQ),terms:[...polList().map(([t,h])=>({t,b:richText(h)})),...(d.showTerms&&s.terms?[{t:"Terms & Conditions",b:richText(s.terms)}]:[])].filter(x=>x.b)}}
 // Small JPEG copies of the order's inspiration photos for the PDF (only when "Show on Quote" is on for the order).
 async function docThumbs(o){if(!o.imagesOnDoc)return[];const out=[];for(const x of (o.images||[]).slice(0,4)){const src=picSrc(x);if(src===PLACEHOLDER)continue;const im=await new Promise(res=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});if(!im)continue;try{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);out.push(c.toDataURL("image/jpeg",.72).split(",")[1])}catch{}}return out}
 async function pdfDocFull(o,key){const d=pdfDocData(o,key);try{d.photos=await docThumbs(o)}catch{d.photos=[]}return d}
@@ -3020,6 +3022,17 @@ async function sendEmail(m){const se=await DCBAuth.session();if(!se)throw new Er
 
 /* ---------- Customer link: view, approve, decline ---------- */
 const shareUrl=t=>`${location.origin}${location.pathname.replace(/[^/]*$/,"")}quote.html?t=${t}`;
+// Custom fields: the artist's own extra questions on every order (S.settings.customFields).
+const CF_TYPES=[["text","Text"],["number","Number"],["date","Date"],["yesno","Yes or No"],["choice","Choice"]];
+function cfList(){return Array.isArray(S.settings.customFields)?S.settings.customFields.filter(f=>f&&f.id&&String(f.label||"").trim()):[]}
+function cfVal(f,v){if(v===undefined||v===null||v==="")return"";if(f.type==="yesno")return v===true||v==="yes"?"Yes":v===false||v==="no"?"No":"";if(f.type==="date"&&/^\d{4}-\d\d-\d\d$/.test(v))return new Date(v+"T00:00").toLocaleDateString("en-US",{month:"numeric",day:"numeric",year:"numeric"});return String(v)}
+function cfLines(o,docOnly){return cfList().filter(f=>!docOnly||f.onDoc).map(f=>[f.label,cfVal(f,(o.custom||{})[f.id])]).filter(x=>x[1])}
+function cfNotes(o,isQ){const n=o.notes&&!(o.notesOffInv&&!isQ)?String(o.notes):"",c=cfLines(o,true).map(([k,v])=>k+": "+v).join("\n");return [c,n].filter(Boolean).join("\n\n")}
+function cfEditor(d){const L=cfList();if(!L.length)return"";const c=d.custom||{};return `<div class="card" data-fold="cfields" data-fopen="1" data-fsum="${esc(cfLines(d).length+" of "+L.length+" filled")}"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>More Details</h3><div class="grid2">${L.map(f=>{const v=c[f.id],id="cf-"+esc(f.id),lab=`<label for="${id}">${esc(f.label)}${f.onDoc?` <span class="note">· On Quote & Invoice</span>`:""}</label>`;
+ if(f.type==="yesno")return `<div class="field">${lab}<select id="${id}" data-cf="${esc(f.id)}"><option value="">Choose</option><option value="yes"${v==="yes"||v===true?" selected":""}>Yes</option><option value="no"${v==="no"||v===false?" selected":""}>No</option></select></div>`;
+ if(f.type==="choice")return `<div class="field">${lab}<select id="${id}" data-cf="${esc(f.id)}"><option value="">Choose</option>${String(f.opts||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<option${v===x?" selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
+ return `<div class="field">${lab}<input type="${f.type==="number"?"number":f.type==="date"?"date":"text"}" id="${id}" data-cf="${esc(f.id)}" value="${esc(v??"")}"></div>`}).join("")}</div></div>`}
+function cfSettings(){const L=Array.isArray(S.settings.customFields)?S.settings.customFields:[];return `<p class="hint" style="margin-top:0">Your own questions on every order, like Party Theme, Venue or Cake Topper Name. Turn on Quote & Invoice to print the answer on them.</p>${L.map((f,i)=>`<div class="cfrow"><div class="li"><input type="text" class="nm" data-cfd="${i}:label" value="${esc(f.label||"")}" placeholder="Field name" aria-label="Field name"><select data-cfd="${i}:type" aria-label="Answer type">${CF_TYPES.map(([k,l])=>`<option value="${k}"${(f.type||"text")===k?" selected":""}>${l}</option>`).join("")}</select><button class="mv del" data-a="cfDel" data-i="${i}" aria-label="Remove field">✕</button></div>${f.type==="choice"?`<input type="text" data-cfd="${i}:opts" value="${esc(f.opts||"")}" placeholder="Choices, separated by commas" aria-label="Choices" style="margin:4px 0 0">`:""}<label class="toggle" style="margin:4px 0 0;padding:4px 10px;justify-content:space-between"><span class="d" style="font-size:12.5px">On Quote & Invoice</span><span class="sw2"><input type="checkbox" data-cfd="${i}:onDoc"${f.onDoc?" checked":""}><i></i></span></label></div>`).join("")}<form class="addbar" data-a="cfAdd"><input type="text" placeholder="Add a field, like Party Theme" aria-label="New field name"><button class="btn sm" type="submit">＋ Add</button></form>`}
 function docData(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==="Quote",L=s.doc;const issued=o.issued||isoD(new Date());const exp=new Date(issued+"T00:00");exp.setDate(exp.getDate()+(+o.expiryDays||0));
  const f=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
  return{v:1,kind:isQ?"quote":"invoice",title:isQ?L.quoteTitle:L.invoiceTitle,no:String(o.no||""),accent:L.accent,logo:(L.logo&&L.logo.length<180000)?L.logo:"",biz:s.biz||"",contact:[pickupShown(o)?s.address:"",s.phone,s.email].filter(Boolean).join(" · "),email:s.email||"",
@@ -3027,7 +3040,7 @@ function docData(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
   validLabel:isQ?"Valid until":"Issued",validDate:f(isQ?isoD(exp):issued),stage:o.kind==="Order"?o.status:"",slug:(typeof RQ!=="undefined"&&RQ.biz&&RQ.biz.slug)||CLOUD.slug||"",iso:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:"",t24:/^\d{1,2}:\d{2}$/.test(o.time||"")?o.time:"",
   items:o.items.map(it=>({title:itemTitle(it),lines:itemLines(it),qty:String(it.qty),price:money(it.price),total:money(itemSub(it))})),
   sub:money(t.sub),tax:t.tax?money(t.tax):"",fee:t.fee?money(t.fee):"",total:money(t.total),paid:t.paid?money(t.paid):"",depLabel:isQ?"Deposit to book":"Deposit due",dep:money(t.depLeft),bal:money(t.bal),sched:(()=>{const sc=o.status==="Cancelled"?[]:schedDue(o,t);return sc.length>1?sc.map(x=>({label:tcase(x.label),amt:Math.round(x.amt*100),due:x.due||""})):[]})(),
-  images:o.imagesOnDoc?(o.images||[]).filter(x=>String(x).startsWith("sb:")).map(x=>x.slice(3)):[],design:o.studio&&o.imagesOnDoc&&String((o.images||[])[0]||"").startsWith("sb:")?{name:String(o.studio.name||"").slice(0,80),rev:String(o.studio.rev||"").slice(0,20),servings:String(o.studio.servings||"").slice(0,10)}:null,notes:o.notesOffInv&&!isQ?"":o.notes||"",payNote:L.payNote||"",payLink:/^https:\/\/\S+$/.test(L.payLink||"")?L.payLink:"",
+  images:o.imagesOnDoc?(o.images||[]).filter(x=>String(x).startsWith("sb:")).map(x=>x.slice(3)):[],design:o.studio&&o.imagesOnDoc&&String((o.images||[])[0]||"").startsWith("sb:")?{name:String(o.studio.name||"").slice(0,80),rev:String(o.studio.rev||"").slice(0,20),servings:String(o.studio.servings||"").slice(0,10)}:null,notes:cfNotes(o,isQ),payNote:L.payNote||"",payLink:/^https:\/\/\S+$/.test(L.payLink||"")?L.payLink:"",
   terms:L.showTerms&&s.terms?s.terms:"",footer:s.footer||"",policies:polList().map(([t,h])=>({t,h})),cancelled:o.status==="Cancelled"?{at:o.cancel&&o.cancel.at||"",note:o.cancel&&o.cancel.clientNote||""}:null,paypal:s.paypalOn&&/^[A-Za-z0-9]{1,30}$/.test(s.paypalMe||"")?s.paypalMe:""}}
 async function shareOrder(o,quiet){if(CLOUD.state!=="on")throw new Error("Sign in to share a link");if(!o.id)throw new Error("Save the order first");
  try{await uploadPending()}catch{}
@@ -3122,6 +3135,7 @@ function docHtml(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
  <table class="dtable"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>${o.items.map(it=>`<tr><td><b>${esc(itemTitle(it))}</b>${itemLines(it).map(l=>`<div class="note">${esc(l)}</div>`).join("")}</td><td class="n">${esc(it.qty)}</td><td class="n">${money(it.price)}</td><td class="n">${money(itemSub(it))}</td></tr>`).join("")||`<tr><td colspan="4" class="note">No items yet</td></tr>`}</tbody></table>
  <div class="dtot"><div class="kv"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.tax?`<div class="kv"><span>Tax</span><span>${money(t.tax)}</span></div>`:""}${t.fee?`<div class="kv"><span>Delivery</span><span>${money(t.fee)}</span></div>`:""}<div class="kv tot"><span>Total</span><span>${money(t.total)}</span></div>${t.paid?`<div class="kv"><span>Paid</span><span>${money(t.paid)}</span></div>`:""}<div class="kv"><span>${isQ?"Deposit to book":"Deposit due"}</span><span>${money(t.depLeft)}</span></div><div class="kv tot"><span>Balance due</span><span>${money(t.bal)}</span></div></div>
  ${o.imagesOnDoc&&(o.images||[]).length?`<span class="lbl">Inspiration</span><div class="dpics">${o.images.map(src=>imgTag(src,"")).join("")}</div>`:""}
+ ${cfLines(o,true).length?`<span class="lbl">Details</span><p class="note">${cfLines(o,true).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}</p>`:""}
  ${o.notes&&!(o.notesOffInv&&!isQ)?`<span class="lbl">Additional Notes</span><p class="note" style="white-space:pre-wrap">${esc(o.notes)}</p>`:""}
  ${docSecs(L.payNote,"",s.footer,polList(),L.showTerms?s.terms:"")}</div>`}
 
@@ -3635,6 +3649,7 @@ function vPrefs(){
   +row("terms",IC.doc,"Full terms & conditions",set(s.terms),`<p class="hint" style="margin-top:0">Shows last, as a tap-to-open section on quotes and invoices. Customers tick a box saying they read them before approving.</p>${richEd("terms","Full terms & conditions","",140)}`))}
  ${sec("Orders & Planning","Prep steps, how much you take on and cake cards. Your order form has its own page under Customers → Order Form.",
    ""
+  +row("cfields",IC.steps,"Custom Fields on Orders",(Array.isArray(s.customFields)&&s.customFields.length)?s.customFields.length+" Fields":"None Yet",cfSettings(),"Your own extra questions on every order")
   +tog("countdown",IC.steps,"Prep Countdown","Show your prep steps on each order and on your Today page.",s.countdown!==false)
   +tog("dsCheck",IC.steps,"Delivery & Structure Check","A safety list on each order: supports, delivery packing, heat, flowers and allergens.",s.dsCheck!==false)
   +row("prep",IC.steps,"Prep Countdown Steps",s.countdown===false?"Off":`${S.prepSteps.length} steps`,`<p class="hint">Steps every order goes through, and how many days before the event each one happens. They appear on each order and on your Today page.</p>${S.prepSteps.map((st,i)=>`<div class="li"><input type="text" class="nm" data-ps="${i}:name" value="${esc(st.name)}" aria-label="Step name"><input type="number" min="0" max="60" data-ps="${i}:days" value="${esc(st.days)}" style="width:70px" aria-label="Days before"><span class="note">days before</span><button class="mv del" data-a="psDel" data-i="${i}" aria-label="Remove step">✕</button></div>`).join("")}
@@ -4050,6 +4065,7 @@ document.addEventListener("click",e=>{
   case"custOrder":{const c=S.customers.find(x=>x.id===editCust);if(c.blacklisted){toast(fullName(c)+" is blacklisted");break}if(!fullName(c)){toast("Add their first name first");$("cf-first")&&$("cf-first").focus();break}const go2=()=>{draft=blankOrder();Object.assign(draft,{customer:fullName(c),phone:c.phone,email:c.email,customerId:c.id});editCust=null;goNow("new-order")};if(DIRTY){saveNow()}go2();break}
   case"ordDel":{if(!draft.id)break;const no=draft.no,kind=draft.kind;if(!confirm(`Delete ${kind.toLowerCase()} #${no}? You can undo right after.`))break;snap();S.orders=S.orders.filter(x=>x.id!==draft.id);draft=blankOrder();save();go("orders");toast(`${kind} #${no} deleted`,true);break}
   case"custDel":snap();S.customers=S.customers.filter(x=>x.id!==editCust);S.orders.forEach(o=>{if(o.customerId===editCust)o.customerId=null});editCust=null;save();render();toast("Customer deleted",true);break;
+  case"cfDel":{const L=S.settings.customFields||[];snap();L.splice(i,1);save();render();toast("Field removed",true);break}
   case"listDel":snap();S.lists[b.dataset.k].splice(i,1);save();render();toast("Category removed",true);break;
   case"newOrder":draft=blankOrder();go("new-order");break;
   case"qfToggle":{const f=$("qfab");f.classList.toggle("open");fab();break}
@@ -4218,6 +4234,8 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
  const el=e.target,a=el.dataset.a;
  if(el.id==="picIn"){addPics(el.files);return}
+ if(el.dataset.cf&&draft&&el.tagName==="SELECT"){draft.custom=Object.assign({},draft.custom,{[el.dataset.cf]:el.value});side();return}
+ if(el.dataset.cfd){const[i,k]=el.dataset.cfd.split(":"),f=(S.settings.customFields||[])[+i];if(f){f[k]=k==="onDoc"?el.checked:el.value;save();if(k==="type"||k==="onDoc")render()}return}
  if(el.id==="kitPicIn"){addKitPics(el.files);el.value="";return}
  if(el.id==="kitFileIn"){const f=el.files[0];el.value="";kitFileAdd(f);return}
  if(el.id==="impFile"){const f=el.files[0];el.value="";impRead(f);return}
@@ -4274,6 +4292,8 @@ document.addEventListener("change",e=>{
 function setM(el){const k=el.dataset.m,it=M.item;if(k.startsWith("t:"))it.tiers[M.tier].opts[k.slice(2)]=el.value;else if(k.startsWith("o:"))it.opts[k.slice(2)]=el.value;else if(k==="tnote")it.tiers[M.tier].notes=el.value;else it[k]=el.value}
 document.addEventListener("input",e=>{
  const el=e.target;
+ if(el.dataset.cf&&draft&&el.tagName==="INPUT"){draft.custom=Object.assign({},draft.custom,{[el.dataset.cf]:el.value});side();return}
+ if(el.dataset.cfd&&el.tagName==="INPUT"&&el.type!=="checkbox"){const[i,k]=el.dataset.cfd.split(":"),f=(S.settings.customFields||[])[+i];if(f){f[k]=k==="label"?el.value.slice(0,60):el.value.slice(0,400);save()}return}
  if(el.id==="o-customer"||el.id==="o-last"||el.id==="o-email"){setTimeout(()=>{const w=$("blWarn");if(w)w.innerHTML=blWarnHtml(blMatch(draft.customer,draft.email,draft.customerId))},0)}
  if(el.id==="o-customer"||el.id==="o-last"){const c0=el.id==="o-customer"&&S.customers.find(x=>lc(fullName(x))===lc(el.value.trim())&&/\s/.test(el.value.trim()));draft.customer=c0?fullName(c0):[$("o-customer").value.trim(),($("o-last")||{}).value?.trim()].filter(Boolean).join(" ");const c=c0||S.customers.find(x=>lc(fullName(x))===lc(draft.customer));if(c&&draft.customerId!==c.id){Object.assign(draft,{customerId:c.id,phone:draft.phone||c.phone,email:draft.email||c.email});render();const n=$(c0?"o-last":el.id);n.focus();n.setSelectionRange(n.value.length,n.value.length)}else if(c0){render();const n=$("o-last");n.focus()}else if(!c&&draft.customerId){draft.customerId=null}side();return}
  if(el.dataset.sd!=null){const c=S.customers.find(x=>x.id===editCust);c.dates[+el.dataset.sd][el.dataset.sk]=el.value;save();return}
@@ -4318,6 +4338,7 @@ document.addEventListener("submit",e=>{
  if(f.dataset.a==="addOpt"){const gr=ptype(editType).groups[+f.dataset.g];const add=v.split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).filter((x,i,arr)=>!gr.items.some(y=>lc(y)===lc(x))&&arr.findIndex(z=>lc(z)===lc(x))===i);if(!add.length){toast("That's already in the list");return}gr.items.push(...add);save();render();if(add.length>1)toast(`Added ${add.length}`);const nf=document.querySelector(`form[data-g="${f.dataset.g}"] input`);if(nf)nf.focus()}
  if(f.dataset.a==="todoAdd"){S.todos.push({id:uid(),text:v,due:($("todoDue")||{}).value||"",pri:($("todoPri")||{}).value||"",orderId:($("todoOrd")||{}).value||"",done:false});TODO.more=false;save();render();const n=$("todoText");if(n)n.focus()}
  if(f.dataset.a==="ingAdd"){S.ingredients.push({id:uid(),name:v,packSize:"",unit:"g",packPrice:""});save();render();const nf=document.querySelector('form[data-a="ingAdd"] input');if(nf)nf.focus()}
+ if(f.dataset.a==="cfAdd"){if(!Array.isArray(S.settings.customFields))S.settings.customFields=[];S.settings.customFields.push({id:uid(),label:v.slice(0,60),type:"text",onDoc:false});save();render();const nf=document.querySelector('form[data-a="cfAdd"] input');if(nf)nf.focus()}
  if(f.dataset.a==="listAdd"){S.lists[f.dataset.k].push(v);save();render();const nf=document.querySelector(`form[data-k="${f.dataset.k}"] input`);if(nf)nf.focus()}
  if(f.dataset.a==="evAdd"){S.events.push({id:uid(),name:v,color:newEvColor});save();render();$("evName").focus()}
 });
