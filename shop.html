@@ -2711,6 +2711,7 @@ function richClean(html){const d=new DOMParser().parseFromString("<div>"+String(
  return walk(d.body.firstChild).replace(/(<div><br><\/div>)+$/,"")}
 const isRich=v=>/<(b|i|u|br|div|p|ul|ol|li|a|strong|em)\b/i.test(v||"");
 const richHtml=v=>isRich(v)?richClean(v):esc(v||"").replace(/\n/g,"<br>");
+const footTxt=()=>S.settings.emailFooter?richText(S.settings.emailFooter).replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim():"";
 function richText(v){if(!isRich(v))return String(v||"");const d=document.createElement("div");d.innerHTML=richClean(v).replace(/<br>/g,"\n").replace(/<\/(div|p)>\s*<(div|p)>/g,"\n").replace(/<(div|p)>/g,"\n").replace(/<\/(div|p)>/g,"").replace(/<\/li>/g,"\n").replace(/<li>/g,"• ");return d.textContent.replace(/\n{3,}/g,"\n\n").trim()}
 const RX=[["bold","<b>B</b>","Bold"],["italic","<i>I</i>","Italic"],["underline","<u>U</u>","Underline"],["insertUnorderedList",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',"Bullet list"],["insertOrderedList",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10M4 5h1v3M4 11.5h2l-2 2.5h2M4 17h2l-1 1.2 1 1.3H4"/></svg>',"Numbered list"],["createLink",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',"Add a link"],["removeFormat",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 5h12M12 5l-3 14M4 20 20 4"/></svg>',"Clear formatting"]];
 const richGet=k=>k.startsWith("doc.")?S.settings.doc[k.slice(4)]:S.settings[k];
@@ -2952,7 +2953,7 @@ async function openCompose(key){const o=draft;
  const v=orderVars(o);const def=key||(o.status==="Cancelled"?"cancel":o.kind==="Quote"?"quote":(totals(o).bal>0.005?"invoice":"receipt"));const t=S.tpls.find(x=>x.id===def)||S.tpls[0];
  let body=fillReal(t.body,v);const link=o.share&&o.share.token&&!o.share.off?shareUrl(o.share.token):"";
  if(!link)body=body.replace(/^.*\(your quote link will go here\).*(\n|$)/m,"");else if(["quote","invoice","reminder","balance","proof"].includes(t.id)&&!body.includes(link))body+=`\n\nView ${o.kind==="Quote"?"and approve your quote":"your invoice"} here: ${link}`;
- C={key:t.id,to:o.email||"",subject:fillReal(t.subject,v),body:body+(S.settings.emailFooter?"\n\n"+richText(S.settings.emailFooter):""),files:clone(t.files||[]),card:!!t.careCard};renderCompose()}
+ C={key:t.id,to:o.email||"",subject:fillReal(t.subject,v),body:body+(S.settings.emailFooter?"\n\n"+footTxt():""),files:clone(t.files||[]),card:!!t.careCard};renderCompose()}
 function renderCompose(){const o=draft;
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Email ${esc(o.customer||"customer")}</h2><p class="hint">Filled in from this order. Edit anything before sending.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
  <div class="dbody"><div class="field"><label for="cTpl">Template</label><select id="cTpl">${["manual","auto"].map(g=>`<optgroup label="${g==="manual"?"Sent by you":"Automatic"}">${S.tpls.filter(t=>t.group===g).map(t=>`<option value="${esc(t.id)}"${t.id===C.key?" selected":""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join("")}</select></div>
@@ -3448,7 +3449,7 @@ ${foot ? `<p class="e-ft" style="font-family:Inter,Helvetica,Arial,sans-serif;te
 return {frame,bodyHtml,cleanBrand}})();
 const EB_DEF={bg:"#fff4ed",card:"#fffaf5",ink:"#4b103d",btn:"",font:"sans",header:"center",phone:"",website:"",instagram:"",facebook:"",hideBadge:false};
 const ebGet=()=>Object.assign({},EB_DEF,S.settings.emailBrand||{});
-function ebPreviewHtml(dark){const b=ebGet(),acc=b.btn||(S.settings.doc&&S.settings.doc.accent)||"#c12c7e",biz=S.settings.biz||"Your Cake Shop",logo=emailLogo(),ft=S.settings.emailFooter?"\n\n"+richText(S.settings.emailFooter):"";
+function ebPreviewHtml(dark){const b=ebGet(),acc=b.btn||(S.settings.doc&&S.settings.doc.accent)||"#c12c7e",biz=S.settings.biz||"Your Cake Shop",logo=emailLogo(),ft=S.settings.emailFooter?"\n\n"+footTxt():"";
  const br=EMAILFRAME.cleanBrand(Object.assign({},b,{phone:"",website:"",instagram:"",facebook:""}));
  let h=EMAILFRAME.frame({accent:acc,biz,logo:!!logo,brand:br,inner:EMAILFRAME.bodyHtml(`Hi Ann,\n\nThank you for your order! Your cake is booked for 12/20/2026.\n\nDeposit due: $50.00\nPay online: https://www.dreamcakebuilder.com/quote.html\n\nSee you soon!`+ft,acc),foot:"Sent with 🎂 Dream Cake Builder"});
  if(logo)h=h.replace('src="cid:logo"',`src="${logo}"`);if(dark)h=h.replace("<head>",'<head><style>:root{color-scheme:dark}</style>');return h}
@@ -3508,7 +3509,7 @@ function sideEmails(){const t=editTpl&&S.tpls.find(x=>x.id===editTpl);
  if(!t)return `<div class="card white"><h3>Automatic emails</h3><div class="big">${S.settings.autoSend?S.tpls.filter(x=>x.group==="auto"&&x.on).length+" on":"Off"}</div><p class="hint">${S.settings.autoSend?"":`${S.tpls.filter(x=>x.group==="auto"&&x.on).length} ready to go once you switch them on. `}Open a template to edit its wording and see a live preview.</p></div>`;
  return `<h3>Preview</h3><div class="mail" id="mailPrev">${mailHtml(t)}</div>`}
 const emailLogo=()=>S.settings.emailLogo!==false&&S.settings.doc&&S.settings.doc.logo&&S.settings.doc.logo.length<300000?S.settings.doc.logo:"";
-const mailHtml=t=>`<div class="mh">To: <b>Maya Thompson</b><br>Subject: <b>${fill(t.subject)}</b></div>${emailLogo()?`<div class="mlogo"><img src="${esc(emailLogo())}" alt="Your logo"></div>`:""}<div class="mb">${fill(t.body,true)}${S.settings.emailFooter?`\n\n<span class="note">${richHtml(S.settings.emailFooter)}</span>`:""}</div>`;
+const mailHtml=t=>`<div class="mh">To: <b>Maya Thompson</b><br>Subject: <b>${fill(t.subject)}</b></div>${emailLogo()?`<div class="mlogo"><img src="${esc(emailLogo())}" alt="Your logo"></div>`:""}<div class="mb">${fill(t.body,true)}${S.settings.emailFooter?`\n\n<span class="note">${esc(footTxt())}</span>`:""}</div>`;
 
 /* ---------- Studio Settings ---------- */
 function vPrefs(){
@@ -3760,7 +3761,7 @@ document.addEventListener("click",e=>{
   case"kitLinkDel":draft.kit=kitOf(draft);draft.kit.links.splice(i,1);save();render();break;
   case"kitLinkAdd":{const u=safeUrl(($("kitUrl")||{}).value||"");if(!u){toast("Paste a full link, like https://…");$("kitUrl")&&$("kitUrl").focus();break}draft.kit=kitOf(draft);draft.kit.links.push({url:u.slice(0,500),label:(($("kitLbl")||{}).value||"").trim().slice(0,60)});save();render();break}
   case"addPay":{const amt=+$("p-amt").value||+$("p-amt").placeholder||0;if(!amt){toast("Enter the payment amount");$("p-amt").focus();break}draft.payments=draft.payments||[];logEv(draft,`Payment of ${money(amt)} recorded (${$("p-method").value})`);draft.payments.push({id:uid(),amount:Math.round(amt*100)/100,method:$("p-method").value,date:$("p-date").value||new Date().toISOString().slice(0,10)});render();toast(`${money(amt)} recorded. Save the order to keep it`);
-   {const tp=S.tpls.find(t=>t.id==="paythanks");if(S.settings.autoSend&&tp&&tp.on!==false&&!mailSkip(draft,"paythanks")&&CLOUD.state==="on"&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email||"")){const v=orderVars(draft);const body=fillReal(tp.body,v).replace(/^.*\(your quote link will go here\).*(\n|$)/m,"")+(S.settings.emailFooter?"\n\n"+richText(S.settings.emailFooter):"");
+   {const tp=S.tpls.find(t=>t.id==="paythanks");if(S.settings.autoSend&&tp&&tp.on!==false&&!mailSkip(draft,"paythanks")&&CLOUD.state==="on"&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email||"")){const v=orderVars(draft);const body=fillReal(tp.body,v).replace(/^.*\(your quote link will go here\).*(\n|$)/m,"")+(S.settings.emailFooter?"\n\n"+footTxt():"");
     sendEmail({to:draft.email,subject:fillReal(tp.subject,v),text:body,template:"paythanks",accent:S.settings.doc&&S.settings.doc.accent,copy:!!S.settings.copyMe}).then(()=>{logEv(draft,`Payment thank-you emailed to ${draft.email}`);draft.emails=draft.emails||[];draft.emails.push({key:"paythanks",to:draft.email,at:new Date().toISOString(),sent:true});toast(`${money(amt)} recorded and a thank-you was emailed`)}).catch(()=>{})}}
    break}
   case"rfOpen":openRefund(i);break;
