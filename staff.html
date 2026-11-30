@@ -81,6 +81,7 @@ async function start(){
  const pick=localStorage.getItem('dcb-staff-biz');ST.me=me.find(x=>x.business_id===pick)||me[0];ST.biz=ST.me.business_id;ST.role=ST.me.role;ST.tab=ST.role==='counter'?'counter':'bake';
  $('hb').textContent=ST.me.business;$('hs').textContent=`${ST.me.name} · ${ST.role==='counter'?'Counter':'Kitchen'} Staff`;
  if(me.length>1){$('hs').innerHTML+=` · <a href="#" id="sw" style="color:var(--rose-ink)">Switch Bakery</a>`;$('sw').onclick=e=>{e.preventDefault();const i=me.indexOf(ST.me);const n=me[(i+1)%me.length];localStorage.setItem('dcb-staff-biz',n.business_id);location.reload()}}
+ if(ST.me.plan_ok===false){app.innerHTML=`<h1>Staff Logins Are Paused</h1><div class="card"><p><b>${esc(ST.me.business)}</b>'s plan doesn't include staff logins right now. Staff logins come with the Bakery plan. Ask the owner to check their plan, then refresh this page.</p></div>`;return}
  await load();setInterval(()=>{if(!document.hidden&&!Object.keys(ST.cart).length&&!document.activeElement.matches('input'))load()},30000);
 }
 async function load(){try{const r=await A.rpc('shop_staff_view',{p_business:ST.biz});ST.view=r.view||{};ST.pending=r.pending||[]}catch(e){app.innerHTML=`<div class="card err">Couldn't load your bakery. Check your connection, then refresh.</div>`;return}draw()}
