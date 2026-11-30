@@ -121,8 +121,9 @@
 
   const start = () => {
     pricing();
-    let tries = 0; const look = () => { const box = document.getElementById('billingPanel'); if (box) { if (!box.dataset.on) { box.dataset.on = '1'; account(box); } return; } if (++tries < 60) setTimeout(look, 250); };
-    if (/account(\.html)?$/.test(location.pathname)) look();
+    // The Account page draws the panel again after sign-in, so watch for a fresh one.
+    const look = () => { const box = document.getElementById('billingPanel'); if (box && !box.dataset.on) { box.dataset.on = '1'; account(box); } };
+    if (/account(\.html)?$/.test(location.pathname)) { look(); new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.DCBBilling = { myPlan, api };
