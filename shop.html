@@ -1752,7 +1752,7 @@ function socDraw(){const cv=$("socCv");if(!cv)return;const F=rfCfg(),L=F.look||{
  const logo=(L.logo&&/^data:image/.test(L.logo))?L.logo:(S.settings.doc&&S.settings.doc.logo)||"";
  if(logo){const im=new Image();im.onload=()=>{const s=150,r=Math.min(s/im.width,s/im.height);c.drawImage(im,W/2-im.width*r/2,card.y-75,im.width*r,im.height*r);draw()};im.onerror=draw;im.src=logo}else draw()}
 function rfEmbed(){return rfEmbedCode("full")}
-function rfEmbedOld(){const l=rfLink();return l?`<iframe src="${l}&embed=1" title="Cake order form" style="width:100%;min-height:900px;border:0" loading="lazy"></iframe>\n<script>addEventListener("message",function(e){var f=document.querySelector('iframe[src^="${l}"]');if(!f||!e.data)return;if(e.data.type==="dcb-form-height")f.style.height=e.data.h+"px";if(e.data.type==="dcb-form-top"){var y=f.getBoundingClientRect().top+scrollY-20;if(y<scrollY)scrollTo({top:y,behavior:"smooth"})}})<\/script>`:""}
+function rfEmbedOld(){const l=rfLink();return l?`<iframe src="${l}&embed=1" title="Cake order form" style="width:100%;min-height:420px;border:0" loading="lazy"></iframe>\n<script>addEventListener("message",function(e){var f=document.querySelector('iframe[src^="${l}"]');if(!f||!e.data)return;if(e.data.type==="dcb-form-height")f.style.height=e.data.h+"px";if(e.data.type==="dcb-form-top"){var y=f.getBoundingClientRect().top+scrollY-20;if(y<scrollY)scrollTo({top:y,behavior:"smooth"})}})<\/script>`:""}
 // Small label, heading and intro: one choice each for where they show.
 const RF_VIS={label:"eyebrowOn",heading:"headingOn",intro:"introOn"};
 function rfVis(F,k){if(F[RF_VIS[k]]===false)return"none";const L=F.look||{},w=L[k]===undefined?L.heading!==false:L[k]!==false;return w?"all":"link"}
