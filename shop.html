@@ -979,7 +979,7 @@ details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
 @media(max-width:600px){.payin{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}.payin .field:nth-child(3){grid-column:1/-1}}
 #nav .navprivh{color:#9a1b5f}#nav a.navpriv{text-decoration:none;padding-left:14px;border-left:2px dashed #e3a8c7;border-radius:0 9px 9px 0}
 .custlink{font-weight:600;color:var(--rose-ink);text-decoration:underline;text-underline-offset:3px}
-.ebcard .rfcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ebcard .rfcol{flex-direction:column;align-items:center;gap:4px;padding:6px 4px;font-size:12px;text-align:center;min-width:0}.ebcard .rfcol input[type=color]{width:32px;height:26px}.seg.sm button{padding:4px 10px;font-size:12.5px}.rfmore{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.rfmore>summary{cursor:pointer;font-weight:600;font-size:13.5px;color:#7a3d63;list-style:none}.rfmore>summary::-webkit-details-marker{display:none}.ebprev{transition:height .15s}.ebgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.ebprev{width:100%;height:520px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff}@media(max-width:820px){.ebgrid{grid-template-columns:1fr}.ebprev{height:460px}}
+.ebcard .rfcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ebcard .rfcol{flex-direction:column;align-items:center;gap:4px;padding:6px 4px;font-size:12px;text-align:center;min-width:0}.ebcard .rfcol input[type=color]{width:32px;height:26px}.mrule{border:0;border-top:1px solid #eed3e3;margin:2px 0 6px}.seg.sm button{padding:4px 10px;font-size:12.5px}.rfmore{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.rfmore>summary{cursor:pointer;font-weight:600;font-size:13.5px;color:#7a3d63;list-style:none}.rfmore>summary::-webkit-details-marker{display:none}.ebprev{transition:height .15s}.ebgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.ebprev{width:100%;height:520px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff}@media(max-width:820px){.ebgrid{grid-template-columns:1fr}.ebprev{height:460px}}
 .calst{margin:0 0 8px;font-weight:600;font-size:14px}.calst.ok{color:#2e7d4f}.calst.no{color:#a3324f}
 #main.olock input:disabled,#main.olock select:disabled,#main.olock textarea:disabled{background:#fbf3f7;border:1px solid #f3dbe7;border-radius:10px;color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);box-shadow:none;appearance:none;-webkit-appearance:none;font-weight:500;cursor:default}#main.olock input:disabled::placeholder,#main.olock textarea:disabled::placeholder{color:transparent;-webkit-text-fill-color:transparent}
 #main.olock select:disabled{background-image:none}
@@ -2711,7 +2711,7 @@ function richClean(html){const d=new DOMParser().parseFromString("<div>"+String(
  return walk(d.body.firstChild).replace(/(<div><br><\/div>)+$/,"")}
 const isRich=v=>/<(b|i|u|br|div|p|ul|ol|li|a|strong|em)\b/i.test(v||"");
 const richHtml=v=>isRich(v)?richClean(v):esc(v||"").replace(/\n/g,"<br>");
-const footTxt=()=>S.settings.emailFooter?richText(S.settings.emailFooter).replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim():"";
+const FOOT_RULE="──────────";const footTxt=()=>S.settings.emailFooter?FOOT_RULE+"\n"+richText(S.settings.emailFooter).replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim():"";
 function richText(v){if(!isRich(v))return String(v||"");const d=document.createElement("div");d.innerHTML=richClean(v).replace(/<br>/g,"\n").replace(/<\/(div|p)>\s*<(div|p)>/g,"\n").replace(/<(div|p)>/g,"\n").replace(/<\/(div|p)>/g,"").replace(/<\/li>/g,"\n").replace(/<li>/g,"• ");return d.textContent.replace(/\n{3,}/g,"\n\n").trim()}
 const RX=[["bold","<b>B</b>","Bold"],["italic","<i>I</i>","Italic"],["underline","<u>U</u>","Underline"],["insertUnorderedList",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',"Bullet list"],["insertOrderedList",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10M4 5h1v3M4 11.5h2l-2 2.5h2M4 17h2l-1 1.2 1 1.3H4"/></svg>',"Numbered list"],["createLink",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',"Add a link"],["removeFormat",'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 5h12M12 5l-3 14M4 20 20 4"/></svg>',"Clear formatting"]];
 const richGet=k=>k.startsWith("doc.")?S.settings.doc[k.slice(4)]:S.settings[k];
@@ -3408,11 +3408,12 @@ const btn = (href, label, accent) => `<a class="e-btn" href="${href}" style="dis
 function bodyHtml(text, accent) {
   return text.split(/\n{2,}/).map((para) => {
     const lines = para.split("\n").map((ln) => {
+      if (/^\s*[\u2500\u2014_-]{3,}\s*$/.test(ln)) return `<span class="e-rule" style="display:block;border-top:1px solid #eed3e3;margin:4px 0 10px;height:0;font-size:0;line-height:0"></span>`;
       const m = ln.match(/^\s*([^:\n]{2,40}):\s*(https:\/\/\S+)\s*$/);
       if (m) return `<span style="display:block;margin:6px 0">${btn(m[2], m[1].trim().replace(/\b\w/g, (c) => c.toUpperCase()), accent)}</span>`;
       return EF_esc(ln).replace(/(https:\/\/[^\s<]+)/g, `<a class="e-ac" href="$1" style="color:${accent}">$1</a>`);
     });
-    return `<p style="margin:0 0 14px">${lines.join("<br>")}</p>`;
+    return `<p style="margin:0 0 14px">${lines.join("<br>").replace(/(class="e-rule"[^>]*><\/span>)<br>/g, "$1")}</p>`;
   }).join("");
 }
 function signature(biz, b, accent) {
@@ -3517,7 +3518,7 @@ function sideEmails(){const t=editTpl&&S.tpls.find(x=>x.id===editTpl);
  if(!t)return `<div class="card white"><h3>Automatic emails</h3><div class="big">${S.settings.autoSend?S.tpls.filter(x=>x.group==="auto"&&x.on).length+" on":"Off"}</div><p class="hint">${S.settings.autoSend?"":`${S.tpls.filter(x=>x.group==="auto"&&x.on).length} ready to go once you switch them on. `}Open a template to edit its wording and see a live preview.</p></div>`;
  return `<h3>Preview</h3><div class="mail" id="mailPrev">${mailHtml(t)}</div>`}
 const emailLogo=()=>S.settings.emailLogo!==false&&S.settings.doc&&S.settings.doc.logo&&S.settings.doc.logo.length<300000?S.settings.doc.logo:"";
-const mailHtml=t=>`<div class="mh">To: <b>Maya Thompson</b><br>Subject: <b>${fill(t.subject)}</b></div>${emailLogo()?`<div class="mlogo"><img src="${esc(emailLogo())}" alt="Your logo"></div>`:""}<div class="mb">${fill(t.body,true)}${S.settings.emailFooter?`\n\n<span class="note">${esc(footTxt())}</span>`:""}</div>`;
+const mailHtml=t=>`<div class="mh">To: <b>Maya Thompson</b><br>Subject: <b>${fill(t.subject)}</b></div>${emailLogo()?`<div class="mlogo"><img src="${esc(emailLogo())}" alt="Your logo"></div>`:""}<div class="mb">${fill(t.body,true)}${S.settings.emailFooter?`\n\n<span class="note">${esc(footTxt()).replace(FOOT_RULE,'<hr class="mrule">')}</span>`:""}</div>`;
 
 /* ---------- Studio Settings ---------- */
 function vPrefs(){
