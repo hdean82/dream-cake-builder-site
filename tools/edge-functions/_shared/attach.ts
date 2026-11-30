@@ -4,7 +4,7 @@ import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
 export type Card = {
   biz?: string; title?: string; who?: string; lines?: string[];
-  contains?: string; remove?: string; care?: string; contact?: string;
+  contains?: string; remove?: string; care?: string; contact?: string; thanks?: string;
 };
 
 const MAX_FILES = 3, MAX_TOTAL = 15 * 1024 * 1024;
@@ -41,16 +41,19 @@ const latin = (s: unknown) => String(s ?? "")
   .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-")
   .replace(/•/g, "-").replace(/…/g, "...").replace(/[^\x0A\x20-\x7E\xA0-\xFF]/g, "").trim();
 
-export async function careCardPdf(card: Card, accent = "#c12c7e") {
+export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: string; b64: string } | null = null) {
   const doc = await PDFDocument.create();
   doc.setTitle("Care Card");
-  const page = doc.addPage([432, 612]); // 6 x 8.5 in
-  const reg = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const H0 = 900, W = 432, M = 34, inner = W - M * 2;
+  const page = doc.addPage([W, H0]);
+  const reg = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold), ital = await doc.embedFont(StandardFonts.HelveticaOblique);
   const hex = /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#c12c7e";
-  const acc = rgb(parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255);
-  const ink = rgb(0.18, 0.1, 0.16), muted = rgb(0.45, 0.35, 0.42);
-  const W = 432, M = 36, inner = W - M * 2;
-  let y = 612 - M;
+  const ch = (k: number) => parseInt(hex.slice(k, k + 2), 16) / 255;
+  const [ar, ag, ab] = [ch(1), ch(3), ch(5)];
+  const acc = rgb(ar, ag, ab), tint = (t: number) => rgb(ar + (1 - ar) * t, ag + (1 - ag) * t, ab + (1 - ab) * t);
+  const ink = rgb(0.18, 0.1, 0.16), muted = rgb(0.42, 0.33, 0.4), white = rgb(1, 1, 1);
+  const SPR = [rgb(1, 0.85, 0.35), rgb(0.55, 0.85, 0.85), rgb(1, 0.75, 0.86), rgb(0.75, 0.68, 0.95), white];
+  let y = H0;
 
   const wrap = (text: string, font: any, size: number, width: number) => {
     const lines: string[] = [];
@@ -65,37 +68,99 @@ export async function careCardPdf(card: Card, accent = "#c12c7e") {
     }
     return lines;
   };
-  const text = (t: string, o: { font?: any; size?: number; color?: any; center?: boolean; gap?: number; indent?: number } = {}) => {
-    const font = o.font || reg, size = o.size || 10.5, lh = size * 1.35, ind = o.indent || 0;
-    for (const ln of wrap(t, font, size, inner - ind)) {
-      if (y < M + lh) return;
-      const x = o.center ? (W - font.widthOfTextAtSize(ln, size)) / 2 : M + ind;
+  const rrect = (x: number, yTop: number, w: number, h: number, r: number, o: any) =>
+    page.drawSvgPath(`M${r},0 H${w - r} A${r},${r} 0 0 1 ${w},${r} V${h - r} A${r},${r} 0 0 1 ${w - r},${h} H${r} A${r},${r} 0 0 1 0,${h - r} V${r} A${r},${r} 0 0 1 ${r},0 Z`, { x, y: yTop, ...o });
+  const lineH = (size: number) => size * 1.38;
+  const draw = (t: string, o: { font?: any; size?: number; color?: any; center?: boolean; x?: number; width?: number; gap?: number } = {}) => {
+    const font = o.font || reg, size = o.size || 10.5, lh = lineH(size), x0 = o.x ?? M, w = o.width ?? inner;
+    for (const ln of wrap(t, font, size, w)) {
+      if (y < 60) return;
+      const x = o.center ? x0 + (w - font.widthOfTextAtSize(ln, size)) / 2 : x0;
       page.drawText(ln, { x, y: y - size, size, font, color: o.color || ink });
       y -= lh;
     }
     y -= o.gap ?? 4;
   };
-  const box = (label: string, body: string) => {
-    if (!latin(body)) return;
-    y -= 4;
-    text(label, { font: bold, size: 10.5, color: acc, gap: 2 });
-    text(body, { size: 10.5, gap: 8 });
+  const measure = (t: string, font: any, size: number, w: number) => wrap(t, font, size, w).length * lineH(size);
+  const sprinkles = (x0: number, y0: number, w: number, h: number, n: number, seed: number) => {
+    let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    for (let k = 0; k < n; k++) {
+      const cx = x0 + rnd() * w, cy = y0 + rnd() * h, a = rnd() * Math.PI, L = 5;
+      page.drawLine({ start: { x: cx - Math.cos(a) * L / 2, y: cy - Math.sin(a) * L / 2 }, end: { x: cx + Math.cos(a) * L / 2, y: cy + Math.sin(a) * L / 2 }, thickness: 2.2, color: SPR[k % SPR.length], lineCap: 1 as any, opacity: 0.9 });
+    }
   };
 
-  if (card.biz) text(card.biz, { font: bold, size: 17, color: acc, center: true, gap: 2 });
-  text("Care Card", { size: 9.5, color: muted, center: true, gap: 10 });
-  text(card.title || "Your cake", { font: bold, size: 14, center: true, gap: 3 });
-  if (card.who) text(card.who, { size: 10, color: muted, center: true, gap: 12 });
-  for (const l of (card.lines || []).slice(0, 30)) text("- " + l, { size: 10, indent: 4, gap: 1 });
-  y -= 6;
-  box("Contains", card.contains || "");
-  box("Please Remove Before Serving", card.remove || "");
-  box("Care", card.care || "");
-  if (card.contact) { y -= 6; text(card.contact, { size: 9.5, color: muted, center: true }); }
-  // Trim the page to the card, then draw the dashed border around it.
-  const bottom = Math.max(0, Math.min(y - 30, 612 - 300));
-  page.setMediaBox(0, bottom, W, 612 - bottom);
-  page.drawRectangle({ x: 18, y: bottom + 18, width: W - 36, height: 612 - bottom - 36, borderColor: acc, borderWidth: 1.5, borderDashArray: [5, 4] });
+  // Header band: business name, sprinkles and the logo.
+  const band = 96;
+  page.drawRectangle({ x: 0, y: H0 - band, width: W, height: band, color: acc });
+  sprinkles(8, H0 - band + 8, 80, band - 16, 13, 7); sprinkles(W - 88, H0 - band + 8, 80, band - 16, 13, 11);
+  y = H0 - 26;
+  if (card.biz) draw(card.biz, { font: bold, size: 19, color: white, center: true, gap: 1 });
+  draw("CAKE CARE CARD", { font: bold, size: 8.5, color: tint(0.65), center: true, gap: 0 });
+  y = H0 - band;
+  if (logo) {
+    try {
+      const img = logo.type === "png" ? await doc.embedPng(Uint8Array.from(atob(logo.b64), c => c.charCodeAt(0))) : await doc.embedJpg(Uint8Array.from(atob(logo.b64), c => c.charCodeAt(0)));
+      const S = 58, d = img.scaleToFit(S - 10, S - 10);
+      rrect(W / 2 - S / 2, y + S / 2, S, S, 14, { color: white, borderColor: tint(0.6), borderWidth: 1 });
+      page.drawImage(img, { x: W / 2 - d.width / 2, y: y - S / 2 + (S - d.height) / 2, width: d.width, height: d.height });
+      y -= S / 2 + 12;
+    } catch { y -= 18; }
+  } else y -= 18;
+
+  // The cake and who it's for.
+  draw(card.title || "Your cake", { font: bold, size: 15, center: true, gap: 2 });
+  if (card.who) draw(card.who, { size: 10, color: muted, center: true, gap: 10 });
+
+  // What's in it, in a soft box.
+  const lines = (card.lines || []).slice(0, 30).filter(Boolean);
+  if (lines.length) {
+    const pad = 12, w = inner - pad * 2, h = lines.reduce((a, l) => a + measure("- " + l, reg, 10, w - 8), 0) + pad * 2 - 3;
+    rrect(M, y, inner, h, 10, { color: tint(0.93) });
+    y -= pad;
+    for (const l of lines) {
+      const yy = y;
+      page.drawCircle({ x: M + pad + 2.5, y: yy - 6.5, size: 2.2, color: acc });
+      draw(l, { size: 10, x: M + pad + 10, width: w - 8, gap: 0 });
+    }
+    y -= pad - 3 + 10;
+  }
+
+  // Sections.
+  const section = (label: string, body: string, warn = false) => {
+    if (!latin(body)) return;
+    if (warn) {
+      const pad = 10, h = lineH(10.5) + measure(body, reg, 10.5, inner - pad * 2) + pad * 2 - 2;
+      rrect(M, y, inner, h, 10, { color: rgb(1, 0.96, 0.9), borderColor: rgb(0.96, 0.8, 0.55), borderWidth: 1 });
+      y -= pad;
+      draw("!  " + label, { font: bold, size: 10.5, color: rgb(0.62, 0.32, 0.02), x: M + pad, width: inner - pad * 2, gap: 1 });
+      draw(body, { size: 10.5, x: M + pad, width: inner - pad * 2, gap: 0 });
+      y -= pad + 6;
+      return;
+    }
+    page.drawRectangle({ x: M, y: y - 11, width: 3, height: 11, color: acc });
+    draw(label, { font: bold, size: 10.5, color: acc, x: M + 9, width: inner - 9, gap: 2 });
+    draw(body, { size: 10.5, gap: 10 });
+  };
+  section("Contains", card.contains || "");
+  section("Please Remove Before Serving", card.remove || "", true);
+  section("Care and Storage", card.care || "");
+
+  // Thank-you note and contact.
+  y -= 2;
+  if (card.thanks) draw(card.thanks, { font: ital, size: 12, color: acc, center: true, gap: 6 });
+  if (card.contact) {
+    page.drawLine({ start: { x: W / 2 - 40, y: y }, end: { x: W / 2 + 40, y: y }, thickness: 1, color: tint(0.6) });
+    y -= 8;
+    draw(card.contact, { size: 9.5, color: muted, center: true, gap: 0 });
+  }
+
+  // Sprinkle strip at the bottom, then trim the page to the card.
+  y -= 14;
+  page.drawRectangle({ x: 0, y: y - 30, width: W, height: 30, color: tint(0.9) });
+  sprinkles(10, y - 26, W - 20, 22, 22, 3);
+  const bottom = Math.max(0, y - 30);
+  page.setMediaBox(0, bottom, W, H0 - bottom);
   return b64(await doc.save());
 }
 
@@ -105,6 +170,6 @@ export function cleanCard(c: any): Card | null {
   return {
     biz: s(c.biz, 80), title: s(c.title, 300), who: s(c.who, 200),
     lines: Array.isArray(c.lines) ? c.lines.slice(0, 30).map((x: unknown) => s(x, 200)) : [],
-    contains: s(c.contains, 400), remove: s(c.remove, 400), care: s(c.care, 2500), contact: s(c.contact, 200),
+    contains: s(c.contains, 400), remove: s(c.remove, 400), care: s(c.care, 2500), contact: s(c.contact, 200), thanks: s(c.thanks, 160),
   };
 }

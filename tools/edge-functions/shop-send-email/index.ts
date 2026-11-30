@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     // The artist's attachments (their own files) and the order's care card as a PDF.
     const extra: any[] = await fileAttachments(admin, b.id, p?.files);
     const cc = cleanCard(p?.card);
-    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, accent) });
+    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
     if (replyTo) mail.reply_to = replyTo;
     if ((p?.copy === true || b.bcc_me) && replyTo && replyTo.toLowerCase() !== to) mail.bcc = [replyTo];

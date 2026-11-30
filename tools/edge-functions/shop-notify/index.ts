@@ -125,7 +125,7 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   try {
     const extra: any[] = await fileAttachments(admin, businessId, tpl.files);
     const cc = tpl.careCard ? cleanCard(card) : null;
-    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, accent) });
+    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
   } catch (_e) { /* send without attachments rather than not at all */ }
   if (EMAIL.test(replyTo || "")) { mail.reply_to = replyTo; if (st.copyMe) mail.bcc = [replyTo]; }
