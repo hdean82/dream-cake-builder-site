@@ -2801,7 +2801,7 @@ const GF=(h,arr)=>arr.map(([type,rot,y,size,color,tilt=0,lean=0,depth=0],i)=>DC(
 // Fuller version for the Coral Peony Cascade: bigger blooms that sit further out, like the real cake, plus extra blooms after the original ones.
 const GFP=(h,arr,extra=[])=>[...arr.map(([type,rot,y,size,color,tilt=0,lean=0,depth=0])=>{const big=type==='cascadeopen'||type==='cascaderanunc';return[type,rot,y,Math.round(size*(big?1.3:type==='cascadesprig'?1.2:1.15)),color,tilt,lean,depth+(big?.03:0)]}),...extra].map(([type,rot,y,size,color,tilt=0,lean=0,depth=0],i)=>DC(type,'band',1,{rot,y:y-h*.5,size,color,tilt,lean,depth,seed:89+i*41+Math.round(h*17)}));
 THEMES.unshift(
- {key:'sig_peony',name:'Coral Peony Cascade',tag:SIG,blurb:'Five ivory tiers on a low silver pedestal, with soft buttercream ridges, hand-piped Swiss dots and a full cascade of coral and lilac peonies.',d:{board:'silver',boardShape:'round',boardSize:15.1,boardStand:'rolledSilver',boardContact:'close',topper:'none',character:13,scene:{table:false,preset:'soft',strength:84,bright:76,crevice:51,softness:66},watermark:{on:false,opacity:10,size:75},tiers:[
+ {key:'sig_peony',name:'Coral Peony Cascade',tag:SIG,blurb:'Five ivory tiers with soft buttercream ridges, hand-piped Swiss dots and a full cascade of coral and lilac peonies.',d:{board:'white',boardColor:'#fbf7f1',boardShape:'round',boardSize:15.1,boardStand:'none',boardContact:'close',topper:'none',character:13,scene:{table:false,preset:'soft',strength:84,bright:76,crevice:51,softness:66},watermark:{on:false,opacity:10,size:75},tiers:[
   newTier(12.3,5.3,{color:'#faf5e9',texture:'softcomb',top:'none',bottom:'none',decor:[
    DC('cascadefoliage','crown',26,{where:'board',size:159,color:'#30472f',seed:766}),
    ...GFP(5.3,[
