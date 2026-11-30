@@ -35,6 +35,9 @@ async function meshy(path: string, init: RequestInit = {}, base = MESHY) {
   return j;
 }
 
+// Licensed characters and brands can't be made with AI (they belong to their owners).
+const LICENSED = /\b(spider[- ]?man|spidey|miles morales|batman|batgirl|superman|supergirl|wonder ?woman|hulk|iron ?man|captain america|captain marvel|thor|loki|black panther|black widow|deadpool|wolverine|x-?men|avengers?|marvel|dc comics|justice league|the flash|aquaman|green lantern|harley quinn|venom|groot|mickey|minnie|donald duck|disney|pixar|elsa|olaf|toy story|buzz lightyear|lightning mcqueen|paw patrol|peppa|bluey|sonic|mario|luigi|yoshi|pok[eé]mon|pikachu|hello kitty|kuromi|barbie|minecraft|roblox|fortnite|sesame street|elmo|cookie monster|cocomelon|spongebob|patrick star|star wars|yoda|grogu|darth vader|mandalorian|stormtrooper|harry potter|hogwarts|lion king|simba|moana|encanto|transformers|optimus prime|power rangers|ninja turtles|tmnt|scooby|looney tunes|bugs bunny|minions?|shrek|winnie the pooh|cars movie|gabby|daniel tiger|blippi|ms rachel|super why|pj masks|my little pony|care bears|strawberry shortcake|teletubbies|thomas the tank|hot wheels|lego|nerf|dora|princess (?:elsa|anna|ariel|belle|jasmine|aurora|cinderella|rapunzel|tiana|moana|mulan)|ariel|rapunzel|cinderella)\b/i;
+const licensedMsg = "We can't make licensed characters or brands with AI. Describe an original version instead (for example, \"a red and blue superhero with a cape\"), use the Hero Kit, or upload a photo of the licensed topper you bought.";
 function friendly(e: any) {
   if (e?.message === 'not-configured') return 'AI generation is not set up yet (Meshy key missing).';
   if (e?.status === 402) return 'The Meshy account is out of credits.';
@@ -94,6 +97,7 @@ Deno.serve(async req => {
     if (action === 'create') {
       const prompt = String(body.prompt || '').replace(/\s+/g, ' ').trim();
       if (prompt.length < 3 || prompt.length > 300) return reply(400, {error: 'Describe the topper in 3 to 300 characters.'});
+      if (LICENSED.test(prompt)) return reply(400, {error: licensedMsg});
       if (await usedToday() >= limit) return reply(429, {error: period === 'day' ? `Daily limit reached (${limit} per day).` : `You've used all ${limit} AI toppers for this month. More on the 1st.`});
       const open = await admin.from('meshy_generations').select('id', {count: 'exact', head: true}).eq('user_id', uid).in('stage', ['preview', 'refining', 'saving']);
       if ((open.count || 0) >= 2) return reply(429, {error: 'Two toppers are already being made. Wait for one to finish.'});
@@ -130,6 +134,7 @@ Deno.serve(async req => {
       if (designLimit <= 0) return reply(403, {error: 'Designed toppers come with every plan.'});
       const prompt = String(body.prompt || '').replace(/\s+/g, ' ').trim();
       if (prompt.length < 3 || prompt.length > 300) return reply(400, {error: 'Describe the topper in 3 to 300 characters.'});
+      if (LICENSED.test(prompt)) return reply(400, {error: licensedMsg});
       if (await designsUsed() >= designLimit) return reply(429, {error: period === 'day' ? `Daily design limit reached (${designLimit}).` : `You've used all ${designLimit} designed toppers for this month. More on the 1st.`});
       let tasks: any[];
       try { tasks = await Promise.all(Array.from({length: OPTIONS}, () => meshy('', {method: 'POST', body: JSON.stringify({ai_model: IMG_MODEL, prompt: lookPrompt(prompt), aspect_ratio: '1:1'})}, T2I))); }
@@ -153,6 +158,7 @@ Deno.serve(async req => {
       if (d.rounds >= MAX_CHANGES) return reply(429, {error: `That's all ${MAX_CHANGES} changes for this design. Pick a picture to make in 3D.`});
       const note = String(body.instruction || '').replace(/\s+/g, ' ').trim();
       if (note.length < 2 || note.length > 300) return reply(400, {error: 'Describe the change in a few words.'});
+      if (LICENSED.test(note)) return reply(400, {error: licensedMsg});
       const src = d.images?.[Number(body.index)];
       if (!src || src.status !== 'SUCCEEDED') return reply(400, {error: 'Pick a finished picture to change.'});
       let t: any;
