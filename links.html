@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order a Cake · Dream Cake Builder</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Order a cake">
+<meta property="og:description" content="Order a custom cake, see the gallery and read reviews.">
+<meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.lk-wrap{max-width:480px;margin:0 auto;padding:10px 16px 40px}
+.lk-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px 18px;text-align:center}
+.lk-logo{width:92px;height:92px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid var(--line);margin:0 auto 10px;display:block}
+.lk-card h1{font-size:clamp(24px,6vw,30px);margin:0 0 4px}
+.lk-sub{color:var(--muted);margin:0 0 6px;font-size:14.5px}
+.lk-stars{font-size:14px;color:var(--muted);margin:0 0 14px}.lk-stars b{color:#f2a900;letter-spacing:1px}
+.lk-btns{display:grid;gap:10px;margin-top:12px}
+.lk-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;transition:transform .12s}
+.lk-btn:hover{transform:translateY(-1px)}.lk-btn.pri{background:var(--acc,#c12c7e);border-color:var(--acc,#c12c7e);color:#fff}
+.lk-q{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:14px;text-align:left}.lk-q p{margin:0 0 4px}.lk-q small{color:var(--muted)}
+.custpage .site-nav,.custpage details.menu{display:none!important}.custpage .site-head .brand{pointer-events:none}
+</style>
+<link rel="stylesheet" href="assets/dcb-candy.css">
+</head>
+<body class="custpage">
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="index.html#how-it-works">How It Works</a>
+   <a href="studio.html">Studio</a>
+   <a href="shop.html#orders" data-team>Orders</a>
+   <a href="shop.html#calendar" data-team>Calendar</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+  </details>
+ </div>
+</header>
+<main class="band"><div class="lk-wrap"><div class="lk-card" id="app"><p class="muted">Loading…</p></div></div></main>
+<footer class="site-foot"><div class="foot-in"><span>Made with <a href="index.html">Dream Cake Builder</a>.</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<script src="assets/dcb-site.js?v=m10" defer></script>
+<script>
+{
+// Link in Bio page for a cake artist: order form, gallery, reviews, contact and their own links.
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const $=id=>document.getElementById(id),app=$('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=new URLSearchParams(location.search),slug=(q.get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+const rpc=async(fn,body)=>{const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r.json()};
+const okImg=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||'');
+(async()=>{
+ if(!slug){app.innerHTML='<p>This link is missing the shop name.</p>';return}
+ let info;try{info=await rpc('shop_form_info2',{p_slug:slug,p_form:''})}catch{app.innerHTML='<p>We couldn\'t load this page. Please try again.</p>';return}
+ if(!info){app.innerHTML='<p>We couldn\'t find this cake shop.</p>';return}
+ const f=info.form||{},L=f.look||{},acc=/^#[0-9a-f]{6}$/i.test(L.accent||'')?L.accent:'#c12c7e';document.documentElement.style.setProperty('--acc',acc);
+ document.title=info.business+' · Order a Cake';
+ const logo=okImg(L.logo)?L.logo:okImg(f.logo)?f.logo:'';
+ const order=`request.html?shop=${encodeURIComponent(slug)}`,btns=[];
+ btns.push(info.accepting?`<a class="lk-btn pri" href="${order}">🎂 Order a Cake</a>`:`<span class="lk-btn" aria-disabled="true">${esc(f.pauseMsg||'Not taking new orders right now')}</span>`);
+ if(info.portfolio)btns.push(`<a class="lk-btn" href="portfolio.html?shop=${encodeURIComponent(slug)}">🖼️ See My Cakes</a>`);
+ if(f.phone)btns.push(`<a class="lk-btn" href="tel:${esc(String(f.phone).replace(/[^\d+]/g,''))}">📞 Call or Text</a>`);
+ if(f.email)btns.push(`<a class="lk-btn" href="mailto:${esc(f.email)}">✉️ Email Me</a>`);
+ (f.bioLinks||[]).forEach(x=>{if(x&&x.t&&/^(https:\/\/|mailto:|tel:)/.test(x.u||''))btns.push(`<a class="lk-btn" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`)});
+ app.innerHTML=`${logo?`<img class="lk-logo" src="${logo}" alt="">`:''}<h1>${esc(info.business)}</h1><p class="lk-sub">Custom cakes made to order</p><p class="lk-stars" id="lkStars"></p><div class="lk-btns">${btns.join('')}</div><div id="lkRev"></div>`;
+ try{const j=await rpc('shop_reviews_public',{p_slug:slug});const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(R.length){const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length;$('lkStars').innerHTML=`<b>${'★'.repeat(Math.round(avg))}</b> ${avg.toFixed(1)} from ${R.length} review${R.length===1?'':'s'}`;const t=R.find(x=>+x.rating>=4&&x.body);if(t)$('lkRev').innerHTML=`<div class="lk-q"><p>“${esc(String(t.body).slice(0,220))}”</p><small>${esc(t.name||'A happy customer')}</small></div>`}}catch{}
+})();
+}
+</script>
+</body>
+</html>
