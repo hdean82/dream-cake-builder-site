@@ -45,7 +45,7 @@ const CHECKS = [
   ['Tier combos', '/shop.html#combos', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
   ['Money', '/shop.html#money', async (p) => { await p.waitForSelector('#main h1', { state: 'attached', timeout: 20000 }); }],
   ['Calendar', '/shop.html#calendar', async (p) => { await p.waitForSelector('#main h1, #main h2', { state: 'attached', timeout: 20000 }); }],
-  ['Order form (customer)', '/request.html?shop=dcb-test-client', async (p) => { await p.waitForSelector('input, select', { timeout: 20000 }); }],
+  ['Order form (customer)', '/request.html?shop=dcb-test-client', async (p) => { await p.locator('input:visible, select:visible').first().waitFor({ timeout: 20000 }); }],
   ['Quote link (customer)', '/quote.html?t=cba29cc4-71e0-4693-add2-12e891135933', async (p) => { await until(p, () => !/Loading/.test(document.querySelector('#app')?.innerText || 'Loading'), 20000, 'the quote to load'); }],
   ['Community', '/community.html', async (p) => { await p.waitForSelector('.brd, .gate', { timeout: 20000 }); }],
   // The 3D view can't always start in GitHub's test machines (no graphics card), so the Studio passes once its controls load without errors
