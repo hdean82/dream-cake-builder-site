@@ -160,7 +160,7 @@ const app=$('app');
 const params=new URLSearchParams(location.search.slice(1)||location.hash.slice(1));
 const slug=(params.get('shop')||'').trim().toLowerCase();
 const like=(params.get('like')||'').slice(0,80),likeImg=params.get('img')||'';
-let info=null,pics=[],busy=false,lastPv='';
+let info=null,pics=[],busy=false,lastPv='',PVIMG={};
 const PREVIEW=params.get('preview')==='1',EMBED=params.get('embed')==='1'||PREVIEW&&false;
 if(params.get('embed')==='1')document.documentElement.classList.add('embed');
 
@@ -236,10 +236,10 @@ function form(){
  drawPics();sizeUp();draftInit();pkgImgs();formUpgrade();
 }
 // Package photos come from the artist's portfolio; signed links let the customer's browser load them.
-async function pkgImgs(){const els=[...document.querySelectorAll('[data-pkimg]')];if(!els.length)return;
+const PKURL={};async function pkgImgs(){let els=[...document.querySelectorAll('[data-pkimg]')];if(!els.length)return;els.forEach(e=>{if(PKURL[e.dataset.pkimg])e.src=PKURL[e.dataset.pkimg]});els=els.filter(e=>!PKURL[e.dataset.pkimg]);if(!els.length)return;
  try{const paths=[...new Set(els.map(e=>e.dataset.pkimg))];const r=await fetch(`${SUPABASE_URL}/storage/v1/object/sign/shop-files`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:86400,paths}),signal:AbortSignal.timeout(15000)});
   if(!r.ok)return;const u={};(await r.json()).forEach(x=>{if(x.signedURL&&x.path)u[x.path]=SUPABASE_URL+'/storage/v1'+x.signedURL});
-  els.forEach(e=>{if(u[e.dataset.pkimg])e.src=u[e.dataset.pkimg];else e.parentElement.remove()});sizeUp()}catch{}}
+  Object.assign(PKURL,u);els.forEach(e=>{if(u[e.dataset.pkimg])e.src=u[e.dataset.pkimg];else e.parentElement.remove()});sizeUp()}catch{}}
 // Keep what the customer typed if they leave and come back (this device only; cleared once sent).
 const DKEY=()=>'dcb-req-draft:'+slug;
 function draftKey(el){return el.id?'#'+el.id:el.name?'@'+el.name+'='+el.value:''}
@@ -435,7 +435,8 @@ function testFill(){if(PREVIEW||params.get('test')!=='1'||!$('rf')||$('testNote'
  const open=[...document.querySelectorAll('#cal .cd:not(.past):not(.full)')][0];if(open)open.click();
  set('f-details','This is a test request from Send Me a Test Request. You can delete it from Order Requests.');
  $('rf').insertAdjacentHTML('beforebegin','<p class="fine" id="testNote" style="background:#fff6d6;border:1px solid #f1d98a;border-radius:10px;padding:8px 10px;margin:0 0 10px"><b>Test Mode.</b> Sample answers are filled in. Sending creates a real request you can delete afterwards.</p>');sizeUp()}
-if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='dcb-form-preview')return;const nx=JSON.stringify(e.data.info);if(nx===lastPv)return;lastPv=nx;
+if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='dcb-form-preview')return;const im=e.data.imgs||{},hasIm=Object.keys(im).length;Object.assign(PVIMG,im);const nx=JSON.stringify(e.data.info);if(nx===lastPv&&!hasIm)return;lastPv=nx;
+   {const L=e.data.info.form&&e.data.info.form.look;if(L){let miss=false;['cover','logo','bgImg'].forEach(k=>{if(L[k]==='@img'){if(PVIMG[k])L[k]=PVIMG[k];else{L[k]='';miss=true}}});if(miss)try{parent.postMessage({type:'dcb-form-need-imgs'},location.origin)}catch(_){}}}
   const keep={};document.querySelectorAll('#rf input:not([type=file]):not([type=radio]):not([type=checkbox]),#rf select,#rf textarea').forEach(x=>{const k=x.id||x.dataset.q;if(k&&x.value)keep[k]=x.value});document.querySelectorAll('#rf input[type=radio]:checked').forEach(x=>keep['r:'+x.name]=x.value);
   const y=scrollY;info=e.data.info;picked=new Set([...picked].filter(id=>(info.form&&info.form.secs||[]).some(s=>s.id===id)));form();
   Object.entries(keep).forEach(([k,v])=>{if(k.startsWith('r:')){const r=document.querySelector(`#rf input[name="${CSS.escape(k.slice(2))}"][value="${CSS.escape(v)}"]`);if(r)r.checked=true;return}const el=document.getElementById(k)||document.querySelector(`[data-q="${CSS.escape(k)}"]`);if(el)el.value=v});

@@ -1173,7 +1173,7 @@ let storageWarned=false;
 let cloudHook=null;
 const persist=()=>{if(cloudHook)cloudHook();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!storageWarned){storageWarned=true;setTimeout(()=>toast("This browser's storage is full. Remove some photos to keep saving."),50)}return false}};
 // On pages with a Save button: if the edits end up matching what is already saved, the "unsaved changes" bar goes away again.
-let dirtyT=0;const dirtyCheck=()=>{clearTimeout(dirtyT);dirtyT=setTimeout(()=>{if(!DIRTY)return;let same=false;try{const n=(k,v)=>typeof v==="string"&&/^-?\d+(\.\d+)?$/.test(v)?+v:v,saved=localStorage.getItem(KEY);same=!!saved&&JSON.stringify(S,n)===JSON.stringify(JSON.parse(saved),n)}catch(e){}if(same){DIRTY=false;saveBar()}},300)};
+let dirtyT=0;const dirtyCheck=()=>{clearTimeout(dirtyT);dirtyT=setTimeout(()=>{if(!DIRTY)return;let same=false;try{const n=(k,v)=>typeof v==="string"&&/^-?\d+(\.\d+)?$/.test(v)?+v:v,saved=localStorage.getItem(KEY);same=!!saved&&JSON.stringify(S,n)===JSON.stringify(JSON.parse(saved),n)}catch(e){}if(same){DIRTY=false;saveBar()}},900)};
 const save=()=>{if(typeof SAVE_PAGES!=="undefined"&&SAVE_PAGES.has(route)){DIRTY=true;saveBar();dirtyCheck();return true}return persist()};
 
 const blankOrder=()=>({id:null,no:null,customer:"",phone:"",email:"",eventId:S.events[0]?.id||"",kind:S.settings.defType,status:"Inquiry",date:"",time:"",handoff:"Collected",address:"",fee:0,items:[],notes:"",prodNotes:"",deposit:null,customerId:null,expiryDays:S.settings.expiry,images:[],imagesOnDoc:true,payments:[],issued:null});
@@ -1672,7 +1672,13 @@ function rfPublic(){const F=rfCfg(),f=F.f,qs=[];
 let rfTab="top",rfWide=matchMedia("(min-width:700px) and (max-width:1299px)").matches,rfLastTab="top";
 function rfSw(path,on,dis){return `<label class="sw2"><input type="checkbox" data-rf="${path}" aria-label="${path.endsWith(".req")?"Required":path.endsWith(".on")?"Show":"Switch"}"${on?" checked":""}${dis?" disabled":""}><i></i></label>`}
 function rfInfo(){const b=RQ.biz||{},P=rfPublic();return{pvEmbed:(rfTab==="preview"?rfLastTab:rfTab)==="look",pro:true,brand:!(P.form.hideBrand&&rfAddon()),shop_id:"preview",business:S.settings.biz||b.name||"Your cake shop",accepting:true,event_types:S.events.map(e=>({id:e.id,name:e.name})),full_dates:fullDates(),questions:P.questions,form:P.form}}
-let rfT=0;function rfPush(){clearTimeout(rfT);rfT=setTimeout(()=>{rfPushNow();try{rfHist()}catch(er){console.error("rfHist",er)}rfCheckPaint()},160)}function rfPushNow(){const fr=$("rfFrame");if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage({type:"dcb-form-preview",info:rfInfo()},location.origin)}catch{}}
+let rfT=0,rfT2=0;function rfPush(){clearTimeout(rfT);rfT=setTimeout(rfPushNow,160);clearTimeout(rfT2);rfT2=setTimeout(()=>{try{rfHist()}catch{}rfCheckPaint()},1500)}
+// Photos are sent to the preview only when they change, so typing stays quick even with a big cover photo.
+let rfImgSent={};
+function rfPushNow(){const fr=$("rfFrame");if(!fr||!fr.contentWindow)return;try{const info=rfInfo(),L={...(info.form.look||{})},imgs={};
+ ["cover","logo","bgImg"].forEach(k=>{const v=L[k]||"",sig=v.length+":"+v.slice(-48);if(rfImgSent[k]!==sig){imgs[k]=v;rfImgSent[k]=sig}if(v)L[k]="@img"});
+ info.form={...info.form,look:L};fr.contentWindow.postMessage({type:"dcb-form-preview",info,imgs},location.origin)}catch{}}
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.type==="dcb-form-need-imgs"){rfImgSent={};rfPushNow()}});
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.type==="dcb-form-ready")rfPushNow()});
 function rfLink(){const b=RQ.biz||{};return b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}`:""}
 // Order form stats: opened, started and sent in the last 30 days.
@@ -1768,7 +1774,7 @@ document.addEventListener("focusin",e=>{const el=e.target;if(!el.closest||!el.cl
 // Send Me a Test Request: opens the real form filled in with sample answers.
 function rfTestLink(){const l=rfLink();if(!l)return"";const em=S.settings.email||"";return l+"&test=1"+(em?"&te="+encodeURIComponent(em):"")}
 // Version history: one saved version per editing session (10 minutes apart), up to 10. Photos aren't copied.
-function rfSnap(F){const c=clone(F);if(c.look){c.look.cover="";c.look.logo="";c.look.bgImg=""}return JSON.stringify(c)}
+function rfSnap(F){return JSON.stringify(F,(k,v)=>(k==="cover"||k==="logo"||k==="bgImg")&&typeof v==="string"&&v.length>200?"":v)}
 function rfHist(){if(route!=="reqform")return;const F=rfCfg(),H=S.rfHist||(S.rfHist=[]),c=rfSnap(F),now=Date.now();if(H[0]&&H[0].c===c)return;
  if(H[0]&&!H[0].lock&&now-H[0].t<10*60000)H[0]={t:now,c};else{H.unshift({t:now,c});if(H.length>10)H.length=10}}
 function rfHistHtml(){const H=S.rfHist||[];if(H.length<2)return `<div class="card"><h3>Version History</h3><p class="hint" style="margin:0">Each time you edit your form, a version is kept here so you can go back. Nothing to show yet.</p></div>`;
