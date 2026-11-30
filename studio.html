@@ -5771,10 +5771,14 @@ html.client #wlCard{display:none!important}
 (function(){
   try{
     if(window.DCS_REVIEW||/(?:^|; )dcb_team(?:_ui)?=/.test(document.cookie))return;
-    if(localStorage.getItem('dcb-wl-card'))return;
+    if(localStorage.getItem('dcb-wl-card')||localStorage.getItem('dcb-beta-code'))return;
   }catch(e){return}
+  // Signed-in artists with a plan, beta access or owner access never see the launch-list card.
+  let hasPlan=null;const signedIn=()=>{try{const t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')||'null');return !!(t&&(t.access_token||t.refresh_token))}catch(e){return false}};
+  if(signedIn()&&window.DCBAuth&&DCBAuth.rpc)DCBAuth.rpc('dcb_plan_tier').then(t=>{hasPlan=+t>0;if(hasPlan){try{localStorage.setItem('dcb-wl-card','1')}catch(e){}}}).catch(()=>{hasPlan=false});else hasPlan=false;
   const LIVE=['dreamcakebuilder.com','www.dreamcakebuilder.com','dream-cake-builder-site.pages.dev'];
   setTimeout(function show(){
+    if(hasPlan)return;if(hasPlan===null){setTimeout(show,5000);return}
     if(document.querySelector('.tour,.modal.on,.rotcard')){setTimeout(show,15000);return}
     const c=document.createElement('div');c.id='wlCard';c.setAttribute('role','dialog');c.setAttribute('aria-label','Join the launch list');
     c.innerHTML='<button class="x" type="button" aria-label="Close">×</button><h4>Loving the Studio?</h4><p>Dream Cake Studio launches soon. Join the list to get early access and sneak peeks.</p><form novalidate><input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="Your email" aria-label="Email address"><button class="go" type="submit">Join</button></form><p class="st" role="status" aria-live="polite"></p>';
