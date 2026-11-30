@@ -710,7 +710,15 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 .dcb-msearch:focus-within{border-color:#c12c7e;box-shadow:0 0 0 3px #c12c7e22}
 .dcb-mnone{padding:10px 12px;color:#8a6a80;font-size:14px}
 .dcb-mnone[hidden]{display:none}
-.dcb-mx [data-mhide],.dcb-mx .mpbeta[data-mhide]{display:none!important}`;
+.dcb-mx [data-mhide],.dcb-mx .mpbeta[data-mhide]{display:none!important}
+@media(max-width:900px){
+details.menu[open]::before{content:"";position:fixed;inset:0;z-index:89;background:#2a0f2447;animation:dcb-scrim .2s ease-out}
+details.menu .menu-panel.dcb-mx{position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;width:min(300px,84vw)!important;max-height:none!important;height:100%!important;padding:18px 12px calc(24px + env(safe-area-inset-bottom))!important;border:0!important;border-left:1px solid #eed3e3!important;border-radius:18px 0 0 18px!important;box-shadow:0 10px 40px #4b103d33!important;z-index:90!important;animation:dcb-drawer .26s cubic-bezier(.2,0,0,1)!important}
+details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
+}
+@keyframes dcb-drawer{from{transform:translateX(105%)}to{transform:none}}
+@keyframes dcb-scrim{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){details.menu .menu-panel.dcb-mx,details.menu[open]::before{animation:none!important}}`;
       document.head.appendChild(c);
     }
   };
@@ -719,4 +727,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details')) { deco(); if (e.target.open) { const i = e.target.querySelector('.dcb-msearch input'); if (i && i.value) { i.value = ''; i.dispatchEvent(new Event('input')); } } } }, true);
   window.addEventListener('dcb-auth', run);
   setTimeout(deco, 1700);
+  // Phone drawer: tapping the dimmed area closes it, and the page behind doesn't scroll.
+  document.addEventListener('click', e => { const d = e.target.closest && e.target.closest('details.menu[open]'); if (d && e.target === d) d.open = false; }, true);
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.menu')) document.documentElement.style.overflow = e.target.open && innerWidth <= 900 ? 'hidden' : ''; }, true);
 })();
