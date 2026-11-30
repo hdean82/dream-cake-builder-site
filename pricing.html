@@ -42,7 +42,7 @@ h1,h2,h3,.btn,summary{text-transform:none}
 .plans{display:grid;gap:16px;align-items:stretch}@media(min-width:900px){.plans{grid-template-columns:1fr 1.08fr 1fr 1fr}}
 .plan{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 22px;display:flex;flex-direction:column}
 .plan h3{font:600 24px Fraunces,Georgia,serif;margin:0}.plan .for{color:var(--muted);margin:6px 0 14px;min-height:2.6em;line-height:1.45}
-.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.price b{flex:none;font:600 50px/1 Fraunces,Georgia,serif;letter-spacing:-.02em}.price.dec b{font-size:42px}.price span{color:var(--muted)}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.price b{flex:none;font:600 42px/1 Fraunces,Georgia,serif;letter-spacing:-.02em}.price span{color:var(--muted)}
 .bnote{font-size:13.5px;color:var(--muted);margin:4px 0 16px;min-height:1.3em}
 .plan .btn{min-height:48px;font-weight:600;justify-content:center;display:flex;align-items:center}
 .plan ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:10px}
@@ -199,7 +199,7 @@ h1,h2,h3,.btn,summary{text-transform:none}
 </footer>
 <script>
 (function(){const bs=document.querySelectorAll('.bill button');bs.forEach(b=>b.addEventListener('click',()=>{const y=b.dataset.b==='y';bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
- document.querySelectorAll('.price').forEach(p=>{const m=+p.dataset.m,yr=+p.dataset.y;p.querySelector('b').textContent='$'+(y?(Math.round(yr/12*100)/100).toFixed(2).replace(/\.00$/,''):m);p.classList.toggle('dec',p.querySelector('b').textContent.includes('.'))});
+ document.querySelectorAll('.price').forEach(p=>{const m=+p.dataset.m,yr=+p.dataset.y;p.querySelector('b').textContent='$'+(y?(Math.round(yr/12*100)/100).toFixed(2).replace(/\.00$/,''):m)});
  document.querySelectorAll('.bnote').forEach(n=>n.textContent=y?n.dataset.yt:n.dataset.mt)}))})();
 </script>
 <script src="assets/dcb-auth.js"></script>
