@@ -84,7 +84,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const m=$('m'),n
   const cg=document.getElementById('copyGo');if(cg)cg.onclick=async()=>{try{if(body)await navigator.clipboard.writeText(body)}catch{}window.open(ext,'_blank','noopener')}}
  catch(err){btn.disabled=false;btn.textContent='Send my review';m.textContent=err.message}});
 (async()=>{if(!slug){app.innerHTML='<p>This review link isn’t complete. Please check the link you were sent.</p>';return}
- try{const p=await rpc('shop_reviews_public',{p_slug:slug});if(!p){app.innerHTML='<p>This review link isn’t active.</p>';return}biz=p.business||'';RURL=p.review_url||'';document.title=`Review ${biz} · Dream Cake Builder`;draw()}
+ try{const p=await rpc('shop_reviews_public',{p_slug:slug});if(!p||p.active===false){app.innerHTML='<p>This review link isn’t active.</p>';return}biz=p.business||'';RURL=p.review_url||'';document.title=`Review ${biz} · Dream Cake Builder`;draw()}
  catch{app.innerHTML='<p>We couldn’t load this page. Please check your connection and try again.</p>'}})();
 }
 </script>
