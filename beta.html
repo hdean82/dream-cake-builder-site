@@ -46,6 +46,16 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 .send{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .send .btn{min-height:48px;padding:0 24px;font-weight:600}
 .st{font-size:14px}.st.bad{color:#b3261e}.st.good{color:#22703c}
+.bsteps{margin:0 0 6px}
+.bsk{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.bsk span{font-size:13px;font-weight:600;color:#9a1b5f;background:#fde3f0;border-radius:999px;padding:3px 10px}.bsk b{font:600 21px/1.2 Fraunces,Georgia,serif;color:#4b103d}
+.bsbar{height:8px;border-radius:999px;background:#f6e3ec;overflow:hidden}.bsbar i{display:block;height:100%;width:0;border-radius:inherit;background:repeating-linear-gradient(135deg,#c12c7e 0 10px,#e0559d 10px 20px);transition:width .35s ease}
+.bsdots{display:flex;gap:6px;list-style:none;margin:12px 0 4px;padding:0}.bsdots li{flex:1;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#8a6a80;cursor:pointer;min-width:0}.bsdots li span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:#fff;border:1.5px solid #e3c3d4}.bsdots li em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsdots li.on{color:#4b103d;font-weight:600}.bsdots li.on span{background:#c12c7e;border-color:#c12c7e;color:#fff}.bsdots li.done span{background:#4b103d;border-color:#4b103d;color:#fff}
+@media(max-width:640px){.bsdots li em{display:none}.bsdots li{flex:none}}
+.bstep{display:grid;gap:16px;animation:bsin .25s ease}.bstep[hidden]{display:none}@keyframes bsin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bsnav,.send{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.bsnav .btn,.send .btn{min-height:48px;padding:0 20px}.bsnav #bsNext{margin-left:auto}.send .btn.primary{margin-left:auto}.send .st{flex-basis:100%}.bsnav[hidden],.send[hidden]{display:none}
+@media(max-width:640px){.bform .chipset{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bform .chip{display:flex;min-width:0;align-self:stretch}.bform .chip span{min-height:100%}.bform .chip span{width:100%;min-width:0;white-space:normal!important;text-align:left;border-radius:14px;padding:11px 12px;font-size:14px;line-height:1.25}}
+@media(prefers-reduced-motion:reduce){.bstep{animation:none}.bsbar i{transition:none}}
 .chips{border:0;padding:0;margin:0}
 .fgrid [hidden]{display:none!important}
 .qh{font:600 19px Fraunces,Georgia,serif;margin:10px 0 -4px;padding-top:12px;border-top:1px solid #f0dbe6}
@@ -203,6 +213,34 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    if(r.ok&&j.ok){f.reset();say("Thanks! We've got your request and we'll email you soon.",'good')}else say(j.error||"Your request couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
   catch(err){say(err&&/robot/i.test(err.message||'')?err.message:"Your request couldn't be sent. Check your connection and try again.",'bad')}btn.disabled=false});
 })();
+</script>
+<script>
+// The application, one short page at a time.
+(()=>{const f=document.getElementById('bForm');if(!f)return;
+ const kids=[...f.children],steps=[],names=['About You'];let cur=[];
+ kids.forEach(el=>{if(el.matches('h3.qh')){steps.push(cur);cur=[];names.push(el.textContent.trim());el.remove();return}cur.push(el)});steps.push(cur);
+ const N=steps.length,head=document.createElement('div');head.className='bsteps';
+ head.innerHTML=`<div class="bsk"><span id="bsN"></span><b id="bsT"></b></div><div class="bsbar" role="progressbar" aria-valuemin="1" aria-valuemax="${N}"><i id="bsBar"></i></div><ol class="bsdots">${names.map((n,i)=>`<li data-i="${i}"><span>${i+1}</span><em>${n}</em></li>`).join('')}</ol>`;
+ f.prepend(head);
+ const wraps=steps.map((els,i)=>{const w=document.createElement('div');w.className='bstep';w.dataset.i=i;els.forEach(e=>w.appendChild(e));f.appendChild(w);return w});
+ const send=f.querySelector('.send');const nav=document.createElement('div');nav.className='bsnav';
+ nav.innerHTML='<button type="button" class="btn" id="bsBack">← Back</button><button type="button" class="btn primary" id="bsNext">Next →</button>';
+ f.appendChild(nav);f.appendChild(send);send.prepend(nav.querySelector('#bsBack').cloneNode(true));send.firstChild.id='bsBack2';
+ const st=document.getElementById('bStatus');f.appendChild(st),say=(m)=>{st.textContent=m;st.className='st bad'};
+ let at=0;
+ const show=i=>{at=i;wraps.forEach((w,k)=>w.hidden=k!==i);nav.hidden=i===N-1;send.hidden=i!==N-1;document.getElementById('bsBack').style.visibility=i?'visible':'hidden';
+  document.getElementById('bsN').textContent=`Step ${i+1} of ${N}`;document.getElementById('bsT').textContent=names[i];document.getElementById('bsBar').style.width=((i+1)/N*100)+'%';
+  head.querySelector('.bsbar').setAttribute('aria-valuenow',i+1);head.querySelectorAll('.bsdots li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('done',k<i)});st.textContent='';st.className='st'};
+ const check=i=>{const w=wraps[i];
+  for(const el of w.querySelectorAll('input[required],textarea[required]')){if(el.closest('[hidden]')||el.type==='radio'||el.type==='checkbox')continue;if(!el.value.trim()||(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()))){say(el.type==='email'?'Check your email address.':'Fill in '+(el.closest('label')?.firstChild?.textContent||'this').trim().toLowerCase()+'.');el.focus();return false}}
+  for(const fs of w.querySelectorAll('fieldset.chips')){if(fs.closest('[hidden]'))continue;if(!fs.querySelector('input:checked')){say('Pick an answer for: '+fs.querySelector('legend').firstChild.textContent.trim());fs.querySelector('input').focus();return false}}
+  return true};
+ document.getElementById('bsNext').onclick=()=>{if(!check(at))return;show(at+1);document.getElementById('apply').scrollIntoView({behavior:'smooth',block:'start'})};
+ const back=()=>{if(at>0){show(at-1);document.getElementById('apply').scrollIntoView({behavior:'smooth',block:'start'})}};
+ document.getElementById('bsBack').onclick=back;document.getElementById('bsBack2').onclick=back;
+ head.querySelectorAll('.bsdots li').forEach(li=>li.onclick=()=>{const i=+li.dataset.i;if(i<at)show(i);else{for(let k=at;k<i;k++){if(!check(k))return;show(k+1)}}});
+ f.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&at<N-1){e.preventDefault();document.getElementById('bsNext').click()}});
+ show(0)})();
 </script>
 <script src="assets/dcb-auth.js" defer></script>
 <script src="assets/dcb-guard.js" defer></script>
