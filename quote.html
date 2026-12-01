@@ -76,6 +76,7 @@ td{padding:8px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top}
 .custpage .site-head{display:none!important}.custpage main{padding-top:20px}
 .vdisc{margin:0 0 10px;padding:8px 10px;border-left:3px solid #eed3e3;background:#fffafc;border-radius:0 8px 8px 0;font-size:13px}
 .proof{margin:14px 0 16px;border:1px solid #eed3e3;border-radius:14px;padding:12px;background:#fffafc}.proofh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}.proof img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:10px;background:#fff}
+.paidfull{margin-top:14px;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid #bfe4d3;border-radius:12px;background:#e9f7f0;color:#1f6b4c}.paidfull b{font-size:16px}.paidfull span{font-size:13.5px}
 .sched{border:1px solid var(--line,#eed3e3);border-radius:12px;overflow:hidden}
 .srow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line,#eed3e3)}.srow:first-child{border-top:0}
 .srow .sl small{display:block;color:var(--muted);font-size:12px}.srow .sa{font-weight:600;font-variant-numeric:tabular-nums}
@@ -238,6 +239,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='tipAmt')return;TIP.custo
 function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Array.isArray(d.sched)?d.sched:[];
  if(sc.length<2||d.cancelled){box.innerHTML='';return}
  const cents=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
+ {const tot=cents(d.total),got=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0);if(tot>0&&got>=tot-1){box.innerHTML=`<div class="paidfull"><b>✓ Paid in Full</b><span>Thank you! Nothing more is due on this order.</span></div>`;return}}
  let left=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0),first=true;
  const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
  const day=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
