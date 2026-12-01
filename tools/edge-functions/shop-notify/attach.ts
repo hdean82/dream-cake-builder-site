@@ -280,7 +280,8 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
   // Who it's for, and the event.
   const colW = inner / 2 - 10;
   const left: [string, string][] = [["For", doc.customer || ""], ["Email", doc.email || ""], ["Phone", doc.phone || ""]];
-  const right: [string, string][] = [["Event Date", [mdY(doc.date), doc.time].filter(Boolean).join(" at ")], [doc.handoff === "Delivered" ? "Delivery To" : "Pickup", doc.address || ""], ["Issued", mdY(doc.issued)]];
+  const dlv = /deliver/i.test(doc.handoff || ""), pick = /collect|pick/i.test(doc.handoff || "");
+  const right: [string, string][] = [[dlv ? "Delivery" : pick ? "Pickup" : "Event Date", [mdY(doc.date), doc.time].filter(Boolean).join(" at ")], [dlv ? "Deliver To" : "Pickup At", doc.address || ""]];
   const col = (rows: [string, string][], x: number) => {
     let yy = y;
     for (const [k, v] of rows) {
