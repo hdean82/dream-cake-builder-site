@@ -49,6 +49,10 @@
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
   Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+
+/assets/themes/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 
 /assets/models/*
   ! Cross-Origin-Resource-Policy
