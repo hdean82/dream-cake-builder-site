@@ -116,7 +116,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Artist-written text with simple styling (bold, italic, underline, lists, links). Anything else is removed.
 function richClean(html){const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');
- const walk=n=>{let out='';n.childNodes.forEach(c=>{if(c.nodeType===3){out+=esc(c.textContent);return}if(c.nodeType!==1)return;const t=c.tagName,inner=walk(c);
+ const walk=n=>{let out='';n.childNodes.forEach(c=>{if(c.nodeType===3){out+=esc(c.textContent).replace(/\n/g,'<br>');return}if(c.nodeType!==1)return;const t=c.tagName,inner=walk(c);
   if(t==='BR')out+='<br>';else if(t==='A'){const h=c.getAttribute('href')||'';out+=/^(https?:|mailto:|tel:)/i.test(h)?`<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${inner}</a>`:inner}
   else if(t==='B'||t==='STRONG')out+=`<b>${inner}</b>`;else if(t==='I'||t==='EM')out+=`<i>${inner}</i>`;else if(t==='U')out+=`<u>${inner}</u>`;
   else if(t==='UL'||t==='OL'||t==='LI')out+=`<${t.toLowerCase()}>${inner}</${t.toLowerCase()}>`;else if(t==='DIV'||t==='P')out+=`<div>${inner||'<br>'}</div>`;else out+=inner});return out};
