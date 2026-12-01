@@ -310,7 +310,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   linear-gradient(#b69adb,#b69adb) 58px 2px/16px 6px no-repeat;border-radius:3px}
 @media(max-width:700px){.hp main>section:not(.hero)::before{top:14px}}
 
-.bktop{max-width:1040px;margin:0 auto 26px;padding:0 20px;text-align:center}.bktop h2{margin:0 0 6px}.bktop .lede{margin:0 auto}.baker .bktxt h2{font-size:clamp(22px,2.6vw,30px)}
+.bktop{max-width:1040px;margin:0 auto 26px;padding:0 20px;text-align:center}.bktop h2{margin:0 auto 6px;max-width:none;text-wrap:balance}.bktop .lede{margin:0 auto}
 .bkpull{font-family:Fraunces,Georgia,serif;font-size:clamp(21px,2.4vw,26px);line-height:1.25;color:var(--rose-ink);margin:4px 0 14px;font-weight:600}
 .bkpull span{display:block;color:var(--ink);font-weight:400;font-style:italic}
 .bkflow{margin:16px 0 14px;padding:12px 14px;border:1px solid #e4d6f3;border-radius:14px;background:#fff}
@@ -319,6 +319,14 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 .bkflow li{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink);background:#faf6fd;border:1px solid #ece2f6;border-radius:8px;padding:5px 9px}
 .bkflow li i{width:8px;height:8px;border-radius:2px;flex:none;transform:rotate(45deg)}
 .bkflow li+li::before{content:"";width:10px;height:2px;background:#d9c6ea;margin:0 2px 0 -6px;border-radius:1px}
+
+.astory[hidden]{display:none!important}
+.bkname{font-size:clamp(22px,2.6vw,30px);margin:10px 0 12px}
+.anav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px auto 0}
+.anav[hidden]{display:none}
+.anav .atab,.anav .anarr{font:inherit;font-size:14px;font-weight:600;border:1px solid #e4d6f3;background:#fff;color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer}
+.anav .anarr{width:36px;padding:7px 0;color:var(--rose-ink)}
+.anav .atab.on{background:#efe6fa;border-color:#b69adb;color:#4b103d;box-shadow:inset 0 -3px 0 #b69adb}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.dreamcakebuilder.com/#org","name":"Dream Cake Builder","url":"https://www.dreamcakebuilder.com/","logo":"https://www.dreamcakebuilder.com/assets/app/icon-512.png","email":"support@dreamcakebuilder.com","sameAs":["https://www.instagram.com/dreamcakebuilder/","https://www.facebook.com/Dreamcakebuilder"]},{"@type":"WebSite","@id":"https://www.dreamcakebuilder.com/#site","url":"https://www.dreamcakebuilder.com/","name":"Dream Cake Builder","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}},{"@type":"SoftwareApplication","name":"Dream Cake Studio","applicationCategory":"DesignApplication","operatingSystem":"Web browser (iPhone, iPad, Android, Mac, Windows)","url":"https://www.dreamcakebuilder.com/studio.html","description":"Design cakes in 3D, send your client one link, and get their approval on any phone.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who is it for?", "acceptedAnswer": {"@type": "Answer", "text": "Cake artists who want to show clients exactly what their cake will look like and get a clear yes before baking."}}, {"@type": "Question", "name": "Do my clients need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open the link you send, turn the cake in 3D and tap Approve or Request changes. You're told either way."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Studio runs in your browser on a phone, tablet or computer. There's nothing to download."}}, {"@type": "Question", "name": "Can it run my orders too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Dream Cake Orders handles requests, quotes, deposits, your calendar and bake sheets, and sends the reminder emails for you. It opens to Beta Artists first."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Before launch, anyone can try the Studio free for 15 minutes. Beta Artists get full access while we test. Pricing will be announced at launch; join the waitlist and you'll hear about it first."}}]}</script>
@@ -474,21 +482,23 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
  </section>
 
  <section class="baker" id="made-with" aria-labelledby="mwT">
-  <div class="bktop"><h2>Real Artists. Real Cakes. Real Sweet Results.</h2><p class="lede">See how cake artists are using Dream Cake Builder.</p></div>
-  <div class="wrap">
-   <div class="bkwipe"><div class="pair wipe" id="smsWipe"><figure><picture><source srcset="assets/home/real/paint.webp?v=7" type="image/webp"><img src="assets/home/real/paint.jpg?v=7" alt="Heather's real art party cake" width="640" height="800" loading="lazy"></picture></figure><figure class="d3"><picture><source srcset="assets/home/cakes/sig_paint-pair.webp?v=e71f492cdc" type="image/webp"><img src="assets/home/cakes/sig_paint-pair.jpg?v=e71f492cdc" alt="The same cake designed in the Studio" width="640" height="640" loading="lazy"></picture></figure><span class="wtag l">Real Cake</span><span class="wtag r">Studio Design</span><div class="wbar" aria-hidden="true"><span class="wknob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span></div><input type="range" min="0" max="100" value="50" id="smsRange" aria-label="Slide between the real cake and the Studio design"></div><p class="cmphint">Drag the pink handle to switch between Heather's real cake and its Studio design.</p></div>
+  <div class="bktop"><h2 id="mwT">Real Artists. Real Cakes. Real Sweet Results.</h2><p class="lede">See how cake artists are using Dream Cake Builder.</p>
+   <div class="anav" id="aNav" role="tablist" aria-label="Choose an artist" hidden></div></div>
+  <!-- Artist stories: copy one <article class="astory"> block per artist. With 2 or more, artist buttons and arrows show up on their own. -->
+  <article class="astory wrap" data-artist="Sprinkle Me Silly" aria-label="Sprinkle Me Silly">
+   <div class="bkwipe"><div class="pair wipe"><figure><picture><source srcset="assets/home/real/paint.webp?v=7" type="image/webp"><img src="assets/home/real/paint.jpg?v=7" alt="Heather's real art party cake" width="640" height="800" loading="lazy"></picture></figure><figure class="d3"><picture><source srcset="assets/home/cakes/sig_paint-pair.webp?v=e71f492cdc" type="image/webp"><img src="assets/home/cakes/sig_paint-pair.jpg?v=e71f492cdc" alt="The same cake designed in the Studio" width="640" height="640" loading="lazy"></picture></figure><span class="wtag l">Real Cake</span><span class="wtag r">Studio Design</span><div class="wbar" aria-hidden="true"><span class="wknob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span></div><input type="range" min="0" max="100" value="50" aria-label="Slide between the real cake and the Studio design"></div><p class="cmphint">Drag the pink handle to switch between the real cake and its Studio design.</p></div>
    <div class="bktxt">
     <span class="bktag">Made With Dream Cake Builder</span>
-    <h2 id="mwT">Meet Sprinkle Me Silly</h2>
+    <h3 class="bkname">Meet Sprinkle Me Silly</h3>
     <div class="bkwho"><img src="assets/home/sms/heather.webp" alt="Heather piping pink buttercream" loading="lazy" width="96" height="96"><div><b>Heather</b><span>Cake artist · Southaven, MS</span></div></div>
     <p>Heather bakes custom party and sculpted cakes for the Memphis area. Her order form lives right on her own website, and every request, quote, invoice, payment schedule and reminder runs through Dream Cake Builder, so she spends her time on cakes instead of paperwork.</p>
     <div class="bkflow" aria-label="How a Sprinkle Me Silly order goes">
-     <span class="bkfl">How Her Orders Go</span>
-     <ol><li><i style="background:#f07aa8"></i>Request From Her Website</li><li><i style="background:#b69adb"></i>Designed in the Studio</li><li><i style="background:#5ec8c0"></i>Quote Approved</li><li><i style="background:#ffd25e"></i>Paid in Full</li><li><i style="background:#c12c7e"></i>Party Time</li></ol>
+     <span class="bkfl">How Their Orders Go</span>
+     <ol><li><i style="background:#f07aa8"></i>Request From Their Website</li><li><i style="background:#b69adb"></i>Designed in the Studio</li><li><i style="background:#5ec8c0"></i>Quote Approved</li><li><i style="background:#ffd25e"></i>Paid in Full</li><li><i style="background:#c12c7e"></i>Party Time</li></ol>
     </div>
     <a class="bklink" href="https://www.sprinklemesilly.com" target="_blank" rel="noopener">Visit Sprinkle Me Silly ↗</a>
    </div>
-  </div>
+  </article>
  </section>
 
 <section class="betaband" id="beta-artists" aria-labelledby="bbT">
@@ -586,10 +596,16 @@ const CAKEV={"berry":"f870acb0f6","butterfly":"f771b7d6c1","cherry":"1573c691c6"
 (function(){const c=document.getElementById('cmp');if(!c)return;
  document.getElementById('cmptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#cmptabs button').forEach(x=>x.classList.toggle('on',x===b));const k=b.dataset.c;
   document.getElementById('cmpRealW').srcset='assets/home/real/'+k+'.webp?v=7';document.getElementById('cmpReal').src='assets/home/real/'+k+'.jpg?v=7';const v='?v='+(CAKEV['sig_'+k]||'');document.getElementById('cmp3dW').srcset='assets/home/cakes/sig_'+k+'-pair.webp'+v;document.getElementById('cmp3d').src='assets/home/cakes/sig_'+k+'-pair.jpg'+v;document.getElementById('cmpReal').alt='The real '+b.textContent+' cake';document.getElementById('cmp3d').alt='The same '+b.textContent+' cake designed in the Studio'})})();
-// Real cake to Studio design slider (Meet Sprinkle Me Silly): drag, tap or use arrow keys; a little sweep when it scrolls into view
-(function(){const c=document.getElementById('smsWipe'),r=document.getElementById('smsRange');if(!c||!r)return;let stop=false;const set=v=>{c.style.setProperty('--p',v+'%');c.querySelector('.wtag.l').style.opacity=v<16?0:1;c.querySelector('.wtag.r').style.opacity=v>84?0:1};r.addEventListener('input',()=>{stop=true;set(+r.value)});set(50);
- const sweep=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t0=performance.now(),D=2600;const step=t=>{if(stop)return;const u=Math.min(1,(t-t0)/D),v=50+34*Math.sin(u*2*Math.PI)*(1-u*.25);r.value=v;set(v);if(u<1)requestAnimationFrame(step);else{r.value=50;set(50)}};requestAnimationFrame(step)};
- if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(sweep,350)}},{threshold:.6});io.observe(c)}})();
+// Real cake to Studio design sliders (artist stories): drag, tap or use arrow keys; a little sweep when one scrolls into view
+function dcbWipe(c){const r=c.querySelector('input[type=range]');if(!r||c._w)return;c._w=1;let stop=false;const set=v=>{c.style.setProperty('--p',v+'%');c.querySelector('.wtag.l').style.opacity=v<16?0:1;c.querySelector('.wtag.r').style.opacity=v>84?0:1};r.addEventListener('input',()=>{stop=true;set(+r.value)});set(50);
+ c._sweep=()=>{if(stop||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t0=performance.now(),D=2600;const step=t=>{if(stop)return;const u=Math.min(1,(t-t0)/D),v=50+34*Math.sin(u*2*Math.PI)*(1-u*.25);r.value=v;set(v);if(u<1)requestAnimationFrame(step);else{r.value=50;set(50)}};requestAnimationFrame(step)};
+ if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&!c.closest('[hidden]'))){io.disconnect();setTimeout(c._sweep,350)}},{threshold:.6});io.observe(c)}}
+document.querySelectorAll('#made-with .pair.wipe').forEach(dcbWipe);
+// Artist switcher: only appears when there are 2 or more stories
+(function(){const st=[...document.querySelectorAll('#made-with .astory')],nav=document.getElementById('aNav');if(!nav||st.length<2)return;nav.hidden=false;
+ nav.innerHTML='<button type="button" class="anarr" data-d="-1" aria-label="Previous artist">‹</button>'+st.map((a,i)=>`<button type="button" role="tab" class="atab" data-i="${i}">${a.dataset.artist.replace(/[<&>"]/g,'')}</button>`).join('')+'<button type="button" class="anarr" data-d="1" aria-label="Next artist">›</button>';
+ let cur=0;const show=i=>{cur=(i+st.length)%st.length;st.forEach((a,k)=>a.hidden=k!==cur);nav.querySelectorAll('.atab').forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});const w=st[cur].querySelector('.pair.wipe');if(w&&w._sweep)setTimeout(w._sweep,200)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.d?show(cur+ +b.dataset.d):show(+b.dataset.i)});show(0)})();
 // Beta Artists: a friendly invite, once, after the visitor has had a look around
 (function(){const d=document.getElementById('bpop');if(!d)return;const K='dcb-beta-pop';let seen=0;try{seen=+localStorage.getItem(K)||0;if(localStorage.getItem('dcb-beta-code'))return}catch(e){}
  if(seen&&Date.now()-seen<14*864e5)return;if(/(?:^|; )dcb_team/.test(document.cookie))return;let shown=false,last=null;
