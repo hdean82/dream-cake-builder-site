@@ -3,6 +3,7 @@
 // Toppers started on Meshy before the switch still finish on Meshy (their task ids have no 'fal:' prefix).
 // AI toppers a month: Studio 5, Studio + Orders 12, Business 20, Bakery 25, beta testers 10, admins 40/day.
 // Designed toppers (pictures -> changes -> 3D) were retired Dec 1, 2026: every limit is 0, so the Studio hides them and design-start refuses.
+// Keeping toppers: an artist keeps access to their AI toppers while a plan is active and for 30 days after it ends (cancelled or lapsed). After that, list/get refuse and the Studio removes them from the device; the files stay in storage for Dream Cake Builder.
 // Deployed as Supabase edge function "meshy-generate" (verify_jwt off; the function checks the user itself). Keep this file in step with the deployed version.
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 
@@ -104,6 +105,10 @@ Deno.serve(async req => {
     const planLimit = best(MONTHLY);
     const designLimit = isAdmin ? DESIGN_DAILY_ADMIN : best(DESIGN_MONTHLY);
     const allowed = !!isAdmin || planLimit > 0;
+    // 30 days of access to existing toppers after a plan ends
+    const lastEnd = Math.max(0, ...(subs || []).filter((s: any) => s.livemode || testFlag?.on_).map((s: any) => s.current_period_end ? Date.parse(s.current_period_end) : 0));
+    const keepUntil = lastEnd ? lastEnd + 30 * 864e5 : 0;
+    const keep = allowed || !!tester || keepUntil > Date.now();
     const period = isAdmin ? 'day' : 'month';
     const limit = isAdmin ? DAILY_LIMIT_ADMIN : planLimit;
     const since = isAdmin ? new Date(Date.now() - 864e5).toISOString() : monthStart();
@@ -116,9 +121,9 @@ Deno.serve(async req => {
     if (action === 'status') {
       const used = allowed ? await usedToday() : 0;
       const dUsed = allowed ? await designsUsed() : 0;
-      return reply(200, {allowed, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}});
+      return reply(200, {allowed, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}});
     }
-    if (!allowed) return reply(403, {error: 'AI toppers come with every plan.'});
+    if (!allowed && !(keep && (action === 'list' || action === 'get'))) return reply(403, {error: keep ? 'AI toppers come with every plan.' : 'Your plan has ended, so your AI toppers are no longer available.'});
     const lookPrompt = (p: string) => `${p}. A single cake topper decoration made of fondant and sugar, centered, whole object visible, no base or stand under it, plain white background, soft studio lighting, product photo`;
 
     if (action === 'create') {
