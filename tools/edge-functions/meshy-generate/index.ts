@@ -4,6 +4,7 @@
 // AI toppers a month: Studio 5, Studio + Orders 12, Business 20, Bakery 25, beta testers 10, admins 40/day.
 // Designed toppers (pictures -> changes -> 3D) were retired Dec 1, 2026: every limit is 0, so the Studio hides them and design-start refuses.
 // Keeping toppers: an artist keeps access to their AI toppers while a plan is active and for 30 days after it ends (cancelled or lapsed). After that, list/get refuse and the Studio removes them from the device; the files stay in storage for Dream Cake Builder.
+// Gallery (Dec 1, 2026): artists can rename or remove toppers from their list (removed ones stay in storage). Admins see every artist's toppers (admin-list) and can add one to the shared Studio library (library-add copies it to the public dcb-library bucket and lists it in studio_library_items).
 // Deployed as Supabase edge function "meshy-generate" (verify_jwt off; the function checks the user itself). Keep this file in step with the deployed version.
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 
@@ -116,14 +117,14 @@ Deno.serve(async req => {
     // a design counts once its pictures start; one where every picture failed is not counted
     const designsUsed = async () => { const {data} = await admin.from('meshy_designs').select('images').eq('user_id', uid).gte('created_at', since); return (data || []).filter((d: any) => !(d.images?.length && d.images.every((im: any) => im.status === 'FAILED' || im.status === 'CANCELED'))).length; };
     const sign = async (p: string | null, s = 600) => { if (!p) return null; const {data} = await admin.storage.from(BUCKET).createSignedUrl(p, s); return data?.signedUrl || null; };
-    const view = async (g: any, withModel = false) => ({id: g.id, prompt: g.prompt, stage: g.stage, progress: g.progress, error: g.error, created_at: g.created_at, thumb: await sign(g.thumb_path), model: withModel && g.stage === 'ready' ? await sign(g.storage_path, 300) : null});
+    const view = async (g: any, withModel = false) => ({id: g.id, prompt: g.prompt, title: g.title || null, stage: g.stage, progress: g.progress, error: g.error, created_at: g.created_at, thumb: await sign(g.thumb_path), model: withModel && g.stage === 'ready' ? await sign(g.storage_path, 300) : null});
 
     if (action === 'status') {
       const used = allowed ? await usedToday() : 0;
       const dUsed = allowed ? await designsUsed() : 0;
-      return reply(200, {allowed, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}});
+      return reply(200, {allowed, admin: !!isAdmin, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}});
     }
-    if (!allowed && !(keep && (action === 'list' || action === 'get'))) return reply(403, {error: keep ? 'AI toppers come with every plan.' : 'Your plan has ended, so your AI toppers are no longer available.'});
+    if (!allowed && !(keep && ['list', 'get', 'rename', 'remove'].includes(action))) return reply(403, {error: keep ? 'AI toppers come with every plan.' : 'Your plan has ended, so your AI toppers are no longer available.'});
     const lookPrompt = (p: string) => `${p}. A single cake topper decoration made of fondant and sugar, centered, whole object visible, no base or stand under it, plain white background, soft studio lighting, product photo`;
 
     if (action === 'create') {
@@ -168,8 +169,70 @@ Deno.serve(async req => {
     if (action === 'design-list') return reply(200, {designs: []});
 
     if (action === 'list') {
-      const {data} = await admin.from('meshy_generations').select('*').eq('user_id', uid).order('created_at', {ascending: false}).limit(12);
+      const {data} = await admin.from('meshy_generations').select('*').eq('user_id', uid).eq('hidden', false).order('created_at', {ascending: false}).limit(body.all ? 100 : 12);
       return reply(200, {generations: await Promise.all((data || []).map(g => view(g)))});
+    }
+    // The artist's gallery: rename a topper, or remove it from their list (Dream Cake Builder keeps the file).
+    if (action === 'rename' || action === 'remove') {
+      const patch = action === 'rename' ? {title: String(body.title || '').trim().slice(0, 60) || null} : {hidden: true};
+      const {data} = await admin.from('meshy_generations').update(patch).eq('id', String(body.id || '')).eq('user_id', uid).select().maybeSingle();
+      if (!data) return reply(404, {error: 'Not found'});
+      return reply(200, {generation: await view(data)});
+    }
+
+    // ---- Admin: every artist's toppers, and the shared Studio library ----
+    if (action.startsWith('admin-') || action.startsWith('library-')) {
+      if (!isAdmin) return reply(403, {error: 'Admins only.'});
+      const LIB = 'dcb-library';
+      if (action === 'admin-list') {
+        const {data: gs} = await admin.from('meshy_generations').select('*').eq('stage', 'ready').order('created_at', {ascending: false}).limit(300);
+        const users = [...new Set((gs || []).map((g: any) => g.user_id))];
+        const [{data: subsAll}, {data: lib}, {data: adm}, {data: bt}] = await Promise.all([
+          users.length ? admin.from('billing_subscriptions').select('user_id,livemode,status,current_period_end').in('user_id', users) : Promise.resolve({data: []}),
+          admin.from('studio_library_items').select('id,generation_id,label,category').eq('active', true),
+          admin.from('site_admins').select('user_id'),
+          admin.from('beta_testers').select('user_id').eq('active', true),
+        ]);
+        const vip = new Set([...(adm || []), ...(bt || [])].map((r: any) => r.user_id));
+        const emails: Record<string, string> = {};
+        await Promise.all(users.map(async (u: any) => { try { const {data} = await admin.auth.admin.getUserById(u); emails[u] = data.user?.email || ''; } catch { /* name is optional */ } }));
+        const planOf = (u: string) => {
+          if (vip.has(u)) return 'active';
+          const ss = (subsAll || []).filter((s: any) => s.user_id === u && (s.livemode || testFlag?.on_));
+          if (ss.some((s: any) => ['active', 'trialing', 'past_due'].includes(s.status) && s.current_period_end && Date.parse(s.current_period_end) > Date.now())) return 'active';
+          const end = Math.max(0, ...ss.map((s: any) => s.current_period_end ? Date.parse(s.current_period_end) : 0));
+          return end && end + 30 * 864e5 > Date.now() ? 'grace' : 'ended';
+        };
+        const libBy = new Map((lib || []).map((l: any) => [l.generation_id, l]));
+        return reply(200, {toppers: await Promise.all((gs || []).map(async (g: any) => ({...(await view(g)), email: emails[g.user_id] || '', plan: planOf(g.user_id), removed: !!g.hidden, library: libBy.get(g.id) || null})))});
+      }
+      if (action === 'library-add') {
+        const label = String(body.label || '').trim().slice(0, 60), category = String(body.category || 'signature');
+        if (label.length < 2) return reply(400, {error: 'Give the topper a name.'});
+        if (!/^[a-z0-9_]{2,24}$/.test(category)) return reply(400, {error: 'Pick a category.'});
+        const {data: g} = await admin.from('meshy_generations').select('*').eq('id', String(body.id || '')).eq('stage', 'ready').maybeSingle();
+        if (!g?.storage_path) return reply(404, {error: 'Not found'});
+        const copy = async (from: string, to: string, type: string) => {
+          const {data: f, error} = await admin.storage.from(BUCKET).download(from); if (error || !f) throw new Error('copy');
+          const up = await admin.storage.from(LIB).upload(to, new Uint8Array(await f.arrayBuffer()), {contentType: type, upsert: true}); if (up.error) throw up.error;
+          return admin.storage.from(LIB).getPublicUrl(to).data.publicUrl;
+        };
+        try {
+          const glb_url = await copy(g.storage_path, `toppers/${g.id}.glb`, 'model/gltf-binary');
+          let thumb_url = null;
+          if (g.thumb_path) { const ext = g.thumb_path.split('.').pop(); thumb_url = await copy(g.thumb_path, `toppers/${g.id}.${ext}`, ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'); }
+          const {data: had} = await admin.from('studio_library_items').select('id').eq('generation_id', g.id).eq('active', true).maybeSingle();
+          const row = {label, category, glb_url, thumb_url};
+          const {data: item, error} = had ? await admin.from('studio_library_items').update(row).eq('id', had.id).select().single() : await admin.from('studio_library_items').insert({...row, generation_id: g.id, created_by: uid}).select().single();
+          if (error) throw error;
+          return reply(200, {item});
+        } catch (e) { console.error(e); return reply(502, {error: 'Could not add it to the library. Try again.'}); }
+      }
+      if (action === 'library-remove') {
+        await admin.from('studio_library_items').update({active: false}).eq('id', String(body.id || ''));
+        return reply(200, {ok: true});
+      }
+      return reply(400, {error: 'Unknown action'});
     }
 
     if (action === 'poll' || action === 'get') {
