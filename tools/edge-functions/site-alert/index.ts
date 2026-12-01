@@ -38,6 +38,11 @@ async function daily(): Promise<Issue[]> {
   if (+h.unapplied_payments > 0) out.push({ key: "d:unapplied", title: "Card payments not on an order yet", detail: `${h.unapplied_payments} payment(s) older than 3 days haven't reached an order (the artist hasn't opened Orders since).`, fix: "Usually fixes itself when the artist opens Orders." });
   if (+h.stuck_requests > 0) out.push({ key: "d:stuck", title: "Cake requests without an alert", detail: `${h.stuck_requests} request(s) never sent the artist an alert email.`, fix: "Ask Claude to check the request alerts." });
   try {
+    const st = await admin.from("artist_stories").select("id,business,created_at").eq("status", "pending").order("created_at", { ascending: false }).limit(20);
+    const L: any[] = st.data || [];
+    if (L.length) out.push({ key: "d:stories:" + L[0].id, title: `${L.length} artist ${L.length === 1 ? "story is" : "stories are"} waiting for you`, detail: "From " + L.slice(0, 5).map((x) => x.business).join(", ") + (L.length > 5 ? " and more" : "") + ".", fix: "Open Beta Admin → Stories (dreamcakebuilder.com/beta-admin#stories) to approve or decline." });
+  } catch (_e) { /* skip */ }
+  try {
     const key = Deno.env.get("RESEND_API_KEY");
     const res = await fetch("https://api.resend.com/emails?limit=100", { headers: { Authorization: "Bearer " + key }, signal: AbortSignal.timeout(10000) });
     const j: any = res.ok ? await res.json() : null;

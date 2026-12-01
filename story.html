@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share Your Story · Dream Cake Builder</title>
+<link rel="canonical" href="https://www.dreamcakebuilder.com/story.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dream Cake Builder">
+<meta property="og:title" content="Share Your Story · Dream Cake Builder">
+<meta property="og:description" content="Cake artists: share how you use Dream Cake Builder and your cake could be featured on our home page.">
+<meta property="og:url" content="https://www.dreamcakebuilder.com/story.html">
+<meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Cake artists: share how you use Dream Cake Builder and your cake could be featured on our home page.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--gap);align-items:start}
+.c-main{padding:20px 22px}
+.c-main h1{margin:4px 0 6px}
+.c-main .lead{color:var(--muted);font-size:16px;max-width:520px}
+.ways{display:grid;gap:8px;margin-top:14px}
+.way{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink)}
+.way:hover{border-color:#e2b4ca;background:#fffafb}
+.way .wi{width:38px;height:38px;border-radius:10px;background:var(--rose-soft);color:var(--rose-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.way .wi svg{width:20px;height:20px}
+.way b{display:block}
+.way span{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.copy{margin-left:auto}
+.c-side{padding:16px 18px}
+.c-side h2{font-size:20px;margin-bottom:8px}
+.c-side ul{margin:0;padding-left:18px;color:var(--muted)}
+.c-side li{margin:4px 0}
+.c-side .note{font-size:13px;color:var(--muted);margin-top:10px}
+#copied{font-size:13px;color:var(--teal);min-height:1em;margin-top:6px}
+@media (max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>.prose h2{font-size:20px;margin:22px 0 6px}.prose p,.prose li{line-height:1.65;color:#5d3352}.prose ul{padding-left:20px;margin:6px 0}.prose li{margin:4px 0}</style>
+<style>
+.sy{max-width:720px;margin:0 auto}
+.sy h1{margin:0 0 6px}.sy .lead{color:var(--muted);margin:0 0 18px}
+.sy form{display:grid;gap:14px}
+.sy .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.sy .row2{grid-template-columns:1fr}}
+.sy label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.sy label i{font-style:normal;font-weight:400;color:var(--muted);display:inline}
+.sy input[type=text],.sy input[type=url],.sy textarea{font:inherit;font-weight:400;font-size:16px;padding:11px 12px;border:1px solid #e3c3d4;border-radius:10px;background:#fff;color:var(--ink);width:100%;box-sizing:border-box}
+.sy textarea{min-height:130px;resize:vertical}
+.sy .cnt{font-size:12.5px;color:var(--muted);font-weight:400;text-align:right}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.pics{grid-template-columns:1fr 1fr}}
+.pic{position:relative;border:1px dashed #e3c3d4;border-radius:12px;background:#fffafc;aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;cursor:pointer;overflow:hidden;font-weight:600;font-size:13.5px;color:var(--rose-ink)}
+.pic small{font-weight:400;color:var(--muted);font-size:12px;margin-top:4px}
+.pic input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic.has{border-style:solid}
+.pic .x{position:absolute;top:6px;right:6px;z-index:2;background:#fff;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer}
+.ok,.ok *,.pic small,.sy label i{text-transform:none!important}
+.ok{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px;font-weight:500!important;cursor:pointer}
+.ok input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--rose);flex:none}
+.msg{font-size:14px;min-height:1.2em}.msg.bad{color:#b3261e}.msg.good{color:#22703c}
+.mine{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.mine h2{font-size:20px;margin:0 0 10px}
+.mrow{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px}
+.mrow b{display:block}.mrow span{font-size:13px;color:var(--muted)}
+.st{margin-left:auto;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:7px;background:#fff4d6;color:#7a5600;white-space:nowrap}
+.st.approved{background:#e3f5ec;color:#17724f}.st.declined,.st.hidden{background:#f1ecef;color:#6f5a67}
+.gate{text-align:center;padding:10px 0}
+.thanks{text-align:center;padding:16px 0}
+</style>
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="index.html#how-it-works">How It Works</a>
+   <a href="studio.html">Studio</a>
+   <a href="shop.html#orders" data-team>Orders</a>
+   <a href="shop.html#calendar" data-team>Calendar</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+  </details>
+ </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap">
+<div class="card sy" style="padding:26px 28px">
+ <h1>Share Your Story</h1>
+ <p class="lead">Using Dream Cake Builder for your cakes? Tell us how it's going and show us a cake. With your OK, we may feature you on our home page, next to your real cake and its Studio design.</p>
+ <div id="gate" class="gate" hidden><p>Please sign in with your Dream Cake Builder account to share your story.</p><a class="btn primary" href="account.html?next=/story">Sign In</a></div>
+ <div id="thanks" class="thanks" hidden><h2 style="margin:0 0 6px">Thank You!</h2><p class="lead" style="margin:0 0 14px">We got your story. We read every one, and we'll let you know if we feature it.</p><button class="btn" type="button" id="again">Share Another Cake</button></div>
+ <form id="sf" hidden novalidate>
+  <div class="row2"><label>First Name<input type="text" id="fFirst" maxlength="60" autocomplete="given-name" required></label><label>Last Name<input type="text" id="fLast" maxlength="60" autocomplete="family-name"></label></div>
+  <div class="row2"><label>Bake Shop Name<input type="text" id="fBiz" maxlength="100" required placeholder="e.g. Sprinkle Me Silly"></label><label>City and State<input type="text" id="fCity" maxlength="80" placeholder="e.g. Southaven, MS"></label></div>
+  <label><span>Website or Instagram <i>(optional)</i></span><input type="url" id="fWeb" maxlength="200" placeholder="https://"></label>
+  <label>How Do You Use Dream Cake Builder? <textarea id="fStory" maxlength="1200" required placeholder="What do you use it for, what's easier now, what your customers say…"></textarea><span class="cnt" id="cnt">0 / 1200</span></label>
+  <div><b style="font-size:14px">Pictures</b><p class="lead" style="font-size:13.5px;margin:2px 0 8px">JPG, PNG or WebP. Big photos are made smaller for you.</p>
+   <div class="pics">
+    <label class="pic" data-k="real">Real Cake Photo<small>Required</small><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Real cake photo"></label>
+    <label class="pic" data-k="studio">Studio Design<small>Optional</small><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Studio design picture"></label>
+    <label class="pic" data-k="photo">Photo of You<small>Optional</small><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Photo of you"></label>
+   </div></div>
+  <label class="ok"><input type="checkbox" id="fOk"><span>Dream Cake Builder may show my story, name, bake shop name, city, link and these pictures on its website and social media. I took these photos or have the right to share them.</span></label>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="send">Send My Story</button><span class="msg" id="msg" role="status"></span></div>
+ </form>
+ <div class="mine" id="mine" hidden><h2>Your Stories</h2><div id="mList"></div></div>
+</div>
+</div></section>
+</main>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made for creative cake artists.</span>
+  <nav aria-label="Footer"><a href="index.html">Home</a><a href="studio.html">Studio</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Beta Artists</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="status.html">Status</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a></nav>
+  <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
+<script src="assets/dcb-site.js?v=m11" defer></script>
+<script src="assets/dcb-auth.js"></script>
+<script>
+(function(){
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb',B='artist-stories';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let se=null;const files={};
+const H=()=>({apikey:KEY,Authorization:'Bearer '+se.access_token});
+async function rest(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H(),'Content-Type':'application/json',...(opt.headers||{})}});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error((j&&(j.message||j.error))||'Something went wrong. Please try again.');return j}
+function shrink(f,max=1600){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("Couldn't read that picture")),'image/jpeg',.86)};im.onerror=()=>rej(new Error("Couldn't read that picture"));im.src=u})}
+async function up(blob){const p=`${se.user.id}/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SB}/storage/v1/object/${B}/${p}`,{method:'POST',headers:{...H(),'Content-Type':'image/jpeg','x-upsert':'false'},body:blob});if(!r.ok)throw new Error("A picture didn't upload. Please try again.");return p}
+document.querySelectorAll('.pic').forEach(box=>{const inp=box.querySelector('input'),k=box.dataset.k,lab=box.innerHTML;
+ inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;try{files[k]=await shrink(f);const u=URL.createObjectURL(files[k]);box.classList.add('has');box.querySelectorAll('img,.x').forEach(x=>x.remove());box.insertAdjacentHTML('beforeend',`<img src="${u}" alt=""><button type="button" class="x">Remove</button>`);box.querySelector('.x').onclick=e=>{e.preventDefault();delete files[k];inp.value='';box.classList.remove('has');box.querySelectorAll('img,.x').forEach(x=>x.remove())}}catch(e){msg(e.message,'bad')}})});
+const msg=(t,c)=>{$('msg').textContent=t;$('msg').className='msg'+(c?' '+c:'')};
+$('fStory').addEventListener('input',()=>{$('cnt').textContent=$('fStory').value.length+' / 1200'});
+async function mine(){try{const L=await rest('/rest/v1/artist_stories?select=id,business,created_at,status&order=created_at.desc');if(!L.length){$('mine').hidden=true;return}$('mine').hidden=false;
+ $('mList').innerHTML=L.map(s=>`<div class="mrow"><div><b>${esc(s.business)}</b><span>Sent ${new Date(s.created_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span></div><span class="st ${esc(s.status)}">${{pending:'Waiting for Review',approved:'Featured',declined:'Not Featured',hidden:'Not Showing'}[s.status]||esc(s.status)}</span></div>`).join('')}catch(e){}}
+$('sf').addEventListener('submit',async e=>{e.preventDefault();msg('');
+ const v=id=>$(id).value.trim(),need=[['fFirst','Add your first name'],['fBiz','Add your bake shop name']].find(([id])=>!v(id));if(need){msg(need[1],'bad');$(need[0]).focus();return}
+ if(v('fStory').length<20){msg('Tell us a little more about how you use it (a sentence or two).','bad');$('fStory').focus();return}
+ if(!files.real){msg('Add a photo of a real cake you made.','bad');return}
+ let web=v('fWeb');if(web&&!/^https?:\/\//i.test(web))web='https://'+web.replace(/^@/,'instagram.com/');
+ if(!$('fOk').checked){msg('Please check the box so we can feature your story.','bad');return}
+ const b=$('send');b.disabled=true;b.textContent='Sending…';
+ try{const row={first_name:v('fFirst'),last_name:v('fLast'),business:v('fBiz'),city:v('fCity'),website:web,story:v('fStory'),consent:true,real_path:await up(files.real)};
+  if(files.studio)row.studio_path=await up(files.studio);if(files.photo)row.photo_path=await up(files.photo);
+  await rest('/rest/v1/artist_stories',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});
+  $('sf').hidden=true;$('thanks').hidden=false;mine();window.scrollTo({top:0,behavior:'smooth'})}
+ catch(err){msg(err.message,'bad')}finally{b.disabled=false;b.textContent='Send My Story'}});
+$('again').onclick=()=>{['fStory'].forEach(id=>$(id).value='');$('cnt').textContent='0 / 1200';document.querySelectorAll('.pic .x').forEach(x=>x.click());$('fOk').checked=false;$('thanks').hidden=true;$('sf').hidden=false};
+(async()=>{try{se=window.DCBAuth&&await DCBAuth.session()}catch{}if(!se){$('gate').hidden=false;return}
+ const m=se.user&&se.user.user_metadata||{};if(m.first_name)$('fFirst').value=m.first_name;if(m.last_name)$('fLast').value=m.last_name;
+ $('sf').hidden=false;mine()})();
+})();
+</script>
+</body>
+</html>

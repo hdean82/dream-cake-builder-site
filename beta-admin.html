@@ -106,7 +106,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  <p class="lede" style="color:var(--muted);margin-top:6px">Requests to join, your testers, and everything they've reported.</p>
  <p class="st bad" id="aErr" hidden></p>
  <div id="aBody" hidden>
-  <div class="tabs2" role="tablist"><button class="on" data-t="reports">Reports <span id="nR"></span></button><button data-t="apps">Requests <span id="nA"></span></button><button data-t="testers">Testers <span id="nT"></span></button><button data-t="activity">Activity</button><button data-t="notices">Notices</button><button data-t="health">Health <span id="nH"></span></button><button data-t="launch">Launch <span id="nL"></span></button></div>
+  <div class="tabs2" role="tablist"><button class="on" data-t="reports">Reports <span id="nR"></span></button><button data-t="apps">Requests <span id="nA"></span></button><button data-t="testers">Testers <span id="nT"></span></button><button data-t="activity">Activity</button><button data-t="notices">Notices</button><button data-t="health">Health <span id="nH"></span></button><button data-t="launch">Launch <span id="nL"></span></button><button data-t="stories">Stories <span id="nS"></span></button></div>
   <section data-p="reports"><div class="addrow"><input id="rq" type="search" placeholder="Search reports"><select id="rs" style="font:inherit;padding:10px;border:1px solid #e3c3d4;border-radius:10px"><option value="">Any status</option><option value="sent">Sent</option><option value="reviewing">Reviewing</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="wontfix">Not planned</option></select></div><div class="list" id="lR"></div></section>
   <section data-p="apps" hidden><div class="list" id="lA"></div></section>
   <section data-p="testers" hidden>
@@ -124,6 +124,9 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   <section data-p="launch" hidden>
    <div class="it"><div class="top"><b>Launch Checklist</b><span class="m" id="lnScore"></span></div><div class="lbar"><i id="lnBar"></i></div><p class="m" style="margin:0">What should be ready before inviting more artists. Most items check themselves; tick the others when they're done.</p></div>
    <div id="lLaunch"></div></section>
+  <section data-p="stories" hidden>
+   <div class="it"><div class="top"><b>Artist Stories</b></div><p class="m" style="margin:0">Stories artists send from <a href="story.html">Share Your Story</a>. Approve one and it shows on the home page under Real Artists. Real Cakes. Real Sweet Results. Lower numbers show first.</p></div>
+   <div id="lStories"></div></section>
   <section data-p="health" hidden>
    <div class="it"><div class="top"><b>Site Health</b><button class="btn sm primary" id="hRun" type="button">▶ Run Checks Now</button></div><p class="m" style="margin:0">Automatic checks: a daily database and security check, a weekly walk-through with the Health Check Robots, and a weekly real-browser test. You get an email only when something fails.</p><p class="m" id="hMsg" style="margin:4px 0 0"></p></div>
    <div class="hgrid" id="hTiles"></div>
@@ -216,8 +219,32 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    html+=`<div class="lrow${ok?' ok':''}"><span class="ic">${ok?'✓':''}</span><span><b>${esc(it.t)}</b><p class="m">${esc(it.h(s,x))}${it.m&&M[it.k]&&M[it.k].done?' · ticked '+when(M[it.k].at):''}</p></span><span class="la">${it.l&&!ok?`<a class="btn sm" href="${it.l}">Open</a>`:''}${it.m?`<button class="btn sm${ok?'':' primary'}" data-lmark="${it.k}" data-on="${ok?0:1}">${ok?'Undo':'✓ Mark Done'}</button>`:''}</span></div>`}}
   $('lLaunch').innerHTML=html;$('lnScore').textContent=d+' of '+n+' ready';$('lnBar').style.width=Math.round(d/n*100)+'%';$('nL').textContent='('+d+'/'+n+')'}catch(e){$('lLaunch').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-lmark]');if(!b)return;b.disabled=true;try{await rpc('dcb_launch_mark',{p_key:b.dataset.lmark,p_done:b.dataset.on==='1'});await launch()}catch(x){err(esc(x.message));b.disabled=false}});
+ // ---------- Artist stories ----------
+ const SBU='https://gcorvodfcxhumesttwvj.supabase.co',SKY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+ const sh=()=>({apikey:SKY,Authorization:'Bearer '+tok});
+ const srest=async(path,opt={})=>{const r=await fetch(SBU+path,{...opt,headers:{...sh(),'Content-Type':'application/json',...(opt.headers||{})}});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error((j&&(j.message||j.error))||'Something went wrong.');return j};
+ let STS=[];const STL={pending:'Waiting',approved:'On Home Page',declined:'Declined',hidden:'Hidden'};
+ async function stories(){try{STS=await srest('/rest/v1/artist_stories?select=*&order=created_at.desc');
+   const paths=STS.flatMap(x=>[x.photo_path,x.real_path,x.studio_path]).filter(Boolean),U={};
+   if(paths.length){const sg=await srest('/storage/v1/object/sign/artist-stories',{method:'POST',body:JSON.stringify({expiresIn:3600,paths})});(sg||[]).forEach(x=>{if(x.signedURL&&x.path)U[x.path]=SBU+'/storage/v1'+x.signedURL})}
+   const n=STS.filter(x=>x.status==='pending').length;$('nS').textContent=n?n:'';
+   const im=(p,l)=>p&&U[p]?`<a href="${U[p]}" target="_blank" rel="noopener" style="display:block"><img src="${U[p]}" alt="${l}" style="width:96px;height:120px;object-fit:cover;border-radius:10px;border:1px solid #eed3e3"></a><span class="m" style="font-size:12px">${l}</span>`:'';
+   $('lStories').innerHTML=STS.length?STS.map(x=>`<div class="it"><div class="top"><b>${esc(x.first_name)} ${esc(x.last_name)} · ${esc(x.business)}</b><span class="tag2 ${x.status==='approved'?'ok':x.status==='pending'?'':'off'}">${STL[x.status]}</span></div>
+    <div class="kv"><span>City</span>${esc(x.city||'')}<span>Link</span>${x.website?`<a href="${esc(x.website)}" target="_blank" rel="noopener">${esc(x.website)}</a>`:''}<span>Sent</span>${when(x.created_at)}<span>Order</span><input type="number" value="${x.sort}" data-ssort="${x.id}" aria-label="Order on the home page" style="width:80px;font:inherit;padding:4px 6px;border:1px solid #e3c3d4;border-radius:8px"></div>
+    <div class="tx">${esc(x.story)}</div>
+    <div style="display:flex;gap:12px;margin:8px 0;flex-wrap:wrap">${['real_path','studio_path','photo_path'].map((k,i)=>`<div>${im(x[k],['Real cake','Studio design','Artist'][i])}</div>`).join('')}</div>
+    <div class="acts">${x.status!=='approved'?`<button class="btn sm primary" data-sok="${x.id}">Approve</button>`:`<button class="btn sm" data-shide="${x.id}">Hide From Home Page</button>`}${x.status==='pending'?`<button class="btn sm" data-sno="${x.id}">Decline</button>`:''}</div></div>`).join(''):'<div class="empty">No stories yet. Share the link with your beta artists: dreamcakebuilder.com/story</div>'}
+  catch(e){$('lStories').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+ async function stCopy(x,k,dst){const p=x[k];if(!p)return null;const r=await fetch(`${SBU}/storage/v1/object/authenticated/artist-stories/${p}`,{headers:sh()});if(!r.ok)throw new Error("Couldn't read a picture");const b=await r.blob();
+   const q=`${x.id}/${dst}-${Date.now()}.jpg`;const u=await fetch(`${SBU}/storage/v1/object/artist-stories-public/${q}`,{method:'POST',headers:{...sh(),'Content-Type':b.type||'image/jpeg'},body:b});if(!u.ok)throw new Error("Couldn't publish a picture");return `${SBU}/storage/v1/object/public/artist-stories-public/${q}`}
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-sok],[data-sno],[data-shide]');if(!b)return;b.disabled=true;
+  try{if(b.dataset.sok){const x=STS.find(y=>y.id===b.dataset.sok);const body={status:'approved',reviewed_at:new Date().toISOString(),pub_real:await stCopy(x,'real_path','real'),pub_studio:await stCopy(x,'studio_path','studio'),pub_photo:await stCopy(x,'photo_path','photo')};
+     await srest(`/rest/v1/artist_stories?id=eq.${x.id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)})}
+   else{const id=b.dataset.sno||b.dataset.shide;await srest(`/rest/v1/artist_stories?id=eq.${id}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:b.dataset.sno?'declined':'hidden',reviewed_at:new Date().toISOString()})})}
+   await stories()}catch(x){err(esc(x.message));b.disabled=false}});
+ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.ssort)return;try{await srest(`/rest/v1/artist_stories?id=eq.${t.dataset.ssort}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({sort:+t.value||100})})}catch(x){err(esc(x.message))}});
  const showTab=t=>{const b=document.querySelector(`.tabs2 [data-t="${t}"]`);if(b)b.click()};
- (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
+ (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();stories();if(location.hash==='#stories')showTab('stories');if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
 <script src="assets/dcb-site.js?v=m11" defer></script>

@@ -327,6 +327,10 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 .anav .atab,.anav .anarr{font:inherit;font-size:14px;font-weight:600;border:1px solid #e4d6f3;background:#fff;color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer}
 .anav .anarr{width:36px;padding:7px 0;color:var(--rose-ink)}
 .anav .atab.on{background:#efe6fa;border-color:#b69adb;color:#4b103d;box-shadow:inset 0 -3px 0 #b69adb}
+
+.pair.wipe.solo{cursor:default}.pair.wipe.solo figure img{width:100%;height:100%;object-fit:cover}
+.pair.wipe figure>img{width:100%;height:100%;object-fit:cover;display:block}
+.bkshare{text-align:center;margin:22px auto 0;font-size:14.5px;color:var(--muted)}.bkshare a{font-weight:600;color:var(--rose-ink)}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.dreamcakebuilder.com/#org","name":"Dream Cake Builder","url":"https://www.dreamcakebuilder.com/","logo":"https://www.dreamcakebuilder.com/assets/app/icon-512.png","email":"support@dreamcakebuilder.com","sameAs":["https://www.instagram.com/dreamcakebuilder/","https://www.facebook.com/Dreamcakebuilder"]},{"@type":"WebSite","@id":"https://www.dreamcakebuilder.com/#site","url":"https://www.dreamcakebuilder.com/","name":"Dream Cake Builder","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}},{"@type":"SoftwareApplication","name":"Dream Cake Studio","applicationCategory":"DesignApplication","operatingSystem":"Web browser (iPhone, iPad, Android, Mac, Windows)","url":"https://www.dreamcakebuilder.com/studio.html","description":"Design cakes in 3D, send your client one link, and get their approval on any phone.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who is it for?", "acceptedAnswer": {"@type": "Answer", "text": "Cake artists who want to show clients exactly what their cake will look like and get a clear yes before baking."}}, {"@type": "Question", "name": "Do my clients need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open the link you send, turn the cake in 3D and tap Approve or Request changes. You're told either way."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Studio runs in your browser on a phone, tablet or computer. There's nothing to download."}}, {"@type": "Question", "name": "Can it run my orders too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Dream Cake Orders handles requests, quotes, deposits, your calendar and bake sheets, and sends the reminder emails for you. It opens to Beta Artists first."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Before launch, anyone can try the Studio free for 15 minutes. Beta Artists get full access while we test. Pricing will be announced at launch; join the waitlist and you'll hear about it first."}}]}</script>
@@ -499,6 +503,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <a class="bklink" href="https://www.sprinklemesilly.com" target="_blank" rel="noopener">Visit Sprinkle Me Silly ↗</a>
    </div>
   </article>
+   <p class="bkshare">Cake artist using Dream Cake Builder? <a href="story.html">Share your story</a> and you could be featured here.</p>
  </section>
 
 <section class="betaband" id="beta-artists" aria-labelledby="bbT">
@@ -602,10 +607,22 @@ function dcbWipe(c){const r=c.querySelector('input[type=range]');if(!r||c._w)ret
  if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&!c.closest('[hidden]'))){io.disconnect();setTimeout(c._sweep,350)}},{threshold:.6});io.observe(c)}}
 document.querySelectorAll('#made-with .pair.wipe').forEach(dcbWipe);
 // Artist switcher: only appears when there are 2 or more stories
-(function(){const st=[...document.querySelectorAll('#made-with .astory')],nav=document.getElementById('aNav');if(!nav||st.length<2)return;nav.hidden=false;
+function artistNav(){const st=[...document.querySelectorAll('#made-with .astory')],nav=document.getElementById('aNav');if(!nav||st.length<2)return;nav.hidden=false;
  nav.innerHTML='<button type="button" class="anarr" data-d="-1" aria-label="Previous artist">‹</button>'+st.map((a,i)=>`<button type="button" role="tab" class="atab" data-i="${i}">${a.dataset.artist.replace(/[<&>"]/g,'')}</button>`).join('')+'<button type="button" class="anarr" data-d="1" aria-label="Next artist">›</button>';
  let cur=0;const show=i=>{cur=(i+st.length)%st.length;st.forEach((a,k)=>a.hidden=k!==cur);nav.querySelectorAll('.atab').forEach((b,k)=>{b.classList.toggle('on',k===cur);b.setAttribute('aria-selected',k===cur)});const w=st[cur].querySelector('.pair.wipe');if(w&&w._sweep)setTimeout(w._sweep,200)};
- nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.d?show(cur+ +b.dataset.d):show(+b.dataset.i)});show(0)})();
+ nav.onclick=(e=>{const b=e.target.closest('button');if(!b)return;b.dataset.d?show(cur+ +b.dataset.d):show(+b.dataset.i)});show(0)}
+artistNav();
+// Approved artist stories from Share Your Story load in after the built-in ones
+(async function(){const box=document.getElementById('made-with');if(!box)return;try{
+ const r=await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/dcb_public_stories',{method:'POST',headers:{apikey:'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb','Content-Type':'application/json'},body:'{}'});if(!r.ok)return;const L=await r.json();if(!Array.isArray(L)||!L.length)return;
+ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ok=u=>/^https:\/\//.test(u||'');
+ const have=new Set([...box.querySelectorAll('.astory')].map(a=>a.dataset.artist.toLowerCase()));let last=[...box.querySelectorAll('.astory')].pop();
+ L.filter(x=>ok(x.real_url)&&!have.has(String(x.business).toLowerCase())).forEach(x=>{const pic=ok(x.studio_url)?`<div class="pair wipe"><figure><img src="${e(x.real_url)}" alt="${e(x.business)} real cake" loading="lazy"></figure><figure class="d3"><img src="${e(x.studio_url)}" alt="The same cake designed in the Studio" loading="lazy"></figure><span class="wtag l">Real Cake</span><span class="wtag r">Studio Design</span><div class="wbar" aria-hidden="true"><span class="wknob"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span></div><input type="range" min="0" max="100" value="50" aria-label="Slide between the real cake and the Studio design"></div><p class="cmphint">Drag the pink handle to switch between the real cake and its Studio design.</p>`:`<div class="pair wipe solo"><figure><img src="${e(x.real_url)}" alt="${e(x.business)} real cake" loading="lazy"></figure></div>`;
+  const a=document.createElement('article');a.className='astory wrap';a.dataset.artist=x.business;a.setAttribute('aria-label',x.business);
+  a.innerHTML=`<div class="bkwipe">${pic}</div><div class="bktxt"><span class="bktag">Made With Dream Cake Builder</span><h3 class="bkname">Meet ${e(x.business)}</h3><div class="bkwho">${ok(x.photo_url)?`<img src="${e(x.photo_url)}" alt="${e(x.first_name)}" loading="lazy" width="96" height="96">`:''}<div><b>${e(x.first_name)}</b><span>Cake artist${x.city?' · '+e(x.city):''}</span></div></div><p>${e(x.story)}</p>${ok(x.website)?`<a class="bklink" href="${e(x.website)}" target="_blank" rel="noopener nofollow">Visit ${e(x.business)} ↗</a>`:''}</div>`;
+  last.after(a);last=a;a.querySelectorAll('.pair.wipe:not(.solo)').forEach(dcbWipe)});
+ artistNav()}catch(_){}})();
+
 // Beta Artists: a friendly invite, once, after the visitor has had a look around
 (function(){const d=document.getElementById('bpop');if(!d)return;const K='dcb-beta-pop';let seen=0;try{seen=+localStorage.getItem(K)||0;if(localStorage.getItem('dcb-beta-code'))return}catch(e){}
  if(seen&&Date.now()-seen<14*864e5)return;if(/(?:^|; )dcb_team/.test(document.cookie))return;let shown=false,last=null;

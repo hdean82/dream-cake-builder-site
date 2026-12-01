@@ -2311,6 +2311,7 @@ function vPortfolio(){if(CLOUD.state==="on"){if(PLAN.tier==null&&!PLAN.failed){p
   ${link&&P.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so the gallery can go online.</p>`:""}</div>
  ${reviewsCard()}
+ <div class="card"><div class="cardhead"><div><h3>Get Featured on Dream Cake Builder</h3><p class="hint" style="margin:0">Share how you use Dream Cake Builder and a cake you made. With your OK, we may show it on our home page with a link to your shop.</p></div><a class="btn sm" href="story.html" target="_blank" rel="noopener">Share Your Story</a></div></div>
  <div class="pfgrid">${P.items.map((x,i)=>`<div class="card pfitem"><div class="pfimg">${imgTag(x.src,x.title||"Cake photo")}</div>
    <div class="field"><label>Name</label><input type="text" data-pf="${i}:title" value="${esc(x.title||"")}" maxlength="80" placeholder="e.g. Lilac Lambeth"></div>
    <div class="grid2"><div class="field"><label>Occasion</label><select data-pf="${i}:event"><option value="">–</option>${S.events.map(e=>`<option${x.event===e.name?" selected":""}>${esc(e.name)}</option>`).join("")}</select></div><div class="field"><label>Servings</label><input type="number" min="0" data-pf="${i}:servings" value="${esc(x.servings||"")}"></div></div>
