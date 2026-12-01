@@ -229,7 +229,9 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         const del = o.handoff === "Delivered" && (d.tpls || []).some((x: any) => x.id === "remindDel");
         n += +(await go(del ? "remindDel" : "remind"));
       }
-      if (!customSched(o) && o.date <= payOn && o.date >= day && t.bal > 0.005) n += +(await go("payrem"));
+      // Final payment is due "Final Payment Due" days before the event (Settings); remind 3 days before that.
+      const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : ((+o.plan || +st.instalments || 1) > 2 ? 7 : 0), finalDue = addDaysIso(o.date, -fd);
+      if (!customSched(o) && finalDue <= payOn && finalDue >= day && t.bal > 0.005) n += +(await go("payrem"));
       if (o.date === yest) n += +(await go("followup"));
     }
     // Custom payment schedule: one reminder per unpaid scheduled payment, 3 days before its due date.
