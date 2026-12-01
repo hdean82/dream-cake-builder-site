@@ -5067,7 +5067,7 @@ function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.
  boardControls(p,true);
  p.append(H3('Hand-made character','How much natural variation the piping and tiers have. 0 is machine-perfect.'));p.appendChild(slider('Character',design.character,0,100,1,v=>v,v=>commit(d=>{d.character=v})));cutoutControls(p);}
  // Frosting
- p=$('#p-frost');p.innerHTML='';p.append(H3('Frosting color, tier '+tierNo(sel),null,'frost-color'));p.appendChild(swatches(FROSTING,t.color,v=>setT('color',v)));
+ p=$('#p-frost');p.innerHTML='';p.append(H3('Frosting color, tier '+tierNo(sel),null,'frost-color'));p.appendChild(swatches(FROSTING,t.color,v=>setT('color',v)));if(t.finish==='metallic'){p.appendChild(el('<p class="plabel">Metal Colors</p>'));{const ms=swatches(METAL_SW,t.color,v=>setT('color',v));ms.querySelectorAll('.swcustom').forEach(x=>x.remove());p.appendChild(ms)}}
  p.append(H3('Surface Texture Options','Grouped by the tool a decorator would use.'));
  {const cur=TEX_GROUPS.find(gp=>gp.items.includes(t.texture));if(TEX_OPEN===undefined)TEX_OPEN=cur?cur.label:null;
   const lacePick=k=>{const I=IMGTEX[k];if(!LACE_PIC[k]){if(k==='smooth'&&t.lace&&String(t.lace.style||'').startsWith('pic:')){commit(d=>{d.tiers[sel].lace=null});return}return pickTex(k)}TEX_OPEN='Lace and Borders';commit(d=>{const x=d.tiers[sel],o=x.lace||{},wasBand=o.style&&String(o.style).startsWith('pic:')&&IMGTEX[o.style.slice(4)]?.band;x.lace={style:'pic:'+k,pos:I.band?(o.pos&&o.pos!=='full'&&wasBand?o.pos:'top'):'full',scale:o.scale||1,color:o.color||'#fbf7f1',lustre:o.lustre||'pearl',back:null};if(x.texture===k)x.texture='smooth'})};
