@@ -1256,7 +1256,7 @@ function itemLines(it){
  if(it.discount)return[it.discount.kind==="%"?`${+it.discount.value}% off`:`${money(it.discount.value)} off`];
  const t=ptype(it.typeId);
  if(it.tiers)return tierLines(it);
- const l=[Object.values(it.opts||{}).filter(Boolean).join(" · ")];if(it.notes)l.push(`“${it.notes}”`);return l.filter(Boolean);
+ const l=[Object.values(it.opts||{}).filter(Boolean).join(" · ")];if(it.notes&&!/^untitled cake( · \d+ servings)?$/i.test(String(it.notes).trim()))l.push(`“${it.notes}”`);return l.filter(Boolean);
 }
 /* ---------- Discounts ---------- */
 function applyDiscounts(o){if(!o||!o.items)return;const base=o.items.filter(x=>!x.discount).reduce((a,x)=>a+itemSub(x),0);
@@ -4786,7 +4786,7 @@ function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;
    draft.studio={...old,name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at};draft.imagesOnDoc=true;
    if(h.img){const imgs=(draft.images||[]).slice();if(old.name&&imgs.length)imgs[0]=h.img;else imgs.unshift(h.img);draft.images=imgs.slice(0,8)}
    if(h.summary)draft.prodNotes=h.summary;
-   const it=(draft.items||[])[0];if(it){it.notes=`${h.name}${h.servings?` · ${h.servings} servings`:""}`;if(h.usePrice&&h.price)it.price=String(h.price)}
+   const it=(draft.items||[])[0];if(it){it.notes=/^untitled/i.test(h.name||"")?"":String(h.name||"");if(h.usePrice&&h.price)it.price=String(h.price)}
    logEv(draft,`Design updated to version ${h.rev||"new"}${old.rev?` (was ${old.rev})`:""}${h.usePrice&&h.price?` and the price to $${(+h.price).toFixed(2)}`:""}`);
    route="new-order";setTimeout(()=>toast(`Design updated to version ${h.rev||"new"}. Save, then send the quote so ${draft.customer||"the customer"} can approve it`),300);return}
   setTimeout(()=>toast("That quote was not found here, so this starts a new one"),300)}
@@ -4794,7 +4794,7 @@ function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;
  draft=blankOrder();Object.assign(draft,{kind:"Quote",status:"Inquiry",customer:h.client||"",date:h.date||"",
   notes:[h.allergens?`Allergies: ${h.allergens}`:"",...(h.flavors||[])].filter(Boolean).join("\n"),prodNotes:h.summary||"",
   images:h.img?[h.img]:[],imagesOnDoc:true,studio:{name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at},
-  items:[{id:uid(),typeId:cake?.id,typeName:cake?.name||"Cakes",qty:1,price:h.price?String(h.price):"",cost:"",tax:S.settings.defaultTax,notes:`${h.name}${h.servings?` · ${h.servings} servings`:""}`,opts:{}}]});
+  items:[{id:uid(),typeId:cake?.id,typeName:cake?.name||"Cakes",qty:1,price:h.price?String(h.price):"",cost:"",tax:S.settings.defaultTax,notes:/^untitled/i.test(h.name||"")?"":String(h.name||""),opts:{}}]});
  const c=h.client&&S.customers.find(x=>x.name.toLowerCase()===h.client.trim().toLowerCase());if(c)Object.assign(draft,{customerId:c.id,phone:c.phone||"",email:c.email||""});
  {const lk=Object.entries(S.rqDesigns||{}).find(([,L])=>L&&L.snap&&String(L.name).trim().toLowerCase()===String(h.name).trim().toLowerCase());
   if(lk){const [rid,L]=lk,sn=L.snap,keep={studio:draft.studio,images:draft.images,imagesOnDoc:true,items:draft.items,prodNotes:draft.prodNotes,notes:draft.notes};const le=S.events.find(e=>sn.event_name&&e.name.toLowerCase()===sn.event_name.toLowerCase());
