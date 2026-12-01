@@ -117,6 +117,9 @@ div.tplcard{cursor:pointer}.tplcard .sw2{flex:none;margin-left:6px}
 .orow2{display:flex;align-items:center;gap:6px}.orow2>.rowi{flex:1;min-width:0}.oagain{flex:none;white-space:nowrap}
 .tiles.flash{animation:tflash 1.2s ease}@keyframes tflash{0%,60%{box-shadow:0 0 0 3px var(--rose-soft);border-radius:12px}100%{box-shadow:none}}
 .bkcols .bkcol{flex-direction:row!important;justify-content:flex-start;align-items:center!important;gap:8px!important;padding:6px 8px!important;text-align:left!important;border-radius:999px!important}.bkcols .bkcol input[type=color]{width:30px!important;height:30px!important;border-radius:50%!important;overflow:hidden;flex:none;-webkit-appearance:none;appearance:none;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line)}.bkcol input[type=color]::-webkit-color-swatch-wrapper{padding:0}.bkcol input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.bkcol input[type=color]::-moz-color-swatch{border:0;border-radius:50%}.bkcol span{display:flex;flex-direction:column;line-height:1.15;min-width:0}.bkcol b{font-size:12.5px;font-weight:600}.bkcol small{font-size:10.5px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}.bkuses{display:grid!important;grid-template-columns:1fr;gap:0!important;border:1px solid var(--line);border-radius:12px;overflow:hidden}.bkuse{display:flex!important;justify-content:space-between;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:8px 12px!important;font-size:13.5px!important}.bkuse:first-child{border-top:0!important}
+/* Calmer working pages: no sprinkles behind cards, just a light sprinkle band under the header (off with Fewer Sprinkles) */
+body{background-image:url("assets/sprinkles.svg"),radial-gradient(at 9% 12%,#f7d2ed88,transparent 38%),radial-gradient(at 88% 20%,#c9f0eb99,transparent 42%),linear-gradient(125deg,#fff8ee,#fbeaf5 36%,#efe9fb 62%,#e6f7f1 84%,#fff6dc)!important;background-size:340px 270px,cover,cover,cover!important;background-repeat:repeat-x,no-repeat,no-repeat,no-repeat!important;background-position:0 40px,0 0,0 0,0 0!important;background-attachment:scroll,fixed,fixed,fixed!important}
+html.calm body{background-image:radial-gradient(at 9% 12%,#f7d2ed88,transparent 38%),radial-gradient(at 88% 20%,#c9f0eb99,transparent 42%),linear-gradient(125deg,#fff8ee,#fbeaf5 36%,#efe9fb 62%,#e6f7f1 84%,#fff6dc)!important;background-size:cover!important;background-repeat:no-repeat!important}
 .iempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 10px 12px;border:1.5px dashed var(--line);border-radius:14px;background:repeating-linear-gradient(135deg,#fff 0 14px,#fff8fb 14px 28px)}.iempty .iestand{color:var(--rose);margin-bottom:2px}.iempty b{font-family:Fraunces,Georgia,serif;font-size:17px}.iechips{justify-content:center;margin-top:8px}.disrow{display:flex;justify-content:flex-start;margin:6px 0 0}
 .cfrow{padding:2px 0 8px;border-bottom:1px dashed var(--line);margin-bottom:4px}.cfrow .li select{width:auto;max-width:130px;padding:6px 8px}.cfrow .li .nm{flex:1;min-width:0}
 .li .nm{flex:1}
@@ -1081,7 +1084,7 @@ details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
 .mikpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:4px 0 8px}.mikpi>div{background:#fff;border:1px solid #f6e3ec;border-radius:10px;padding:7px 10px}.mikpi span{display:block;font-size:11.5px;color:var(--muted)}.mikpi b{font-size:16px;font-weight:600}.mikpi .pos{color:var(--ok)}.mikpi .neg{color:#a3324f}
 .mibar{display:flex;gap:8px;justify-content:flex-end}.mibar .primary{flex:1;max-width:320px}
 </style>
-<link rel="stylesheet" href="assets/dcb-candy.css">
+<link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 </head>
 <body>
 <header class="site-head">
@@ -1281,7 +1284,7 @@ function orderLock(){const m=$("main");if(!m)return;const lk=route==="new-order"
  m.querySelectorAll("[data-a]").forEach(b=>{if(ORD_LOCK_ACTIONS.has(b.dataset.a))b.hidden=true});
  m.querySelectorAll(".planrow,.dropzone,.addpics,.kitadd").forEach(e=>e.hidden=true);
  const sv=m.querySelector('.sticky [data-a="saveOrder"]');if(sv){sv.dataset.a="ordEdit";sv.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:4px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>Edit '+(draft.kind||"Order")}}
-function render(){nav();siteCurrent();renderView();orderLock();fab();if(route!=="counter"){const m=$("sfMini");if(m)m.remove()}if(route==="emails"||route==="branding")setTimeout(ebDraw,0);foldInit();cloudChip();side();appbar();saveBar();tabHints()}
+function render(){document.documentElement.classList.toggle("calm",!!(S&&S.settings&&S.settings.calm));nav();siteCurrent();renderView();orderLock();fab();if(route!=="counter"){const m=$("sfMini");if(m)m.remove()}if(route==="emails"||route==="branding")setTimeout(ebDraw,0);foldInit();cloudChip();side();appbar();saveBar();tabHints()}
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("#main .lead");if(l&&!e.target.closest("a,button"))l.classList.toggle("open")});
 function tabHints(){return;document.querySelectorAll("#main .tabseg").forEach(t=>{let w=t.parentElement;if(!w.classList.contains("tabwrap")){w=document.createElement("div");w.className="tabwrap";t.parentNode.insertBefore(w,t);w.appendChild(t);const cur=t.querySelector(".on");if(cur&&cur.offsetLeft+cur.offsetWidth>t.clientWidth)t.scrollLeft=cur.offsetLeft-16;t.addEventListener("scroll",()=>w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4),{passive:true})}w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4)})}
 window.addEventListener("resize",()=>{try{tabHints()}catch(e){}});
@@ -3733,6 +3736,7 @@ function vPrefs(){
   +row("terms",IC.doc,"Full terms & conditions",set(s.terms),`<p class="hint" style="margin-top:0">Shows last, as a tap-to-open section on quotes and invoices. Customers tick a box saying they read them before approving.</p>${richEd("terms","Full terms & conditions","",140)}`))}
  ${sec("Orders & Planning","Prep steps, how much you take on and cake cards. Your order form has its own page under Customers → Order Form.",
    ""
+  +tog("calm",IC.steps,"Fewer Sprinkles","Turn off the sprinkles under the header for an even calmer look.",!!s.calm)
   +row("cfields",IC.steps,"Custom Fields on Orders",(Array.isArray(s.customFields)&&s.customFields.length)?s.customFields.length+" Fields":"None Yet",cfSettings(),"Your own extra questions on every order")
   +tog("countdown",IC.steps,"Prep Countdown","Show your prep steps on each order and on your Today page.",s.countdown!==false)
   +tog("dsCheck",IC.steps,"Delivery & Structure Check","A safety list on each order: supports, delivery packing, heat, flowers and allergens.",s.dsCheck!==false)

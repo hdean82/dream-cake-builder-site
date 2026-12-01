@@ -3,7 +3,7 @@
 .btn{background:var(--cc-lilac);border:1px solid transparent;color:var(--cc-lilac-ink);border-radius:10px;font-weight:500;transition:background .15s,transform .08s}
 .btn:hover{background:var(--cc-lilac-2);border-color:transparent}
 .btn:active{transform:translateY(1px) scale(.98)}
-.btn.primary,.btn.primary:hover{color:#fff;border-color:transparent;background-color:var(--rose,#c12c7e);background-image:var(--cc-spr);background-repeat:space;background-size:72px 40px;background-position:center}
+.btn.primary,.btn.primary:hover{color:#fff;border-color:transparent;background-color:var(--rose,#c12c7e);background-image:none}
 .btn.primary:hover{background-color:#a92470}
 .btn.ghost,.btn.ghost:hover{background:none;border-color:transparent;color:inherit}
 .btn.ghost:hover{background:var(--cc-lilac)}
