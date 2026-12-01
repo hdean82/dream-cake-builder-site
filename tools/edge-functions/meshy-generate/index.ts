@@ -52,6 +52,18 @@ async function fal(url: string, body?: unknown) {
 // Licensed characters and brands can't be made with AI (they belong to their owners).
 const LICENSED = /\b(spider[- ]?man|spidey|miles morales|batman|batgirl|superman|supergirl|wonder ?woman|hulk|iron ?man|captain america|captain marvel|thor|loki|black panther|black widow|deadpool|wolverine|x-?men|avengers?|marvel|dc comics|justice league|the flash|aquaman|green lantern|harley quinn|venom|groot|mickey|minnie|donald duck|disney|pixar|elsa|olaf|toy story|buzz lightyear|lightning mcqueen|paw patrol|peppa|bluey|sonic|mario|luigi|yoshi|pok[eé]mon|pikachu|hello kitty|kuromi|barbie|minecraft|roblox|fortnite|sesame street|elmo|cookie monster|cocomelon|spongebob|patrick star|star wars|yoda|grogu|darth vader|mandalorian|stormtrooper|harry potter|hogwarts|lion king|simba|moana|encanto|transformers|optimus prime|power rangers|ninja turtles|tmnt|scooby|looney tunes|bugs bunny|minions?|shrek|winnie the pooh|cars movie|gabby|daniel tiger|blippi|ms rachel|super why|pj masks|my little pony|care bears|strawberry shortcake|teletubbies|thomas the tank|hot wheels|lego|nerf|dora|princess (?:elsa|anna|ariel|belle|jasmine|aurora|cinderella|rapunzel|tiana|moana|mulan)|ariel|rapunzel|cinderella)\b/i;
 const licensedMsg = "We can't make licensed characters or brands with AI. Describe an original version instead (for example, \"a red and blue superhero with a cape\"), use the Hero Kit, or upload a photo of the licensed topper you bought.";
+// Out of AI credits: email the owner at once (at most every 12 hours) so it gets topped up before bakers notice.
+async function creditAlert(admin: any) {
+  try {
+    const {data} = await admin.rpc('dcb_alert_claim', {p_keys: ['u:ai-credits'], p_hours: 12});
+    if (!(data || []).length) return;
+    const key = Deno.env.get('RESEND_API_KEY'); if (!key) return;
+    const text = "A baker just tried to make an AI topper and it failed because the fal.ai account is out of credits. No AI toppers can be made until it's topped up.\n\nWhat to do: open fal.ai, go to Dashboard, then Billing, and add credits. About $20 covers 50 toppers.";
+    const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55"><div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:#b3261e;margin-bottom:10px">AI Toppers Are Out of Credits</div><p style="margin:0 0 10px">A baker just tried to make an AI topper and it failed because the fal.ai account is out of credits. No AI toppers can be made until it's topped up.</p><p style="margin:0;color:#79536e;font-size:13.5px">What to do: open fal.ai, go to Dashboard, then Billing, and add credits. About $20 covers 50 toppers.</p></div></body></html>`;
+    await fetch('https://api.resend.com/emails', {method: 'POST', signal: AbortSignal.timeout(10000), headers: {Authorization: 'Bearer ' + key, 'Content-Type': 'application/json'},
+      body: JSON.stringify({from: 'Dream Cake Builder <hello@dreamcakebuilder.com>', to: ['support@dreamcakebuilder.com'], subject: '🚨 AI toppers are out of credits', html, text})});
+  } catch { /* the alert is best effort */ }
+}
 function friendly(e: any) {
   if (e?.message === 'not-configured') return 'AI generation is not set up yet (key missing).';
   if (e?.status === 402) return 'The AI account is out of credits.';
@@ -118,7 +130,7 @@ Deno.serve(async req => {
       if ((open.count || 0) >= 2) return reply(429, {error: 'Two toppers are already being made. Wait for one to finish.'});
       let task: any;
       try { task = await fal(FAL_Q + FAL_IMG, {prompt: lookPrompt(prompt), image_size: 'square_hd', num_images: 1, enable_safety_checker: true}); }
-      catch (e) { return reply((e as any)?.status === 402 ? 402 : 502, {error: friendly(e)}); }
+      catch (e) { if ((e as any)?.status === 402) await creditAlert(admin); return reply((e as any)?.status === 402 ? 402 : 502, {error: friendly(e)}); }
       if (!task?.response_url) return reply(502, {error: 'AI generation is unavailable right now.'});
       const {data: g, error} = await admin.from('meshy_generations').insert({user_id: uid, prompt, preview_task_id: 'fal:' + task.response_url, stage: 'preview', progress: 3}).select().single();
       if (error) throw error;
@@ -195,7 +207,7 @@ Deno.serve(async req => {
               try {
                 const t = await fal(FAL_Q + FAL_3D, {prompt: g.prompt.slice(0, 500), image_urls: [img], tier: 'Gen-2.5-Medium', quality_mesh_option: '20K Triangle', geometry_file_format: 'glb', material: 'PBR'});
                 await set({refine_task_id: 'fal:' + t.response_url});
-              } catch (e) { await set({stage: 'failed', error: friendly(e)}); }
+              } catch (e) { if ((e as any)?.status === 402) await creditAlert(admin); await set({stage: 'failed', error: friendly(e)}); }
             }
           } else if (s.status === 'IN_QUEUE' || s.status === 'IN_PROGRESS') await set({progress: Math.min(18, 3 + Math.round(age / 2))});
           else await set({stage: 'failed', error: 'Generation failed. Try again.'});
@@ -237,6 +249,7 @@ Deno.serve(async req => {
         }
       } catch (e) {
         if ((e as any)?.message === 'not-configured') return reply(503, {error: friendly(e)});
+        if ((e as any)?.status === 402) await creditAlert(admin);
         // transient hiccup: report current state, the next poll retries
       }
       return reply(200, {generation: await view(g, true)});
