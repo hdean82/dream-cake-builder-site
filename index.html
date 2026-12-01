@@ -294,6 +294,21 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 .ticket .stars{color:#e0a100;letter-spacing:1px}
 .hp main>section.after{background:rgba(255,250,245,.7)}
 @media(max-width:520px){.ticket .th{flex-direction:column;align-items:flex-start;gap:2px}.ticket li{grid-template-columns:42px 1fr}.ticket{transform:rotate(-.6deg)}}
+
+/* Section breaks: solid, alternating colors so each section reads as its own panel, plus a little sprinkle divider on top */
+.hp main>section:not(.hero){box-shadow:0 -1px 0 #f0d3e2,0 -22px 44px -30px #4b103d55}
+.hp main>section#how-it-works,.hp main>section.live,.hp main>section.after,.hp main>section.faq{background:#fff}
+.hp main>section.realsec{background:#fdeef5}
+.hp main>section#gallery{background:#fff7e3}
+.hp main>section.baker{background:#f3eefb}
+.hp main>section.betaband{background:linear-gradient(180deg,#fde3f0,#fff0f7);border:0}
+.hp main>section.final{background:#fdeef5}
+.hp main>section:not(.hero)::before{content:"";position:absolute;top:22px;left:50%;width:74px;height:10px;margin-left:-37px;pointer-events:none;
+ background:radial-gradient(circle at 5px 5px,#f07aa8 4px,transparent 4.5px) 0 0/10px 10px no-repeat,
+  linear-gradient(#5ec8c0,#5ec8c0) 18px 2px/16px 6px no-repeat,
+  radial-gradient(circle at 5px 5px,#ffd25e 4px,transparent 4.5px) 42px 0/10px 10px no-repeat,
+  linear-gradient(#b69adb,#b69adb) 58px 2px/16px 6px no-repeat;border-radius:3px}
+@media(max-width:700px){.hp main>section:not(.hero)::before{top:14px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.dreamcakebuilder.com/#org","name":"Dream Cake Builder","url":"https://www.dreamcakebuilder.com/","logo":"https://www.dreamcakebuilder.com/assets/app/icon-512.png","email":"support@dreamcakebuilder.com","sameAs":["https://www.instagram.com/dreamcakebuilder/","https://www.facebook.com/Dreamcakebuilder"]},{"@type":"WebSite","@id":"https://www.dreamcakebuilder.com/#site","url":"https://www.dreamcakebuilder.com/","name":"Dream Cake Builder","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}},{"@type":"SoftwareApplication","name":"Dream Cake Studio","applicationCategory":"DesignApplication","operatingSystem":"Web browser (iPhone, iPad, Android, Mac, Windows)","url":"https://www.dreamcakebuilder.com/studio.html","description":"Design cakes in 3D, send your client one link, and get their approval on any phone.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who is it for?", "acceptedAnswer": {"@type": "Answer", "text": "Cake artists who want to show clients exactly what their cake will look like and get a clear yes before baking."}}, {"@type": "Question", "name": "Do my clients need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open the link you send, turn the cake in 3D and tap Approve or Request changes. You're told either way."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Studio runs in your browser on a phone, tablet or computer. There's nothing to download."}}, {"@type": "Question", "name": "Can it run my orders too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Dream Cake Orders handles requests, quotes, deposits, your calendar and bake sheets, and sends the reminder emails for you. It opens to Beta Artists first."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Before launch, anyone can try the Studio free for 15 minutes. Beta Artists get full access while we test. Pricing will be announced at launch; join the waitlist and you'll hear about it first."}}]}</script>
