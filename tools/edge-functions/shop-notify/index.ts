@@ -71,6 +71,15 @@ function withTax(o: any, taxes: any[]) {
   return { total, paid, bal: total - paid };
 }
 
+const customSched = (o: any) => o && o.plan === "c" && Array.isArray(o.sched) && o.sched.length > 0;
+function schedRows(o: any, total: number) {
+  let fixed = 0;
+  const L = o.sched as any[];
+  const amts = L.map((x) => { if (x.kind === "rest") return null; const a = x.kind === "pct" ? Math.round(total * (+x.value || 0)) / 100 : (+x.value || 0); fixed += a; return a; });
+  const restN = amts.filter((a) => a == null).length, rest = Math.max(0, total - fixed);
+  return L.map((x, i) => ({ id: String(x.id || i), amt: amts[i] == null ? Math.round(rest / Math.max(1, restN) * 100) / 100 : amts[i] as number, due: String(x.due || ""), remind: x.remind !== false }));
+}
+
 // ---------- Automatic emails to customers (only when the artist switches them on)
 function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
@@ -220,8 +229,17 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         const del = o.handoff === "Delivered" && (d.tpls || []).some((x: any) => x.id === "remindDel");
         n += +(await go(del ? "remindDel" : "remind"));
       }
-      if (o.date <= payOn && o.date >= day && t.bal > 0.005) n += +(await go("payrem"));
+      if (!customSched(o) && o.date <= payOn && o.date >= day && t.bal > 0.005) n += +(await go("payrem"));
       if (o.date === yest) n += +(await go("followup"));
+    }
+    // Custom payment schedule: one reminder per unpaid scheduled payment, 3 days before its due date.
+    if (o.kind === "Order" && customSched(o) && !skipped(d, o, "payrem")) {
+      const t = withTax(o, d.taxes || []);
+      let paid = t.paid;
+      for (const r of schedRows(o, t.total)) {
+        const done = paid >= r.amt - 0.005; paid = Math.max(0, paid - r.amt);
+        if (!done && r.remind && r.due && r.due <= payOn && r.due >= day) n += +(await autoSend(businessId, d, `${o.id}~${r.id}`, "payrem", o.email, v, replyTo, o.card, o));
+      }
     }
     const ls = (links as any)._status?.[o.id];
     if (o.kind === "Quote" && o.issued && ls && ls.status === "sent" && ls.sent && !(o.approval && o.approval.status) &&
