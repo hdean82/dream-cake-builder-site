@@ -148,7 +148,7 @@
       const m = mins(); const s = read(); if (!m || !s || !s.access_token) { hideWarn(); return; }
       const last = +localStorage.getItem(L) || 0; const si = Date.parse((s.user && s.user.last_sign_in_at) || '') || 0; if (!last || si > last) { touch(); return; }
       const left = m * 60000 - (Date.now() - last);
-      if (left <= 0) { hideWarn(); await signOut(); try { localStorage.removeItem(L); } catch { /* ignore */ } location.href = '/account.html?idle=1'; return; }
+      if (left <= 0) { hideWarn(); await signOut(); try { localStorage.removeItem(L); } catch { /* ignore */ } if (!/\/(request|quote|portal|gallery)(\.html)?$/i.test(location.pathname)) location.href = '/account.html?idle=1'; return; }
       if (left <= 60000 && !warn && !document.hidden) {
         warn = document.createElement('div'); warn.setAttribute('role', 'alert');
         warn.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:10000;background:#4b103d;color:#fff;border-radius:14px;padding:10px 16px;font:500 14px/1.4 Inter,system-ui,sans-serif;max-width:calc(100vw - 28px);text-align:center;box-shadow:0 10px 30px -10px #4b103d99';
