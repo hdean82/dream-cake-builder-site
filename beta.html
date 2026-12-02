@@ -77,6 +77,10 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 .welcome .btn:not(.primary){background:transparent;color:#fff;border-color:#ffffff66}
 
 #bSetup form{display:grid;gap:6px;max-width:360px;margin-top:10px}#bSetup input[type=password],#bSetup input[type=text]{padding:11px 12px;border:1px solid #e3c6d6;border-radius:10px;font:inherit;font-size:16px}.pwl{font-weight:600;font-size:14px;margin-top:4px}.pwshow{font-size:14px;display:flex;gap:6px;align-items:center}#bSetup .note{margin:0;font-size:13px;color:#f3cfe2}#bSetup .btn{margin-top:6px;justify-self:start}
+.bexp{margin:22px 0}.bexp h2{margin:0 0 12px}.bexp h3{margin:22px 0 8px;font-size:20px}
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:640px){.exgrid{grid-template-columns:1fr}}
+.exgrid>div{border:1px solid #eed3e3;border-radius:12px;padding:12px 14px;background:#fff}.exgrid b{display:block;margin-bottom:3px}.exgrid p{margin:0;font-size:14.5px;color:var(--muted)}
+.tlist{margin:0;padding-left:22px;display:grid;gap:8px}.tlist li{padding-left:4px}.tlist b{display:block}.tlist span{font-size:14.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -111,36 +115,52 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    <input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
    <label class="pwshow"><input type="checkbox" id="pwShow"> Show password</label>
    <p class="note">At least 8 characters.</p>
-   <button class="btn primary" type="submit">Create password and sign in</button>
+   <button class="btn primary" type="submit">Create Password and Sign In</button>
    <p class="st" id="pwSt" role="status"></p>
   </form>
  </section>
  <section class="welcome" id="bWelcome" hidden>
   <h2 id="bHi">You're in the beta!</h2>
   <p>This device is now set up. A <b>Report a Problem</b> button sits in the bottom corner of every page. Use it whenever something is confusing, broken or missing. Your <b>Beta Board</b> shows everything that's been reported, so you can add a “me too” instead of writing it again, and follow each report from sent to done.</p>
-  <div class="acts"><a class="btn primary" href="beta-board">Open your Beta board</a><a class="btn" href="studio.html">Open the Studio</a><a class="btn" href="shop.html#today">Open Orders</a></div>
+  <h3 style="margin:16px 0 6px">Your First Week: What to Test</h3>
+  <ol class="tlist"><li><b>Design a cake in the Studio</b><span>Start from a theme or a blank cake. Try tiers, colors, toppers and text.</span></li><li><b>Send a design for approval</b><span>Send the link to a client, or to yourself, and tap Approve or Request Changes.</span></li><li><b>Take a cake request</b><span>Share your order form link or put it on your website, then send a test request.</span></li><li><b>Turn it into a quote and an order</b><span>Add the cake, flavors and price, then save it as an order with a deposit.</span></li><li><b>Send the quote or invoice link</b><span>See what your client sees. If you connect Square or Stripe, try a small payment.</span></li><li><b>Run a busy week</b><span>Use the Calendar and Kitchen views to plan baking and pickups.</span></li><li><b>Try every device you use</b><span>Phone, tablet and computer. Tell us where it feels slow or cramped.</span></li><li><b>Tell us what's missing</b><span>Anything you still do on paper or in another app is worth a report.</span></li></ol>
+  <div class="acts"><a class="btn primary" href="beta-board">Open Your Beta Board</a><a class="btn" href="studio.html">Open the Studio</a><a class="btn" href="shop.html#today">Open Orders</a></div>
  </section>
  <p class="st bad" id="bErr" hidden></p>
  <section class="bhero">
   <div>
    <span class="pill">Invite only · a small group of artists</span>
-   <h1>Help shape Dream Cake Studio</h1>
+   <h1>Help Shape Dream Cake Builder</h1>
    <p class="lede">We're inviting a few cake artists to use the Studio and Orders on real cakes before launch. You get early access and a direct line to us, and we get your honest feedback.</p>
   </div>
-  <div class="bimg"><picture><source srcset="assets/home/lambeth-hero.webp?v=r2" type="image/webp"><img src="assets/home/lambeth-hero.jpg?v=r2" alt="A two-tier blush Lambeth cake designed in Dream Cake Studio" width="1400" height="1017"></picture></div>
+  <div class="bimg"><picture><source srcset="assets/home/lambeth-hero.webp?v=r2" type="image/webp"><img src="assets/home/lambeth-hero.jpg?v=r2" alt="A two-tier blush Lambeth cake designed in the Studio" width="1400" height="1017"></picture></div>
  </section>
  <section class="perks">
   <div class="perk"><b>Early Access</b><p>Design cakes in 3D, send them to clients for approval and run your orders before anyone else.</p></div>
   <div class="perk"><b>Report in Seconds</b><p>A Report a Problem button on every page sends us what happened and where. Your Beta Board shows each report moving from Sent to Completed.</p></div>
   <div class="perk"><b>You Shape What's Next</b><p>Tell us what you need. Beta artists' ideas go to the top of our list.</p></div>
  </section>
+
+ <section class="card bexp" aria-labelledby="exT">
+  <h2 id="exT">What to Expect</h2>
+  <div class="exgrid">
+   <div><b>Use It on Real Cakes</b><p>Try the Studio and Orders on real orders, at your own pace. Real use shows us what really needs work.</p></div>
+   <div><b>Give Us a Little Time</b><p>About the time you pick below, each week: try things out and tell us what you notice.</p></div>
+   <div><b>Expect Rough Edges</b><p>It's still being built, so things will change and sometimes break. Keep your own copy of important order details for now.</p></div>
+   <div><b>We Read Every Report</b><p>Use the Report a Problem button. You'll see each report on your Beta Board and hear back when it's fixed.</p></div>
+   <div><b>Founding Price for Life</b><p>Beta artists keep the founding price for as long as their account stays active. See <a href="pricing.html#founding">Pricing</a>.</p></div>
+   <div><b>Your Link Is Just for You</b><p>Your invite link signs you in, so please don't share it. Your cakes and customers stay yours.</p></div>
+  </div>
+  <h3>What We'd Love You to Test</h3>
+  <ol class="tlist"><li><b>Design a cake in the Studio</b><span>Start from a theme or a blank cake. Try tiers, colors, toppers and text.</span></li><li><b>Send a design for approval</b><span>Send the link to a client, or to yourself, and tap Approve or Request Changes.</span></li><li><b>Take a cake request</b><span>Share your order form link or put it on your website, then send a test request.</span></li><li><b>Turn it into a quote and an order</b><span>Add the cake, flavors and price, then save it as an order with a deposit.</span></li><li><b>Send the quote or invoice link</b><span>See what your client sees. If you connect Square or Stripe, try a small payment.</span></li><li><b>Run a busy week</b><span>Use the Calendar and Kitchen views to plan baking and pickups.</span></li><li><b>Try every device you use</b><span>Phone, tablet and computer. Tell us where it feels slow or cramped.</span></li><li><b>Tell us what's missing</b><span>Anything you still do on paper or in another app is worth a report.</span></li></ol>
+ </section>
  <section class="card bform" id="apply">
   <h2>Ask to Join</h2>
   <p class="sub">Spots are limited. These questions help us build a well-rounded team, from artists who love new tech to ones who just want it simple. Takes about 2 minutes.</p>
   <form id="bForm" class="fgrid" novalidate>
    <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div><label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-   <div class="row2"><label>Business name<input name="business" maxlength="120" autocomplete="organization" required></label><label>Instagram or website<input name="social" maxlength="200" placeholder="@yourbakery" required></label></div>
-   <label>City and state<input name="place" maxlength="80" autocomplete="address-level2" placeholder="Tupelo, MS" required></label>
+   <div class="row2"><label>Business Name<input name="business" maxlength="120" autocomplete="organization" required></label><label>Instagram or Website<input name="social" maxlength="200" placeholder="@yourbakery" required></label></div>
+   <label>City and State<input name="place" maxlength="80" autocomplete="address-level2" placeholder="Tupelo, MS" required></label>
    <h3 class="qh">Your Cakes</h3>
       <fieldset class="chips"><legend>What cakes do you make most? <i>Pick all that fit.</i></legend><div class="chipset"><label class="chip"><input type="checkbox" name="cakes" value="Wedding"><span>Wedding</span></label><label class="chip"><input type="checkbox" name="cakes" value="Birthday"><span>Birthday</span></label><label class="chip"><input type="checkbox" name="cakes" value="Kids and baby"><span>Kids and baby</span></label><label class="chip"><input type="checkbox" name="cakes" value="Sculpted and 3D"><span>Sculpted and 3D</span></label><label class="chip"><input type="checkbox" name="cakes" value="Cupcakes and treats"><span>Cupcakes and treats</span></label><label class="chip"><input type="checkbox" name="cakes" value="Cookies"><span>Cookies</span></label><label class="chip"><input type="checkbox" name="cakes" value="Holiday and seasonal"><span>Holiday and seasonal</span></label><label class="chip"><input type="checkbox" name="cakes" value="Something else"><span>Something else</span></label></div></fieldset>
    <fieldset class="chips"><legend>About how many cakes do you make a month?</legend><div class="chipset"><label class="chip"><input type="radio" name="volume" value="1-5"><span>1–5</span></label><label class="chip"><input type="radio" name="volume" value="6-15"><span>6–15</span></label><label class="chip"><input type="radio" name="volume" value="16-40"><span>16–40</span></label><label class="chip"><input type="radio" name="volume" value="More than 40"><span>More than 40</span></label></div></fieldset>
