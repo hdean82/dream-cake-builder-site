@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
   const ex = await admin.rpc("dcb_auth_user_exists", { p_email: email });
   if (ex.data !== true) return out(200, { ok: true });
-  const l = await admin.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: SITE + "/account" } });
+  const l = await admin.auth.admin.generateLink({ type: "magiclink", email, options: { redirectTo: SITE + "/account.html" } });
   const p: any = (l.data as any)?.properties;
   if (l.error || !p?.email_otp) return out(200, { ok: true });
   const code = String(p.email_otp), link = String(p.action_link || "");
