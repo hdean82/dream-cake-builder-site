@@ -62,6 +62,17 @@
     write(d); return read();
   }
   const sendLink = (email, redirect) => call('otp?redirect_to=' + encodeURIComponent(redirect), { body: { email, create_user: false } });
+  // Email Me a Code: our own branded email with a one-time code (and a Sign Me In button).
+  async function sendCode(email) {
+    const res = await fetch(URL_ + '/functions/v1/sign-in-code', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }), signal: AbortSignal.timeout(20000) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(d.error || 'Something went wrong. Please try again.'); e.status = res.status; throw e; }
+    return d;
+  }
+  async function verifyCode(email, token) {
+    try { const d = await call('verify', { body: { type: 'email', email, token } }); write(d); return read(); }
+    catch (e) { if (e.status === 429) throw e; throw new Error('That code didn’t work. Check the newest email, or send a new code.'); }
+  }
   const sendReset = (email, redirect) => call('recover?redirect_to=' + encodeURIComponent(redirect), { body: { email } });
   async function updatePassword(password) {
     const s = await session(); if (!s) throw new Error('Please sign in again.');
@@ -176,5 +187,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 800)); else setTimeout(go, 800);
   })();
 
-  window.DCBAuth = { mfaStatus, mfaEnroll, mfaVerify, mfaRemove, session, signInWithPassword, sendLink, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
+  window.DCBAuth = { mfaStatus, mfaEnroll, mfaVerify, mfaRemove, session, signInWithPassword, sendLink, sendCode, verifyCode, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
 })();

@@ -72,7 +72,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 </footer>
 
 <script src="assets/dcb-qr.js"></script>
-<script src="assets/dcb-auth.js"></script>
+<script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=5" defer></script>
 <script src="assets/dcb-site.js?v=m12" defer></script>
 <script>
@@ -84,15 +84,15 @@ const say=(t,ok)=>{const m=$('amsg');if(m){m.className='msg'+(ok?' ok':'');m.tex
 const next=()=>{const n=new URLSearchParams(location.search).get('next')||'';return /^[a-z0-9/_.#-]*$/i.test(n)&&!n.startsWith('//')?n:''};
 
 function signedOut(){
- app.innerHTML=`<span class="eyebrow">Your account</span><h1>${mode==='reset'?'Reset your password':'Sign in'}</h1>
- <p class="lead">${mode==='link'?'We’ll email you a link that signs you in, with no password needed.':mode==='reset'?'Enter your email and we’ll send a link to set a new password.':'Use the same account as the Dream Cake Builder Studio.'}</p>${/[?&]idle=1/.test(location.search)?'<p class="msg" style="display:block">You were signed out because this device sat idle. Sign in again to pick up where you left off.</p>':''}
+ app.innerHTML=`<span class="eyebrow">Your Account</span><h1>${mode==='reset'?'Reset Your Password':'Sign In'}</h1>
+ <p class="lead">${mode==='code'?'We’ll email you a one-time code. No password needed.':mode==='reset'?'Enter your email and we’ll send a link to set a new password.':'Use the same account as the Dream Cake Builder Studio.'}</p>${/[?&]idle=1/.test(location.search)?'<p class="msg" style="display:block">You were signed out because this device sat idle. Sign in again to pick up where you left off.</p>':''}
  <form id="af" novalidate>
   <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" required></div>
   ${mode==='password'?`<div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" autocomplete="current-password" required></div>`:''}
-  <button class="btn primary wide" type="submit">${mode==='password'?'Sign in':mode==='link'?'Email me a sign-in link':'Send reset link'}</button>
+  <button class="btn primary wide" type="submit">${mode==='password'?'Sign In':mode==='code'?'Email Me a Code':'Send Reset Link'}</button>
   <p id="amsg" class="msg" role="status" aria-live="polite" hidden></p>
  </form>
- <div class="alt">${mode!=='password'?`<button class="linkbtn" data-mode="password">Sign in with a password</button>`:`<button class="linkbtn" data-mode="link">Email me a link instead</button><button class="linkbtn" data-mode="reset">Forgot password?</button>`}</div>
+ <div class="alt">${mode!=='password'?`<button class="linkbtn" data-mode="password">Sign In With a Password</button>`:`<button class="linkbtn" data-mode="code">Email Me a Code Instead</button><button class="linkbtn" data-mode="reset">Forgot Password?</button>`}</div>
  <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">New here? Dream Cake Builder is in early access. <a href="index.html#launch-list">Join the waitlist</a>.</p>`;
 }
 function idleCard(){let v;try{v=localStorage.getItem('dcb-idle-min')}catch{}v=v===null||v===undefined?'60':v;const o=[['15','15 Minutes'],['30','30 Minutes'],['60','1 Hour'],['240','4 Hours'],['0','Never']];return `<div class="card" id="idleCard"><h2>Sign Out When Idle</h2><p class="sub">Signs this device out after no taps or typing for a while. Great for a shared iPad at the counter. You get a 1-minute warning first. This setting is just for this device.</p><div class="field" style="max-width:240px"><label for="idle-min">Sign Me Out After</label><select id="idle-min">${o.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></div><p class="msg ok" id="idleMsg" hidden>Saved for this device.</p></div>`}
@@ -140,6 +140,16 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!['pfDetails','
   if(f.id==='pfPass'){const p1=$('p-new').value,p2=$('p-new2').value;if(p1.length<8){fsay(f,'Use at least 8 characters.');return}if(p1!==p2){fsay(f,'The two passwords don’t match.');return}b.disabled=true;await A.updatePassword(p1);fsay(f,'Password changed.',true);$('p-new').value='';$('p-new2').value=''}
  }catch(err){fsay(f,err.message||'Something went wrong. Please try again.')}finally{b.disabled=false}});
 async function draw(){const s=await A.session();if(!s){signedOut();return}let st=null;try{st=await A.mfaStatus()}catch{}if(st&&st.needCode){codeScreen(st.verified[0].id);return}signedIn(s,st)}
+function emailCodeScreen(email){
+ app.innerHTML=`<span class="eyebrow">Your Account</span><h1>Check Your Email</h1><p class="lead">If <b>${esc(email)}</b> has an account, we just sent it a sign-in code. Type it below, or tap <b>Sign Me In</b> in the email.</p>
+ <form id="ecf" novalidate><div class="field"><label for="e-code">Sign-In Code</label><input type="text" id="e-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" required style="font-size:22px;letter-spacing:.3em;text-align:center"></div>
+ <button class="btn primary wide" type="submit">Sign In</button><p id="amsg" class="msg" role="status" aria-live="polite" hidden></p></form>
+ <div class="alt"><button class="linkbtn" type="button" id="ecResend">Send a New Code</button><button class="linkbtn" data-mode="password">Sign In With a Password</button></div>
+ <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">Don't see it? Check your junk or spam folder. The code works once and expires soon.</p>`;
+ const i=$('e-code');i.focus();
+ $('ecf').addEventListener('submit',async ev=>{ev.preventDefault();const t=i.value.replace(/\D/g,'');if(t.length<6){say('Type the code from the email.');return}const btn=ev.target.querySelector('button');btn.disabled=true;say('');try{await A.verifyCode(email,t);await draw()}catch(err){say(err.message)}finally{btn.disabled=false}});
+ $('ecResend').addEventListener('click',async ev=>{ev.target.disabled=true;try{await A.sendCode(email);say('A new code is on its way.',true)}catch(err){say(err.message)}finally{setTimeout(()=>{ev.target.disabled=false},20000)}});
+}
 function codeScreen(fid){
  app.innerHTML=`<span class="eyebrow">Your account</span><h1>Enter Your Code</h1><p class="lead">Open your authenticator app and type the 6-digit code for Dream Cake Builder.</p>
  <form id="mf" novalidate><div class="field"><label for="m-code">6-Digit Code</label><input type="text" id="m-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required style="font-size:22px;letter-spacing:.3em;text-align:center"></div>
@@ -171,7 +181,7 @@ document.addEventListener('submit',async e=>{
  busy=true;const btn=e.target.querySelector('button');btn.disabled=true;say('');
  try{
   if(mode==='password'){await A.signInWithPassword(email,pass);await draw()}
-  else if(mode==='link'){await A.sendLink(email,location.origin+location.pathname);say('Check your email for a sign-in link.',true)}
+  else if(mode==='code'){await A.sendCode(email);emailCodeScreen(email)}
   else{await A.sendReset(email,location.origin+location.pathname);say('If that email has an account, a reset link is on its way.',true)}
  }catch(err){say(err.message||'Something went wrong. Please try again.')}
  finally{busy=false;btn.disabled=false}
