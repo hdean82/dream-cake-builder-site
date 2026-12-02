@@ -136,7 +136,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 <script src="assets/dcb-auth.js"></script>
 <script>
 (function(){const FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/beta',$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),when=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
- const ST=[['sent','Sent'],['reviewing','Reviewing'],['in_progress','In progress'],['completed','Completed 💗'],['wontfix','Not planned']],SL=Object.fromEntries(ST),KIND={bug:'Problem',idea:'Idea',question:'Question'};
+ const ST=[['sent','Sent'],['reviewing','Reviewing'],['in_progress','In progress'],['completed','Completed 💗'],['wontfix','Not planned']],SL=Object.fromEntries(ST),KIND={bug:'Problem',works:'Working Well',idea:'Idea',question:'Question'};
  const KH={joined:'🎉',invited:'✉️',visit:'👀',report:'📝',me_too:'🙋',status:'🔄',team_note:'💬',paused:'⏸',resumed:'▶️'};
  let tok='',D={applications:[],testers:[],reports:[],activity:[]};
  const api=async b=>{const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error||'Something went wrong.');return j};
@@ -247,6 +247,6 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();stories();if(location.hash==='#stories')showTab('stories');if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
-<script src="assets/dcb-site.js?v=m11" defer></script>
+<script src="assets/dcb-site.js?v=m12" defer></script>
 </body>
 </html>

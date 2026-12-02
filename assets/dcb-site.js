@@ -170,7 +170,7 @@
 .dcb-bugd form{background:#fff;color:#4b103d;width:min(520px,100%);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:13px;font:15px/1.45 Inter,system-ui,sans-serif;max-height:calc(100vh - 24px);overflow:auto}
 .dcb-bugd h2{font:600 22px Fraunces,Georgia,serif;margin:0}
 .dcb-bugd p{margin:0;color:#79536e;font-size:13.5px}
-.dcb-bugd .k{display:flex;gap:6px}.dcb-bugd .k label{flex:1;position:relative}
+.dcb-bugd .k{display:flex;flex-wrap:wrap;gap:6px}.dcb-bugd .k label{flex:1 1 calc(50% - 6px);position:relative}@media(min-width:560px){.dcb-bugd .k label{flex:1 1 0}}
 .dcb-bugd .k input{position:absolute;opacity:0;pointer-events:none}
 .dcb-bugd .k span{display:block;text-align:center;border:1px solid #eed3e3;border-radius:10px;padding:9px 6px;font-weight:600;font-size:13.5px;cursor:pointer}
 .dcb-bugd .k input:checked+span{background:#4b103d;color:#fff;border-color:#4b103d}
@@ -201,7 +201,7 @@
     if (!document.body.dataset.betaBoard) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'dcb-bug'; b.setAttribute('aria-haspopup', 'dialog');
-      b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg><span>Report a problem</span>'; b.setAttribute('aria-label', 'Report a problem');
+      b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg><span>Give Feedback</span>'; b.setAttribute('aria-label', 'Give feedback');
       document.body.appendChild(b);
       b.addEventListener('click', () => open());
     }
@@ -216,21 +216,21 @@
     d.className = 'dcb-bugd';
     const area = pre.area || guessArea();
     d.innerHTML = `<form role="dialog" aria-modal="true" aria-labelledby="dcbBugT" novalidate>
-<h2 id="dcbBugT">Tell us what happened</h2><p>We'll note which page you're on and your device, so you don't need to explain that. Every box is needed so we can fix it fast.</p>
-<div class="k" role="radiogroup" aria-label="What is it?"><label><input type="radio" name="kind" value="bug" checked><span>Something's wrong</span></label><label><input type="radio" name="kind" value="idea"><span>An idea</span></label><label><input type="radio" name="kind" value="question"><span>A question</span></label></div>
-<label class="f">Short title<input type="text" name="title" maxlength="140" required placeholder="e.g. Sequins don't show on the top tier" autocomplete="off" value="${esc(pre.title || '')}"></label>
+<h2 id="dcbBugT">Give Feedback</h2><p>Tell us what's working and what isn't. Both help. We'll note which page you're on and your device, so you don't need to explain that.</p>
+<div class="k" role="radiogroup" aria-label="What is it?"><label><input type="radio" name="kind" value="bug" checked><span>Not Working</span></label><label><input type="radio" name="kind" value="works"><span>Working Well</span></label><label><input type="radio" name="kind" value="idea"><span>An Idea</span></label><label><input type="radio" name="kind" value="question"><span>A Question</span></label></div>
+<label class="f">Short Title<input type="text" name="title" maxlength="140" required placeholder="e.g. Sequins don't show on the top tier" autocomplete="off" value="${esc(pre.title || '')}"></label>
 <div class="dup" hidden aria-live="polite"></div>
-<label class="f">Where did it happen?<select name="area" required><option value="">Choose one</option>${AREAS.map(a => `<option${a === area ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
+<label class="f">Where Was It?<select name="area" required><option value="">Choose one</option>${AREAS.map(a => `<option${a === area ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
 <label class="f"><span data-w>What happened?</span><textarea name="what" maxlength="4000" required placeholder="What were you trying to do, and what did you see?"></textarea></label>
 <label class="f"><span data-e>What did you expect to happen?</span><textarea name="expected" maxlength="2000" required style="min-height:64px"></textarea></label>
-<div class="r"><p class="s" role="status" aria-live="polite"></p><button type="button" data-x>Cancel</button><button type="submit" class="p">Send Report</button></div></form>`;
+<div class="r"><p class="s" role="status" aria-live="polite"></p><button type="button" data-x>Cancel</button><button type="submit" class="p">Send Feedback</button></div></form>`;
     document.body.appendChild(d);
     const f = d.querySelector('form'), s = d.querySelector('.s'), send = f.querySelector('.p'), dup = d.querySelector('.dup');
     const close = () => { d.remove(); document.removeEventListener('keydown', key); (document.querySelector('.dcb-bug') || document.querySelector('[data-report]'))?.focus(); };
     const key = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', key);
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) close(); });
-    const relabel = () => { const k = f.kind.value; d.querySelector('[data-w]').textContent = k === 'bug' ? 'What happened?' : k === 'idea' ? "What's your idea?" : "What's your question?"; d.querySelector('[data-e]').textContent = k === 'bug' ? 'What did you expect to happen?' : k === 'idea' ? 'How would it help you?' : 'What are you trying to do?'; };
+    const relabel = () => { const k = f.kind.value; d.querySelector('[data-w]').textContent = k === 'bug' ? 'What happened?' : k === 'works' ? "What's working well?" : k === 'idea' ? "What's your idea?" : "What's your question?"; d.querySelector('[data-e]').textContent = k === 'bug' ? 'What did you expect to happen?' : k === 'works' ? 'How does it help you? (optional)' : k === 'idea' ? 'How would it help you?' : 'What are you trying to do?'; };
     f.addEventListener('change', e => { if (e.target.name === 'kind') relabel(); });
     let list = [];
     reports().then(r => { list = r; look(); }).catch(() => {});
@@ -252,7 +252,7 @@
     if (pre.title) setTimeout(look, 300);
     f.addEventListener('submit', async e => {
       e.preventDefault();
-      const need = [[f.title, 4, 'Give your report a short title.'], [f.area, 1, 'Pick where it happened.'], [f.what, 10, 'Tell us a little more about what happened.'], [f.expected, 3, f.kind.value === 'bug' ? 'Tell us what you expected to happen.' : 'Fill in the last box too.']];
+      const need = [[f.title, 4, 'Give your report a short title.'], [f.area, 1, 'Pick where it happened.'], [f.what, 10, 'Tell us a little more about what happened.'], [f.expected, f.kind.value === 'works' ? 0 : 3, f.kind.value === 'bug' ? 'Tell us what you expected to happen.' : 'Fill in the last box too.']];
       for (const [el, n, msg] of need) if (el.value.trim().length < n) { s.textContent = msg; s.className = 's bad'; el.classList.add('err'); el.focus(); return; }
       send.disabled = true; s.textContent = 'Sending…'; s.className = 's';
       const page = (document.title || '') + ' · ' + location.pathname + location.hash;

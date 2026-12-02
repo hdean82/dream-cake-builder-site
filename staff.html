@@ -43,9 +43,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font
 </head>
 <body>
 <header><img src="lilac/assets/favicon.svg" alt=""><div class="t"><b id="hb">Dream Cake Builder</b><small id="hs">Staff</small></div><button class="out" id="outBtn" hidden>Sign Out</button></header>
-<main id="app"><p class="hint">Loading…</p></main>
+<main id="app"><h1>Storefront Is Coming Soon</h1><div class="card"><p>Staff logins for the counter and kitchen open when Storefront is ready. Check back soon.</p></div></main>
 <script src="assets/dcb-auth.js"></script>
+<script>window.SF_OPEN=false;</script>
 <script>
+if(window.SF_OPEN){
 (function(){
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb',A=window.DCBAuth;
 const $=id=>document.getElementById(id),app=$('app');
@@ -148,6 +150,7 @@ document.addEventListener('change',e=>{const t=e.target;
 $('outBtn').addEventListener('click',async()=>{await A.signOut();location.href='staff.html'});
 start();
 })();
-</script>
+
+}</script>
 </body>
 </html>

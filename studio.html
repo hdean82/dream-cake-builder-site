@@ -559,9 +559,9 @@ html.client .betaf{display:none!important}
  </div>
  <div class="float betaf" id="betaWrap" hidden><button type="button" class="chip betapill" id="betaPill" aria-expanded="false" aria-controls="betaCard"><span class="bpdot"></span>Beta Today <b id="betaCount">0/5</b></button>
   <div class="betacard" id="betaCard" hidden role="dialog" aria-label="Beta tester checklist"><div class="bchead"><b>Your Beta Checklist</b><button type="button" class="bcx" id="betaClose" aria-label="Close">×</button></div>
-   <p class="bcsub">Every day you test, try these. Tap each one when it's done.</p>
+   <p class="bcsub">Every day you test, try these. Tap each one when it's done. Tell us what's working and what isn't: both help.</p>
    <ul class="bclist" id="betaList"></ul>
-   <div class="bcacts"><a class="btn primary sm" id="betaBoard" href="https://www.dreamcakebuilder.com/beta-board.html" target="_blank" rel="noopener">Report on the Beta Board</a><button type="button" class="btn sm" id="betaHide">Hide for Today</button></div></div></div>
+   <div class="bcacts"><button type="button" class="btn primary sm" id="betaReport">Report a Problem or Idea</button><a class="btn sm" id="betaBoard" href="https://www.dreamcakebuilder.com/beta-board.html" target="_blank" rel="noopener">Open Beta Board</a><button type="button" class="btn sm" id="betaHide">Hide for Today</button></div></div></div>
  <div id="selBar" class="selbar" hidden role="toolbar" aria-label="Adjust selected piece">
   <div class="selinfo"><div class="seltxt"><b id="selName"></b><span id="selDims"></span><em class="selhint" id="selHint">Drag it on the cake to move it anywhere.</em></div><button type="button" data-act="close" class="seldone" title="Done" aria-label="Done">✓ Done</button></div>
   <div class="selbtns">
@@ -671,7 +671,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m11" defer></script>
+<script src="assets/dcb-site.js?v=m12" defer></script>
 <script src="assets/dcb-trial.js" defer></script>
 <script type="module">
 import * as T from 'three';
@@ -6321,7 +6321,7 @@ html.client #wlCard{display:none!important}
  const isBeta=q.get('betacard')==='1'||/(?:^|; )dcb_beta_ui=/.test(ck)||!!localStorage.getItem('dcb-beta-code')||sessionStorage.getItem('dcb-beta-auth')==='1';
  if(!isBeta)return;
  const W=document.getElementById('betaWrap'),pill=document.getElementById('betaPill'),card=document.getElementById('betaCard'),list=document.getElementById('betaList'),cnt=document.getElementById('betaCount');if(!W)return;
- const ITEMS=['Build a new cake or change one you saved','Add three decorations, then move, resize and delete them','Try a finish, effect or theme you have not used yet','Check something on your phone or iPad','Report anything broken, slow or confusing on your Beta Board'];
+ const ITEMS=['Build a new cake or change one you saved','Add three decorations, then move, resize and delete them','Try a finish, effect or theme you have not used yet','Check something on your phone or iPad','Tell us one thing that works well and one thing that does not'];
  const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),KEY='dcb-beta-day-'+day;
  let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
  if(st.hidden)return;
@@ -6329,7 +6329,7 @@ html.client #wlCard{display:none!important}
  const draw=()=>{list.innerHTML='';let n=0;ITEMS.forEach((t,i)=>{const li=document.createElement('li'),lb=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.checked=!!(st.c&&st.c[i]);if(cb.checked)n++;sp.textContent=t;cb.onchange=()=>{st.c=st.c||{};st.c[i]=cb.checked;save();draw()};lb.append(cb,sp);li.append(lb);list.append(li)});cnt.textContent=n+'/'+ITEMS.length;pill.classList.toggle('done',n===ITEMS.length)};
  const open=o=>{card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save()}};
  pill.onclick=()=>open(card.hidden);document.getElementById('betaClose').onclick=()=>open(false);
- document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
+ document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
  draw();W.hidden=false;if(!st.seen&&!document.documentElement.classList.contains('client'))open(true);
 }catch(e){}})()</script>
 </body>

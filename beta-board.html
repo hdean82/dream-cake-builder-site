@@ -145,12 +145,12 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  </div>
 </footer>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m11"></script>
+<script src="assets/dcb-site.js?v=m12"></script>
 <script>
 (function(){
  const $=s=>document.querySelector(s),B=()=>window.DCBBeta;let all=[],me=null,who='all';
  const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const d=Math.round(s/86400);return d<30?d+(d===1?' day ago':' days ago'):new Date(t).toLocaleDateString()};
- const kindName={bug:'Problem',idea:'Idea',question:'Question'};
+ const kindName={bug:'Problem',works:'Working Well',idea:'Idea',question:'Question'};
  function track(st){const B_=B();if(st==='wontfix')return '<p class="wont">We looked at this and it isn’t planned for now. The note below says why.</p>';const i=B_.STEPS.findIndex(x=>x[0]===st);return '<div class="track" aria-label="Status: '+B_.statusLabel(st)+'">'+B_.STEPS.map(([k,l],n)=>{const done=k==='completed'&&st==='completed';return '<div class="stp'+(n<=i?' on':'')+(n===i?' now':'')+(done?' heart':'')+'"><i>'+(done?B_.heart(24):'')+'</i>'+l+'</div>'}).join('')+'</div>'}
  function card(r){const e=B().esc;return '<article class="rep'+(r.status==='completed'?' done':'')+'"><div class="rtop"><h3><small>#'+r.id+'</small>'+e(r.title)+(r.status==='completed'?' '+B().heart(18):'')+'</h3><span class="tag '+r.kind+'">'+kindName[r.kind]+'</span></div>'+
   '<p class="meta">'+(r.mine?'You':e(r.by))+' · '+(r.area?e(r.area)+' · ':'')+ago(r.created_at)+(r.votes?' · '+r.votes+' me too':'')+'</p>'+track(r.status)+

@@ -181,7 +181,7 @@ Deno.serve(async (req) => {
   }
   if (!issues.length && !monday && !body.force && !body.journey) return Response.json({ ok: true, issues: 0 });
   const subject = issues.length ? `⚠️ Dream Cake Builder: ${issues.length} thing${issues.length === 1 ? "" : "s"} to check` : "✅ Dream Cake Builder: all clear this week";
-  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="max-width:600px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55">
+  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="text-align:center;margin:0 0 14px"><a href="https://www.dreamcakebuilder.com"><img src="https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png" width="200" alt="Dream Cake Builder" style="display:inline-block;width:200px;max-width:70%;height:auto;border:0"></a></div><div style="max-width:600px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55">
 <div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:#c12c7e;margin-bottom:10px">Daily Health Check</div>
 ${issues.length ? `<ul style="padding-left:18px;margin:0">${issues.join("")}</ul>` : `<p style="margin:0">Nothing needs a look. Pages, payments, alerts and emails all checked out.</p>`}
 ${walk}<p style="margin:14px 0 0;color:#79536e;font-size:13px">${sec ? esc(sec) + " · " : ""}${+h.saves_24h || 0} shop${+h.saves_24h === 1 ? "" : "s"} saved work in the last day.</p></div></body></html>`;
