@@ -7,6 +7,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Keep sessions short and focused. Start a fresh session for a new topic.
 - Read only the part of a big file you need (shop.html and studio.html are large). Search first.
 - Keep chat replies short. Lead with the outcome.
+- Handoff is automatic: after finishing and pushing any task, rewrite the Handoff section below (done, paused, next) and push it with the change. Don't wait to be asked. Chats can end without warning.
 
 ## Standing Rules
 - Publish to GitHub yourself: hdean82/dream-cake-builder-site, main. Cloudflare Pages auto-deploys.
