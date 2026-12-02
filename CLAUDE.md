@@ -23,13 +23,18 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 
 ## Where Things Live
 - Supabase project: gcorvodfcxhumesttwvj. Edge function sources: tools/edge-functions/. Deploy with a one-line index.ts importing from raw.githubusercontent at a commit hash, verify_jwt false.
-- Email: Resend, from "Dream Cake Builder <hello@dreamcakebuilder.com>". Branded helpers in tools/edge-functions/_shared/dcb.ts. Always use the www logo URL.
+- Email: Resend, from "Dream Cake Builder <hello@dreamcakebuilder.com>". Branded helpers in tools/edge-functions/_shared/dcb.ts.
+  - Why www: the bare domain 301-redirects, and email apps drop images that redirect. Always use https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png.
+  - Why artist emails keep the artist's branding: customers are the artist's clients, not ours.
+- Why the pre-launch gate exists: the storefront is locked as Coming Soon during the 30-day beta. Don't "fix" it.
+- Why edge functions deploy via a one-line import of a commit hash: the repo is the source of truth, so deployed code always matches a pushed commit. Check the repo copy matches the deployed one before redeploying (robot-pass once lost its run log this way).
+- Why the Sprinkle Me Silly wording matters: cakes were rebuilt in the Studio, not designed there. Claiming otherwise is false advertising.
 - Pre-launch gate: functions/_middleware.js sends signed-out visitors from pricing and shop to /coming-soon (intentional).
 - Work Queue board: queue.html, table public.dev_queue.
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
-Last updated: Dec 2, 2026
+Last updated and checked: Dec 2, 2026. Rewrite this section each session; don't append to it. If it's more than a week old, verify before trusting it.
 
 Done recently: Email Me a Code sign-in; logos on all emails and Supabase auth templates; calendar quick-look; Give Feedback button; 30-day beta wording; promo plan doc.
 
