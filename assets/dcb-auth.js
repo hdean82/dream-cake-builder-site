@@ -7,6 +7,8 @@
   const KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
   const STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
   const now = () => Math.floor(Date.now() / 1000);
+  // Text-message codes as a second step. Keep false until Twilio is connected in Supabase and phone codes are switched on there.
+  const PHONE_MFA = false;
 
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch { return null; } };
   const write = s => {
@@ -38,6 +40,7 @@
       else if (raw.includes('rate') || res.status === 429) msg = 'Too many tries. Please wait a minute and try again.';
       else if (raw.includes('signups not allowed') || raw.includes('user not found')) msg = 'We couldn’t find an account for that email.';
       else if (raw.includes('totp') || raw.includes('invalid code') || raw.includes('mfa_verification')) msg = 'That code didn’t work. Use the newest 6-digit code in your app.';
+      else if (raw.includes('sms') || raw.includes('phone')) msg = 'We couldn’t send a text to that number right now. Check the number and try again.';
       else if (raw.includes('password')) msg = data.msg || data.message || msg;
       const e = new Error(msg); e.status = res.status; throw e;
     }
@@ -115,7 +118,7 @@
   async function mfaStatus() {
     const s = await session(); if (!s) return null;
     const u = await call('user', { method: 'GET', token: s.access_token }); write({ ...read(), user: u });
-    const all = (u.factors || []).filter(f => f.factor_type === 'totp'), verified = all.filter(f => f.status === 'verified');
+    const all = (u.factors || []).filter(f => f.factor_type === 'totp' || f.factor_type === 'phone'), verified = all.filter(f => f.status === 'verified');
     const aal = claims(read().access_token).aal || 'aal1';
     return { aal, verified, pending: all.filter(f => f.status !== 'verified'), needCode: verified.length > 0 && aal !== 'aal2' };
   }
@@ -124,10 +127,30 @@
     for (const f of st.pending) { try { await call('factors/' + f.id, { method: 'DELETE', token: read().access_token }); } catch { /* old unfinished setup */ } }
     return call('factors', { body: { factor_type: 'totp', friendly_name: 'Authenticator app' }, token: read().access_token });
   }
-  async function mfaVerify(id, code) {
+  // Text-message factor: turn a typed number into +1XXXXXXXXXX (US) or keep an international +number.
+  function toE164(raw) {
+    const t = String(raw || '').trim(), d = t.replace(/\D/g, '');
+    if (t.startsWith('+')) return d.length >= 8 && d.length <= 15 ? '+' + d : '';
+    if (d.length === 10) return '+1' + d;
+    if (d.length === 11 && d[0] === '1') return '+' + d;
+    return '';
+  }
+  async function mfaEnrollPhone(phone) {
+    const st = await mfaStatus(); if (!st) throw new Error('Please sign in again.');
+    const num = toE164(phone); if (!num) throw new Error('Enter a 10-digit mobile number.');
+    for (const f of st.pending) { try { await call('factors/' + f.id, { method: 'DELETE', token: read().access_token }); } catch { /* old unfinished setup */ } }
+    return call('factors', { body: { factor_type: 'phone', friendly_name: 'Text message', phone: num }, token: read().access_token });
+  }
+  // Sends the text and returns the challenge to check the code against.
+  async function mfaSendCode(id) {
     const s = await session(); if (!s) throw new Error('Please sign in again.');
-    const c = await call('factors/' + id + '/challenge', { body: {}, token: s.access_token });
-    const d = await call('factors/' + id + '/verify', { body: { challenge_id: c.id, code: String(code).replace(/\D/g, '') }, token: s.access_token });
+    const c = await call('factors/' + id + '/challenge', { body: { channel: 'sms' }, token: s.access_token });
+    return c.id;
+  }
+  async function mfaVerify(id, code, challengeId) {
+    const s = await session(); if (!s) throw new Error('Please sign in again.');
+    const cid = challengeId || (await call('factors/' + id + '/challenge', { body: {}, token: s.access_token })).id;
+    const d = await call('factors/' + id + '/verify', { body: { challenge_id: cid, code: String(code).replace(/\D/g, '') }, token: s.access_token });
     write({ ...read(), ...d }); return read();
   }
   async function mfaRemove(id) {
@@ -187,5 +210,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(go, 800)); else setTimeout(go, 800);
   })();
 
-  window.DCBAuth = { mfaStatus, mfaEnroll, mfaVerify, mfaRemove, session, signInWithPassword, sendLink, sendCode, verifyCode, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
+  window.DCBAuth = { phoneMfa: PHONE_MFA, mfaStatus, mfaEnroll, mfaEnrollPhone, mfaSendCode, mfaVerify, mfaRemove, session, signInWithPassword, sendLink, sendCode, verifyCode, sendReset, updatePassword, getUser, updateUser, signOut, fromRedirect, rpc, current: read };
 })();
