@@ -207,6 +207,7 @@
     }
     // activity trail: one note per page per visit
     try { const k = 'dcb-beta-seen:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); call('track', { page: (document.title.split(' · ')[0] || '') + ' (' + location.pathname + ')' }).catch(() => {}); } } catch (e) {}
+    window.__dcbBetaReady = true;
     window.dispatchEvent(new Event('dcb-beta-ready'));
   }
   async function reports(fresh) { if (!reportsCache || fresh) reportsCache = call('board').then(j => j.reports).catch(e => { reportsCache = null; throw e; }); return reportsCache; }

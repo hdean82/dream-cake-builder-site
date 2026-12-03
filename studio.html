@@ -84,7 +84,7 @@ textarea{resize:vertical;min-height:84px}
 main{position:relative;overflow:hidden;background:#efe4e6}
 #view{position:absolute;inset:0}
 #view canvas{display:block;width:100%;height:100%;touch-action:none}
-.float{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+.float{position:absolute;display:flex;gap:6px;flex-wrap:wrap}.float[hidden]{display:none}
 .float.top{top:12px;left:12px;right:12px;justify-content:space-between;pointer-events:none}
 #frontBtn span[aria-hidden]{color:#c9b6c2}#frontBtn.set span[aria-hidden]{color:var(--rose)}.delbtn{color:#c0392b!important}.delbtn:hover{background:#fdecea!important;border-color:#e8a39b!important}.delbtn svg{display:block;margin:auto}.grpbtn,#soloBtn,#ungrpBtn{width:auto!important;padding:0 9px!important;font-size:12px!important;white-space:nowrap}.grpbtn.on,#soloBtn.on{background:var(--rose)!important;color:#fff!important;border-color:var(--rose)!important}.nonedible{color:#b0303a;font-weight:600}.tpwrap{position:relative;display:inline-block}#selChip{cursor:pointer;font:inherit;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}#selChip .tpn{background:var(--rose);color:#fff;border-radius:999px;font-size:10.5px;padding:0 6px;line-height:16px;font-weight:600}#selChip .tpc{font-size:10px;opacity:.7;transition:transform .15s}#selChip[aria-expanded="true"] .tpc{transform:rotate(180deg)}
 .tpop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:236px;max-width:calc(100vw - 24px);max-height:min(46vh,340px);overflow:auto;overscroll-behavior:contain;background:rgba(255,253,251,.97);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 26px rgba(60,30,40,.18);padding:6px;-webkit-overflow-scrolling:touch}
@@ -676,7 +676,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m12" defer></script>
+<script src="assets/dcb-site.js?v=m13" defer></script>
 <script src="assets/dcb-trial.js" defer></script>
 <script type="module">
 import * as T from 'three';
@@ -6335,7 +6335,8 @@ html.client #wlCard{display:none!important}
  const open=o=>{card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save()}};
  pill.onclick=()=>open(card.hidden);document.getElementById('betaClose').onclick=()=>open(false);
  document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
- draw();W.hidden=false;if(!st.seen&&!document.documentElement.classList.contains('client'))open(true);
+ const show=()=>{draw();W.hidden=false;if(!st.seen&&!document.documentElement.classList.contains('client'))open(true)};
+ if(q.get('betacard')==='1'||window.__dcbBetaReady)show();else addEventListener('dcb-beta-ready',show,{once:true});
 }catch(e){}})()</script>
 </body>
 </html>
