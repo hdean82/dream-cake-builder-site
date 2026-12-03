@@ -35,11 +35,11 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
-Last updated and checked: Dec 2, 2026. Rewrite this section each session; don't append to it. If it's more than a week old, verify before trusting it.
+Last updated and checked: Dec 3, 2026. Rewrite this section each session; don't append to it. If it's more than a week old, verify before trusting it.
 
-Done recently: Email Me a Code sign-in; logos on all emails and Supabase auth templates; calendar quick-look; Give Feedback button; 30-day beta wording; promo plan doc.
+Done recently: both the Orders app and the Studio are installable as apps in Chrome (desktop and Android) and on iPhone/iPad via Add to Home Screen. Files: sw.js (offline page, icon cache, pages always network-first), offline.html, manifest.webmanifest (Orders), studio.webmanifest (Studio), assets/dcb-install.js (registers the service worker, adds "Install App" to the Studio site menu). Orders keeps its own Add to Home Screen card in shop.html. Earlier: Email Me a Code sign-in; logos on all emails and Supabase auth templates; calendar quick-look; Give Feedback button; 30-day beta wording; promo plan doc.
 
-Paused: push notifications. Tables and five triggers exist but triggers are DISABLED and the reminders cron is unscheduled. To resume (after usage resets, around Sunday Dec 6): build the `push` edge function (key, subscribe, test, event, reminders), service worker, "Turn On Notifications" button with per-type settings in the Orders app, iPhone Add to Home Screen walkthrough; then re-enable triggers, schedule `dcb-push-reminders`, test on the Test Client.
+Paused: push notifications. Tables and five triggers exist but triggers are DISABLED and the reminders cron is unscheduled. To resume (after usage resets, around Sunday Dec 6): build the `push` edge function (key, subscribe, test, event, reminders), add push handlers to the existing sw.js, "Turn On Notifications" button with per-type settings in the Orders app, iPhone Add to Home Screen walkthrough; then re-enable triggers, schedule `dcb-push-reminders`, test on the Test Client.
 
 Queued: Remind Me Next Year (discuss first); sign in with Apple (needs Apple Developer account); optional 4:5 reels, daily inbox summary, free pricing calculator, customer import.
 
