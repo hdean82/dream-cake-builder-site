@@ -241,7 +241,7 @@ function form(){
   <div id="rmsg" role="status" aria-live="polite"></div>
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
- </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener" title="Sprinkled With Love by Dream Cake Builder" aria-label="Sprinkled With Love by Dream Cake Builder"><img src="https://www.dreamcakebuilder.com/assets/app/icon-192.png" alt="" width="16" height="16" loading="lazy"><span>Sprinkled With Love by <b>Dream Cake Builder</b></span></a></p>`:''}`;
+ </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener" title="Sprinkled With Love by Dream Cake Builder" aria-label="Sprinkled With Love by Dream Cake Builder"><img src="/assets/app/icon-192.png" alt="" width="16" height="16" loading="lazy"><span>Sprinkled With Love by <b>Dream Cake Builder</b></span></a></p>`:''}`;
  drawPics();sizeUp();draftInit();pkgImgs();formUpgrade();
 }
 // Package photos come from the artist's portfolio; signed links let the customer's browser load them.
