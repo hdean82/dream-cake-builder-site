@@ -26,6 +26,9 @@
     "/scripts/*",
     "/.github/*",
     "/README.md",
+    "/CLAUDE.md",
+    "/AGENTS.md",
+    "/.claude/*",
     "/.gitignore"
   ],
   "exclude": []

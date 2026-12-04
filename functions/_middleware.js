@@ -68,7 +68,7 @@ export async function onRequest({ request, next, env }) {
   const path = url.pathname;
 
   // Build files (scripts, tools, workflows) live in the repo but are not part of the website.
-  if (/^\/(tools|scripts|\.github)(\/|$)/i.test(path) || /^\/(README\.md|\.gitignore)$/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
+  if (/^\/(tools|scripts|\.github)(\/|$)/i.test(path) || /^\/(README\.md|CLAUDE\.md|AGENTS\.md|\.gitignore)$/i.test(path) || /^\/\.claude(\/|$)/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
 
   // Signed in with a site admin account: unlock this device without the team password.
   if (path === '/team/auth') {
