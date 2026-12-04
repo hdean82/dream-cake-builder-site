@@ -55,6 +55,7 @@ textarea{min-height:120px;resize:vertical}
 .pickbody{display:none;padding:0 14px 8px}.pick.on .pickbody{display:block}.pickbody:empty{display:none!important}
 .pknote{display:flex;flex-direction:column;gap:2px;background:var(--rose-soft);border-radius:12px;padding:10px 12px;margin:2px 0 8px;font-size:14px}.pknote b{font-size:12.5px;color:var(--rose-ink)}
 .prenote{background:var(--rose-soft);color:var(--rose-ink);border-radius:12px;padding:12px 14px;margin:14px 0 6px;white-space:pre-wrap}
+.req-foot{background:transparent;border-top:0;margin-top:8px}.req-foot .foot-in{justify-content:center;gap:4px 14px;padding:10px 16px 18px;font-size:11.5px;opacity:.6}.req-foot .foot-in:hover{opacity:1}
 html.embed body{background-color:transparent!important;background-image:none}html.embed .site-head,html.embed .site-foot{display:none}html.embed main{padding:0}html.embed .req-wrap{padding:0;max-width:none}html.embed .req-card{background:transparent;border:0;box-shadow:none;padding:4px}
 html.pv .site-head,html.pv .site-foot{display:none}html.pv main,html.pv.embed main{padding:10px 0}html.pv{overscroll-behavior:none}html.pv body{overscroll-behavior:none}html.pv .req-wrap{padding:0 10px}html.pv .dcb-trial,html.pv .dcb-beta-fab{display:none!important}
 html.lk body{background-color:var(--lk-bg)!important}
@@ -151,7 +152,7 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
  <div class="req-wrap"><div class="card req-card" id="app"><p class="muted">Loading the order form…</p></div></div>
 </main>
 
-<footer class="site-foot"><div class="foot-in"><span>Order requests powered by <a href="index.html">Dream Cake Builder</a>.</span><a href="beta">Beta Artists</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="status.html">Status</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<footer class="site-foot req-foot"><div class="foot-in"><span>Powered by <a href="index.html">Dream Cake Builder</a></span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer>
 
 <script src="assets/dcb-guard.js" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfReq');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'request')});</script>
