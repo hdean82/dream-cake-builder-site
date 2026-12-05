@@ -43,7 +43,7 @@ In progress: text-message codes as a second sign-in step. Code is built in asset
 
 Waiting on the user: P.O. Box (then update address spots on the site); finish Business Profile (upload logo, cover, photos, video, hours, new description); add the phone number to the contact page once they want it public; request and shop pages are shop-specific, left indexable on purpose; Mobile Text Alerts deletion reply (trial ends Dec 16).
 
-Paused: push notifications. Tables and five triggers exist but triggers are DISABLED and the reminders cron is unscheduled. To resume (after usage resets, around Sun Dec 6): build the `push` edge function, push handlers in sw.js, "Turn On Notifications" button in Orders, iPhone walkthrough; then re-enable triggers, schedule `dcb-push-reminders`, test on the Test Client.
+Built, needs a device test: push notifications. Edge function `push` (deployed from a pushed commit hash; source tools/edge-functions/push/), sw.js push handlers, and Studio Settings > Emails > "Phone & Computer Notifications" (Turn On Notifications, six per-type choices that save live, Send A Test, iPhone Add to Home Screen walkthrough). Owner and active staff each choose their own. Five database triggers are ENABLED and cron `dcb-push-reminders` runs hourly (sends the 8 AM Morning Heads-Up per business time zone). Not yet tested on a real phone: sign in as the Test Client, turn notifications on, tap Send A Test, then submit a test request.
 
 Queued: TikTok link in emails; Remind Me Next Year (discuss first); sign in with Apple; optional 4:5 reels, daily inbox summary, free pricing calculator, customer import.
 
