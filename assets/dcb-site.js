@@ -405,7 +405,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const SB = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
   const sent = new Set(); let n = 0;
   const ours = src => !src || src.startsWith(location.origin) || src.startsWith(SB);
-  const skip = m => /ResizeObserver loop|Script error\.?$|Non-Error promise rejection|AbortError|The operation was aborted|Load failed|Failed to fetch|NetworkError|cancelled|Skipping view transition|Transition was aborted|chrome-extension|moz-extension|safari-(web-)?extension/i.test(m);
+  const skip = m => /DCS no-webgl|ResizeObserver loop|Script error\.?$|Non-Error promise rejection|AbortError|The operation was aborted|Load failed|Failed to fetch|NetworkError|cancelled|Skipping view transition|Transition was aborted|chrome-extension|moz-extension|safari-(web-)?extension/i.test(m);
   function report(message, source, stack) {
     try {
       message = String(message || '').slice(0, 500);
