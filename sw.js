@@ -2,7 +2,7 @@
    Makes the Orders app and the Studio installable and gives a friendly offline page.
    Safe by design: it only touches same-origin GET requests, never caches data from
    Supabase, sign-in, or team pages, and always tries the network first for pages so
-   a new deploy shows up right away. Push notifications can be added here later. */
+   a new deploy shows up right away. It also shows push notifications and opens the right page when one is tapped. */
 const V = 'dcb-app-v1';
 const SHELL = ['/offline.html', '/assets/app/icon-192.png', '/assets/app/icon-512.png', '/assets/app/apple-touch-icon.png'];
 
@@ -37,4 +37,35 @@ self.addEventListener('fetch', e => {
       return res;
     })));
   }
+});
+
+// ---------- Push notifications ----------
+// The server sends {title, body, url, tag}. Every push must show a notification (iPhone requires it).
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (x) { m = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(m.title || 'Dream Cake Builder', {
+    body: m.body || '',
+    tag: m.tag || undefined,
+    icon: '/assets/app/icon-192.png',
+    badge: '/assets/app/icon-192.png',
+    data: { url: typeof m.url === 'string' && m.url.charAt(0) === '/' ? m.url : '/shop' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/shop', self.location.origin);
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => new URL(c.url).origin === self.location.origin && new URL(c.url).pathname.replace(/\.html$/, '') === url.pathname.replace(/\.html$/, ''));
+    if (open) {
+      return open.focus().then(c => { if (url.hash) c.postMessage({ type: 'dcb-go', hash: url.hash }); return c; });
+    }
+    return self.clients.openWindow(url.href);
+  }));
+});
+
+// The browser replaced our subscription (it expires sometimes). The app saves the new one the next time it opens.
+self.addEventListener('pushsubscriptionchange', e => {
+  e.waitUntil(self.clients.matchAll({ includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ type: 'dcb-push-resub' }))));
 });

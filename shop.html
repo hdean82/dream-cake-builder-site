@@ -2514,6 +2514,58 @@ function a2hsHow(){
  if(A2HS)return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. No app store needed.</p><button class="btn sm primary" data-a="a2hs">📲 Add to Home Screen</button>`;
  if(onIOS())return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. In Safari:</p><ol class="a2steps"><li>Tap <b>Share</b> <span aria-hidden="true">(the square with an arrow)</span> at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;
  return `<p class="hint" style="margin-top:0">This is done on your phone, not your computer. It puts a cake icon on your phone that opens your orders like an app. No app store needed.</p><ol class="a2steps"><li><b>iPhone:</b> open dreamcakebuilder.com/shop in Safari, tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>.</li><li><b>Android:</b> open it in Chrome, tap the <b>⋮</b> menu, then <b>Add to Home Screen</b> or <b>Install App</b>.</li></ol>`}
+/* ---------- Push Notifications ---------- */
+const PUSH={state:"idle",here:false,devices:[],prefs:{},busy:false,perm:"default"};
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const PUSH_TYPES=[["request","New Cake Requests","When someone sends a request from your order form."],["message","Customer Messages","When a customer replies in a conversation."],["paid","Payments Received","When a customer pays online."],["quote","Quote Answers","When a customer approves, declines or messages you on a quote."],["design","Design Reviews","When a customer answers a design you sent."],["morning","Morning Heads-Up","At 8 AM: today's and tomorrow's orders, and balances due this week."]];
+const b64u=t=>{const r=atob((t+"=".repeat((4-t.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushApi(body){const se=await DCBAuth.session();const r=await fetch(`${SB}/functions/v1/push`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+(se?se.access_token:SBKEY),"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||"Notifications are unavailable right now");return j}
+const pushDevice=()=>{const u=navigator.userAgent;return((/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Device")+(/Edg\//.test(u)?" · Edge":/Chrome\//.test(u)?" · Chrome":/Safari\//.test(u)?" · Safari":/Firefox\//.test(u)?" · Firefox":"")).slice(0,80)};
+const pushSave=sub=>pushApi({action:"subscribe",subscription:sub.toJSON(),device:pushDevice()});
+const pushRefresh=()=>{if(route==="preferences")render()};
+async function pushLoad(){
+ if(!pushOK()){PUSH.state="unsupported";pushRefresh();return}
+ if(PUSH.state==="loading")return;PUSH.state="loading";
+ try{PUSH.perm=Notification.permission;const se=await DCBAuth.session();if(!se){PUSH.state="signedout";pushRefresh();return}
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  const j=await pushApi({action:"status",endpoint:sub?sub.endpoint:""});
+  PUSH.devices=j.devices||[];PUSH.prefs=j.prefs||{};PUSH.here=!!sub&&j.here===true;
+  if(sub&&!PUSH.here&&PUSH.perm==="granted"){await pushSave(sub);PUSH.here=true}
+  PUSH.state="ready"}catch{PUSH.state="error"}
+ pushRefresh()}
+async function pushOn(){
+ if(PUSH.busy)return;PUSH.busy=true;
+ try{const p=await Notification.requestPermission();PUSH.perm=p;
+  if(p!=="granted"){toast(p==="denied"?"Notifications are blocked. Allow them for this site in your browser settings.":"Notifications weren't turned on");return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub){const k=await pushApi({action:"key"});sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)})}
+  await pushSave(sub);PUSH.here=true;toast("Notifications are on for this device")}
+ catch(e){toast("Couldn't turn on notifications. Please try again.")}
+ finally{PUSH.busy=false;PUSH.state="idle";pushRefresh()}}
+async function pushOff(){
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await pushApi({action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}PUSH.here=false;toast("Notifications are off for this device")}
+ catch{toast("Couldn't turn that off. Please try again.")}
+ PUSH.state="idle";pushRefresh()}
+async function pushTest(){try{const j=await pushApi({action:"test"});toast(j.sent>1?`Test sent to ${j.sent} devices`:"Test sent. It should show up in a moment")}catch(e){toast(e.message||"The test didn't go through")}}
+async function pushResub(){try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub&&Notification.permission==="granted"){const k=await pushApi({action:"key"});sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)})}if(sub)await pushSave(sub)}catch{}}
+const pushVal=()=>PUSH.state==="ready"?(PUSH.here?"On":"Off"):(PUSH.state==="unsupported"?"Not Available":"");
+function pushHtml(){
+ if(PUSH.state==="idle")setTimeout(pushLoad,0);
+ const p=t=>`<p class="hint" style="margin-top:0">${t}</p>`;
+ if(onIOS()&&!inApp())return p("On iPhone and iPad, notifications work once Dream Cake Orders is on your Home Screen. Add it first, then open it from the cake icon and turn notifications on here.")+a2hsHow();
+ if(PUSH.state==="unsupported")return p("This browser can't show notifications. Try Chrome, Edge, Safari or Firefox, or add the app to your phone's Home Screen.");
+ if(PUSH.state==="signedout")return p("Sign in to turn on notifications.");
+ if(PUSH.state==="error")return p("Couldn't check your notifications.")+`<button type="button" class="btn sm" data-a="pushRetry">Try Again</button>`;
+ if(PUSH.state!=="ready")return p("Checking…");
+ if(!PUSH.here){
+  if(PUSH.perm==="denied")return p("Notifications are blocked for this site. Allow them in your browser or phone settings, then come back and turn them on.");
+  return p("Get a quick alert on this device the moment a request, message or payment comes in, even when the app is closed. You choose which ones.")+`<button type="button" class="btn sm primary" data-a="pushOn"${PUSH.busy?" disabled":""}>🔔 Turn On Notifications</button>`}
+ const others=Math.max(0,PUSH.devices.length-1);
+ return p("Notifications are on for this device"+(others?` and ${others} other${others===1?"":"s"}`:"")+". Pick what you want to hear about. Each person on your team chooses their own.")
+  +PUSH_TYPES.map(([k,l,d])=>`<label class="toggle"><div><div class="t">${l}</div><div class="d">${d}</div></div><span class="sw2"><input type="checkbox" data-push="${k}"${PUSH.prefs[k]!==false?" checked":""}><i></i></span></label>`).join("")
+  +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" data-a="pushTest">🔔 Send A Test</button><button type="button" class="btn sm" data-a="pushOff">Turn Off On This Device</button></div>`}
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.push;if(!k)return;PUSH.prefs[k]=e.target.checked;pushApi({action:"prefs",prefs:PUSH.prefs}).catch(()=>toast("Couldn't save that. Please try again."))});
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.type==="dcb-go"&&/^#[a-z-]+$/.test(d.hash||"")&&ROUTES.some(r=>r[0]===d.hash.slice(1)))go(d.hash.slice(1));if(d.type==="dcb-push-resub")pushResub()});
 function a2hsTip(){if(inApp()||S.settings.a2hsSeen||!matchMedia("(max-width:760px)").matches)return"";
  return `<div class="card a2tip"><div class="a2row">${MASCOT(44)}<div><h3 style="margin:0">Put Your Orders on Your Home Screen</h3><p class="hint" style="margin:2px 0 0">One tap from the cake icon, like an app.</p></div></div><div class="a2btns">${A2HS?`<button class="btn sm primary" data-a="a2hs">📲 Add to Home Screen</button>`:`<button class="btn sm primary" data-a="a2hsShow">📲 Show Me How</button>`}<button class="btn sm ghost" data-a="a2hsNo">✕ Not Now</button></div></div>`}
 // "Needs You": everything waiting on the artist, one tap each.
@@ -3880,7 +3932,8 @@ function vPrefs(){
    row("moneyset",IC.cash,"Money settings","Expenses, income, mileage",`<p class="hint" style="margin-top:0">Expense and income categories, and your mileage unit and rate, are in Money under Settings, next to where you record them.</p><button type="button" class="btn sm" data-a="goMoneySet">Open Money Settings</button>`,"Expense & income categories, mileage")
   +row("recset",IC.book||IC.folder,"Recipe settings","Categories, costs",`<p class="hint" style="margin-top:0">Recipe categories, labor cost per hour and default profit margin are in Recipe Box under Settings.</p><button type="button" class="btn sm" data-a="goRecSet">Open Recipe Settings</button>`,"Recipe categories, labor cost, profit margin"))}
  ${sec("Emails & notifications",`Alerts go to ${esc(s.email||"your account email")}. Customer emails send from ${esc(domFrom())}.${CLOUD.state==="on"?"":" Sign in so these can be sent."}`,
-   tog("alerts",IC.bell,"Customer answers & new requests","Email me right away when a customer approves, declines or messages me about a quote, or sends a cake request.",s.alerts!==false)
+   row("push",IC.bell,"Phone & Computer Notifications",pushVal(),pushHtml(),"Right when it happens, even when the app is closed")
+  +tog("alerts",IC.bell,"Customer answers & new requests","Email me right away when a customer approves, declines or messages me about a quote, or sends a cake request.",s.alerts!==false)
   +tog("report",IC.mail,"Upcoming orders report","Every Monday morning, an email listing this week's orders.",!!s.report)
   +tog("payRem",IC.cash,"Payment reminders","A morning email when a balance is due within 3 days or overdue.",!!s.payRem)
   +tog("communityMail",IC.bell,"Community replies","An email when another artist comments on your community post.",s.communityMail!==false)
@@ -4057,6 +4110,10 @@ document.addEventListener("click",e=>{
  if(b.type==="checkbox"||b.type==="radio"){return}
  switch(a){
   case"go":if(b.dataset.r==="staffnav"){CT.tab="staff";go("counter");break}go(b.dataset.r);break;
+  case"pushOn":pushOn();break;
+  case"pushOff":pushOff();break;
+  case"pushTest":pushTest();break;
+  case"pushRetry":PUSH.state="idle";pushRefresh();break;
   case"a2hs":if(A2HS){const ev=A2HS;ev.prompt();ev.userChoice.then(c=>{A2HS=null;if(c.outcome==="accepted"){S.settings.a2hsSeen=true;save();toast("Added to your Home Screen")}render()}).catch(()=>{})}break;
   case"a2hsShow":OPEN.add("pr-install");go("preferences");setTimeout(()=>{const x=document.querySelector('[data-keep="pr-install"]');if(x)x.scrollIntoView({block:"center"})},120);break;
   case"a2hsNo":S.settings.a2hsSeen=true;save();render();toast("You can add it anytime in Studio Settings");break;
