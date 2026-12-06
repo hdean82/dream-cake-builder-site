@@ -4,7 +4,7 @@
 //  POST {action:"send", t, body}    review page: send the (edited) reply to the customer
 //  POST {action:"discard", t}       review page: don't send anything
 // The AI only uses the help answers (assets/help.json) and escalates anything they don't cover. It never promises refunds,
-// discounts or dates and never touches payments or accounts. The key is a Supabase secret named ANTHROPIC_API_KEY.
+// discounts or dates and never touches payments or accounts. The key is a Supabase secret named ANTHROPIC_API_KEY (any spelling works).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { dcbMail } from "../_shared/dcb.ts";
 
@@ -15,7 +15,12 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const clean = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n) : "";
 const cors = (o: string | null) => ({ "Access-Control-Allow-Origin": o && ORIGINS.includes(o) ? o : SITE, "Access-Control-Allow-Headers": "content-type, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
-const apiKey = () => Deno.env.get("ANTHROPIC_API_KEY") || Deno.env.get("anthropic_api_key") || "";
+// The secret can be saved as ANTHROPIC_API_KEY or any other spelling of it (anthropic_api_key, Anthropic-Api-Key...).
+const apiKey = () => {
+  const env = Deno.env.toObject();
+  const name = Object.keys(env).find((k) => /^anthropic[_-]?api[_-]?key$/i.test(k)) || Object.keys(env).find((k) => /anthropic|claude/i.test(k));
+  return name ? env[name] : "";
+};
 const FOOTER = "\n\nThis reply was drafted by our automated assistant and approved by the Dream Cake Builder team. You can answer this email if you need anything else.";
 // Anything about money, accounts or deleting data goes straight to a person.
 const HUMAN_ONLY = /refund|charge[ds]?\b|chargeback|billing|invoice me|cancel (my|the) (account|subscription|plan)|delete (my|the) (account|data)|\bsue\b|lawyer|legal|hack|breach|stolen|privacy request/i;
