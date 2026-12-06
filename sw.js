@@ -3,7 +3,7 @@
    Safe by design: it only touches same-origin GET requests, never caches data from
    Supabase, sign-in, or team pages, and always tries the network first for pages so
    a new deploy shows up right away. It also shows push notifications and opens the right page when one is tapped. */
-const V = 'dcb-app-v1';
+const V = 'dcb-app-v2';
 const SHELL = ['/offline.html', '/assets/app/icon-192.png', '/assets/app/icon-512.png', '/assets/app/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -43,14 +43,12 @@ self.addEventListener('fetch', e => {
 // The server sends {title, body, url, tag}. Every push must show a notification (iPhone requires it).
 self.addEventListener('push', e => {
   let m = {};
-  try { m = e.data ? e.data.json() : {}; } catch (x) { m = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(m.title || 'Dream Cake Builder', {
-    body: m.body || '',
-    tag: m.tag || undefined,
-    icon: '/assets/app/icon-192.png',
-    badge: '/assets/app/icon-192.png',
-    data: { url: typeof m.url === 'string' && m.url.charAt(0) === '/' ? m.url : '/shop' }
-  }));
+  try { m = e.data ? e.data.json() : {}; } catch (x) { try { m = { body: e.data.text() }; } catch (y) { m = {}; } }
+  const title = String(m.title || 'Dream Cake Builder');
+  const opts = { body: String(m.body || ''), icon: '/assets/app/icon-192.png', data: { url: typeof m.url === 'string' && m.url.charAt(0) === '/' ? m.url : '/shop' } };
+  if (m.tag) opts.tag = String(m.tag);
+  // Always show something, even if the options above are refused, so the phone never treats the push as silent.
+  e.waitUntil(self.registration.showNotification(title, opts).catch(() => self.registration.showNotification(title, { body: opts.body })));
 });
 
 self.addEventListener('notificationclick', e => {
