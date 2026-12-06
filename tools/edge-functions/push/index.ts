@@ -196,11 +196,29 @@ Deno.serve(async (req) => {
 
   try {
     // Called by the database and the hourly schedule.
-    if (action === "event" || action === "reminders") {
+    if (action === "event" || action === "reminders" || action === "debug") {
       const given = req.headers.get("x-cron-secret") || "";
       const chk = given.length >= 32 ? await admin.rpc("shop_check_cron_secret", { p_secret: given }) : { data: false };
       if (chk.data !== true) return out(401, { ok: false });
       if (action === "reminders") return out(200, { ok: true, sent: await reminders() });
+      if (action === "debug") {
+        // Owner-only check: push a plain test to one person's devices and report what the push service answered.
+        const uid = clean(b.user_id, 64);
+        if (!UUID.test(uid)) return out(400, { ok: false });
+        const all = await admin.from("push_subscriptions").select("id,endpoint,p256dh,auth,device").eq("user_id", uid);
+        const a = await server(), res: unknown[] = [];
+        for (const s of all.data || []) {
+          try {
+            await a.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } })
+              .pushTextMessage(JSON.stringify({ title: "Test From Dream Cake Builder", body: "If you can read this, notifications work.", url: "/shop#today", tag: "debug-" + Date.now(), kind: "test" }), { urgency: webpush.Urgency.High, ttl: 600 });
+            res.push({ device: s.device, ok: true });
+          } catch (e) {
+            const r = (e as any)?.response;
+            res.push({ device: s.device, ok: false, status: r?.status, body: r ? (await r.text().catch(() => "")).slice(0, 200) : String((e as Error)?.message || e) });
+          }
+        }
+        return out(200, { ok: true, res });
+      }
       const ev = clean(b.event, 12), id = clean(b.id, 64);
       if (!["request", "message", "paid", "quote", "design"].includes(ev) || !UUID.test(id)) return out(400, { ok: false });
       return out(200, { ok: true, sent: await onEvent(ev, id) });
