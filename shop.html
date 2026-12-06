@@ -772,7 +772,8 @@ input[type=range]{width:100%;accent-color:var(--rose)}
 .mktag.vip{background:#fff3cf;color:#8a5a00}.mktag.flag{background:#ffe6e3;color:#b3261e}
 .mkseg button{display:inline-flex;align-items:center;gap:5px}
 .chk{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14.5px;margin-top:8px}.chk input{width:18px;height:18px;accent-color:var(--rose)}
-.ephead,.eprow{display:grid;grid-template-columns:1fr 54px 54px;align-items:center;gap:6px}
+.ephead,.yrow{display:flex;align-items:center;gap:8px;border-top:1px solid #eed3e3;padding:8px 0}.yrow:first-child{border-top:0}.yrow .yt{flex:1;min-width:0}.yrow .yt small{display:block;color:#7a5f70}@media(max-width:520px){.yrow{flex-wrap:wrap}.yrow .yt{flex-basis:100%}}
+.eprow{display:grid;grid-template-columns:1fr 54px 54px;align-items:center;gap:6px}
 .ephead{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;padding:8px 0 4px;border-bottom:1px solid var(--line)}.ephead span:not(:first-child){text-align:center}
 .eprow{padding:9px 0;border-bottom:1px solid var(--line)}.eprow .t b{display:block;font-size:14.5px}.eprow .t small{color:var(--muted);font-size:12.5px}.eprow.off{opacity:.55}
 .rad{display:flex;justify-content:center;cursor:pointer}.rad input{position:absolute;opacity:0}.rad i{width:20px;height:20px;border-radius:50%;border:2px solid #d9b6c8;display:block}
@@ -1203,7 +1204,8 @@ const TPL=[
  ["paythanks","auto","Payment thank-you","Confirms a payment as soon as it's recorded.","Thank you for your payment!","Hi {{CUSTOMER_FIRST_NAME}},\n\nYour payment has been received. Remaining balance: {{BALANCE_DUE}}.\n\n{{BUSINESS_NAME}}"],
  ["refund","manual","Refund","Sent when you refund a payment.","Your refund is on its way","Hi {{CUSTOMER_FIRST_NAME}},\n\nI've refunded {{REFUND_AMOUNT}} for order #{{ORDER_NUMBER}}. If you paid by card, it usually shows up on your statement in 5 to 10 business days.\n\nThank you,\n{{BUSINESS_NAME}}"],
  ["rebook","manual","Celebrating again?","Used from Today when last year's birthday or anniversary comes round.","Celebrating again this year? 🎂","Hi {{CUSTOMER_FIRST_NAME}},\n\nIt's almost a year since I made your cake, and I'd love to be part of the celebration again!\n\nIf you're planning something this year, just reply and I'll hold the date for you. I can do the same design, or something completely new.\n\n{{BUSINESS_NAME}}\n{{BUSINESS_PHONE}}"],
- ["followup","auto","After-order follow-up","Sent after the order is completed.","How was your cake?","Hi {{CUSTOMER_FIRST_NAME}},\n\nI hope your celebration was wonderful! I'd love to hear how everyone liked the cake, and a photo would make my day.\n\nIf you have a minute, a quick review means the world: {{REVIEW_LINK}}\n\nThank you for choosing {{BUSINESS_NAME}}!"]
+ ["followup","auto","After-order follow-up","Sent after the order is completed.","How was your cake?","Hi {{CUSTOMER_FIRST_NAME}},\n\nI hope your celebration was wonderful! I'd love to hear how everyone liked the cake, and a photo would make my day.\n\nIf you have a minute, a quick review means the world: {{REVIEW_LINK}}\n\nThank you for choosing {{BUSINESS_NAME}}!"],
+ ["yearnote","manual","Remind Me Next Year","Used when you send a note before a customer's yearly birthday or anniversary.","Is {{OCCASION}} coming up? {{BUSINESS_NAME}} would love to help","Hi {{CUSTOMER_FIRST_NAME}},\n\nI was thinking of you! Your {{OCCASION}} on {{NEXT_DATE}}{{AGE_LINE}} is coming up, and I'd love to bake something sweet for it again.\n\nMy calendar fills up fast, so if you'd like to book your date, just reply to this email and we'll get started.\n\nThank you,\n{{BUSINESS_NAME}}"]
 ];
 const AUTO_ON={nudge:false,autoinv:true,ack:false,expired:true,remind:true,remindDel:true,payrem:true,paythanks:true,followup:false};
 
@@ -2514,6 +2516,45 @@ function a2hsHow(){
  if(A2HS)return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. No app store needed.</p><button class="btn sm primary" data-a="a2hs">📲 Add to Home Screen</button>`;
  if(onIOS())return `<p class="hint" style="margin-top:0">Open your orders from a cake icon, like an app. In Safari:</p><ol class="a2steps"><li>Tap <b>Share</b> <span aria-hidden="true">(the square with an arrow)</span> at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;
  return `<p class="hint" style="margin-top:0">This is done on your phone, not your computer. It puts a cake icon on your phone that opens your orders like an app. No app store needed.</p><ol class="a2steps"><li><b>iPhone:</b> open dreamcakebuilder.com/shop in Safari, tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>.</li><li><b>Android:</b> open it in Chrome, tap the <b>⋮</b> menu, then <b>Add to Home Screen</b> or <b>Install App</b>.</li></ol>`}
+/* ---------- Remind Me Next Year ---------- */
+/* Same rules as tools/edge-functions/_shared/yearly.ts (used for the morning push and daily email). Keep them matching. */
+const YR_OCC=["birthday","anniversary"];
+const yrDoy=md=>{const[m,d]=md.split("-").map(Number);return[0,31,59,90,120,151,181,212,243,273,304,334][m-1]+d};
+const yrGap=(a,b)=>{const x=Math.abs(yrDoy(a)-yrDoy(b));return Math.min(x,365-x)};
+function yearlyList(ahead=28){
+ if(S.settings.yearly===false)return[];
+ const today=isoD(new Date()),ty=+today.slice(0,4),done=S.yearlyDone||{},cust=new Map((S.customers||[]).map(c=>[c.id,c])),groups={};
+ S.orders.forEach(o=>{if(o.kind!=="Order"||o.status==="Cancelled"||!/^\d{4}-\d\d-\d\d$/.test(o.date||""))return;
+  const ev=((evt(o.eventId)||{}).name||"").trim().toLowerCase();if(!YR_OCC.includes(ev))return;
+  const cid=o.customerId||(o.email||"").toLowerCase()||(o.customer||"").toLowerCase();if(!cid)return;
+  const c=cust.get(o.customerId);if(c&&(c.blacklisted||(c.emailSkip||{}).yearly))return;
+  (groups[cid+"|"+ev]=groups[cid+"|"+ev]||[]).push(o)});
+ const out=[];
+ Object.entries(groups).forEach(([gk,os])=>{
+  os.sort((a,b)=>b.date.localeCompare(a.date));
+  const clusters=[];os.forEach(o=>{const cl=clusters.find(c=>yrGap(c[0].date.slice(5),o.date.slice(5))<=21);if(cl)cl.push(o);else clusters.push([o])});
+  clusters.forEach(cl=>{
+   const last=cl[0],md=last.date.slice(5)==="02-29"?"02-28":last.date.slice(5);let next=ty+"-"+md;if(next<today)next=(ty+1)+"-"+md;
+   const days=Math.round((new Date(next+"T12:00")-new Date(today+"T12:00"))/864e5);if(days<0||days>ahead)return;
+   if(os.some(o=>Math.abs(new Date(o.date+"T12:00")-new Date(next+"T12:00"))<=10*864e5))return;
+   const ny=+next.slice(0,4),key=`${gk}|${md}|${ny}`;if(done[key])return;
+   const ev=(evt(last.eventId)||{}).name||"Birthday",text=[last.notes,last.prodNotes,...(last.items||[]).map(i=>i&&i.notes)].filter(Boolean).join(" ");
+   const m=text.match(/\b(?:turns?|turning|age[d]?|number|#)\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)\s+(?:birthday|anniversary)\b/i),a=m?+(m[1]||m[2]):0,age=a>=1&&a<=100?a+(ny-+last.date.slice(0,4)):0;
+   const c=cust.get(last.customerId),who=String(last.customer||(c&&c.name)||"A customer").trim();
+   out.push({key,orderId:last.id,who,first:who.split(/\s+/)[0],occasion:ev,next,days,age,ageTxt:age?(ev.toLowerCase()==="birthday"?`turns ${age}`:`${age} years`):"",pretty:new Date(next+"T12:00").toLocaleDateString(undefined,{month:"long",day:"numeric"})})})});
+ return out.sort((a,b)=>a.days-b.days)}
+function yearDone(k){S.yearlyDone=S.yearlyDone||{};S.yearlyDone[k]=true;save()}
+function yearNote(k){
+ const it=yearlyList().find(x=>x.key===k),o=it&&S.orders.find(x=>x.id===it.orderId),t=S.tpls.find(x=>x.id==="yearnote");if(!it||!o||!t)return;
+ draft=clone(o);const v=orderVars(o);
+ const fill=str=>fillReal(str,v).replace(/\{\{NEXT_DATE\}\}/g,it.pretty).replace(/\{\{OCCASION\}\}/g,it.occasion.toLowerCase()).replace(/\{\{AGE_LINE\}\}/g,it.ageTxt?` (${it.ageTxt})`:"");
+ C={key:"yearnote",yk:k,to:o.email||"",subject:fill(t.subject),body:fill(t.body)+(S.settings.emailFooter?"\n\n"+footTxt():""),files:[],card:false,pdf:false};renderCompose()}
+function yearlyCard(){
+ const L=yearlyList();if(!L.length)return"";
+ return `<div class="card"><h3>Remind Me Next Year</h3><div class="rows">${L.map(x=>`<div class="yrow"><div class="yt"><b>${esc(x.who)}</b><small>${esc(x.occasion)} · ${esc(x.pretty)}${x.ageTxt?" · "+esc(x.ageTxt):""} · ${x.days===0?"Today":x.days===1?"Tomorrow":`In ${x.days} Days`}</small></div><button type="button" class="btn sm primary" data-a="yearNote" data-k="${esc(x.key)}">✉️ Send A Note</button><button type="button" class="btn sm" data-a="yearSkip" data-k="${esc(x.key)}">Skip</button></div>`).join("")}</div></div>`}
+function yearRow(c){
+ const off=S.settings.yearly===false,skip=!!(c.emailSkip||{}).yearly;
+ return `<div class="eprow${off?" off":""}"><span class="t"><b>Remind Me Next Year</b><small>Reminds you before their birthday or anniversary${off?" · switched off for everyone":""}</small></span><label class="rad"><input type="radio" name="ep-yearly" data-ep="yearly" value="send"${skip?"":" checked"}${off?" disabled":""}><i></i><span class="sr">Send</span></label><label class="rad"><input type="radio" name="ep-yearly" data-ep="yearly" value="skip"${skip?" checked":""}${off?" disabled":""}><i></i><span class="sr">Skip</span></label></div>`}
 /* ---------- Push Notifications ---------- */
 const PUSH={state:"idle",here:false,devices:[],prefs:{},busy:false,perm:"default"};
 const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -2588,6 +2629,7 @@ function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(t
  $("main").innerHTML=`<div class="wrap"><h1>${hello}</h1><p class="lead">${esc(fd(today))}${S.settings.biz?" · "+esc(S.settings.biz):""}</p>
  <div class="kpis">${kpi(wkOrders.length,"Orders this week","calendar")}${kpi(money(toCollect),late?`To collect · ${late} overdue`:"To collect this week","orders",toCollect>0?"warn":"")}${kpi(openQ.length,"Open quotes","orders")}${kpi(money(monSales),"Sales this month","money")}</div>
  ${needsYou(today,handoffs,dues)}
+ ${yearlyCard()}
  ${setupCard()}
  ${a2hsTip()}
  ${lowStock().length?card("Running Low",`<div class="chips" style="margin-top:0">${lowStock().map(g=>`<span class="chip">${esc(g.name)} · ${esc((+g.onHand||0).toString())} ${esc(g.unit)}</span>`).join("")}</div><button class="btn sm" style="margin-top:8px" data-a="go" data-r="recipes" onclick="recTab='stock'">Update Stock</button>`,""):""}
@@ -3066,7 +3108,7 @@ function vCustomers(){
   const addr=[c.address,[c.city,c.state].filter(Boolean).join(", "),c.zip].filter(Boolean).join(" ");
   const orow=o=>`<div class="orow2"><button class="rowi" data-a="openOrder" data-id="${esc(o.id)}"><span class="bd"><span class="t">#${esc(o.no)} · ${esc(o.items&&o.items[0]?itemTitle(o.items[0]):o.kind)}</span><br><span class="d">${esc(o.date?new Date(o.date+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"No date")} · ${esc(o.status)}</span></span><span class="v">${money(totals(o).total)}${totals(o).bal>0.005&&o.status!=="Cancelled"?`<br><span class="note due">${money(totals(o).bal)} due</span>`:totals(o).total>0&&o.status!=="Cancelled"?`<br><span class="note paid">Paid</span>`:""}</span></button>${o.kind==="Order"&&o.status!=="Cancelled"?`<button type="button" class="btn sm ghost oagain" data-a="orderAgain" data-id="${esc(o.id)}" aria-label="Order again">↻ Again</button>`:""}</div>`;
   const mk=c.marker==="vip"?`<span class="mktag vip">${I_STAR} VIP</span>`:c.marker==="flag"?`<span class="mktag flag">${I_FLAG} Red flag</span>`:"";
-  const prefs=CUST_MAIL.map(([k,l,d])=>{const skip=!!(c.emailSkip||{})[k],tpl=S.tpls.find(t=>t.id===k),off=!S.settings.autoSend||!tpl||tpl.on===false;return `<div class="eprow${off?" off":""}"><span class="t"><b>${l}</b><small>${d}${off?" · switched off for everyone":""}</small></span><label class="rad"><input type="radio" name="ep-${k}" data-ep="${k}" value="send"${skip?"":" checked"}${off?" disabled":""}><i></i><span class="sr">Send</span></label><label class="rad"><input type="radio" name="ep-${k}" data-ep="${k}" value="skip"${skip?" checked":""}${off?" disabled":""}><i></i><span class="sr">Skip</span></label></div>`}).join("");
+  const prefs=CUST_MAIL.map(([k,l,d])=>{const skip=!!(c.emailSkip||{})[k],tpl=S.tpls.find(t=>t.id===k),off=!S.settings.autoSend||!tpl||tpl.on===false;return `<div class="eprow${off?" off":""}"><span class="t"><b>${l}</b><small>${d}${off?" · switched off for everyone":""}</small></span><label class="rad"><input type="radio" name="ep-${k}" data-ep="${k}" value="send"${skip?"":" checked"}${off?" disabled":""}><i></i><span class="sr">Send</span></label><label class="rad"><input type="radio" name="ep-${k}" data-ep="${k}" value="skip"${skip?" checked":""}${off?" disabled":""}><i></i><span class="sr">Skip</span></label></div>`}).join("")+yearRow(c);
   const today=isoD(new Date()),m0=today.slice(0,8)+"01",mEnd=isoD(new Date(+today.slice(0,4),+today.slice(5,7),0));if(!STMT.a||STMT.id!==c.id)STMT={id:c.id,a:m0,b:mEnd,unpaid:false};
   $("main").innerHTML=`<div class="wrap"><div class="ctop"><button class="back" data-a="backCust" style="margin:0">‹ All customers</button><span class="sp"></span>${ed?`<button class="btn sm" data-a="custCancel">Cancel</button><button class="btn primary sm" data-a="custSave">Save</button>`:`<button class="btn sm" data-a="custEditOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Edit</button>`}</div>
   ${c.blacklisted?`<div class="blbanner" role="alert"><span class="bli">${I_STOP}</span><div><b>Blacklisted</b><span>${esc(c.first||"This customer")} is not allowed to order${c.blReason?`: ${esc(c.blReason)}`:"."}${c.blAt?` <span class="note">Since ${esc(new Date(c.blAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))}</span>`:""}</span></div><button class="btn sm" data-a="blOff">Remove from blacklist</button></div>`:""}
@@ -3933,6 +3975,7 @@ function vPrefs(){
   +row("recset",IC.book||IC.folder,"Recipe settings","Categories, costs",`<p class="hint" style="margin-top:0">Recipe categories, labor cost per hour and default profit margin are in Recipe Box under Settings.</p><button type="button" class="btn sm" data-a="goRecSet">Open Recipe Settings</button>`,"Recipe categories, labor cost, profit margin"))}
  ${sec("Emails & notifications",`Alerts go to ${esc(s.email||"your account email")}. Customer emails send from ${esc(domFrom())}.${CLOUD.state==="on"?"":" Sign in so these can be sent."}`,
    row("push",IC.bell,"Phone & Computer Notifications",pushVal(),pushHtml(),"Right when it happens, even when the app is closed")
+  +tog("yearly",IC.bell,"Remind Me Next Year","Four weeks before a customer's yearly birthday or anniversary, remind me to send them a note.",s.yearly!==false)
   +tog("alerts",IC.bell,"Customer answers & new requests","Email me right away when a customer approves, declines or messages me about a quote, or sends a cake request.",s.alerts!==false)
   +tog("report",IC.mail,"Upcoming orders report","Every Monday morning, an email listing this week's orders.",!!s.report)
   +tog("payRem",IC.cash,"Payment reminders","A morning email when a balance is due within 3 days or overdue.",!!s.payRem)
@@ -4110,6 +4153,8 @@ document.addEventListener("click",e=>{
  if(b.type==="checkbox"||b.type==="radio"){return}
  switch(a){
   case"go":if(b.dataset.r==="staffnav"){CT.tab="staff";go("counter");break}go(b.dataset.r);break;
+  case"yearNote":yearNote(b.dataset.k);break;
+  case"yearSkip":yearDone(b.dataset.k);render();toast("Skipped. It won't come back this year");break;
   case"pushOn":pushOn();break;
   case"pushOff":pushOff();break;
   case"pushTest":pushTest();break;
@@ -4329,6 +4374,7 @@ document.addEventListener("click",e=>{
     logEv(draft,`Sent “${(S.tpls.find(t=>t.id===C.key)||{name:C.key}).name}” to ${to}`);draft.emails=draft.emails||[];draft.emails.push({key:C.key,to,at:new Date().toISOString(),sent:true});
     if(draft.kind==="Quote"&&draft.status==="Inquiry"&&C.key==="quote")draft.status="Quote sent";
     if(draft.id){const k=S.orders.findIndex(x=>x.id===draft.id);if(k>=0){S.orders[k]=clone(draft);save()}}
+    if(C.yk){yearDone(C.yk);draft=null}
     closeM();render();toast(`Email sent to ${to}`)}).catch(e=>{b.disabled=false;b.textContent="Send Email";toast(e.message||"The email didn't go through")});break}
   case"cSent":logEv(draft,`Emailed “${(S.tpls.find(t=>t.id===C.key)||{name:C.key}).name}”${C.to?" to "+C.to:""}`);draft.emails=draft.emails||[];draft.emails.push({key:C.key,to:C.to,at:new Date().toISOString()});if(draft.kind==="Quote"&&draft.status==="Inquiry"&&C.key==="quote")draft.status="Quote sent";closeM();render();toast(draft.id?"Logged. Save the order to keep it":"Logged on this order");break;
   case"docLayout":S.settings.doc.pdfLayout=b.dataset.v;save();render();toast("PDF style updated");break;
@@ -4453,7 +4499,7 @@ document.addEventListener("click",e=>{
   case"dscDel":{if(DSC&&DSC.i!=null)draft.items.splice(DSC.i,1);closeM();render();toast("Discount removed");break}
   case"dupItem":draft.items.splice(i+1,0,{...clone(draft.items[i]),id:uid()});render();toast("Item duplicated");break;
   case"delItem":{const old=draft.items.splice(i,1)[0];render();const t2=$("toast");toast("Item removed");t2.innerHTML+=`<button id="undoI">Undo</button>`;t2.style.pointerEvents="auto";$("undoI").onclick=()=>{draft.items.splice(i,0,old);render();toast("Item restored")};break}
-  case"closeM":closeM();$("dialog").classList.remove("wide");break;
+  case"closeM":if(C&&C.yk){C.yk=null;draft=null}closeM();$("dialog").classList.remove("wide");break;
   case"tier":{const sc=document.querySelector("#dialog .dbody"),top=sc?sc.scrollTop:0;M.tier=M.tier===i&&M.item.tiers.length>1?M.tier:i;M.row=null;renderItem();const s2=document.querySelector("#dialog .dbody");if(s2)s2.scrollTop=top;break}
   case"tRow":{const sc=document.querySelector("#dialog .dbody"),top=sc?sc.scrollTop:0;M.row=M.row===b.dataset.k?null:b.dataset.k;renderItem();const s2=document.querySelector("#dialog .dbody");if(s2)s2.scrollTop=top;break}
   case"tCopyAll":{const it=M.item,ty=ptype(it.typeId),sg=sizeGrp(ty),src=it.tiers[M.tier];it.tiers.forEach((x,k)=>{if(k===M.tier)return;Object.keys(src.opts).forEach(g=>{if(sg&&g===sg.name)return;if(src.opts[g])x.opts[g]=src.opts[g]})});toast("Copied to the other tiers");renderItem();break}

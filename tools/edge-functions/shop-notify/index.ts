@@ -15,6 +15,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 import { careCardPdf, cleanCard, cleanDoc, docPdf, fileAttachments } from "./attach.ts";
 import { dcbMail } from "./dcb.ts";
+import { nudgeDays, prettyDate, yearlyDue } from "../_shared/yearly.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const okOrigin = (o: string | null) =>
@@ -286,12 +287,20 @@ async function digest() {
         `<div style="border-top:1px solid #eed3e3;padding:6px 0">${esc(new Date(o.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}${o.time ? " " + esc(o.time) : ""} · <b>${esc(o.customer)}</b> (#${esc(o.no)})<br><span style="color:#79536e;font-size:13px">${esc((o.items || []).map((i: any) => i.notes || i.typeName || "Item").join(", ").slice(0, 160))}</span></div>`).join("") : `<p style="margin:0;color:#79536e">Nothing booked this week.</p>`));
       texts.push(`Your week ahead (${week.length}):\n` + week.map((o) => `${o.date} ${o.time || ""} ${o.customer} #${o.no}`).join("\n"));
     }
+    const main = parts.length > 0;
+    const yr = yearlyDue(d, day).filter(nudgeDays);
+    if (yr.length) {
+      parts.push(`<p style="margin:14px 0 6px"><b>Remind me next year</b></p>` + yr.map((x) =>
+        `<div style="border-top:1px solid #eed3e3;padding:6px 0">${esc(x.who)} · ${esc(x.occasion)} on ${esc(prettyDate(x.next))}${x.ageTxt ? " · " + esc(x.ageTxt) : ""}</div>`).join("") +
+        `<p style="margin:8px 0 0">Open Orders and tap Send A Note on Today.</p>`);
+      texts.push("Remind me next year:\n" + yr.map((x) => `${x.who} · ${x.occasion} on ${prettyDate(x.next)}${x.ageTxt ? " · " + x.ageTxt : ""}`).join("\n"));
+    }
     if (!parts.length) continue;
     const claim = await admin.from("shop_digest_log").insert({ business_id: row.business_id, kind: "digest", day });
     if (claim.error) continue; // already sent today
     const who = await recipient(row.business_id);
     if (!who?.to) continue;
-    const ok = await send(who.to, monday && st.report ? "Your week ahead" : "Balances due soon",
+    const ok = await send(who.to, !main ? "Remind me next year" : monday && st.report ? "Your week ahead" : "Balances due soon",
       shell(st.biz || who.biz.name || "Your orders", parts.join(""), ["Open Orders", SITE + "/shop.html#today"]),
       texts.join("\n\n") + `\n\nOpen Orders: ${SITE}/shop.html#today`, `digest/${row.business_id}/${day}`);
     if (ok) sent++;

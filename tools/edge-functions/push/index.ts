@@ -10,6 +10,7 @@
 // Keys are made once on first use and kept in public.push_keys (service role only).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import * as webpush from "jsr:@negrel/webpush@0.5.0";
+import { nudgeDays, yearlyDue } from "../_shared/yearly.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -174,6 +175,8 @@ async function reminders() {
     const t0 = live.filter((o) => o.date === today).length, t1 = live.filter((o) => o.date === add(today, 1)).length;
     const owing = live.filter((o) => o.date && o.date >= today && o.date <= add(today, 7) && withTax(o, d.taxes || []).bal > 0.005).length;
     const parts = [t0 ? `${t0} ${t0 === 1 ? "order" : "orders"} today` : "", t1 ? `${t1} tomorrow` : "", owing ? `${owing} with a balance due this week` : ""].filter(Boolean);
+    const yr = yearlyDue(d, today).filter(nudgeDays);
+    if (yr.length) parts.push(yr.length === 1 ? `${yr[0].first}'s ${yr[0].occasion.toLowerCase()} is ${yr[0].days >= 20 ? "4 weeks" : "2 weeks"} away` : `${yr.length} yearly occasions coming up`);
     if (!parts.length) continue;
     sent += await notifyBusiness(b.id, "morning", { title: "Good Morning", body: parts.join(" · "), url: "/shop#today", tag: "morning" }, `morning:${b.id}:${today}`);
   }

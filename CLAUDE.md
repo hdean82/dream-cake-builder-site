@@ -45,6 +45,8 @@ Waiting on the user: P.O. Box (then update address spots on the site); finish Bu
 
 Built, needs a device test: push notifications. Edge function `push` (deployed from a pushed commit hash; source tools/edge-functions/push/), sw.js push handlers, and Studio Settings > Emails > "Phone & Computer Notifications" (Turn On Notifications, six per-type choices that save live, Send A Test, iPhone Add to Home Screen walkthrough). Owner and active staff each choose their own. Five database triggers are ENABLED and cron `dcb-push-reminders` runs hourly (sends the 8 AM Morning Heads-Up per business time zone). Not yet tested on a real phone: sign in as the Test Client, turn notifications on, tap Send A Test, then submit a test request.
 
-Queued: TikTok link in emails; Remind Me Next Year (discuss first); sign in with Apple; optional 4:5 reels, daily inbox summary, free pricing calculator, customer import.
+Built, needs a look: Remind Me Next Year. Today shows a "Remind Me Next Year" card for birthday and anniversary orders coming up within 4 weeks (Send A Note opens the new "Remind Me Next Year" email template; Skip hides it for the year, stored in S.yearlyDone). Settings > Emails has a master toggle (S.settings.yearly); each customer has an Off switch (emailSkip.yearly). Same rules live in shop.html (yearlyList) and tools/edge-functions/_shared/yearly.ts (used by the daily digest email in shop-notify and the 8 AM push in push, at 4 and 2 weeks out). Keep the two copies matching.
+
+Queued: TikTok link in emails; sign in with Apple; optional 4:5 reels, daily inbox summary, free pricing calculator, customer import.
 
 Next session starts with: the user's first request. Nothing else is in flight.
