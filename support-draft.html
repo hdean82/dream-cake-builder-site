@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review A Reply · Dream Cake Builder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.cw{max-width:680px;margin:0 auto;padding:0 16px}
+.ccard{padding:20px}
+.ccard h1{font-size:clamp(26px,4vw,34px);margin:2px 0 6px}
+.orig{background:var(--rose-soft);border-radius:12px;padding:10px 12px;font-size:14.5px;color:var(--rose-ink);margin:8px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.row .btn{min-height:46px;padding:0 22px}
+.st{font-size:14px;color:var(--muted)}.st.bad{color:#b3261e}
+.lbl{display:block;color:var(--muted);font-size:13px;margin:10px 0 4px}
+</style>
+<link rel="stylesheet" href="assets/dcb-candy.css?v=2">
+</head>
+<body>
+<header class="site-head"><div class="head-in"><a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span></span></a></div></header>
+<main class="band"><div class="cw"><div class="card ccard" id="app"><p class="muted">Loading…</p></div></div></main>
+<script src="assets/dcb-site.js?v=m12" defer></script>
+<script>
+{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=(new URLSearchParams(location.search).get('t')||'').trim(),app=$('app');let busy=false;
+const api=async body=>{const r=await fetch(`${SB}/functions/v1/support-draft`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({...body,t}),signal:AbortSignal.timeout(25000)});const j=await r.json().catch(()=>({}));return{ok:r.ok&&j.ok!==false,j}};
+const done=(h,p)=>{app.innerHTML=`<h1>${h}</h1><p class="muted">${p}</p>`};
+function draw(j){app.innerHTML=`<span class="eyebrow">Support</span><h1>Review The Reply</h1>
+ <p class="muted" style="margin:0">Nothing is sent until you approve it. Edit anything first.</p>
+ <span class="lbl">${esc(j.name)} (${esc(j.email)}) · ${esc(j.topic)}</span><div class="orig">${esc(j.message)}</div>
+ <label class="lbl" for="body">Reply To Send</label><textarea id="body" maxlength="4000">${esc(j.draft)}</textarea>
+ <p class="muted" style="font-size:13px;margin:6px 0 0">A line saying this was drafted by an automated assistant and approved by the team is added at the end.</p>
+ <div class="row"><button class="btn primary" id="go" type="button">Approve And Send</button><button class="btn" id="no" type="button">Don’t Send</button><span class="st" id="st" role="status"></span></div>`;
+ $('go').onclick=async()=>{if(busy)return;const v=$('body').value.trim();if(v.length<10){$('st').className='st bad';$('st').textContent='Write the reply first.';return}
+  busy=true;$('go').disabled=true;$('no').disabled=true;$('st').className='st';$('st').textContent='Sending…';
+  const r=await api({action:'send',body:v});busy=false;
+  if(r.ok)done('Sent','Your reply went to '+esc(j.email)+'.');else{$('go').disabled=false;$('no').disabled=false;$('st').className='st bad';$('st').textContent=r.j.error||'It didn’t send. Please try again.'}};
+ $('no').onclick=async()=>{if(busy)return;busy=true;const r=await api({action:'discard'});busy=false;if(r.ok)done('Not Sent','Nothing was sent. You can reply to '+esc(j.email)+' yourself.');else $('st').textContent=r.j.error||'Please try again.'}}
+if(!/^[0-9a-f]{48}$/.test(t))done('Link Not Valid','Open the latest Reply Ready email and tap Review And Send.');
+else api({action:'view'}).then(r=>{if(!r.ok)return done('Link Not Valid',esc(r.j.error||'Open the latest Reply Ready email.'));
+ if(r.j.status==='sent')return done('Already Sent','This reply was already sent.');if(r.j.status==='discarded')return done('Not Sent','This reply was set aside.');if(r.j.status==='expired')return done('Expired','This link has expired. Reply to the customer directly.');if(r.j.status==='escalated')return done('Needs You','There is no drafted reply for this one. Reply to the customer directly.');draw(r.j)}).catch(()=>done('We Couldn’t Load This','Please refresh and try again.'));
+}
+</script>
+</body>
+</html>

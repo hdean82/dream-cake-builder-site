@@ -47,6 +47,8 @@ Built, needs a device test: push notifications. Edge function `push` (deployed f
 
 Built, needs a look: Remind Me Next Year. Today shows a "Remind Me Next Year" card for birthday and anniversary orders coming up within 4 weeks (Send A Note opens the new "Remind Me Next Year" email template; Skip hides it for the year, stored in S.yearlyDone). Settings > Emails has a master toggle (S.settings.yearly); each customer has an Off switch (emailSkip.yearly). Same rules live in shop.html (yearlyList) and tools/edge-functions/_shared/yearly.ts (used by the daily digest email in shop-notify and the 8 AM push in push, at 4 and 2 weeks out). Keep the two copies matching.
 
+Built, needs two things: Support Help System. Public /help page (assets/help.json is the single source; the AI reads it live too). Edge function `support-draft` drafts a reply to each contact-form message and emails it to support@ with a Review And Send link (support-draft.html; nothing sends until approved; money, account and uncovered questions go to the owner untouched). Needs: the `support_drafts` table + `support_draft_kick` trigger on contact_messages (migration needs the owner's approval in Supabase) and an Anthropic key saved as a Supabase secret (ANTHROPIC_API_KEY or lowercase). Email sent to support@ arrives in Microsoft 365, so only contact-form messages get drafts for now. Stage 3 (ticket statuses) waits until after beta.
+
 Queued: TikTok link in emails; sign in with Apple; optional 4:5 reels, daily inbox summary, free pricing calculator, customer import.
 
 Next session starts with: the user's first request. Nothing else is in flight.

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help · Dream Cake Builder</title>
+<meta name="description" content="Quick answers about signing in, quotes and invoices, payments, notifications and the Studio.">
+<link rel="canonical" href="https://www.dreamcakebuilder.com/help">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.hw{max-width:760px;margin:0 auto;padding:0 16px}
+.hw h1{font-size:clamp(28px,4.4vw,38px);margin:2px 0 6px}
+.hq{padding:0;margin:10px 0}
+.hq summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.hq summary::-webkit-details-marker{display:none}
+.hq summary::after{content:"+";font-size:20px;color:var(--rose);line-height:1}
+.hq[open] summary::after{content:"–"}
+.hq p{margin:0;padding:0 16px 16px;line-height:1.6;color:var(--ink)}
+.hs{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;margin:12px 0 4px}
+.more{margin-top:18px;text-align:center}
+</style>
+<link rel="stylesheet" href="assets/dcb-candy.css?v=2">
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="studio.html">Studio</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+  </nav>
+ </div>
+</header>
+<main class="band">
+ <div class="hw">
+  <span class="eyebrow">Help</span>
+  <h1>Quick Answers</h1>
+  <p class="muted" style="margin:0">Short answers to the questions we hear most. Can't find yours? <a href="contact.html">Contact us</a>.</p>
+  <input class="hs" id="q" type="search" placeholder="Search the answers…" aria-label="Search the answers" autocomplete="off">
+  <div id="list"><p class="muted">Loading…</p></div>
+  <p class="more"><a class="btn primary" href="contact.html">Still Need Help? Contact Us</a></p>
+ </div>
+</main>
+<footer class="site-foot"><div class="foot-in"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="status.html">Status</a><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span></div></footer>
+<script src="assets/dcb-site.js?v=m12" defer></script>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[];const list=document.getElementById('list');
+function draw(f){const q=(f||'').trim().toLowerCase(),rows=items.filter(x=>!q||(x.q+' '+x.a).toLowerCase().includes(q));
+ list.innerHTML=rows.length?rows.map(x=>`<details class="card hq" id="${esc(x.id)}"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join(''):'<p class="muted">Nothing matches that. Try fewer words, or <a href="contact.html">contact us</a>.</p>';
+ if(!q&&location.hash){const e=document.getElementById(location.hash.slice(1));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView()}}}
+fetch('assets/help.json').then(r=>r.json()).then(j=>{items=j.items||[];draw('');
+ const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))});document.head.appendChild(ld)})
+ .catch(()=>{list.innerHTML='<p class="muted">The answers didn’t load. Please refresh, or <a href="contact.html">contact us</a>.</p>'});
+document.getElementById('q').addEventListener('input',e=>draw(e.target.value));
+}
+</script>
+</body>
+</html>

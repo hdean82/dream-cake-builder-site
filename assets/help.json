@@ -1,0 +1,75 @@
+{
+ "updated": "2026-12-06",
+ "items": [
+  {
+   "id": "sign-in",
+   "q": "How Do I Sign In?",
+   "a": "Go to Sign In and choose Email Me a Code. We email you a short code, you type it in, and you're in. You don't need to remember a password. If the code doesn't show up, check your spam folder and make sure you typed the email address you signed up with."
+  },
+  {
+   "id": "no-code",
+   "q": "My Sign-In Code Didn't Arrive",
+   "a": "Wait a minute, then check your spam or junk folder. Codes come from hello@dreamcakebuilder.com, so adding that address to your contacts helps. If it still doesn't come, request a new code and use the newest one. Only the latest code works."
+  },
+  {
+   "id": "home-screen",
+   "q": "How Do I Put Orders On My Phone's Home Screen?",
+   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Studio Settings under Business, in Add to Your Phone's Home Screen."
+  },
+  {
+   "id": "notifications",
+   "q": "How Do I Turn On Notifications?",
+   "a": "Open Studio Settings, go to Emails, and open Phone & Computer Notifications. Tap Turn On Notifications on the device you want alerts on, then choose which ones you want. On iPhone and iPad, add the app to your Home Screen first and turn notifications on from the cake icon, because iPhone only allows notifications for apps on the Home Screen. Everyone on your team picks their own."
+  },
+  {
+   "id": "quote-invoice",
+   "q": "How Do I Send A Quote Or An Invoice?",
+   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Studio Settings under Quotes & invoices."
+  },
+  {
+   "id": "payments",
+   "q": "How Do My Customers Pay Online?",
+   "a": "Connect Stripe or Square in Studio Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you."
+  },
+  {
+   "id": "emails",
+   "q": "Can Emails Come From My Own Email Address?",
+   "a": "Yes. In Studio Settings, open Emails, then Send From Your Own Email, and follow the setup guide. Until that's set up, customer emails send from Dream Cake Builder with your business name, and replies come to your own email."
+  },
+  {
+   "id": "order-form",
+   "q": "How Do I Add The Order Form To My Website?",
+   "a": "Open Order Form in the Orders app menu. It gives you a link to share and an embed code you can paste into an Embed or Custom HTML block on your own website. Requests customers send arrive in your Inbox, and you can reply to them there."
+  },
+  {
+   "id": "staff",
+   "q": "Can My Team Have Their Own Logins?",
+   "a": "Yes, with the Bakery plan. Open the Staff tab in Orders, add their name and email, and they get a setup link to choose a password. Staff can see things like the Bake Sheet and the Counter, depending on the role you give them."
+  },
+  {
+   "id": "studio-3d",
+   "q": "The Studio Shows A Message Instead Of The 3D Cake",
+   "a": "The Studio draws cakes in 3D, which needs your browser's graphics support (WebGL). Try the latest Chrome, Edge, Safari or Firefox, make sure hardware acceleration is on in your browser settings, and reload the page. If you see a message instead of the cake, tell us your device and browser through the contact form so we can look into it."
+  },
+  {
+   "id": "calendar",
+   "q": "Can I See My Orders On My Phone's Calendar?",
+   "a": "Yes. In Studio Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there."
+  },
+  {
+   "id": "remind-next-year",
+   "q": "What Is Remind Me Next Year?",
+   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Studio Settings under Emails, or for one customer on their profile."
+  },
+  {
+   "id": "data",
+   "q": "Where Is My Data Saved, And Can I Back It Up?",
+   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Studio Settings under Your Data and keep it somewhere safe."
+  },
+  {
+   "id": "talk",
+   "q": "I Still Need Help",
+   "a": "Use the Contact page and tell us what you were doing and what you saw. The more detail you give, like the page you were on and the email you sign in with, the faster we can help."
+  }
+ ]
+}
