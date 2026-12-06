@@ -465,6 +465,7 @@ h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-
 .prow[open]>summary .chev{transform:rotate(90deg)}
 .pbody{padding:6px 14px 16px 48px;border-top:1px dashed var(--line);animation:dcb-pop .18s ease-out}
 .pbody>.field:first-child,.pbody>.hint:first-child{margin-top:6px}
+.psubb+.psubb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.psubb>h4{margin:0 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#8a6b7d)}.psubb>.hint:first-of-type,.psubb>.field:first-of-type{margin-top:0}
 .ptog{cursor:default}
 .ptog .sw2{cursor:pointer}
 .ptog .pv{min-width:24px}
@@ -3991,7 +3992,32 @@ function vPrefs(){
  <button class="btn danger" data-a="resetAll">Reset Settings</button>`,"Back to the starting set-up"))}
  <p class="pempty" id="prefNone" hidden>No settings match your search.</p></div>`;
  if(route==="preferences"){const BR=["brandkit","webaddr","look","owndomain"],m=$("main");BR.forEach(k=>{const n=m.querySelector(`[data-keep="pr-${k}"]`);if(n)n.remove()});const sb=[...m.querySelectorAll(".psec")].find(x=>/Your Brand/.test(x.querySelector("h2").textContent));if(sb)sb.querySelector(".plist").innerHTML=`<details class="prow" data-q="branding brand kit logo colors fonts email branding invoice look domain web address"><summary data-a="go" data-r="branding"><span class="pic">${BRAND_IC}</span><span class="pt"><b>Branding</b><small>Logo, colors, fonts, email look, invoice look, your own email and web address</small></span><span class="pv">Open</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary></details>`}
+ if(route==="preferences")prefTidy($("main"));
  prefFilter(PREFQ,true);
+}
+// Studio Settings tidy-up: fold related rows together so there are fewer, clearer rows.
+function prefTidy(m){const S0=S.settings,q=k=>m.querySelector(`[data-keep="pr-${k}"]`),h2=x=>[...m.querySelectorAll(".psec")].find(s=>s.querySelector("h2").textContent.trim().toLowerCase()===x.toLowerCase());
+ const body=r=>r?r.querySelector(".pbody").innerHTML:"";
+ const merge=(key,label,hint,others,subs,value)=>{const r=q(key);if(!r)return;const parts=[key,...others].map((k,i)=>{const n=q(k);return n?`<div class="psubb">${subs[i]?`<h4>${subs[i]}</h4>`:""}${body(n)}</div>`:""}).join("");others.forEach(k=>{const n=q(k);if(n)n.remove()});r.querySelector(".pbody").innerHTML=parts;r.querySelector(".pt b").textContent=label;const sm=r.querySelector(".pt small");if(sm)sm.textContent=hint;else if(hint)r.querySelector(".pt").insertAdjacentHTML("beforeend",`<small>${hint}</small>`);if(value!=null)r.querySelector(".pv").innerHTML=value;r.dataset.q=(label+" "+hint+" "+parts.replace(/<[^>]+>/g," ")).toLowerCase().slice(0,400)};
+ const sw=(label,desc,input)=>`<label class="toggle"><div><div class="t">${label}</div><div class="d">${desc}</div></div><span class="sw2">${input}<i></i></span></label>`;
+ const grabTog=k=>{const l=m.querySelector(`.ptog input[data-s="${k}"]`);const row=l&&l.closest(".ptog");if(!row)return"";const out=sw(row.querySelector(".pt b").textContent,row.querySelector(".pt small").textContent,l.outerHTML);row.remove();return out};
+ // Business
+ merge("biz","Business Profile","Name, contact details and pickup address",["addr"],["Contact","Pickup Address"],S0.address?esc(String(S0.biz||"").split(/\n/)[0])||"Not set":'<span class="reqtag">Required</span>');
+ merge("install","Account & Phone App","Sign-in, password and a home screen icon",["account"],["Phone Home Screen","Sign-In & Password"],null);
+ const brand=h2("Your Brand"),bz=h2("Business");if(brand&&bz){const br=brand.querySelector(".prow");const list=bz.querySelector(".plist");if(br)list.insertBefore(br,list.firstChild);brand.remove();const cd=m.querySelector('.ptog input[data-s="calm"]');if(cd)list.appendChild(cd.closest(".ptog"))}
+ // Quotes & payments
+ merge("nextNo","Numbering & Defaults","Next order number, starting type and quote expiry",["defType","expiry"],["Next Order Number","Default Order Type","Quote Expiry"],`#${esc(S0.nextNo)} · ${esc(S0.defType||"Quote")}`);
+ merge("footer","Footers","Thank-you notes on quotes, invoices and emails",["emailFooter"],["Order Footer","Email Footer"],null);
+ merge("deposit","Deposit & Payment Plan","How much is paid up front and how the rest is split",["plan"],["Deposit","Payment Plan"],null);
+ // Orders
+ const pr=q("prep");if(pr){const t=grabTog("countdown");pr.querySelector(".pbody").insertAdjacentHTML("afterbegin",t);pr.querySelector(".pt b").textContent="Prep Countdown";}
+ const cf=q("cfields");if(cf){const t=grabTog("dsCheck");cf.querySelector(".pbody").insertAdjacentHTML("afterbegin",t);cf.querySelector(".pt b").textContent="Order Fields & Safety Check";const sm=cf.querySelector(".pt small");if(sm)sm.textContent="Your own questions, plus a delivery and structure checklist"}
+ merge("cap","Capacity & Slice Sizes","How much you take on and servings per slice",["slice"],["How Much You Can Take On","Slice Sizes"],null);
+ merge("moneyset","Money & Recipe Settings","Categories, mileage, labor cost and margin",["recset"],["Money","Recipe Box"],null);
+ const ord=h2("Orders & Planning");if(ord){const list=ord.querySelector(".plist");["Sync Calendar to Your Phone","Money & Recipe Box"].forEach(n=>{const s=h2(n);if(s){s.querySelectorAll(".prow").forEach(r=>list.appendChild(r));s.remove()}})}
+ // Emails
+ const al=["yearly","alerts","report","payRem","communityMail"],ems=al.map(grabTog).filter(Boolean);
+ if(ems.length){const on=al.filter(k=>k==="report"||k==="payRem"?!!S0[k]:S0[k]!==false).length;const em=h2("Emails & notifications");if(em){const list=em.querySelector(".plist");const ic=list.querySelector(".pic")?list.querySelector(".pic").innerHTML:"";const key="mailalerts";const html=`<details class="prow" data-keep="pr-${key}"${OPEN.has("pr-"+key)?" open":""} data-q="email alerts reminders reports payment reminders community replies customer answers new requests remind me next year"><summary><span class="pic">${ic}</span><span class="pt"><b>Emails To Me</b><small>Reminders, reports and alerts. Turn each on or off</small></span><span class="pv">${on} On</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary><div class="pbody">${ems.join("")}</div></details>`;const push=q("push");if(push)push.insertAdjacentHTML("afterend",html);else list.insertAdjacentHTML("afterbegin",html)}}
 }
 // Branding: everything about how your business looks, in one place (pulled from Studio Settings and Email Templates).
 const BRAND_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.5 1-2 2.2-2H18a3 3 0 0 0 3-3c0-6-4-11-9-11z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>';
@@ -4006,7 +4032,7 @@ function vBranding(){const keep=PREFQ;PREFQ="";const r0=route;route="branding";v
 
 /* Studio Settings: what still needs setting before customers see a quote */
 function prefTodo(){const s=S.settings,PST=typeof PAYST!=="undefined"?PAYST:null,items=[];
- if(!String(s.address||"").trim())items.push(["addr","Add Your Pickup Address","Customers need it on quotes and emails"]);
+ if(!String(s.address||"").trim())items.push(["biz","Add Your Pickup Address","Customers need it on quotes and emails"]);
  if(!String(s.phone||"").trim()&&!String(s.email||"").trim())items.push(["biz","Add Your Business Email or Phone","So customers can reach you"]);
  if(!String(s.cancelPolicy||"").trim())items.push(["pol-cancelPolicy","Write a Cancellation Policy","Shown on quotes so there are no surprises"]);
  if(PST&&PST.state==="ready"&&!(PST.data&&PST.data.connected&&PST.data.charges_enabled))items.push(["stripe","Turn On Card Payments","Let customers pay deposits online"]);
