@@ -15,6 +15,21 @@ const okOrigin = (o: string | null) =>
   !!o && (ORIGINS.has(o) || /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)?\.pages\.dev$/.test(o));
 const EMAIL = /^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/;
 const DAILY_LIMIT = 150;
+// Abuse guards (keeps our sending reputation clean so one bad account can't get us blocked by Yahoo, AOL, Gmail).
+const HOURLY_LIMIT = 40;
+const NEW_DAYS = 7;          // accounts younger than this are "new"
+const NEW_DAILY_LIMIT = 15;  // total emails per day for a new account
+const NEW_RECIPIENTS = 8;    // distinct recipients per day for a new account
+const HOUR_FAILS = 5;        // this many failed sends in an hour pauses sending
+const NEW_LINK_OK = /^(?:[a-z0-9-]+\.)*(?:dreamcakebuilder\.com|pages\.dev)$/i; // links a new account may include
+function badLink(text: string): string | null {
+  for (const m of text.matchAll(/https?:\/\/[^\s<>"')]+/gi)) {
+    let host = "";
+    try { host = new URL(m[0]).hostname; } catch { return m[0]; }
+    if (!NEW_LINK_OK.test(host)) return host;
+  }
+  return null;
+}
 const LOGO = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/;
 
 function html(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
@@ -70,14 +85,34 @@ Deno.serve(async (req) => {
     if (auth.error || !uid) return respond(401, { error: "Sign in first" });
     const access = await user.rpc("dcb_has_artist_access");
     if (access.error || access.data !== true) return respond(403, { error: "Sending email needs an artist plan" });
-    const biz = await admin.from("shop_businesses").select("id,name,email,bcc_me").eq("owner_id", uid).maybeSingle();
+    const biz = await admin.from("shop_businesses").select("id,name,email,bcc_me,created_at").eq("owner_id", uid).maybeSingle();
     if (biz.error) throw biz.error;
     if (!biz.data) return respond(409, { error: "Open Orders once while signed in, then try again" });
     const b = biz.data;
 
+    // Guard 1: the sign-in email must be verified.
+    if (!auth.data.user!.email_confirmed_at) return respond(403, { error: "Confirm your email address first, then try sending again" });
+    const isNew = Date.now() - new Date(b.created_at).getTime() < NEW_DAYS * 86400000;
+
     const since = new Date(Date.now() - 86400000).toISOString();
-    const count = await admin.from("shop_email_log").select("id", { count: "exact", head: true }).eq("business_id", b.id).gte("created_at", since);
-    if ((count.count || 0) >= DAILY_LIMIT) return respond(429, { error: "Daily email limit reached. Try again tomorrow" });
+    const log24 = await admin.from("shop_email_log").select("to_email,status").eq("business_id", b.id).gte("created_at", since).limit(2000);
+    if (log24.error) throw log24.error;
+    const rows = log24.data || [];
+    if (rows.length >= DAILY_LIMIT) return respond(429, { error: "Daily email limit reached. Try again tomorrow" });
+    // Guard 2: hourly limit, and a pause if sends keep failing (bounces or blocks).
+    const hourAgo = new Date(Date.now() - 3600000).toISOString();
+    const lastHour = await admin.from("shop_email_log").select("status").eq("business_id", b.id).gte("created_at", hourAgo).limit(500);
+    const hr = lastHour.data || [];
+    if (hr.length >= HOURLY_LIMIT) return respond(429, { error: "You've sent a lot of emails this hour. Please wait a bit and try again" });
+    if (hr.filter((r: any) => r.status === "failed").length >= HOUR_FAILS) return respond(429, { error: "Sending is paused for a little while because several emails didn't go through. Contact support@dreamcakebuilder.com if this continues" });
+    // Guard 3: new accounts get a small daily cap, few new recipients, and only Dream Cake Builder links.
+    if (isNew) {
+      if (rows.length >= NEW_DAILY_LIMIT) return respond(429, { error: "New accounts can send " + NEW_DAILY_LIMIT + " emails a day for the first week. Try again tomorrow" });
+      const seen = new Set(rows.map((r: any) => String(r.to_email || "").toLowerCase()));
+      if (!seen.has(to) && seen.size >= NEW_RECIPIENTS) return respond(429, { error: "New accounts can email up to " + NEW_RECIPIENTS + " different customers a day for the first week" });
+      const bad = badLink(text);
+      if (bad) return respond(400, { error: "For your first week, emails can only link to Dream Cake Builder pages (remove the link to " + bad.slice(0, 60) + ")" });
+    }
 
     const name = (b.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
     const replyTo = (b.email && EMAIL.test(b.email)) ? b.email : auth.data.user!.email;
