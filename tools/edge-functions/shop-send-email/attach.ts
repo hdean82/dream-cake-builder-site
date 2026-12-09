@@ -173,3 +173,221 @@ export function cleanCard(c: any): Card | null {
     contains: s(c.contains, 400), remove: s(c.remove, 400), care: s(c.care, 2500), contact: s(c.contact, 200), thanks: s(c.thanks, 160),
   };
 }
+
+// ---------- Quote / invoice PDF (attached to emails like the quote, invoice, receipt and reminders)
+export type DocItem = { name: string; lines?: string[]; qty?: number; price?: number };
+export type Doc = {
+  title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
+  handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
+  balance?: number; deposit?: number; biz?: string; contact?: string; payNote?: string; footer?: string;
+  layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[];
+};
+const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
+export function cleanDoc(d: any): Doc | null {
+  if (!d || typeof d !== "object") return null;
+  const s = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+  return {
+    title: s(d.title, 30) || "Invoice", no: s(d.no, 20), issued: s(d.issued, 10), date: s(d.date, 10), time: s(d.time, 20),
+    customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
+    items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
+    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)),
+    biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
+    layout: ["band", "clean", "elegant"].includes(d.layout) ? d.layout : "band", notes: s(d.notes, 2000),
+    terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
+    photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [],
+  };
+}
+const usd = (n: number) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const mdY = (iso?: string) => iso && /^\d{4}-\d\d-\d\d$/.test(iso) ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "";
+
+export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string; b64: string } | null = null) {
+  const pdf = await PDFDocument.create();
+  const W = 612, H = 792, M = 44, inner = W - M * 2;
+  pdf.setTitle(`${doc.title || "Invoice"}${doc.no ? " #" + doc.no : ""}`);
+  const reg = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const serifB = await pdf.embedFont(StandardFonts.TimesRomanBold), serif = await pdf.embedFont(StandardFonts.TimesRoman);
+  const layout = doc.layout || "band";
+  const hex = /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#c12c7e";
+  const ch = (k: number) => parseInt(hex.slice(k, k + 2), 16) / 255;
+  const [ar, ag, ab] = [ch(1), ch(3), ch(5)];
+  const acc = rgb(ar, ag, ab), tint = (t: number) => rgb(ar + (1 - ar) * t, ag + (1 - ag) * t, ab + (1 - ab) * t);
+  const ink = rgb(0.18, 0.1, 0.16), muted = rgb(0.45, 0.36, 0.42), white = rgb(1, 1, 1), line = rgb(0.92, 0.85, 0.89);
+  let page = pdf.addPage([W, H]);
+  let y = H;
+  const wrap = (text: string, font: any, size: number, width: number) => {
+    const out: string[] = [];
+    for (const para of latin(text).split(/\n/)) {
+      let cur = "";
+      for (const w of para.split(/\s+/).filter(Boolean)) {
+        const t = cur ? cur + " " + w : w;
+        if (font.widthOfTextAtSize(t, size) <= width) cur = t; else { if (cur) out.push(cur); cur = w; }
+      }
+      out.push(cur);
+    }
+    return out;
+  };
+  const text = (t: string, x: number, yy: number, o: { font?: any; size?: number; color?: any; right?: boolean } = {}) => {
+    const font = o.font || reg, size = o.size || 10, s = latin(t);
+    page.drawText(s, { x: o.right ? x - font.widthOfTextAtSize(s, size) : x, y: yy, size, font, color: o.color || ink });
+  };
+  const need = (h: number) => { if (y - h < 60) { page = pdf.addPage([W, H]); y = H - M; } };
+
+  // Header: three styles the artist can pick (bold band, clean, elegant).
+  let logoImg: any = null;
+  if (logo) {
+    try {
+      const bytes = Uint8Array.from(atob(logo.b64), (c) => c.charCodeAt(0));
+      logoImg = logo.type === "png" ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+    } catch { logoImg = null; }
+  }
+  const title = (doc.title || "Invoice").toUpperCase();
+  if (layout === "band") {
+    const band = 92;
+    page.drawRectangle({ x: 0, y: H - band, width: W, height: band, color: acc });
+    let lx = M;
+    if (logoImg) {
+      const d = logoImg.scaleToFit(64, 64);
+      page.drawRectangle({ x: M - 6, y: H - band / 2 - 38, width: 76, height: 76, color: white, opacity: 0.95 });
+      page.drawImage(logoImg, { x: M + (64 - d.width) / 2, y: H - band / 2 - d.height / 2, width: d.width, height: d.height });
+      lx = M + 84;
+    }
+    if (doc.biz) text(doc.biz, lx, H - band / 2 - 2, { font: bold, size: 18, color: white });
+    if (doc.contact) text(doc.contact, lx, H - band / 2 - 18, { size: 9, color: tint(0.75) });
+    text(title, W - M, H - band / 2 + 4, { font: bold, size: 20, color: white, right: true });
+    if (doc.no) text("#" + doc.no, W - M, H - band / 2 - 14, { size: 11, color: tint(0.75), right: true });
+    y = H - band - 28;
+  } else if (layout === "clean") {
+    let lx = M, top = H - M;
+    if (logoImg) { const d = logoImg.scaleToFit(70, 56); page.drawImage(logoImg, { x: M, y: top - d.height, width: d.width, height: d.height }); lx = M + d.width + 14; }
+    if (doc.biz) text(doc.biz, lx, top - 22, { font: bold, size: 18, color: acc });
+    if (doc.contact) text(doc.contact, lx, top - 38, { size: 9, color: muted });
+    text(title, W - M, top - 20, { font: bold, size: 18, color: ink, right: true });
+    if (doc.no) text("#" + doc.no, W - M, top - 36, { size: 11, color: muted, right: true });
+    page.drawRectangle({ x: M, y: top - 68, width: inner, height: 2.5, color: acc });
+    y = top - 96;
+  } else {
+    let top = H - 40;
+    if (logoImg) { const d = logoImg.scaleToFit(90, 60); page.drawImage(logoImg, { x: W / 2 - d.width / 2, y: top - d.height, width: d.width, height: d.height }); top -= d.height + 10; }
+    const center = (t: string, yy: number, o: any) => { const f = o.font || reg, sz = o.size || 10, s2 = latin(t); page.drawText(s2, { x: W / 2 - f.widthOfTextAtSize(s2, sz) / 2, y: yy, size: sz, font: f, color: o.color || ink }); };
+    if (doc.biz) { center(doc.biz, top - 20, { font: serifB, size: 22, color: acc }); top -= 26; }
+    if (doc.contact) { center(doc.contact, top - 12, { font: serif, size: 10, color: muted }); top -= 16; }
+    page.drawLine({ start: { x: M + 60, y: top - 14 }, end: { x: W - M - 60, y: top - 14 }, thickness: 0.8, color: tint(0.5) });
+    center(title.split("").join(" ") + (doc.no ? "   #" + doc.no : ""), top - 32, { font: serif, size: 11, color: ink });
+    page.drawLine({ start: { x: M + 60, y: top - 42 }, end: { x: W - M - 60, y: top - 42 }, thickness: 0.8, color: tint(0.5) });
+    y = top - 72;
+  }
+
+  // Who it's for, and the event.
+  const colW = inner / 2 - 10;
+  const left: [string, string][] = [["For", doc.customer || ""], ["Email", doc.email || ""], ["Phone", doc.phone || ""]];
+  const dlv = /deliver/i.test(doc.handoff || ""), pick = /collect|pick/i.test(doc.handoff || "");
+  const right: [string, string][] = [[dlv ? "Delivery" : pick ? "Pickup" : "Event Date", [mdY(doc.date), doc.time].filter(Boolean).join(" at ")], [dlv ? "Deliver To" : "Pickup At", doc.address || ""]];
+  const col = (rows: [string, string][], x: number) => {
+    let yy = y;
+    for (const [k, v] of rows) {
+      if (!v) continue;
+      text(k.toUpperCase(), x, yy, { font: bold, size: 7.5, color: muted });
+      yy -= 12;
+      for (const ln of wrap(v, reg, 10.5, colW)) { text(ln, x, yy, { size: 10.5 }); yy -= 13.5; }
+      yy -= 6;
+    }
+    return yy;
+  };
+  y = Math.min(col(left, M), col(right, M + inner / 2 + 10)) - 6;
+
+  // Items table.
+  const cQty = M + inner - 170, cPrice = M + inner - 90, cAmt = M + inner;
+  page.drawRectangle({ x: M, y: y - 6, width: inner, height: 22, color: tint(0.9) });
+  text("ITEM", M + 8, y + 1, { font: bold, size: 8, color: acc });
+  text("QTY", cQty, y + 1, { font: bold, size: 8, color: acc, right: true });
+  text("PRICE", cPrice, y + 1, { font: bold, size: 8, color: acc, right: true });
+  text("AMOUNT", cAmt - 8, y + 1, { font: bold, size: 8, color: acc, right: true });
+  y -= 24;
+  const nameW = cQty - M - 40;
+  for (const it of doc.items || []) {
+    const nameLines = wrap(it.name, bold, 10.5, nameW), sub = (it.lines || []).flatMap((l) => wrap(l, reg, 9, nameW));
+    const h = nameLines.length * 13.5 + sub.length * 12 + 10;
+    need(h);
+    const top = y;
+    for (const ln of nameLines) { text(ln, M + 8, y, { font: bold, size: 10.5 }); y -= 13.5; }
+    for (const ln of sub) { text(ln, M + 8, y, { size: 9, color: muted }); y -= 12; }
+    const qty = it.qty || 1, price = it.price || 0;
+    text(String(qty), cQty, top, { size: 10.5, right: true });
+    text(usd(price), cPrice, top, { size: 10.5, right: true });
+    text(usd(price * qty), cAmt - 8, top, { size: 10.5, right: true });
+    y -= 4;
+    page.drawLine({ start: { x: M, y: y + 2 }, end: { x: M + inner, y: y + 2 }, thickness: 0.7, color: line });
+    y -= 10;
+  }
+
+  // Totals.
+  const rows: [string, string, boolean?][] = [["Subtotal", usd(doc.sub || 0)]];
+  if (doc.tax) rows.push(["Tax", usd(doc.tax)]);
+  if (doc.fee) rows.push(["Delivery", usd(doc.fee)]);
+  rows.push(["Total", usd(doc.total || 0), true]);
+  if (doc.paid) rows.push(["Paid", "-" + usd(doc.paid)]);
+  if (doc.deposit && !doc.paid) rows.push(["Deposit to Book", usd(doc.deposit)]);
+  const paidUp = (doc.total || 0) > 0 && (doc.balance || 0) <= 0.005;
+  rows.push([paidUp ? "Balance" : "Balance Due", paidUp ? "Paid in Full" : usd(doc.balance || 0), true]);
+  need(rows.length * 18 + 20);
+  y -= 4;
+  for (const [k, v, strong] of rows) {
+    text(k, cPrice - 10, y, { font: strong ? bold : reg, size: strong ? 11.5 : 10.5, color: strong ? ink : muted, right: true });
+    text(v, cAmt - 8, y, { font: strong ? bold : reg, size: strong ? 11.5 : 10.5, color: k.startsWith("Balance") ? acc : ink, right: true });
+    y -= strong ? 20 : 17;
+  }
+  if (paidUp) {
+    page.drawRectangle({ x: M, y: y + 30, width: 120, height: 30, borderColor: acc, borderWidth: 2, color: tint(0.94), rotate: undefined });
+    text("PAID IN FULL", M + 60 - bold.widthOfTextAtSize("PAID IN FULL", 13) / 2, y + 40, { font: bold, size: 13, color: acc });
+  }
+  y -= 10;
+
+  // How to pay, and the artist's note.
+  const block = (label: string, body: string) => {
+    if (!latin(body)) return;
+    const ls = wrap(body, reg, 10, inner);
+    need(ls.length * 13 + 26);
+    text(label.toUpperCase(), M, y, { font: bold, size: 8, color: acc });
+    y -= 14;
+    for (const ln of ls) { text(ln, M, y, { size: 10 }); y -= 13; }
+    y -= 10;
+  };
+  if (!paidUp) block("How to Pay", doc.payNote || "");
+  block("Order Notes", doc.notes || "");
+  block("Note", doc.footer || "");
+
+  // Inspiration photos, two across.
+  if ((doc.photos || []).length) {
+    const imgs: any[] = [];
+    for (const p of doc.photos || []) { try { imgs.push(await pdf.embedJpg(Uint8Array.from(atob(p), (c) => c.charCodeAt(0)))); } catch { /* skip */ } }
+    if (imgs.length) {
+      const cellW = (inner - 12) / 2, cellH = 150;
+      need(cellH + 30);
+      text("INSPIRATION", M, y, { font: bold, size: 8, color: acc });
+      y -= 12;
+      for (let k = 0; k < imgs.length; k += 2) {
+        need(cellH + 10);
+        for (let j = 0; j < 2 && k + j < imgs.length; j++) {
+          const im = imgs[k + j], d = im.scaleToFit(cellW, cellH), x0 = M + j * (cellW + 12);
+          page.drawImage(im, { x: x0 + (cellW - d.width) / 2, y: y - cellH + (cellH - d.height) / 2, width: d.width, height: d.height });
+        }
+        y -= cellH + 10;
+      }
+      y -= 6;
+    }
+  }
+
+  // Terms and policies, small print.
+  for (const tm of doc.terms || []) {
+    const ls = wrap(tm.b, reg, 8.5, inner);
+    need(Math.min(ls.length, 6) * 11 + 24);
+    text((tm.t || "Terms").toUpperCase(), M, y, { font: bold, size: 7.5, color: acc });
+    y -= 12;
+    for (const ln of ls) { need(12); text(ln, M, y, { size: 8.5, color: muted }); y -= 11; }
+    y -= 8;
+  }
+
+  // Sprinkle strip at the bottom of the last page.
+  page.drawRectangle({ x: 0, y: 0, width: W, height: 14, color: tint(0.88) });
+  return b64(await pdf.save());
+}
