@@ -40,7 +40,7 @@ td{padding:8px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.kv.tot{font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
 .dpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .dpics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.pre{white-space:pre-wrap;margin:0;font-size:14px}
+.dwarn{border:1px solid #f0b4a8;background:#fff1ee;color:#8a2a1a;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13.5px}.dwarn b{display:block;margin-bottom:2px}.pre{white-space:pre-wrap;margin:0;font-size:14px}
 .dcancel{border:2px solid #b3261e;color:#b3261e;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13px}.dcancel b{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
 .dsecs{margin-top:18px;display:flex;flex-direction:column;gap:10px}
 .dsec{border:1px solid #efdde6;border-radius:12px;padding:12px 14px;background:#fffdfd;font-size:14px;line-height:1.55}
@@ -157,6 +157,7 @@ function draw(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
    <div class="kv"><span>${esc(d.depLabel)}</span><span>${esc(d.dep)}</span></div><div class="kv" id="paidRow" hidden><span>Paid online</span><span id="paidAmt"></span></div><div class="kv tot"><span>Balance due</span><span id="balAmt">${esc(d.bal)}</span></div></div>
   <div id="schedBox"></div><div id="payBox" class="noprint"></div>
   ${(d.images||[]).slice(d.design?1:0).length?`<span class="lbl">${d.design?'More Photos':'Your cake'}</span><div class="dpics">${d.images.slice(d.design?1:0).map(p=>urls[p]?`<img src="${esc(urls[p])}" alt="Cake design" loading="lazy">`:'').join('')}</div>`:''}
+  ${(d.allergens||[]).length?`<div class="dwarn"><b>⚠ Allergy & Intolerance Alert</b><div>${d.allergens.map(esc).join(', ')}</div></div>`:''}
   ${d.notes?`<span class="lbl">Additional Notes</span><p class="pre">${esc(d.notes)}</p>`:''}
   ${(()=>{const sec=[],pay=safeLink(d.payLink)&&!d.cancelled?`<p class="noprint" style="margin:8px 0 0"><a class="btn primary paybtn" href="${esc(safeLink(d.payLink))}" target="_blank" rel="noopener noreferrer">Pay Online</a></p>`:'';
    if(d.payNote||pay)sec.push(`<section class="dsec" id="howPay"><h4>How to pay</h4>${d.payNote?`<div class="rich">${richHtml(d.payNote)}</div>`:''}${pay}</section>`);
