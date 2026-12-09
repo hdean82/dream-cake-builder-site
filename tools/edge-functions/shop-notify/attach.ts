@@ -353,7 +353,7 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
     y -= 10;
   };
   if (!paidUp) block("How to Pay", doc.payNote || "");
-  block("Order Notes", doc.notes || "");
+  block("Inquiry Notes", doc.notes || "");
   block("Note", doc.footer || "");
 
   // Inspiration photos, two across.

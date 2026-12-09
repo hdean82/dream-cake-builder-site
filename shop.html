@@ -1310,11 +1310,11 @@ function itemCard(it,i){let body="";
  return `<div class="item ic2"><div class="top"><b>${esc(itemTitle(it))}${+it.qty>1?` <span class="iq">× ${esc(it.qty)}</span>`:""}</b><span class="price">${money(itemSub(it)+itemTax(it))}</span></div>${body}<div class="iacts"><button type="button" data-a="editItem" data-i="${i}">${IC_ED}Edit</button>${it.discount?"":`<button type="button" data-a="dupItem" data-i="${i}">${IC_DUP}Duplicate</button>`}<button type="button" class="rm" data-a="delItem" data-i="${i}">${IC_DEL}Remove</button></div></div>`}
 function optTag(it,g,v,on){if(!on||!v)return v;const t=ptype(it.typeId),sg=sizeGrp(t),gr=t&&t.groups.find(x=>x.name===g),p=gr&&gr.prices?+gr.prices[v]:0;return p>0&&!(sg&&sg.name===g)?`${v} (+${money(p)})`:v}
 function itemExtras(it){if(it.discount)return[];const t=ptype(it.typeId);if(!t)return[];const sg=sizeGrp(t),out=[];
- const add=(opts,tag)=>Object.entries(opts||{}).forEach(([g,v])=>{if(!v||(sg&&sg.name===g))return;const gr=t.groups.find(x=>x.name===g),p=gr&&gr.prices?+gr.prices[v]:0;if(p>0)out.push({name:v+(tag?` (${tag})`:""),price:p})});
+ const add=(opts,tag)=>Object.entries(opts||{}).forEach(([g,v])=>{if(!v||(sg&&sg.name===g))return;const gr=t.groups.find(x=>x.name===g),p=gr&&gr.prices?+gr.prices[v]:0;if(p>0)out.push({name:g.replace(/(?<!s)s$/i,"")+" - "+v+(tag?` (${tag})`:""),price:p})});
  if(it.tiers)it.tiers.forEach((tr,i)=>add(tr.opts,it.tiers.length>1?(tierSize(tr)||"Tier "+(i+1)):""));else add(it.opts,"");return out}
 function docRows(it){const ex=itemExtras(it),sum=ex.reduce((a,e)=>a+e.price,0),pr=+it.price||0,q=+it.qty||1;
  if(!ex.length||pr-sum<-0.004)return[{title:itemTitle(it)||"Item",lines:itemLines(it),qty:q,price:pr}];
- return[{title:itemTitle(it)||"Item",lines:itemLines(it),qty:q,price:Math.round((pr-sum)*100)/100},...ex.map(e=>({title:"+ "+e.name,lines:[],qty:q,price:e.price,extra:1}))]}
+ return[{title:itemTitle(it)||"Item",lines:itemLines(it),qty:q,price:Math.round((pr-sum)*100)/100},...ex.map(e=>({title:e.name,lines:[],qty:q,price:e.price,extra:1}))]}
 function itemLines(it,priced){
  if(it.discount)return[it.discount.kind==="%"?`${+it.discount.value}% off`:`${money(it.discount.value)} off`];
  const t=ptype(it.typeId);
@@ -1435,7 +1435,7 @@ function vOrder(){
   <div class="grid2" style="margin-top:6px"><div class="field"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label for="o-ne" style="margin:0">Remove before serving</label>${d.studio&&d.studio.code&&studioNonEdible(d.studio)?`<button type="button" class="btn ghost sm" data-a="neStudio">Fill From Studio</button>`:""}</div><input type="text" id="o-ne" data-o="nonEdible" value="${esc(d.nonEdible||"")}" placeholder="e.g. wired sugar flowers, dowels, topper"></div><div class="field"><label for="o-care">Care & storage <span class="note">· On the cake card</span></label><textarea id="o-care" data-o="care" rows="2" placeholder="e.g. Keep in the fridge. Take out 1 hour before serving.">${esc(d.care??richText(S.settings.care||""))}</textarea></div></div>
  </div>
  <div class="card"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg></span>Notes</h3>
-  <div class="field"><label for="o-notes">Additional notes <span class="note">· ${d.notesOffInv?"Shown On The Quote Only":"Shown On The Quote And Invoice"}</span></label><textarea id="o-notes" data-o="notes" placeholder="Allergies, dietary needs, special requests">${esc(d.notes)}</textarea></div><label class="toggle" style="margin:-4px 0 10px;padding:6px 10px;justify-content:space-between"><span class="d" style="font-size:12.5px">Hide From Invoice</span><span class="sw2"><input type="checkbox" data-o="notesOffInv"${d.notesOffInv?" checked":""}><i></i></span></label>
+  <div class="field"><label for="o-notes">Inquiry Notes <span class="note">· ${d.notesOffInv?"Shown On The Quote Only":"Shown On The Quote And Invoice"}</span></label><textarea id="o-notes" data-o="notes" placeholder="Allergies, dietary needs, special requests">${esc(d.notes)}</textarea></div><label class="toggle" style="margin:-4px 0 10px;padding:6px 10px;justify-content:space-between"><span class="d" style="font-size:12.5px">Hide From Invoice</span><span class="sw2"><input type="checkbox" data-o="notesOffInv"${d.notesOffInv?" checked":""}><i></i></span></label>
  </div>
  ${cfEditor(d)}
  ${kitHtml(d)}
@@ -3507,7 +3507,7 @@ function docHtml(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
  <div class="dtot"><div class="kv"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.tax?`<div class="kv"><span>Tax</span><span>${money(t.tax)}</span></div>`:""}${t.fee?`<div class="kv"><span>Delivery</span><span>${money(t.fee)}</span></div>`:""}<div class="kv tot"><span>Total</span><span>${money(t.total)}</span></div>${t.paid?`<div class="kv"><span>Paid</span><span>${money(t.paid)}</span></div>`:""}${t.total>0&&t.bal<=0.004&&!isQ?`<div class="kv tot"><span>Balance</span><span>✓ Paid in Full</span></div>`:`${o.payFull?"":`<div class="kv"><span>${isQ?"Deposit to Book":"Deposit Due"}</span><span>${money(t.depLeft)}</span></div>`}<div class="kv tot"><span>Balance Due</span><span>${money(t.bal)}</span></div>`}</div>
  ${(o.images||[]).length?`<span class="lbl">Inspiration</span><div class="dpics">${o.images.map(src=>imgTag(src,"")).join("")}</div>`:""}
  ${cfLines(o,true).length?`<span class="lbl">Details</span><p class="note">${cfLines(o,true).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}</p>`:""}
- ${o.notes&&!(o.notesOffInv&&!isQ)?`<span class="lbl">Additional Notes</span><p class="note" style="white-space:pre-wrap">${esc(o.notes)}</p>`:""}
+ ${o.notes&&!(o.notesOffInv&&!isQ)?`<span class="lbl">Inquiry Notes</span><p class="note" style="white-space:pre-wrap">${esc(o.notes)}</p>`:""}
  ${docSecs(L.payNote,"",s.footer,polList(),L.showTerms?s.terms:"")}</div>`}
 
 /* Delivery details: kind of place, access code, arrival instructions and who to call on the day */
