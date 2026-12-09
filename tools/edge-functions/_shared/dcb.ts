@@ -31,7 +31,7 @@ ${o.body}
 ${o.button ? dcbBtn(o.button[1], o.button[0]) : ""}
 ${o.after || ""}
 </td></tr>
-${o.help === false ? "" : `<tr><td align="center" class="d-help" bgcolor="#dff8f1" style="padding:16px 20px 18px;background:#dff8f1;border-top:1px solid #bfe4dc"><p style="margin:0 0 4px;color:#296960;font-weight:bold;font-size:13.5px">Questions? We're Happy to Help.</p><a href="mailto:support@dreamcakebuilder.com" style="font-size:13px;color:#235c55">support@dreamcakebuilder.com</a></td></tr>`}
+${o.help === false ? "" : `<tr><td align="center" class="d-help" bgcolor="#dff8f1" style="padding:16px 20px 18px;background:#dff8f1;border-top:1px solid #bfe4dc"><p style="margin:0 0 4px;color:#296960;font-weight:bold;font-size:13.5px">Questions? We're Happy to Help.</p><a href="mailto:support@dreamcakebuilder.com" style="font-size:13px;color:#235c55">support@dreamcakebuilder.com</a><p style="margin:10px 0 0;font-size:12.5px;color:#296960">Follow Along: <a href="https://www.instagram.com/dreamcakebuilder" style="color:#235c55">Instagram</a> · <a href="https://www.tiktok.com/@dreamcakebuilder" style="color:#235c55">TikTok</a></p></td></tr>`}
 <tr><td>${stripe()}</td></tr></table>
 <p class="d-ft" style="margin:14px 0 0;font-size:11.5px;line-height:1.5;color:#8a6a80;text-align:center">${o.foot || "Dream Cake Builder · Made for creative cake artists"}</p>
 </td></tr></table></body></html>`;
