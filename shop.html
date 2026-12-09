@@ -4022,7 +4022,7 @@ function vPrefs(){
  const catRow=(k,l,icon)=>row("cat-"+k,icon,l,`${S.lists[k].length}`,`<div class="tags">${S.lists[k].map((v,i)=>`<span class="tagchip">${esc(v)}<button type="button" data-a="listDel" data-k="${k}" data-i="${i}" aria-label="Remove ${esc(v)}">✕</button></span>`).join("")}</div><form class="addbar" data-a="listAdd" data-k="${k}"><input type="text" placeholder="Add a category" aria-label="New ${esc(l.toLowerCase())}"><button class="btn sm" type="submit">Add</button></form>`);
  $("main").innerHTML=`<div class="wrap prefs"><h1>Studio Settings</h1><p class="lead">Your business details and the defaults for new orders.</p>
  <div class="psearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="prefQ" placeholder="Search settings…" aria-label="Search settings" value="${esc(PREFQ)}" oninput="prefFilter(this.value)"></div>
- <div class="ptabs" role="tablist">${PREF_TABS.map(([k,l])=>`<button type="button" role="tab" class="${PREFTAB===k?"on":""}" data-a="prefTab" data-v="${k}">${l}</button>`).join("")}</div>
+
  ${prefTodo()}
  
  ${sec("Your Brand","Your logo, colors and fonts, set once for everything customers see.",
