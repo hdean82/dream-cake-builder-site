@@ -2933,16 +2933,17 @@ function sideBake(){const g=prepTotals(bakeOrders());const keys=Object.keys(g);c
 
 /* ---------- Production view (week at a glance) ---------- */
 let prodWk=null;
-const PROD_COLS=[["cake","Cake"],["time","Time"],["how","Pickup Or Delivery"],["steps","Prep Steps"],["pay","Payment"],["notes","Notes"]];
-const prodCols=()=>Object.assign({cake:1,time:1,how:1,steps:1,pay:1,notes:0},S.settings.prodCols||{});
+const PROD_COLS=[["cake","Cake"],["details","Flavors & Fillings"],["time","Time"],["how","Pickup Or Delivery"],["steps","Prep Steps"],["pay","Payment"],["notes","Notes"]];
+const prodCols=()=>Object.assign({cake:1,details:1,time:1,how:1,steps:1,pay:1,notes:0},S.settings.prodCols||{});
 function prodOrders(days){return S.orders.filter(o=>o.date&&days.includes(o.date)&&o.kind==="Order"&&!["Cancelled","Completed"].includes(o.status)).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))}
 function vProduction(){const today=isoD(new Date());if(!prodWk)prodWk=weekOf(today)[0];const days=weekOf(prodWk),C=prodCols(),list=prodOrders(days),steps=S.prepSteps.slice().sort((a,b)=>b.days-a.days),on=k=>C[k]?1:0;
  const wl=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}),fd=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"});
  const nav=`<div class="prodnav"><button class="btn sm" data-a="prodWk" data-n="-1" aria-label="Previous Week">‹ Prev</button><b>${esc(wl(days[0]))} – ${esc(wl(days[6]))}</b><button class="btn sm" data-a="prodWk" data-n="1" aria-label="Next Week">Next ›</button>${days.includes(today)?"":`<button class="btn sm" data-a="prodWk" data-n="0">This Week</button>`}</div>`;
- const head=`<tr><th>Order</th>${on("cake")?"<th>Cake</th>":""}${on("time")?"<th>Time</th>":""}${on("how")?"<th>Pickup Or Delivery</th>":""}${on("steps")?"<th>Prep Steps</th>":""}${on("pay")?"<th>Payment</th>":""}${on("notes")?"<th>Notes</th>":""}</tr>`;
+ const head=`<tr><th>Order</th>${on("cake")?"<th>Cake</th>":""}${on("details")?"<th>Flavors & Fillings</th>":""}${on("time")?"<th>Time</th>":""}${on("how")?"<th>Pickup Or Delivery</th>":""}${on("steps")?"<th>Prep Steps</th>":""}${on("pay")?"<th>Payment</th>":""}${on("notes")?"<th>Notes</th>":""}</tr>`;
  const row=o=>{const t=totals(o),e=evt(o.eventId),its=o.items.filter(i=>!i.discount&&!i.rush),tk=orderTasks(o);
   return `<tr class="prow"><td data-l="Order"><a href="#" data-a="openOrder" data-id="${esc(o.id)}"><b>${esc(o.customer||"No Name")}</b></a><br><span class="note">#${esc(o.no)}${e?" · "+esc(e.name):""}</span></td>
   ${on("cake")?`<td data-l="Cake">${its.map(i=>esc(itemTitle(i))+(+i.qty>1?" × "+esc(i.qty):"")).join("<br>")||"–"}</td>`:""}
+  ${on("details")?`<td data-l="Flavors & Fillings">${its.flatMap(i=>itemLines(i)).map(l=>esc(l)).join("<br>")||"–"}</td>`:""}
   ${on("time")?`<td data-l="Time">${o.time?esc(t12(o.time)):"–"}</td>`:""}
   ${on("how")?`<td data-l="Pickup Or Delivery">${esc(o.handoff==="Delivered"?"Delivery":"Pickup")}</td>`:""}
   ${on("steps")?`<td data-l="Prep Steps" class="pst">${steps.map(st=>{const x=tk.find(k=>k.st.id===st.id);return x?`<label class="pstep${x.done?" done":""}"><input type="checkbox" data-task="${esc(o.id)}|${esc(st.id)}"${x.done?" checked":""}><span>${esc(st.name)} <span class="note">· ${esc(wl(x.due))}</span>${x.due<today&&!x.done?' <b class="late">Late</b>':""}</span></label>`:""}).join("")||"–"}</td>`:""}
