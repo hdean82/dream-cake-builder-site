@@ -88,7 +88,7 @@ function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00")
 function vars(o: any, d: any, link: string) {
   const st = d.settings || {}, t = withTax(o, d.taxes || []);
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
-  const dep = o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
+  const dep = o.payFull ? t.total : o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
   const addr = (o.handoff === "Collected" && o.pickupAlt && String(o.pickupAddr || "").trim()) || st.address || "";
@@ -127,7 +127,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * rate(it.tax) / 100, 0);
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
-  const dep = o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
+  const dep = o.payFull ? t.total : o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
   const opts = (x: any) => Object.values(x || {}).filter(Boolean).join(" \u00b7 ");
   const items = (o.items || []).map((it: any) => ({
     name: it.discount ? (it.discount.label || "Discount") : it.tiers ? `${it.tiers.length}-Tier ${it.typeName || "Cake"}` : (it.typeName || it.name || "Item"),
