@@ -129,20 +129,41 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
   const dep = o.payFull ? t.total : o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
   const opts = (x: any) => Object.values(x || {}).filter(Boolean).join(" \u00b7 ");
-  const items = (o.items || []).map((it: any) => ({
-    name: it.discount ? (it.discount.label || "Discount") : it.tiers ? `${it.tiers.length}-Tier ${it.typeName || "Cake"}` : (it.typeName || it.name || "Item"),
-    lines: it.discount ? [] : it.tiers ? it.tiers.map((tr: any, i: number) => `Tier ${i + 1}: ` + [opts(tr.opts), tr.notes && `"${tr.notes}"`].filter(Boolean).join(" \u00b7 ")) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
-    qty: +it.qty || 1, price: +it.price || 0,
-  }));
+  // Priced options (filling etc.) become their own rows under the cake; the cake row shows the base price. Mirrors docRows in shop.html.
+  const types: any[] = Array.isArray(d.types) ? d.types : [];
+  const extrasOf = (it: any) => {
+    const out: { name: string; price: number }[] = [];
+    const ty = types.find((x: any) => x.id === it.typeId);
+    if (!ty || it.discount) return out;
+    const groups: any[] = ty.groups || [], sg = groups.find((g: any) => !g.hidden && /size/i.test(g.name));
+    const add = (op: any, tag: string) => Object.entries(op || {}).forEach(([g, val]) => {
+      if (!val || (sg && sg.name === g)) return;
+      const gr = groups.find((x: any) => x.name === g), p = gr && gr.prices ? +gr.prices[val as string] : 0;
+      if (p > 0) out.push({ name: g.replace(/(?<!s)s$/i, "") + " - " + val + (tag ? ` (${tag})` : ""), price: p });
+    });
+    if (it.tiers) it.tiers.forEach((tr: any, i: number) => add(tr.opts, it.tiers.length > 1 ? ((sg && tr.opts?.[sg.name]) || "Tier " + (i + 1)) : ""));
+    else add(it.opts, "");
+    return out;
+  };
+  const items = (o.items || []).flatMap((it: any) => {
+    const qty = +it.qty || 1, pr = +it.price || 0, ex = extrasOf(it), exSum = ex.reduce((a, e) => a + e.price, 0);
+    const main = {
+      name: it.discount ? (it.discount.label || "Discount") : it.tiers ? `${it.tiers.length}-Tier ${it.typeName || "Cake"}` : (it.typeName || it.name || "Item"),
+      lines: it.discount ? [] : it.tiers ? it.tiers.map((tr: any, i: number) => `Tier ${i + 1}: ` + [opts(tr.opts), tr.notes && `"${tr.notes}"`].filter(Boolean).join(" \u00b7 ")) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
+      qty, price: pr,
+    };
+    if (!ex.length || pr - exSum < -0.004) return [main];
+    return [{ ...main, price: Math.round((pr - exSum) * 100) / 100 }, ...ex.map((e) => ({ name: e.name, lines: [] as string[], qty, price: e.price }))];
+  });
   return {
     title: isQ ? (dc.quoteTitle || "Quote") : (dc.invoiceTitle || "Invoice"), no: String(o.no || ""), issued: o.issued || new Date().toISOString().slice(0, 10),
     date: o.date || "", time: o.time ? t12(o.time) : "", customer: o.customer || "", email: o.email || "", phone: o.phone || "", handoff: o.handoff || "",
     address: o.handoff === "Delivered" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
     total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? dep : 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
     payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "band",
-    notes: [cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : ""].filter(Boolean).join("\n\n"),
+    notes: [Array.isArray(o.allergens) && o.allergens.length ? "ALLERGY & INTOLERANCE ALERT: " + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : ""].filter(Boolean).join("\n\n"),
     terms: dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [],
-    photos: o.imagesOnDoc ? (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]) : [],
+    photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]),
   };
 }
 // The artist's custom fields marked "On Quote & Invoice", as "Label: answer" lines.
