@@ -20,6 +20,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Tier sizes are written top tier first (4"+6").
 - Close any tabs or apps opened on the user's computer when done.
 - Never type or store API keys, secrets or passwords. The user pastes keys. Never repeat secrets. Never complete CAPTCHAs.
+- Social posts: always make at least 5 variations per request, creative, modern, funny and detailed about the real product (generic posts were rejected). Each gets a feed image, a story and captions. Show real site or Studio pieces; real-vs-Studio cake pairs are in assets/home/real and assets/home/cakes/sig_*.
 - No false advertising. The Sprinkle Me Silly cakes were rebuilt in the Studio, not designed there first.
 
 ## Where Things Live
