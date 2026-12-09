@@ -2961,8 +2961,29 @@ function sideProduction(){const days=weekOf(prodWk||weekOf(isoD(new Date()))[0])
 const gvName=v=>[v.first,v.last].filter(Boolean).join(" ")||"No Name";
 const gvStatus=v=>v.void?"Voided":(+v.balance||0)<=0.004?"Used Up":"Active";
 function gvCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c;do{const b=new Uint8Array(8);crypto.getRandomValues(b);const t=[...b].map(x=>A[x%A.length]).join("");c="GV-"+t.slice(0,4)+"-"+t.slice(4)}while(S.vouchers.some(v=>v.code===c));return c}
-function vVouchers(){const list=S.vouchers.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")),f=d=>d?new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+let GVO={s:"idle"};
+async function gvCall(body){const se=await DCBAuth.session();if(!se)throw new Error("Sign in first");const r=await fetch(SB+"/functions/v1/shop-voucher",{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Something went wrong");return j}
+async function gvOnlineLoad(){if(GVO.s==="loading")return;GVO.s="loading";
+ try{const st=await gvCall({action:"state"});GVO.st=st;
+  if(!GVO.slug){const b=RQ.biz||await api("/rest/v1/rpc/shop_ensure_business",{method:"POST",body:{}});GVO.slug=b&&b.slug||""}
+  if(st.ready){try{await gvCall({action:"sync"})}catch(e){}
+   const rows=await api("/rest/v1/shop_voucher_sales?imported_at=is.null&select=*&order=created_at.asc");let n=0;
+   (rows||[]).forEach(r=>{if(S.vouchers.some(v=>v.code===r.code))return;S.vouchers.push({id:uid(),code:r.code,amount:r.amount_cents/100,balance:r.amount_cents/100,first:r.recipient_first||"",last:r.recipient_last||"",email:r.recipient_email||"",from:r.buyer_name||"",message:r.message||"",date:String(r.created_at).slice(0,10),emailed:r.emailed_at||"",online:true,buyerEmail:r.buyer_email||"",log:[]});n++});
+   if(rows&&rows.length){persist();await Promise.all(rows.map(r=>api("/rest/v1/shop_voucher_sales?id=eq."+r.id,{method:"PATCH",body:{imported_at:new Date().toISOString()}}).catch(()=>null)));if(n)toast(n+" online gift voucher"+(n===1?"":"s")+" added")}}
+ }catch(e){GVO.err=e.message}
+ GVO.s="ready";if(route==="vouchers")render()}
+const gvOnlineUrl=()=>GVO.slug?`${location.origin}/voucher?s=${GVO.slug}`:"";
+function gvOnlineCard(){if(CLOUD.state!=="on")return"";const st=GVO.st;
+ let inner;
+ if(GVO.s!=="ready"||!st)inner=`<p class="hint" style="margin:6px 0 0">${GVO.err?esc(GVO.err):"Checking…"}</p>`;
+ else if(!st.connected||!st.ready)inner=`<p class="hint" style="margin:6px 0 0">Connect your Stripe account first under Preferences > Online Payments. Money goes straight to your Stripe account.</p>`;
+ else inner=`<p class="hint" style="margin:6px 0 8px">Customers buy a voucher on a page of yours, pay by card, and the code is emailed to the person getting it. Bought vouchers show up in this list by themselves.${st.live?"":" Stripe is in test mode right now, so no real money moves yet."}</p>
+  <button class="btn sm${st.vouchers?"":" primary"}" data-a="gvOnlineSet" data-v="${st.vouchers?"0":"1"}">${st.vouchers?"Turn Off":"Turn On"}</button>
+  ${st.vouchers&&gvOnlineUrl()?`<div class="field" style="margin-top:8px"><label>Your Buy A Gift Voucher Page</label><input type="text" readonly value="${esc(gvOnlineUrl())}" onclick="this.select()"></div><button class="btn sm" data-a="gvOnlineCopy">Copy Link</button> <a class="btn sm" href="${esc(gvOnlineUrl())}" target="_blank" rel="noopener">Open</a>`:""}`;
+ return `<details class="card" data-keep="gvonline"${OPEN.has("gvonline")||(st&&st.vouchers)?" open":""}><summary><b>Sell Vouchers Online</b>${st&&st.vouchers?` <span class="status paidok">On</span>`:""}</summary>${inner}</details>`}
+function vVouchers(){if(CLOUD.state==="on"&&GVO.s==="idle")setTimeout(gvOnlineLoad,0);const list=S.vouchers.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")),f=d=>d?new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
  $("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Gift Vouchers</h1><p class="lead" style="margin:0">Make a voucher for a customer, email it, then apply the balance to their order when they use it.</p></div></div>
+ ${gvOnlineCard()}
  <details class="card gvnew" data-keep="gvnew"${OPEN.has("gvnew")||!list.length?" open":""}><summary><b>New Voucher</b></summary>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><div class="field"><label for="gv-first">Recipient First Name</label><input type="text" id="gv-first" autocomplete="off"></div><div class="field"><label for="gv-last">Recipient Last Name</label><input type="text" id="gv-last" autocomplete="off"></div></div>
   <div class="grid2"><div class="field"><label for="gv-amt">Amount ($)</label><input type="number" id="gv-amt" min="1" step="0.01" inputmode="decimal"></div><div class="field"><label for="gv-email">Recipient Email</label><input type="email" id="gv-email" autocomplete="off"></div></div>
@@ -2977,7 +2998,7 @@ function vVouchers(){const list=S.vouchers.slice().sort((a,b)=>(b.date||"").loca
   <div class="gvbtns">${st==="Active"?`<button class="btn sm primary" data-a="gvApply" data-id="${esc(v.id)}">Apply To Order</button>`:""}${v.email&&st==="Active"?`<button class="btn sm" data-a="gvEmail" data-id="${esc(v.id)}">${v.emailed?"Email Again":"Email It"}</button>`:""}${st==="Active"?`<button class="btn sm" data-a="gvVoid" data-id="${esc(v.id)}">Void</button>`:""}</div></div>`}).join(""):`<div class="card empty">${I.coin}No vouchers yet. Make your first one above.</div>`}</div>`}
 function sideVouchers(){const act=S.vouchers.filter(v=>gvStatus(v)==="Active"),out=act.reduce((a,v)=>a+(+v.balance||0),0),y=String(new Date().getFullYear()),sold=S.vouchers.filter(v=>!v.void&&(v.date||"").startsWith(y)).reduce((a,v)=>a+(+v.amount||0),0);
  return `<div class="card white"><h3>Voucher Balances</h3><div class="big">${money(out)}</div><p class="hint" style="margin:0 0 8px">Still to be used across ${act.length} active voucher${act.length===1?"":"s"}.</p><div class="kv"><span>Made in ${y}</span><span>${money(sold)}</span></div></div>
- <div class="card white"><h3>How It Works</h3><p class="hint" style="margin:0">Create a voucher and email it. When the customer orders, tap Apply To Order and the amount is taken off their balance due as a payment.</p></div>`}
+ <div class="card white"><h3>How It Works</h3><p class="hint" style="margin:0">Create a voucher and email it, or let customers buy one online. When the customer orders, tap Apply To Order and the amount is taken off their balance due as a payment.</p></div>`}
 async function gvSend(v){const biz=S.settings.biz||"your cake artist",text=`${v.from?v.from+" has given you":"You've been given"} a gift voucher for ${money(v.amount)} to ${biz}!${v.message?"\n\n"+v.message:""}\n\nYour voucher code: ${v.code}\n\nTo use it, mention this code when you place your order with ${biz} and the balance will be taken off your order.`;
  await sendEmail({to:v.email,subject:`${biz}: A Gift Voucher For You`,text,template:"giftvoucher",accent:S.settings.doc&&S.settings.doc.accent,copy:!!S.settings.copyMe});v.emailed=new Date().toISOString();persist()}
 function gvApplyDlg(v){const list=S.orders.filter(o=>o.status!=="Cancelled"&&totals(o).bal>0.004).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
@@ -4463,6 +4484,8 @@ document.addEventListener("click",e=>{
   case"tripDel":snap();S.trips=S.trips.filter(x=>x.id!==b.dataset.id);save();render();toast("Trip deleted",true);break;
   case"bakeDays":bakeDays=+b.dataset.v;render();break;
   case"prodWk":{const n=+b.dataset.n;prodWk=n===0?weekOf(isoD(new Date()))[0]:addDays(prodWk||weekOf(isoD(new Date()))[0],n*7);render();break}
+  case"gvOnlineSet":{gvCall({action:"set",vouchers:b.dataset.v==="1"}).then(()=>{GVO.s="idle";GVO.st=null;render();toast(b.dataset.v==="1"?"Online vouchers are on":"Online vouchers are off")}).catch(e=>toast(e.message||"Couldn't change it"));break}
+  case"gvOnlineCopy":{const u=gvOnlineUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Link copied"),()=>prompt("Copy this link",u));break}
   case"gvCreate":{const amt=Math.round((+$("gv-amt").value||0)*100)/100;if(!(amt>0)){toast("Enter the voucher amount");$("gv-amt").focus();break}const email=$("gv-email").value.trim();if(email&&!/^\S+@\S+\.\S+$/.test(email)){toast("Check the email address");$("gv-email").focus();break}
    const v={id:uid(),code:gvCode(),amount:amt,balance:amt,first:$("gv-first").value.trim(),last:$("gv-last").value.trim(),email,from:$("gv-from").value.trim(),message:$("gv-msg").value.trim(),date:isoD(new Date()),log:[]};const wantSend=$("gv-send").checked&&email;S.vouchers.push(v);persist();render();
    if(wantSend)gvSend(v).then(()=>{toast("Voucher created and emailed");render()}).catch(e=>toast("Voucher saved. Email didn't send: "+(e.message||"try Email It")));else toast("Voucher "+v.code+" created");break}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buy A Gift Voucher</title>
+<meta name="theme-color" content="#c12c7e">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+body{margin:0;background:#fff4ed;color:#4b103d;font-family:Inter,system-ui,sans-serif}
+.gv-wrap{max-width:560px;margin:0 auto;padding:24px 16px 40px}
+.gv-card{background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:20px}
+.gv-card h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(26px,5vw,32px);margin:0 0 4px;color:var(--gv,#c12c7e)}
+.gv-card .lead{color:#79536e;margin:0 0 14px}
+.field{margin:10px 0}.field>label,.lbl{display:block;color:#79536e;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.grid2>.field{min-width:0}
+input[type=text],input[type=email],input[type=number],textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #e3c3d2;border-radius:10px;padding:9px 12px;font:inherit;background:#fff;color:inherit}
+textarea{min-height:84px;resize:vertical}
+.amts{display:flex;flex-wrap:wrap;gap:8px}
+.amts button{border:1px solid #e3c3d2;background:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;color:#4b103d;cursor:pointer;min-width:70px}
+.amts button.on{background:var(--gv,#c12c7e);border-color:var(--gv,#c12c7e);color:#fff}
+.gv-go{width:100%;margin-top:14px;border:0;border-radius:10px;background:var(--gv,#c12c7e);color:#fff;font:inherit;font-weight:600;padding:13px;cursor:pointer}
+.gv-go:disabled{opacity:.6;cursor:default}
+.msg{min-height:20px;margin:8px 0 0;color:#b3261e;font-size:14px}
+.note{color:#79536e;font-size:13px}
+.done{text-align:center;padding:10px 0}.done .big{font-family:Fraunces,Georgia,serif;font-size:26px;color:var(--gv,#c12c7e);margin-bottom:6px}
+.foot{text-align:center;font-size:11px;color:#79536e;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="gv-wrap"><div class="gv-card" id="app"><p class="note">Loading…</p></div>
+<p class="foot">Powered by Dream Cake Builder · Payments by Stripe</p></div>
+<script>
+{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co';
+const KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params=new URLSearchParams(location.search);
+const slug=(params.get('s')||'').trim().toLowerCase(),done=params.get('done')||'';
+const app=$('app');
+const call=async body=>{const r=await fetch(SB+'/functions/v1/shop-voucher',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j};
+let INFO=null,AMT=50;
+const unavailable=()=>{app.innerHTML=`<h1>Gift Vouchers</h1><p class="lead">This shop isn't selling gift vouchers online right now. Please contact them directly.</p>`};
+function draw(){
+ document.title='Gift Voucher · '+INFO.name;document.documentElement.style.setProperty('--gv',INFO.accent||'#c12c7e');
+ const presets=[25,50,75,100,150].filter(x=>x>=INFO.min&&x<=INFO.max);
+ app.innerHTML=`<h1>Give A Gift Voucher</h1><p class="lead">A gift voucher for <b>${esc(INFO.name)}</b>. It's emailed right away with a code that comes off a cake order.</p>
+ <form id="gvf" novalidate>
+ <div class="field"><span class="lbl">Amount</span><div class="amts" id="amts">${presets.map(x=>`<button type="button" data-a="${x}" class="${x===AMT?'on':''}">$${x}</button>`).join('')}</div>
+  <div class="field" style="margin-top:8px"><label for="g-amt">Or type your own ($${INFO.min} to $${INFO.max})</label><input type="number" id="g-amt" min="${INFO.min}" max="${INFO.max}" step="1" inputmode="numeric" value="${AMT}"></div></div>
+ <div class="grid2"><div class="field"><label for="g-rf">Recipient First Name</label><input type="text" id="g-rf" autocomplete="off"></div><div class="field"><label for="g-rl">Recipient Last Name</label><input type="text" id="g-rl" autocomplete="off"></div></div>
+ <div class="field"><label for="g-re">Recipient Email <span class="note">optional, we'll email it to them</span></label><input type="email" id="g-re" autocomplete="off"></div>
+ <div class="field"><label for="g-msg">Message <span class="note">optional</span></label><textarea id="g-msg" maxlength="300" placeholder="Happy birthday! Treat yourself to something sweet."></textarea></div>
+ <div class="grid2"><div class="field"><label for="g-bf">Your First Name</label><input type="text" id="g-bf" autocomplete="given-name"></div><div class="field"><label for="g-bl">Your Last Name</label><input type="text" id="g-bl" autocomplete="family-name"></div></div>
+ <div class="field"><label for="g-be">Your Email <span class="note">for your receipt</span></label><input type="email" id="g-be" autocomplete="email"></div>
+ <button class="gv-go" type="submit" id="gvgo">Continue To Payment</button><p class="msg" id="gvmsg" role="alert"></p></form>`;
+ $('amts').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;AMT=+b.dataset.a;$('g-amt').value=AMT;[...$('amts').children].forEach(x=>x.classList.toggle('on',x===b))});
+ $('g-amt').addEventListener('input',()=>{AMT=+$('g-amt').value||0;[...$('amts').children].forEach(x=>x.classList.toggle('on',+x.dataset.a===AMT))});
+ $('gvf').addEventListener('submit',async e=>{e.preventDefault();const m=$('gvmsg'),go=$('gvgo');m.textContent='';
+  const amount=Math.round(+$('g-amt').value||0);if(amount<INFO.min||amount>INFO.max){m.textContent=`Please choose an amount from $${INFO.min} to $${INFO.max}.`;return}
+  const bf=$('g-bf').value.trim(),bl=$('g-bl').value.trim(),be=$('g-be').value.trim(),re=$('g-re').value.trim();
+  if(!bf){m.textContent='Please type your first name.';$('g-bf').focus();return}if(!bl){m.textContent='Please type your last name.';$('g-bl').focus();return}
+  if(!/^\S+@\S+\.\S+$/.test(be)){m.textContent='Please enter your email for the receipt.';$('g-be').focus();return}
+  if(re&&!/^\S+@\S+\.\S+$/.test(re)){m.textContent="Please check the recipient's email.";$('g-re').focus();return}
+  go.disabled=true;go.textContent='One moment…';
+  try{const j=await call({action:'checkout',slug,amount,buyer_name:[bf,bl].join(' '),buyer_email:be,rf:$('g-rf').value.trim(),rl:$('g-rl').value.trim(),remail:re,message:$('g-msg').value.trim()});location.href=j.url}
+  catch(err){m.textContent=err.message;go.disabled=false;go.textContent='Continue To Payment'}});
+}
+async function init(){
+ if(!/^[a-z0-9-]{2,60}$/.test(slug)){return unavailable()}
+ try{INFO=await call({action:'info',slug})}catch(e){return unavailable()}
+ if(!INFO.enabled)return unavailable();
+ if(/^cs_(test|live)_/.test(done)){
+  document.documentElement.style.setProperty('--gv',INFO.accent||'#c12c7e');
+  app.innerHTML=`<div class="done"><div class="big">Thank you!</div><p class="note">Finishing up your voucher…</p></div>`;
+  try{const r=await call({action:'confirm',slug,session:done});
+   app.innerHTML=r.ok?`<div class="done"><div class="big">Your voucher is on its way 🎁</div><p>${r.email?`We emailed it to <b>${esc(r.email)}</b>.`:'Check your email for the voucher code.'} A receipt is in your inbox too.</p><p class="note">Paid $${((+r.amount||0)/100).toFixed(2)} to ${esc(INFO.name)}.</p></div>`:`<div class="done"><div class="big">Almost there</div><p>We haven't seen your payment finish yet. If you were charged, ${esc(INFO.name)} will send your voucher shortly.</p></div>`}
+  catch(e){app.innerHTML=`<div class="done"><div class="big">Thank you!</div><p>Your payment went through. If you don't get an email in a few minutes, please contact ${esc(INFO.name)}.</p></div>`}
+  return}
+ draw();
+}
+init();
+}
+</script>
+</body>
+</html>
