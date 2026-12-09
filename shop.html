@@ -1308,11 +1308,12 @@ function itemCard(it,i){let body="";
   body=`<div class="itiers">${it.tiers.map((tr,k)=>({tr,k})).reverse().map(({tr,k})=>{const sz=tierSize(tr),bd=TF_BADGE[(n-1-k)%TF_BADGE.length],rest=Object.values(tr.opts||{}).filter(v=>v&&v!==sz&&v!==shape);return `<div class="itr"><span class="tfb" style="background:${bd[0]};color:${bd[1]}">${esc(sz||(k+1))}</span><span>${rest.length?rest.map(v=>esc(v)).join(" · "):'<i class="nset">Flavors not picked yet</i>'}</span></div>`}).join("")}</div>`}
  else{const l=itemLines(it);if(l.length)body=`<p class="ilines">${l.map(esc).join("<br>")}</p>`}
  return `<div class="item ic2"><div class="top"><b>${esc(itemTitle(it))}${+it.qty>1?` <span class="iq">× ${esc(it.qty)}</span>`:""}</b><span class="price">${money(itemSub(it)+itemTax(it))}</span></div>${body}<div class="iacts"><button type="button" data-a="editItem" data-i="${i}">${IC_ED}Edit</button>${it.discount?"":`<button type="button" data-a="dupItem" data-i="${i}">${IC_DUP}Duplicate</button>`}<button type="button" class="rm" data-a="delItem" data-i="${i}">${IC_DEL}Remove</button></div></div>`}
-function itemLines(it){
+function optTag(it,g,v,on){if(!on||!v)return v;const t=ptype(it.typeId),sg=sizeGrp(t),gr=t&&t.groups.find(x=>x.name===g),p=gr&&gr.prices?+gr.prices[v]:0;return p>0&&!(sg&&sg.name===g)?`${v} (+${money(p)})`:v}
+function itemLines(it,priced){
  if(it.discount)return[it.discount.kind==="%"?`${+it.discount.value}% off`:`${money(it.discount.value)} off`];
  const t=ptype(it.typeId);
- if(it.tiers)return tierLines(it);
- const l=[Object.values(it.opts||{}).filter(Boolean).join(" · ")];if(it.notes&&!/^untitled cake( · \d+ servings)?$/i.test(String(it.notes).trim()))l.push(`“${it.notes}”`);return l.filter(Boolean);
+ if(it.tiers)return tierLines(it,priced);
+ const l=[Object.entries(it.opts||{}).filter(([,v])=>v).map(([g,v])=>optTag(it,g,v,priced)).join(" · ")];if(it.notes&&!/^untitled cake( · \d+ servings)?$/i.test(String(it.notes).trim()))l.push(`“${it.notes}”`);return l.filter(Boolean);
 }
 /* ---------- Discounts ---------- */
 function applyDiscounts(o){if(!o||!o.items)return;const base=o.items.filter(x=>!x.discount).reduce((a,x)=>a+itemSub(x),0);
@@ -1328,8 +1329,8 @@ function openDiscount(i){const it=i!=null?draft.items[i]:null,d=it?it.discount:{
 const SIZE_RX=/^\s*\d+(\.\d+)?\s*(["”″]|in\b|inch)/i,SHAPE_RX=/^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
 const tierSize=tr=>Object.values((tr&&tr.opts)||{}).find(v=>SIZE_RX.test(String(v||"")))||"";
 // Tier details, top tier first, without the size and shape already in the title.
-function tierLines(it){const one=it.tiers.length===1,shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));
- return it.tiers.map((tr,i)=>({tr,i})).reverse().map(({tr,i})=>{const sz=tierSize(tr),rest=Object.values(tr.opts||{}).filter(v=>v&&v!==sz&&v!==shape);const bits=[...rest,tr.notes&&`“${tr.notes}”`].filter(Boolean).join(" · ");return one?bits:`${sz?sz+" Tier":"Tier "+(i+1)}: ${bits||"—"}`}).filter(Boolean)}
+function tierLines(it,priced){const one=it.tiers.length===1,shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));
+ return it.tiers.map((tr,i)=>({tr,i})).reverse().map(({tr,i})=>{const sz=tierSize(tr),rest=Object.entries(tr.opts||{}).filter(([,v])=>v&&v!==sz&&v!==shape).map(([g,v])=>optTag(it,g,v,priced));const bits=[...rest,tr.notes&&`“${tr.notes}”`].filter(Boolean).join(" · ");return one?bits:`${sz?sz+" Tier":"Tier "+(i+1)}: ${bits||"—"}`}).filter(Boolean)}
 function itemTitle(it){if(it.discount)return it.discount.label||"Discount";if(it.tiers&&it.tiers.length){const sizes=it.tiers.map(tierSize);const shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));const noun=String(it.typeName||"Cake").replace(/s$/,"");
   if(sizes.every(Boolean))return `${sizes.slice().reverse().join("+")} ${shape?shape+" ":""}${shape&&new RegExp("\\b"+shape+"\\b","i").test(noun)?noun.replace(new RegExp("\\s*"+shape+"\\s*","i")," ").trim():noun}`.replace(/\s+/g," ").trim()}
  if(it.tiers){const first=it.tiers[0]?.opts||{};return `${it.tiers.length}-Tier ${Object.values(first)[1]||""} ${it.typeName.replace(/s$/,"")}`.replace(/\s+/g," ").trim().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase())}return it.typeName}
@@ -2372,7 +2373,7 @@ const PDF_TPL=["quote","invoice","autoinv","receipt","paythanks","payrem","remin
 const tplPdf=t=>!!t&&(t.pdf!=null?!!t.pdf:PDF_TPL.includes(t.base||t.id));
 function pdfDocData(o,key){const s=S.settings,d=s.doc||{},t=totals(o),isQ=key==="quote"||key==="nudge"||(o.kind==="Quote"&&!["invoice","autoinv","receipt","paythanks"].includes(key));
  return{title:isQ?(d.quoteTitle||"Quote"):(d.invoiceTitle||"Invoice"),no:String(o.no||""),issued:o.issued||isoD(new Date()),date:o.date||"",time:o.time?t12(o.time):"",customer:o.customer||"",email:o.email||"",phone:o.phone||"",handoff:o.handoff||"",
-  address:o.handoff==="Delivered"?(o.address||""):(pickupText(o)||""),items:(o.items||[]).map(it=>({name:itemTitle(it)||"Item",lines:itemLines(it),qty:+it.qty||1,price:+it.price||0})),
+  address:o.handoff==="Delivered"?(o.address||""):(pickupText(o)||""),items:(o.items||[]).map(it=>({name:itemTitle(it)||"Item",lines:itemLines(it,true),qty:+it.qty||1,price:+it.price||0})),
   sub:t.sub,tax:t.tax,fee:t.fee,total:t.total,paid:t.paid,balance:Math.max(0,t.bal),deposit:isQ&&!o.payFull?t.dep:0,biz:s.biz||"",contact:[s.phone,s.email].filter(Boolean).join(" · "),payNote:richText(d.payNote||""),footer:richText(s.footer||""),layout:d.pdfLayout||"band",
   notes:[(o.allergens||[]).length?"ALLERGY & INTOLERANCE ALERT: "+o.allergens.join(", "):"",cfNotes(o,isQ)].filter(Boolean).join("\n\n"),terms:[...polList().map(([t,h])=>({t,b:richText(h)})),...(d.showTerms&&s.terms?[{t:"Terms & Conditions",b:richText(s.terms)}]:[])].filter(x=>x.b)}}
 // Small JPEG copies of the order's inspiration photos for the PDF (only when "Show on Quote" is on for the order).
@@ -3393,7 +3394,7 @@ function docData(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
  return{v:1,kind:isQ?"quote":"invoice",title:isQ?L.quoteTitle:L.invoiceTitle,no:String(o.no||""),accent:L.accent,logo:(L.logo&&L.logo.length<180000)?L.logo:"",biz:s.biz||"",contact:[pickupShown(o)?s.address:"",s.phone,s.email].filter(Boolean).join(" · "),email:s.email||"",
   customer:o.customer||"",date:o.date?f(o.date):"",time:o.time?t12(o.time):"",event:e?.name||"",handoff:{Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipped"}[o.handoff]||"",address:o.handoff!=="Collected"?(o.address||""):pickupText(o),dlv:o.handoff==="Delivered"?{place:o.dlvType||"",contact:o.dlvWho==="other"?[o.dlvName,o.dlvPhone].filter(Boolean).join(" · "):""}:null,
   validLabel:isQ?"Valid Until":"Issued",validDate:f(isQ?isoD(exp):issued),stage:o.kind==="Order"?o.status:"",slug:(typeof RQ!=="undefined"&&RQ.biz&&RQ.biz.slug)||CLOUD.slug||"",iso:/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")?o.date:"",t24:/^\d{1,2}:\d{2}$/.test(o.time||"")?o.time:"",
-  items:o.items.map(it=>({title:itemTitle(it),lines:itemLines(it),qty:String(it.qty),price:money(it.price),total:money(itemSub(it))})),
+  items:o.items.map(it=>({title:itemTitle(it),lines:itemLines(it,true),qty:String(it.qty),price:money(it.price),total:money(itemSub(it))})),
   sub:money(t.sub),tax:t.tax?money(t.tax):"",fee:t.fee?money(t.fee):"",total:money(t.total),paid:t.paid?money(t.paid):"",depLabel:isQ?"Deposit to Book":"Deposit Due",dep:o.payFull?money(0):money(t.depLeft),full:!!o.payFull,bal:money(t.bal),sched:(()=>{const sc=o.status==="Cancelled"?[]:schedDue(o,t);return sc.length>1?sc.map(x=>({label:tcase(x.label),amt:Math.round(x.amt*100),due:x.due||""})):[]})(),
   images:(o.images||[]).filter(x=>String(x).startsWith("sb:")).map(x=>x.slice(3)),design:o.studio&&String((o.images||[])[0]||"").startsWith("sb:")?{name:String(o.studio.name||"").slice(0,80),rev:String(o.studio.rev||"").slice(0,20),servings:String(o.studio.servings||"").slice(0,10)}:null,notes:cfNotes(o,isQ),allergens:(o.allergens||[]).map(a=>String(a).slice(0,40)).slice(0,20),payNote:L.payNote||"",payLink:/^https:\/\/\S+$/.test(L.payLink||"")?L.payLink:"",
   terms:L.showTerms&&s.terms?s.terms:"",footer:s.footer||"",policies:polList().map(([t,h])=>({t,h})),cancelled:o.status==="Cancelled"?{at:o.cancel&&o.cancel.at||"",note:o.cancel&&o.cancel.clientNote||""}:null,paypal:s.paypalOn&&/^[A-Za-z0-9]{1,30}$/.test(s.paypalMe||"")?s.paypalMe:""}}
