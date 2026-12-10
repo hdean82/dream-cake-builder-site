@@ -6133,12 +6133,12 @@ Short example for "circus birthday": {"name":"Big top birthday","tiers":[{"d":10
 Client request:
 """${req}"""`}
 function aiToTheme(j,req){
- const tiers=(Array.isArray(j.tiers)?j.tiers:[]).slice(0,4).map(t=>{
+ const tiers=(Array.isArray(j.tiers)?j.tiers:[]).slice(0,4).map((t,i)=>{
   const o={d:AI_NUM(t.d,4,16,8),h:AI_NUM(t.h,3,7,4.2)};
   const col=AI_HEX(t.color);if(col)o.color=col;
   if(SHAPES[t.shape])o.shape=t.shape;
   if(TEXTURES[t.texture])o.texture=t.texture;
-  const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);if(pc0)o.printColor=pc0}
+  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=pc0||'#f3a6c0'}
   if(FINISHES[t.finish])o.finish=t.finish;
   o.top=BORDERS[t.top]?t.top:'none';o.bottom=BORDERS[t.bottom]?t.bottom:'none';
   o.side=SIDES[t.side]?t.side:'none';

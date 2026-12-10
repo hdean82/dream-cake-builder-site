@@ -54,6 +54,7 @@ How to read the photo:
 - drip: true only if a drip is visible, and give the drip color.
 - decor: each decoration you can see, with the closest key, its layout (cluster, crown, cascade and so on, from that decoration's list), and an honest count. Put decorations on the tier where they are. Use 6 to 20 pieces for flowers, fruit and sweets and 100 to 300 for sprinkles. Printed 3D models (keys starting with m_) are for figures, characters and keepsake toppers; use one only when it clearly matches, never for licensed characters or brands.
 - Anything you see that no allowed key matches (a licensed character, a logo, a scene, a special technique) goes in "unmatched". Never invent keys.
+- If a tier's "look" line mentions stripes, dots, checks or any pattern, that tier MUST have a non-null "print" and "printColor" (the stripe or dot color, never white unless the pattern really is white). A white edge or base does not make the tier white: color is the base between stripes.
 - Patterns painted or printed around a tier (stripes, polka dots, checks, gingham, chevron, cow spots) are NOT textures. Put them in "print" with one of: stripesV (vertical stripes), stripesH (horizontal), pinstripe, dots, confetti, checker, gingham, chevron, argyle, cow, leopard, zebra, and give "printColor" as the stripe or dot hex. Set the tier "color" to the base color between the stripes. Never put these in "texture". For multi-colored stripes, pick the two most prominent colors.
 - Give every decoration its real color from the photo as a hex value (candles, meringues, fruit, sprinkles). Use null only when the decoration has no color choice.
 - Artwork boxes must be tight: just the face or drawing itself, inside the tier's edges, with no background and none of the tier's rim.
@@ -146,7 +147,7 @@ Deno.serve(async (req) => {
       await setUsed(used);
       return reply(status === 429 ? 429 : 502, { error: status === 429 ? "Too many requests right now. Try again in a minute." : "The draft did not come out right. Try again, or add more detail." });
     }
-    try { console.log("cake-from-photo plan", JSON.stringify({ action, look: plan.look, understood: plan.understood, unmatched: plan.unmatched, tiers: (plan.tiers || []).map((t: any) => ({ d: t.d, texture: t.texture, side: t.side, art: t.art, decor: (t.decor || []).map((x: any) => x.type + ":" + x.count) })) }).slice(0, 3000)); } catch { /* logging only */ }
+    try { console.log("cake-from-photo plan", JSON.stringify({ action, look: plan.look, understood: plan.understood, unmatched: plan.unmatched, tiers: (plan.tiers || []).map((t: any) => ({ d: t.d, texture: t.texture, print: t.print, printColor: t.printColor, color: t.color, pipe: t.pipe, side: t.side, art: t.art, decor: (t.decor || []).map((x: any) => x.type + ":" + x.count) })) }).slice(0, 3000)); } catch { /* logging only */ }
     return reply(200, { plan, remaining: Math.max(0, limit - used - 1) });
   } catch (e) {
     console.error("cake-from-photo", String((e as any)?.message || e));
