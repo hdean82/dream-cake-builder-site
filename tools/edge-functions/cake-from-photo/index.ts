@@ -102,9 +102,9 @@ Deno.serve(async (req) => {
 
     const action = clean(body.action, 20) || "draft";
     if (action === "status") return reply(200, { allowed, configured: !!apiKey(), limit, remaining: allowed ? Math.max(0, limit - used) : 0 });
-    if (!allowed) return reply(403, { error: "AI drafts come with every plan." });
-    if (!apiKey()) return reply(503, { error: "AI drafts are not set up yet." });
-    if (used >= limit) return reply(429, { error: `You've used all ${limit} AI drafts for this month. More on the 1st.` });
+    if (!allowed) return reply(403, { error: "Piper comes with every plan." });
+    if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
+    if (used >= limit) return reply(429, { error: `You've used all ${limit} Piper drafts for this month. More on the 1st.` });
 
     const request = clean(body.request, 800);
     const L0 = (v: unknown) => typeof v === "string" && v.length > 0;
@@ -168,6 +168,6 @@ Deno.serve(async (req) => {
     return reply(200, { plan, remaining: Math.max(0, limit - used - 1) });
   } catch (e) {
     console.error("cake-from-photo", String((e as any)?.message || e));
-    return reply(500, { error: "AI drafts are unavailable right now." });
+    return reply(500, { error: "Piper is unavailable right now." });
   }
 });
