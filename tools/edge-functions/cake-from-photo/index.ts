@@ -93,7 +93,7 @@ Rules:
 - Drips: compare the drips. Set dripLength, dripSpacing (few = wide gaps, many = packed) and dripStyle (chunky = thick, teardrop = thin with a bead, fondant = a matte rolled fondant cap) when the draft's drips clearly differ from the photo.
 - Borders: set topSize or bottomSize when the piped border is clearly bigger or smaller in the photo. For a Rosettes border whose swirls alternate two colors in the photo, give the second color in topColor2 or bottomColor2.
 - smoother: true when the draft's frosting has much heavier ridges or texture than the photo.
-- Shrink figures that look far too big for the cake in the draft; grow ones that look far too small.
+- Shrink figures that look far too big for the cake in the draft; grow ones that look far too small. Pieces already sized from the photo ignore this, so do not spend fixes on them.
 - place: where the piece sits on top of its tier in the photo, as seen from the front. Use it to un-stack pieces that overlap or pile up in the draft, and to put the main figure in the center when it is in the center in the photo. Pieces that sit on the board or at the base of the real cake go to the nearest edge (front-left, right and so on). For a custom piece only: side-left, side-front and side-right press it flat on the tier's side wall facing the viewer; use them for cheeks beside a face, noses and buttons that the draft put on top or on a ledge.
 - A piece listed as pressed on the side wall stays there: do not give it a plain place such as left or front, and do not move cheeks off the face.
 - A custom piece lists how tall it is and its limit. Never grow it past that limit, and shrink candles or sticks that tower over the cake.
