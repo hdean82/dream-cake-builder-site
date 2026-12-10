@@ -4215,7 +4215,7 @@ function cornelliTile(x,N,seed){const lw=3.6,cell=2.5,G=Math.round(N/cell),occ=n
  x.stroke()}
 function drawPrint(x,kind,C,H,seed,col,col2,cols){const ink=(a=1,c=col)=>{x.globalAlpha=a;x.fillStyle=c;x.strokeStyle=c};const wrapX=(cx,ext,fn)=>{for(const s of[-C,0,C]){const X=cx+s;if(X+ext<0||X-ext>C)continue;fn(X)}};const blob=(cx,cy,rx,ry,wf,rot=0,n=72)=>{wrapX(cx,Math.max(rx,ry)*1.6,X=>{x.beginPath();for(let j=0;j<=n;j++){const f=j/n*2*PI,b=wf(f),px=Math.cos(f)*rx*b,py=Math.sin(f)*ry*b,qx=px*Math.cos(rot)-py*Math.sin(rot),qy=px*Math.sin(rot)+py*Math.cos(rot);j?x.lineTo(X+qx,cy+qy):x.moveTo(X+qx,cy+qy)}x.closePath();x.fill()})};
  if(kind==='cookie'){const q=rng(seed+11);for(let k=0,n=Math.round(C*H*5);k<n;k++){x.globalAlpha=.05+q()*.05;x.fillStyle=q()<.6?'#8a5a2b':'#fff3d6';const cx=q()*C,cy=q()*H,rr=.05+q()*.16;wrapX(cx,rr,X=>{x.beginPath();x.arc(X,cy,rr,0,2*PI);x.fill()})}
-  const g=1.45,N=Math.max(5,Math.round(C/g)),cu=C/N,rows=Math.ceil(H/g)+1;for(let j=-1;j<=rows;j++)for(let i=0;i<N;i++){if(q()<.3){q();q();q();q();q();continue}const cx=(i+.15+.7*q())*cu,cy=(j+.15+.7*q())*g,sz=q(),big=sz<.6,rx=big?.38+q()*.22:sz<.9?.2+q()*.1:.09+q()*.05,ry=rx*(.75+q()*.3),ph=q()*6.28,rot=q()*PI;
+  const g=1.8,N=Math.max(4,Math.round(C/g)),cu=C/N,rows=Math.ceil(H/g)+1;for(let j=-1;j<=rows;j++)for(let i=0;i<N;i++){if(q()<.3){q();q();q();q();q();continue}const cx=(i+.15+.7*q())*cu,cy=(j+.15+.7*q())*g,sz=q(),big=sz<.65,rx=big?.46+q()*.26:sz<.92?.24+q()*.1:.11+q()*.05,ry=rx*(.75+q()*.3),ph=q()*6.28,rot=q()*PI;
    ink(1);blob(cx,cy,rx,ry,f=>1+(big?.2:.13)*Math.sin(3*f+ph)+(big?.1:.07)*Math.sin((big?4:5)*f+ph*2),rot,40);ink(.32,'#000');blob(cx+rx*.12,cy-ry*.18,rx*.8,ry*.7,()=>1,rot,24);ink(.3,'#fff');blob(cx-rx*.3,cy+ry*.3,rx*.26,ry*.2,()=>1,rot,16)}
   ink(1);for(let k=0,n=0;k<n;k++){const cx=q()*C,cy=q()*H,rr=.035+q()*.045;blob(cx,cy,rr,rr*(.7+q()*.4),f=>1+.15*Math.sin(3*f+k),q()*PI,14)}
   x.globalAlpha=1;return}
@@ -4239,7 +4239,7 @@ function drawPrint(x,kind,C,H,seed,col,col2,cols){const ink=(a=1,c=col)=>{x.glob
 const CANVAS_PRINTS=new Set(['cookie','stripesV','stripesH','pinstripe','gingham','checker','dots','confetti','chevron','argyle','zebra','leopard']);
 function patPrintMat(t,r,h,seed){
  const col=t.printColor||(t.print==='cookie'?'#4a2a17':'#1d1b1f'),col2=t.printColor2||(t.print==='leopard'?'#a8652c':col),R=Math.round(r*100)/100,H=Math.round(h*100)/100;
- return mkMat('print-v4:'+JSON.stringify([t.print,t.color,col,col2,t.printColors,t.finish,t.texture,R,H,seed,LITE]),()=>{
+ return mkMat('print-v5:'+JSON.stringify([t.print,t.color,col,col2,t.printColors,t.finish,t.texture,R,H,seed,LITE]),()=>{
   const C=2*PI*R,c=document.createElement('canvas'),W=LITE?2048:4096;c.width=W;c.height=Math.max(256,Math.min(LITE?1024:2048,Math.round(W*H/C)));
   const x=c.getContext('2d'),hh=c.height;x.fillStyle=t.color;x.fillRect(0,0,W,hh);x.save();x.beginPath();x.rect(0,(.065/H)*hh,W,hh);x.clip();
   x.setTransform(W/C,0,0,-hh/H,0,hh);
