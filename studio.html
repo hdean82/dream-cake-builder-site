@@ -6151,7 +6151,7 @@ function aiToTheme(j,req){
   const col=AI_HEX(t.color);if(col)o.color=col;
   if(SHAPES[t.shape])o.shape=t.shape;
   if(TEXTURES[t.texture])o.texture=t.texture;
-  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=PR==='cookie'?(AI_HEX(t.printColor)||'#4a2a17'):(pc0||'#f3a6c0');const pcs=(Array.isArray(t.stripeColors)?t.stripeColors:[]).map(AI_HEX).filter(Boolean).slice(0,4);if(pcs.length>1){o.printColors=pcs;o.printColor=pcs[0]}}
+  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}if((!t.print||t.print==='none'||t.print==='dots')&&/chocolate.?chip|cookie/i.test(String((j.look||[])[i]||''))){t.print='cookie';t.printColor=null}if(t.print==='cookie'&&Array.isArray(t.decor))t.decor=t.decor.filter(x=>x&&x.type!=='spheres');const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=PR==='cookie'?(AI_HEX(t.printColor)||'#4a2a17'):(pc0||'#f3a6c0');const pcs=(Array.isArray(t.stripeColors)?t.stripeColors:[]).map(AI_HEX).filter(Boolean).slice(0,4);if(pcs.length>1){o.printColors=pcs;o.printColor=pcs[0]}}
   if(FINISHES[t.finish])o.finish=t.finish;
   o.top=BORDERS[t.top]?t.top:'none';o.bottom=BORDERS[t.bottom]?t.bottom:'none';
   o.side=SIDES[t.side]?t.side:'none';
