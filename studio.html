@@ -4213,8 +4213,8 @@ function cornelliTile(x,N,seed){const lw=3.6,cell=2.5,G=Math.round(N/cell),occ=n
   if(pts.length>22)for(let i=1;i<pts.length;i++)seg(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]);
  }
  x.stroke()}
-function drawPrint(x,kind,C,H,seed,col,col2){const ink=(a=1,c=col)=>{x.globalAlpha=a;x.fillStyle=c;x.strokeStyle=c};const wrapX=(cx,ext,fn)=>{for(const s of[-C,0,C]){const X=cx+s;if(X+ext<0||X-ext>C)continue;fn(X)}};const blob=(cx,cy,rx,ry,wf,rot=0,n=72)=>{wrapX(cx,Math.max(rx,ry)*1.6,X=>{x.beginPath();for(let j=0;j<=n;j++){const f=j/n*2*PI,b=wf(f),px=Math.cos(f)*rx*b,py=Math.sin(f)*ry*b,qx=px*Math.cos(rot)-py*Math.sin(rot),qy=px*Math.sin(rot)+py*Math.cos(rot);j?x.lineTo(X+qx,cy+qy):x.moveTo(X+qx,cy+qy)}x.closePath();x.fill()})};
- if(kind==='stripesV'){const N=Math.max(8,Math.round(C/.75)),cu=C/N,cs=[col];if(col2&&col2!==col)cs.push(col2);const M=cs.length>1?Math.max(2,Math.round(N/2)*2):N;ink();for(let i=0;i<N;i++){x.fillStyle=cs[i%cs.length];x.fillRect((i+.25)*cu,-1,cu*.5,H+2)}return}
+function drawPrint(x,kind,C,H,seed,col,col2,cols){const ink=(a=1,c=col)=>{x.globalAlpha=a;x.fillStyle=c;x.strokeStyle=c};const wrapX=(cx,ext,fn)=>{for(const s of[-C,0,C]){const X=cx+s;if(X+ext<0||X-ext>C)continue;fn(X)}};const blob=(cx,cy,rx,ry,wf,rot=0,n=72)=>{wrapX(cx,Math.max(rx,ry)*1.6,X=>{x.beginPath();for(let j=0;j<=n;j++){const f=j/n*2*PI,b=wf(f),px=Math.cos(f)*rx*b,py=Math.sin(f)*ry*b,qx=px*Math.cos(rot)-py*Math.sin(rot),qy=px*Math.sin(rot)+py*Math.cos(rot);j?x.lineTo(X+qx,cy+qy):x.moveTo(X+qx,cy+qy)}x.closePath();x.fill()})};
+ if(kind==='stripesV'){const N=Math.max(8,Math.round(C/.75)),cu=C/N,cs=Array.isArray(cols)&&cols.length>1?cols:[col];if(cs.length===1&&col2&&col2!==col)cs.push(col2);const M=cs.length>1?Math.max(2,Math.round(N/2)*2):N;ink();for(let i=0;i<N;i++){x.fillStyle=cs[i%cs.length];x.fillRect((i+.25)*cu,-1,cu*.5,H+2)}return}
  if(kind==='stripesH'){const rows=Math.max(3,Math.round(H/.6)),cv=H/rows;ink();for(let j=0;j<rows;j++)x.fillRect(-1,(j+.25)*cv,C+2,cv*.5);return}
  if(kind==='pinstripe'){const N=Math.max(12,Math.round(C/.5)),cu=C/N;ink();for(let i=0;i<N;i++)x.fillRect((i+.5)*cu-.031,-1,.062,H+2);return}
  if(kind==='gingham'){const N=Math.max(8,Math.round(C/.6)),cu=C/N,rows=Math.max(3,Math.round(H/.6)),cv=H/rows;ink(.45);for(let i=0;i<N;i++)x.fillRect((i+.25)*cu,-1,cu*.5,H+2);for(let j=0;j<rows;j++)x.fillRect(-1,(j+.25)*cv,C+2,cv*.5);ink(1);for(let i=0;i<N;i++)for(let j=0;j<rows;j++)x.fillRect((i+.25)*cu,(j+.25)*cv,cu*.5,cv*.5);return}
@@ -4234,11 +4234,11 @@ function drawPrint(x,kind,C,H,seed,col,col2){const ink=(a=1,c=col)=>{x.globalAlp
 const CANVAS_PRINTS=new Set(['stripesV','stripesH','pinstripe','gingham','checker','dots','confetti','chevron','argyle','zebra','leopard']);
 function patPrintMat(t,r,h,seed){
  const col=t.printColor||'#1d1b1f',col2=t.printColor2||(t.print==='leopard'?'#a8652c':col),R=Math.round(r*100)/100,H=Math.round(h*100)/100;
- return mkMat('print-v1:'+JSON.stringify([t.print,t.color,col,col2,t.finish,t.texture,R,H,seed,LITE]),()=>{
+ return mkMat('print-v1:'+JSON.stringify([t.print,t.color,col,col2,t.printColors,t.finish,t.texture,R,H,seed,LITE]),()=>{
   const C=2*PI*R,c=document.createElement('canvas'),W=LITE?2048:4096;c.width=W;c.height=Math.max(256,Math.min(LITE?1024:2048,Math.round(W*H/C)));
   const x=c.getContext('2d'),hh=c.height;x.fillStyle=t.color;x.fillRect(0,0,W,hh);x.save();x.beginPath();x.rect(0,(.065/H)*hh,W,hh);x.clip();
   x.setTransform(W/C,0,0,-hh/H,0,hh);
-  try{drawPrint(x,t.print,C,H,seed,col,col2)}catch(e){console.error(e)}
+  try{drawPrint(x,t.print,C,H,seed,col,col2,t.printColors)}catch(e){console.error(e)}
   x.restore();x.setTransform(1,0,0,1,0,0);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;tex.anisotropy=8;tex.channel=1;
   const m=surfaceMat({...t,print:'none'},false).clone();m.color.set('#ffffff');m.map=tex;return warm(m,1.15);
@@ -6138,7 +6138,7 @@ function aiToTheme(j,req){
   const col=AI_HEX(t.color);if(col)o.color=col;
   if(SHAPES[t.shape])o.shape=t.shape;
   if(TEXTURES[t.texture])o.texture=t.texture;
-  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=pc0||'#f3a6c0';const pc2=AI_HEX(t.printColor2);if(pc2)o.printColor2=pc2}
+  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=pc0||'#f3a6c0';const pcs=(Array.isArray(t.stripeColors)?t.stripeColors:[]).map(AI_HEX).filter(Boolean).slice(0,4);if(pcs.length>1){o.printColors=pcs;o.printColor=pcs[0]}}
   if(FINISHES[t.finish])o.finish=t.finish;
   o.top=BORDERS[t.top]?t.top:'none';o.bottom=BORDERS[t.bottom]?t.bottom:'none';
   o.side=SIDES[t.side]?t.side:'none';
