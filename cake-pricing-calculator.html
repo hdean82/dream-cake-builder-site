@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>
+.calc{max-width:880px;margin:0 auto;padding:22px 24px 30px}
+.calc .kick{display:inline-block;font-size:13px;font-weight:600;color:var(--rose-ink);background:var(--rose-soft);border-radius:8px;padding:4px 10px}
+.calc h1{margin:10px 0 6px;font-size:clamp(28px,5vw,40px);line-height:1.1;text-transform:none}
+.calc .lead{color:var(--muted);font-size:16.5px;line-height:1.6;margin:0 0 16px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;align-items:start}
+@media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px;margin-bottom:12px}
+.box h2{font:600 16px Inter,sans-serif;margin:0 0 10px;text-transform:none}
+.box .sub{font-size:13px;color:var(--muted);margin:-6px 0 10px}
+.f{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.f span{font-weight:400;color:var(--muted);font-size:12px}
+.f input,.f select{font:inherit;font-weight:400;font-size:16px;padding:8px 10px;border:1px solid #e3c3d4;border-radius:8px;background:#fff;color:var(--ink);width:100%;min-height:40px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg2{display:flex;border:1px solid #e3c3d4;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.seg2 button{flex:1;border:0;background:#fff;font:inherit;font-size:14px;padding:8px;cursor:pointer;color:var(--ink)}
+.seg2 button+button{border-left:1px solid #e3c3d4}
+.seg2 button.on{background:var(--rose);color:#fff;font-weight:600}
+.tier{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f3eaf0}
+.tier b{font-size:13px;color:var(--muted);min-width:78px}
+.tier select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid #e3c3d4;border-radius:8px;min-height:36px;background:#fff}
+.tier .sv{font-size:13px;color:var(--muted);white-space:nowrap}
+.tier button{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;padding:4px}
+.addt{margin-top:8px;border:1px dashed #e3a8c7;background:#fffafc;color:var(--rose-ink);border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+details.helper summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--rose-ink)}
+details.helper[open] summary{margin-bottom:10px}
+.res{position:sticky;top:12px}
+.res .tot{font:600 36px Fraunces,Georgia,serif;color:var(--rose-ink);margin:2px 0}
+.res .per{font-size:14px;color:var(--muted)}
+.res .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f3eaf0;font-size:14px}
+.res .kv:last-child{border-bottom:0}
+.res .note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.res .btn{width:100%;margin-top:10px;min-height:42px}
+.res .minhit{font-size:13px;color:#8a4b00;background:#fff6e5;border:1px solid #f3dcae;border-radius:8px;padding:6px 10px;margin-top:8px}
+.cta2{margin-top:6px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.cta2 p{margin:0;max-width:480px;font-size:15px;line-height:1.6}
+.more{font-size:14px;color:var(--muted);margin-top:14px}
+#copied{font-size:13px;color:var(--teal);min-height:1em;margin-top:6px}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Cake Pricing Calculator · Dream Cake Builder</title>
+<link rel="canonical" href="https://www.dreamcakebuilder.com/cake-pricing-calculator">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dream Cake Builder">
+<meta property="og:title" content="Free Cake Pricing Calculator · Dream Cake Builder">
+<meta property="og:description" content="Free tiered cake pricing calculator for cake artists. Add tiers, pick wedding or party servings, set your price per serving and extras, and get a total you can quote.">
+<meta property="og:url" content="https://www.dreamcakebuilder.com/cake-pricing-calculator">
+<meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Free tiered cake pricing calculator for cake artists. Add tiers, pick wedding or party servings, set your price per serving and extras, and get a total you can quote.">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css">
+<style>
+.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--gap);align-items:start}
+.c-main{padding:20px 22px}
+.c-main h1{margin:4px 0 6px}
+.c-main .lead{color:var(--muted);font-size:16px;max-width:520px}
+.ways{display:grid;gap:8px;margin-top:14px}
+.way{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:var(--ink)}
+.way:hover{border-color:#e2b4ca;background:#fffafb}
+.way .wi{width:38px;height:38px;border-radius:10px;background:var(--rose-soft);color:var(--rose-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.way .wi svg{width:20px;height:20px}
+.way b{display:block}
+.way span{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.copy{margin-left:auto}
+.c-side{padding:16px 18px}
+.c-side h2{font-size:20px;margin-bottom:8px}
+.c-side ul{margin:0;padding-left:18px;color:var(--muted)}
+.c-side li{margin:4px 0}
+.c-side .note{font-size:13px;color:var(--muted);margin-top:10px}
+.cform{display:flex;flex-direction:column;gap:14px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.cform h2{font-size:20px;text-transform:none}
+.cform label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;text-transform:none}
+.cform label i{font-style:normal;font-weight:400;color:var(--muted)}
+.cform input,.cform select,.cform textarea{font:inherit;font-weight:400;font-size:16px;padding:11px 12px;border:1px solid #e3c3d4;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.cform textarea{resize:vertical;min-height:140px}
+.cform .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform .send{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cform .send .btn{min-height:46px;padding:0 22px;text-transform:none}
+#cStatus{font-size:14px}
+#cStatus.bad{color:#b3261e}#cStatus.good{color:#22703c}
+.cform .fine{font-size:12.5px;color:var(--muted)}
+.cform .acct{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.cform label.cb{flex-direction:row;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+.cform label.cb input{width:18px;height:18px;margin:0;accent-color:var(--rose);flex:0 0 auto}
+.cform .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.c-side .ways{margin-top:6px}
+.c-main h1{text-transform:none}
+@media (max-width:560px){.cform .row2{grid-template-columns:1fr}}
+#copied{font-size:13px;color:var(--teal);min-height:1em;margin-top:6px}
+@media (max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
+.way.beta{background:#fff3f8;border-color:#f3c4da}.way.beta .wi{background:#fff}.way.beta .wi img{width:26px;height:26px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Price a Tiered Cake", "description": "Free tiered cake pricing calculator for cake artists. Add tiers, pick wedding or party servings, set your price per serving and extras, and get a total you can quote.", "author": {"@type": "Organization", "name": "Dream Cake Builder"}, "publisher": {"@id": "https://www.dreamcakebuilder.com/#org"}, "datePublished": "2026-12-01", "mainEntityOfPage": "https://www.dreamcakebuilder.com/cake-pricing-calculator.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Free Cake Pricing Calculator","url":"https://www.dreamcakebuilder.com/cake-pricing-calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free tiered cake pricing calculator for cake artists. Add tiers, pick wedding or party servings, set your price per serving and extras, and get a total you can quote.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}</script>
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="index.html#how-it-works">How It Works</a>
+   <a href="studio.html">Studio</a>
+   <a href="shop.html#orders" data-team>Orders</a>
+   <a href="shop.html#calendar" data-team>Calendar</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+  </details>
+ </div>
+</header>
+
+<main class="band">
+<section class="calc card">
+ <span class="kick">Free Tool for Cake Artists</span>
+ <h1>Cake Pricing Calculator</h1>
+ <p class="lead">Add your tiers, set what you charge per serving and your extras, and get a total you can put on a quote. Nothing is saved or sent anywhere.</p>
+ <div class="cgrid">
+  <div>
+   <div class="box">
+    <h2>1. Your Tiers</h2>
+    <p class="sub">Round tiers, about 4" tall. Servings follow the Wilton chart.</p>
+    <div class="seg2" role="group" aria-label="Serving Size"><button type="button" data-st="wedding" class="on">Wedding Servings (1"×2")</button><button type="button" data-st="party">Party Servings (1.5"×2")</button></div>
+    <div id="tiers"></div>
+    <button type="button" class="addt" id="addT">＋ Add a Tier on Top</button>
+   </div>
+   <div class="box">
+    <h2>2. Your Base Price</h2>
+    <label class="f">Price per Serving ($)<span>For a plain cake in your standard flavors and buttercream.</span><input type="number" id="base" min="0" step="0.25" value="4.50" inputmode="decimal"></label>
+    <details class="helper"><summary>Not Sure? Work It Out From Your Costs</summary>
+     <div class="r2"><label class="f">Ingredients &amp; Supplies ($)<input type="number" id="hIng" min="0" step="1" placeholder="80" inputmode="decimal"></label><label class="f">Hours of Work<input type="number" id="hHrs" min="0" step="0.5" placeholder="8" inputmode="decimal"></label></div>
+     <div class="r2"><label class="f">Your Hourly Pay ($)<input type="number" id="hRate" min="0" step="1" placeholder="25" inputmode="decimal"></label><label class="f">Overhead (%)<span>Power, fees, equipment</span><input type="number" id="hOver" min="0" step="1" placeholder="15" inputmode="decimal"></label></div>
+     <label class="f">Profit (%)<span>Money for the business, on top of your pay</span><input type="number" id="hProf" min="0" step="1" placeholder="20" inputmode="decimal"></label>
+     <p class="sub" id="hOut" style="margin:0 0 8px"></p>
+     <button type="button" class="btn sm" id="hUse" hidden>Use This Price</button>
+    </details>
+   </div>
+   <div class="box">
+    <h2>3. Extras</h2>
+    <div class="r2"><label class="f">Premium Flavor or Filling<span>$ per serving</span><input type="number" id="prem" min="0" step="0.25" value="0" inputmode="decimal"></label><label class="f">Fondant or Special Finish<span>$ per serving</span><input type="number" id="fin" min="0" step="0.25" value="0" inputmode="decimal"></label></div>
+    <div class="r2"><label class="f">Decorations<span>Flowers, toppers, figures ($)</span><input type="number" id="deco" min="0" step="1" value="0" inputmode="decimal"></label><label class="f">Delivery &amp; Setup ($)<input type="number" id="dlv" min="0" step="1" value="0" inputmode="decimal"></label></div>
+    <label class="f">Your Minimum Price ($)<span>Optional. The total never goes below this.</span><input type="number" id="minp" min="0" step="1" value="0" inputmode="decimal"></label>
+   </div>
+  </div>
+  <aside class="box res" aria-live="polite">
+   <h2 id="rTitle">Your Cake</h2>
+   <div class="tot" id="rTot">$0.00</div>
+   <div class="per" id="rPer"></div>
+   <div id="rRows" style="margin-top:10px"></div>
+   <div id="rMin"></div>
+   <button type="button" class="btn primary" id="copy">Copy for a Quote</button>
+   <div id="copied" role="status"></div>
+   <p class="note">Example math, not a suggested price. Prices vary a lot by town, so start from your own costs and market.</p>
+  </aside>
+ </div>
+ <div class="cta2"><p><b>Tired of doing this math on every quote?</b> Dream Cake Builder prices each cake from your sizes and extras automatically, and your customer sees their cake in 3D before they say yes. We're building it with cake artists, and the beta is free.</p><a class="btn primary" href="beta#apply">Join the Free Beta</a></div>
+ <p class="more">Learn the method: <a href="how-to-price-a-tiered-cake.html">How to Price a Tiered Cake</a> · <a href="cake-deposit-policy.html">Cake Deposit Policies That Work</a></p>
+</section>
+</main>
+<script>
+(()=>{
+const CH={6:{wedding:12,party:12},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
+const $=id=>document.getElementById(id),num=id=>Math.max(0,parseFloat($(id).value)||0),money=n=>"$"+(Math.round(n*100)/100).toFixed(2);
+let style="wedding",tiers=[10,8,6];// bottom first
+function drawTiers(){const n=tiers.length;$("tiers").innerHTML=tiers.map((sz,i)=>({sz,i})).reverse().map(({sz,i})=>{const nm=n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":"Middle Tier";return `<div class="tier"><b>${nm}</b><select data-i="${i}" aria-label="${nm} size">${Object.keys(CH).map(k=>`<option value="${k}"${+k===sz?" selected":""}>${k}" Round</option>`).join("")}</select><span class="sv">${CH[sz][style]} servings</span>${n>1?`<button type="button" data-rm="${i}" aria-label="Remove ${nm}">Remove</button>`:"<span></span>"}</div>`}).join("");$("addT").hidden=n>=5}
+function calc(){const sv=tiers.reduce((a,s)=>a+CH[s][style],0),base=num("base"),prem=num("prem"),fin=num("fin"),deco=num("deco"),dlv=num("dlv"),minp=num("minp");
+ const rows=[["Base: "+sv+" × "+money(base),sv*base]];if(prem)rows.push(["Premium Flavor: "+sv+" × "+money(prem),sv*prem]);if(fin)rows.push(["Special Finish: "+sv+" × "+money(fin),sv*fin]);if(deco)rows.push(["Decorations",deco]);if(dlv)rows.push(["Delivery & Setup",dlv]);
+ let tot=rows.reduce((a,r)=>a+r[1],0);const hit=minp>tot&&tot>0;if(hit)tot=minp;
+ const name=tiers.slice().reverse().map(s=>s+'"').join("+");
+ $("rTitle").textContent=name+" Round · "+sv+" "+(style==="wedding"?"Wedding":"Party")+" Servings";
+ $("rTot").textContent=money(tot);$("rPer").textContent=sv?money(tot/sv)+" per serving":"";
+ $("rRows").innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><span>${money(r[1])}</span></div>`).join("");
+ $("rMin").innerHTML=hit?`<div class="minhit">Raised to your minimum of ${money(minp)}.</div>`:"";
+ window.__sum=[$("rTitle").textContent,...rows.map(r=>r[0]+" = "+money(r[1])),hit?"Minimum price applied":"","Total: "+money(tot)].filter(Boolean).join("\n")}
+function helper(){const ing=num("hIng"),h=num("hHrs"),r=num("hRate"),o=num("hOver"),p=num("hProf"),sv=tiers.reduce((a,s)=>a+CH[s][style],0);
+ if(!(ing||h*r)||!sv){$("hOut").textContent="";$("hUse").hidden=true;return}
+ const cost=(ing+h*r)*(1+o/100),price=cost*(1+p/100),per=Math.ceil(price/sv*4)/4;
+ $("hOut").textContent=`This cake costs about ${money(cost)} all in. With ${p}% profit that's ${money(price)}, or ${money(per)} per serving (rounded up).`;$("hUse").hidden=false;$("hUse").dataset.v=per.toFixed(2)}
+document.addEventListener("input",e=>{if(e.target.closest(".helper"))helper();calc()});
+document.addEventListener("change",e=>{const s=e.target.closest("select[data-i]");if(s){tiers[+s.dataset.i]=+s.value;drawTiers();helper();calc()}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.st){style=b.dataset.st;document.querySelectorAll("[data-st]").forEach(x=>x.classList.toggle("on",x===b));drawTiers();helper();calc()}
+ if(b.dataset.rm!=null){tiers.splice(+b.dataset.rm,1);drawTiers();helper();calc()}
+ if(b.id==="addT"){const top=tiers[tiers.length-1],sizes=Object.keys(CH).map(Number).filter(x=>x<top);tiers.push(sizes.length?sizes[sizes.length-1]:top);drawTiers();helper();calc()}
+ if(b.id==="hUse"){$("base").value=b.dataset.v;calc()}
+ if(b.id==="copy"){const t=window.__sum||"";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("copied").textContent="Copied. Paste it into your quote.").catch(()=>$("copied").textContent="Couldn't copy on this browser.")}});
+drawTiers();calc();
+})();
+</script>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made for creative cake artists.</span>
+  <nav aria-label="Footer"><a href="studio.html">Studio</a><a href="help.html">Help</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Beta Artists</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
+<script src="assets/dcb-site.js?v=m12" defer></script>
+</body>
+</html>
