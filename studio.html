@@ -4053,7 +4053,7 @@ window.__dcsBuild=()=>build();window.__goView=(k)=>goView(k,true);window.__dcsAd
 var fitTop=null;function cakeTop(){const b=new T.Box3().setFromObject(cake);return b.isEmpty()?0:b.max.y}
 function refitIfGrown(){if(!autoFit||thumbJob||fitTop===null)return;const t=cakeTop();if(Math.abs(t-fitTop)>.25)goView(autoFit)}
 // Printed patterns on a tier's side (fondant cut-outs or painted): cow spots, racing checks, polka dots. Returns 0..1 coverage.
-const PRINTS={none:'None',cow:'Cow Print',leopard:'Leopard',zebra:'Zebra',checker:'Checkered',gingham:'Gingham',dots:'Polka Dots',confetti:'Confetti Dots',stripesV:'Vertical Stripes',stripesH:'Horizontal Stripes',pinstripe:'Pinstripes',chevron:'Chevron',argyle:'Argyle Diamonds'};
+const PRINTS={none:'None',cow:'Cow Print',leopard:'Leopard',zebra:'Zebra',checker:'Checkered',gingham:'Gingham',dots:'Polka Dots',confetti:'Confetti Dots',stripesV:'Vertical Stripes',stripesH:'Horizontal Stripes',pinstripe:'Pinstripes',chevron:'Chevron',argyle:'Argyle Diamonds',cookie:'Chocolate Chip Cookie'};
 function printFn(kind,r,h,seed){const C=2*PI*r,fr=x=>x-Math.floor(x);
  const U=a=>fr(a/(2*PI)),band=(d,w)=>smooth(w+.03,w-.03,d);
  if(kind==='stripesV'){const N=Math.max(8,Math.round(C/.75));return(a,yy)=>band(Math.abs(fr(U(a)*N)-.5),.25)}
@@ -4214,6 +4214,10 @@ function cornelliTile(x,N,seed){const lw=3.6,cell=2.5,G=Math.round(N/cell),occ=n
  }
  x.stroke()}
 function drawPrint(x,kind,C,H,seed,col,col2,cols){const ink=(a=1,c=col)=>{x.globalAlpha=a;x.fillStyle=c;x.strokeStyle=c};const wrapX=(cx,ext,fn)=>{for(const s of[-C,0,C]){const X=cx+s;if(X+ext<0||X-ext>C)continue;fn(X)}};const blob=(cx,cy,rx,ry,wf,rot=0,n=72)=>{wrapX(cx,Math.max(rx,ry)*1.6,X=>{x.beginPath();for(let j=0;j<=n;j++){const f=j/n*2*PI,b=wf(f),px=Math.cos(f)*rx*b,py=Math.sin(f)*ry*b,qx=px*Math.cos(rot)-py*Math.sin(rot),qy=px*Math.sin(rot)+py*Math.cos(rot);j?x.lineTo(X+qx,cy+qy):x.moveTo(X+qx,cy+qy)}x.closePath();x.fill()})};
+ if(kind==='cookie'){const q=rng(seed+11);for(let k=0,n=Math.round(C*H*5);k<n;k++){x.globalAlpha=.05+q()*.05;x.fillStyle=q()<.6?'#8a5a2b':'#fff3d6';const cx=q()*C,cy=q()*H,rr=.05+q()*.16;wrapX(cx,rr,X=>{x.beginPath();x.arc(X,cy,rr,0,2*PI);x.fill()})}
+  const g=.95,N=Math.max(6,Math.round(C/g)),cu=C/N,rows=Math.ceil(H/g)+1;for(let j=-1;j<=rows;j++)for(let i=0;i<N;i++){if(q()<.22){q();q();q();q();q();continue}const cx=(i+.15+.7*q())*cu,cy=(j+.15+.7*q())*g,rx=.12+q()*.1,ry=rx*(.75+q()*.3),ph=q()*6.28,rot=q()*PI;
+   ink(1);blob(cx,cy,rx,ry,f=>1+.13*Math.sin(3*f+ph)+.07*Math.sin(5*f+ph*2),rot,40);ink(.32,'#000');blob(cx+rx*.12,cy-ry*.18,rx*.8,ry*.7,()=>1,rot,24);ink(.3,'#fff');blob(cx-rx*.3,cy+ry*.3,rx*.26,ry*.2,()=>1,rot,16)}
+  x.globalAlpha=1;return}
  if(kind==='stripesV'){const N=Math.max(8,Math.round(C/.75)),cu=C/N,cs=Array.isArray(cols)&&cols.length>1?cols:[col];if(cs.length===1&&col2&&col2!==col)cs.push(col2);const M=cs.length>1?Math.max(2,Math.round(N/2)*2):N;ink();for(let i=0;i<N;i++){x.fillStyle=cs[i%cs.length];x.fillRect((i+.25)*cu,-1,cu*.5,H+2)}return}
  if(kind==='stripesH'){const rows=Math.max(3,Math.round(H/.6)),cv=H/rows;ink();for(let j=0;j<rows;j++)x.fillRect(-1,(j+.25)*cv,C+2,cv*.5);return}
  if(kind==='pinstripe'){const N=Math.max(12,Math.round(C/.5)),cu=C/N;ink();for(let i=0;i<N;i++)x.fillRect((i+.5)*cu-.031,-1,.062,H+2);return}
@@ -4231,9 +4235,9 @@ function drawPrint(x,kind,C,H,seed,col,col2,cols){const ink=(a=1,c=col)=>{x.glob
    wrapX(cx,rx*1.8,X=>{let run=[];const flush=()=>{if(run.length<2){run=[];return}x.beginPath();run.forEach(([f],k)=>{const b=wob(f)*(1+tn(f)*.5),px=Math.cos(f)*rx*b,py=Math.sin(f)*ry*b;x[k?'lineTo':'moveTo'](X+px*Math.cos(ro)-py*Math.sin(ro),cy+px*Math.sin(ro)+py*Math.cos(ro))});for(let k=run.length-1;k>=0;k--){const f=run[k][0],b=wob(f)*(1-tn(f)*.5),px=Math.cos(f)*rx*b,py=Math.sin(f)*ry*b;x.lineTo(X+px*Math.cos(ro)-py*Math.sin(ro),cy+px*Math.sin(ro)+py*Math.cos(ro))}x.closePath();x.fill();run=[]};for(let k=0;k<=n;k++){const f=k/n*2*PI;if(inGap(f))flush();else run.push([f])}flush()});
    for(const[sx,sy,sr,sw]of spots){const px=sx*Math.cos(ro)-sy*Math.sin(ro),py=sx*Math.sin(ro)+sy*Math.cos(ro);blob(cx+px,cy+py,sr,sr,f=>1+.2*Math.sin(2*f+sw),0,32)}}return}
 }
-const CANVAS_PRINTS=new Set(['stripesV','stripesH','pinstripe','gingham','checker','dots','confetti','chevron','argyle','zebra','leopard']);
+const CANVAS_PRINTS=new Set(['cookie','stripesV','stripesH','pinstripe','gingham','checker','dots','confetti','chevron','argyle','zebra','leopard']);
 function patPrintMat(t,r,h,seed){
- const col=t.printColor||'#1d1b1f',col2=t.printColor2||(t.print==='leopard'?'#a8652c':col),R=Math.round(r*100)/100,H=Math.round(h*100)/100;
+ const col=t.printColor||(t.print==='cookie'?'#4a2a17':'#1d1b1f'),col2=t.printColor2||(t.print==='leopard'?'#a8652c':col),R=Math.round(r*100)/100,H=Math.round(h*100)/100;
  return mkMat('print-v1:'+JSON.stringify([t.print,t.color,col,col2,t.printColors,t.finish,t.texture,R,H,seed,LITE]),()=>{
   const C=2*PI*R,c=document.createElement('canvas'),W=LITE?2048:4096;c.width=W;c.height=Math.max(256,Math.min(LITE?1024:2048,Math.round(W*H/C)));
   const x=c.getContext('2d'),hh=c.height;x.fillStyle=t.color;x.fillRect(0,0,W,hh);x.save();x.beginPath();x.rect(0,(.065/H)*hh,W,hh);x.clip();
@@ -6145,7 +6149,7 @@ function aiToTheme(j,req){
   const col=AI_HEX(t.color);if(col)o.color=col;
   if(SHAPES[t.shape])o.shape=t.shape;
   if(TEXTURES[t.texture])o.texture=t.texture;
-  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=pc0||'#f3a6c0';const pcs=(Array.isArray(t.stripeColors)?t.stripeColors:[]).map(AI_HEX).filter(Boolean).slice(0,4);if(pcs.length>1){o.printColors=pcs;o.printColor=pcs[0]}}
+  if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=PR==='cookie'?(AI_HEX(t.printColor)||'#4a2a17'):(pc0||'#f3a6c0');const pcs=(Array.isArray(t.stripeColors)?t.stripeColors:[]).map(AI_HEX).filter(Boolean).slice(0,4);if(pcs.length>1){o.printColors=pcs;o.printColor=pcs[0]}}
   if(FINISHES[t.finish])o.finish=t.finish;
   o.top=BORDERS[t.top]?t.top:'none';o.bottom=BORDERS[t.bottom]?t.bottom:'none';
   o.side=SIDES[t.side]?t.side:'none';
