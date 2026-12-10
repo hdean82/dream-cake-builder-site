@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
       await setUsed(used);
       return reply(status === 429 ? 429 : 502, { error: status === 429 ? "Too many requests right now. Try again in a minute." : "The draft did not come out right. Try again, or add more detail." });
     }
+    try { console.log("cake-from-photo plan", JSON.stringify({ action, look: plan.look, understood: plan.understood, unmatched: plan.unmatched, tiers: (plan.tiers || []).map((t: any) => ({ d: t.d, texture: t.texture, side: t.side, art: t.art, decor: (t.decor || []).map((x: any) => x.type + ":" + x.count) })) }).slice(0, 3000)); } catch { /* logging only */ }
     return reply(200, { plan, remaining: Math.max(0, limit - used - 1) });
   } catch (e) {
     console.error("cake-from-photo", String((e as any)?.message || e));
