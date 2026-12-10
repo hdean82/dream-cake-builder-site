@@ -2697,12 +2697,12 @@ DECOR.unihorn={label:'Unicorn Horn and Ears',layouts:['cluster','crown'],layout:
 DECOR_ICONS.unihorn=di('<path d="M20 3l4 20h-8z" fill="#d4ae5a"/><path d="M9 14l5 10H7zM31 14l2 10h-7z" fill="#fbf7f1" stroke="#d4ae5a" stroke-width="1.5"/>');
 {const c=DECOR_CATS.find(x=>x.key==='signature');if(c)c.items.push('unihorn')}
 // ---- Piper's custom pieces: small shapes she assembles from building blocks when the Studio has no part ----
-const PIPER_SHAPES=['sphere','cone','cylinder','box','ring','heart','star','twist'];
+const PIPER_SHAPES=['sphere','cone','cylinder','box','ring','heart','star','twist','ribbon','tube','petal','ruffle','dome','drop'];
 function aiRecipe(raw){if(!raw||!Array.isArray(raw.parts))return null;const N=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d},parts=[];
- for(const p of raw.parts.slice(0,12)){if(!p||!PIPER_SHAPES.includes(p.shape))continue;const m=/^#?([0-9a-f]{6})$/i.exec(String(p.color||''));parts.push({shape:p.shape,color:m?'#'+m[1].toLowerCase():'#f3c1cf',finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',w:N(p.w,.05,4,.5),h:N(p.h,.05,4,.5),d:N(p.d,.05,4,N(p.w,.05,4,.5)),x:N(p.x,-3,3,0),y:N(p.y,0,5,.25),z:N(p.z,-3,3,0),rx:N(p.rx,-180,180,0),ry:N(p.ry,-180,180,0),rz:N(p.rz,-180,180,0)})}
- const top=piperH({parts});if(top>PIPER_MAXH){const k=PIPER_MAXH/top;for(const p of parts)for(const f of['w','h','d','x','y','z'])p[f]=+(p[f]*k).toFixed(3)}
+ for(const p of raw.parts.slice(0,16)){if(!p||!PIPER_SHAPES.includes(p.shape))continue;const m=/^#?([0-9a-f]{6})$/i.exec(String(p.color||''));parts.push({shape:p.shape,color:m?'#'+m[1].toLowerCase():'#f3c1cf',finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',w:N(p.w,.05,4,.5),h:N(p.h,.05,4,.5),d:N(p.d,.05,4,N(p.w,.05,4,.5)),x:N(p.x,-3,3,0),y:N(p.y,0,5,.25),z:N(p.z,-3,3,0),rx:N(p.rx,-180,180,0),ry:N(p.ry,-180,180,0),rz:N(p.rz,-180,180,0)});const L=parts[parts.length-1];if(p.shape==='ribbon'||p.shape==='tube'){const pts=(Array.isArray(p.pts)?p.pts:[]).filter(a=>Array.isArray(a)&&a.length>=3).slice(0,8).map(a=>[N(a[0],-4,4,0),N(a[1],0,5,0),N(a[2],-4,4,0)]);if(pts.length<2){parts.pop();continue}L.pts=pts;L.x=L.y=L.z=0;L.d=N(p.d,.02,1,p.shape==='ribbon'?.06:L.w)}if(p.shape==='petal'||p.shape==='ruffle'){L.curl=N(p.curl,-1,1,.3);L.d=N(p.d,.02,.3,.05)}}
+ const top=piperH({parts});if(top>PIPER_MAXH){const k=PIPER_MAXH/top;for(const p of parts){for(const f of['w','h','d','x','y','z'])p[f]=+(p[f]*k).toFixed(3);if(p.pts)p.pts=p.pts.map(a=>a.map(v=>+(v*k).toFixed(3)))}}
  return parts.length?{name:String(raw.name||'Custom piece').replace(/[<>]/g,'').slice(0,40),parts}:null}
-const PIPER_MAXH=4;function piperH(R){let t=0;for(const p of(R&&R.parts)||[])t=Math.max(t,(+p.y||0)+(+p.h||0)/2);return t}
+const PIPER_MAXH=4;function piperH(R){let t=0;for(const p of(R&&R.parts)||[]){if(p.pts)for(const a of p.pts)t=Math.max(t,(+a[1]||0)+(+p.w||0)/2);else t=Math.max(t,(+p.y||0)+(+p.h||0)/2)}return t}
 function piperSizeCap(x){if(x&&x.recipe){const H=piperH(x.recipe);if(H>0)x.size=Math.max(30,Math.min(x.size||100,Math.round(PIPER_MAXH*1.1/H*100)))}return x}
 // Fondant side designs: real sculpted sheets (ruffle layers, wrapped bands, torn wraps, a sweeping drape, freeform ruffles).
 const FSIDE={fruffles:1,fwraps:1,ftorn:1,fdrape:1,ffrills:1};
@@ -2739,6 +2739,13 @@ function piperShape(p){const D=PI/180;let g;
  else if(p.shape==='cylinder'){g=new T.CylinderGeometry(.5,.5,1,32,1);g.scale(p.w,p.h,p.d)}
  else if(p.shape==='box'){g=new T.BoxGeometry(1,1,1,2,2,2);g.scale(p.w,p.h,p.d)}
  else if(p.shape==='ring'){const tube=Math.min(p.h,p.w*.45)/2;g=new T.TorusGeometry(Math.max(.02,p.w/2-tube),tube,14,40);g.rotateX(PI/2);g.scale(1,1,p.d/p.w)}
+ else if(p.shape==='tube'||p.shape==='ribbon'){const cv=new T.CatmullRomCurve3(p.pts.map(a=>new V3(a[0],a[1],a[2])),false,'centripetal'),n=Math.max(12,p.pts.length*10);
+  if(p.shape==='tube')g=new T.TubeGeometry(cv,n,Math.max(.01,p.w/2),10,false);
+  else{const up=new V3(0,1,0),tg=new V3(),b=new V3(),nn=new V3(),pb=new V3(1,0,0),c=new V3();g=fSheet(n,1,(u,v,o)=>{cv.getPointAt(u,c);cv.getTangentAt(u,tg);b.crossVectors(tg,up);if(b.lengthSq()<.02)b.copy(pb);else{b.normalize();if(b.dot(pb)<0&&u>0)b.negate()}pb.copy(b);o.copy(c).addScaledVector(b,(v-.5)*p.w)},false,Math.max(.02,p.d))}}
+ else if(p.shape==='petal'){g=fSheet(14,12,(u,v,o)=>{const uu=u*2-1,hw=p.w/2*Math.pow(Math.sin(PI*Math.pow(.04+.96*v,.72)),.8);o.set(uu*hw,(v-.5)*p.h,p.curl*p.h*.55*v*v-.22*p.w*(1-uu*uu)*Math.sin(PI*v)*.6)},false,p.d)}
+ else if(p.shape==='ruffle'){g=fSheet(36,8,(u,v,o)=>{const al=(u-.5)*2.5,rr=p.h*Math.sin(v*PI/2);o.set(rr*Math.sin(al)*p.w/Math.max(.05,p.h)*.6,rr*Math.cos(al)-p.h/2,p.h*(.16*Math.sin(al*5.2)+.05*Math.sin(al*9.1))*Math.pow(v,1.5)+p.curl*p.h*.5*v*v)},false,p.d)}
+ else if(p.shape==='dome'){g=new T.SphereGeometry(.5,28,12,0,2*PI,0,PI/2);g.scale(p.w,p.h*2,p.d);g.translate(0,-p.h/2,0)}
+ else if(p.shape==='drop'){const pr=[];for(let k=0;k<=24;k++){const t=k/24;pr.push(new T.Vector2(.5*Math.sin(PI*Math.pow(t,.6))*(1-.3*t)+1e-4,t-.5))}g=new T.LatheGeometry(pr,28);g.scale(p.w,p.h,p.d)}
  else if(p.shape==='twist'){g=new T.CylinderGeometry(.03,.5,1,28,48);const a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+.2*Math.sin(2*Math.atan2(z,x)-(y+.5)*15)*(1-(y+.5)*.35);a.setX(i,x*k);a.setZ(i,z*k)}g.computeVertexNormals();g.scale(p.w,p.h,p.d)}
  else{const s=new T.Shape();if(p.shape==='heart'){s.moveTo(0,-.5);s.bezierCurveTo(-.15,-.3,-.5,-.1,-.5,.2);s.bezierCurveTo(-.5,.45,-.3,.5,-.2,.5);s.bezierCurveTo(-.08,.5,0,.42,0,.3);s.bezierCurveTo(0,.42,.08,.5,.2,.5);s.bezierCurveTo(.3,.5,.5,.45,.5,.2);s.bezierCurveTo(.5,-.1,.15,-.3,0,-.5)}else{for(let k=0;k<10;k++){const r=k%2?.21:.5,a=PI/2+k*PI/5;k?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}s.closePath()}
   g=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false,curveSegments:12});g.translate(0,0,-.5);g.scale(p.w,p.h,p.d)}
