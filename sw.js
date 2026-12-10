@@ -48,11 +48,20 @@ self.addEventListener('push', e => {
   const opts = { body: String(m.body || ''), icon: '/assets/app/icon-192.png', data: { url: typeof m.url === 'string' && m.url.charAt(0) === '/' ? m.url : '/shop' } };
   if (m.tag) opts.tag = String(m.tag);
   // Always show something, even if the options above are refused, so the phone never treats the push as silent.
-  e.waitUntil(self.registration.showNotification(title, opts).catch(() => self.registration.showNotification(title, { body: opts.body })));
+  e.waitUntil(self.registration.showNotification(title, opts).catch(() => self.registration.showNotification(title, { body: opts.body }))
+    .then(() => badge()));
 });
+// Red number on the app icon: how many notifications are waiting. Cleared when the app is opened.
+function badge() {
+  return self.registration.getNotifications().then(l => {
+    if (!self.navigator.setAppBadge) return;
+    return l.length ? self.navigator.setAppBadge(l.length) : self.navigator.clearAppBadge();
+  }).catch(() => {});
+}
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  e.waitUntil(badge());
   const url = new URL((e.notification.data && e.notification.data.url) || '/shop', self.location.origin);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const open = list.find(c => new URL(c.url).origin === self.location.origin && new URL(c.url).pathname.replace(/\.html$/, '') === url.pathname.replace(/\.html$/, ''));

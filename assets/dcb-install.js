@@ -9,6 +9,14 @@
     });
   }
 
+  // Opening the app clears the red number on its icon and the waiting notifications.
+  function clearBadge() {
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (e) {}
+    try { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(function (r) { return r.getNotifications(); }).then(function (l) { l.forEach(function (n) { n.close(); }); }).catch(function () {}); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') clearBadge(); });
+  window.addEventListener('load', clearBadge);
+
   var standalone = function () { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
   var iOS = function () { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
   var deferred = null;
