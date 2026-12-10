@@ -50,6 +50,6 @@ Built, needs a look: Remind Me Next Year. Today shows a "Remind Me Next Year" ca
 
 Built, needs two things: Support Help System. Public /help page (assets/help.json is the single source; the AI reads it live too). Edge function `support-draft` drafts a reply to each contact-form message and emails it to support@ with a Review And Send link (support-draft.html; nothing sends until approved; money, account and uncovered questions go to the owner untouched). Needs: the `support_drafts` table + `support_draft_kick` trigger on contact_messages (migration needs the owner's approval in Supabase) and an Anthropic key saved as a Supabase secret (ANTHROPIC_API_KEY or lowercase). Email sent to support@ arrives in Microsoft 365, so only contact-form messages get drafts for now. Stage 3 (ticket statuses) waits until after beta.
 
-Queued: sign in with Apple; optional 4:5 reels, daily inbox summary, customer import.
+Queued: sign in with Apple (needs the user's Apple Developer account); optional 4:5 reels. Daily summary already exists (shop-notify digest email + 8 AM push); customer import already exists.
 
 Next session starts with: the user's first request. Nothing else is in flight.
