@@ -6157,7 +6157,7 @@ function aiToTheme(j,req){
   o.side=SIDES[t.side]?t.side:'none';
   const pc=AI_HEX(t.pipe);if(pc)o.pipe=pc;
   if(t.drip){o.drip=true;o.dripColor=AI_HEX(t.dripColor)||'#f4ecdf';o.dripLen=55;if(t.dripKind==='fondant'||/fondant (cap|top|cover|drape)|not (a )?drip/i.test(String((j.look||[])[i]||''))){o.dripStyle='fondant';o.dripType='colored';o.dripLen=45}}
-  o.decor=(Array.isArray(t.decor)?t.decor:[]).filter(x=>DECOR[x?.type]).slice(0,5).map(x=>{const D=DECOR[x.type];return DC(x.type,(D.layouts||[]).includes(x.layout)?x.layout:D.layout,AI_NUM(x.count,1,D.max||40,D.count||8),{color:AI_HEX(x.color)||D.color||null,rot:AI_NUM(x.rot,-180,180,0)})});
+  o.decor=(Array.isArray(t.decor)?t.decor:[]).filter(x=>DECOR[x?.type]).slice(0,8).map(x=>{const D=DECOR[x.type];return DC(x.type,(D.layouts||[]).includes(x.layout)?x.layout:D.layout,AI_NUM(x.count,1,D.max||40,D.count||8),{color:AI_HEX(x.color)||D.color||null,rot:AI_NUM(x.rot,-180,180,0)})});
   return newTier(o.d,o.h,{texture:'smooth',...o});
  });
  if(!tiers.length)throw new Error('empty');
