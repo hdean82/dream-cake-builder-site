@@ -1571,7 +1571,7 @@ function sideOrder(){
 
 /* ---------- Item modal ---------- */
 function openItem(i){
- if(i!=null){M={i,item:clone(draft.items[i]),tier:0};renderItem();return}
+ if(i!=null){const it0=clone(draft.items[i]);M={i,item:it0,tier:Math.max(0,(it0.tiers||[]).length-1)};renderItem();return}
  const on=S.types.filter(t=>t.on),off=S.types.filter(t=>!t.on);
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Add an item</h2><p class="hint">Choose what you're adding to this order.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
  <div class="dbody">${miForOrder().length?`<p class="lbl" style="margin-top:10px">Menu Items</p><div class="tiles">${miForOrder().map(m=>`<button class="tile pktile" data-a="miPick" data-id="${esc(m.id)}"><span class="e">${(m.images||[])[0]?imgTag(m.images[0],""):tyIc(ptype(m.typeId)||{ic:"cake"})}</span>${esc(m.name)}<small>${esc(miFrom(m))}</small></button>`).join("")}</div>`:""}<p class="lbl" style="margin-top:${miForOrder().length?16:10}px">Build Your Own</p><div class="tiles">${on.map(t=>`<button class="tile" data-a="pickType" data-id="${esc(t.id)}"><span class="e">${tyIc(t)}</span>${esc(t.name)}</button>`).join("")}</div>
@@ -4527,7 +4527,7 @@ document.addEventListener("click",e=>{
   case"planClose":planner.open=false;renderItem();break;
   case"planUse":{const r=planTiers(+planner.guests,planner.style,planner.shape)[i];if(!r)break;const t=ptype(M.item.typeId);const sizeG=t.groups.find(x=>/size/i.test(x.name)),shapeG=t.groups.find(x=>/shape/i.test(x.name));const base=()=>Object.fromEntries(t.groups.filter(x=>!x.hidden).map(x=>[x.name,""]));
    const old=M.item.tiers;M.item.tiers=r.stack.map((x,k)=>{const tr=old[k]?clone(old[k]):{opts:base(),notes:""};tr.opts[sizeG.name]=x.l;if(shapeG){const sh=shapeG.items.find(v=>v.toLowerCase()===planner.shape.toLowerCase());if(sh&&!tr.opts[shapeG.name])tr.opts[shapeG.name]=sh}return tr});
-   M.tier=0;planner.open=false;renderItem();toast(`${r.n} tier${r.n>1?"s":""} set. Tier 1 is the bottom`);break}
+   M.tier=Math.max(0,M.item.tiers.length-1);planner.open=false;renderItem();toast(`${r.n} tier${r.n>1?"s":""} set. Tier 1 is the bottom`);break}
   case"psAdd":S.prepSteps.push({id:uid(),name:"New step",days:1});save();render();break;
   case"psDel":snap();S.prepSteps.splice(i,1);save();render();toast("Step removed",true);break;
   case"custTab":custTab=b.dataset.v;editCust=null;render();break;
