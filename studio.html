@@ -6194,7 +6194,8 @@ function aiOpts(){const lab=(k,v)=>k+'='+String(v||k).replace(/\s+/g,' ').slice(
  const mods=Object.entries(DECOR).filter(([k,v])=>v.model&&!v.hidden&&!(typeof deadModel==='function'&&deadModel(k))&&!/ pack$/i.test(v.label||'')).map(([k,v])=>k+' = '+String(v.label||k).replace(' (3D)','').slice(0,26)).join(', ');
  return{textures:Object.entries(TEXTURES).map(([k,v])=>lab(k,v)).join('; '),finishes:Object.keys(FINISHES).join(', '),borders:Object.keys(BORDERS).join(', '),sides:Object.keys(SIDES).join(', '),shapes:Object.keys(SHAPES).join(', '),boards:Object.keys(BOARDS).join(', '),decor:dec,models:mods}}
 function aiFinish(b){b.d.tiers.forEach(t=>(t.decor||[]).forEach(x=>{const D=DECOR[x.type];x.id=Math.random().toString(36).slice(2,8);x.seed=Math.floor(Math.random()*1e6);x.lit=true;if(D&&D.model){x.layout='cluster';x.center=true;x.count=Math.min(2,x.count||1)}}))}
-function aiBuildReview(box,b,spec,req,m){
+async function aiCropArt(file,a){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('x'));i.src=url});const W=im.naturalWidth,H=im.naturalHeight,pad=.03,x0=Math.max(0,(a.x-pad*a.w)*W),y0=Math.max(0,(a.y-pad*a.h)*H),x1=Math.min(W,(a.x+a.w*(1+pad))*W),y1=Math.min(H,(a.y+a.h*(1+pad))*H),cw=Math.max(8,x1-x0),ch=Math.max(8,y1-y0),k=Math.min(1,900/Math.max(cw,ch)),c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round(ch*k);const x=c.getContext('2d');x.drawImage(im,x0,y0,cw,ch,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)}catch{return null}finally{URL.revokeObjectURL(url)}}
+function aiBuildReview(box,b,spec,req,m,photo){
  const sw=c=>'<i class="ai2sw" style="background:'+c+'"></i>',tiers=b.d.tiers,rows=[...tiers].map((t,i)=>[t,i]).reverse();
  const add=h=>box.appendChild(el(h));
  add('<p class="plabel">What I Saw</p>');
@@ -6206,10 +6207,13 @@ function aiBuildReview(box,b,spec,req,m){
  if(um.length){const p=add('<p class="hint ai2um"></p>');p.textContent='Couldn\'t match (add these yourself): '+um.join(' · ')}
  const fx=add('<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><input id="aiFix" maxlength="160" placeholder="Something wrong? Example: top tier is pink, add a gold drip" style="flex:1 1 200px;min-width:0"><button class="btn" type="button" id="aiFixGo">Rebuild With This Note</button></div>');
  fx.querySelector('#aiFixGo').onclick=()=>{const n=fx.querySelector('#aiFix').value.trim();if(n.length<3)return;const rq=$('#aiReq');rq.value=((rq.value||'').trim()+' Correction: '+n).trim();$('#aiGo').click()};
+ const artN=(b.arts||[]).map((a,i)=>a?'Tier '+(rows.findIndex(([,j])=>j===i)+1):null).filter(Boolean);
+ if(photo&&artN.length){const p=add('<p class="hint"></p>');p.textContent='Artwork found on '+artN.join(' and ')+'. It is cut out of your photo and placed as an edible picture, which you can move and resize under Images. Use only artwork you made or are licensed to use.'}
  const bt=add('<button class="btn primary" type="button" style="margin-top:10px">Build This Cake</button>');
  bt.onclick=()=>{applyTheme({key:'ai_photo',name:b.name,tag:'AI Draft',blurb:'',character:false,d:b.d});
   commit(d=>{d.name=String(b.name||'AI Draft').slice(0,60)+' · AI Draft'});
   design.notes=(req?'Client request: '+req:'Built from a cake photo')+(um.length?'\n\nNot matched: '+um.join('; '):'');afterChange(false);
+  if(photo)(b.arts||[]).forEach(async(a,i)=>{if(!a)return;const du=await aiCropArt(photo,a);if(!du)return;const id=storeImage(du);commit(d=>{const t=d.tiers[i];if(!t)return;t.sideImg=id;t.sideImgMode='front';t.sideImgH=Math.max(.8,Math.min(t.h-.8,t.h*.8));t.sideImgY=0;t.sideImgRot=0;t.imgPaper='frosting'})});
   setTimeout(()=>{try{goView('three')}catch{}},400);m.classList.remove('on')}}
 function openAI(){
  let m=$('#aiModal');
@@ -6236,7 +6240,7 @@ function openAI(){
      const r=await fetch(CB.url+'/functions/v1/cake-from-photo',{method:'POST',headers:{apikey:CB.key,Authorization:'Bearer '+se.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'build',request:req,opts:aiOpts(),...(b64?{image:b64,mime:'image/jpeg'}:{}),...(b64&&b64b?{image2:b64b}:{})})});
      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'AI drafts are unavailable right now.');
      const spec=j.plan||{};let built;try{built=aiToTheme(spec,req)}catch{throw new Error('It could not read a cake from that. Try a clearer photo.')}
-     aiFinish(built);msg.textContent='';aiBuildReview(box,built,spec,req,m);go.disabled=false;return;
+     aiFinish(built);built.arts=(Array.isArray(spec.tiers)?spec.tiers:[]).slice(0,4).map(t=>{const a=t&&t.art;return a&&[a.x,a.y,a.w,a.h].every(v=>Number.isFinite(+v))&&+a.w>.03&&+a.h>.03?{x:+a.x,y:+a.y,w:+a.w,h:+a.h}:null});msg.textContent='';aiBuildReview(box,built,spec,req,m,photo);go.disabled=false;return;
     }else for(let at=0;at<2&&!plan;at++){try{const r=await sample(ai2Prompt(req,!!imgs.length)+(at?'\nIMPORTANT: reply with valid JSON only.':''),{cache:false,modelTier:'complex',...(imgs.length?{images:imgs}:{})});const j=ai2Parse(r.text||'');j.matches=(Array.isArray(j.matches)?j.matches:[]).filter(x=>THEMES.some(t=>t.key===x?.key)).slice(0,3);if(!j.matches.length)throw new Error('no theme matched');plan=j}catch(e){last=e;if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e}}
     if(!plan)throw last||new Error('no plan');plan._req=req;msg.textContent='';
     // review step
