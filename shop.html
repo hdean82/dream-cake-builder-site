@@ -566,7 +566,7 @@ h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-
 
 /* ===== Order page: header with status + ⋮ actions, at-a-glance facts, section icons ===== */
 .ohead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.jbar{position:sticky;top:0;z-index:18;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px;margin:0 0 8px;background:var(--bg);border-bottom:1px solid var(--line)}.jbar::-webkit-scrollbar{display:none}.jlbl{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-right:2px}.jbtn{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.jbtn:hover{border-color:var(--rose);color:var(--rose-ink)}.jbtn.pay{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}.oform>.card{scroll-margin-top:var(--jh,56px)}
+.jbar{position:sticky;top:0;z-index:18;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px;margin:0 0 8px;background:var(--bg);border-bottom:1px solid var(--line)}.jbar::-webkit-scrollbar{display:none}.jbtn{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.jbtn:hover{border-color:var(--rose);color:var(--rose-ink)}.jbtn.on{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}.oform>.card{scroll-margin-top:var(--jh,56px)}.qa{position:fixed;right:14px;bottom:84px;z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.qmain{border:1px solid var(--rose);background:var(--rose);color:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -8px #4b103d}.qmenu{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:170px}.qmenu[hidden]{display:none}.qitem{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 6px 16px -10px #4b103d}.qitem:hover{border-color:var(--rose);color:var(--rose-ink)}
 .otitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .otitle h1{margin:0}
 .ostat{font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--rose-soft);color:var(--rose-ink);text-transform:none}
@@ -1451,21 +1451,40 @@ ${d.items.length?`<div class="disrow"><button class="btn sm ghost" data-a="addDi
  ${historyHtml(d)}
  <div class="sticky"><button class="btn primary" data-a="saveOrder">${d.id?"Save changes":`Create ${d.kind.toLowerCase()}`}</button><button class="btn smore" type="button" data-a="stickyMore" aria-expanded="false">⋯ More</button><span class="ssec"><button class="btn" data-a="docPreview">👁 Preview & Print</button><button class="btn" data-a="jobSheet">📋 Job Sheet</button><button class="btn" data-a="compose">✉️ Email Customer</button>${d.id?`<button class="btn" data-a="shareQuick">🔗 Share Link</button>`:""}${d.studio?`<button class="btn" data-a="openStudio">🎂 Open in Studio</button>`:""}${d.id&&d.date?`<button class="btn" data-a="icsOne">📅 Add to Calendar</button>`:""}${d.id?`<button class="btn" data-a="dupOrder">⧉ Duplicate</button>`:""}${d.id&&d.status!=="Cancelled"?`<button class="btn danger" data-a="cxOpen">⊘ Cancel ${d.kind==="Quote"?"Quote":"Order"}</button>`:""}${d.id?`<button class="btn danger" data-a="ordDel">🗑 Delete ${d.kind==="Quote"?"Quote":"Order"}</button>`:""}<button class="btn" data-a="resetOrder">${d.id?"✕ Close":"Clear"}</button></span></div>
  </div>`;
- foldInit();jumpBar();
+ foldInit();orderTabs();
 }
-// Jump bar on the order form: one tap scrolls to a section (opens it if folded).
-function jumpBar(){const f=document.querySelector("#main .oform");if(!f||f.querySelector(".jbar"))return;
- const L={"customer":"Customer","order details":"Details","studio design":"Design","pickup or delivery":"Pickup","order items":"Items","inspiration photos":"Photos","allergens & safety":"Allergens","notes":"Notes","payments":"Payments"};
- const cards=[...f.querySelectorAll(":scope > .card")].map(c=>{const h=c.querySelector("h3");if(!h)return null;const t=(h.childNodes[1]?h.childNodes[1].textContent:h.textContent).trim().toLowerCase();return L[t]?[L[t],c]:null}).filter(Boolean);
- if(cards.length<3)return;
- const bar=document.createElement("nav");bar.className="jbar";bar.setAttribute("aria-label","Jump To Section");
- bar.innerHTML=`<span class="jlbl">Jump To</span>`+cards.map(([l],i)=>`<button type="button" class="jbtn${l==="Payments"?" pay":""}" data-j="${i}">${l}</button>`).join("");
- bar.addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(!b)return;const c=cards[+b.dataset.j][1];
-  if(c.classList.contains("folded")){const h=c.querySelector("h3");if(h)h.click()}
-  c.scrollIntoView({behavior:"smooth",block:"start"})});
- const h=f.querySelector(".ohead");(h||f.firstChild).insertAdjacentElement(h?"afterend":"beforebegin",bar);
+// Order form: one section at a time (tab bar) plus a floating Quick Actions button.
+let ORD_TAB="",ORD_TAB_KEY="";
+const ORD_GROUPS=[["Customer",["customer","allergens & safety"]],["Details",["order details","studio design","pickup or delivery","prep countdown"]],["Items",["order items","inspiration photos"]],["Notes",["notes"]],["Payments",["payments"]]];
+function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.querySelector(".jbar"))return;
+ const d=draft,key=d&&d.id?d.id:"new";if(key!==ORD_TAB_KEY){ORD_TAB_KEY=key;ORD_TAB=d&&d.id?"Items":"Customer"}
+ const cards=[...f.querySelectorAll(":scope > .card")];
+ cards.forEach(c=>{const h=c.querySelector("h3");if(!h)return;let t="";for(const n of h.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=n.textContent.trim().toLowerCase();break}}
+  const g=ORD_GROUPS.find(x=>x[1].includes(t));c.dataset.otab=g?g[0]:"Details"});
+ const names=ORD_GROUPS.map(g=>g[0]).filter(n=>cards.some(c=>c.dataset.otab===n));names.push("All");
+ if(!names.includes(ORD_TAB))ORD_TAB=names[0];
+ const bar=document.createElement("nav");bar.className="jbar";bar.setAttribute("aria-label","Order Sections");
+ bar.innerHTML=names.map(n=>`<button type="button" class="jbtn" data-t="${n}">${n}</button>`).join("");
+ const show=(n,scroll)=>{ORD_TAB=n;bar.querySelectorAll(".jbtn").forEach(b=>{const on=b.dataset.t===n;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+  cards.forEach(c=>{if(!c.dataset.otab)return;const vis=n==="All"||c.dataset.otab===n;c.style.display=vis?"":"none";if(vis&&n!=="All"&&c.classList.contains("folded")){c.classList.remove("folded");const h=c.querySelector("h3");if(h)h.setAttribute("aria-expanded","true")}});
+  if(scroll)bar.scrollIntoView({block:"start"})};
+ window.__showOrdTab=n=>{if(n!==ORD_TAB)show(n,false)};
+ bar.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)show(b.dataset.t,true)});
+ const h=f.querySelector(".ohead"),fl=f.querySelector(".flow");(h||f.firstChild).insertAdjacentElement(h?"afterend":"beforebegin",bar);
  const n=$("nav"),a=$("appbar");let top=0;[a,n].forEach(x=>{if(x&&getComputedStyle(x).position==="sticky"&&x.offsetHeight)top+=x.offsetHeight});
- bar.style.top=top+"px";f.style.setProperty("--jh",(top+44)+"px")}
+ bar.style.top=top+"px";f.style.setProperty("--jh",(top+44)+"px");
+ const q=document.createElement("div");q.className="qa";
+ q.innerHTML=`<div class="qmenu" hidden><button type="button" class="qitem" data-q="pay">＄ Record Payment</button><button type="button" class="qitem" data-q="item">＋ Add Item</button><button type="button" class="qitem" data-q="note">✎ Add Note</button>${d&&d.id?`<button type="button" class="qitem" data-q="inv">📄 Invoice</button>`:""}</div><button type="button" class="qmain" aria-expanded="false">⚡ Quick Actions</button>`;
+ const menu=q.querySelector(".qmenu"),mb=q.querySelector(".qmain"),close=()=>{menu.hidden=true;mb.setAttribute("aria-expanded","false")};
+ mb.addEventListener("click",()=>{menu.hidden=!menu.hidden;mb.setAttribute("aria-expanded",String(!menu.hidden))});
+ q.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;close();const a=b.dataset.q;
+  if(a==="pay"){ORD_TAB="Payments";PAY_OPEN=true;render();setTimeout(()=>{const x=$("p-amt");if(x){x.scrollIntoView({block:"center"});x.focus();x.select()}},60)}
+  else if(a==="item"){window.__showOrdTab("Items");openItem()}
+  else if(a==="note"){window.__showOrdTab("Notes");const x=$("o-notes");if(x){x.scrollIntoView({block:"center"});x.focus()}}
+  else if(a==="inv"){const x=document.querySelector('[data-a="docPreview"]');if(x)x.click()}});
+ document.addEventListener("click",e=>{if(!q.isConnected)return;if(!q.contains(e.target))close()});
+ f.appendChild(q);show(ORD_TAB,false)}
+if(!HTMLElement.prototype.__ordFocus){const _f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){const c=this.closest&&this.closest(".oform > .card[data-otab]");if(c&&c.style.display==="none"&&window.__showOrdTab)window.__showOrdTab(c.dataset.otab);return _f.call(this,o)};HTMLElement.prototype.__ordFocus=1}
 // Days before the event each auto payment is due. Final Payment Due (Settings) moves the last one; earlier ones space out before it.
 function payDays(i,n){const k=n-1,fd=S.settings.finalDays;if(n<=2)return fd!=null&&fd!==""?+fd:0;const last=fd!=null&&fd!==""?+fd:7;return last+(i===k?0:Math.round(28*(k-i)/k))}
 function schedCustom(o,t){const L=o.sched||[];let fixed=0;const amts=L.map(x=>{if(x.kind==="rest")return null;const a=x.kind==="pct"?Math.round(t.total*(+x.value||0))/100:(+x.value||0);fixed+=a;return a});const restN=amts.filter(a=>a==null).length;const rest=Math.max(0,t.total-fixed);return L.map((x,i)=>{const amt=amts[i]==null?Math.round(rest/Math.max(1,restN)*100)/100:amts[i];return{id:x.id,label:x.type||"Payment",amt,due:x.due||null,remind:x.remind!==false,when:x.due?"By "+new Date(x.due+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"No Date Yet"}})}
