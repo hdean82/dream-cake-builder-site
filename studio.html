@@ -6214,7 +6214,7 @@ function aiBuildReview(box,b,spec,req,m){
 function openAI(){
  let m=$('#aiModal');
  if(!m){m=el(`<div class="modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="dialog ai2"><h2 id="aiTitle">AI Draft <span class="ai2beta">beta</span></h2>
-  <p class="hint">Add a photo of the cake you want, or paste the client's request (or both). The Studio starts from your closest hand-built theme, and you review every change before anything is built. Everything stays editable.</p>
+  <p class="hint">Add a photo of the cake you want, or paste the client's request (or both). The AI reads the cake tier by tier, you review what it saw, and then the Studio builds it from its own parts. Everything stays editable.</p>
   <textarea id="aiReq" rows="4" style="width:100%;margin-top:8px" placeholder="Optional with a photo. Example: 3 tier blush and gold wedding cake, sugar roses, gold drip"></textarea>
   <div class="ai2photo"><label class="btn sm" style="cursor:pointer">📷 Add Cake Photo<input type="file" accept="image/*" id="aiPhoto" hidden></label><img id="aiPrev" alt="" hidden><button type="button" class="btn sm" id="aiPhotoX" hidden>Remove Photo</button></div>
   <div class="row" style="margin-top:10px;gap:8px"><button class="btn primary" id="aiGo">Read The Photo Or Request</button><button class="btn" data-close>Close</button></div>
