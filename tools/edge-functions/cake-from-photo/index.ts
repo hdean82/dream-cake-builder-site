@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
     if (img && !/^[A-Za-z0-9+/=]+$/.test(img)) return reply(400, { error: "That photo could not be read." });
     if (!["draft", "build"].includes(action)) return reply(400, { error: "Unknown action." });
     if (!img && request.length < 6) return reply(400, { error: "Add a photo or describe the cake." });
-    if (!build && !themes) return reply(400, { error: "Missing theme list." });
+    if (action !== "build" && !themes) return reply(400, { error: "Missing theme list." });
     if (action === "build" && !L0(o0.textures)) return reply(400, { error: "Missing option lists." });
 
     const build = action === "build";
