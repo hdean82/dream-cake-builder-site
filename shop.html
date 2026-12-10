@@ -1120,6 +1120,17 @@ i.dot{width:13px;height:12px;border-radius:0;box-shadow:none;-webkit-mask:url("d
 /* One button shape: soft rounded rectangles, no round pills */
 html body .otabs button,html body .otabs a,html body #main .tabseg button,html body #main .tabseg a,html body .ccount button,html body .seg button,html body .seg a,html body #main .seg button,.rqquick .chip,.rfready .chip,.ntchip,.achip,button.chip,a.chip,.chips button,.qchips button{border-radius:10px!important}
 .seg{border-radius:12px!important}
+/* sleek customer pages */
+.custcard{padding:10px 12px;gap:10px;border-radius:10px}.custcard:hover{transform:none;box-shadow:none}
+.cav{width:36px;height:36px;font-size:13px}.custcard .t{font-size:14.5px}.custcard .d{font-size:12.5px}
+.cav.big{width:44px;height:44px;font-size:15px}.chead h1{font-size:20px}
+.cpage .card{padding:12px 14px;margin-bottom:10px;border-radius:10px;box-shadow:none}
+.cpage .card h3{font-size:14.5px;margin:0 0 6px}
+.cpage .field{margin:6px 0}.cpage .field label{font-size:12px;margin-bottom:3px}
+.cpage input:not([type=checkbox]):not([type=radio]),.cpage select{min-height:36px;font-size:14px;padding:6px 10px;border-radius:8px}
+.cpage textarea{font-size:14px;min-height:56px}
+.cpage .hint{font-size:12.5px}.cpage .kv{padding:4px 0;font-size:13.5px}
+.cpage .btn.sm{min-height:32px;font-size:12.5px;border-radius:8px}
 /* sleek order item rows */
 .ic2 .top{padding:9px 12px 4px}
 .ic2 .top b{font:600 14.5px Inter,sans-serif}
@@ -3305,7 +3316,7 @@ function vCustomers(){
   const mk=c.marker==="vip"?`<span class="mktag vip">${I_STAR} VIP</span>`:c.marker==="flag"?`<span class="mktag flag">${I_FLAG} Red flag</span>`:"";
   const prefs=CUST_MAIL.map(([k,l,d])=>{const skip=!!(c.emailSkip||{})[k],tpl=S.tpls.find(t=>t.id===k),off=!S.settings.autoSend||!tpl||tpl.on===false;return `<div class="eprow${off?" off":""}"><span class="t"><b>${l}</b><small>${d}${off?" · switched off for everyone":""}</small></span><label class="rad"><input type="radio" name="ep-${k}" data-ep="${k}" value="send"${skip?"":" checked"}${off?" disabled":""}><i></i><span class="sr">Send</span></label><label class="rad"><input type="radio" name="ep-${k}" data-ep="${k}" value="skip"${skip?" checked":""}${off?" disabled":""}><i></i><span class="sr">Skip</span></label></div>`}).join("")+yearRow(c);
   const today=isoD(new Date()),m0=today.slice(0,8)+"01",mEnd=isoD(new Date(+today.slice(0,4),+today.slice(5,7),0));if(!STMT.a||STMT.id!==c.id)STMT={id:c.id,a:m0,b:mEnd,unpaid:false};
-  $("main").innerHTML=`<div class="wrap"><div class="ctop"><button class="back" data-a="backCust" style="margin:0">‹ All customers</button><span class="sp"></span>${ed?`<button class="btn sm" data-a="custCancel">Cancel</button><button class="btn primary sm" data-a="custSave">Save</button>`:`<button class="btn sm" data-a="custEditOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Edit</button>`}</div>
+  $("main").innerHTML=`<div class="wrap cpage"><div class="ctop"><button class="back" data-a="backCust" style="margin:0">‹ All customers</button><span class="sp"></span>${ed?`<button class="btn sm" data-a="custCancel">Cancel</button><button class="btn primary sm" data-a="custSave">Save</button>`:`<button class="btn sm" data-a="custEditOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Edit</button>`}</div>
   ${c.blacklisted?`<div class="blbanner" role="alert"><span class="bli">${I_STOP}</span><div><b>Blacklisted</b><span>${esc(c.first||"This customer")} is not allowed to order${c.blReason?`: ${esc(c.blReason)}`:"."}${c.blAt?` <span class="note">Since ${esc(new Date(c.blAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))}</span>`:""}</span></div><button class="btn sm" data-a="blOff">Remove from blacklist</button></div>`:""}
   <div class="card chead"><span class="cav big" style="background:hsl(${hue} 70% 92%);color:hsl(${hue} 45% 32%)">${esc(ini)}</span><div class="bd"><h1>${esc(fullName(c)||"New customer")} ${mk}</h1><p class="hint" style="margin:2px 0 0">${st.n?`${st.n} order${st.n===1?"":"s"} · ${money(st.spent)} spent${st.last?` · last ${esc(new Date(st.last+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))}`:""}`:"No orders yet"}${c.imported?` · <span class="pill">Imported</span>`:""}</p>${(()=>{const fake={customerId:c.id,email:c.email,customer:fullName(c)},cr=creditsFor(fake,true);if(!cr.length)return"";const t=tdy(),live=cr.filter(x=>x.expires>=t&&(+x.amount-(+x.used||0))>0.004),bal=live.reduce((a,x)=>a+(+x.amount-(+x.used||0)),0);return `<p class="crline">🎁 ${bal>0.004?`<b>${money(bal)} store credit</b> · good until ${esc(fdShort(live[0].expires))}`:`No store credit left`}${cr.some(x=>x.expires<t&&(+x.amount-(+x.used||0))>0.004)?` · <span class="note">some expired</span>`:""}</p>`})()}</div></div>
   <div class="cpgrid${ed?" oform cedit":""}${ed&&!fullName(c)&&!st.n?" cnew":""}"><div class="ccol">
