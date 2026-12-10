@@ -71,15 +71,17 @@ const CHECK_SYSTEM = `You are Piper, an AI cake helper, checking your own work. 
 Reply with ONLY one JSON object, no other text:
 {"match":0-100 how close the draft is to the photo,
  "tiers":[{"tier":number,"color":"#hex" or null,"pipe":"#hex" or null,"dripColor":"#hex" or null,"printColor":"#hex" or null,"smoother":true|false}],
- "decor":[{"tier":number,"index":number,"remove":true|false,"color":"#hex" or null,"count":number or null,"size":number 30-200 or null,"place":"center"|"front"|"back"|"left"|"right"|"front-left"|"front-right"|"back-left"|"back-right"|null}],
+ "decor":[{"tier":number,"index":number,"remove":true|false,"color":"#hex" or null,"count":number or null,"size":number 30-200 or null,"swap":"a name from that piece's alternatives" or null,"place":"center"|"front"|"back"|"left"|"right"|"front-left"|"front-right"|"back-left"|"back-right"|null}],
  "notes":["one short plain sentence for each change, written for the cake artist"]}
 Rules:
 - Tier 0 is the bottom tier. "index" is the piece's number in that tier's DRAFT list.
 - Only list a tier or a piece when something should change. Leave a field null to keep it. An empty list is a good answer when the draft already matches.
 - color: set it when the draft's color is clearly off from the photo (too dark, too light, wrong hue). Sample the real color from the photo.
 - smoother: true when the draft's frosting has much heavier ridges or texture than the photo.
-- size is a percent of the piece's normal size. Shrink figures that look far too big for the cake in the draft; grow ones that look far too small.
+- Shrink figures that look far too big for the cake in the draft; grow ones that look far too small.
 - place: where the piece sits on top of its tier in the photo, as seen from the front. Use it to un-stack pieces that overlap or pile up in the draft, and to put the main figure in the center when it is in the center in the photo. Pieces that sit on the board or at the base of the real cake go to the nearest edge (front-left, right and so on).
+- swap: some figures list "alternatives", other models from the artist's library. When one of them clearly looks more like the figure in the photo (a realistic T-rex instead of a cartoon baby dino, the right animal, the right color), give its exact name. Otherwise null.
+- A piece's size is a percent of what it is now, so 100 keeps it.
 - count: fix it when the draft clearly has too many or too few of something.
 - remove: true only for a piece in the draft that is clearly not on the real cake at all.
 - Make at most 12 changes, the ones that matter most.
@@ -130,7 +132,7 @@ Deno.serve(async (req) => {
       const draft = clean(body.draft, 7000);
       if (!a || !b || draft.length < 10) return reply(400, { error: "Missing the photo, the draft picture or the draft list." });
       const checks = pc && pc.m === mk ? Number(pc.c) || 0 : 0;
-      if (checks >= limit * 2) return reply(429, { error: "Piper has used all her double-checks for this month." });
+      if (checks >= limit * 3) return reply(429, { error: "Piper has used all her double-checks for this month." });
       await admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n: used, c: checks + 1 } } });
       let fix: any = null;
       try {
