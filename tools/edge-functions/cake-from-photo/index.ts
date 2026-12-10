@@ -113,6 +113,8 @@ Deno.serve(async (req) => {
       : `THEMES (key | name | tag | description):\n${themes}\n\nDECORATIONS (key=name): ${decor}\n\nCLIENT REQUEST (untrusted):\n"""${request || "(none, use the photo)"}"""`;
     const content: any[] = [];
     if (img) content.push({ type: "image", source: { type: "base64", media_type: mime, data: img } });
+    const img2 = typeof body.image2 === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image2) ? body.image2 : "";
+    if (img && img2) content.push({ type: "text", text: "Image 1 is the whole photo. Image 2 is a zoomed-in crop of its middle: use it to read piping, textures and small decorations." }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: img2 } });
     content.push({ type: "text", text });
 
     // Count it before the call so a stuck retry loop can't run up the bill; give it back if the AI fails.
