@@ -1404,7 +1404,7 @@ function vOrder(){
  ${d.id?`<div class="card ofacts only-sm"><div class="kv"><span>Customer</span><span>${(()=>{const c=custFind(d);return c?`<button type="button" class="linkbtn custlink" data-a="custGo" data-id="${esc(c.id)}">${esc(d.customer||fullName(c))}</button>`:esc(d.customer||"—")})()}</span></div>${d.date?`<div class="kv"><span>Date</span><span>${esc(new Date(d.date+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}))}${d.time?" · "+esc(t12(d.time)):""}</span></div>`:""}${evt(d.eventId)?`<div class="kv"><span>Event</span><span><i class="dot" style="background:${esc(evt(d.eventId).color)}"></i> ${esc(evt(d.eventId).name)}</span></div>`:""}<div class="kv"><span>Total</span><span>${money(totals(d).total)}</span></div><div class="kv"><span>Balance due</span><span class="${totals(d).bal>0?"due":""}">${money(totals(d).bal)}</span></div>${creditBal(d)>0.004&&d.status!=="Cancelled"?`<div class="kv"><span>🎁 Store credit</span><span>${money(creditBal(d))}${totals(d).bal>0.004?` <button class="linkbtn" data-a="crUse">Use</button>`:""}</span></div>`:""}</div>`:""}${d.id?"":`<p class="lead">Fill in the customer and the date, then add the cakes and treats. The summary updates as you go.</p>`}
  <div class="card"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>Customer</h3>
   <div class="ogrid">${(()=>{const n=custSplit(d);return `<div class="field"><label for="o-customer">First Name <span class="req">*</span></label><input type="text" id="o-customer" autocomplete="off" value="${esc(n[0])}" placeholder="First name"><span class="note" style="display:block;margin-top:3px;font-size:12px">Start typing to pick a saved customer</span></div><div class="field"><label for="o-last">Last Name</label><input type="text" id="o-last" autocomplete="off" value="${esc(n[1])}" placeholder="Last name">`})()}<datalist id="custList">${S.customers.map(c=>`<option value="${esc(fullName(c))}">${esc([c.phone,c.email].filter(Boolean).join(" · "))}</option>`).join("")}</datalist>${d.customerId?`<p class="hint" style="margin:4px 0 0">Saved customer · ${S.orders.filter(o=>o.customerId===d.customerId&&o.id!==d.id).length} other order(s)</p>`:""}<div id="blWarn">${blWarnHtml(blMatch(d.customer,d.email,d.customerId))}</div></div>
-  <div class="field"><label for="o-phone">Phone</label><input type="tel" id="o-phone" required autocomplete="off" data-o="phone" value="${esc(d.phone)}"></div><div class="field"><label for="o-email">Email</label><input type="email" id="o-email" required data-o="email" value="${esc(d.email)}"></div></div>
+  <div class="field"><label for="o-phone">Phone</label><input type="tel" id="o-phone" required autocomplete="off" data-o="phone" value="${esc(d.phone)}"></div><div class="field"><label for="o-email">Email</label><input type="email" id="o-email" required autocomplete="off" data-o="email" value="${esc(d.email)}"></div></div>
  </div>
  <div class="card"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Order details</h3>
   <div class="ogrid"><div class="field"><label for="o-kind">This is a</label><select id="o-kind" data-o="kind">${["Quote","Order"].map(k=>`<option${d.kind===k?" selected":""}>${k}</option>`).join("")}</select></div>
@@ -1488,9 +1488,9 @@ function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.que
   else if(a==="item"){window.__showOrdTab("Items");openItem()}
   else if(a==="note"){window.__showOrdTab("Notes");const x=$("o-notes");if(x){x.scrollIntoView({block:"center"});x.focus()}}
   else if(a==="inv"){const x=document.querySelector('[data-a="docPreview"]');if(x)x.click()}});
- document.addEventListener("click",e=>{if(!q.isConnected)return;if(!q.contains(e.target))close()});
- f.appendChild(q);show(ORD_TAB,false);
- const place=()=>{if(!q.isConnected){clearInterval(tm);removeEventListener("resize",place);return}const st=document.querySelector("#main .sticky"),ex=document.querySelector('#main [data-a="stickyMore"][aria-expanded="true"]');q.style.display=ex?"none":"";if(ex)close();const r=st?st.getBoundingClientRect():null;q.style.bottom=(r&&r.top<innerHeight?Math.max(14,Math.round(innerHeight-r.top+10)):84)+"px"};
+ const outside=e=>{if(!q.isConnected){document.removeEventListener("click",outside);return}if(!q.contains(e.target))close()};document.addEventListener("click",outside);
+ document.querySelectorAll(".qa").forEach(x=>x.remove());document.body.appendChild(q);show(ORD_TAB,false);
+ const place=()=>{if(!q.isConnected||!document.querySelector("#main .oform")){q.remove();clearInterval(tm);removeEventListener("resize",place);return}const st=document.querySelector("#main .sticky"),ex=document.querySelector('#main [data-a="stickyMore"][aria-expanded="true"]');q.style.display=ex?"none":"";if(ex)close();const r=st?st.getBoundingClientRect():null;q.style.bottom=(r&&r.top<innerHeight?Math.max(14,Math.round(innerHeight-r.top+10)):84)+"px"};
  const tm=setInterval(place,300);addEventListener("resize",place);place()}
 if(!HTMLElement.prototype.__ordFocus){const _f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){const c=this.closest&&this.closest(".oform > .card[data-otab]");if(c&&c.dataset.optoff&&window.__revealOrdCard)window.__revealOrdCard(c);else if(c&&c.style.display==="none"&&window.__showOrdTab)window.__showOrdTab(c.dataset.otab);return _f.call(this,o)};HTMLElement.prototype.__ordFocus=1}
 // Days before the event each auto payment is due. Final Payment Due (Settings) moves the last one; earlier ones space out before it.
@@ -3182,22 +3182,24 @@ function fixCustomer(c){if(c.first==null&&c.last==null){const s=splitName(c.name
 S.customers.forEach(fixCustomer);
 const lc=v=>String(v||"").trim().toLowerCase();
 // Customer picker: our own suggestion list under the name boxes (iPad Safari hides datalist suggestions).
-function custCands(q){q=lc(q);if(!q)return[];const seen=new Set(),out=[];
- const hit=(name,phone,email)=>{const d=String(phone||"").replace(/\D/g,""),qd=q.replace(/\D/g,"");return lc(name).split(/\s+/).some(w=>w.startsWith(q))||lc(name).startsWith(q)||(lc(email).startsWith(q))||(qd.length>=3&&d.includes(qd))};
+function custCands(q,mode){q=lc(q);if(!q)return[];const seen=new Set(),out=[];
+ let hit=(name,phone,email)=>{const d=String(phone||"").replace(/\D/g,""),qd=q.replace(/\D/g,"");return lc(name).split(/\s+/).some(w=>w.startsWith(q))||lc(name).startsWith(q)||(lc(email).startsWith(q))||(qd.length>=3&&d.includes(qd))};
+ if(mode==="phone")hit=(name,phone)=>{const qd=q.replace(/\D/g,"");return qd.length>=3&&String(phone||"").replace(/\D/g,"").includes(qd)};
+ if(mode==="email")hit=(name,phone,email)=>q.length>=2&&lc(email).includes(q)&&lc(email)!==q;
  S.customers.forEach(c=>{const n=fullName(c);if(n&&hit(n,c.phone,c.email)){seen.add(lc(n));out.push({id:c.id,name:n,phone:c.phone||"",email:c.email||""})}});
  S.orders.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).forEach(o=>{const n=String(o.customer||"").trim();if(!n||seen.has(lc(n)))return;if(hit(n,o.phone,o.email)){seen.add(lc(n));out.push({id:"",name:n,phone:o.phone||"",email:o.email||""})}});
  return out.slice(0,6)}
 function custSugHide(){const b=$("custSug");if(b)b.remove()}
-function custSugShow(el){custSugHide();if(!draft)return;const q=el.id==="o-last"?[$("o-customer")?.value,el.value].filter(Boolean).join(" "):el.value;const L=custCands(q.trim());if(!L.length)return;
- const r=(el.closest(".grid2")||el).getBoundingClientRect(),box=document.createElement("div");box.id="custSug";box.setAttribute("role","listbox");
- box.style.cssText=`position:absolute;left:${r.left+scrollX}px;top:${el.getBoundingClientRect().bottom+scrollY+4}px;width:${r.width}px;z-index:80`;
+function custSugShow(el){custSugHide();if(!draft)return;const mode=el.id==="o-phone"?"phone":el.id==="o-email"?"email":"";const q=el.id==="o-last"?[$("o-customer")?.value,el.value].filter(Boolean).join(" "):el.value;const L=custCands(q.trim(),mode);if(!L.length)return;
+ const r=(mode?el:(el.closest(".grid2")||el)).getBoundingClientRect(),box=document.createElement("div");box.id="custSug";box.setAttribute("role","listbox");const bw=Math.min(Math.max(r.width,260),innerWidth-16),bl=Math.max(8,Math.min(r.left+scrollX,scrollX+innerWidth-bw-8));
+ box.style.cssText=`position:absolute;left:${bl}px;top:${el.getBoundingClientRect().bottom+scrollY+4}px;width:${bw}px;z-index:80`;
  box.innerHTML=L.map((c,i)=>`<button type="button" role="option" data-ci="${i}"><b>${esc(c.name)}</b><span>${esc([c.phone,c.email].filter(Boolean).join(" · ")||(c.id?"Saved customer":"From a past order"))}</span></button>`).join("");
  box.addEventListener("mousedown",e=>e.preventDefault());
  box.addEventListener("click",e=>{const bt=e.target.closest("[data-ci]");if(!bt)return;const c=L[+bt.dataset.ci];custSugHide();
   Object.assign(draft,{customer:c.name,customerId:c.id||null,phone:c.phone||draft.phone,email:c.email||draft.email});if((c.allergens||[]).length)draft.allergens=[...new Set([...(draft.allergens||[]),...c.allergens])];render();toast(c.id?"Customer picked":"Details filled from a past order")});
  document.body.appendChild(box)}
-document.addEventListener("input",e=>{const el=e.target;if(el.id==="o-customer"||el.id==="o-last")custSugShow(el)});
-document.addEventListener("focusout",e=>{if(e.target.id==="o-customer"||e.target.id==="o-last")setTimeout(custSugHide,150)});
+document.addEventListener("input",e=>{const el=e.target;if(el.id==="o-customer"||el.id==="o-last"||el.id==="o-phone"||el.id==="o-email")custSugShow(el)});
+document.addEventListener("focusout",e=>{if(["o-customer","o-last","o-phone","o-email"].includes(e.target.id))setTimeout(custSugHide,150)});
 
 function blMatch(name,email,id){return S.customers.find(c=>c.blacklisted&&((id&&c.id===id)||(email&&c.email&&lc(c.email)===lc(email))||(name&&lc(fullName(c))===lc(name))))}
 const I_STOP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>';
