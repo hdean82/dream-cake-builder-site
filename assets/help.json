@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-10",
  "items": [
   {
    "id": "sign-in",
@@ -50,6 +50,11 @@
    "id": "studio-3d",
    "q": "The Studio Shows A Message Instead Of The 3D Cake",
    "a": "The Studio draws cakes in 3D, which needs your browser's graphics support (WebGL). Try the latest Chrome, Edge, Safari or Firefox, make sure hardware acceleration is on in your browser settings, and reload the page. If you see a message instead of the cake, tell us your device and browser through the contact form so we can look into it."
+  },
+  {
+   "id": "piper",
+   "q": "Who Is Piper?",
+   "a": "Piper is the Studio's AI cake helper. In the Studio, open the Tiers tab and tap Upload Cake Photo, or tap Ask Piper at the top. She reads the photo tier by tier, shows you What Piper Saw, and then the Studio builds a 3D starting design from its own parts, so every piece stays editable. Piper is an AI and still in beta, so she can miss or mix up details. Treat her draft as a starting point and adjust it. Tap Piper's Cake Notes to bring her last notes back. You get 30 Piper drafts a month."
   },
   {
    "id": "calendar",
