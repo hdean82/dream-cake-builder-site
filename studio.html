@@ -6186,6 +6186,27 @@ function ai2Build(plan,ch){const th=THEMES.find(t=>t.key===ch.theme);if(!th)retu
 function ai2Themes(){return THEMES.filter(t=>t&&t.key&&t.d).map(t=>t.key+' | '+t.name+' | '+(t.tag||'')+' | '+String(t.blurb||'').slice(0,90)).join('\n').slice(0,23000)}
 function ai2Decor(){return Object.entries(DECOR).filter(([k,v])=>!v.hidden&&!(typeof deadModel==='function'&&deadModel(k))&&!/ pack$/i.test(v.label||'')).map(([k,v])=>k+'='+String(v.label||k).replace(' (3D)','').slice(0,28)).join('; ').slice(0,7900)}
 async function aiPhotoB64(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('That photo could not be opened. Try a JPG or PNG.'));i.src=url});const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82).split(',')[1]}finally{URL.revokeObjectURL(url)}}
+// Full build from a photo: the AI reads every tier, and the Studio builds it from its own parts.
+function aiOpts(){const lab=(k,v)=>k+'='+String(v||k).replace(/\s+/g,' ').slice(0,26);
+ const dec=Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden).map(([k,v])=>k+'('+(v.layouts||[]).join('/')+')').join(', ');
+ const mods=Object.entries(DECOR).filter(([k,v])=>v.model&&!v.hidden&&!(typeof deadModel==='function'&&deadModel(k))&&!/ pack$/i.test(v.label||'')).map(([k,v])=>k+' = '+String(v.label||k).replace(' (3D)','').slice(0,26)).join(', ');
+ return{textures:Object.entries(TEXTURES).map(([k,v])=>lab(k,v)).join('; '),finishes:Object.keys(FINISHES).join(', '),borders:Object.keys(BORDERS).join(', '),sides:Object.keys(SIDES).join(', '),shapes:Object.keys(SHAPES).join(', '),boards:Object.keys(BOARDS).join(', '),decor:dec,models:mods}}
+function aiFinish(b){b.d.tiers.forEach(t=>(t.decor||[]).forEach(x=>{const D=DECOR[x.type];x.id=Math.random().toString(36).slice(2,8);x.seed=Math.floor(Math.random()*1e6);x.lit=true;if(D&&D.model){x.layout='cluster';x.center=true;x.count=Math.min(2,x.count||1)}}))}
+function aiBuildReview(box,b,spec,req,m){
+ const sw=c=>'<i class="ai2sw" style="background:'+c+'"></i>',tiers=b.d.tiers,rows=[...tiers].map((t,i)=>[t,i]).reverse();
+ const add=h=>box.appendChild(el(h));
+ add('<p class="plabel">What I Saw</p>');
+ const sz=add('<p class="hint"></p>');sz.textContent='Sizes, top tier first: '+rows.map(([t])=>t.d+'"').join('+')+' · '+tiers.length+' tier'+(tiers.length>1?'s':'');
+ rows.forEach(([t,i],k)=>{const dn=(t.decor||[]).map(x=>x.count+' '+decName(x.type)).join(', ');const r=add('<div class="ai2opt" style="cursor:default"><span style="flex-direction:row;flex-wrap:wrap;align-items:center;display:flex;gap:4px"></span></div>').querySelector('span');
+  r.innerHTML='<b></b>'+sw(t.color)+(t.drip?' drip '+sw(t.dripColor||'#f4ecdf'):'');r.querySelector('b').textContent='Tier '+(k+1)+' ('+t.d+'"): ';const tx=document.createElement('span');tx.textContent=' '+[TEXTURES[t.texture]||'Smooth',t.side&&t.side!=='none'?SIDES[t.side]:'',dn].filter(Boolean).join(' · ');r.appendChild(tx)});
+ const und=(spec.understood||[]).map(x=>String(x).slice(0,80)).slice(0,8),um=(spec.unmatched||[]).map(x=>String(x).slice(0,100)).slice(0,6);
+ if(und.length){const p=add('<p class="hint ai2und"></p>');p.textContent='Understood: '+und.join(' · ')}
+ if(um.length){const p=add('<p class="hint ai2um"></p>');p.textContent='Couldn\'t match (add these yourself): '+um.join(' · ')}
+ const bt=add('<button class="btn primary" type="button" style="margin-top:10px">Build This Cake</button>');
+ bt.onclick=()=>{applyTheme({key:'ai_photo',name:b.name,tag:'AI Draft',blurb:'',character:false,d:b.d});
+  commit(d=>{d.name=String(b.name||'AI Draft').slice(0,60)+' · AI Draft'});
+  design.notes=(req?'Client request: '+req:'Built from a cake photo')+(um.length?'\n\nNot matched: '+um.join('; '):'');afterChange(false);
+  setTimeout(()=>{try{goView('three')}catch{}},400);m.classList.remove('on')}}
 function openAI(){
  let m=$('#aiModal');
  if(!m){m=el(`<div class="modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="dialog ai2"><h2 id="aiTitle">AI Draft <span class="ai2beta">beta</span></h2>
@@ -6208,9 +6229,10 @@ function openAI(){
    try{
     let plan=null,last=null;
     if(se){const b64=photo?await aiPhotoB64(photo):null;
-     const r=await fetch(CB.url+'/functions/v1/cake-from-photo',{method:'POST',headers:{apikey:CB.key,Authorization:'Bearer '+se.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'draft',request:req,themes:ai2Themes(),decor:ai2Decor(),...(b64?{image:b64,mime:'image/jpeg'}:{})})});
+     const r=await fetch(CB.url+'/functions/v1/cake-from-photo',{method:'POST',headers:{apikey:CB.key,Authorization:'Bearer '+se.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'build',request:req,opts:aiOpts(),...(b64?{image:b64,mime:'image/jpeg'}:{})})});
      const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'AI drafts are unavailable right now.');
-     plan=j.plan||{};plan.matches=(Array.isArray(plan.matches)?plan.matches:[]).filter(x=>THEMES.some(t=>t.key===x?.key)).slice(0,3);if(!plan.matches.length)throw new Error('No theme matched. Try adding more detail.');
+     const spec=j.plan||{};let built;try{built=aiToTheme(spec,req)}catch{throw new Error('It could not read a cake from that. Try a clearer photo.')}
+     aiFinish(built);msg.textContent='';aiBuildReview(box,built,spec,req,m);go.disabled=false;return;
     }else for(let at=0;at<2&&!plan;at++){try{const r=await sample(ai2Prompt(req,!!imgs.length)+(at?'\nIMPORTANT: reply with valid JSON only.':''),{cache:false,modelTier:'complex',...(imgs.length?{images:imgs}:{})});const j=ai2Parse(r.text||'');j.matches=(Array.isArray(j.matches)?j.matches:[]).filter(x=>THEMES.some(t=>t.key===x?.key)).slice(0,3);if(!j.matches.length)throw new Error('no theme matched');plan=j}catch(e){last=e;if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e}}
     if(!plan)throw last||new Error('no plan');plan._req=req;msg.textContent='';
     // review step
