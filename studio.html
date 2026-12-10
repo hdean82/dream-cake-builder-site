@@ -6193,7 +6193,7 @@ Design rules (follow them, they make the difference between a bland cake and a g
 Short example for "circus birthday": {"name":"Big top birthday","tiers":[{"d":10,"h":5,"shape":"round","color":"#fbf7f1","texture":"stripes","finish":"buttercream","top":"pearls","bottom":"shells","pipe":"#d62839","side":"none","drip":false,"decor":[{"type":"gumdrops","layout":"cluster","count":12,"color":null}]},{"d":7,"h":4.5,"color":"#d62839","texture":"ribbed","top":"pearls","bottom":"pearls","pipe":"#fbf7f1","decor":[{"type":"lollipops","layout":"crown","count":6,"color":null},{"type":"stars","layout":"scatter","count":10,"color":"#ffd60a"},{"type":"cottoncandy","layout":"cluster","count":3,"color":"#f3d6dc"}]}],"board":"white","boardColor":"#ffd60a","message":"","unmatched":["clown and animal figures: add them with Upload topper"]}
 Client request:
 """${req}"""`}
-let AI_CUSTOM=0;
+let AI_CUSTOM=0;const AI_PLACE={front:0,'front-left':45,left:90,'back-left':135,back:180,'back-right':-135,right:-90,'front-right':-45};
 function aiToTheme(j,req){AI_CUSTOM=0;
  const tiers=(Array.isArray(j.tiers)?j.tiers:[]).slice(0,4).map((t,i)=>{
   const o={d:AI_NUM(t.d,4,16,8),h:AI_NUM(t.h,3,7,4.2)};
@@ -6209,8 +6209,8 @@ function aiToTheme(j,req){AI_CUSTOM=0;
   o.side=SIDES[t.side]?t.side:'none';
   const pc=AI_HEX(t.pipe);if(pc)o.pipe=pc;
   if(t.drip){o.drip=true;o.dripColor=AI_HEX(t.dripColor)||'#f4ecdf';o.dripLen={short:30,medium:55,long:85}[t.dripLength]||55;if(['classic','teardrop','chunky','beaded'].includes(t.dripStyle))o.dripStyle=t.dripStyle;{const sp={few:170,normal:100,many:75}[t.dripSpacing];if(sp)o.dripSpace=sp}if(t.dripKind==='fondant'||/fondant (cap|top|cover|drape)|not (a )?drip/i.test(String((j.look||[])[i]||''))){o.dripStyle='fondant';o.dripType='colored';o.dripLen={short:30,medium:45,long:70}[t.dripLength]||45}}
-  o.decor=(Array.isArray(t.decor)?t.decor:[]).filter(x=>DECOR[x?.type]).slice(0,12).map(x=>{const D=DECOR[x.type];return DC(x.type,(D.layouts||[]).includes(x.layout)?x.layout:D.layout,AI_NUM(x.count,1,D.max||40,D.count||8),{color:AI_HEX(x.color)||D.color||null,rot:AI_NUM(x.rot,-180,180,0),...(x.size==='small'?{size:70}:x.size==='large'?{size:140}:{}),...(x.where==='board'?{where:'board'}:{})})});
-  (Array.isArray(t.custom)?t.custom:[]).slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return;AI_CUSTOM++;o.decor.push(DC('piperpiece',cu.layout==='crown'?'crown':'cluster',AI_NUM(cu.count,1,8,1),{recipe:R,...(cu.size==='small'?{size:70}:cu.size==='large'?{size:140}:{}),...(cu.where==='board'?{where:'board'}:{})}))});
+  o.decor=(Array.isArray(t.decor)?t.decor:[]).filter(x=>DECOR[x?.type]).slice(0,12).map(x=>{const D=DECOR[x.type];return DC(x.type,(D.layouts||[]).includes(x.layout)?x.layout:D.layout,AI_NUM(x.count,1,D.max||40,D.count||8),{color:AI_HEX(x.color)||D.color||null,rot:AI_NUM(x.rot,-180,180,0),...(x.size==='small'?{size:70}:x.size==='large'?{size:140}:{}),...(x.where==='board'?{where:'board'}:{}),...(x.place in AI_PLACE&&(D.layouts||[]).includes('cluster')?{rot:AI_PLACE[x.place]}:{})})});
+  (Array.isArray(t.custom)?t.custom:[]).slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return;AI_CUSTOM++;const ex={recipe:R,...(cu.size==='small'?{size:70}:cu.size==='large'?{size:140}:{}),...(cu.where==='board'?{where:'board'}:{})},pls=(Array.isArray(cu.places)?cu.places:[]).filter(x=>x==='center'||x in AI_PLACE).slice(0,4);if(pls.length)pls.forEach(pl=>o.decor.push(DC('piperpiece','cluster',1,{...ex,recipe:JSON.parse(JSON.stringify(R)),...(pl==='center'?{center:true}:{rot:AI_PLACE[pl]})})));else o.decor.push(DC('piperpiece',cu.layout==='crown'?'crown':'cluster',AI_NUM(cu.count,1,8,1),ex))});
   return newTier(o.d,o.h,{texture:'smooth',...o});
  });
  if(!tiers.length)throw new Error('empty');
