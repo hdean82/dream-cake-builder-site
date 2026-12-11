@@ -339,6 +339,23 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 .pair.wipe.solo{cursor:default}.pair.wipe.solo figure img{width:100%;height:100%;object-fit:cover}
 .pair.wipe figure>img{width:100%;height:100%;object-fit:cover;display:block}
 .bkshare{text-align:center;margin:22px auto 0;font-size:14.5px;color:var(--muted)}.bkshare a{font-weight:600;color:var(--rose-ink)}
+/* meet piper */
+.hp main>section.piper{background:rgba(255,246,250,.78)}
+.piper .wrap{display:grid;gap:26px;align-items:center}
+@media(min-width:900px){.piper .wrap{grid-template-columns:.8fr 1.2fr;column-gap:56px}}
+.ppface{position:relative;justify-self:center;width:min(300px,72vw);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff 0,#fde3ee 62%,#f9cfe0 100%);border:1px solid #f3c6d8}
+.ppface img{width:68%;height:auto;animation:ppbob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes ppbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+@media(prefers-reduced-motion:reduce){.ppface img{animation:none}}
+.ppsay{position:absolute;top:2%;right:-4%;margin:0;padding:8px 12px;background:#fff;border:1px solid #f3c6d8;border-radius:12px 12px 12px 2px;font-weight:700;font-size:15px;color:#4b103d;box-shadow:0 6px 16px -10px #4b103d66}
+.ppk{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c2317a;margin-bottom:8px}
+.piper h2{max-width:20ch}
+.pplist{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;max-width:560px}
+.pplist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:#fff;border:1px solid #f1d5e1;border-radius:12px}
+.pplist .n{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#fde3ee;color:#4b103d;font-weight:700;font-size:14px}
+.pplist b{display:block;font-size:15.5px;color:#4b103d}
+.pplist li>span:last-child>span{display:block;font-size:14.5px;line-height:1.5;color:var(--muted);margin-top:2px}
+.ppfine{font-size:13.5px;line-height:1.5;color:var(--muted);max-width:56ch;margin:14px 0 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.dreamcakebuilder.com/#org","name":"Dream Cake Builder","url":"https://www.dreamcakebuilder.com/","logo":"https://www.dreamcakebuilder.com/assets/app/icon-512.png","email":"support@dreamcakebuilder.com","telephone":"+1-901-654-5912","sameAs":["https://www.instagram.com/dreamcakebuilder/","https://www.facebook.com/Dreamcakebuilder","https://www.tiktok.com/@dreamcakebuilder"]},{"@type":"WebSite","@id":"https://www.dreamcakebuilder.com/#site","url":"https://www.dreamcakebuilder.com/","name":"Dream Cake Builder","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}},{"@type":"SoftwareApplication","name":"Dream Cake Studio","applicationCategory":"DesignApplication","operatingSystem":"Web browser (iPhone, iPad, Android, Mac, Windows)","url":"https://www.dreamcakebuilder.com/studio.html","description":"Design cakes in 3D, send your client one link, and get their approval on any phone.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who is it for?", "acceptedAnswer": {"@type": "Answer", "text": "Cake artists who want to show clients exactly what their cake will look like and get a clear yes before baking."}}, {"@type": "Question", "name": "Do my clients need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open the link you send, turn the cake in 3D and tap Approve or Request changes. You're told either way."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Studio runs in your browser on a phone, tablet or computer. There's nothing to download."}}, {"@type": "Question", "name": "Can it run my orders too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Dream Cake Orders handles requests, quotes, deposits, your calendar and bake sheets, and sends the reminder emails for you. It opens to Beta Artists first."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Before launch, anyone can try the Studio free for 15 minutes. Beta Artists get full access while we test. Pricing will be announced at launch; join the waitlist and you'll hear about it first."}}, {"@type": "Question", "name": "Who is Piper?", "acceptedAnswer": {"@type": "Answer", "text": "Piper is the Studio's AI cake helper, now in beta. Upload a photo of a cake and she reads it tier by tier, then the Studio builds a 3D starting design you can keep editing. She is an AI, so she can miss details. Her draft is a starting point, not a finished design."}}]}</script>
@@ -350,6 +367,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   <nav class="site-nav" aria-label="Main">
    <a href="index.html" aria-current="page">Home</a>
    <a href="#how-it-works">How It Works</a>
+   <a href="#piper">Meet Piper</a>
    <a href="studio.html">Studio</a>
    <a href="shop.html#orders" data-team>Orders</a>
    <a href="shop.html#calendar" data-team>Calendar</a>
@@ -359,7 +377,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html" aria-current="page">Home</a><a href="#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="#launch-list">Join Waitlist</a></div>
+   <div class="menu-panel"><a href="index.html" aria-current="page">Home</a><a href="#how-it-works">How It Works</a><a href="#piper">Meet Piper</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="#launch-list">Join Waitlist</a></div>
   </details>
  </div>
 </header>
@@ -441,6 +459,24 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
  <g class="bk-sprinkle" stroke-width="3" stroke-linecap="round"><line x1="300" y1="120" x2="306" y2="116" stroke="#7fd1c7"/><line x1="330" y1="100" x2="334" y2="106" stroke="#ffd166"/><line x1="272" y1="96" x2="278" y2="100" stroke="#f29bb4"/><line x1="350" y1="130" x2="356" y2="126" stroke="#b98bc9"/></g>
 </svg></div></div>
     </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="piper" id="piper" aria-labelledby="ppT">
+  <div class="wrap">
+   <div class="ppface"><p class="ppsay">Hi, I'm Piper!</p><img src="assets/piper.svg" alt="Piper, a smiling three-tier cake with a blue candle" width="240" height="224" loading="lazy"></div>
+   <div class="ppcopy">
+    <span class="ppk">AI Cake Helper &middot; In Beta</span>
+    <h2 id="ppT">Meet Piper, Your AI Cake Helper</h2>
+    <p class="lede">Your client sends a screenshot and says &ldquo;like this.&rdquo; Hand it to Piper. She's the Studio's AI helper: she reads the photo and builds a 3D head start, so you begin with the tiers, colors and decorations already in place.</p>
+    <ol class="pplist">
+     <li><span class="n">1</span><span><b>She Reads Your Photo</b><span>Upload a cake picture. She studies it tier by tier: sizes, colors, textures, borders and decorations.</span></span></li>
+     <li><span class="n">2</span><span><b>She Builds a Head Start</b><span>You get an editable 3D cake made from the Studio's own parts, plus Piper's Cake Notes on what she saw. You finish the details.</span></span></li>
+     <li><span class="n">3</span><span><b>She Knows Her Limits</b><span>When a cake is mostly hand-sculpted, she says so, sets up the tiers and colors, and leaves the sculpting to you.</span></span></li>
+    </ol>
+    <p class="ppfine">Piper is an AI, so she can miss details. Her draft is a starting point, not a finished design. She's open to Beta Artists first.</p>
+    <div class="hcta"><a class="btn primary" href="beta#apply">★ Apply to Be a Beta Artist</a></div>
    </div>
   </div>
  </section>
