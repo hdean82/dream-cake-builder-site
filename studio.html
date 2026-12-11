@@ -979,6 +979,12 @@ function butterflyParts(q,c){const wing=sg=>{const X=x=>x*sg,s1=new T.Shape(),s2
 function candleParts(q,c,mode,dc){const H=3.4*(.94+q()*.12),P=[new V2(0,0),new V2(.13,0)];for(let k=1;k<=24;k++){const t=k/24;P.push(new V2(.13-.035*t,H*t))}P.push(new V2(.085,H+.005),new V2(.05,H-.035),new V2(0,H-.03));
  const parts=[[dm.wax(c),new T.LatheGeometry(P,28)],[dm.wick(),sweep(s=>new V3(Math.sin(s*1.2)*.03,H-.03+s*.2,0),()=>new V3(0,0,1),8,5,()=>[.012,.012])]];
  if(dc.lit!==false){const fl=lath(t=>new V2(Math.max(1e-3,.075*Math.sin(PI*Math.pow(t,.62))*(1-.25*t)),H+.14+t*.5),18,18);fl.translate(.03,0,0);parts.push([dm.flame(),fl])}return parts}
+// Spiral Party Candles (Dec 11): white twisted candle wrapped in two stripes of the chosen color, the classic birthday candle Piper kept missing.
+function spiralCandleParts(q,c,mode,dc){const H=2.9*(.95+q()*.1),R=.07,P=[new V2(0,0),new V2(R,0),new V2(R,H),new V2(.05,H+.02),new V2(0,H+.02)],turns=5,ph=q()*6.283;
+ const parts=[[dm.wax('#fbf7f1'),new T.LatheGeometry(P,24)]];
+ for(const o of[0,Math.PI])parts.push([dm.wax(c),sweep(s=>{const a=ph+o+s*turns*6.283;return new V3(Math.cos(a)*R,.04+s*(H-.08),Math.sin(a)*R)},(s,p)=>new V3(p.x,0,p.z),140,6,()=>[.026,.026])]);
+ parts.push([dm.wick(),sweep(s=>new V3(Math.sin(s*1.2)*.03,H+s*.2,0),()=>new V3(0,0,1),8,5,()=>[.012,.012])]);
+ if(dc.lit!==false){const fl=lath(t=>new V2(Math.max(1e-3,.075*Math.sin(PI*Math.pow(t,.62))*(1-.25*t)),H+.17+t*.5),18,18);fl.translate(.03,0,0);parts.push([dm.flame(),fl])}return parts}
 function drageeParts(q,c,r0){const r=r0||.075*(.65+.7*q()),g=new T.SphereGeometry(r,r0?(r0<.04?6:8):10,r0?(r0<.04?5:6):7);return[[dm.dragee(c),g]]}
 // Fault line pearls: small and mixed, mostly tiny with a few medium ones, like real sugar pearl mixes.
 function flPearlR(q){const u=q();return u<.45?.026+.01*q():u<.85?.04+.01*q():.054+.014*q()}
@@ -1080,7 +1086,7 @@ const DECOR={
  spheres:{label:'Gold and Chocolate Spheres',round:true,radius:q=>.12+.26*Math.pow(q(),1.4),mat:c=>METALS[c]?dmat(c,{r:.16,metal:1,cc:.5}):dmat(c,{r:.16,cc:.9,ccr:.05,sh:.2}),layouts:['cluster','crown','cascade','band'],layout:'cluster',count:9,max:30,color:'#d4ae5a',colors:['#d4ae5a','#c9ccd2','#d9a08a','#4a2a1c','#f3ead8','#f3c1cf'],sp:.8,side:'up',sink:.05,embed:.1,pile:.45,make:sphereParts},
  rosecascade:{label:'Rosette Cascade',layouts:['diagonal','crescent','cascade'],layout:'diagonal',count:30,max:90,color:'#2fb5ad',colors:['#2fb5ad','#f28bb5','#e9a6ba','#fbf7f1','#b79be0','#e86a3a','#7a4a32','#d4ae5a'],piped:true,make:()=>[]},
  mane:{label:'Unicorn Rosette Mane',layouts:['mane'],layout:'mane',count:36,max:80,color:'#f3c1cf',colors:['#f3c1cf','#cbbfe0','#c9dbef','#f7d9c4'],mane:true,make:()=>[]},
- candles:{label:'Taper Candles',layouts:['cluster','crown'],layout:'cluster',count:3,max:12,color:'#f6efe4',colors:['#f6efe4','#fbf7f1','#f3c1cf','#d4ae5a','#cfe3c8','#c9dbef','#2f2a2c'],sp:.85,sink:.3,noTilt:true,make:candleParts},
+ candles:{label:'Taper Candles',layouts:['cluster','crown'],layout:'cluster',count:3,max:12,color:'#f6efe4',colors:['#f6efe4','#fbf7f1','#f3c1cf','#d4ae5a','#cfe3c8','#c9dbef','#2f2a2c'],sp:.85,sink:.3,noTilt:true,make:candleParts},spiralcandles:{label:'Spiral Party Candles',layouts:['cluster','crown'],layout:'crown',count:6,max:24,color:'#e8475f',colors:['#e8475f','#3f8ef0','#4cc3b4','#9b5de5','#f3c1cf','#d4ae5a','#4cc38a'],sp:.6,sink:.3,noTilt:true,make:spiralCandleParts},
  dragees:{label:'Sugar Pearls',round:true,radius:q=>.075*(.65+.7*q()),mat:c=>dm.dragee(c),layouts:['scatter','band','cluster','crown'],layout:'scatter',count:50,max:120,color:'#fbf4f0',colors:['#fbf4f0','#d4ae5a','#c9ccd2','#d9a08a','#f2b8c8'],sp:.24,side:'face',sink:.04,embed:.06,make:drageeParts}};
 const DECOR_CATS=[{key:'fruit',label:'Fruit',items:['cherries','strawberries','berries','blackberries','figs']},{key:'flowers',label:'Flowers and Greenery',items:['roses','blossoms','sprig','butterflies']},{key:'piped',label:'Piped Buttercream',items:['rosecascade']},{key:'sweets',label:'Sweets',items:['macarons','meringues','spheres']},{key:'sparkle',label:'Sprinkles and Sparkle',items:['sprinkles','dragees']},{key:'party',label:'Party',items:['candles','mane']}];
 let libCat='fruit',libQ='';
