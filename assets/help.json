@@ -104,7 +104,7 @@
   {
    "id": "piper-voice",
    "q": "Can I Talk To Piper Instead Of Typing?",
-   "a": "Yes, where your browser allows it. Open Piper's chat and tap the microphone next to the Ask button, then say your question or what to change on your cake. The first time, your phone asks for permission to use the microphone. If you do not see a microphone, your browser does not support it, so type instead.",
+   "a": "Yes, where your browser allows it. Open Piper's chat and tap the microphone next to the Ask button, then say your question or what to change on your cake. The first time, your phone asks for permission to use the microphone. If you do not see a microphone, your browser does not support it, so type instead. Piper can also talk back: tap Read Aloud under any answer, and when you ask by voice she reads her answer out loud by herself.",
    "cat": "piper"
   },
   {
@@ -163,8 +163,8 @@
   },
   {
    "id": "piper-ready",
-   "q": "What Is Piper's Ready Check?",
-   "a": "Open any quote in Orders and you will see Piper's Ready Check. It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. It follows simple rules and only looks at that one quote.",
+   "q": "What Are Piper's Ready Check and Pickup Check?",
+   "a": "Open any quote in Orders and you will see Piper's Ready Check. It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Piper's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Both follow simple rules and only look at that one quote or order.",
    "go": {
     "label": "Open Orders",
     "href": "/shop#orders"

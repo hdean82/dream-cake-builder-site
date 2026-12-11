@@ -43,6 +43,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
 .pph-sug button{text-align:left;border:1px solid #eed3e3;background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;color:#4b103d;cursor:pointer}
 .pph-sug button:hover{border-color:#e39bbd;background:#fff6fa}
 
+.pph-say{display:inline-flex;align-items:center;gap:4px;margin-top:8px;border:1px solid #eed3e3;background:#fff;border-radius:8px;padding:5px 9px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#9a1b5f;cursor:pointer}.pph-say.on{background:#fdf1f6;border-color:#c2317a}
 .pph-rate{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a70}
 .pph-rate button{border:1px solid #eed3e3;background:#fff;border-radius:8px;padding:4px 9px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#4b103d;cursor:pointer}
 
@@ -149,7 +150,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
       try {
         const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-8), ...(cakeNow() ? { cake: cakeNow(), opts: (typeof window.__dcsPiperOpts === 'function' && window.__dcsPiperOpts()) || undefined } : {}), ...(orderNow() ? { order: orderNow() } : {}) }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (Array.isArray(j.actions) && j.actions.length && inStudio && typeof window.__dcsPiperDo === 'function') html += '<br><button type="button" class="pph-do" data-acts="' + esc(JSON.stringify(j.actions)) + '">Do It for Me</button>'; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (Array.isArray(j.actions) && j.actions.length && inStudio && typeof window.__dcsPiperDo === 'function') html += '<br><button type="button" class="pph-do" data-acts="' + esc(JSON.stringify(j.actions)) + '">Do It for Me</button>'; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); lastAnswer = j.answer; if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
       } catch (e) { html = "I couldn't reach my recipe book just now. Please try again in a moment."; }
     }
@@ -159,10 +160,23 @@ html:has(details.menu[open]) .pph-btn{display:none}
         : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
     }
     clearTimeout(slow); wait.innerHTML = html;
+    { const said = (wait.textContent || '').replace(/Did This Help\?.*$/s, '').trim(); if (TTS && said && !/pph-dots/.test(html)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pph-say'; b.textContent = '\u{1F50A} Read Aloud'; b.onclick = () => say(b.dataset.t, b); b.dataset.t = (lastAnswer || said).slice(0, 1200); wait.appendChild(b); if (spoke) say(b.dataset.t, b); } spoke = false; lastAnswer = ''; }
     if (rateId) { const r = document.createElement('div'); r.className = 'pph-rate'; r.innerHTML = '<span>Did This Help?</span><button type="button" data-ok="1">Yes</button><button type="button" data-ok="0">No</button>'; wait.appendChild(r);
       r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ok = b.dataset.ok === '1'; r.innerHTML = ok ? 'Sweet! Glad that helped.' : 'Thanks for telling me. <a href="/contact">Send Us a Message</a> and we will sort it out.'; save(); fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id: rateId, ok }) }).catch(() => {}); }); }
     log.scrollTop = log.scrollHeight; save();
     busy = false; send.disabled = false;
+  }
+  // Piper reads her answer aloud: always offered as a Read Aloud button where the browser can speak, and done by itself when the question was spoken.
+  let spoke = false, lastAnswer = '';
+  const TTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  function say(text, btn) {
+    if (!TTS) return; const ss = window.speechSynthesis;
+    if (ss.speaking) { ss.cancel(); document.querySelectorAll('.pph-say.on').forEach(b => { b.classList.remove('on'); b.textContent = '\u{1F50A} Read Aloud'; }); if (btn && btn.dataset.on) { delete btn.dataset.on; return; } }
+    const u = new SpeechSynthesisUtterance(String(text || '').replace(/General cake advice:\s*/i, '').slice(0, 1200));
+    const vs = ss.getVoices(), pick = vs.find(v => /samantha|ava|allison|zira|female|jenny|aria/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
+    if (pick) u.voice = pick; u.rate = 1.04; u.pitch = 1.15;
+    if (btn) { btn.dataset.on = '1'; btn.classList.add('on'); btn.textContent = '\u{23F9} Stop Reading'; u.onend = u.onerror = () => { delete btn.dataset.on; btn.classList.remove('on'); btn.textContent = '\u{1F50A} Read Aloud'; }; }
+    ss.speak(u);
   }
   // Speak instead of typing (for frosting-covered hands). Only shown where the browser can listen.
   function voice(mic) {
@@ -175,7 +189,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
       heard = ''; rec.lang = document.documentElement.lang || 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
       rec.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); input.value = heard.slice(0, 400); };
       rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') add('p', 'I need permission to use the microphone before I can listen. You can type your question instead.'); else if (e.error !== 'aborted' && e.error !== 'no-speech') add('p', "I couldn't hear that. Please try again, or type your question."); };
-      rec.onend = () => { const q = heard; stop(); if (q.length >= 3 && !busy) ask(q); };
+      rec.onend = () => { const q = heard; stop(); if (q.length >= 3 && !busy) { spoke = true; ask(q); } };
       try { rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); input.placeholder = 'Listening…'; } catch (e) { stop(); }
     };
   }
@@ -210,7 +224,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     log.addEventListener('click', async e => { const b = e.target.closest('.pph-do'); if (!b || b.disabled) return; b.disabled = true; let n = 0; try { n = await window.__dcsPiperDo(JSON.parse(b.dataset.acts || '[]')); } catch (err) {} const note = document.createElement('div'); note.style.cssText = 'margin-top:8px;font-size:13px;color:#7a5a70'; note.textContent = n ? 'Done! Tap Undo at the top of the Studio if you want your cake back the way it was.' : "I couldn't make that change. You can do it yourself in the Studio."; b.replaceWith(note); save(); if (n) setTimeout(close, 1600); });
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
-    if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); log.querySelectorAll('.pph-do').forEach(b => b.remove()); return; }
+    if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); log.querySelectorAll('.pph-do,.pph-say').forEach(b => b.remove()); return; }
     add('p', "Hi, I'm Piper! Ask me anything, or pick one:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
     { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Give Me the 60-Second Tour'; b.onclick = () => tour(0); sug.appendChild(b); }
@@ -221,7 +235,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
       if (cakeNow()) { [['How Many Servings Is This Cake?', 'How many servings is this cake?'], ['Give Me Ideas for This Cake', 'Give me two ideas to finish this cake.'], ['How Many Dowels Does This Cake Need?', 'How many dowels and boards does this cake need?']].forEach(([l, q]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => ask(q); sug.appendChild(b); }); } });
   }
   function open(q) { if (!back) build(); back.hidden = false; back.style.display = ''; setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60); if (q) ask(q); }
-  function close() { if (back) { back.hidden = true; back.style.display = 'none'; } }
+  function close() { try { if (TTS) window.speechSynthesis.cancel(); } catch (e) {} if (back) { back.hidden = true; back.style.display = 'none'; } }
   function button() {
     if (document.querySelector('.pph-btn') || document.body.dataset.noPiper) return;
     const st = document.createElement('style'); st.textContent = '.pph-btn{position:fixed}'; document.head.appendChild(st);

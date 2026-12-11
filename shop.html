@@ -1222,7 +1222,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m36" defer></script>
+<script src="assets/dcb-site.js?v=m37" defer></script>
 
 <script>
 {
@@ -3589,7 +3589,21 @@ function readyList(d){const t=totals(d),items=(d.items||[]).filter(x=>!x.rush),o
  if(!d.studio&&!(d.images||[]).length)add(1,"No design or photo attached, so your customer cannot see the cake.");
  const x=qExp(d);if(x&&x.expired)add(2,"This quote has expired. Reactivate it before sending.");
  return out}
-function readyCard(d){if(!d||d.kind!=="Quote"||d.status==="Cancelled"||(d.approval&&d.approval.status==="approved"))return"";if(!d.id&&!String(d.customer||"").trim()&&!(d.items||[]).length)return"";const L=readyList(d),must=L.filter(x=>x[0]===2).length;
+/* Piper's Pickup Check (Dec 11): the same Dot card on open orders, watching money, timing and hand-off instead of sending. */
+function pickupList(d){const t=totals(d),out=[],add=(lvl,txt)=>out.push([lvl,txt]);let left=null;
+ if(d.date)left=Math.round((new Date(d.date+"T00:00")-new Date(isoD(new Date())+"T00:00"))/864e5);
+ if(left!==null&&left<0)add(2,"The event date has passed. Set the status to Completed once it was picked up or delivered.");
+ if(!d.date)add(2,"Choose the event date.");
+ if(t.depLeft>0&&!d.payFull)add(2,"The deposit of "+money(t.depLeft)+" is still owed. Send a payment reminder from the Customer Link card.");
+ else if(t.bal>0.005){if(left!==null&&left>=0&&left<=3)add(2,"A balance of "+money(t.bal)+" is still owed and the event is "+(left===0?"today":left===1?"tomorrow":"in "+left+" days")+".");else add(1,"A balance of "+money(t.bal)+" is due before pickup.")}
+ if(d.date&&!d.time)add(1,"No pickup or delivery time yet.");
+ if(d.handoff==="Delivered"&&!String(d.address||"").trim())add(2,"This is a delivery, but there is no delivery address.");
+ if(d.approval&&d.approval.status&&d.approval.status!=="approved"&&left!==null&&left<=7)add(1,"Your customer has not approved the design yet.");
+ if(!(d.allergens||[]).length)add(1,"No allergy note on this order.");
+ return out}
+function readyCard(d){if(d&&d.kind!=="Quote"&&d.id&&d.status!=="Cancelled"&&d.status!=="Completed"){const L=pickupList(d),must=L.filter(x=>x[0]===2).length;
+ return `<div class="card readycard"><div class="rc-h"><img src="assets/friends/dot.svg?v=2" alt="" width="42" height="42" title="Dot, Piper's detail checker"><div><h3>Piper's Pickup Check</h3><p class="hint" style="margin:0">${L.length?(must?`${must} thing${must===1?"":"s"} to sort before pickup`:"On track for pickup")+(L.length-must?`${must?", and ":", with "}${L.length-must} to consider`:"")+".":"Paid, timed and ready. Nothing to chase."}</p></div><button type="button" class="btn sm" data-a="piperReady">Check Again</button></div>${L.length?`<ul class="rc-l">${L.map(x=>`<li class="${x[0]===2?"must":"may"}"><span aria-hidden="true">${x[0]===2?"!":"?"}</span>${esc(x[1])}</li>`).join("")}</ul>`:""}<p class="note" style="margin:6px 0 0;font-size:12px">Piper is our AI helper. This check follows simple rules and only looks at this order.</p></div>`}
+ if(!d||d.kind!=="Quote"||d.status==="Cancelled"||(d.approval&&d.approval.status==="approved"))return"";if(!d.id&&!String(d.customer||"").trim()&&!(d.items||[]).length)return"";const L=readyList(d),must=L.filter(x=>x[0]===2).length;
  return `<div class="card readycard"><div class="rc-h"><img src="assets/friends/dot.svg?v=2" alt="" width="42" height="42" title="Dot, Piper's detail checker"><div><h3>Piper's Ready Check</h3><p class="hint" style="margin:0">${L.length?(must?`${must} thing${must===1?"":"s"} to fix before you send`:"Ready to send")+(L.length-must?`${must?", and ":", with "}${L.length-must} to consider`:"")+".":"Everything Piper checks is filled in. Ready to send."}</p></div><button type="button" class="btn sm" data-a="piperReady">Check Again</button></div>${L.length?`<ul class="rc-l">${L.map(x=>`<li class="${x[0]===2?"must":"may"}"><span aria-hidden="true">${x[0]===2?"!":"?"}</span>${esc(x[1])}</li>`).join("")}</ul>`:""}<p class="note" style="margin:6px 0 0;font-size:12px">Piper is our AI helper. This check follows simple rules and only looks at this quote.</p></div>`}
 /* What Piper may know about the order on screen when the artist asks her (owner said yes Dec 11, 2026): dates, items, amounts and what is missing. Never the customer's name, email, phone, address or the order notes. */
 window.__dcbPiperOrder=dd=>{try{const d=dd||(route==="new-order"?draft:null);if(!d||!Array.isArray(d.items))return"";const t=totals(d),L=[],today=isoD(new Date());
@@ -3605,7 +3619,7 @@ window.__dcbPiperOrder=dd=>{try{const d=dd||(route==="new-order"?draft:null);if(
  L.push("Studio design attached: "+(d.studio?"yes":"no")+", photos attached: "+((d.images||[]).length));
  const x=qExp(d);if(x)L.push(x.expired?"Quote expired on "+x.end:"Quote expires "+x.end+" ("+x.left+" days left)");
  if(d.approval&&d.approval.status)L.push("Customer answer: "+d.approval.status);
- if(d.kind==="Quote"){const R=readyList(d);L.push(R.length?"Ready Check: "+R.map(r=>(r[0]===2?"[fix] ":"[consider] ")+r[1]).join(" "):"Ready Check: nothing missing")}
+ {const q=d.kind==="Quote",R=q?readyList(d):pickupList(d),nm=q?"Ready Check":"Pickup Check";L.push(R.length?nm+": "+R.map(r=>(r[0]===2?"[fix] ":"[consider] ")+r[1]).join(" "):nm+": nothing missing")}
  L.push("Customer email on file: "+(String(d.email||"").trim()?"yes":"no")+". Customer name, contact details and notes are not shared with Piper.");
  return L.join("\n").slice(0,2400)}catch(e){return""}};
 function shareCard(d){if(!d.id)return"";const on=d.share&&d.share.token&&!d.share.off,a=d.approval||{};const when=x=>new Date(x).toLocaleDateString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
