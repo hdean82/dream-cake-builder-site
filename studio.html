@@ -6247,6 +6247,7 @@ Short example for "circus birthday": {"name":"Big top birthday","tiers":[{"d":10
 Client request:
 """${req}"""`}
 let AI_CUSTOM=0;const AI_SIDE={'side-left':114,'side-front':90,'side-right':66},AI_PLACE={front:0,'front-left':45,left:90,'back-left':135,back:180,'back-right':-135,right:-90,'front-right':-45};
+const AI_STEN=['damask','lace','dots','stripes','quatrefoil','chevron','stars','geo','harlequin','florentine','medallion','fleur','cornelli','checker','trellis','honeycomb','scales','herringbone','greekkey','hearts','snowflakes','swissdots'].filter(k=>STENCILS[k]),AI_PROF=['half','pillow','bucket','roundSack'];
 function aiToTheme(j,req){AI_CUSTOM=0;
  const tiers=(Array.isArray(j.tiers)?j.tiers:[]).slice(0,4).map((t,i)=>{
   const o={d:AI_NUM(t.d,4,16,8),h:AI_NUM(t.h,3,7,4.2)};if(t.art&&+t.art.w>.03&&+t.art.h>.03)o._art=1;
@@ -6260,6 +6261,11 @@ function aiToTheme(j,req){AI_CUSTOM=0;
   if(o.texture==='paintwater'&&col){const cc=new T.Color(col),wh=new T.Color('#ffffff');o.color='#'+cc.clone().lerp(wh,.2).getHexString();o.wcB='#'+cc.clone().lerp(wh,.38).getHexString();o.wcC=AI_HEX(t.pipe)||('#'+cc.clone().lerp(wh,.55).getHexString())}
   o.top=BORDERS[t.top]?t.top:'none';o.bottom=BORDERS[t.bottom]?t.bottom:'none';{const SZ={small:.75,normal:1,large:1.5};for(const e of['top','bottom']){if(o[e]==='none')continue;const c1=AI_HEX(t[e+'Color']);if(c1)o[e+'Color']=c1;if(SZ[t[e+'Size']])o[e+'Scale']=SZ[t[e+'Size']];const c2=AI_HEX(t[e+'Color2']);if(c2&&o[e]==='rosettes'&&c2!==c1)o[e+'Color2']=c2}}{const oc=AI_HEX(t.ombreColor);if(oc&&oc!==col){o.ombre=true;o.ombreColor=oc}}
   o.side=SIDES[t.side]?t.side:'none';if(o.side==='ffrills'&&t.sideLay==='cascade')o.sideLay='cascade';
+  {const st=t.stencil;if(st&&AI_STEN.includes(st.pattern)&&!o.print)o.stencil={pattern:st.pattern,color:AI_HEX(st.color)||AI_HEX(t.pipe)||'#d4ae5a'};
+   const lc=t.lace;if(lc&&LACE_STYLES[lc.style])o.lace={style:lc.style,pos:['top','bottom','middle','full'].includes(lc.pos)?lc.pos:'bottom',scale:1,color:AI_HEX(lc.color)||'#fbf7f1'};
+   const gl=t.goldLeaf;if(gl){o.goldLeaf=true;if(['light','medium','heavy','cover'].includes(gl.amount))o.glAmt=gl.amount;if(['all','top','bottom','middle','edge'].includes(gl.where))o.glWhere=gl.where;const gc=AI_HEX(gl.color);if(gc)o.glColor=gc}
+   if(t.bows){o.bows=true;const bc=AI_HEX(t.bowColor);if(bc)o.bowColor=bc}
+   if(AI_PROF.includes(t.profile)&&(t.profile!=='half'||i===(j.tiers||[]).slice(0,4).length-1))o.prof=t.profile}
   const pc=AI_HEX(t.pipe);if(pc)o.pipe=pc;
   if(t.drip){o.drip=true;o.dripColor=AI_HEX(t.dripColor)||'#f4ecdf';o.dripLen={short:30,medium:55,long:85}[t.dripLength]||55;if(['classic','teardrop','chunky','beaded'].includes(t.dripStyle))o.dripStyle=t.dripStyle;{const sp={few:170,normal:100,many:75}[t.dripSpacing];if(sp)o.dripSpace=sp}if(t.dripKind==='fondant'||/fondant (cap|top|cover|drape)|not (a )?drip/i.test(String((j.look||[])[i]||''))){o.dripStyle='fondant';o.dripType='colored';o.dripLen={short:30,medium:45,long:70}[t.dripLength]||45}}
   o.decor=(Array.isArray(t.decor)?t.decor:[]).filter(x=>DECOR[x?.type]).slice(0,12).map(x=>{const D=DECOR[x.type];return DC(x.type,(D.layouts||[]).includes(x.layout)?x.layout:D.layout,AI_NUM(x.count,1,D.max||40,D.count||8),{color:AI_HEX(x.color)||D.color||null,rot:AI_NUM(x.rot,-180,180,0),...(x.size==='small'?{size:70}:x.size==='large'?{size:140}:{}),...(x.where==='board'?{where:'board'}:{}),...(x.place in AI_PLACE&&(D.layouts||[]).includes('cluster')?{rot:AI_PLACE[x.place]}:{}),...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});
@@ -6268,7 +6274,7 @@ function aiToTheme(j,req){AI_CUSTOM=0;
  });
  if(!tiers.length)throw new Error('empty');
  for(let i=1;i<tiers.length;i++)if(tiers[i].d>=tiers[i-1].d)tiers[i].d=Math.max(4,tiers[i-1].d-2);
- const d={tiers,board:BOARDS[j.board]?j.board:'white',boardColor:AI_HEX(j.boardColor)||'#fbf7f1',topper:'none',message:{text:String(j.message||'').slice(0,40),tier:0,color:'#c25d7d'}};
+ const d={tiers,board:BOARDS[j.board]?j.board:'white',boardColor:AI_HEX(j.boardColor)||'#fbf7f1',topper:'none',message:{text:String(j.message||'').slice(0,40),tier:Math.max(0,Math.min(tiers.length-1,Math.round(+j.messageTier)||0)),color:AI_HEX(j.messageColor)||'#c25d7d'}};
  return{name:String(j.name||'AI draft').slice(0,60),d};
 }
 function aiParse(text){const a=text.indexOf('{'),b=text.lastIndexOf('}');if(a<0||b<a)throw new Error('The reply had no design in it');let t=text.slice(a,b+1);try{return JSON.parse(t)}catch(e){return JSON.parse(t.replace(/,\s*([}\]])/g,'$1').replace(/[\u201c\u201d]/g,'"'))}}
@@ -6352,7 +6358,7 @@ function aiPhotoCard(p){const c=el('<div class="aicard"><div class="aict"><b>Sta
 function aiOpts(){const lab=(k,v)=>k+'='+String(v||k).replace(/\s+/g,' ').slice(0,26);
  const dec=Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden).map(([k,v])=>k+'('+(v.layouts||[]).join('/')+')').join(', ');
  const mods=Object.entries(DECOR).filter(([k,v])=>v.model&&!v.hidden&&!(typeof deadModel==='function'&&deadModel(k))&&!/ pack$/i.test(v.label||'')).map(([k,v])=>k+' = '+String(v.label||k).replace(' (3D)','').slice(0,26)).join(', ');
- return{textures:Object.entries(TEXTURES).map(([k,v])=>lab(k,v)).join('; '),finishes:Object.keys(FINISHES).join(', '),borders:Object.keys(BORDERS).join(', '),sides:Object.keys(SIDES).join(', '),shapes:Object.keys(SHAPES).join(', '),boards:Object.keys(BOARDS).join(', '),decor:dec,models:mods}}
+ return{stencils:AI_STEN.map(k=>k+' = '+STENCILS[k]).join(', '),laces:Object.entries(LACE_STYLES).map(([k,v])=>k+' = '+v.label).join(', '),profiles:'half = dome or half ball (top or only tier), pillow = soft bulging sides, bucket = pot or popcorn bucket, roundSack = gathered sack or bag',textures:Object.entries(TEXTURES).map(([k,v])=>lab(k,v)).join('; '),finishes:Object.keys(FINISHES).join(', '),borders:Object.keys(BORDERS).join(', '),sides:Object.keys(SIDES).join(', '),shapes:Object.keys(SHAPES).join(', '),boards:Object.keys(BOARDS).join(', '),decor:dec,models:mods}}
 function aiFinish(b){
  // Cheeks belong on the face: flat circles on the wall of the tier that carries the face art, one each side, never balls on a ledge.
  {const TT=b.d.tiers;TT.forEach((t,ti)=>{const ch=(t.decor||[]).filter(x=>x.recipe&&x.layout!=='band'&&x.where!=='board'&&/cheek|blush/i.test(x.recipe.name||''));if(!ch.length)return;const tg=t._art?ti:(TT[ti+1]&&TT[ti+1]._art)?ti+1:(ti>0&&TT[ti-1]._art)?ti-1:-1;if(tg<0)return;const R=JSON.parse(JSON.stringify(ch[0].recipe));let W=0;R.parts.forEach(p=>{W=Math.max(W,(Math.abs(p.x||0)+(p.w||0)/2)*2)});if(W>1.25){const k=1.25/W;R.parts.forEach(p=>{for(const f of['w','h','d','x','y','z'])p[f]=+(p[f]*k).toFixed(3);if(p.pts)p.pts=p.pts.map(a=>a.map(v=>+(v*k).toFixed(3)))})}
