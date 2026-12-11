@@ -1457,6 +1457,7 @@ function itemsEmpty(){const mi=(S.menu||[]).filter(m=>m&&m.visible!==false&&m.na
  return `<div class="iempty"><span class="iestand">${stand}</span><b>What Are We Baking?</b><span class="note">Tap + Add Item${chips.length?", or start with a favorite":" to choose a cake, treat or package"}.</span>${chips.length?`<div class="chips iechips">${chips.join("")}</div>`:""}</div>`}
 function vOrder(){
  const d=draft,ev=S.events;applyDiscounts(d);
+ if(d.studio&&d.studio.code&&!d._sizeTry){d._sizeTry=1;const it=(d.items||[]).find(x=>{const t=ptype(x.typeId);return t&&t.tiers&&!(x.tiers||[]).some(tr=>Object.entries(tr.opts||{}).some(([k,v])=>/size/i.test(k)&&v))});if(it)fillStudioSizes(it,studioTiersOf(d.studio.code),false)}
  $("main").innerHTML=`<div class="wrap oform">
  <div class="ohead"><div class="otitle"><h1>${d.id?`${d.kind==="Quote"?"Quote":"Order"} #${esc(d.no)}`:"New order"}</h1>${d.id&&d.status?`<span class="ostat st-${esc(String(d.status).toLowerCase().replace(/[^a-z]+/g,"-"))}">${esc(d.status)}</span>`:""}${d.id?qExpChip(d):""}</div>${d.id?`<div class="oacts">${d.requestId?`<button class="btn sm" data-a="rqChat" data-id="${esc(d.requestId)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Messages${(()=>{const n=allMsgs().filter(x=>x.src==="r"&&x.id===d.requestId&&x.unread).length;return n?` <span class="nbadge">${n}</span>`:""})()}</button>`:""}${d.kind==="Quote"?`<button class="btn primary sm" data-a="toOrder">Turn into order</button>`:""}</div>`:""}</div>
  ${flowHtml(d)}
@@ -5264,6 +5265,15 @@ function studioNonEdible(st,summary){const out=[];
   if(D.cakeType!=="number"&&(D.tiers||[]).length>1)out.push("dowels and cake boards between tiers")}
  return [...new Set(out)].join(", ")}
 /* ---------- From the Studio: a design becomes a quote ---------- */
+/* Studio tier sizes onto the quote (Dec 11, owner: "Cake sizes don't get carried over from studio to invoice"). Studio and Orders both keep tiers[0] as the bottom. */
+function studioTiersOf(code){try{const j=JSON.parse(decodeURIComponent(escape(atob(String(code||"").replace(/^DCS1:/,"")))));if(!j||j.cakeType==="number"||!Array.isArray(j.tiers)||!j.tiers.length)return null;return j.tiers.map(t=>({d:+t.d||0,shape:String(t.shape||"round")}))}catch{return null}}
+function fillStudioSizes(it,tiers,force){const t=it&&ptype(it.typeId);if(!t||!t.tiers||!tiers||!tiers.length)return false;const sizeG=t.groups.find(x=>/size/i.test(x.name)),shapeG=t.groups.find(x=>/shape/i.test(x.name));if(!sizeG)return false;
+ const base=()=>Object.fromEntries(t.groups.filter(x=>!x.hidden).map(x=>[x.name,""]));const old=Array.isArray(it.tiers)?it.tiers:[];let changed=!Array.isArray(it.tiers)||old.length!==tiers.length;
+ it.tiers=tiers.slice(0,8).map((x,k)=>{const tr=old[k]?clone(old[k]):{opts:base(),notes:""};tr.opts=tr.opts||{};
+  if(force||!tr.opts[sizeG.name]){const best=sizeG.items.map(l=>({l,in:inchOf(l)})).filter(o=>o.in).sort((a,b)=>Math.abs(a.in-x.d)-Math.abs(b.in-x.d))[0];
+   if(best&&Math.abs(best.in-x.d)<0.6){if(tr.opts[sizeG.name]!==best.l){tr.opts[sizeG.name]=best.l;changed=true}}else if(x.d&&!/Studio size/.test(tr.notes||"")){tr.notes=[`Studio size: ${x.d}"`,tr.notes].filter(Boolean).join(". ");changed=true}}
+  if(shapeG&&(force||!tr.opts[shapeG.name])){const sh=shapeG.items.find(v=>v.toLowerCase().startsWith(x.shape.toLowerCase().slice(0,4)));if(sh&&tr.opts[shapeG.name]!==sh){tr.opts[shapeG.name]=sh;changed=true}}
+  return tr});delete it.opts;return changed}
 function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;let h=null;try{h=JSON.parse(localStorage.getItem("dcs-shop-handoff"))}catch{}try{localStorage.removeItem("dcs-shop-handoff");history.replaceState(null,"",location.pathname+"#new-order")}catch{}
  if(!h||!h.name)return;
  // Update the Quote: the Studio sends a new version of a design that is already on a quote.
@@ -5271,7 +5281,7 @@ function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;
    draft.studio={...old,name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at};draft.imagesOnDoc=true;
    if(h.img){const imgs=(draft.images||[]).slice();if(old.name&&imgs.length)imgs[0]=h.img;else imgs.unshift(h.img);draft.images=imgs.slice(0,8)}
    if(h.summary)draft.prodNotes=h.summary;
-   const it=(draft.items||[])[0];if(it){it.notes=/^untitled/i.test(h.name||"")?"":String(h.name||"");if(h.usePrice&&h.price)it.price=String(h.price)}
+   const it=(draft.items||[])[0];if(it)fillStudioSizes(it,studioTiersOf(h.code),true);if(it){it.notes=/^untitled/i.test(h.name||"")?"":String(h.name||"");if(h.usePrice&&h.price)it.price=String(h.price)}
    logEv(draft,`Design updated to version ${h.rev||"new"}${old.rev?` (was ${old.rev})`:""}${h.usePrice&&h.price?` and the price to $${(+h.price).toFixed(2)}`:""}`);
    route="new-order";setTimeout(()=>toast(`Design updated to version ${h.rev||"new"}. Save, then send the quote so ${draft.customer||"the customer"} can approve it`),300);return}
   setTimeout(()=>toast("That quote was not found here, so this starts a new one"),300)}
@@ -5280,6 +5290,7 @@ function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;
   notes:[h.allergens?`Allergies: ${h.allergens}`:"",...(h.flavors||[])].filter(Boolean).join("\n"),prodNotes:h.summary||"",
   images:h.img?[h.img]:[],imagesOnDoc:true,studio:{name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at},
   items:[{id:uid(),typeId:cake?.id,typeName:cake?.name||"Cakes",qty:1,price:h.price?String(h.price):"",cost:"",tax:S.settings.defaultTax,notes:/^untitled/i.test(h.name||"")?"":String(h.name||""),opts:{}}]});
+ fillStudioSizes(draft.items[0],studioTiersOf(h.code),true);
  const c=h.client&&S.customers.find(x=>x.name.toLowerCase()===h.client.trim().toLowerCase());if(c)Object.assign(draft,{customerId:c.id,phone:c.phone||"",email:c.email||""});
  {const lk=Object.entries(S.rqDesigns||{}).find(([,L])=>L&&L.snap&&String(L.name).trim().toLowerCase()===String(h.name).trim().toLowerCase());
   if(lk){const [rid,L]=lk,sn=L.snap,keep={studio:draft.studio,images:draft.images,imagesOnDoc:true,items:draft.items,prodNotes:draft.prodNotes,notes:draft.notes};const le=S.events.find(e=>sn.event_name&&e.name.toLowerCase()===sn.event_name.toLowerCase());
