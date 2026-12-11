@@ -942,7 +942,7 @@ svg.ei{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:6px}
 details.rq[open]>.rqrow{border-radius:14px 14px 0 0}
 .rqav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#4b103d;background:#fff;box-shadow:inset 0 0 0 3px var(--ev);background:color-mix(in srgb,var(--ev) 16%,#fff)}
 .rqmid{min-width:0;display:flex;flex-direction:column;gap:2px}
-.rqn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rqn .rqname{font-size:15.5px;margin:0}
+.rqn{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rqn .rqname{font-size:15.5px;margin:0}.rqwho{cursor:pointer;text-decoration:underline;text-decoration-color:#e7b9cf;text-underline-offset:3px}.rqwho:hover{color:var(--rose-ink)}.rqknown{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#e3f4ea;color:#1f6b45;margin-left:6px;vertical-align:2px}
 .rqline{display:flex;flex-wrap:wrap;gap:2px 0;font-size:13px;color:var(--muted)}.rqline span+span::before{content:"·";margin:0 6px;color:#c9a9bb}
 .rqsnip{font-size:13px;color:#6d4f63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rqend{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
@@ -1796,7 +1796,7 @@ function vRequests(){
  else if(RQ.state==="noaccess")body=`<div class="card"><h3>The order form comes with artist access</h3><p class="hint" style="margin:0">Your account is signed in, but online orders need an artist plan.</p></div>`;
  else if(RQ.state==="error")body=`<div class="card"><h3>Couldn't load requests</h3><p class="hint">${esc(RQ.err)}</p><button class="btn sm" data-a="rqReload">Try again</button></div>`;
  else{const b=RQ.biz||{},link=b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}`:"";
-  const bookedOf=r=>S.orders.find(o=>o.kind==="Order"&&o.status!=="Cancelled"&&(o.requestId===r.id||(r.email&&o.email&&String(o.email).toLowerCase()===String(r.email).toLowerCase()&&r.event_date&&o.date===r.event_date))),rqSt=r=>r.status!=="declined"&&bookedOf(r)?"booked":r.status;
+  const bookedOf=r=>{const em=lc(r.email),ph=String(r.phone||"").replace(/\D/g,"").slice(-10),nm=lc(r.name),c=rqMatch(r),near=o=>!r.event_date||!o.date||Math.abs(Date.parse(o.date+"T00:00")-Date.parse(r.event_date+"T00:00"))<=14*864e5;return S.orders.find(o=>o.kind==="Order"&&o.status!=="Cancelled"&&(o.requestId===r.id||(near(o)&&((em&&lc(o.email)===em)||(ph.length>=7&&String(o.phone||"").replace(/\D/g,"").endsWith(ph))||(c&&o.customerId===c.id)||(nm&&lc(o.customer)===nm)))))},rqSt=r=>r.status!=="declined"&&bookedOf(r)?"booked":r.status;
   const counts={new:0,replied:0,converted:0,booked:0,declined:0};RQ.list.forEach(r=>{const k=rqSt(r);counts[k]=(counts[k]||0)+1});
   const today0=isoD(new Date());const shown=RQ.list.filter(r=>RQ.filter==="all"||rqSt(r)===RQ.filter).slice().sort(RQ.sort==="recv"?(x,y)=>String(y.created_at).localeCompare(String(x.created_at)):(x,y)=>{const ax=x.event_date&&x.event_date>=today0?x.event_date:"9999",ay=y.event_date&&y.event_date>=today0?y.event_date:"9999";return ax.localeCompare(ay)||String(y.created_at).localeCompare(String(x.created_at))});
   const ST={new:["New","new"],replied:["Replied","replied"],converted:["Quoted","quoted"],booked:["Booked","booked"],declined:["Declined","declined"]};
@@ -1812,7 +1812,7 @@ function vRequests(){
     ${(()=>{const ini=String(r.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase(),dd=r.event_date?Math.round((Date.parse(r.event_date+"T00:00")-Date.parse(today0+"T00:00"))/864e5):null,ms=rqMsgs(r.id),last=ms[ms.length-1],bc=blMatch(r.name,r.email);
      const when=dd==null?"":dd<0?"Past":dd===0?"Today":dd===1?"Tomorrow":dd<=60?`in ${dd} days`:`in ${Math.round(dd/30)} months`;
      return `<span class="rqav" style="--ev:${esc(e?e.color:"#c12c7e")}">${esc(ini)}</span>
-     <span class="rqmid notc"><span class="rqn"><b class="rqname">${esc(r.name)}</b>${ms.length?`<span class="rqmc${last.sender==="customer"?" new":""}">${last.sender==="customer"?"New reply":`${ms.length} message${ms.length>1?"s":""}`}</span>`:""}${/^⏳ WAITLIST/.test(r.details||"")?`<span class="pill" style="background:#fff3d6;color:#8a5a00">Waitlist</span>`:""}${bc?`<span class="bltag">Blacklisted</span>`:""}</span>
+     <span class="rqmid notc"><span class="rqn"><b class="rqname rqwho" role="button" tabindex="0" data-a="rqWho" data-id="${esc(r.id)}" title="See if ${esc(r.name)} is already a customer">${esc(r.name)}</b>${rqMatch(r)?`<span class="rqknown">Customer</span>`:""}${ms.length?`<span class="rqmc${last.sender==="customer"?" new":""}">${last.sender==="customer"?"New reply":`${ms.length} message${ms.length>1?"s":""}`}</span>`:""}${/^⏳ WAITLIST/.test(r.details||"")?`<span class="pill" style="background:#fff3d6;color:#8a5a00">Waitlist</span>`:""}${bc?`<span class="bltag">Blacklisted</span>`:""}</span>
       <span class="rqline">${e?`<span>${esc(e.name)}</span>`:""}${r.event_date?`<span>${esc(new Date(r.event_date+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}</span>`:""}${r.servings?`<span>${esc(r.servings)} servings</span>`:""}${nPics?`<span>📎 ${nPics}</span>`:""}</span>
       ${r.details?`<span class="rqsnip">${esc(r.details.replace(/\s+/g," ").slice(0,140))}</span>`:""}
       ${bc?`<span class="rqbl">${I_STOP}<span><b>Blacklisted customer.</b> ${esc(fullName(bc))} is not allowed to order${bc.blReason?`: ${esc(bc.blReason)}`:"."}</span></span>`:""}</span>
@@ -1924,6 +1924,26 @@ function rqParse(r){const out={handoff:"",address:"",time:"",budget:"",extras:""
   if(/address/i.test(q)&&!out.address){out.address=a;return}
   if(/\btime\b/i.test(q)&&!out.time){const m=a.match(/(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/i);if(m){let h=+m[1];const mm=m[2]||"00",ap=(m[3]||"").toLowerCase();if(ap.startsWith("p")&&h<12)h+=12;if(ap.startsWith("a")&&h===12)h=0;if(h<24&&+mm<60){out.time=`${String(h).padStart(2,"0")}:${mm}`;return}}}
   out.rest.push({q,a})});return out}
+/* Tap a request's name to see who this is: an existing customer (orders, spend, balance, allergies) or someone new (Dec 11, owner asked). Matches like Save to Customers, without saving anything. */
+function rqMatch(r){const em=lc(r.email),ph=String(r.phone||"").replace(/\D/g,"");return S.customers.find(x=>em&&lc(x.email)===em)||S.customers.find(x=>ph.length>=7&&String(x.phone||"").replace(/\D/g,"").endsWith(ph.slice(-10)))||S.customers.find(x=>!x.email&&lc(fullName(x))===lc(r.name))||null}
+function rqWho(id){const r=RQ.list.find(x=>x.id===id);if(!r)return;const c=rqMatch(r),em=lc(r.email);
+ const orders=S.orders.filter(o=>(c&&o.customerId===c.id)||(em&&lc(o.email)===em)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ const booked=orders.filter(o=>o.kind==="Order"&&o.status!=="Cancelled"),quotes=orders.filter(o=>o.kind==="Quote"&&o.status!=="Cancelled");
+ let spent=0,owed=0;booked.forEach(o=>{try{const t=totals(o);spent+=t.paid;owed+=t.bal}catch{}});
+ const reqs=RQ.list.filter(x=>x.id!==r.id&&((em&&lc(x.email)===em)||(c&&lc(x.name)===lc(fullName(c))))).length+(c&&Array.isArray(c.requests)?c.requests.filter(q=>q.id!==r.id&&!RQ.list.some(x=>x.id===q.id)).length:0);
+ const last=booked[0],fd=d=>d?new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+ const kv=(k,v)=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`;
+ $("dialog").innerHTML=`<div class="dhead"><div><h2>${esc(r.name||"This person")}</h2><p class="hint">${c?`Already in your Customers${c.source?" · came from "+esc(c.source):""}.`:orders.length?"Not saved in your Customers yet, but they have ordered from you before.":"New to you. Not in your Customers yet."}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
+ <div class="dbody">${c&&c.bl?`<p class="rqbl" style="margin:0 0 10px">${I_STOP}<span><b>Blacklisted customer.</b> ${esc(c.blReason||"")}</span></p>`:""}
+ ${kv("Email",esc(r.email||"None"))}${kv("Phone",esc(r.phone||"None"))}
+ ${kv("Booked orders",String(booked.length))}${kv("Open quotes",String(quotes.length))}${kv("Paid to you so far",money(spent))}${owed>0.005?kv("Still owed",`<b style="color:#b3261e">${money(owed)}</b>`):""}
+ ${last?kv("Last order",`#${esc(last.no||"")} · ${esc(fd(last.date))}`):""}${reqs?kv("Other requests",String(reqs)):""}
+ ${c&&(c.allergens||[]).length?kv("Allergies on file",esc(c.allergens.join(", "))):""}${c&&c.notes?`<p class="hint" style="margin:10px 0 0;white-space:pre-wrap">${esc(String(c.notes).slice(0,400))}</p>`:""}
+ ${orders.length?`<span class="lbl" style="margin-top:12px">Past Orders and Quotes</span><div class="rows">${orders.slice(0,5).map(o=>`<button class="rowi" data-a="openOrder" data-id="${esc(o.id)}"><span class="bd"><span class="t">${esc(o.kind)} #${esc(o.no||"")}</span><br><span class="d">${esc([fd(o.date),o.status].filter(Boolean).join(" · "))}</span></span></button>`).join("")}</div>`:""}</div>
+ <div class="dfoot">${c?`<button class="btn primary" data-a="rqWhoCust" data-id="${esc(c.id)}">Open Customer Profile</button>`:`<button class="btn primary" data-a="rqCust" data-id="${esc(r.id)}">Save to Customers</button>`}</div>`;
+ $("modal").classList.add("on")}
+document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".rqwho");if(w){e.preventDefault()}},true);
+document.addEventListener("keydown",e=>{const w=e.target.closest&&e.target.closest(".rqwho");if(w&&(e.key==="Enter"||e.key===" ")){e.preventDefault();rqWho(w.dataset.id)}});
 function rqCustomer(r){const em=lc(r.email),ph=String(r.phone||"").replace(/\D/g,"");
  let c=S.customers.find(x=>em&&lc(x.email)===em)||S.customers.find(x=>ph.length>=7&&String(x.phone||"").replace(/\D/g,"").endsWith(ph.slice(-10)))||S.customers.find(x=>!x.email&&lc(fullName(x))===lc(r.name));
  const isNew=!c;if(!c){c=fixCustomer({id:uid(),...splitName(r.name),phone:r.phone||"",email:r.email||"",notes:"",source:"Website"});S.customers.push(c)}
@@ -4631,7 +4651,9 @@ document.addEventListener("click",e=>{
    logEv(draft,"Started from an online request");
    {const L=S.rqDesigns[r.id];if(L){draft.studio={name:L.name,rev:"",at:L.at};studioDesign(L.name).then(d=>{if(d&&draft&&draft.requestId===r.id&&draft.studio){draft.studio.code=dcsCode(d);draft.studio.servings=draft.studio.servings||"";if(route==="new-order")render()}}).catch(()=>{})}}
    rqPatch(r.id,{status:"converted"}).catch(()=>{});go("new-order");toast(`Request copied into a new quote${isNew?` and ${fullName(c)} added to Customers`:""}. Add items and prices`);break}
-  case"rqCust":{const r=RQ.list.find(x=>x.id===b.dataset.id);if(!r)break;const {c,isNew}=rqCustomer(r);persist();vRequests();toast(isNew?`${fullName(c)} added to Customers`:`Request saved to ${fullName(c)}'s profile`);break}
+  case"rqCust":{const r=RQ.list.find(x=>x.id===b.dataset.id);if(!r)break;if($("modal").classList.contains("on"))closeM();const {c,isNew}=rqCustomer(r);persist();vRequests();toast(isNew?`${fullName(c)} added to Customers`:`Request saved to ${fullName(c)}'s profile`);break}
+  case"rqWho":rqWho(b.dataset.id);break;
+  case"rqWhoCust":{$("modal").classList.remove("on");editCust=b.dataset.id;custEditing=false;go("customers");break}
   case"rqOpenCust":{const r=RQ.list.find(x=>x.id===b.dataset.id);const c=r&&S.customers.find(x=>(x.requests||[]).some(q=>q.id===r.id));if(c){editCust=c.id;custEditing=false;go("customers")}break}
   case"planOpen":planner.open=true;renderItem();setTimeout(()=>$("pl-g")&&$("pl-g").focus(),0);break;
   case"planClose":planner.open=false;renderItem();break;
