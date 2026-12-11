@@ -87,7 +87,7 @@
   <div class="card c-main">
    <h1>We'd love to hear from you</h1>
    <p class="lead">Questions about the Studio, a problem with your account, or an idea for something you'd like to see? Send us a message here and we'll reply by email within 1 business day, usually sooner. Your answer may already be on our <a href="help">Help page</a>.</p>
-   <div class="askfirst" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:0 0 16px"><img src="assets/piper-wave.svg?v=4" alt="Piper, our AI helper" width="52" height="62"><div style="flex:1;min-width:0"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d">Need an Answer Right Now?</b><span style="display:block;font-size:14px;line-height:1.45;color:var(--muted,#7a5a70)">Piper, our AI helper, answers how-to questions on the spot. For billing or account help, use the form below.</span></div><button type="button" class="btn primary sm" id="askPiper">Ask Piper</button></div>
+   <div class="askfirst" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:0 0 16px"><img src="assets/piper-wave.svg?v=5" alt="Piper, our AI helper" width="52" height="62"><div style="flex:1;min-width:0"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d">Need an Answer Right Now?</b><span style="display:block;font-size:14px;line-height:1.45;color:var(--muted,#7a5a70)">Piper, our AI helper, answers how-to questions on the spot. For billing or account help, use the form below.</span></div><button type="button" class="btn primary sm" id="askPiper">Ask Piper</button></div>
    <form id="cForm" class="cform" novalidate>
     <h2>Help us help you faster</h2>
     <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div>
@@ -98,7 +98,7 @@
      <label>Which page were you on?<select name="page"><option value="">Not sure</option><option>Home</option><option>Studio</option><option>Account</option><option>Orders</option><option>Contact</option><option>A quote or design link</option><option>Somewhere else</option></select></label>
     </div>
     <label>Your message<textarea name="message" rows="6" maxlength="4000" required placeholder="Tell us what you expected and what happened instead. If you have a screenshot, mention it and we'll ask for it in our reply."></textarea></label>
-    <div id="cSug" hidden style="border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:2px 0 14px"><div style="display:flex;gap:10px;align-items:center"><img src="assets/piper-wave.svg?v=4" alt="" width="34" height="40"><div><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:16px;color:#4b103d">Piper Found This While You Typed</b><span style="font-size:13px;color:#7a5a70">She's our AI helper and matched your words to her Quick Answers.</span></div></div><div id="cSugList" style="display:grid;gap:8px;margin-top:10px"></div><p style="margin:10px 0 0;font-size:13px;color:#7a5a70">Not what you needed? Keep going and send your message. We reply by email, usually within 1 business day.</p></div>
+    <div id="cSug" hidden style="border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:2px 0 14px"><div style="display:flex;gap:10px;align-items:center"><img src="assets/piper-wave.svg?v=5" alt="" width="34" height="40"><div><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:16px;color:#4b103d">Piper Found This While You Typed</b><span style="font-size:13px;color:#7a5a70">She's our AI helper and matched your words to her Quick Answers.</span></div></div><div id="cSugList" style="display:grid;gap:8px;margin-top:10px"></div><p style="margin:10px 0 0;font-size:13px;color:#7a5a70">Not what you needed? Keep going and send your message. We reply by email, usually within 1 business day.</p></div>
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <div id="cfContact" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Send Message</button><p id="cStatus" role="status" aria-live="polite"></p></div>
     <p class="fine">We use your details only to answer you. See our <a href="privacy.html">privacy page</a>.</p>
@@ -147,7 +147,7 @@
 </script>
 <script src="assets/dcb-guard.js" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfContact');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'contact')});</script>
-<script src="assets/dcb-site.js?v=m32" defer></script>
+<script src="assets/dcb-site.js?v=m33" defer></script>
 <script>
 {
  document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const out=document.getElementById('copied');

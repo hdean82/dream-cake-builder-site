@@ -5,22 +5,25 @@
   if (window.PiperHelp) return;
   const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const FACE = '/assets/piper-wave.svg?v=4';
+  const FACE = '/assets/piper-wave.svg?v=5', BADGE = '/assets/piper-badge.svg?v=1';
   const CSS = `
 .pph-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9989;display:flex;align-items:center;gap:7px;border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:12px;padding:5px 12px 5px 6px;font:600 15px/1 Fraunces,Georgia,serif;letter-spacing:.01em;box-shadow:0 8px 22px -10px #4b103d77;cursor:pointer}
-.pph-btn img{width:28px;height:33px;display:block}
+.pph-btn img{width:32px;height:32px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1px solid #f0a8c8}
+@keyframes pphring{0%,70%{opacity:0;transform:scale(.92)}78%{opacity:.75}100%{opacity:0;transform:scale(1.28)}}
 .pph-btn.up{bottom:calc(56px + env(safe-area-inset-bottom))}
 .pph-btn:hover{border-color:#e39bbd}
 html:has(details.menu[open]) .pph-btn{display:none}
-@media(max-width:820px){.pph-btn:not(.st),.pph-btn.up:not(.st){left:auto;right:4px;bottom:calc(50px + env(safe-area-inset-bottom));padding:0;border:0;background:none;box-shadow:none}.pph-btn:not(.st) span{display:none}.pph-btn:not(.st) img{width:44px;height:52px;filter:drop-shadow(0 6px 8px #4b103d44)}.pph-btn:not(.st) .pph-hi{left:auto;right:calc(100% + 6px);bottom:16px;border-radius:12px 12px 2px 12px}.pph-btn.shop:not(.st),.pph-btn.shop.up:not(.st){bottom:calc(68px + env(safe-area-inset-bottom))}}
-.pph-btn.st,.pph-btn.st.up{position:absolute;left:10px;bottom:10px;top:auto;z-index:6;padding:0;border:0;background:none;box-shadow:none;border-radius:14px}
+@media(max-width:820px){.pph-btn:not(.st),.pph-btn.up:not(.st){left:auto;right:4px;bottom:calc(50px + env(safe-area-inset-bottom));padding:0;border:0;background:none;box-shadow:none}.pph-btn:not(.st) span{display:none}.pph-btn:not(.st){border-radius:50%}.pph-btn:not(.st) img{width:58px;height:58px;border:2px solid #e86aa6;box-shadow:0 8px 18px -6px #4b103d77}.pph-btn:not(.st)::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #e0348a;pointer-events:none;animation:pphring 4.5s ease-out infinite}.pph-btn:not(.st) .pph-hi{left:auto;right:calc(100% + 6px);bottom:16px;border-radius:12px 12px 2px 12px}.pph-btn.shop:not(.st),.pph-btn.shop.up:not(.st){bottom:calc(76px + env(safe-area-inset-bottom))}.pph-btn.home:not(.st),.pph-btn.home.up:not(.st){bottom:calc(82px + env(safe-area-inset-bottom))}}
+.pph-btn.st,.pph-btn.st.up{position:absolute;left:10px;bottom:10px;top:auto;z-index:6;padding:0;border:0;background:none;box-shadow:none;border-radius:50%}
+.pph-btn.st::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #e0348a;pointer-events:none;animation:pphring 4.5s ease-out infinite}
 .pph-btn.st span{display:none}
-.pph-btn.st img{width:54px;height:64px;filter:drop-shadow(0 6px 8px #4b103d33)}
+.pph-btn.st img{width:60px;height:60px;border:2px solid #e86aa6;box-shadow:0 8px 18px -6px #4b103d77}
 .pph-btn.st:hover img,.pph-btn.st:focus-visible img{transform:scale(1.08)}
 .pph-btn.st img{transition:transform .15s}
-@media(max-width:899px){.pph-btn.st,.pph-btn.st.up{bottom:74px}.pph-btn.st img{width:46px;height:55px}}
+@media(max-width:899px){.pph-btn.st,.pph-btn.st.up{bottom:74px}.pph-btn.st img{width:54px;height:54px}}
 .pph-hi{position:absolute;left:calc(100% + 6px);bottom:18px;white-space:nowrap;background:#fff;border:1px solid #eed3e3;border-radius:12px 12px 12px 2px;padding:7px 10px;font:600 14px/1 Fraunces,Georgia,serif;color:#4b103d;box-shadow:0 8px 18px -10px #4b103d77;pointer-events:none;animation:pphhi 7s ease forwards}
 .pph-btn:not(.st) .pph-hi{left:0;bottom:calc(100% + 8px)}
+@media(max-width:820px){.pph-btn:not(.st) .pph-hi{left:auto;right:0;bottom:calc(100% + 8px);border-radius:12px 12px 2px 12px}}
 @keyframes pphhi{0%{opacity:0;transform:translateY(6px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
 .pph-back[hidden]{display:none!important}
 .pph-back{position:fixed;inset:0;z-index:9995;background:#4b103d33;display:flex;align-items:flex-end;justify-content:flex-start;padding:12px}
@@ -199,7 +202,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     if (document.querySelector('.pph-btn') || document.body.dataset.noPiper) return;
     const st = document.createElement('style'); st.textContent = '.pph-btn{position:fixed}'; document.head.appendChild(st);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pph-btn'; b.setAttribute('aria-haspopup', 'dialog');
-    b.innerHTML = `<img src="${FACE}" alt=""><span>Ask Piper</span>`; b.setAttribute('aria-label', 'Ask Piper, the AI helper'); b.title = 'Ask Piper for Help'; if (/^\/studio/.test(location.pathname)) b.classList.add('st'); if (/^\/shop/.test(location.pathname)) b.classList.add('shop');
+    b.innerHTML = `<img src="${BADGE}" alt=""><span>Ask Piper</span>`; b.setAttribute('aria-label', 'Ask Piper, the AI helper'); b.title = 'Ask Piper for Help'; if (/^\/studio/.test(location.pathname)) b.classList.add('st'); if (/^\/shop/.test(location.pathname)) b.classList.add('shop'); if (/^\/(index(\.html)?)?$/.test(location.pathname)) b.classList.add('home');
     b.onclick = () => open();
     if (!back) build();
     const view = b.classList.contains('st') && document.getElementById('view');
