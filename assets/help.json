@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "items": [
   {
    "id": "sign-in",
@@ -442,11 +442,7 @@
   {
    "id": "piper-doit",
    "q": "Can Piper Change My Cake For Me?",
-   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, ombre, borders, drips, gold leaf, piped messages and simple decorations, and add or remove a tier. She cannot place 3D figures, pictures, stencils or lace yet, so add those yourself.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   }
+   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, ombre, borders, drips, gold leaf, piped messages and simple decorations, and add or remove a tier. She cannot place 3D figures, pictures, stencils or lace yet, so add those yourself."
   },
   {
    "id": "flavor-prices",
