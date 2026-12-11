@@ -1521,7 +1521,7 @@ function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.que
  const d=draft,key=d&&d.id?d.id:"new";if(key!==ORD_TAB_KEY){ORD_TAB_KEY=key;ORD_SHOW=new Set();ORD_TAB=d&&d.id?"Items":"Customer"}
  const cards=[...f.querySelectorAll(":scope > .card")];
  cards.forEach(c=>{const h=c.querySelector("h3");if(!h)return;let t="";for(const n of h.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=n.textContent.trim().toLowerCase();break}}
-  const g=ORD_GROUPS.find(x=>x[1].includes(t));c.dataset.otab=t==="history"||t==="piper's ready check"?"*":g?g[0]:"Details"});
+  const g=ORD_GROUPS.find(x=>x[1].includes(t));c.dataset.otab=t==="history"||t==="piper's ready check"||t==="piper's pickup check"?"*":g?g[0]:"Details"});
  const OPT={"allergens & safety":["Allergens",()=>(d.allergens||[]).length],"inspiration photos":["Photos",()=>(d.images||[]).length],"studio design":["Studio Design",()=>d.studio&&d.studio.code]};
  if(!d.id)cards.forEach(c=>{const h=c.querySelector("h3");if(!h)return;let t="";for(const n of h.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=n.textContent.trim().toLowerCase();break}}const o=OPT[t];if(o){c.dataset.optname=o[0];let has=false;try{has=!!o[1]()}catch{}if(!has&&!ORD_SHOW.has(o[0]))c.dataset.optoff="1"}});
  const names=ORD_GROUPS.map(g=>g[0]).filter(n=>cards.some(c=>c.dataset.otab===n));names.push("All");
