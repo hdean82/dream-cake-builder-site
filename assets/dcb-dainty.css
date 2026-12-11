@@ -118,3 +118,7 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 #summary .opt{border-radius:6px!important;font-size:11px}
 .dialog .theme .tname{font-weight:500!important}
 .left .swcustom,#summary .sumx{border-radius:8px!important;box-shadow:none!important}.left .swcustom{font-weight:400!important}
+/* Studio dialogs (Cake Box, Ask Piper photo window): white hairline buttons, square Beta tag */
+.modal .dialog .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+.modal .dialog .btn.primary{font-weight:500!important;box-shadow:none!important}
+.ai2beta{border-radius:6px!important}
