@@ -14,6 +14,23 @@ const MONTHLY = 30, MONTHLY_ADMIN = 200;
 const MAX_BODY = 3_000_000; // about 2 MB of photo after base64
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const clean = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n) : "";
+// Read the first complete JSON object in the model's reply. The reply sometimes has a stray brace or a second object after it,
+// which broke a plain first-brace-to-last-brace parse (movie cake, Dec 10). Falls back to the old way if the walk finds nothing.
+function readJson(out: string): any {
+  const s = out.replace(/[“”]/g, '"');
+  const a = s.indexOf("{");
+  if (a < 0) return null;
+  let depth = 0, inStr = false, esc = false, end = -1;
+  for (let i = a; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true; else if (c === "{") depth++; else if (c === "}") { depth--; if (depth === 0) { end = i; break; } }
+  }
+  const tidy = (x: string) => x.replace(/,\s*([}\]])/g, "$1");
+  if (end > a) { try { return JSON.parse(tidy(s.slice(a, end + 1))); } catch (_) { /* try the wide slice below */ } }
+  const b = s.lastIndexOf("}");
+  return b > a ? JSON.parse(tidy(s.slice(a, b + 1))) : null;
+}
 const apiKey = () => {
   const env = Deno.env.toObject();
   const name = Object.keys(env).find((k) => /^anthropic[_-]?api[_-]?key$/i.test(k)) || Object.keys(env).find((k) => /anthropic|claude/i.test(k));
@@ -175,7 +192,7 @@ Deno.serve(async (req) => {
           const j = await r.json();
           const out = (j.content || []).map((c: any) => c.text || "").join("");
           const i0 = out.indexOf("{"), i1 = out.lastIndexOf("}");
-          if (i0 >= 0 && i1 > i0) fix = JSON.parse(out.slice(i0, i1 + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1"));
+          if (i0 >= 0 && i1 > i0) fix = readJson(out);
         } else console.error("cake-from-photo check ai", r.status);
       } catch (e) { console.error("cake-from-photo check", String((e as any)?.message || e)); }
       if (!fix) return reply(502, { error: "Piper could not double-check this one." });
@@ -221,7 +238,7 @@ Deno.serve(async (req) => {
         const j = await r.json();
         const out = (j.content || []).map((c: any) => c.text || "").join("");
         const a = out.indexOf("{"), b = out.lastIndexOf("}");
-        if (a >= 0 && b > a) plan = JSON.parse(out.slice(a, b + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1"));
+        if (a >= 0 && b > a) plan = readJson(out);
       } else console.error("cake-from-photo ai", r.status);
     } catch (e) { console.error("cake-from-photo", String((e as any)?.message || e)); }
     if (!plan) {
