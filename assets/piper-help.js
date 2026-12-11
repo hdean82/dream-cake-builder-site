@@ -85,11 +85,18 @@ html:has(details.menu[open]) .pph-btn{display:none}
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
   const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
+  // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
+  const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
+  const words = t => String(t).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !STOP.has(x)).map(stem);
+  const SYN = [['price', 'cost', 'charge', 'pric', 'fee', 'quote'], ['customer', 'client'], ['photo', 'picture', 'pic', 'image', 'screenshot'], ['login', 'signin', 'sign', 'password', 'code'], ['invoice', 'bill'], ['payment', 'pay', 'paid', 'deposit', 'stripe'], ['delete', 'remove', 'cancel'], ['text', 'sms', 'notification', 'alert'], ['email', 'mail'], ['decoration', 'decor', 'topper', 'flower', 'figure'], ['tier', 'layer', 'size'], ['frost', 'icing', 'buttercream', 'fondant', 'texture'], ['order', 'booking'], ['voucher', 'gift', 'certificate'], ['remind', 'reminder'], ['allergy', 'allergen', 'intolerance', 'nut', 'gluten'], ['calendar', 'schedule', 'date'], ['staff', 'team', 'employee', 'helper'], ['menu', 'flavor', 'filling'], ['website', 'site', 'embed', 'link'], ['approve', 'approval', 'proof', 'sign'], ['phone', 'iphone', 'android', 'mobile', 'app']].map(g => g.map(stem));
+  const group = w => { const g = SYN.find(x => x.includes(w)); return g || [w]; };
+  let idx = null;
   function match(q) {
-    const w = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !STOP.has(x));
-    return (items || []).map(x => { const t = (x.q + ' ' + x.a).toLowerCase(), tq = x.q.toLowerCase(); let s = 0; w.forEach(k => { if (tq.includes(k)) s += 3; else if (t.includes(k)) s += 1; }); return { x, s }; }).filter(o => o.s >= 3).sort((a, b) => b.s - a.s).slice(0, 2).map(o => o.x);
+    if (!idx || idx.n !== (items || []).length) idx = { n: (items || []).length, rows: (items || []).map(x => ({ x, tq: new Set(words(x.q)), ta: new Set(words(x.a)) })) };
+    const w = [...new Set(words(q))]; if (!w.length) return [];
+    return idx.rows.map(r => { let s = 0, hit = 0; w.forEach(k => { const g = group(k); if (r.tq.has(k)) { s += 3; hit++; } else if (g.some(y => r.tq.has(y))) { s += 2.5; hit++; } else if (r.ta.has(k)) { s += 1; hit++; } else if (g.some(y => r.ta.has(y))) s += .5; }); return { x: r.x, s: s + (hit === w.length ? 1.5 : 0) }; }).filter(o => o.s >= 2.5).sort((a, b) => b.s - a.s).slice(0, 2).map(o => o.x);
   }
-  function save() { try { sessionStorage.setItem('pph-chat', JSON.stringify({ h: hist.slice(-8), m: [...log.querySelectorAll('.pph-m')].slice(-12).map(d => [d.classList.contains('u') ? 'u' : 'p', d.innerHTML]) })); } catch (e) {} }
+  function save() { try { sessionStorage.setItem('pph-chat', JSON.stringify({ h: hist.slice(-12), m: [...log.querySelectorAll('.pph-m')].slice(-12).map(d => [d.classList.contains('u') ? 'u' : 'p', d.innerHTML]) })); } catch (e) {} }
   function add(cls, html) { const d = document.createElement('div'); d.className = 'pph-m ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   const goBtn = ids => { const x = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.go && y.go.label); return x ? '<br><button type="button" class="pph-go" data-go="' + esc(x.id) + '">' + esc(x.go.label) + ' &rarr;</button>' : ''; };
   function go(id) { const x = (items || []).find(y => y.id === id), g = x && x.go; if (!g) return; const here = location.pathname.replace(/\.html$/, '');
@@ -112,7 +119,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     let html = '', rateId = 0;
     if (tk) {
       try {
-        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-4), ...(cakeNow() ? { cake: cakeNow(), opts: (typeof window.__dcsPiperOpts === 'function' && window.__dcsPiperOpts()) || undefined } : {}) }) });
+        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-8), ...(cakeNow() ? { cake: cakeNow(), opts: (typeof window.__dcsPiperOpts === 'function' && window.__dcsPiperOpts()) || undefined } : {}) }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (Array.isArray(j.actions) && j.actions.length && inStudio && typeof window.__dcsPiperDo === 'function') html += '<br><button type="button" class="pph-do" data-acts="' + esc(JSON.stringify(j.actions)) + '">Do It for Me</button>'; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
