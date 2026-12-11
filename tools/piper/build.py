@@ -76,5 +76,7 @@ _RM='@media (prefers-reduced-motion:reduce){*{animation:none!important}.f2{opaci
 crew='<ellipse cx="330" cy="157" rx="310" ry="8" fill="#4b103d" opacity=".1" filter="url(#soft2)"/>'+T(friend(*FR['Dot']),-26,0)+T(piper(True,uid='pc')+hearts,118,0)+T(friend(*FR['Rosie']),290,0)+T(friend(*FR['Penny'],write=True),446,0)
 open(f'{OUT}/piper-friends.svg','w').write(svg("-10 -16 664 184",crew,"Piper and her friends Dot, Rosie and Penny, four smiling piping bags",CSS.replace(_RM,'')+FCSS+_RM))
 for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
-    open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 176 178",C[n],lab))
+    # each friend pipes on her own wherever she appears (owner, Dec 11: animated everywhere); the still drawing is kept as <name>-still.svg
+    open(f'{OUT}/friends/{n.lower()}-still.svg','w').write(svg("-6 -14 176 178",C[n],lab))
+    open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 214 178" if n=="Penny" else "-6 -14 176 178",friend(*FR[n],write=(n=="Penny")),lab,FCSS+_RM))
 print({f:os.path.getsize(f'{OUT}/{f}') for f in('piper.svg','piper-wave.svg','piper-friends.svg','friends/dot.svg','friends/rosie.svg','friends/penny.svg')})
