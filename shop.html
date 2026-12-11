@@ -1356,7 +1356,13 @@ migrateS();
 try{if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 let storageWarned=false;
 let cloudHook=null;
-const persist=()=>{if(cloudHook)cloudHook();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(!storageWarned){storageWarned=true;setTimeout(()=>toast("This browser's storage is full. Remove some photos to keep saving."),50)}return false}};
+let LOCAL_FAIL=false;
+/* When this device runs out of storage room: clear old spare copies, then try a copy without not-yet-uploaded photos (signed-in only; they upload from memory). If it still will not fit, the account copy is the one that counts, and cloudPush clears the stale device copy so it can never be saved over the account. */
+const localFree=()=>{try{const rm=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith(KEY+":other:")||k==="dcs-ai-last"))rm.push(k)}rm.forEach(k=>localStorage.removeItem(k))}catch(e){}};
+const localSlim=()=>{const d=JSON.parse(JSON.stringify(S));(d.orders||[]).forEach(o=>{o.images=(o.images||[]).filter(x=>!String(x).startsWith("data:"));if(o.kit&&o.kit.pics)o.kit.pics=o.kit.pics.filter(x=>!String(x).startsWith("data:"))});return JSON.stringify(d)};
+const cloudSt=()=>{try{return CLOUD.state}catch(e){return""}};
+const localWrite=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){}localFree();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){}if(cloudSt()==="on"){try{localStorage.setItem(KEY,localSlim());return true}catch(e){}}return false};
+const persist=()=>{if(cloudHook)cloudHook();if(localWrite()){LOCAL_FAIL=false;return true}LOCAL_FAIL=true;const acct=["on","error"].includes(cloudSt());if(!storageWarned){storageWarned=true;setTimeout(()=>toast(acct?"This device is out of storage room. Your work is still saving to your account.":"This browser's storage is full. Remove some photos to keep saving."),50)}return acct};
 // On pages with a Save button: if the edits end up matching what is already saved, the "unsaved changes" bar goes away again.
 let dirtyT=0;const dirtyCheck=()=>{clearTimeout(dirtyT);dirtyT=setTimeout(()=>{if(!DIRTY)return;let same=false;try{const n=(k,v)=>typeof v==="string"&&/^-?\d+(\.\d+)?$/.test(v)?+v:v,saved=localStorage.getItem(KEY);same=!!saved&&JSON.stringify(S,n)===JSON.stringify(JSON.parse(saved),n)}catch(e){}if(same){DIRTY=false;saveBar()}},900)};
 const save=()=>{if(typeof SAVE_PAGES!=="undefined"&&SAVE_PAGES.has(route)){DIRTY=true;saveBar();dirtyCheck();return true}if(typeof SET_R!=="undefined"&&SET_R.has(route))relinkSoon();return persist()};
@@ -2682,7 +2688,27 @@ function diffLog(prev,o){const t=x=>money(totals(x).total);
  if(prev.kind!==o.kind)logEv(o,`Changed to ${o.kind.toLowerCase()}`);
  if(prev.date!==o.date)logEv(o,`Event date moved to ${o.date}`);
  if(t(prev)!==t(o))logEv(o,`Total changed from ${t(prev)} to ${t(o)}`);
- if((prev.items||[]).length!==(o.items||[]).length)logEv(o,`Items: ${(o.items||[]).length}`)}
+ /* Every saved change gets a line, so the order keeps a full record (owner, Dec 11). */
+ const str=v=>String(v==null?"":v).trim(),ch=(k)=>str(prev[k])!==str(o[k]),J=v=>JSON.stringify(v==null?null:v),n=(a,w)=>`${a} ${w}${a===1?"":"s"}`;
+ {const A=prev.images||[],B=o.images||[],add=B.filter(x=>!A.includes(x)).length,rem=A.filter(x=>!B.includes(x)).length;if(add)logEv(o,`${n(add,"photo")} added`);if(rem)logEv(o,`${n(rem,"photo")} removed`)}
+ {const A=(prev.kit&&prev.kit.pics)||[],B=(o.kit&&o.kit.pics)||[],add=B.filter(x=>!A.includes(x)).length,rem=A.filter(x=>!B.includes(x)).length;if(add)logEv(o,`${n(add,"kit photo")} added`);if(rem)logEv(o,`${n(rem,"kit photo")} removed`)}
+ {const A=prev.items||[],B=o.items||[],ttl=it=>{try{return itemTitle(it)||it.typeName||"Item"}catch(e){return"Item"}},ids=x=>x.map(i=>i.id);
+  if(A.length!==B.length||J(ids(A))!==J(ids(B))){B.filter(i=>!ids(A).includes(i.id)).forEach(i=>logEv(o,`Item added: ${ttl(i)}`));A.filter(i=>!ids(B).includes(i.id)).forEach(i=>logEv(o,`Item removed: ${ttl(i)}`))}
+  B.forEach(i=>{const p=A.find(x=>x.id===i.id);if(p&&J(p)!==J(i))logEv(o,`Item updated: ${ttl(i)}`)})}
+ if(ch("time"))logEv(o,o.time?`Event time set to ${t12(o.time)}`:"Event time removed");
+ if(ch("handoff"))logEv(o,`Changed to ${o.handoff==="Delivered"?"delivery":"pickup"}`);
+ if(ch("address")||ch("pickupAddr"))logEv(o,"Address updated");
+ if((+prev.fee||0)!==(+o.fee||0))logEv(o,`Delivery fee set to ${money(o.fee)}`);
+ if(ch("eventId")){const e=evt(o.eventId);logEv(o,`Event type changed${e?" to "+e.name:""}`)}
+ if(ch("customer"))logEv(o,`Customer name changed to ${o.customer}`);
+ if(ch("email"))logEv(o,"Customer email updated");
+ if(ch("phone"))logEv(o,"Customer phone updated");
+ if(J(prev.allergens||[])!==J(o.allergens||[]))logEv(o,(o.allergens||[]).length?`Allergies set to ${(o.allergens||[]).join(", ")}`:"Allergies cleared");
+ if(ch("notes"))logEv(o,"Inquiry notes updated");
+ if(ch("prodNotes"))logEv(o,"Kitchen notes updated");
+ if(str(prev.deposit)!==str(o.deposit)&&!o.payFull)logEv(o,o.deposit==null||o.deposit===""?"Deposit set back to the usual amount":`Deposit set to ${money(o.deposit)}`);
+ if(J(prev.addons||[])!==J(o.addons||[]))logEv(o,"Optional add-ons updated");
+ if(ch("expiryDays")&&o.kind==="Quote")logEv(o,`Quote now expires after ${o.expiryDays} days`)}
 function findLink(){if(RQ.state==="idle")setTimeout(()=>{Promise.resolve(loadRequests()).then(()=>{if(route==="customers")render()}).catch(()=>{})},0);const b=RQ.biz||{};return b.slug?`${location.origin}/find-orders.html?shop=${b.slug}`:""}
 async function portalNote(o){try{if(S.settings.portalEmails===false||CLOUD.state!=="on")return"";const c=o&&o.customerId&&S.customers.find(x=>x.id===o.customerId);if(!c||c.portalOff)return"";const u=c.portal?location.origin+"/portal.html?t="+c.portal:await portalLink(c);return "See all your quotes, invoices and payments anytime: "+u}catch{return""}}
 async function withPortal(text,o){const n=await portalNote(o);if(!n)return text;const i=text.indexOf(FOOT_RULE);return i>0?text.slice(0,i).replace(/\s+$/,"")+"\n\n"+n+"\n\n"+text.slice(i):text.replace(/\s+$/,"")+"\n\n"+n}
@@ -2987,7 +3013,7 @@ async function cloudPush(){if(CLOUD.busy){clearTimeout(CLOUD.timer);CLOUD.timer=
  CLOUD.busy=true;cloudChip();
  try{await uploadPending()}catch{}
  try{const r=await api("/rest/v1/rpc/shop_save_snapshot_v2",{method:"POST",body:{p_data:forCloud(),p_revision:CLOUD.rev}});
-  CLOUD.rev=r.revision;CLOUD.dirty=false;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:false,at:CLOUD.last.toISOString()})}
+  CLOUD.rev=r.revision;CLOUD.dirty=false;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:false,at:CLOUD.last.toISOString()});if(LOCAL_FAIL){if(localWrite())LOCAL_FAIL=false;else{try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch(e){}}}}
  catch(e){CLOUD.fails=(CLOUD.fails||0)+1;if(e.code==="40001"||/conflict/i.test(e.message))CLOUD.state="conflict";else if(e.code==="42501")CLOUD.state="noaccess";else if(e.code==="signin")CLOUD.state="off";else CLOUD.state="error"}
  finally{CLOUD.busy=false;cloudChip()}}
 async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();if(!se){CLOUD.state="off";cloudChip();return}
