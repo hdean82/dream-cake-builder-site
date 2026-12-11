@@ -145,11 +145,26 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     else add(it.opts, "");
     return out;
   };
+  // Tiers read like the quote page: one tier keeps a single line; more tiers get a heading (4" Tier) and labelled lines, top tier first.
+  const tierLines = (it: any): string[] => {
+    const ts: any[] = it.tiers || [];
+    if (ts.length < 2) return ts.map((tr: any) => [opts(tr.opts), tr.notes && `"${tr.notes}"`].filter(Boolean).join(" \u00b7 ")).filter(Boolean);
+    const ty = types.find((x: any) => x.id === it.typeId) || {};
+    const sg = (ty.groups || []).find((g: any) => !g.hidden && /size/i.test(g.name));
+    const out: string[] = [];
+    ts.map((tr: any, i: number) => ({ tr, i })).reverse().forEach(({ tr, i }) => {
+      const sz = sg ? tr.opts?.[sg.name] : "";
+      out.push(sz ? `${sz} Tier` : `Tier ${ts.length - i}`);
+      Object.entries(tr.opts || {}).forEach(([g, v]) => { if (!v || v === sz) return; out.push(`${String(g).replace(/([a-z])s$/, "$1")}: ${v}`); });
+      if (tr.notes) out.push(`Note: ${tr.notes}`);
+    });
+    return out;
+  };
   const items = (o.items || []).flatMap((it: any) => {
     const qty = +it.qty || 1, pr = +it.price || 0, ex = extrasOf(it), exSum = ex.reduce((a, e) => a + e.price, 0);
     const main = {
       name: it.discount ? (it.discount.label || "Discount") : it.tiers ? `${it.tiers.length}-Tier ${it.typeName || "Cake"}` : (it.typeName || it.name || "Item"),
-      lines: it.discount ? [] : it.tiers ? it.tiers.map((tr: any, i: number) => `Tier ${i + 1}: ` + [opts(tr.opts), tr.notes && `"${tr.notes}"`].filter(Boolean).join(" \u00b7 ")) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
+      lines: it.discount ? [] : it.tiers ? tierLines(it) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
       qty, price: pr,
     };
     if (!ex.length || pr - exSum < -0.004) return [main];
