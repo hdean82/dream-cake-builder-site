@@ -58,6 +58,29 @@ html:has(details.menu[open]) .pph-btn{display:none}
 .pph-row button:disabled{opacity:.55}
 .pph-n{margin:8px 0 0;font-size:12px;color:#7a5a70}
 .pph-n a{color:#b3246f}
+/* sleeker panel (Dec 11): round avatar, tight header, wrapped chips, one input pill, the fine print folded */
+.pph{width:min(360px,100%);border-radius:18px;font-size:14px;line-height:1.45;border-color:#f0dbe6}
+.pph-h{padding:9px 10px 9px 12px;gap:9px;background:#fff;border-bottom:1px solid #f6e6ee}
+.pph-h img{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1px solid #f0a8c8}
+.pph-h b{font:600 16.5px/1.15 Fraunces,Georgia,serif}
+.pph-h span{font-size:11.5px;letter-spacing:.02em}
+.pph-x{border:0;background:#faf0f5;border-radius:8px;padding:7px 10px;font-size:12.5px}
+.pph-log{padding:10px 12px;gap:8px}
+.pph-m{padding:7px 11px;border-radius:14px;max-width:88%}
+.pph-m.p{background:#fbf1f6;border:0;border-bottom-left-radius:4px}
+.pph-m.u{border-bottom-right-radius:4px}
+.pph-sug{display:flex;flex-wrap:wrap;gap:6px}
+.pph-sug button{border-radius:9px;padding:6px 10px;font-size:13px;line-height:1.25;border-color:#ecd3e0}
+.pph-f{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #f6e6ee}
+.pph-row{gap:2px;align-items:center;border:1.5px solid #e6cfdc;border-radius:12px;padding:3px;background:#fff}
+.pph-row:focus-within{border-color:#c2317a}
+.pph-row input{border:0;outline:0;padding:8px 9px;background:none;border-radius:9px;box-shadow:none}
+.pph-row button{height:36px;border-radius:9px;padding:0 14px;font-size:14px}
+.pph-row .pph-mic{border:0!important;padding:0 9px!important;background:none!important}
+.pph-row input:focus{box-shadow:none!important;outline:0!important;border:0!important}
+.pph-n{margin:6px 2px 0;font-size:11.5px;line-height:1.4}
+.pph-more{border:0;background:none;padding:0;font:600 11.5px/1.4 Inter,system-ui,sans-serif;color:#b3246f;cursor:pointer}
+@media(max-width:560px){.pph{width:100%;border-radius:18px 18px 0 0;max-height:80dvh}}
 .pph-dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#c2317a;animation:pphd 1s infinite}
 .pph-dots i:nth-child(2){animation-delay:.15s}.pph-dots i:nth-child(3){animation-delay:.3s}
 @keyframes pphd{0%,100%{opacity:.25}50%{opacity:1}}
@@ -176,10 +199,11 @@ html:has(details.menu[open]) .pph-btn{display:none}
   function build() {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     back = document.createElement('div'); back.className = 'pph-back'; back.hidden = true; back.style.display = 'none';
-    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask about the app or a cake…" aria-label="Your question for Piper" autocomplete="off"><button type="button" class="pph-mic" hidden aria-label="Speak Your Question" title="Speak Your Question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. Her cake advice is general, so check allergy and food safety questions against your local rules. ${inStudio ? 'Here she can see a summary of the cake on your screen. ' : ''}${location.pathname.replace(/\.html$/, '') === '/shop' ? 'When a quote or order is open, she can see its dates, items and amounts, but not your customer\'s name or contact details. ' : ''}She can't change your orders or your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</p></div></div>`;
+    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${BADGE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask about the app or a cake…" aria-label="Your question for Piper" autocomplete="off"><button type="button" class="pph-mic" hidden aria-label="Speak Your Question" title="Speak Your Question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. <button type="button" class="pph-more" aria-expanded="false">More</button><span hidden> Her cake advice is general, so check allergy and food safety questions against your local rules. ${inStudio ? 'Here she can see a summary of the cake on your screen. ' : ''}${location.pathname.replace(/\.html$/, '') === '/shop' ? 'When a quote or order is open, she can see its dates, items and amounts, but not your customer\'s name or contact details. ' : ''}She can't change your orders or your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</span></p></div></div>`;
     document.body.appendChild(back);
     log = back.querySelector('.pph-log'); input = back.querySelector('input'); send = back.querySelector('.pph-row button[type=submit]'); voice(back.querySelector('.pph-mic'));
     back.querySelector('.pph-x').onclick = close;
+    { const mb = back.querySelector('.pph-more'); mb.onclick = () => { mb.nextElementSibling.hidden = false; mb.remove(); }; }
     back.addEventListener('click', e => { if (e.target === back) close(); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     log.addEventListener('click', e => { const g = e.target.closest('.pph-go'); if (g) go(g.dataset.go); const tb = e.target.closest('.pph-tour'); if (tb) { const n = +tb.dataset.step; tb.remove(); tour(n); } });
@@ -187,7 +211,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
     if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); log.querySelectorAll('.pph-do').forEach(b => b.remove()); return; }
-    add('p', "Hi, I'm Piper! What can I help you do? Type a question, or pick one of these:");
+    add('p', "Hi, I'm Piper! Ask me anything, or pick one:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
     { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Give Me the 60-Second Tour'; b.onclick = () => tour(0); sug.appendChild(b); }
     loadHelp().then(() => { const p = location.pathname, TABS = { tiers: ['piper-photo', 'studio-tiers'], frost: ['studio-frost', 'studio-fondant'], fx: ['studio-effects', 'studio-frost'], decor: ['studio-decor', 'piper-toppers'], msg: ['studio-message', 'studio-reference'], scene: ['studio-scene', 'studio-approve'], layers: ['studio-layers', 'studio-approve'] }, tabNow = (document.querySelector('.tab.on') || {}).dataset, pick = /studio/.test(p) ? (TABS[tabNow && tabNow.tab] || ['piper-photo', 'studio-start']) : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];

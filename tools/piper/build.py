@@ -53,17 +53,25 @@ for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Ro
     open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 176 178",C[n],lab))
 # the whole crew in one picture, each one piping (owner, Dec 11: animated like Piper on the home page)
 def friend(sh,item,bag,tip,delay,write=False):
-    cls='fw' if write else 'fi'
-    return sh+f'<g class="{cls}" style="animation-delay:{delay}s">{item}</g><g class="fr" style="animation-delay:{delay}s"><g class="fh" style="transform-origin:{tip[0]:.1f}px {tip[1]:.1f}px;animation-delay:{delay}s">{bag}</g></g>'
+    it=item if write else f'<g class="fi" style="animation-delay:{delay}s">{item}</g>'
+    return sh+it+f'<g class="{"fs" if write else "fr"}" style="animation-delay:{delay}s"><g class="fh" style="transform-origin:{tip[0]:.1f}px {tip[1]:.1f}px;animation-delay:{delay}s">{bag}</g></g>'
 _pt=tipxy(-16)
+# Penny's lettering is drawn along its own line (a mask that uncovers it), she slides along as she writes, then the heart pops
+def pennyline(x=74,y=150,s=1):
+    full=g['script'](x,y,s); k=full.rindex('<path d="M%s '%(x+52*s)); rope,hrt=full[:k],full[k:]
+    d=f'M{x} {y}c{8*s} {-18*s} {14*s} {-18*s} {10*s} {-2*s}c{-3*s} {10*s} {8*s} {4*s} {12*s} {-6*s}c{4*s} {-10*s} {10*s} {-6*s} {6*s} {4*s}c{-2*s} {6*s} {8*s} {4*s} {14*s} {-4*s}'
+    return f'<defs><mask id="pmask" maskUnits="userSpaceOnUse" x="{x-14}" y="{y-34}" width="90" height="50"><path class="pw" d="{d}" pathLength="100" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><g class="fo"><g mask="url(#pmask)">{rope}</g><g class="ph">{hrt}</g></g>'
 FR=dict(
  Dot=(shadow(84,155,32),bigdot(85,152,12),T(bag2(-10,'mint','wink',inner=g['dots'],uid='dotc',tip=g['TIP']['round']),38,51.6,.68),(85,139),-6),
  Rosie=(g['sprinkles']([(136,158,-20),(40,160,40)],.8)+shadow(84,154,42)+spark(150,44,.8,"#f9a8c9"),g['rose'](_rx,144,1.25),T(bag2(-13,'lav','joy',tip=g['TIP']['petal'],uid='roc'),22,26,.94),(_rx,tipxy(-13)[1]*.94+26),-3),
- Penny=(g['sprinkles']([(30,158,30),(44,150,-40)],.8)+shadow(80,154,44),g['script'](74,150,1),T(bag2(-16,'yellow','happy',over=g['glasses'](9.6),tip=g['TIP']['write'],brows=False,uid='pec'),8,22,.94),(_pt[0]*.94+8,_pt[1]*.94+22),-1.5))
-FCSS=""".fr{animation:frise 9s ease-in-out infinite}.fh{animation:fhop 3.2s ease-in-out infinite}.fi{transform-box:fill-box;transform-origin:50% 100%;animation:fgrow 9s ease-out infinite}.fw{transform-box:fill-box;transform-origin:0 100%;animation:fwrite 9s ease-out infinite}
+ Penny=(g['sprinkles']([(30,158,30),(44,150,-40)],.8)+shadow(80,154,44),pennyline(),T(bag2(-16,'yellow','happy',over=g['glasses'](9.6),tip=g['TIP']['write'],brows=False,uid='pec'),8,22,.94),(_pt[0]*.94+8,_pt[1]*.94+22),-1.5))
+FCSS=""".fr{animation:frise 9s ease-in-out infinite}.fh{animation:fhop 3.2s ease-in-out infinite}.fi{transform-box:fill-box;transform-origin:50% 100%;animation:fgrow 9s ease-out infinite}.fs{animation:fslide 9s ease-in-out infinite}.pw{stroke-dasharray:100;animation:pwrite 9s linear infinite;animation-delay:-1.5s}.fo{animation:pfade 9s linear infinite;animation-delay:-1.5s}.ph{transform-box:fill-box;transform-origin:center;animation:pheart 9s ease-out infinite;animation-delay:-1.5s}
 @keyframes frise{0%,5%{transform:translate(0,8px)}10%{transform:translate(-2.5px,7px)}16%{transform:translate(2.5px,5.4px)}22%{transform:translate(-2px,3.6px)}28%{transform:translate(2px,1.8px)}34%,92%{transform:translate(0,0)}97%,100%{transform:translate(0,8px)}}
 @keyframes fgrow{0%,6%{opacity:0;transform:scale(.15)}34%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
 @keyframes fwrite{0%,6%{opacity:0;transform:scaleX(.05)}9%{opacity:1}34%,93%{opacity:1;transform:scaleX(1)}97%,100%{opacity:0;transform:scaleX(1)}}
+@keyframes fslide{0%,6%{transform:translate(0,1px)}13%{transform:translate(9px,-2px)}20%{transform:translate(19px,1px)}27%{transform:translate(29px,-2px)}34%,93%{transform:translate(38px,0)}98%,100%{transform:translate(0,1px)}}
+@keyframes pwrite{0%,6%{stroke-dashoffset:100}34%,100%{stroke-dashoffset:0}}@keyframes pfade{0%,93%{opacity:1}97%,100%{opacity:0}}
+@keyframes pheart{0%,34%{opacity:0;transform:scale(.2)}39%{opacity:1;transform:scale(1.4)}44%,100%{opacity:1;transform:scale(1)}}
 @keyframes fhop{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}60%{transform:rotate(3deg)}}"""
 _RM='@media (prefers-reduced-motion:reduce){*{animation:none!important}.f2{opacity:0}}'
 crew='<ellipse cx="330" cy="157" rx="310" ry="8" fill="#4b103d" opacity=".1" filter="url(#soft2)"/>'+T(friend(*FR['Dot']),-26,0)+T(piper(True,uid='pc')+hearts,118,0)+T(friend(*FR['Rosie']),290,0)+T(friend(*FR['Penny'],write=True),446,0)
