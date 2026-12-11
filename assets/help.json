@@ -57,6 +57,11 @@
    "a": "Piper is the Studio's AI cake helper. In the Studio, open the Tiers tab and tap Upload Cake Photo, or tap Ask Piper at the top. She reads the photo tier by tier, shows you What Piper Saw, and then the Studio builds a 3D starting design from its own parts, so every piece stays editable. Piper is an AI and still in beta, so she can miss or mix up details. Treat her draft as a starting point and adjust it. Tap Piper's Cake Notes to bring her last notes back. You get 30 Piper drafts a month."
   },
   {
+   "id": "ask-piper",
+   "q": "What Can I Ask Piper?",
+   "a": "Piper is also the helper on every Dream Cake Builder page. Tap Ask Piper (the little waving cake) and type a how-to question about the Studio or Orders. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot see your orders or cakes, and she cannot change your account. For billing, account or anything she does not know, use the Contact page to reach a person. You can ask her 30 questions a day."
+  },
+  {
    "id": "calendar",
    "q": "Can I See My Orders On My Phone's Calendar?",
    "a": "Yes. In Studio Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there."
