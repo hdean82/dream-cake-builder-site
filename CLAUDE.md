@@ -10,7 +10,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Handoff is automatic: after finishing and pushing any task, rewrite the Handoff section below (done, paused, next) and push it with the change. Don't wait to be asked. Chats can end without warning.
 
 ## Standing Rules
-- The Studio's AI photo reader is named Piper (chosen Dec 10, 2026): Ask Piper, Piper's Cake Notes, What Piper Saw. Always say she is an AI helper where she is introduced. AI toppers keep their own name.
+- The Studio's AI photo reader is named Piper (chosen Dec 10, 2026): Ask Piper, Piper's Cake Notes, What Piper Saw. Always say she is an AI helper where she is introduced. AI toppers keep their own name. Piper's face is the cute three-tier cake (pink, lilac and white tiers, a smiling top tier with a blue candle) from the Studio loader, aiLoader; a still copy is assets/piper.svg. Use her as the character whenever Piper appears, including social posts (owner, Dec 10).
 - Publish to GitHub yourself: hdean82/dream-cake-builder-site, main. Cloudflare Pages auto-deploys.
   Push with: `git pull -q --rebase origin main && git -c push.negotiate=true push -q origin main`
 - Test with the Test Client (hello@dreamcakebuilder.com).
@@ -52,5 +52,7 @@ Built, needs a look: Remind Me Next Year. Today shows a "Remind Me Next Year" ca
 Built, needs two things: Support Help System. Public /help page (assets/help.json is the single source; the AI reads it live too). Edge function `support-draft` drafts a reply to each contact-form message and emails it to support@ with a Review And Send link (support-draft.html; nothing sends until approved; money, account and uncovered questions go to the owner untouched). Needs: the `support_drafts` table + `support_draft_kick` trigger on contact_messages (migration needs the owner's approval in Supabase) and an Anthropic key saved as a Supabase secret (ANTHROPIC_API_KEY or lowercase). Email sent to support@ arrives in Microsoft 365, so only contact-form messages get drafts for now. Stage 3 (ticket statuses) waits until after beta.
 
 Queued: sign in with Apple (needs the user's Apple Developer account); optional 4:5 reels. Daily summary already exists (shop-notify digest email + 8 AM push); customer import already exists.
+
+Social drafts in review (Dec 10, 8:45 PM): five Piper and fondant posts, each in its own fun theme (scrapbook Hi I'm Piper, a TIERS magazine cover for ruffles, a movie poster for the drape, a text chat for She Knows Her Limits, a sticker album for Keep the Good Ones), feed plus story, built as HTML in /tmp/soc (not in the repo, will not survive the session); the owner rejected a first set that reused one dark template as not creative enough. NOT approved or scheduled yet; planned slots are Dec 15 to 17 at 10 AM and 6 PM CT. The bow in the sticker post was assembled by Claude from Piper's building blocks, so no post may say Piper built it. The bee cake resembles a TV character and the unicorn photo carries another bakery's logo: keep both out of marketing.
 
 Next session starts with: the user's first request. Nothing else is in flight.
