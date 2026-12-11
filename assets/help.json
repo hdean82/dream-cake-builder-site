@@ -158,13 +158,13 @@
   {
    "id": "piper-doit",
    "q": "Can Piper Change My Cake For Me?",
-   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and she plans the changes together. She cannot place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in her chat and say it out loud.",
+   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and she plans the changes together. She cannot place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in her chat and say it out loud. She can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and her friend Rosie helps place it.",
    "cat": "piper"
   },
   {
    "id": "piper-ready",
    "q": "What Are Piper's Ready Check and Pickup Check?",
-   "a": "Open any quote in Orders and you will see Piper's Ready Check. It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Piper's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Both follow simple rules and only look at that one quote or order.",
+   "a": "Open any quote in Orders and you will see Piper's Ready Check. It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Piper's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Both follow simple rules and only look at that one quote or order. On quotes, Piper also adds up your own menu prices for each cake's sizes and options; when the price on the quote is different, she shows the total with a Use button. She never makes prices up.",
    "go": {
     "label": "Open Orders",
     "href": "/shop#orders"
@@ -766,6 +766,26 @@
     "href": "/shop#lists"
    },
    "cat": "setup"
+  },
+  {
+   "id": "piper-write",
+   "q": "Can Piper Write My Customer Emails?",
+   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Piper at the top (her friend Penny is the writer). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Piper only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send.",
+   "cat": "piper",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   }
+  },
+  {
+   "id": "piper-rundown",
+   "q": "What Is Piper's Rundown on Today?",
+   "a": "At the top of Today, Piper's Rundown sums up your day in a few sentences: what goes out today and tomorrow, what is still owed before hand-off, orders to get ahead on, quotes about to expire and prep steps due. Tap Read Aloud to hear it while you work. It is built from your orders with simple rules.",
+   "cat": "piper",
+   "go": {
+    "label": "Open Today",
+    "href": "/shop#today"
+   }
   }
  ]
 }

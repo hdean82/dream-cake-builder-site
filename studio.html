@@ -684,7 +684,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m37" defer></script>
+<script src="assets/dcb-site.js?v=m38" defer></script>
 <script src="assets/dcb-trial.js" defer></script>
 <script type="module">
 import * as T from 'three';
@@ -4151,7 +4151,7 @@ window.__dcsBuild=()=>build();window.__goView=(k)=>goView(k,true);window.__dcsAd
 window.__dcsPiperDo=async(acts)=>{try{acts=(Array.isArray(acts)?acts:[]).filter(a=>a&&typeof a==='object').slice(0,14);let n=0;if(acts.some(a=>a.do==='newCake')){selectItem(null);commit(d=>{const keepScene=d.scene,keepWm=d.watermark;Object.keys(d).forEach(k=>delete d[k]);Object.assign(d,blankDesign(),{scene:keepScene,watermark:keepWm});delete d.themeKey;sel=0;openCard='top'});n++;acts=acts.filter(a=>a.do!=='newCake')}if(!acts.length||design.cakeType==='number')return n;
  const adds=Math.min(2,acts.filter(a=>a.do==='addTier').length);
  for(let k=0;k<adds&&design.tiers.length<8;k++){const before=design.tiers.length;await addTiersSafely(d=>{const top=d.tiers[d.tiers.length-1];d.tiers.push({...JSON.parse(JSON.stringify(top)),decor:[],adj:{},d:Math.max(4,top.d-2),h:5});sel=d.tiers.length-1});if(design.tiers.length>before)n++}
- const rest=acts.filter(a=>a.do!=='addTier');if(!rest.length)return n;
+ const rest=acts.filter(a=>a.do!=='addTier');if(!rest.length)return n;let figs=0;
  commit(d=>{const T=d.tiers,ix=v=>{const i=T.length-Math.round(+v);return Number.isFinite(i)&&i>=0&&i<T.length?i:-1};
   rest.forEach(a=>{const i=ix(a.tier),t=i>=0?T[i]:null;
    if(a.do==='color'&&t&&AI_HEX(a.color)){t.color=a.color;n++}
@@ -4171,8 +4171,10 @@ window.__dcsPiperDo=async(acts)=>{try{acts=(Array.isArray(acts)?acts:[]).filter(
    else if(a.do==='servings'&&(a.style==='wedding'||a.style==='party')){d.servingStyle=a.style;n++}
    else if(a.do==='name'&&typeof a.text==='string'&&a.text.trim()){d.name=a.text.trim().slice(0,80);n++}
    else if(a.do==='clearDecor'&&t&&(t.decor||[]).length){t.decor=[];n++}
+   else if(a.do==='figure'&&t&&typeof a.find==='string'&&a.find.trim()&&figs<3){const sp={unmatched:[a.find.slice(0,60)+' figure'],unmatchedTier:[i],unmatchedInches:[+a.inches||0],tiers:T};try{aiLibMatch(sp)}catch(e){}const p=(sp.libPicks||[])[0];if(p&&DECOR[p.key]){t.decor=t.decor||[];if(t.decor.length<12){const dc=DC(p.key,'cluster',1,+a.inches>0?{aiIn:Math.max(.5,Math.min(10,+a.inches))}:{});dc.id=Math.random().toString(36).slice(2,8);dc.seed=Math.floor(Math.random()*1e6);if((t.decor||[]).some(x=>DECOR[x.type]&&DECOR[x.type].model)){dc.size=45;dc.rot=Math.round(Math.random()*300)+30}t.decor.push(dc);n++;figs++}}}
    else if(a.do==='removeDecor'&&t&&DECOR[a.key]){const b4=(t.decor||[]).length;t.decor=(t.decor||[]).filter(x=>x.type!==a.key);if(t.decor.length<b4)n++}
    else if(a.do==='removeTier'&&t&&T.length>1){T.splice(i,1);d.message.tier=Math.min(d.message.tier,T.length-1);sel=Math.max(0,Math.min(sel,T.length-1));n++}})});
+ if(figs){setTimeout(()=>{try{aiFitSizes()}catch(e){}},2600);setTimeout(()=>{try{aiFitSizes()}catch(e){}},7000)}
  return n}catch(e){console.error('Piper action',e);return 0}};
 // The border and decoration names Piper may pick from when the artist asks her to add one (no 3D models: that list is far too long).
 window.__dcsPiperOpts=()=>{try{return{stencils:AI_STEN.join(', '),laces:Object.entries(LACE_STYLES).map(([k,v])=>k+'='+v.label).join(', '),textures:Object.entries(TEXTURES).map(([k,v])=>k+'='+String(v).slice(0,26)).join(', '),sides:Object.entries(SIDES).map(([k,v])=>k+'='+v).join(', '),borders:Object.entries(BORDERS).map(([k,v])=>k+'='+v).join(', '),decor:Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden&&k!=='piperpiece').map(([k,v])=>k+'='+String(v.label||k).slice(0,24)).join(', ')}}catch(e){return null}};
