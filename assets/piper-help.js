@@ -39,6 +39,9 @@ html:has(details.menu[open]) .pph-btn{display:none}
 .pph-sug{display:grid;gap:6px}
 .pph-sug button{text-align:left;border:1px solid #eed3e3;background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;color:#4b103d;cursor:pointer}
 .pph-sug button:hover{border-color:#e39bbd;background:#fff6fa}
+
+.pph-rate{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a70}
+.pph-rate button{border:1px solid #eed3e3;background:#fff;border-radius:8px;padding:4px 9px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#4b103d;cursor:pointer}
 .pph-f{border-top:1px solid #f3dfe9;padding:10px 12px}
 .pph-row{display:flex;gap:8px}
 .pph-row input{flex:1;min-width:0;border:1px solid #e6cfdc;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
@@ -62,6 +65,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     const w = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !STOP.has(x));
     return (items || []).map(x => { const t = (x.q + ' ' + x.a).toLowerCase(), tq = x.q.toLowerCase(); let s = 0; w.forEach(k => { if (tq.includes(k)) s += 3; else if (t.includes(k)) s += 1; }); return { x, s }; }).filter(o => o.s >= 3).sort((a, b) => b.s - a.s).slice(0, 2).map(o => o.x);
   }
+  function save() { try { sessionStorage.setItem('pph-chat', JSON.stringify({ h: hist.slice(-8), m: [...log.querySelectorAll('.pph-m')].slice(-12).map(d => [d.classList.contains('u') ? 'u' : 'p', d.innerHTML]) })); } catch (e) {} }
   function add(cls, html) { const d = document.createElement('div'); d.className = 'pph-m ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
   async function ask(q) {
@@ -70,12 +74,12 @@ html:has(details.menu[open]) .pph-btn{display:none}
     add('u', esc(q)); const wait = add('p', '<span class="pph-dots" aria-label="Piper is thinking"><i></i><i></i><i></i></span>');
     await loadHelp();
     const tk = await token();
-    let html = '';
+    let html = '', rateId = 0;
     if (tk) {
       try {
         const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4) }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; if (j.handoff) html += '<br><br><a href="/contact">Contact a Person</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); }
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; if (j.handoff) html += '<br><br><a href="/contact">Contact a Person</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Contact a Person</a>';
       } catch (e) { html = "I couldn't reach my recipe book just now. Please try again in a moment."; }
     }
@@ -84,7 +88,10 @@ html:has(details.menu[open]) .pph-btn{display:none}
       html = m.length ? 'Here is what my Quick Answers say:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
         : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Contact a Person</a> and we'll help.";
     }
-    wait.innerHTML = html; log.scrollTop = log.scrollHeight;
+    wait.innerHTML = html;
+    if (rateId) { const r = document.createElement('div'); r.className = 'pph-rate'; r.innerHTML = '<span>Did This Help?</span><button type="button" data-ok="1">Yes</button><button type="button" data-ok="0">No</button>'; wait.appendChild(r);
+      r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ok = b.dataset.ok === '1'; r.innerHTML = ok ? 'Sweet! Glad that helped.' : 'Thanks for telling me. <a href="/contact">Contact a Person</a> and we will sort it out.'; save(); fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id: rateId, ok }) }).catch(() => {}); }); }
+    log.scrollTop = log.scrollHeight; save();
     busy = false; send.disabled = false;
   }
   function build() {
@@ -97,6 +104,8 @@ html:has(details.menu[open]) .pph-btn{display:none}
     back.addEventListener('click', e => { if (e.target === back) close(); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
+    if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); return; }
     add('p', "Hi, I'm Piper! Ask me how to do something in the Studio or Orders, or pick one of these:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
     loadHelp().then(() => { const p = location.pathname, pick = /studio/.test(p) ? ['piper-photo', 'studio-start', 'studio-approve'] : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
