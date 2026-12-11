@@ -127,3 +127,6 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
 header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var(--rose)!important;color:var(--rose-ink)!important}
 #main .sticky>.btn:not(.primary):not(.danger),#main .sticky .jnext:not(.primary){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+
+/* Order form bar on phones (Dec 11, owner's screen recording): it stuck to the screen bottom and jumped as Safari's toolbar slid in and out. On phones it now sits still at the end of the form. */
+@media (max-width:900px){#main .oform>.sticky{position:static!important;bottom:auto!important;box-shadow:none!important;background:none!important;border-top:0!important;margin:12px 0 0!important;padding:0!important}}
