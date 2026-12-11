@@ -54,12 +54,12 @@
   {
    "id": "piper",
    "q": "Who Is Piper?",
-   "a": "Piper is the Studio's AI cake helper. In the Studio, open the Tiers tab and tap Upload Cake Photo, or tap Ask Piper at the top. She reads the photo tier by tier, shows you What Piper Saw, and then the Studio builds a 3D starting design from its own parts, so every piece stays editable. Piper is an AI and still in beta, so she can miss or mix up details. Treat her draft as a starting point and adjust it. Tap Piper's Cake Notes to bring her last notes back. You get 30 Piper drafts a month."
+   "a": "Piper is Dream Cake Builder's AI helper, a cheerful little three-tier cake. She does three things. She answers how-to questions on any page: tap her and type your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. And she makes 3D toppers from a description. She is an AI and still in beta, so she can be wrong or miss details. She cannot see your orders or change your account, and a real person is always one tap away on the Contact page."
   },
   {
    "id": "ask-piper",
-   "q": "What Can I Ask Piper?",
-   "a": "Piper is also the helper on every Dream Cake Builder page. Tap Ask Piper (the little waving cake) and type a how-to question about the Studio or Orders. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot see your orders or cakes, and she cannot change your account. For billing, account or anything she does not know, use the Contact page to reach a person. You can ask her 30 questions a day."
+   "q": "What Can Piper Help Me With?",
+   "a": "Tap Piper (the little bouncing cake) on any Dream Cake Builder page and type a how-to question about the Studio or Orders. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot see your orders or cakes, and she cannot change your account. For billing, account or anything she does not know, use the Contact page to reach a person. You can ask her 30 questions a day."
   },
   {
    "id": "calendar",
@@ -75,6 +75,136 @@
    "id": "data",
    "q": "Where Is My Data Saved, And Can I Back It Up?",
    "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Studio Settings under Your Data and keep it somewhere safe."
+  },
+  {
+   "id": "piper-photo",
+   "q": "How Do I Start A Cake From A Photo?",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From A Photo card. Piper, our AI helper, reads the picture tier by tier and shows Piper's Cake Notes with what she saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 30 Piper drafts a month."
+  },
+  {
+   "id": "piper-notes",
+   "q": "What Are Piper's Cake Notes?",
+   "a": "After Piper reads a photo she lists what she saw: each tier, its colors and finish, the decorations, anything she could only approximate, and anything the Studio has no part for. You can pick which figure to use, add a note and rebuild, then tap Build This Cake. To see her last notes again, tap Piper's Cake Notes on the Tiers tab."
+  },
+  {
+   "id": "piper-sculpted",
+   "q": "Why Does Piper Say My Cake Is Mostly Hand-Sculpted?",
+   "a": "Some cakes are carved or covered in hand work, like a shaped animal, big drapes or sculpted figures. Piper cannot copy those, so she says so up front, sets up the tiers, sizes and colors, and lists the hand work for you to add. Her draft is a head start, not an exact copy."
+  },
+  {
+   "id": "piper-wrong",
+   "q": "Piper Got My Cake Wrong. What Do I Do?",
+   "a": "That happens, she is an AI. Everything she builds is a normal Studio piece, so you can change or remove it. In Piper's Cake Notes you can also type a short note about what to fix and rebuild. Photos with one clear cake, good light and the whole cake in view work best."
+  },
+  {
+   "id": "piper-toppers",
+   "q": "How Do I Make A 3D Topper With Piper?",
+   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, describe what you want, and she makes a 3D topper you can place on your cake. Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month."
+  },
+  {
+   "id": "piper-pieces",
+   "q": "How Do I Save A Piece Piper Made?",
+   "a": "When Piper builds a small custom piece for your cake, open that piece in Decor and use Keep This Piece: give it a name and tap Save To My Decor. It then shows under Piper's Pieces, ready for any cake. Use Manage Saved Pieces there to rename or remove one."
+  },
+  {
+   "id": "studio-start",
+   "q": "How Do I Start A Cake In The Studio?",
+   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost & Pipe for finishes, borders and side designs, Effects, Decor for decorations and toppers, Images, and Scene. Undo brings back your last step."
+  },
+  {
+   "id": "studio-move",
+   "q": "How Do I Turn Or Zoom The Cake?",
+   "a": "Drag on the cake to turn it, and pinch or scroll to zoom. The buttons under the cake jump to set views like Front, Top and Back, and Spin turns it for you. Tap How to Move above the cake for the full list for phones and computers."
+  },
+  {
+   "id": "studio-fondant",
+   "q": "Can The Studio Do Fondant Ruffles And Drapes?",
+   "a": "Yes. In Frost & Pipe, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one."
+  },
+  {
+   "id": "studio-approve",
+   "q": "How Does My Client Approve A Design?",
+   "a": "Send the design link from the Studio. Your client opens it on any phone, turns the cake in 3D and taps Approve Design or Request Changes. They do not need an account, and you are told either way."
+  },
+  {
+   "id": "studio-preview",
+   "q": "Can I Try The Studio Before Joining?",
+   "a": "Yes. Before launch anyone can try the Studio free for 15 minutes in their browser, with nothing to download. Beta Artists get full access while we test. Apply on the Beta page."
+  },
+  {
+   "id": "new-order",
+   "q": "How Do I Create An Order Or A Quote?",
+   "a": "In Orders, tap New Order. The form shows one section at a time: Customer, Details, Items, Notes and Payments. Add the customer, the date, and the cake or other items, then Save. A quote becomes an order when your customer approves it or when you record a payment on it."
+  },
+  {
+   "id": "record-payment",
+   "q": "How Do I Record A Payment?",
+   "a": "Open the order and use Record Payment (it is also under Quick Actions). Enter the amount and how they paid, then save. An Email A Thank-You box lets you send a thank-you with it. Recording a payment on a quote turns it into a confirmed order."
+  },
+  {
+   "id": "deposit-full",
+   "q": "Can A Customer Pay In Full Instead Of A Deposit?",
+   "a": "Yes. On the order, How They Pay lets you choose Deposit + Balance or Pay In Full. With Pay In Full the invoice and the customer link ask for the whole amount at once. A payment plan with more payments is under More Options."
+  },
+  {
+   "id": "rush-fee",
+   "q": "How Do I Add A Rush Fee?",
+   "a": "Under the items on an order, tap Add a Rush Fee and enter the amount. It remembers your last amount, and it reminds you when the event is within 7 days."
+  },
+  {
+   "id": "allergies",
+   "q": "Where Do I Note Allergies?",
+   "a": "Each quote and order has Allergies & Intolerances. What you pick is saved to the customer, so their next quote starts with it. An Allergy & Intolerance Alert then shows on the quote, the invoice, the customer link and the PDFs."
+  },
+  {
+   "id": "addons",
+   "q": "Can Customers Choose Add-Ons On A Quote?",
+   "a": "Yes. Add Optional Add-Ons to the quote. Your customer ticks the ones they want on their quote link, and you see them at the top of their approval message. Then tap Add Requested Add-Ons To Order."
+  },
+  {
+   "id": "quote-expire",
+   "q": "My Quote Is About To Expire. Can I Extend It?",
+   "a": "Yes. On an open quote, the Customer Link card has Extend 3 Days. Send Reminder on the same card emails a friendly nudge for a quote, or a payment reminder for an invoice."
+  },
+  {
+   "id": "vouchers",
+   "q": "How Do Gift Vouchers Work?",
+   "a": "Open Gift Vouchers in Orders to create a voucher with its own code and email it. When the customer orders, choose Gift Voucher as the payment method on the order, enter the code, and the voucher balance goes down by that amount."
+  },
+  {
+   "id": "portal",
+   "q": "How Do Customers Find Their Orders?",
+   "a": "Every email you send can carry a link to the customer's own portal, where they see their quotes and orders. If they lose it, share your Find My Orders link (Copy Find My Orders Link on the Customer Portal card) and they can have it emailed again."
+  },
+  {
+   "id": "auto-emails",
+   "q": "Does It Send Reminder Emails For Me?",
+   "a": "It can. In Studio Settings under Emails, turn on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history."
+  },
+  {
+   "id": "production",
+   "q": "What Is The Production Tab?",
+   "a": "Production shows one week at a time, with a row for each confirmed order: the cake, the time, pickup or delivery, prep steps you can tick off, payment and notes. Choose which columns show under More Options."
+  },
+  {
+   "id": "import-customers",
+   "q": "Can I Bring In My Existing Customers?",
+   "a": "Yes. In Orders, open Customers and choose Import Customers."
+  },
+  {
+   "id": "pricing-help",
+   "q": "How Much Should I Charge For A Cake?",
+   "a": "Try our free Cake Pricing Calculator at dreamcakebuilder.com/cake-pricing-calculator. Pick your tiers and it works out servings and a price from your per-serving rate, extras and minimum, with a Copy for a Quote button. Piper cannot tell you what to charge, since that depends on your costs and your market."
+  },
+  {
+   "id": "feedback",
+   "q": "How Do I Report A Problem Or Share An Idea?",
+   "a": "Beta Artists have a Give Feedback button on every page. Tell us what is working and what is not, and follow each report on your Beta Board. Anyone can also use the Contact page."
+  },
+  {
+   "id": "cost",
+   "q": "What Does Dream Cake Builder Cost?",
+   "a": "Pricing will be announced at launch. During the beta, Beta Artists get full access while we test, and they keep the founding price for as long as their account stays active. Piper cannot quote prices or discounts, so for billing questions please use the Contact page."
   },
   {
    "id": "talk",
