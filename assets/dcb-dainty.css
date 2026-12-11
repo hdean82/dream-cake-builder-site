@@ -108,3 +108,13 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 .left .fxsec{box-shadow:none!important}
 .left .fxon{background:none!important;border:0!important;padding:0 2px!important;color:var(--muted)!important;font-size:12.5px}
 .left .lname b{font-weight:400!important}
+
+/* ---- Studio pop-ups and Summary (Dec 11): no round pills, soft tint for the chosen one, white hairline buttons ---- */
+.dialog .seg,#summary .seg{background:none!important;box-shadow:none!important;gap:6px!important;padding:0!important;border:0!important}
+.dialog .seg button,#summary .seg button,.left .chip,.dialog .chip,#summary .chip{border-radius:8px!important;background:#fff!important;border:1px solid var(--line)!important;color:var(--ink,#4b103d)!important;font-weight:400!important;box-shadow:none!important}
+.dialog .seg button.on,#summary .seg button.on,.left .chip.on,.dialog .chip.on,#summary .chip.on{background:#fdf0f6!important;border-color:var(--rose)!important;color:var(--rose-ink)!important;font-weight:500!important}
+#summary .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#summary .card{box-shadow:none!important}
+#summary .opt{border-radius:6px!important;font-size:11px}
+.dialog .theme .tname{font-weight:500!important}
+.left .swcustom,#summary .sumx{border-radius:8px!important;box-shadow:none!important}.left .swcustom{font-weight:400!important}
