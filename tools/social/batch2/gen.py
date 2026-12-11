@@ -18,7 +18,7 @@ BODY="""<div class="abs" style="left:56px;right:56px;top:44px"><div class="mast"
 <div class="abs shot" style="left:520px;top:262px;width:500px;transform:rotate(2deg)"><img src="chat.png"></div><div class="tape" style="left:700px;top:240px"></div>
 <div class="logo" style="left:60px;bottom:40px"><img src="logo.png"></div><div class="abs" style="left:330px;bottom:52px;font:700 24px 'DM Sans',sans-serif">dreamcakebuilder.com</div>""",
 ST1="<div class='st' style='top:210px;font:700 italic 80px/1 \"Crimson Text\",serif;color:#1c1a17'>Got a cake question?</div><div class='st' style='top:310px;font:600 26px \"DM Sans\",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#b3246f'>Our AI helper writes back</div>",
-ST2="<div class='st' style='top:1590px;font:700 40px/1.2 \"Crimson Text\",serif;color:#1c1a17'>Tap the little cake on any page.</div>")
+ST2="<div class='st' style='top:1590px;font:700 40px/1.2 \"Crimson Text\",serif;color:#1c1a17'>Tap the little piping bag on any page.</div>")
 # B spot the difference
 P['spot']=dict(BG="background:#ffd84d;font-family:'DM Sans',sans-serif;color:#1d2a44",
 CSS=""".h{font:400 104px/.92 'Anton',sans-serif;letter-spacing:.01em;color:#1d2a44;text-transform:uppercase}.h em{font-style:normal;color:#e0247f}
@@ -44,7 +44,7 @@ CSS=""".card{position:absolute;left:70px;top:70px;width:940px;height:940px;backg
 .clip{position:absolute;right:60px;top:552px;width:520px;transform:rotate(3deg);border-radius:14px;overflow:hidden;box-shadow:0 14px 28px #00000033,0 0 0 2px #2a232022}.clip img{display:block;width:100%}
 .pc{position:absolute;right:300px;top:516px;width:44px;height:96px;border:6px solid #9aa3ad;border-radius:22px;border-bottom-color:transparent;transform:rotate(8deg)}""",
 BODY="""<div class="card"><div class="abs" style="left:54px;top:34px"><div class="t" style="letter-spacing:.14em">Recipe &middot; From the Kitchen of Piper</div><div class="n" style="margin-top:14px">One Calm Friday</div></div>
-<div class="abs l" style="left:54px;top:170px;width:840px">YOU NEED: <b>1</b> screenshot, <b>1</b> tap, <b>0</b> panic<br>1. Open the Studio. Find the little cake.<br>2. Hand Piper the photo.<br>3. She builds a 3D head start.<br>4. You finish the details.<br>5. Client says yes.<br>6. Bake.<br><br><br><br><br><br>SERVES: every cake artist<br>NOTE: Piper is our AI helper. Taste as you go.</div>
+<div class="abs l" style="left:54px;top:170px;width:840px">YOU NEED: <b>1</b> screenshot, <b>1</b> tap, <b>0</b> panic<br>1. Open the Studio. Find Piper, the piping bag.<br>2. Hand Piper the photo.<br>3. She builds a 3D head start.<br>4. You finish the details.<br>5. Client says yes.<br>6. Bake.<br><br><br><br><br><br>SERVES: every cake artist<br>NOTE: Piper is our AI helper. Taste as you go.</div>
 <div class="clip"><img src="tip.png"></div><div class="pc"></div>
 <img class="abs" src="piper.svg" style="right:60px;top:36px;width:104px"></div>
 <div class="logo" style="left:96px;bottom:30px"><img src="logo.png"></div>""",
@@ -58,7 +58,7 @@ CSS=""".h{font:400 118px/.9 'Anton',sans-serif;letter-spacing:.02em;color:#ff4fa
 .crt:after{content:"";position:absolute;inset:14px;border-radius:14px;background:repeating-linear-gradient(#0000 0 3px,#0000001a 3px 4px);pointer-events:none}
 .tag{position:absolute;background:#ffe14d;color:#140a2e;font:400 30px 'Anton',sans-serif;letter-spacing:.04em;padding:8px 16px;border-radius:8px;text-transform:uppercase;box-shadow:4px 4px 0 #ff4fa3}
 .sc{font:700 28px 'Anonymous Pro',monospace;letter-spacing:.06em;text-transform:uppercase}.sc b{color:#ffe14d}""",
-BODY="""<div class="abs h" style="left:56px;top:40px">Press Start</div><div class="abs s" style="left:60px;top:176px;width:960px">Stuck? Tap the little cake. That's Piper, our AI helper. She answers how-to questions on the spot.</div>
+BODY="""<div class="abs h" style="left:56px;top:40px">Press Start</div><div class="abs s" style="left:60px;top:176px;width:960px">Stuck? Tap the little piping bag. That's Piper, our AI helper. She answers how-to questions on the spot.</div>
 <div class="crt"><img src="studio_c.png"></div>
 <div class="tag" style="left:372px;top:742px;transform:rotate(-4deg)">&#8601; She lives here</div>
 <div class="abs sc" style="left:60px;top:900px">Player 1: <b>You</b> &nbsp;&nbsp; Player 2: <b>Piper</b><br>High Score: <b>49 answers</b> &nbsp;&nbsp; Lives: <b>unlimited</b></div>
@@ -75,7 +75,7 @@ CSS=""".tc{position:absolute;left:130px;top:46px;width:700px;height:988px;border
 .mv{font:600 25px/1.35 'Montserrat',sans-serif}.mv b{font-weight:900}
 .hp{position:absolute;right:26px;top:26px;font:900 30px 'Montserrat',sans-serif;color:#b3246f}
 .side{position:absolute;font:900 34px/1.05 'Montserrat',sans-serif;color:#2b1140;text-transform:uppercase}""",
-BODY="""<div class="tc"><div class="in"><div class="abs" style="left:26px;top:22px"><div class="nm">Piper</div><div class="ty" style="margin-top:6px">AI Helper &middot; Cake Type &middot; Beta</div></div><div class="hp">LVL 49</div>
+BODY="""<div class="tc"><div class="in"><div class="abs" style="left:26px;top:22px"><div class="nm">Piper</div><div class="ty" style="margin-top:6px">AI Helper &middot; Piping Bag &middot; Beta</div></div><div class="hp">LVL 49</div>
 <div class="art"><img src="piper.svg" style="width:300px"></div>
 <div class="abs" style="left:30px;right:30px;top:486px"><div class="row"><span>Answers Known</span><b>49</b></div><div class="row"><span>Arms</span><b>0</b></div><div class="row"><span>Sleep Needed</span><b>None</b></div><div class="row"><span>Sprinkles</span><b>Yes</b></div>
 <p class="mv" style="margin-top:14px"><b>Special Move:</b> reads a cake photo and builds a 3D head start.</p><p class="mv" style="margin-top:8px"><b>Weakness:</b> hand-sculpted cakes. She admits it.</p></div>
