@@ -1,0 +1,10 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:420,height:900},deviceScaleFactor:3});
+await p.addInitScript(()=>{try{localStorage.setItem('dcs-tour-done','1')}catch(e){}});
+await p.goto('http://localhost:8765/studio.html',{waitUntil:'domcontentloaded'});
+await p.waitForSelector('.aicard',{timeout:90000});await p.waitForTimeout(2500);
+const el=await p.$('.aicard');await el.scrollIntoViewIfNeeded();
+const bb=await el.boundingBox();console.log(bb);
+await p.screenshot({path:'card.png',clip:{x:bb.x-6,y:bb.y-6,width:bb.width+12,height:bb.height+12}});
+await b.close()})().catch(e=>{console.error(e);process.exit(1)});

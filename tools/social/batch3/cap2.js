@@ -1,0 +1,12 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:1180,height:820},deviceScaleFactor:1});
+await p.goto('http://localhost:8765/studio.html',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__dcsPiperDo&&window.__dcsPiperCake,{timeout:90000});await p.waitForTimeout(5000);
+console.log('skip',await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Skip');if(b){b.click();return 1}return 0}));
+await p.evaluate(()=>window.__dcsPiperDo([{do:'addTier'}]));await p.waitForTimeout(3000);
+console.log(await p.evaluate(()=>window.__dcsPiperDo([{do:'color',tier:1,color:'#f7a8c8'},{do:'decor',tier:1,key:'roses',count:5,color:'#ec5f9b',layout:'crown'},{do:'border',tier:2,edge:'bottom',key:'pearls'}])));
+await p.waitForTimeout(20000);
+await p.screenshot({path:'doit.png',clip:{x:0,y:0,width:1180,height:820}});
+console.log('tab',await p.evaluate(()=>{const b=document.querySelector('[data-tab="decor"]');if(b){b.click();return 1}return 0}));
+await p.waitForTimeout(3000);await p.screenshot({path:'decor.png',clip:{x:0,y:0,width:1180,height:820}});
+await b.close()})().catch(e=>{console.error(e);process.exit(1)});
