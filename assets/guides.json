@@ -141,7 +141,35 @@
     },
     {
      "t": "Check Piper's Cake Notes",
-     "x": "Piper, our AI helper, reads the cake tier by tier and lists what she saw. Tick the figures you want, add a note and tap Rebuild if something's off, then tap Build This Cake. If the cake is mostly hand-sculpted, she says so."
+     "x": "What Piper Saw [1] lists each tier as she read it. Tick the figures you want [2] and pick a model for each. Something Wrong? [3] lets you tell her and rebuild. Then tap Build This Cake [4]. If the cake is mostly hand-sculpted, she says so at the top.",
+     "img": "assets/guides/notes-1.webp",
+     "r": 1.692,
+     "m": [
+      [
+       5.9,
+       17.9,
+       88.2,
+       24.2
+      ],
+      [
+       7.5,
+       53.0,
+       86.0,
+       11.5
+      ],
+      [
+       5.9,
+       80.2,
+       88.2,
+       7.2
+      ],
+      [
+       5.6,
+       90.4,
+       88.7,
+       6.4
+      ]
+     ]
     },
     {
      "t": "Finish the Details",
