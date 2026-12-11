@@ -35,6 +35,7 @@
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 4px}
 td{padding:8px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top}
+tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-bottom:12px}.tiergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.tierb{border:1px solid #f3e6ee;background:#fffafc;border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;break-inside:avoid}.tierb b{display:block;font-size:12.5px;margin-bottom:2px;color:var(--rose-ink,#a3235f)}.tierb span{color:var(--muted);margin-right:5px}.tierb span::after{content:":"}
 .n{text-align:right;white-space:nowrap}
 .dtot{margin:10px 0 0 auto;max-width:300px;font-size:14px}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.kv.tot{font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
@@ -115,6 +116,10 @@ const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr_
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Tier blocks: a heading line (4" Tier) followed by labelled lines (Flavor: Vanilla). Keep matching shop.html.
+const TIER_HEAD=/^(?:.{1,14} Tier|Tier \d+)$/;
+function docLinesHtml(lines){const loose=[],bl=[];(lines||[]).forEach(l=>{if(TIER_HEAD.test(l))bl.push({h:l,l:[]});else if(bl.length)bl[bl.length-1].l.push(l);else loose.push(l)});
+ return loose.map(l=>`<div class="note">${esc(l)}</div>`).join('')+(bl.length?`<div class="tiergrid">${bl.map(b=>`<div class="tierb"><b>${esc(b.h)}</b>${b.l.map(l=>{const k=l.indexOf(': ');return k>0?`<div><span>${esc(l.slice(0,k))}</span>${esc(l.slice(k+2))}</div>`:`<div>${esc(l)}</div>`}).join('')}</div>`).join('')}</div>`:'')}
 // Artist-written text with simple styling (bold, italic, underline, lists, links). Anything else is removed.
 function richClean(html){const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');
  const walk=n=>{let out='';n.childNodes.forEach(c=>{if(c.nodeType===3){out+=esc(c.textContent).replace(/\n/g,'<br>');return}if(c.nodeType!==1)return;const t=c.tagName,inner=walk(c);
@@ -151,7 +156,7 @@ function draw(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
   ${(d.allergens||[]).length?`<div class="dwarn"><b>⚠ Allergy & Intolerance Alert</b><div>${d.allergens.map(esc).join(', ')}</div></div>`:''}
   ${d.design&&(d.images||[])[0]&&urls[d.images[0]]?`<div class="proof"><div class="proofh"><span class="lbl" style="margin:0">Your Cake Design</span><span class="note">${esc([/^untitled/i.test(d.design.name||'')?'':d.design.name,d.design.servings?'Serves '+d.design.servings:''].filter(Boolean).join(' · '))}</span></div><img src="${esc(urls[d.images[0]])}" alt="Your cake design"><p class="note" style="margin:6px 0 0">${isQ?'Check the colors, decorations, writing and sizes. Approving this quote approves this design too. Want something changed? Use “Ask for Design Changes” below. This is a design preview to show the idea; your handmade cake may vary slightly in color and detail.':'This is a design preview to show the idea, not a photo of the finished cake. Your handmade cake may vary slightly in color and detail.'}</p></div>`:''}
   <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>
-   ${(d.items||[]).map(it=>`<tr><td><b>${esc(it.title)}</b>${(it.lines||[]).map(l=>`<div class="note">${esc(l)}</div>`).join('')}</td><td class="n">${esc(it.qty)}</td><td class="n">${esc(it.price)}</td><td class="n">${esc(it.total)}</td></tr>`).join('')}
+   ${(d.items||[]).map(it=>{const L=it.lines||[],tb=L.some(l=>TIER_HEAD.test(l));return `<tr${tb?' class="hasdl"':''}><td><b>${esc(it.title)}</b>${tb?'':docLinesHtml(L)}</td><td class="n">${esc(it.qty)}</td><td class="n">${esc(it.price)}</td><td class="n">${esc(it.total)}</td></tr>${tb?`<tr class="dl"><td colspan="4">${docLinesHtml(L)}</td></tr>`:''}`}).join('')}
   </tbody></table>
   <div class="dtot"><div class="kv"><span>Subtotal</span><span>${esc(d.sub)}</span></div>${d.tax?`<div class="kv"><span>Tax</span><span>${esc(d.tax)}</span></div>`:''}${d.fee?`<div class="kv"><span>Delivery</span><span>${esc(d.fee)}</span></div>`:''}
    <div class="kv tot"><span>Total</span><span>${esc(d.total)}</span></div>${d.paid?`<div class="kv"><span>Paid</span><span>${esc(d.paid)}</span></div>`:''}
