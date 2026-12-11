@@ -87,3 +87,12 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 .menu,.sendmenu,.dd{box-shadow:0 8px 22px -14px rgba(75,16,61,.35)!important;border:1px solid var(--line)!important}
 .dialog h2,.dialog h3,.modal h2,.modal h3{font-weight:500}
 .dialog .btn:not(.primary):not(.rose),.modal .btn:not(.primary):not(.rose){font-weight:400}
+
+/* ---- Order form tabs and Quick Actions (Dec 11): text tabs with a pink underline, a light button ---- */
+#main .jbar{display:flex!important;flex-wrap:wrap;gap:2px 18px!important;border-bottom:1px solid #f1dbe7;padding:0!important;margin:0 0 12px!important}
+#main .jbar .jbtn{border:0!important;background:none!important;border-radius:0!important;padding:8px 1px 9px!important;min-height:0!important;font-size:14px!important;font-weight:400!important;color:var(--muted)!important;box-shadow:none!important}
+#main .jbar .jbtn.on{color:var(--rose-ink)!important;font-weight:500!important;box-shadow:inset 0 -2px 0 var(--rose)!important}
+.qa .qmain{background:#fff!important;color:var(--rose-ink)!important;border:1px solid var(--line)!important;border-radius:10px!important;font-weight:500!important;font-size:13.5px!important;min-height:38px!important;padding:0 14px!important;box-shadow:0 8px 18px -14px rgba(75,16,61,.45)!important}
+.qa .qmenu{box-shadow:0 8px 22px -14px rgba(75,16,61,.35)!important;border:1px solid var(--line)!important}
+.qa .qitem{font-weight:400!important}
+@media (max-width:600px){#main .jbar{gap:2px 12px!important;justify-content:space-between}#main .jbar .jbtn{font-size:13.5px!important}}
