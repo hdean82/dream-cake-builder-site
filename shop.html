@@ -1222,7 +1222,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m40" defer></script>
+<script src="assets/dcb-site.js?v=m41" defer></script>
 
 <script>
 {
@@ -1950,7 +1950,7 @@ function openRqChat(id){const r=RQ.list.find(x=>x.id===id);if(!r)return;RQC={id,
  <div class="rqquick">${RQ_QUICK.map(([l],i)=>`<button type="button" class="chip" data-a="rqQuick" data-i="${i}">${esc(l)}</button>`).join("")}</div>
  <label class="lbl" for="rqMsg">Your message</label><textarea id="rqMsg" rows="5" maxlength="4000" placeholder="Hi ${esc(first)},"></textarea>
  ${!r.email?`<p class="hint" style="color:#b3261e">This request has no email, so the message can't be sent by email.</p>`:""}</div>
- <div class="dfoot"><button class="btn" data-a="rqChatCopy">Copy their reply link</button><button class="btn primary" data-a="rqChatSend" id="rqChatBtn"${r.email?"":" disabled"}>Send message</button></div>`;
+ <div class="dfoot"><button class="btn" data-a="rqChatCopy">Copy Reply Link</button><button class="btn primary" data-a="rqChatSend" id="rqChatBtn"${r.email?"":" disabled"}>Send message</button></div>`;
  $("modal").classList.add("on");setTimeout(()=>{const t=$("rqThread");if(t)t.scrollTop=t.scrollHeight},0)}
 async function rqChatSend(){const r=RQ.list.find(x=>x.id===RQC.id),box=$("rqMsg"),b=$("rqChatBtn"),text=box.value.trim();if(!text){toast("Write a message first");return}if(RQC.busy)return;RQC.busy=true;b.disabled=true;b.textContent="Sending…";
  try{const res=await api("/rest/v1/rpc/shop_request_message_send",{method:"POST",body:{p_request:r.id,p_body:text}});r.chat_token=res.token;if(r.status==="new")r.status="replied";

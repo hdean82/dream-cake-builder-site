@@ -7,6 +7,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const FACE = '/assets/piper-wave.svg?v=6', BADGE = '/assets/piper-badge.svg?v=1';
   const CSS = `
+@media (max-width:820px){body:has(input:focus,textarea:focus,select:focus,[contenteditable]:focus) .pph-btn:not(.st),body:has(.modal.on,dialog[open],[role=dialog][aria-modal=true]:not(.pph)) .pph-btn{display:none!important}}
 .pph-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9989;display:flex;align-items:center;gap:7px;border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:12px;padding:5px 12px 5px 6px;font:600 15px/1 Fraunces,Georgia,serif;letter-spacing:.01em;box-shadow:0 8px 22px -10px #4b103d77;cursor:pointer}
 .pph-btn img{width:32px;height:32px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1px solid #f0a8c8}
 @keyframes pphring{0%,70%{opacity:0;transform:scale(.92)}78%{opacity:.75}100%{opacity:0;transform:scale(1.28)}}
