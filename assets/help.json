@@ -769,8 +769,8 @@
   },
   {
    "id": "piper-write",
-   "q": "Can Piper Write My Customer Emails?",
-   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Piper at the top (her friend Penny is the writer). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Piper only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send.",
+   "q": "Can Penny (Piper's Friend) Write My Customer Emails?",
+   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Penny at the top (Penny is Piper's writing friend, part of our AI helper). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Penny only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send.",
    "cat": "piper",
    "go": {
     "label": "Open Orders",
