@@ -90,6 +90,7 @@ Deno.serve(async (req) => {
       const j = await r.json();
       if (!r.ok) console.error("ask-piper api", r.status, JSON.stringify(j).slice(0, 300));
       const text = (j.content || []).map((c: any) => c.text || "").join("");
+      if (!text.trim()) console.error("ask-piper empty reply", JSON.stringify(j).slice(0, 500));
       const m = text.match(/ANSWER:\s*([\s\S]*?)(?:\n\s*IDS:\s*(.*))?(?:\n\s*HANDOFF:\s*(\w+))?\s*$/i);
       if (m && m[1].trim()) out = { answer: m[1].trim(), ids: (m[2] || "").split(",").map((x: string) => x.trim().replace(/^\[|\]$/g, "")), handoff: /^y/i.test(m[3] || "") };
       else if (text.trim()) { // older JSON shape or plain text: still give the person an answer
