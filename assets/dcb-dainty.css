@@ -122,3 +122,8 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 .modal .dialog .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
 .modal .dialog .btn.primary{font-weight:500!important;box-shadow:none!important}
 .ai2beta{border-radius:6px!important}
+
+/* ---- Studio top bar and Orders bottom bar (Dec 11, owner said yes): white hairline buttons, pink only for the main action ---- */
+header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var(--rose)!important;color:var(--rose-ink)!important}
+#main .sticky>.btn:not(.primary):not(.danger),#main .sticky .jnext:not(.primary){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
