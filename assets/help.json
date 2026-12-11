@@ -207,6 +207,41 @@
    "a": "Pricing will be announced at launch. During the beta, Beta Artists get full access while we test, and they keep the founding price for as long as their account stays active. Piper cannot quote prices or discounts, so for billing questions please send us a message on the Contact page."
   },
   {
+   "id": "menu-prices",
+   "q": "How Do I Change My Menu Prices?",
+   "a": "In Orders, open Menu Box from the menu. For a set cake or treat, tap it under Menu Items and change the price for each size under Sizes and Prices. For made-to-order cakes, the size, flavor and filling prices are under Build Your Own, and prices for stacked tier sizes are under Tier Combos."
+  },
+  {
+   "id": "menu-which",
+   "q": "What Is The Difference Between Menu Items And Build Your Own?",
+   "a": "Menu Items are set cakes and treats with a photo and a price for each size, and customers pick them as they are. Build Your Own holds the size, flavor and filling lists you use when a customer wants something made just for them. Both are in the Menu Box."
+  },
+  {
+   "id": "packages",
+   "q": "How Do Packages Work?",
+   "a": "In the Menu Box, open Packages. Pick what goes in the package and set one price. Adding a package to an order brings in every item, so your bake sheet still lists each one."
+  },
+  {
+   "id": "item-cost",
+   "q": "Can It Work Out What A Cake Costs Me To Make?",
+   "a": "Yes. Open a menu item in the Menu Box and use its cost section. Add recipes from your Recipe Box and your supplies, and it shows the total cost, a suggested price, your gross profit and your margin for each size."
+  },
+  {
+   "id": "email-templates",
+   "q": "How Do I Change The Wording Of My Emails?",
+   "a": "In Orders, open Email Templates. You can switch automatic emails on or off there, and tap any email to change its wording."
+  },
+  {
+   "id": "event-types",
+   "q": "How Do I Add Or Change Event Types?",
+   "a": "Open Event Types in Orders. These are the occasions you bake for, like Birthday or Wedding. Add or remove them, pick a color for your calendar, and drag to change the order."
+  },
+  {
+   "id": "portfolio",
+   "q": "Where Do I Show Off My Cakes And Reviews?",
+   "a": "Open Portfolio & Reviews in Orders. It shows your cakes and what customers say, so new customers trust you and order."
+  },
+  {
    "id": "talk",
    "q": "I Still Need Help",
    "a": "Send us a message on the Contact page and tell us what you were doing and what you saw. We reply by email, usually within 1 business day. The more detail you give, like the page you were on and the email you sign in with, the faster we can help."
