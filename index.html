@@ -341,7 +341,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 .bkshare{text-align:center;margin:22px auto 0;font-size:14.5px;color:var(--muted)}.bkshare a{font-weight:600;color:var(--rose-ink)}
 /* meet piper */
 .hp main>section.piper{background:rgba(255,246,250,.78)}
-.piper .wrap{display:grid;gap:26px;align-items:center}
+.piper .wrap{display:grid;gap:26px;align-items:center;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.piper .wrap{grid-template-columns:.8fr 1.2fr;column-gap:56px}}
 .ppface{position:relative;justify-self:center;width:min(300px,72vw);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff 0,#fde3ee 62%,#f9cfe0 100%);border:1px solid #f3c6d8}
 .ppface img{width:80%;height:auto;margin-top:2%}
@@ -360,7 +360,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 .pppair span{position:absolute;left:8px;bottom:8px;background:#fff;border:1px solid #f1d5e1;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:700;color:#4b103d}
 .ppproof figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:10px;text-align:center}
 .ppproof figcaption b{color:#4b103d}
-.ppfriends{grid-column:1/-1;max-width:760px;width:100%;margin:6px auto 0;text-align:center;border:1px solid #f3c6d8;border-radius:16px;background:#fff;padding:14px 16px 16px;box-sizing:border-box}.ppfriends img{display:block;width:100%;height:auto}.ppfriends h3{margin:8px 0 4px;font-size:22px}.ppfriends p{margin:0 auto;max-width:60ch;color:var(--muted);font-size:15px;line-height:1.5}
+.ppfriends{grid-column:1/-1;max-width:760px;width:100%;min-width:0;overflow:hidden;margin:6px auto 0;text-align:center;border:1px solid #f3c6d8;border-radius:16px;background:#fff;padding:14px 16px 16px;box-sizing:border-box}.ppfriends img{display:block;width:100%;max-width:100%;height:auto}.ppfriends h3{margin:8px 0 4px;font-size:22px}.ppfriends p{margin:0 auto;max-width:60ch;color:var(--muted);font-size:15px;line-height:1.5}
 .ppfine{font-size:13.5px;line-height:1.5;color:var(--muted);max-width:56ch;margin:14px 0 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.dreamcakebuilder.com/#org","name":"Dream Cake Builder","url":"https://www.dreamcakebuilder.com/","logo":"https://www.dreamcakebuilder.com/assets/app/icon-512.png","email":"support@dreamcakebuilder.com","telephone":"+1-901-654-5912","sameAs":["https://www.instagram.com/dreamcakebuilder/","https://www.facebook.com/Dreamcakebuilder","https://www.tiktok.com/@dreamcakebuilder"]},{"@type":"WebSite","@id":"https://www.dreamcakebuilder.com/#site","url":"https://www.dreamcakebuilder.com/","name":"Dream Cake Builder","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}},{"@type":"SoftwareApplication","name":"Dream Cake Studio","applicationCategory":"DesignApplication","operatingSystem":"Web browser (iPhone, iPad, Android, Mac, Windows)","url":"https://www.dreamcakebuilder.com/studio.html","description":"Design cakes in 3D, send your client one link, and get their approval on any phone.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}]}</script>
@@ -486,7 +486,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <p class="ppfine">Piper is an AI, so she can be wrong or miss details. Her drafts and plans are starting points, and her cake advice is general. She's open to Beta Artists first.</p>
     <div class="hcta"><a class="btn primary" href="beta#apply">★ Apply to Be a Beta Artist</a></div>
    </div>
-   <div class="ppfriends"><img src="assets/piper-friends.svg?v=2" alt="Piper and her friends Dot, Rosie and Penny, four smiling piping bags" width="640" height="184" loading="lazy"><h3>Piper and Friends</h3><p>Piper has the star tip and does the talking. Dot, the tiny one with the round tip, pipes the dots. Rosie, with the petal tip, pipes the roses. Penny, in the glasses, pipes the lettering. You'll see them around the site.</p></div>
+   <div class="ppfriends"><img src="assets/piper-friends.svg?v=3" alt="Piper and her friends Dot, Rosie and Penny, four smiling piping bags" width="640" height="184" loading="lazy"><h3>Piper and Friends</h3><p>Piper has the star tip and does the talking. Dot, the tiny one with the round tip, pipes the dots. Rosie, with the petal tip, pipes the roses. Penny, in the glasses, pipes the lettering. You'll see them around the site.</p></div>
    <figure class="ppproof">
     <div class="pppair">
      <div><img src="assets/home/piper-photo-ruffles.jpg" alt="Photo of a real white four-tier wedding cake with fondant ruffles, a lace band and a script topper" width="564" height="956" loading="lazy"><span>The Photo</span></div>

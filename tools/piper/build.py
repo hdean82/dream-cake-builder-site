@@ -45,6 +45,9 @@ def bigdot(cx,b,r,c="#ff9dc0"):
     d=f'M{cx-r} {b-r*.42}C{cx-r} {b-r*1.25} {cx-r*.35} {b-r*1.5} {cx-r*.06} {b-r*1.62}Q{cx+r*.08} {b-r*1.86} {cx+r*.02} {b-r*1.6}C{cx+r*.4} {b-r*1.5} {cx+r} {b-r*1.25} {cx+r} {b-r*.42}C{cx+r} {b+r*.12} {cx-r} {b+r*.12} {cx-r} {b-r*.42}Z'
     return f'<defs><radialGradient id="gbigdot" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="{mix(c,"#ffffff",.85)}"/><stop offset=".4" stop-color="{mix(c,"#ffffff",.3)}"/><stop offset=".8" stop-color="{c}"/><stop offset="1" stop-color="{mix(c,"#4b103d",.25)}"/></radialGradient></defs><ellipse cx="{cx+1.5}" cy="{b}" rx="{r*1.15}" ry="{r*.28}" fill="#4b103d" opacity=".24" filter="url(#soft1)"/><path d="{d}" fill="url(#gbigdot)" stroke="{st}" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="{cx-r*.38}" cy="{b-r*1.1}" rx="{r*.3}" ry="{r*.2}" fill="#fff" opacity=".95" transform="rotate(-28 {cx-r*.38} {b-r*1.1})"/><circle cx="{cx-r*.62}" cy="{b-r*.7}" r="{r*.07}" fill="#fff"/>'
 C['Dot']=shadow(84,155,32)+bigdot(85,152,12)+T(bag2(-10,'mint','wink',inner=g['dots'],uid='dot',tip=g['TIP']['round']),38,51.6,.68)
+# Rosie leans the other way from Piper (owner, Dec 11: the two must not lean the same way)
+_rx=tipxy(-13)[0]*.94+22
+C['Rosie']=g['sprinkles']([(136,158,-20),(40,160,40)],.8)+shadow(84,154,42)+g['rose'](_rx,144,1.25)+spark(150,44,.8,"#f9a8c9")+T(bag2(-13,'lav','joy',tip=g['TIP']['petal'],uid='ro'),22,26,.94)
 BOB='.b{animation:bob 3.4s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
     open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 176 178",C[n],lab))
