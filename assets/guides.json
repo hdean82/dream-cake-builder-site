@@ -409,7 +409,23 @@
     },
     {
      "t": "Deposit or Pay in Full",
-     "x": "Under How They Pay, choose Deposit + Balance or Pay in Full. To take cards online, connect Stripe or Square in Studio Settings under Payments; customers then pay from their quote or invoice link and it shows on the order by itself."
+     "x": "Under How They Pay, choose Deposit + Balance [1] or Pay in Full [2] for each order. To take cards online, connect Stripe or Square in Studio Settings under Payments; customers then pay from their quote or invoice link and it shows on the order by itself.",
+     "img": "assets/guides/quote-11.webp",
+     "r": 0.974,
+     "m": [
+      [
+       6.9,
+       45.3,
+       36.5,
+       9.5
+      ],
+      [
+       45.0,
+       45.3,
+       20.9,
+       9.5
+      ]
+     ]
     }
    ]
   },
@@ -492,7 +508,29 @@
     },
     {
      "t": "Share Your Link",
-     "x": "Sign in, then open Share to copy your form link or the embed code for your own website, and to make a post or story image with a QR code. Requests land in your Inbox, where Make a Quote copies them into a quote."
+     "x": "Signed in, open Share: pick your form link name, Switch It On [1], then Copy Link [2] or make a QR Code [3]. The embed code for your own website and a ready post or story image are further down. Requests land in your Inbox, where Make a Quote copies them into a quote.",
+     "img": "assets/guides/form-4.webp",
+     "r": 0.982,
+     "m": [
+      [
+       82.8,
+       45.5,
+       10.3,
+       6.0
+      ],
+      [
+       40.3,
+       75.2,
+       20.4,
+       7.8
+      ],
+      [
+       62.2,
+       75.2,
+       18.7,
+       7.8
+      ]
+     ]
     }
    ]
   }

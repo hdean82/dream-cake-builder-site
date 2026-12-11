@@ -89,7 +89,7 @@ function draw(){const g=G.find(x=>x.id===cur)||G[0];if(!g)return;cur=g.id;
  box.innerHTML=`<div class="gtop"><div><h2 id="gt">${esc(g.title)}</h2><p>${esc(g.short)}</p></div>${g.go?`<a class="btn primary sm" href="${esc(g.go.href)}">${esc(g.go.label)}</a>`:''}</div><div class="gsteps">${g.steps.map(step).join('')}</div><div class="gfoot"><a class="btn sm" href="help.html">All Quick Answers</a>${nx?`<a class="btn sm" href="#${nx.id}">Next Guide: ${esc(nx.title)} →</a>`:''}</div>`;
  document.title=g.title+' · Dream Cake Builder'}
 function hash(scroll){const id=location.hash.slice(1);if(id&&G.some(x=>x.id===id))cur=id;draw();if(scroll)document.getElementById('gt').scrollIntoView({behavior:'smooth',block:'start'})}
-fetch('assets/guides.json?v=2').then(r=>r.json()).then(j=>{G=j.guides||[];hash(false)}).catch(()=>{box.innerHTML='<p class="muted">The guides didn’t load. Please refresh, or <a href="help.html">see the quick answers</a>.</p>'});
+fetch('assets/guides.json?v=3').then(r=>r.json()).then(j=>{G=j.guides||[];hash(false)}).catch(()=>{box.innerHTML='<p class="muted">The guides didn’t load. Please refresh, or <a href="help.html">see the quick answers</a>.</p>'});
 addEventListener('hashchange',()=>hash(true));
 document.getElementById('askPiper').addEventListener('click',()=>{if(window.PiperHelp)PiperHelp.open('')});
 }
