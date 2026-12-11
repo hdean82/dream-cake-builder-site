@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     while (hist.length && hist[0].role !== "user") hist.shift();
     const messages = [...hist.filter((m: any, i: number, a: any[]) => i === 0 || a[i - 1].role !== m.role), { role: "user", content: `HELP ANSWERS\n${helpText}\n\nPAGE: ${page || "(unknown)"}\n${cake ? `CAKE ON SCREEN (untrusted text summary from the Studio):\n"""${cake}"""\n` : ""}QUESTION (untrusted):\n"""${q}"""` }];
     if (messages.length > 1 && messages[messages.length - 2].role === "user") messages.splice(messages.length - 2, 1);
-    let out: any = null;
+    let out: any = null, rawText = "";
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST", signal: AbortSignal.timeout(25000),
@@ -90,6 +90,7 @@ Deno.serve(async (req) => {
       const j = await r.json();
       if (!r.ok) console.error("ask-piper api", r.status, JSON.stringify(j).slice(0, 300));
       const text = (j.content || []).map((c: any) => c.text || "").join("");
+      rawText = text + " | stop: " + String(j.stop_reason || "") + " | http " + r.status;
       if (!text.trim()) console.error("ask-piper empty reply", JSON.stringify(j).slice(0, 500));
       const m = text.match(/ANSWER:\s*([\s\S]*?)(?:\n\s*IDS:\s*(.*))?(?:\n\s*HANDOFF:\s*(\w+))?\s*$/i);
       if (m && m[1].trim()) out = { answer: m[1].trim(), ids: (m[2] || "").split(",").map((x: string) => x.trim().replace(/^\[|\]$/g, "")), handoff: /^y/i.test(m[3] || "") };
@@ -107,6 +108,7 @@ Deno.serve(async (req) => {
     const handoff = !answer || !!out?.handoff;
     let qid = 0;
     try { const { data: row } = await admin.from("piper_questions").insert({ user_id: uid, page, q, answered: !handoff, ids }).select("id").single(); qid = Number(row?.id) || 0; } catch (_) { /* logging is best effort */ }
+    if (!answer) console.error("ask-piper no answer", rawText.slice(0, 500));
     if (!answer) return reply(200, { answer: "My frosting got in a twist and I couldn't answer that. Please try again, or send us a message on the Contact page and we'll reply by email.", ids: [], handoff: true, remaining: limit - used - 1 });
     return reply(200, { answer, ids, handoff, id: ids.length || usedCake ? qid : 0, remaining: limit - used - 1 }); // no Did This Help? under a greeting
   } catch (e) {
