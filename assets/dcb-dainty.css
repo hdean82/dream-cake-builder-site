@@ -73,3 +73,17 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 #main .seg:not(.otabs):not(.tabseg) button.on{background:#fdf0f6!important;color:var(--rose-ink)!important;border-color:var(--rose)!important;font-weight:500!important;box-shadow:none!important}
 #main .seg:not(.otabs):not(.tabseg) button.on *{color:inherit!important}
 @media (max-width:600px){#main .cday.today .n{background:none!important;color:var(--rose-ink)!important;font-weight:700;padding:0 2px!important}}
+
+/* ---- Studio panels and menus (Dec 11): light text switches, medium labels, hairline cards ---- */
+.left .plabel,.left .libsec,.left h4,.left .aict b,.left .swcustom span,.left .catcur b,.left label b{font-weight:500!important}
+.left .fpswitch,.left .decview,.left .seg.browseby{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:4px!important}
+.left .fpswitch button,.left .decview button,.left .seg.browseby button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;font-weight:400!important;color:var(--muted)!important;margin-bottom:-1px;padding:9px 6px!important}
+.left .fpswitch button.on,.left .decview button.on,.left .seg.browseby button.on{color:var(--rose-ink)!important;border-bottom-color:var(--rose)!important;font-weight:500!important}
+.left .btn:not(.primary):not(.rose):not(.on){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+.left .btn.primary,.left .btn.rose{font-weight:500!important;box-shadow:none!important}
+.left .aicard{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.left .card,.left .aixbox,.left .tier,.left .pal,.left .catcur{box-shadow:none!important}
+.left .tier .t{font-weight:400!important}.left .tier.on .t{font-weight:500!important}
+.menu,.sendmenu,.dd{box-shadow:0 8px 22px -14px rgba(75,16,61,.35)!important;border:1px solid var(--line)!important}
+.dialog h2,.dialog h3,.modal h2,.modal h3{font-weight:500}
+.dialog .btn:not(.primary):not(.rose),.modal .btn:not(.primary):not(.rose){font-weight:400}
