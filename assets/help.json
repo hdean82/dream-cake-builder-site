@@ -78,12 +78,12 @@
   {
    "id": "piper",
    "q": "Who Is Piper?",
-   "a": "Piper is Dream Cake Builder's AI helper, a friendly little piping bag. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She makes 3D toppers from a description. And in the Studio she can change the cake on your screen when you ask. She is an AI and still in beta, so she can be wrong or miss details. She cannot see your orders or change your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day."
+   "a": "Piper is Dream Cake Builder's AI helper, a friendly little piping bag. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She makes 3D toppers from a description. And in the Studio she can change the cake on your screen when you ask. She is an AI and still in beta, so she can be wrong or miss details. In Orders, when a quote or order is open, she can see its dates, items and amounts so she can answer questions about it, but never your customer's name or contact details. She cannot change your orders or your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day."
   },
   {
    "id": "ask-piper",
    "q": "What Can Piper Help Me With?",
-   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders, or a general cake question. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot see your orders, and she cannot change your account. In the Studio she gets a short text list of the cake on your screen, not the picture. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. You can ask her 30 questions a day."
+   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders, or a general cake question. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot change your orders or your account. In the Studio she gets a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, she gets its dates, items and amounts, never your customer's name or contact details. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. You can ask her 30 questions a day."
   },
   {
    "id": "calendar",
