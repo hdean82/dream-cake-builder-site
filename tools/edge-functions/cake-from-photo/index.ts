@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
         const r = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: { "x-api-key": apiKey(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: MODEL, max_tokens: 2200, system: CHECK_SYSTEM, messages: [{ role: "user", content: [
+          body: JSON.stringify({ model: MODEL, max_tokens: 5000, system: CHECK_SYSTEM, messages: [{ role: "user", content: [
             { type: "text", text: "Image 1, the real cake photo:" }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: a } },
             { type: "text", text: "Image 2, the 3D draft:" }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: b } },
             { type: "text", text: `DRAFT (untrusted):\n"""${draft}"""` },
@@ -231,7 +231,7 @@ Deno.serve(async (req) => {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST", signal: AbortSignal.timeout(55000),
         headers: { "x-api-key": apiKey(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: build ? 6000 : 1200, system: build ? BUILD_SYSTEM : SYSTEM, messages: [{ role: "user", content }] }),
+        body: JSON.stringify({ model: MODEL, max_tokens: build ? 9000 : 2500, system: build ? BUILD_SYSTEM : SYSTEM, messages: [{ role: "user", content }] }),
       });
       status = r.status;
       if (r.ok) {

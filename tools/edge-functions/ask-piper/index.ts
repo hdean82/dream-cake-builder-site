@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST", signal: AbortSignal.timeout(25000),
         headers: { "x-api-key": apiKey(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: 500, system: SYSTEM, messages }),
+        body: JSON.stringify({ model: MODEL, max_tokens: 2500, system: SYSTEM, messages }), // the model thinks before it writes; 500 left no room for the answer on harder questions (Dec 10)
       });
       const j = await r.json();
       if (!r.ok) console.error("ask-piper api", r.status, JSON.stringify(j).slice(0, 300));
