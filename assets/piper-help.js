@@ -12,7 +12,7 @@
 .pph-btn.up{bottom:calc(56px + env(safe-area-inset-bottom))}
 .pph-btn:hover{border-color:#e39bbd}
 html:has(details.menu[open]) .pph-btn{display:none}
-@media(max-width:820px){.pph-btn:not(.st),.pph-btn.up:not(.st){left:4px;bottom:calc(96px + env(safe-area-inset-bottom));padding:0;border:0;background:none;box-shadow:none}.pph-btn:not(.st) span{display:none}.pph-btn:not(.st) img{width:44px;height:47px;filter:drop-shadow(0 6px 8px #4b103d44)}.pph-btn:not(.st) .pph-hi{left:calc(100% + 6px);bottom:16px}}
+@media(max-width:820px){.pph-btn:not(.st),.pph-btn.up:not(.st){left:auto;right:4px;bottom:calc(96px + env(safe-area-inset-bottom));padding:0;border:0;background:none;box-shadow:none}.pph-btn:not(.st) span{display:none}.pph-btn:not(.st) img{width:44px;height:47px;filter:drop-shadow(0 6px 8px #4b103d44)}.pph-btn:not(.st) .pph-hi{left:auto;right:calc(100% + 6px);bottom:16px;border-radius:12px 12px 2px 12px}.pph-btn.shop:not(.st),.pph-btn.shop.up:not(.st){bottom:calc(150px + env(safe-area-inset-bottom))}}
 .pph-btn.st,.pph-btn.st.up{position:absolute;left:10px;bottom:10px;top:auto;z-index:6;padding:0;border:0;background:none;box-shadow:none;border-radius:14px}
 .pph-btn.st span{display:none}
 .pph-btn.st img{width:54px;height:58px;filter:drop-shadow(0 6px 8px #4b103d33)}
@@ -108,7 +108,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     if (document.querySelector('.pph-btn') || document.body.dataset.noPiper) return;
     const st = document.createElement('style'); st.textContent = '.pph-btn{position:fixed}'; document.head.appendChild(st);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pph-btn'; b.setAttribute('aria-haspopup', 'dialog');
-    b.innerHTML = `<img src="${FACE}" alt=""><span>Ask Piper</span>`; b.setAttribute('aria-label', 'Ask Piper, the AI helper'); b.title = 'Ask Piper for Help'; if (/^\/studio/.test(location.pathname)) b.classList.add('st');
+    b.innerHTML = `<img src="${FACE}" alt=""><span>Ask Piper</span>`; b.setAttribute('aria-label', 'Ask Piper, the AI helper'); b.title = 'Ask Piper for Help'; if (/^\/studio/.test(location.pathname)) b.classList.add('st'); if (/^\/shop/.test(location.pathname)) b.classList.add('shop');
     b.onclick = () => open();
     if (!back) build();
     const view = b.classList.contains('st') && document.getElementById('view');
