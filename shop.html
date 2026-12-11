@@ -1222,7 +1222,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m38" defer></script>
+<script src="assets/dcb-site.js?v=m39" defer></script>
 
 <script>
 {
@@ -4645,7 +4645,7 @@ document.addEventListener("click",e=>{
   case"icsOne":if(!draft.date){toast("Pick the event date first");break}downloadIcs([draft],`order-${draft.no||"new"}.ics`);break;
   case"icsAll":{const today=isoD(new Date());const list=S.orders.filter(o=>o.date&&o.date>=today&&o.kind==="Order"&&o.status!=="Cancelled");if(!list.length){toast("No upcoming orders to export");break}downloadIcs(list,"dream-cake-orders.ics");break}
   case"setupOpen":if(i===10){OPEN.add("pr-brandkit");go("branding");setTimeout(()=>{const el=document.querySelector(".bkit");if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},300);break}if(i===11){OPEN.add("tpl-foot");go("emails");break}if(i===12){const l=rfTestLink();if(!l){toast("Turn on your order form first");go("reqform");break}S.settings._testOk=true;save();window.open(l,"_blank","noopener");render();break}if(i===4){go("reqform");break}if(i===5){OPEN.add("pr-stripe");go("preferences");setTimeout(()=>{const el=[...document.querySelectorAll("main h2,main h3,main .t")].find(x=>/payments/i.test(x.textContent));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},300);break}SU.step=i;setupStep();break;
-  case"rdSay":{try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();break}const u=new SpeechSynthesisUtterance(b.dataset.t||"");const v=ss.getVoices().find(v=>/samantha|ava|allison|zira|female|jenny|aria/i.test(v.name)&&/^en/i.test(v.lang))||ss.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=1.04;u.pitch=1.15;ss.speak(u)}catch{}break}
+  case"rdSay":{if(window.PiperHelp&&PiperHelp.say){PiperHelp.say(b.dataset.t||"",b);break}try{const ss=speechSynthesis;if(ss.speaking){ss.cancel();break}const u=new SpeechSynthesisUtterance(b.dataset.t||"");const v=ss.getVoices().find(v=>/samantha|ava|allison|zira|female|jenny|aria/i.test(v.name)&&/^en/i.test(v.lang))||ss.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=1.04;u.pitch=1.15;ss.speak(u)}catch{}break}
   case"piperReady":render();toast("Piper took another look.");break;
   case"piperPrice":{const it=draft&&draft.items[+b.dataset.i],v=+b.dataset.v;if(!it||!(v>0))break;it.price=String(v);render();toast(`Price set to ${money(v)} from your menu prices. Save to keep it.`);break}
   case"askPiper":if(window.PiperHelp)PiperHelp.open(b.dataset.pq||"");else toast("Piper is still loading. Try again in a moment.");break;

@@ -169,12 +169,26 @@ html:has(details.menu[open]) .pph-btn{display:none}
   // Piper reads her answer aloud: always offered as a Read Aloud button where the browser can speak, and done by itself when the question was spoken.
   let spoke = false, lastAnswer = '';
   const TTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  // Ranks voices: natural or premium young-sounding female English voices first (Edge's Ana and Aria, Apple's Ava, Zoe, Samantha and Nicky, Google's US English), then any English female voice.
+  function pickVoice(vs) {
+    const en = (vs || []).filter(v => /^en(-|_|$)/i.test(v.lang)); if (!en.length) return null;
+    const score = v => { const n = v.name; let s = 0;
+      if (/natural|neural|premium|enhanced/i.test(n)) s += 40; if (/online/i.test(n)) s += 10;
+      if (/\bana\b/i.test(n)) s += 30; if (/aria|jenny|ava|zoe|nicky|samantha|allison|susan|serena|libby|sonia|emma|michelle|karen|moira|tessa|google us english|female/i.test(n)) s += 20;
+      if (/david|mark|guy|alex|daniel|fred|ralph|male|tom|aaron|arthur|gordon|rishi|eddy|reed|rocko|grandpa|grandma|bad news|bells|boing|bubbles|cellos|jester|organ|trinoids|whisper|zarvox|superstar|wobble|junior|albert|kathy/i.test(n)) s -= 60;
+      if (/en[-_]us/i.test(v.lang)) s += 4; if (v.localService === false) s += 2; return s; };
+    return en.slice().sort((a, b) => score(b) - score(a))[0];
+  }
+  if (TTS) try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); } catch (e) {}
   function say(text, btn) {
     if (!TTS) return; const ss = window.speechSynthesis;
     if (ss.speaking) { ss.cancel(); document.querySelectorAll('.pph-say.on').forEach(b => { b.classList.remove('on'); b.textContent = '\u{1F50A} Read Aloud'; }); if (btn && btn.dataset.on) { delete btn.dataset.on; return; } }
-    const u = new SpeechSynthesisUtterance(String(text || '').replace(/General cake advice:\s*/i, '').slice(0, 1200));
-    const vs = ss.getVoices(), pick = vs.find(v => /samantha|ava|allison|zira|female|jenny|aria/i.test(v.name) && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
-    if (pick) u.voice = pick; u.rate = 1.04; u.pitch = 1.15;
+    // Soft, cute voice (owner, Dec 11: "needs to be soft and cute"): the best natural female voice the device has, a little higher, a little slower, said in short gentle phrases.
+    const clean = String(text || '').replace(/General cake advice:\s*/i, '').replace(/https?:\/\/\S+/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}✓✕•→]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+    const u = new SpeechSynthesisUtterance(clean);
+    const pick = pickVoice(ss.getVoices()); if (pick) { u.voice = pick; u.lang = pick.lang; }
+    const natural = pick && /natural|neural|premium|enhanced|online/i.test(pick.name);
+    u.rate = natural ? 0.94 : 0.9; u.pitch = natural ? 1.18 : 1.3; u.volume = 0.9;
     if (btn) { btn.dataset.on = '1'; btn.classList.add('on'); btn.textContent = '\u{23F9} Stop Reading'; u.onend = u.onerror = () => { delete btn.dataset.on; btn.classList.remove('on'); btn.textContent = '\u{1F50A} Read Aloud'; }; }
     ss.speak(u);
   }
@@ -253,6 +267,6 @@ html:has(details.menu[open]) .pph-btn{display:none}
   // Arriving from a Take Me There button: /studio#tab=decor opens that Studio tab once the Studio is ready.
   { const m = /^#tab=([a-z]+)$/.exec(location.hash); if (m && /^\/studio/.test(location.pathname)) { let n = 0; const iv = setInterval(() => { const t = document.querySelector('.tab[data-tab="' + m[1] + '"]'); if (t && document.getElementById('view')) { clearInterval(iv); setTimeout(() => t.click(), 1500); } else if (++n > 40) clearInterval(iv); }, 500); } }
   if (location.hash === '#piper-tour') setTimeout(() => { open(); tour(0); }, 900);
-  window.PiperHelp = { open, close, button, tour: () => { open(); tour(0); }, match: async q => { await loadHelp(); return match(String(q || '')); }, greet };
+  window.PiperHelp = { say: (t, b) => say(t, b), open, close, button, tour: () => { open(); tour(0); }, match: async q => { await loadHelp(); return match(String(q || '')); }, greet };
   if (document.currentScript && document.currentScript.dataset.button !== 'off') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', button); else button(); }
 })();
