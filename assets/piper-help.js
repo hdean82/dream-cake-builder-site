@@ -42,6 +42,9 @@ html:has(details.menu[open]) .pph-btn{display:none}
 
 .pph-rate{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a70}
 .pph-rate button{border:1px solid #eed3e3;background:#fff;border-radius:8px;padding:4px 9px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#4b103d;cursor:pointer}
+
+.pph-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid #c2317a;background:#fff;color:#b3246f;border-radius:10px;padding:8px 12px;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pph-go:hover{background:#fff0f7}
 .pph-f{border-top:1px solid #f3dfe9;padding:10px 12px}
 .pph-row{display:flex;gap:8px}
 .pph-row input{flex:1;min-width:0;border:1px solid #e6cfdc;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
@@ -67,6 +70,10 @@ html:has(details.menu[open]) .pph-btn{display:none}
   }
   function save() { try { sessionStorage.setItem('pph-chat', JSON.stringify({ h: hist.slice(-8), m: [...log.querySelectorAll('.pph-m')].slice(-12).map(d => [d.classList.contains('u') ? 'u' : 'p', d.innerHTML]) })); } catch (e) {} }
   function add(cls, html) { const d = document.createElement('div'); d.className = 'pph-m ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  const goBtn = ids => { const x = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.go && y.go.label); return x ? '<br><button type="button" class="pph-go" data-go="' + esc(x.id) + '">' + esc(x.go.label) + ' &rarr;</button>' : ''; };
+  function go(id) { const x = (items || []).find(y => y.id === id), g = x && x.go; if (!g) return; const here = location.pathname.replace(/\.html$/, '');
+    if (g.tab) { const t = /^\/studio/.test(here) && document.querySelector('.tab[data-tab="' + g.tab + '"]'); if (t) { t.click(); close(); } else location.href = '/studio#tab=' + g.tab; return; }
+    if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { location.hash = hash; close(); } else location.href = g.href; } }
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
   async function ask(q) {
     q = String(q || '').trim(); if (q.length < 3 || busy) return;
@@ -79,13 +86,13 @@ html:has(details.menu[open]) .pph-btn{display:none}
       try {
         const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4) }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
       } catch (e) { html = "I couldn't reach my recipe book just now. Please try again in a moment."; }
     }
     if (!html) {
       const m = match(q);
-      html = m.length ? 'Here is what my Quick Answers say:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
+      html = m.length ? 'Here is what my Quick Answers say:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + goBtn(m.map(x => x.id)) + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
         : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
     }
     wait.innerHTML = html;
@@ -103,6 +110,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     back.querySelector('.pph-x').onclick = close;
     back.addEventListener('click', e => { if (e.target === back) close(); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    log.addEventListener('click', e => { const g = e.target.closest('.pph-go'); if (g) go(g.dataset.go); });
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
     if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); return; }
@@ -126,6 +134,8 @@ html:has(details.menu[open]) .pph-btn{display:none}
     const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
     lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);
   }
+  // Arriving from a Take Me There button: /studio#tab=decor opens that Studio tab once the Studio is ready.
+  { const m = /^#tab=([a-z]+)$/.exec(location.hash); if (m && /^\/studio/.test(location.pathname)) { let n = 0; const iv = setInterval(() => { const t = document.querySelector('.tab[data-tab="' + m[1] + '"]'); if (t && document.getElementById('view')) { clearInterval(iv); setTimeout(() => t.click(), 1500); } else if (++n > 40) clearInterval(iv); }, 500); } }
   window.PiperHelp = { open, close, button };
   if (document.currentScript && document.currentScript.dataset.button !== 'off') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', button); else button(); }
 })();
