@@ -598,7 +598,8 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       n.dataset.app = '1';
     });
     const mb = document.getElementById('mbar');
-    if (mb && mb.dataset.app !== '1') { mb.innerHTML = '<a class="btn primary" href="shop.html#today">🧁 My Bake Shop</a>'; mb.dataset.app = '1'; }
+    // Signed in: no phone bar at all (owner, Dec 11: My Bake Shop is already in the menu).
+    if (mb && mb.dataset.app !== '1') { mb.innerHTML = ''; mb.hidden = true; mb.style.display = 'none'; mb.dataset.app = '1'; document.documentElement.classList.add('dcb-nombar'); }
     if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '#x{}.menu-panel a.dcb-studiobtn{background:linear-gradient(135deg,#c12c7e,#9b4fd1)!important;color:#fff!important;border-radius:12px;font-weight:600;margin:4px 0 6px}.menu-panel a.dcb-studiobtn svg{color:#fff}.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
@@ -741,5 +742,5 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=22'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=23'; s.defer = true; document.head.appendChild(s);
 })();

@@ -22,6 +22,26 @@
 .hq p{margin:0;padding:0 16px 16px;line-height:1.6;color:var(--ink)}
 .hs{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;margin:12px 0 4px}
 .more{margin-top:18px;text-align:center}
+/* organized help page (Dec 11): topics first, one tidy list, one answer open at a time */
+.hh{display:flex;gap:12px;align-items:center}.hh img{border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1.5px solid #f0a8c8;flex:none}.hh h1{margin:2px 0 0;font-size:clamp(26px,6vw,34px);line-height:1.1}
+.hsub{margin:8px 0 0}
+.hbar{display:flex;gap:8px;margin:12px 0 0}.hbar .hs{margin:0;flex:1;min-width:0}.hbar .btn{flex:none;white-space:nowrap}
+.htop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
+@media(min-width:760px){.htop{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ht{display:flex;gap:9px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+.ht svg{width:22px;height:22px;flex:none;color:var(--rose);padding:6px;box-sizing:content-box;background:#fdf0f6;border-radius:9px}
+.ht span{min-width:0}.ht b{display:block;font-size:14px;line-height:1.2;font-weight:650}.ht small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.ht:hover{border-color:#e39bbd}.ht.on{border-color:var(--rose);background:#fff6fa;box-shadow:inset 0 0 0 1px var(--rose)}
+.hlt{font-size:19px;margin:20px 0 8px;scroll-margin-top:84px}
+.hlist{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.hlist .hq{margin:0;border:0;border-radius:0;border-top:1px solid #f4e3ec;background:none;box-shadow:none;scroll-margin-top:90px}.hlist .hq:first-child{border-top:0}
+.hlist .hq summary{padding:11px 14px;font-size:15px;font-weight:600;gap:10px}
+.hlist .hq summary i{display:block;font-style:normal;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:1px}
+.hlist .hq[open]{background:#fffafc}
+.ha{padding:0 14px 14px}.ha p{margin:0;padding:0;line-height:1.55;font-size:15px}.ha .btn{margin-top:10px}
+.hend{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#fff6fa;padding:12px 14px}
+.hend div{flex:1 1 240px;min-width:0}.hend b{display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d}.hend span{font-size:13.5px;color:var(--muted)}
+
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 </head>
@@ -48,29 +68,44 @@
 </header>
 <main class="band">
  <div class="hw">
-  <div style="display:flex;gap:14px;align-items:center"><img src="assets/piper-wave.svg?v=6" alt="Piper, our AI helper" width="84" height="100"><div><span class="eyebrow">Help With Piper</span>
-  <h1 style="margin:2px 0 0">Piper's Quick Answers</h1></div></div>
-  <p class="muted" style="margin:8px 0 0">Piper is our AI helper. Search her short answers below, or ask her your own question. Can't find yours? <a href="contact.html">Contact us</a>.</p>
-  <p style="margin:10px 0 0"><button type="button" class="btn primary" id="askPiper">Ask Piper a Question</button></p>
-  <input class="hs" id="q" type="search" placeholder="Search the answers…" aria-label="Search the answers" autocomplete="off">
-  <div id="list"><p class="muted">Loading…</p></div>
-  <p class="more"><a class="btn primary" href="contact.html">Still Need Help? Contact Us</a></p>
+  <div class="hh"><img src="assets/piper-badge.svg?v=1" alt="Piper, our AI helper" width="56" height="56"><div><span class="eyebrow">Help With Piper</span><h1>Piper's Quick Answers</h1></div></div>
+  <p class="muted hsub">Pick a topic, search, or ask Piper, our AI helper, in your own words.</p>
+  <div class="hbar"><input class="hs" id="q" type="search" placeholder="Search the answers…" aria-label="Search the answers" autocomplete="off"><button type="button" class="btn primary" id="askPiper">Ask Piper</button></div>
+  <div id="topics" class="htop" role="tablist" aria-label="Topics"></div>
+  <h2 id="lt" class="hlt">Start Here</h2>
+  <div id="list" class="hlist"><p class="muted" style="padding:12px 14px;margin:0">Loading…</p></div>
+  <div class="hend"><div><b>Still Stuck?</b><span>Ask Piper, or send us a message and we'll reply by email, usually within 1 business day.</span></div><button type="button" class="btn" id="askPiper2">Ask Piper</button><a class="btn primary" href="contact.html">Send Us a Message</a></div>
  </div>
 </main>
 <footer class="site-foot"><div class="foot-in"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="status.html">Status</a><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span></div></footer>
-<script src="assets/dcb-site.js?v=m35" defer></script>
+<script src="assets/dcb-site.js?v=m36" defer></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let items=[];const list=document.getElementById('list');
-function draw(f){const q=(f||'').trim().toLowerCase(),rows=items.filter(x=>!q||(x.q+' '+x.a).toLowerCase().includes(q));
- list.innerHTML=rows.length?rows.map(x=>`<details class="card hq" id="${esc(x.id)}"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join(''):'<p class="muted">Nothing matches that. Try fewer words, or <a href="contact.html">contact us</a>.</p>';
- if(!q&&location.hash){const e=document.getElementById(location.hash.slice(1));if(e&&e.tagName==='DETAILS'){e.open=true;e.scrollIntoView()}}}
-fetch('assets/help.json').then(r=>r.json()).then(j=>{items=j.items||[];draw('');
+const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TOP=[['start','Getting Started',I('<path d="M5 21V4h11l-2 4 2 4H5"/>')],['piper','Piper, Your AI Helper',I('<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.500 9l4.700-1.400z"/><path d="M18 15l.8 2.200L21 18l-2.200.800L18 21l-.800-2.200L15 18l2.200-.800z"/>')],['studio','Designing in the Studio',I('<path d="M5 20h14M7 20v-5h10v5M9 15v-4h6v4M12 11V7"/><path d="M12 7c-1.200-1.200-1.200-2.400 0-3.600 1.200 1.200 1.200 2.400 0 3.600z"/>')],['orders','Quotes & Orders',I('<path d="M7 3h10v18l-2.500-1.600L12 21l-2.500-1.600L7 21z"/><path d="M10 8h4M10 12h4"/>')],['money','Payments & Pricing',I('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>')],['customers','Customers & Emails',I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>')],['kitchen','Planning & Kitchen',I('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4M8 13h3M8 16h6"/>')],['setup','Shop Setup',I('<path d="M4 10l1.500-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5"/>')]];
+const POP=['studio-start','piper-photo','new-order','quote-invoice','payments','studio-approve'];
+let items=[],cur='';const list=document.getElementById('list'),lt=document.getElementById('lt'),tp=document.getElementById('topics'),qi=document.getElementById('q');
+const on=c=>!qi.value.trim()&&cur===c;
+const name=c=>(TOP.find(t=>t[0]===c)||[])[1]||'';
+const goTo=g=>g?(g.href||('/studio#tab='+encodeURIComponent(g.tab||''))):'';
+const row=(x,tag)=>`<details class="hq" id="${esc(x.id)}"><summary><span>${esc(x.q)}${tag?`<i>${esc(name(x.cat))}</i>`:''}</span></summary><div class="ha"><p>${esc(x.a)}</p>${x.go&&x.go.label?`<a class="btn sm" href="${esc(goTo(x.go))}">${esc(x.go.label)}</a>`:''}</div></details>`;
+function tiles(){tp.innerHTML=TOP.map(t=>`<button type="button" role="tab" aria-selected="${on(t[0])}" class="ht${on(t[0])?' on':''}" data-c="${t[0]}">${t[2]}<span><b>${t[1]}</b><small>${items.filter(x=>x.cat===t[0]).length} Answers</small></span></button>`).join('')}
+function draw(){const q=qi.value.trim().toLowerCase();let rows,head,tag=false;
+ if(q){const w=q.split(/\s+/);rows=items.filter(x=>{const h=(x.q+' '+x.a).toLowerCase();return w.every(k=>h.includes(k))});head=rows.length+(rows.length===1?' Answer':' Answers')+' Found';tag=true}
+ else if(cur){rows=items.filter(x=>x.cat===cur);head=name(cur)}
+ else{rows=POP.map(id=>items.find(x=>x.id===id)).filter(Boolean);head='Start Here';tag=true}
+ lt.textContent=head;tiles();
+ list.innerHTML=rows.length?rows.map(x=>row(x,tag)).join(''):`<p class="muted" style="padding:12px 14px;margin:0">Nothing matches that. Try fewer words, or <a href="#" id="askQ">ask Piper</a>.</p>`;
+ const aq=document.getElementById('askQ');if(aq)aq.onclick=e=>{e.preventDefault();if(window.PiperHelp)PiperHelp.open(qi.value.trim())}}
+function hash(){const id=location.hash.slice(1);if(!id)return;const x=items.find(y=>y.id===id);if(!x)return;qi.value='';cur=x.cat;draw();const e=document.getElementById(id);if(e){e.open=true;e.scrollIntoView({block:'center'})}}
+tp.addEventListener('click',e=>{const b=e.target.closest('.ht');if(!b)return;cur=cur===b.dataset.c?'':b.dataset.c;qi.value='';draw();if(cur)lt.scrollIntoView({behavior:'smooth',block:'start'})});
+list.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList&&d.classList.contains('hq'))list.querySelectorAll('.hq[open]').forEach(o=>{if(o!==d)o.open=false})},true);
+fetch('assets/help.json').then(r=>r.json()).then(j=>{items=j.items||[];draw();hash();
  const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))});document.head.appendChild(ld)})
- .catch(()=>{list.innerHTML='<p class="muted">The answers didn’t load. Please refresh, or <a href="contact.html">contact us</a>.</p>'});
-document.getElementById('q').addEventListener('input',e=>draw(e.target.value));
-document.getElementById('askPiper').addEventListener('click',()=>{if(window.PiperHelp)PiperHelp.open(document.getElementById('q').value.trim()||'')});
+ .catch(()=>{list.innerHTML='<p class="muted" style="padding:12px 14px;margin:0">The answers didn’t load. Please refresh, or <a href="contact.html">send us a message</a>.</p>'});
+qi.addEventListener('input',draw);addEventListener('hashchange',hash);
+const ask=()=>{if(window.PiperHelp)PiperHelp.open(qi.value.trim()||'')};document.getElementById('askPiper').addEventListener('click',ask);document.getElementById('askPiper2').addEventListener('click',()=>{if(window.PiperHelp)PiperHelp.open('')});
 }
 </script>
 </body>
