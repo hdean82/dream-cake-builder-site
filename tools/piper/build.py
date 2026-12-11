@@ -49,13 +49,11 @@ C['Dot']=shadow(84,155,32)+bigdot(85,152,12)+T(bag2(-10,'mint','wink',inner=g['d
 _rx=tipxy(-13)[0]*.94+22
 C['Rosie']=g['sprinkles']([(136,158,-20),(40,160,40)],.8)+shadow(84,154,42)+g['rose'](_rx,144,1.25)+spark(150,44,.8,"#f9a8c9")+T(bag2(-13,'lav','joy',tip=g['TIP']['petal'],uid='ro'),22,26,.94)
 BOB='.b{animation:bob 3.4s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
-for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
-    open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 176 178",C[n],lab))
 # the whole crew in one picture, each one piping (owner, Dec 11: animated like Piper on the home page)
 def friend(sh,item,bag,tip,delay,write=False):
     it=item if write else f'<g class="fi" style="animation-delay:{delay}s">{item}</g>'
     return sh+it+f'<g class="{"fs" if write else "fr"}" style="animation-delay:{delay}s"><g class="fh" style="transform-origin:{tip[0]:.1f}px {tip[1]:.1f}px;animation-delay:{delay}s">{bag}</g></g>'
-_pt=tipxy(-16)
+PR=20; _pt=tipxy(PR); PX=78.4-_pt[0]*.94  # Penny leans right (owner, Dec 11: not the same way as Rosie); her tip stays at the start of the line
 # Penny's lettering is drawn along its own line (a mask that uncovers it), she slides along as she writes, then the heart pops
 def pennyline(x=74,y=150,s=1):
     full=g['script'](x,y,s); k=full.rindex('<path d="M%s '%(x+52*s)); rope,hrt=full[:k],full[k:]
@@ -64,7 +62,8 @@ def pennyline(x=74,y=150,s=1):
 FR=dict(
  Dot=(shadow(84,155,32),bigdot(85,152,12),T(bag2(-10,'mint','wink',inner=g['dots'],uid='dotc',tip=g['TIP']['round']),38,51.6,.68),(85,139),-6),
  Rosie=(g['sprinkles']([(136,158,-20),(40,160,40)],.8)+shadow(84,154,42)+spark(150,44,.8,"#f9a8c9"),g['rose'](_rx,144,1.25),T(bag2(-13,'lav','joy',tip=g['TIP']['petal'],uid='roc'),22,26,.94),(_rx,tipxy(-13)[1]*.94+26),-3),
- Penny=(g['sprinkles']([(30,158,30),(44,150,-40)],.8)+shadow(80,154,44),pennyline(),T(bag2(-16,'yellow','happy',over=g['glasses'](9.6),tip=g['TIP']['write'],brows=False,uid='pec'),8,22,.94),(_pt[0]*.94+8,_pt[1]*.94+22),-1.5))
+ Penny=(g['sprinkles']([(30,158,30),(44,150,-40)],.8)+shadow(80,154,44),pennyline(),T(bag2(PR,'yellow','happy',over=g['glasses'](-PR*.6),tip=g['TIP']['write'],brows=False,uid='pec'),PX,22,.94),(_pt[0]*.94+PX,_pt[1]*.94+22),-1.5))
+C['Penny']=FR['Penny'][0]+g['script'](74,150,1)+T(bag2(PR,'yellow','happy',over=g['glasses'](-PR*.6),tip=g['TIP']['write'],brows=False,uid='pe'),PX,22,.94)
 FCSS=""".fr{animation:frise 9s ease-in-out infinite}.fh{animation:fhop 3.2s ease-in-out infinite}.fi{transform-box:fill-box;transform-origin:50% 100%;animation:fgrow 9s ease-out infinite}.fs{animation:fslide 9s ease-in-out infinite}.pw{stroke-dasharray:100;animation:pwrite 9s linear infinite;animation-delay:-1.5s}.fo{animation:pfade 9s linear infinite;animation-delay:-1.5s}.ph{transform-box:fill-box;transform-origin:center;animation:pheart 9s ease-out infinite;animation-delay:-1.5s}
 @keyframes frise{0%,5%{transform:translate(0,8px)}10%{transform:translate(-2.5px,7px)}16%{transform:translate(2.5px,5.4px)}22%{transform:translate(-2px,3.6px)}28%{transform:translate(2px,1.8px)}34%,92%{transform:translate(0,0)}97%,100%{transform:translate(0,8px)}}
 @keyframes fgrow{0%,6%{opacity:0;transform:scale(.15)}34%,93%{opacity:1;transform:scale(1)}97%,100%{opacity:0;transform:scale(1)}}
@@ -75,5 +74,7 @@ FCSS=""".fr{animation:frise 9s ease-in-out infinite}.fh{animation:fhop 3.2s ease
 @keyframes fhop{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}60%{transform:rotate(3deg)}}"""
 _RM='@media (prefers-reduced-motion:reduce){*{animation:none!important}.f2{opacity:0}}'
 crew='<ellipse cx="330" cy="157" rx="310" ry="8" fill="#4b103d" opacity=".1" filter="url(#soft2)"/>'+T(friend(*FR['Dot']),-26,0)+T(piper(True,uid='pc')+hearts,118,0)+T(friend(*FR['Rosie']),290,0)+T(friend(*FR['Penny'],write=True),446,0)
-open(f'{OUT}/piper-friends.svg','w').write(svg("-10 -16 640 184",crew,"Piper and her friends Dot, Rosie and Penny, four smiling piping bags",CSS.replace(_RM,'')+FCSS+_RM))
+open(f'{OUT}/piper-friends.svg','w').write(svg("-10 -16 664 184",crew,"Piper and her friends Dot, Rosie and Penny, four smiling piping bags",CSS.replace(_RM,'')+FCSS+_RM))
+for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
+    open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 176 178",C[n],lab))
 print({f:os.path.getsize(f'{OUT}/{f}') for f in('piper.svg','piper-wave.svg','piper-friends.svg','friends/dot.svg','friends/rosie.svg','friends/penny.svg')})
