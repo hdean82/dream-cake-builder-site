@@ -63,7 +63,7 @@ BODY="""<div class="abs h" style="left:56px;top:50px;width:980px">Hold music,<br
 <div class="cs"><div class="lb"><div class="ttl">Hold Music, Vol. 0</div><div class="win"><b></b><b></b></div></div><div class="sd">SIDE A &middot; 0:00</div><div class="bt"></div></div>
 <div class="abs tr" style="left:60px;top:800px;width:640px"><b>Track 1:</b> (none)<br><b>Track 2:</b> (still none)<br><b>Bonus track:</b> Piper, our AI helper, answering your how-to question on the spot.</div>
 <div class="ph" style="left:730px;top:300px;width:300px;transform:rotate(4deg)"><img src="help_c.png"></div>
-<div class="abs" style="left:730px;top:740px;width:310px;font:900 40px/1.05 Montserrat;text-transform:uppercase;color:#ffd84d">62 answers.<br>0 minutes<br>on hold.</div>
+<div class="abs" style="left:730px;top:740px;width:310px;font:900 40px/1.05 Montserrat;text-transform:uppercase;color:#ffd84d">60+ answers.<br>0 minutes<br>on hold.</div>
 <img class="abs" src="piper.svg" style="right:60px;bottom:26px;width:120px"><div class="logo" style="left:60px;bottom:40px"><img src="logo.png"></div>""",
 ST1="<div class='st' style='top:205px;font:900 84px/1 Montserrat,sans-serif;letter-spacing:-.02em;text-transform:uppercase;color:#fff'>Hold music?<br><span style=\"color:#ffd84d\">Never heard of it.</span></div>",
 ST2="<div class='st' style='top:1585px;font:700 36px/1.3 \"DM Sans\",sans-serif;color:#f6dcff'>Ask Piper, our AI helper, on any page.<br>dreamcakebuilder.com</div>")
@@ -77,7 +77,7 @@ CSS=""".pc{position:absolute;left:60px;top:54px;width:960px;background:#fff;bord
 .rx{display:flex;justify-content:space-between;font:500 23px Inter;color:#5d6b7c;margin-top:16px;padding-bottom:14px;border-bottom:2px solid #e3e8ee}
 .cm{display:flex;gap:14px;margin-top:16px;align-items:flex-start}.cm .a{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:30px;flex:none}
 .cm .b{background:#f1f4f8;border-radius:4px 16px 16px 16px;padding:10px 16px;font:500 25px/1.3 Inter}.cm .b b{display:block;font-weight:800;font-size:22px}""",
-BODY="""<div class="pc"><div style="display:flex;gap:22px;align-items:center"><div class="av"><img src="piper.svg"></div><div><div class="nm">Piper</div><div class="rl">AI Helper at Dream Cake Builder &middot; 0 arms, 62 answers</div><div class="rl" style="font-size:20px">Just now</div></div></div>
+BODY="""<div class="pc"><div style="display:flex;gap:22px;align-items:center"><div class="av"><img src="piper.svg"></div><div><div class="nm">Piper</div><div class="rl">AI Helper at Dream Cake Builder &middot; 0 arms, 60+ answers</div><div class="rl" style="font-size:20px">Just now</div></div></div>
 <div class="tx">&#127881; I'm happy to share that I'm starting a new position as <b>Piping Bag</b> at Dream Cake Builder!<br><span style="color:#5d6b7c;font-size:27px">Previously: three-tier cake (2 days). It was a lot of layers.</span></div>
 <div class="em"><img src="meet_c.png"></div>
 <div class="rx"><span>&#128079;&#127874;&#10084;&#65039; Whisk, Offset Spatula and 61 others</span><span>3 comments</span></div>

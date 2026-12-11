@@ -683,7 +683,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m28" defer></script>
+<script src="assets/dcb-site.js?v=m29" defer></script>
 <script src="assets/dcb-trial.js" defer></script>
 <script type="module">
 import * as T from 'three';
@@ -4157,11 +4157,14 @@ window.__dcsPiperDo=async(acts)=>{try{acts=(Array.isArray(acts)?acts:[]).filter(
    else if(a.do==='texture'&&t&&TEXTURES[a.key]){t.texture=a.key;n++}
    else if(a.do==='side'&&t&&SIDES[a.key]){t.side=a.key;const sc=AI_HEX(a.color);if(sc)t.sideColor=sc;n++}
    else if(a.do==='ombre'&&t){t.ombre=!!a.on;const oc=AI_HEX(a.color);if(a.on&&oc)t.ombreColor=oc;n++}
+   else if(a.do==='stencil'&&t&&(a.key==='none'||AI_STEN.includes(a.key))){if(a.key==='none')t.stencil=null;else t.stencil={...(t.stencil||{}),pattern:a.key,color:AI_HEX(a.color)||(t.stencil&&t.stencil.color)||'#d4ae5a'};n++}
+   else if(a.do==='lace'&&t&&(a.key==='none'||LACE_STYLES[a.key])){if(a.key==='none')t.lace=null;else t.lace={scale:1,...(t.lace||{}),style:a.key,pos:['top','bottom','middle','full'].includes(a.pos)?a.pos:(t.lace&&t.lace.pos)||'bottom',color:AI_HEX(a.color)||(t.lace&&t.lace.color)||'#fbf7f1'};n++}
+   else if(a.do==='bows'&&t){t.bows=!!a.on;const bc=AI_HEX(a.color);if(a.on&&bc)t.bowColor=bc;n++}
    else if(a.do==='removeDecor'&&t&&DECOR[a.key]){const b4=(t.decor||[]).length;t.decor=(t.decor||[]).filter(x=>x.type!==a.key);if(t.decor.length<b4)n++}
    else if(a.do==='removeTier'&&t&&T.length>1){T.splice(i,1);d.message.tier=Math.min(d.message.tier,T.length-1);sel=Math.max(0,Math.min(sel,T.length-1));n++}})});
  return n}catch(e){console.error('Piper action',e);return 0}};
 // The border and decoration names Piper may pick from when the artist asks her to add one (no 3D models: that list is far too long).
-window.__dcsPiperOpts=()=>{try{return{textures:Object.entries(TEXTURES).map(([k,v])=>k+'='+String(v).slice(0,26)).join(', '),sides:Object.entries(SIDES).map(([k,v])=>k+'='+v).join(', '),borders:Object.entries(BORDERS).map(([k,v])=>k+'='+v).join(', '),decor:Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden&&k!=='piperpiece').map(([k,v])=>k+'='+String(v.label||k).slice(0,24)).join(', ')}}catch(e){return null}};
+window.__dcsPiperOpts=()=>{try{return{stencils:AI_STEN.join(', '),laces:Object.entries(LACE_STYLES).map(([k,v])=>k+'='+v.label).join(', '),textures:Object.entries(TEXTURES).map(([k,v])=>k+'='+String(v).slice(0,26)).join(', '),sides:Object.entries(SIDES).map(([k,v])=>k+'='+v).join(', '),borders:Object.entries(BORDERS).map(([k,v])=>k+'='+v).join(', '),decor:Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden&&k!=='piperpiece').map(([k,v])=>k+'='+String(v.label||k).slice(0,24)).join(', ')}}catch(e){return null}};
 window.__dcsPiperCake=()=>{try{return summaryText().replace(/^Cake design for review: /,'Cake name: ')+'\nServing style: '+(design.servingStyle==='wedding'?'wedding slices':'party slices')+'\nTiers are numbered from the top.'}catch(e){return''}};if(window.DCS_PIECES)window.__dcsPieceShot=(sz=240,radial=false)=>{const ids=new Set(ITEMS.map((x,i)=>x.kind==='deco'?i:-1).filter(i=>i>=0));if(!ids.size)return null;const sv=[],box=new T.Box3();cake.updateMatrixWorld(true);
  cake.children.forEach(o=>{sv.push([o,o.visible,o.geometry]);const g=o.geometry,ia=g?.attributes?.iid;if(!ia||g.index||o.userData?.hl||o===selMesh||!o.visible){o.visible=false;return}const n=g.attributes.position.count,keep=[];for(let v=0;v+2<n;v+=3)if(ids.has(ia.getX(v)))keep.push(v);if(!keep.length){o.visible=false;return}
   const ng=new T.BufferGeometry();for(const nm in g.attributes){const a=g.attributes[nm],k=a.itemSize,arr=new Float32Array(keep.length*3*k),gs=[a.getX,a.getY,a.getZ,a.getW];let w=0;for(const v of keep)for(let j=0;j<3;j++)for(let c=0;c<k;c++)arr[w++]=gs[c].call(a,v+j);ng.setAttribute(nm,new T.BufferAttribute(arr,k,a.normalized))}

@@ -143,7 +143,8 @@ html.calm body{background-image:radial-gradient(at 9% 12%,#f7d2ed88,transparent 
 .colors input[type=color]{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;padding:0;background:none;cursor:pointer}
 .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
 .empty{color:var(--muted);text-align:center;padding:22px 10px}
-.pipercard{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#fff6fa}.pipercard img{flex:none}.pipercard .pc-b{flex:1;min-width:0}.pipercard .pc-b b{display:block;font-family:Fraunces,Georgia,serif;font-size:15.5px;color:var(--rose-ink,#4b103d)}.pipercard .pc-b span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}.pipercard .pc-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:560px){.pipercard{flex-wrap:wrap}.pipercard .pc-a{width:100%;justify-content:flex-start;padding-left:58px}}
+.pipercard{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#fff6fa}
+.readycard{padding:12px 14px;background:#fff6fa}.readycard .rc-h{display:flex;gap:10px;align-items:center}.readycard .rc-h>div{flex:1;min-width:0}.readycard .rc-h img{flex:none}.readycard h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:15.5px;color:var(--rose-ink,#4b103d)}.readycard .rc-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.readycard .rc-l li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;background:#fff;border:1px solid var(--line,#f1d5e1);border-radius:10px;padding:7px 10px}.readycard .rc-l li span{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:#f3e6ff;color:#5b2a86}.readycard .rc-l li.must span{background:#fde8e6;color:#b3261e}.pipercard img{flex:none}.pipercard .pc-b{flex:1;min-width:0}.pipercard .pc-b b{display:block;font-family:Fraunces,Georgia,serif;font-size:15.5px;color:var(--rose-ink,#4b103d)}.pipercard .pc-b span{display:block;font-size:13.5px;line-height:1.4;color:var(--muted)}.pipercard .pc-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:560px){.pipercard{flex-wrap:wrap}.pipercard .pc-a{width:100%;justify-content:flex-start;padding-left:58px}}
 .empty svg{width:34px;height:34px;display:block;margin:0 auto 6px;color:#c9aab3}
 .item{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px;margin-top:8px}
 .item .top{display:flex;gap:10px;align-items:baseline}
@@ -1217,7 +1218,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m28" defer></script>
+<script src="assets/dcb-site.js?v=m29" defer></script>
 
 <script>
 {
@@ -1472,6 +1473,7 @@ function vOrder(){
   ${d.kind==="Quote"&&d.id?`<button class="btn sm primary" data-a="sendProof" style="margin-top:8px">Send Design Proof</button>`:""}</div>`:""}
  ${cancelCard(d)}
  ${wrapCard(d)}
+ ${readyCard(d)}
  ${shareCard(d)}
  <div class="card"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Pickup or delivery</h3>
   <div class="seg">${["Collected","Delivered","Shipped"].map(k=>`<button type="button" class="${d.handoff===k?"on":""}" data-a="oset" data-k="handoff" data-v="${k}">${{Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipped"}[k]}</button>`).join("")}</div>
@@ -1515,7 +1517,7 @@ function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.que
  const d=draft,key=d&&d.id?d.id:"new";if(key!==ORD_TAB_KEY){ORD_TAB_KEY=key;ORD_SHOW=new Set();ORD_TAB=d&&d.id?"Items":"Customer"}
  const cards=[...f.querySelectorAll(":scope > .card")];
  cards.forEach(c=>{const h=c.querySelector("h3");if(!h)return;let t="";for(const n of h.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=n.textContent.trim().toLowerCase();break}}
-  const g=ORD_GROUPS.find(x=>x[1].includes(t));c.dataset.otab=t==="history"?"*":g?g[0]:"Details"});
+  const g=ORD_GROUPS.find(x=>x[1].includes(t));c.dataset.otab=t==="history"||t==="piper's ready check"?"*":g?g[0]:"Details"});
  const OPT={"allergens & safety":["Allergens",()=>(d.allergens||[]).length],"inspiration photos":["Photos",()=>(d.images||[]).length],"studio design":["Studio Design",()=>d.studio&&d.studio.code]};
  if(!d.id)cards.forEach(c=>{const h=c.querySelector("h3");if(!h)return;let t="";for(const n of h.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=n.textContent.trim().toLowerCase();break}}const o=OPT[t];if(o){c.dataset.optname=o[0];let has=false;try{has=!!o[1]()}catch{}if(!has&&!ORD_SHOW.has(o[0]))c.dataset.optoff="1"}});
  const names=ORD_GROUPS.map(g=>g[0]).filter(n=>cards.some(c=>c.dataset.otab===n));names.push("All");
@@ -3570,6 +3572,21 @@ function wrapCard(d){if(!d.id||d.status!=="Completed")return"";const W=d.wrap||{
   ${step(sent,"Say thank you","Ask how it went and for a photo or review.",`<button class="btn sm${sent?"":" primary"}" data-a="compose" data-k="followup">${sent?"Send again":"Send"}</button>`)}
   ${step(inPf,"Add it to your portfolio",(d.images||[]).length?"Pick the best photo of the finished cake.":"Add a photo of the finished cake to this order first (Photos, above).",(d.images||[]).length?`<button class="btn sm" data-a="pfAddFromOrders">${inPf?"Add another":"Choose photo"}</button>`:"")}
   ${step(!!W.ig,"Post it","Turn the photo into an Instagram post with a ready caption.",inPf?`<button class="btn sm" data-a="wrapIg" data-id="${esc(d.id)}">Make post</button>`:"")}</div>`}
+/* Piper's Ready Check: plain rules (no AI call) that look over a quote before it goes to the customer. */
+function readyList(d){const t=totals(d),items=(d.items||[]).filter(x=>!x.rush),out=[],add=(lvl,txt)=>out.push([lvl,txt]);
+ if(!String(d.customer||"").trim())add(2,"Add your customer's name.");
+ if(!String(d.email||"").trim())add(2,"No email yet, so the quote cannot be emailed. Add one under Customer.");
+ if(!d.date)add(2,"Choose the event date.");else{const left=Math.round((new Date(d.date+"T00:00")-new Date(isoD(new Date())+"T00:00"))/864e5);if(left<0)add(2,"The event date is in the past.");else if(left<=7&&!(d.items||[]).some(x=>x.rush))add(1,"The event is "+(left===0?"today":left===1?"tomorrow":"in "+left+" days")+". If that is a rush for you, Add a Rush Fee under the items.")}
+ if(!items.length)add(2,"Add at least one item.");else if(!(t.total>0))add(2,"The total is $0. Check the item prices.");
+ if(d.date&&!d.time)add(1,"No pickup or delivery time yet.");
+ if(d.handoff==="Delivered"&&!String(d.address||"").trim())add(1,"This is a delivery, but there is no delivery address.");
+ if(items.length&&t.total>0&&!d.payFull&&!(t.dep>0))add(1,"No deposit is set, so nothing is due to hold the date.");
+ if(!(d.allergens||[]).length)add(1,"No allergy note. Ask your customer, then add it under Allergens.");
+ if(!d.studio&&!(d.images||[]).length)add(1,"No design or photo attached, so your customer cannot see the cake.");
+ const x=qExp(d);if(x&&x.expired)add(2,"This quote has expired. Reactivate it before sending.");
+ return out}
+function readyCard(d){if(!d||d.kind!=="Quote"||d.status==="Cancelled"||(d.approval&&d.approval.status==="approved"))return"";const L=readyList(d),must=L.filter(x=>x[0]===2).length;
+ return `<div class="card readycard"><div class="rc-h"><img src="assets/piper-wave.svg?v=3" alt="" width="34" height="40"><div><h3>Piper's Ready Check</h3><p class="hint" style="margin:0">${L.length?(must?`${must} thing${must===1?"":"s"} to fix before you send`:"Ready to send")+(L.length-must?`${must?", and ":", with "}${L.length-must} to consider`:"")+".":"Everything Piper checks is filled in. Ready to send."}</p></div><button type="button" class="btn sm" data-a="piperReady">Check Again</button></div>${L.length?`<ul class="rc-l">${L.map(x=>`<li class="${x[0]===2?"must":"may"}"><span aria-hidden="true">${x[0]===2?"!":"?"}</span>${esc(x[1])}</li>`).join("")}</ul>`:""}<p class="note" style="margin:6px 0 0;font-size:12px">Piper is our AI helper. This check follows simple rules and only looks at this quote.</p></div>`}
 function shareCard(d){if(!d.id)return"";const on=d.share&&d.share.token&&!d.share.off,a=d.approval||{};const when=x=>new Date(x).toLocaleDateString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
  return `<div class="card sharecard"><div class="cardhead"><div><h3>Customer Link</h3><p class="hint" style="margin:0">${on?(a.status==="approved"?`<b>Approved</b>${a.name?" by "+esc(a.name):""} · ${esc(when(a.at))}`:a.status==="declined"?`<b>Declined</b>${a.name?" by "+esc(a.name):""} · ${esc(when(a.at))}`:a.viewed?`Opened ${esc(when(a.viewed))}. Waiting for an answer.`:"Not opened yet."):`Your customer can view this ${d.kind==="Quote"?"quote":"invoice"}${d.images&&d.images.length?" with photos":""}, approve it and message you. No account needed.`}</p></div>${approvalBadge(d)}</div>
   ${/^Add-ons requested:/m.test(String(a.msg||""))&&!d.addonsDone?`<p class="hint" style="margin:8px 0 0"><button type="button" class="btn sm primary" data-a="addonApply">Add Requested Add-Ons To Order</button></p>`:""}${a.msg?`<blockquote class="cmsg">“${esc(a.msg)}”<span>${esc(a.name||d.customer)}</span></blockquote>`:""}
@@ -4577,6 +4594,7 @@ document.addEventListener("click",e=>{
   case"icsOne":if(!draft.date){toast("Pick the event date first");break}downloadIcs([draft],`order-${draft.no||"new"}.ics`);break;
   case"icsAll":{const today=isoD(new Date());const list=S.orders.filter(o=>o.date&&o.date>=today&&o.kind==="Order"&&o.status!=="Cancelled");if(!list.length){toast("No upcoming orders to export");break}downloadIcs(list,"dream-cake-orders.ics");break}
   case"setupOpen":if(i===10){OPEN.add("pr-brandkit");go("branding");setTimeout(()=>{const el=document.querySelector(".bkit");if(el)el.scrollIntoView({behavior:"smooth",block:"center"})},300);break}if(i===11){OPEN.add("tpl-foot");go("emails");break}if(i===12){const l=rfTestLink();if(!l){toast("Turn on your order form first");go("reqform");break}S.settings._testOk=true;save();window.open(l,"_blank","noopener");render();break}if(i===4){go("reqform");break}if(i===5){OPEN.add("pr-stripe");go("preferences");setTimeout(()=>{const el=[...document.querySelectorAll("main h2,main h3,main .t")].find(x=>/payments/i.test(x.textContent));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},300);break}SU.step=i;setupStep();break;
+  case"piperReady":render();toast("Piper took another look.");break;
   case"askPiper":if(window.PiperHelp)PiperHelp.open(b.dataset.pq||"");else toast("Piper is still loading. Try again in a moment.");break;
   case"setupHide":S.settings.setupHidden=true;save();render();toast("Setup hidden. Everything's in Studio Settings");break;
   case"suPlan":S.settings.instalments=+b.dataset.v;document.querySelectorAll('[data-a="suPlan"]').forEach(x=>x.classList.toggle("on",x===b));break;

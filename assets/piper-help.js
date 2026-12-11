@@ -58,7 +58,22 @@ html:has(details.menu[open]) .pph-btn{display:none}
 .pph-dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#c2317a;animation:pphd 1s infinite}
 .pph-dots i:nth-child(2){animation-delay:.15s}.pph-dots i:nth-child(3){animation-delay:.3s}
 @keyframes pphd{0%,100%{opacity:.25}50%{opacity:1}}
-@media print{.pph-btn,.pph-back{display:none!important}}`;
+.pph-mic{border:1px solid #e6cfdc!important;background:#fff!important;color:#b3246f!important;padding:0 11px!important;display:flex;align-items:center}
+.pph-mic svg{width:20px;height:20px;display:block}
+.pph-mic.on{background:#c2317a!important;color:#fff!important;border-color:#c2317a!important;animation:pphd 1s infinite}
+.pph-greet{position:fixed;left:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9990;width:min(330px,calc(100vw - 24px));background:#fff;border:1px solid #eed3e3;border-radius:16px;box-shadow:0 24px 60px -24px #4b103d99;padding:14px;font:14.5px/1.45 Inter,system-ui,sans-serif;color:#3a1230;animation:pphgr .35s ease}
+@keyframes pphgr{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pph-greet .gh{display:flex;gap:10px;align-items:center}
+.pph-greet .gh img{width:46px;height:54px;flex:none}
+.pph-greet b{display:block;font:600 18px/1.2 Fraunces,Georgia,serif;color:#4b103d}
+.pph-greet .gh span{font-size:12.5px;color:#7a5a70}
+.pph-greet p{margin:10px 0 0}
+.pph-greet .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pph-greet button{border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:10px;padding:9px 12px;font:600 14px/1 Fraunces,Georgia,serif;cursor:pointer}
+.pph-greet button.pri{border:0;background:#c2317a;color:#fff}
+.pph-greet button.txt{border:0;background:none;color:#7a5a70;font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 4px}
+@media(max-width:820px){.pph-greet{left:12px;right:12px;width:auto;bottom:calc(112px + env(safe-area-inset-bottom))}}
+@media print{.pph-btn,.pph-back,.pph-greet{display:none!important}}`;
   let items = null, back = null, log = null, input = null, send = null, busy = false; const hist = [];
   const token = async () => {
     try { if (window.DCBAuth) { const s = await DCBAuth.session().catch(() => null); if (s && s.access_token) return s.access_token; } } catch (e) {}
@@ -114,12 +129,44 @@ html:has(details.menu[open]) .pph-btn{display:none}
     log.scrollTop = log.scrollHeight; save();
     busy = false; send.disabled = false;
   }
+  // Speak instead of typing (for frosting-covered hands). Only shown where the browser can listen.
+  function voice(mic) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR || !mic) return;
+    mic.hidden = false; let rec = null, heard = '', ph = input.placeholder;
+    const stop = () => { mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); input.placeholder = ph; rec = null; };
+    mic.onclick = () => {
+      if (rec) { try { rec.stop(); } catch (e) {} return; }
+      try { rec = new SR(); } catch (e) { return; }
+      heard = ''; rec.lang = document.documentElement.lang || 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); input.value = heard.slice(0, 400); };
+      rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') add('p', 'I need permission to use the microphone before I can listen. You can type your question instead.'); else if (e.error !== 'aborted' && e.error !== 'no-speech') add('p', "I couldn't hear that. Please try again, or type your question."); };
+      rec.onend = () => { const q = heard; stop(); if (q.length >= 3 && !busy) ask(q); };
+      try { rec.start(); mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true'); input.placeholder = 'Listening…'; } catch (e) { stop(); }
+    };
+  }
+  // First sign-in on this device: Piper says hi once and offers the tour or a first step. Never for signed-out visitors.
+  async function greet() {
+    try {
+      const tk = await token(); if (!tk || document.querySelector('.pph-greet')) return;
+      let uid = ''; try { uid = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) {}
+      const k = 'pph-greet-' + (uid || 'me'); if (localStorage.getItem(k)) return;
+      // In the Studio, let the Studio's own first-visit tour go first; Piper greets on the next page instead.
+      if (inStudio && (document.querySelector('.tour') || !(localStorage.getItem('dcs-tour') || /(^|; )dcs_tour=1/.test(document.cookie)))) return;
+      if (back && !back.hidden) return;
+      localStorage.setItem(k, '1');
+      const g = document.createElement('div'); g.className = 'pph-greet'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'A hello from Piper');
+      g.innerHTML = `<div class="gh"><img src="${FACE}" alt=""><div><b>Hi, I'm Piper!</b><span>Your AI Helper</span></div></div><p>I answer how-to questions on every page, and in the Studio I can turn a cake photo into a 3D head start. Want a quick look around?</p><div class="gb"><button type="button" class="pri" data-g="tour">Take the 60-Second Tour</button>${inStudio ? '<button type="button" data-g="photo">Start From a Photo</button>' : '<button type="button" data-g="studio">Start a Cake</button>'}<button type="button" class="txt" data-g="no">Not Now</button></div>`;
+      document.body.appendChild(g); document.querySelectorAll('.pph-hi').forEach(x => x.remove());
+      g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.g; g.remove();
+        if (a === 'tour') { open(); tour(0); } else if (a === 'studio') location.href = '/studio'; else if (a === 'photo') { const t = document.querySelector('.tab[data-tab="tiers"]'); if (t) t.click(); const u = document.getElementById('aiBtn') || document.querySelector('.aicard .btn.primary'); if (u) u.click(); } });
+    } catch (e) {}
+  }
   function build() {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     back = document.createElement('div'); back.className = 'pph-back'; back.hidden = true; back.style.display = 'none';
-    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. ${inStudio ? 'Here she can see a summary of the cake on your screen. ' : ''}She can't see your orders or change your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</p></div></div>`;
+    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="button" class="pph-mic" hidden aria-label="Speak Your Question" title="Speak Your Question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. ${inStudio ? 'Here she can see a summary of the cake on your screen. ' : ''}She can't see your orders or change your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</p></div></div>`;
     document.body.appendChild(back);
-    log = back.querySelector('.pph-log'); input = back.querySelector('input'); send = back.querySelector('.pph-row button');
+    log = back.querySelector('.pph-log'); input = back.querySelector('input'); send = back.querySelector('.pph-row button[type=submit]'); voice(back.querySelector('.pph-mic'));
     back.querySelector('.pph-x').onclick = close;
     back.addEventListener('click', e => { if (e.target === back) close(); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -149,10 +196,11 @@ html:has(details.menu[open]) .pph-btn{display:none}
     try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
     const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
     lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);
+    if (location.hash !== '#piper-tour') setTimeout(greet, 3500);
   }
   // Arriving from a Take Me There button: /studio#tab=decor opens that Studio tab once the Studio is ready.
   { const m = /^#tab=([a-z]+)$/.exec(location.hash); if (m && /^\/studio/.test(location.pathname)) { let n = 0; const iv = setInterval(() => { const t = document.querySelector('.tab[data-tab="' + m[1] + '"]'); if (t && document.getElementById('view')) { clearInterval(iv); setTimeout(() => t.click(), 1500); } else if (++n > 40) clearInterval(iv); }, 500); } }
   if (location.hash === '#piper-tour') setTimeout(() => { open(); tour(0); }, 900);
-  window.PiperHelp = { open, close, button, tour: () => { open(); tour(0); } };
+  window.PiperHelp = { open, close, button, tour: () => { open(); tour(0); }, match: async q => { await loadHelp(); return match(String(q || '')); }, greet };
   if (document.currentScript && document.currentScript.dataset.button !== 'off') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', button); else button(); }
 })();

@@ -442,7 +442,7 @@
   {
    "id": "piper-doit",
    "q": "Can Piper Change My Cake For Me?",
-   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, ombre, borders, drips, gold leaf, piped messages and simple decorations, and add or remove a tier. She cannot place 3D figures, pictures, stencils or lace yet, so add those yourself."
+   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages and simple decorations, and add or remove a tier. She cannot place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in her chat and say it out loud."
   },
   {
    "id": "flavor-prices",
@@ -461,6 +461,20 @@
     "label": "Send Us a Message",
     "href": "/contact"
    }
+  },
+  {
+   "id": "piper-ready",
+   "q": "What Is Piper's Ready Check?",
+   "a": "Open any quote in Orders and you will see Piper's Ready Check. It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. It follows simple rules and only looks at that one quote.",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   }
+  },
+  {
+   "id": "piper-voice",
+   "q": "Can I Talk To Piper Instead Of Typing?",
+   "a": "Yes, where your browser allows it. Open Piper's chat and tap the microphone next to the Ask button, then say your question or what to change on your cake. The first time, your phone asks for permission to use the microphone. If you do not see a microphone, your browser does not support it, so type instead."
   },
   {
    "id": "talk",

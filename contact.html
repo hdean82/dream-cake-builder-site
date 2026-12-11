@@ -98,6 +98,7 @@
      <label>Which page were you on?<select name="page"><option value="">Not sure</option><option>Home</option><option>Studio</option><option>Account</option><option>Orders</option><option>Contact</option><option>A quote or design link</option><option>Somewhere else</option></select></label>
     </div>
     <label>Your message<textarea name="message" rows="6" maxlength="4000" required placeholder="Tell us what you expected and what happened instead. If you have a screenshot, mention it and we'll ask for it in our reply."></textarea></label>
+    <div id="cSug" hidden style="border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:2px 0 14px"><div style="display:flex;gap:10px;align-items:center"><img src="assets/piper-wave.svg?v=3" alt="" width="34" height="40"><div><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:16px;color:#4b103d">Piper Found This While You Typed</b><span style="font-size:13px;color:#7a5a70">She's our AI helper and matched your words to her Quick Answers.</span></div></div><div id="cSugList" style="display:grid;gap:8px;margin-top:10px"></div><p style="margin:10px 0 0;font-size:13px;color:#7a5a70">Not what you needed? Keep going and send your message. We reply by email, usually within 1 business day.</p></div>
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <div id="cfContact" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Send Message</button><p id="cStatus" role="status" aria-live="polite"></p></div>
     <p class="fine">We use your details only to answer you. See our <a href="privacy.html">privacy page</a>.</p>
@@ -146,7 +147,7 @@
 </script>
 <script src="assets/dcb-guard.js" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfContact');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'contact')});</script>
-<script src="assets/dcb-site.js?v=m28" defer></script>
+<script src="assets/dcb-site.js?v=m29" defer></script>
 <script>
 {
  document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const out=document.getElementById('copied');
@@ -154,5 +155,12 @@
 }
 </script>
 <script>document.getElementById('askPiper').addEventListener('click',()=>{if(window.PiperHelp)PiperHelp.open()});</script>
+<script>/* Piper suggests a Quick Answer while the visitor types (plain word matching in the browser, nothing is sent). */
+(function(){const ta=document.querySelector('#cForm textarea[name=message]'),box=document.getElementById('cSug'),list=document.getElementById('cSugList');if(!ta||!box)return;let t=0,last='';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ta.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(async()=>{const q=ta.value.trim();if(q.length<12||!window.PiperHelp||!PiperHelp.match){box.hidden=true;return}
+ let m=[];try{m=(await PiperHelp.match(q.slice(-400))).filter(x=>x.id!=='talk'&&x.id!=='billing')}catch(e){}
+ const key=m.map(x=>x.id).join(',');if(!m.length){box.hidden=true;last='';return}if(key===last){box.hidden=false;return}last=key;
+ list.innerHTML=m.map(x=>'<details style="border:1px solid var(--line,#f1d5e1);border-radius:10px;background:#fff;padding:9px 12px"><summary style="cursor:pointer;font-weight:600;color:#4b103d">'+esc(x.q)+'</summary><p style="margin:8px 0 0">'+esc(x.a)+'</p></details>').join('');box.hidden=false},700)});})();</script>
 </body>
 </html>
