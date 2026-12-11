@@ -13,15 +13,9 @@ export function cleanBrand(b: any): Brand | null {
     phone: s(b.phone, 30), website: s(b.website, 80).replace(/^https?:\/\//i, ""), instagram: s(b.instagram, 40).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""),
     facebook: s(b.facebook, 60).replace(/^https?:\/\/(www\.)?facebook\.com\//i, "").replace(/[^A-Za-z0-9.\-_]/g, ""), hideBadge: !!b.hideBadge, gfont: gf(b.gfont), hfont: gf(b.hfont) };
 }
-const HEAD = `<head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><style>
-:root{color-scheme:light dark;supported-color-schemes:light dark}
+const HEAD = `<head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><style>
+:root{color-scheme:light only;supported-color-schemes:light}
 a{text-decoration:underline}
-@media (prefers-color-scheme: dark){
-.e-bg{background:#151416 !important}.e-card{background:#222024 !important;border-color:#3a373d !important}
-.e-tx,.e-tx p,.e-tx td{color:#f2eff1 !important}.e-mu{color:#c9c3c8 !important}.e-ac{color:#f4a9cb !important}
-.e-ft{color:#a19ba0 !important}.e-lg{background:#fffaf5 !important;padding:4px 8px !important}.e-rule{border-color:#3a373d !important}
-.e-tx p,.e-tx div,.e-tx span,.e-tx td,.e-tx li,.e-tx b,.e-tx strong,.e-tx h1,.e-tx h2,.e-tx a{color:#f2eff1 !important}.e-tx .e-mu{color:#c9c3c8 !important}.e-tx .e-ac{color:#f4a9cb !important}.e-tx a.e-btn{color:#ffffff !important}
-.e-tx div[style*="background"],.e-tx td[style*="background"],.e-tx p[style*="background"],.e-tx blockquote{background:#2e2b31 !important;border-color:#45414a !important}}
 [data-ogsc] .e-tx,[data-ogsc] .e-tx p{color:#f2eff1 !important}[data-ogsc] .e-mu{color:#c9c3c8 !important}[data-ogsc] .e-ac{color:#f4a9cb !important}[data-ogsc] .e-ft{color:#a19ba0 !important}
 [data-ogsb] .e-bg{background:#151416 !important}[data-ogsb] .e-card{background:#222024 !important}
 </style></head>`;

@@ -117,7 +117,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g1').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g2').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -174,7 +174,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
   }
   // Piper reads her answer aloud: always offered as a Read Aloud button where the browser can speak, and done by itself when the question was spoken.
   let spoke = false, lastAnswer = '';
-  const TTS = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+  const TTS = false; // Read Aloud removed (owner, Dec 11: disliked the voice). The microphone for asking out loud stays.
   // Ranks voices: natural or premium young-sounding female English voices first (Edge's Ana and Aria, Apple's Ava, Zoe, Samantha and Nicky, Google's US English), then any English female voice.
   function pickVoice(vs) {
     const en = (vs || []).filter(v => /^en(-|_|$)/i.test(v.lang)); if (!en.length) return null;

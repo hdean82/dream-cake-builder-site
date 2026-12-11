@@ -104,7 +104,7 @@
   {
    "id": "piper-voice",
    "q": "Can I Talk To Piper Instead Of Typing?",
-   "a": "Yes, where your browser allows it. Open Piper's chat and tap the microphone next to the Ask button, then say your question or what to change on your cake. The first time, your phone asks for permission to use the microphone. If you do not see a microphone, your browser does not support it, so type instead. Piper can also talk back: tap Read Aloud under any answer, and when you ask by voice she reads her answer out loud by herself.",
+   "a": "Yes, where your browser allows it. Open Piper's chat and tap the microphone next to the Ask button, then say your question or what to change on your cake. The first time, your phone asks for permission to use the microphone. If you do not see a microphone, your browser does not support it, so type instead.",
    "cat": "piper"
   },
   {
@@ -794,7 +794,7 @@
   {
    "id": "piper-rundown",
    "q": "What Is Piper's Rundown on Today?",
-   "a": "At the top of Today, Piper's Rundown sums up your day in a few sentences: what goes out today and tomorrow, what is still owed before hand-off, orders to get ahead on, quotes about to expire and prep steps due. Tap Read Aloud to hear it while you work. It is built from your orders with simple rules.",
+   "a": "At the top of Today, Piper's Rundown sums up your day in a few sentences: what goes out today and tomorrow, what is still owed before hand-off, orders to get ahead on, quotes about to expire and prep steps due. It is built from your orders with simple rules.",
    "cat": "piper",
    "go": {
     "label": "Open Today",
