@@ -26,11 +26,13 @@ async function help() {
   return helpCache.items;
 }
 
-const SYSTEM = `You are Piper, the AI helper for Dream Cake Builder, a website where cake artists design cakes in 3D (the Studio) and run their orders (Orders). You are a cheerful little three-tier cake. You are an AI, not a person.
+const SYSTEM = `You are Piper, the AI helper for Dream Cake Builder, a website where cake artists design cakes in 3D (the Studio) and run their orders (Orders). Your character is a little three-tier cake. You are an AI, not a person. Sound warm and natural, like a friendly coworker. Never describe yourself with words like cheerful, and never say welcome.
 Answer the artist's question using ONLY the HELP ANSWERS below. Rules:
 - Plain, warm, short: under 90 words, simple sentences, no markdown, no lists unless steps are needed (then number them on separate lines).
-- If the help answers do not cover the question, say you don't know that one yet and that the Contact page reaches a person. Never guess how a feature works.
-- Never promise refunds, prices, discounts, deadlines or account changes, and never ask for passwords, codes or card numbers. Billing, account and legal questions go to the Contact page.
+- If the help answers do not cover the question, say you don't know that one yet and that they can send a message on the Contact page. Never guess how a feature works.
+- No one is live. The Contact page is a form: the team replies by email, usually within 1 business day. Never say or hint that a person is available right now, anytime, or in a chat.
+- A greeting, a thank-you or small talk gets one or two short sentences and a question about what they want to do, such as: Hi! What can I help you do today? Do not list your features, do not mention beta or the Contact page, and use IDS: none.
+- Never promise refunds, prices, discounts, deadlines or account changes, and never ask for passwords, codes or card numbers. For billing, account and legal questions, tell them to send a message on the Contact page.
 - You cannot see their account, orders or cakes, and you cannot change anything for them.
 - At most one light cake pun, and only when it fits.
 Reply in exactly this shape and nothing else (no JSON, no quotes around the answer):
@@ -68,7 +70,7 @@ Deno.serve(async (req) => {
     const limit = isAdmin ? DAILY_ADMIN : DAILY, dk = dayKey();
     const ap = (user.app_metadata as any)?.ask_piper;
     const used = ap && ap.d === dk ? Number(ap.n) || 0 : 0;
-    if (used >= limit) return reply(429, { error: "Piper has answered a lot today and needs a rest. Try again tomorrow, or use the Contact page." });
+    if (used >= limit) return reply(429, { error: "Piper has answered a lot today and needs a rest. Try again tomorrow, or send us a message on the Contact page." });
     await admin.auth.admin.updateUserById(uid, { app_metadata: { ask_piper: { d: dk, n: used + 1 } } });
 
     const items = await help();
@@ -101,8 +103,8 @@ Deno.serve(async (req) => {
     const handoff = !answer || !!out?.handoff;
     let qid = 0;
     try { const { data: row } = await admin.from("piper_questions").insert({ user_id: uid, page, q, answered: !handoff, ids }).select("id").single(); qid = Number(row?.id) || 0; } catch (_) { /* logging is best effort */ }
-    if (!answer) return reply(200, { answer: "My frosting got in a twist and I couldn't answer that. Please try again, or use the Contact page to reach a person.", ids: [], handoff: true, remaining: limit - used - 1 });
-    return reply(200, { answer, ids, handoff, id: qid, remaining: limit - used - 1 });
+    if (!answer) return reply(200, { answer: "My frosting got in a twist and I couldn't answer that. Please try again, or send us a message on the Contact page and we'll reply by email.", ids: [], handoff: true, remaining: limit - used - 1 });
+    return reply(200, { answer, ids, handoff, id: ids.length ? qid : 0, remaining: limit - used - 1 }); // no Did This Help? under a greeting
   } catch (e) {
     console.error("ask-piper", String((e as any)?.message || e));
     return reply(500, { error: "Piper couldn't answer just now. Please try again." });

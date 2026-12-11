@@ -79,25 +79,25 @@ html:has(details.menu[open]) .pph-btn{display:none}
       try {
         const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4) }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; if (j.handoff) html += '<br><br><a href="/contact">Contact a Person</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
-        else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Contact a Person</a>';
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
+        else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
       } catch (e) { html = "I couldn't reach my recipe book just now. Please try again in a moment."; }
     }
     if (!html) {
       const m = match(q);
       html = m.length ? 'Here is what my Quick Answers say:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
-        : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Contact a Person</a> and we'll help.";
+        : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
     }
     wait.innerHTML = html;
     if (rateId) { const r = document.createElement('div'); r.className = 'pph-rate'; r.innerHTML = '<span>Did This Help?</span><button type="button" data-ok="1">Yes</button><button type="button" data-ok="0">No</button>'; wait.appendChild(r);
-      r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ok = b.dataset.ok === '1'; r.innerHTML = ok ? 'Sweet! Glad that helped.' : 'Thanks for telling me. <a href="/contact">Contact a Person</a> and we will sort it out.'; save(); fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id: rateId, ok }) }).catch(() => {}); }); }
+      r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ok = b.dataset.ok === '1'; r.innerHTML = ok ? 'Sweet! Glad that helped.' : 'Thanks for telling me. <a href="/contact">Send Us a Message</a> and we will sort it out.'; save(); fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rate', id: rateId, ok }) }).catch(() => {}); }); }
     log.scrollTop = log.scrollHeight; save();
     busy = false; send.disabled = false;
   }
   function build() {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     back = document.createElement('div'); back.className = 'pph-back'; back.hidden = true; back.style.display = 'none';
-    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. She can't see your orders or change your account. <a href="/contact">Contact a Person</a></p></div></div>`;
+    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. She can't see your orders or change your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</p></div></div>`;
     document.body.appendChild(back);
     log = back.querySelector('.pph-log'); input = back.querySelector('input'); send = back.querySelector('.pph-row button');
     back.querySelector('.pph-x').onclick = close;
@@ -106,7 +106,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
     if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); return; }
-    add('p', "Hi, I'm Piper! Ask me how to do something in the Studio or Orders, or pick one of these:");
+    add('p', "Hi, I'm Piper! What can I help you do? Type a question, or pick one of these:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
     loadHelp().then(() => { const p = location.pathname, pick = /studio/.test(p) ? ['piper-photo', 'studio-start', 'studio-approve'] : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
       pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); }); });
