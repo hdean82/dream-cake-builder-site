@@ -5,7 +5,7 @@
   if (window.PiperHelp) return;
   const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const FACE = '/assets/piper-wave.svg?v=5', BADGE = '/assets/piper-badge.svg?v=1';
+  const FACE = '/assets/piper-wave.svg?v=6', BADGE = '/assets/piper-badge.svg?v=1';
   const CSS = `
 .pph-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9989;display:flex;align-items:center;gap:7px;border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:12px;padding:5px 12px 5px 6px;font:600 15px/1 Fraunces,Georgia,serif;letter-spacing:.01em;box-shadow:0 8px 22px -10px #4b103d77;cursor:pointer}
 .pph-btn img{width:32px;height:32px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1px solid #f0a8c8}

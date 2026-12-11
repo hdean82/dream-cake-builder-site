@@ -6,29 +6,30 @@ OUT=os.path.join(H,'..','..','assets')
 def odollop(cx,b,s=1.15,cls=''):
     SD="#dba6b8"; GW='url(#gfr_white)'; L=[(b,15,5.6),(b-5.8*s,11,5),(b-11*s,7.2,4.2)]; o=f'<g class="{cls}">'
     for k,(y,rx,ry) in enumerate(L):
-        o+=f'<ellipse cx="{cx}" cy="{y}" rx="{rx*s}" ry="{ry*s}" fill="{GW}" stroke="{SD}" stroke-width="1.3"/><ellipse cx="{cx-rx*s*.4}" cy="{y-ry*s*.28}" rx="{rx*s*.34}" ry="{ry*s*.24}" fill="#fff" filter="url(#soft1)"/><path d="M{cx-rx*s*.8} {y-ry*s*.1}q{rx*s*.05} {-ry*s*.45} {rx*s*.3} {-ry*s*.62}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
-        if k<2: o+=f'<ellipse cx="{cx+1*s}" cy="{y-3.4*s}" rx="{(L[k+1][1]-.4)*s}" ry="{2.4*s}" fill="{SD}" opacity=".5" filter="url(#soft1)"/>'
+        o+=f'<g class="ly l{k}">'+(f'<ellipse cx="{cx+1*s}" cy="{L[k-1][0]-3.4*s}" rx="{(rx-.4)*s}" ry="{2.4*s}" fill="{SD}" opacity=".5" filter="url(#soft1)"/>' if k else '')
+        o+=f'<ellipse cx="{cx}" cy="{y}" rx="{rx*s}" ry="{ry*s}" fill="{GW}" stroke="{SD}" stroke-width="1.3"/><ellipse cx="{cx-rx*s*.4}" cy="{y-ry*s*.28}" rx="{rx*s*.34}" ry="{ry*s*.24}" fill="#fff" filter="url(#soft1)"/><path d="M{cx-rx*s*.8} {y-ry*s*.1}q{rx*s*.05} {-ry*s*.45} {rx*s*.3} {-ry*s*.62}" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>'
     yt=b-12.6*s
-    return o+f'<path d="M{cx-5*s} {yt}q{5*s} {-4.8*s} {5*s} {-9*s}q0 {4.2*s} {5*s} {9*s}q{-5*s} {2.4*s} {-10*s} 0z" fill="{GW}" stroke="{SD}" stroke-width="1.3" stroke-linejoin="round"/></g>'
+    return o+'<g class="ly pk">'+f'<path d="M{cx-5*s} {yt}q{5*s} {-4.8*s} {5*s} {-9*s}q0 {4.2*s} {5*s} {9*s}q{-5*s} {2.4*s} {-10*s} 0z" fill="{GW}" stroke="{SD}" stroke-width="1.3" stroke-linejoin="round"/></g></g>'
 ROT=12; tx,_=tipxy(ROT); DX=tx+22
 def piper(anim=False,uid='p'):
     b=bag2(ROT,'pink','open',uid=uid,top='fan')
     if anim:
         fr=-ROT*.6; f1=face2(60,52,'open',rot=fr); f2=face2(60,52,'wink',rot=fr); assert f1 in b
         b=b.replace(f1,f'<g class="f1">{f1}</g><g class="f2">{f2}</g>')
-    return f'<ellipse class="shadow" cx="84" cy="155" rx="40" ry="5.6" fill="#4b103d" opacity=".22" filter="url(#soft2)"/>'+odollop(DX,150,cls='swirl')+f'<g class="all"><g class="bag">{T(b,20,22)}</g></g>'
+    return f'<ellipse class="shadow" cx="84" cy="155" rx="34" ry="5.6" fill="#4b103d" opacity=".22" filter="url(#soft2)"/>'+odollop(DX,150,cls='swirl')+f'<g class="rise"><g class="all"><g class="bag">{T(b,20,22)}</g></g></g>'
 def svg(vb,body,label,style=''): return f'<svg viewBox="{vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{label}">'+(f'<style>{style}</style>' if style else '')+defs3d()+frdefs()+body+'</svg>'
 TX=DX-2  # tip x on the page
-CSS=f'''.all{{animation:hop 3.2s ease-in-out infinite;transform-origin:{TX}px 134px}}.bag{{animation:squeeze 3.2s ease-in-out infinite;transform-origin:{TX}px 134px}}.swirl{{animation:grow 3.2s ease-in-out infinite;transform-origin:{DX}px 156px}}.shadow{{animation:shade 3.2s ease-in-out infinite;transform-origin:84px 155px}}.f2{{opacity:0;animation:wink 6.4s steps(1) infinite}}.f1{{animation:nowink 6.4s steps(1) infinite}}.pop{{animation:pop 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}}.pop2{{animation-delay:.3s}}
+CSS=f'''.all{{animation:hop 3.2s ease-in-out infinite;transform-origin:{TX}px 134px}}.bag{{animation:squeeze 3.2s ease-in-out infinite;transform-origin:{TX}px 134px}}.rise{{animation:rise 9s ease-in-out infinite}}.ly{{transform-box:fill-box;transform-origin:50% 100%}}.l0{{animation:l0 9s ease-out infinite}}.l1{{animation:l1 9s ease-out infinite}}.l2{{animation:l2 9s ease-out infinite}}.pk{{animation:pk 9s ease-out infinite}}.shadow{{animation:shade 3.2s ease-in-out infinite;transform-origin:84px 155px}}.f2{{opacity:0;animation:wink 9s steps(1) infinite}}.f1{{animation:nowink 9s steps(1) infinite}}.pop{{animation:pop 9s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}}.pop2{{animation-delay:.4s}}
 @keyframes hop{{0%,100%{{transform:translateY(0) rotate(0)}}28%{{transform:translateY(-2.4px) rotate(-5deg)}}52%{{transform:translateY(0) rotate(3deg)}}74%{{transform:translateY(-1px) rotate(0)}}}}
 @keyframes squeeze{{0%,100%{{transform:scale(1,1)}}46%{{transform:scale(.94,1.035)}}60%{{transform:scale(1.035,.97)}}}}
-@keyframes grow{{0%,100%{{transform:scale(.9)}}56%{{transform:scale(1.04)}}}}
+@keyframes rise{{0%,5%{{transform:translate(0,10px)}}9%{{transform:translate(-3px,9px)}}13%{{transform:translate(3px,7.4px)}}17%{{transform:translate(-2.6px,5.8px)}}21%{{transform:translate(2.6px,4.2px)}}25%{{transform:translate(-2px,2.6px)}}29%{{transform:translate(2px,1.2px)}}34%,92%{{transform:translate(0,0)}}97%,100%{{transform:translate(0,10px)}}}}
+@keyframes l0{{0%,6%{{opacity:0;transform:scale(.2)}}13%,93%{{opacity:1;transform:scale(1)}}97%,100%{{opacity:0;transform:scale(1)}}}}@keyframes l1{{0%,14%{{opacity:0;transform:scale(.2)}}21%,93%{{opacity:1;transform:scale(1)}}97%,100%{{opacity:0;transform:scale(1)}}}}@keyframes l2{{0%,22%{{opacity:0;transform:scale(.2)}}29%,93%{{opacity:1;transform:scale(1)}}97%,100%{{opacity:0;transform:scale(1)}}}}@keyframes pk{{0%,30%{{opacity:0;transform:scale(.2)}}35%,93%{{opacity:1;transform:scale(1)}}97%,100%{{opacity:0;transform:scale(1)}}}}
 @keyframes shade{{0%,100%{{transform:scaleX(1)}}28%{{transform:scaleX(.9)}}}}
-@keyframes wink{{0%,68%{{opacity:0}}70%,84%{{opacity:1}}86%,100%{{opacity:0}}}}@keyframes nowink{{0%,68%{{opacity:1}}70%,84%{{opacity:0}}86%,100%{{opacity:1}}}}
-@keyframes pop{{0%,40%{{opacity:0;transform:translateY(4px) scale(.4)}}55%{{opacity:1;transform:translateY(-2px) scale(1.1)}}80%{{opacity:1;transform:translateY(-6px) scale(1)}}100%{{opacity:0;transform:translateY(-10px) scale(.9)}}}}
+@keyframes wink{{0%,40%{{opacity:0}}41%,52%{{opacity:1}}53%,70%{{opacity:0}}71%,78%{{opacity:1}}79%,100%{{opacity:0}}}}@keyframes nowink{{0%,40%{{opacity:1}}41%,52%{{opacity:0}}53%,70%{{opacity:1}}71%,78%{{opacity:0}}79%,100%{{opacity:1}}}}
+@keyframes pop{{0%,36%{{opacity:0;transform:translateY(4px) scale(.4)}}41%{{opacity:1;transform:translateY(-2px) scale(1.1)}}52%{{opacity:1;transform:translateY(-6px) scale(1)}}60%,100%{{opacity:0;transform:translateY(-10px) scale(.9)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.f2{{opacity:0}}}}'''
-VB="28 14 127.8 152"   # 116:138 like the old files, so every width/height on the site still fits
-hearts=f'<g class="pop">{heart(142,30,.62,"#f47fb0")}</g><g class="pop pop2">{heart(152,52,.42,"#e0348a")}</g>'
+VB="18 14 127.8 152"   # 116:138 like the old files, so every width/height on the site still fits
+hearts=f'<g class="pop">{heart(128,30,.62,"#f47fb0")}</g><g class="pop pop2">{heart(138,50,.42,"#e0348a")}</g>'
 open(f'{OUT}/piper.svg','w').write(svg(VB,piper(),"Piper, a smiling pink piping bag"))
 open(f'{OUT}/piper-wave.svg','w').write(svg(VB,piper(True)+hearts,"Piper, a smiling pink piping bag",CSS))
 # close-up for the round help button: just her face and shoulders, so she reads at 50px
@@ -38,6 +39,12 @@ def badge():
     css='.all{animation:bb 2.8s ease-in-out infinite;transform-origin:82px 120px}.f2{opacity:0;animation:wink 5.6s steps(1) infinite}.f1{animation:nowink 5.6s steps(1) infinite}@keyframes bb{0%,100%{transform:translateY(1.5px) rotate(-3deg)}50%{transform:translateY(-2.5px) rotate(4deg)}}@keyframes wink{0%,68%{opacity:0}70%,84%{opacity:1}86%,100%{opacity:0}}@keyframes nowink{0%,68%{opacity:1}70%,84%{opacity:0}86%,100%{opacity:1}}@media (prefers-reduced-motion:reduce){*{animation:none!important}.f2{opacity:0}}'
     return svg("36 14 92 92",f'<g class="all">{T(b,20,22)}</g>',"Piper, a smiling pink piping bag",css)
 open(f'{OUT}/piper-badge.svg','w').write(badge())
+# Dot pipes ONE big glossy pink dot and stays on it, like Piper on her dollop (owner's pick, Dec 11)
+def bigdot(cx,b,r,c="#ff9dc0"):
+    mix=g['_mix']; st=mix(c,"#4b103d",.32)
+    d=f'M{cx-r} {b-r*.42}C{cx-r} {b-r*1.25} {cx-r*.35} {b-r*1.5} {cx-r*.06} {b-r*1.62}Q{cx+r*.08} {b-r*1.86} {cx+r*.02} {b-r*1.6}C{cx+r*.4} {b-r*1.5} {cx+r} {b-r*1.25} {cx+r} {b-r*.42}C{cx+r} {b+r*.12} {cx-r} {b+r*.12} {cx-r} {b-r*.42}Z'
+    return f'<defs><radialGradient id="gbigdot" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="{mix(c,"#ffffff",.85)}"/><stop offset=".4" stop-color="{mix(c,"#ffffff",.3)}"/><stop offset=".8" stop-color="{c}"/><stop offset="1" stop-color="{mix(c,"#4b103d",.25)}"/></radialGradient></defs><ellipse cx="{cx+1.5}" cy="{b}" rx="{r*1.15}" ry="{r*.28}" fill="#4b103d" opacity=".24" filter="url(#soft1)"/><path d="{d}" fill="url(#gbigdot)" stroke="{st}" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="{cx-r*.38}" cy="{b-r*1.1}" rx="{r*.3}" ry="{r*.2}" fill="#fff" opacity=".95" transform="rotate(-28 {cx-r*.38} {b-r*1.1})"/><circle cx="{cx-r*.62}" cy="{b-r*.7}" r="{r*.07}" fill="#fff"/>'
+C['Dot']=shadow(84,155,32)+bigdot(85,152,12)+T(bag2(-10,'mint','wink',inner=g['dots'],uid='dot',tip=g['TIP']['round']),38,51.6,.68)
 BOB='.b{animation:bob 3.4s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
     open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 176 178",C[n],lab))
