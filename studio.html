@@ -683,7 +683,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m30" defer></script>
+<script src="assets/dcb-site.js?v=m31" defer></script>
 <script src="assets/dcb-trial.js" defer></script>
 <script type="module">
 import * as T from 'three';
@@ -4141,7 +4141,7 @@ function build(){if(typeof invalidate==='function')invalidate(1500);MAT_GEN++;co
 window.__dcsBuild=()=>build();window.__goView=(k)=>goView(k,true);window.__dcsAdj=()=>design.tiers.map(t=>t.adj||{});window.__dcsItems=()=>ITEMS.map(x=>x.key+'|'+x.tier+'|'+x.mode);window.__dcsSel=(i)=>selectItem(ITEMS[i]||null);window.__dcsCenter=(i)=>{const c=itemCenter(i);return c?[+c.x.toFixed(3),+c.y.toFixed(3),+c.z.toFixed(3)]:null};window.__dcsNudge=(a)=>nudge(a);window.__camA=()=>{const v=cake.worldToLocal(cam.position.clone());return [+(Math.atan2(v.z,v.x)*180/PI).toFixed(1),design.front,+(cake.rotation.y*180/PI).toFixed(1)]};window.__dcsScreen=(i)=>{const c=itemCenter(i);if(!c)return null;const v=c.clone();cake.localToWorld(v);v.project(cam);const r=R.domElement.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};window.__dcsCommit=(src)=>commit(new Function('d',src));
 // Piper's help chat (assets/piper-help.js) may read a short text summary of the cake on screen, so she can answer questions about it. Text only, nothing private.
 // Piper's chat can make a few simple changes to the cake when the artist taps Do It for Me. Only these whitelisted changes, checked here, in one undoable step. No AI-written code ever runs.
-window.__dcsPiperDo=async(acts)=>{try{acts=(Array.isArray(acts)?acts:[]).filter(a=>a&&typeof a==='object').slice(0,10);if(!acts.length||design.cakeType==='number')return 0;let n=0;
+window.__dcsPiperDo=async(acts)=>{try{acts=(Array.isArray(acts)?acts:[]).filter(a=>a&&typeof a==='object').slice(0,14);if(!acts.length||design.cakeType==='number')return 0;let n=0;
  const adds=Math.min(2,acts.filter(a=>a.do==='addTier').length);
  for(let k=0;k<adds&&design.tiers.length<8;k++){const before=design.tiers.length;await addTiersSafely(d=>{const top=d.tiers[d.tiers.length-1];d.tiers.push({...JSON.parse(JSON.stringify(top)),decor:[],adj:{},d:Math.max(4,top.d-2),h:5});sel=d.tiers.length-1});if(design.tiers.length>before)n++}
  const rest=acts.filter(a=>a.do!=='addTier');if(!rest.length)return n;
@@ -4160,6 +4160,10 @@ window.__dcsPiperDo=async(acts)=>{try{acts=(Array.isArray(acts)?acts:[]).filter(
    else if(a.do==='stencil'&&t&&(a.key==='none'||AI_STEN.includes(a.key))){if(a.key==='none')t.stencil=null;else t.stencil={...(t.stencil||{}),pattern:a.key,color:AI_HEX(a.color)||(t.stencil&&t.stencil.color)||'#d4ae5a'};n++}
    else if(a.do==='lace'&&t&&(a.key==='none'||LACE_STYLES[a.key])){if(a.key==='none')t.lace=null;else t.lace={scale:1,...(t.lace||{}),style:a.key,pos:['top','bottom','middle','full'].includes(a.pos)?a.pos:(t.lace&&t.lace.pos)||'bottom',color:AI_HEX(a.color)||(t.lace&&t.lace.color)||'#fbf7f1'};n++}
    else if(a.do==='bows'&&t){t.bows=!!a.on;const bc=AI_HEX(a.color);if(a.on&&bc)t.bowColor=bc;n++}
+   else if(a.do==='board'&&['white','gold','silver','rosegold','copper','wood'].includes(a.key)){d.board=a.key;n++}
+   else if(a.do==='servings'&&(a.style==='wedding'||a.style==='party')){d.servingStyle=a.style;n++}
+   else if(a.do==='name'&&typeof a.text==='string'&&a.text.trim()){d.name=a.text.trim().slice(0,80);n++}
+   else if(a.do==='clearDecor'&&t&&(t.decor||[]).length){t.decor=[];n++}
    else if(a.do==='removeDecor'&&t&&DECOR[a.key]){const b4=(t.decor||[]).length;t.decor=(t.decor||[]).filter(x=>x.type!==a.key);if(t.decor.length<b4)n++}
    else if(a.do==='removeTier'&&t&&T.length>1){T.splice(i,1);d.message.tier=Math.min(d.message.tier,T.length-1);sel=Math.max(0,Math.min(sel,T.length-1));n++}})});
  return n}catch(e){console.error('Piper action',e);return 0}};
