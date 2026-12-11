@@ -122,6 +122,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  <section class="welcome" id="bWelcome" hidden>
   <h2 id="bHi">You're in the beta!</h2>
   <p>This device is now set up. A <b>Give Feedback</b> button sits in the bottom corner of every page, including the Studio. Use it to tell us what's working well and what isn't: something confusing, broken or missing. Your <b>Beta Board</b> shows everything that's been reported, so you can add a “me too” instead of writing it again, and follow each report from sent to done.</p>
+  <p style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:10px 14px;margin:14px 0 0"><img src="assets/piper-wave.svg?v=2" alt="Piper, our AI helper" width="46" height="49"><span style="flex:1;min-width:0"><b style="display:block">New Here? Let Piper Show You Around.</b><span style="font-size:14px;color:var(--muted)">Piper is our AI helper. Her tour takes about a minute.</span></span><button type="button" class="btn primary sm" onclick="window.PiperHelp&&PiperHelp.tour()">Take the Tour</button></p>
   <h3 style="margin:16px 0 6px">Your First Week: What to Test</h3>
   <ol class="tlist"><li><b>Design a cake in the Studio</b><span>Start from a theme or a blank cake. Try tiers, colors, toppers and text.</span></li><li><b>Hand Piper a cake photo</b><span>Piper is our AI cake helper. Upload a picture on the Tiers tab and she builds a 3D head start. Tell us what she got right and what she missed.</span></li><li><b>Send a design for approval</b><span>Send the link to a client, or to yourself, and tap Approve or Request Changes.</span></li><li><b>Take a cake request</b><span>Share your order form link or put it on your website, then send a test request.</span></li><li><b>Turn it into a quote and an order</b><span>Add the cake, flavors and price, then save it as an order with a deposit.</span></li><li><b>Send the quote or invoice link</b><span>See what your client sees. If you connect Square or Stripe, try a small payment.</span></li><li><b>Run a busy week</b><span>Use the Calendar and Kitchen views to plan baking and pickups.</span></li><li><b>Try every device you use</b><span>Phone, tablet and computer. Tell us where it feels slow or cramped.</span></li><li><b>Tell us what's missing</b><span>Anything you still do on paper or in another app is worth a report.</span></li></ol>
   <h3 style="margin:16px 0 6px">Five Questions We'd Love Your Opinion On</h3>
@@ -270,6 +271,6 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 <script src="assets/dcb-auth.js" defer></script>
 <script src="assets/dcb-guard.js" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfBeta');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'beta')});</script>
-<script src="assets/dcb-site.js?v=m26" defer></script>
+<script src="assets/dcb-site.js?v=m27" defer></script>
 </body>
 </html>

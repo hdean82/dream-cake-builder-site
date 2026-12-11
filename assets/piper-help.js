@@ -47,6 +47,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
 .pph-go:hover{background:#fff0f7}
 .pph-do{display:inline-flex;margin-top:10px;margin-right:6px;border:0;background:#c2317a;color:#fff;border-radius:10px;padding:9px 13px;font:600 14.5px/1 Fraunces,Georgia,serif;cursor:pointer}
 .pph-do:disabled{opacity:.6}
+.pph-tour{display:inline-flex;margin-top:10px;margin-left:6px;border:0;background:#4b103d;color:#fff;border-radius:10px;padding:9px 13px;font:600 14.5px/1 Fraunces,Georgia,serif;cursor:pointer}
 .pph-f{border-top:1px solid #f3dfe9;padding:10px 12px}
 .pph-row{display:flex;gap:8px}
 .pph-row input{flex:1;min-width:0;border:1px solid #e6cfdc;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
@@ -80,6 +81,13 @@ html:has(details.menu[open]) .pph-btn{display:none}
     if (g.tab) { const t = /^\/studio/.test(here) && document.querySelector('.tab[data-tab="' + g.tab + '"]'); if (t) { t.click(); close(); } else location.href = '/studio#tab=' + g.tab; return; }
     if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { location.hash = hash; close(); } else location.href = g.href; } }
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
+  // Piper's 60-second tour for new artists: four short steps, written here (no AI call), each with a button that takes them there.
+  const TOUR = [
+    ["Here's the 60-second tour. Step 1 of 4: design a cake in 3D. In the Studio, pick a Starter Cake, start from a blank cake, or hand me a cake photo and I'll build a head start for you to finish.", 'studio-start'],
+    ['Step 2 of 4: show your client. Send the design link from the Studio. They turn the cake on their phone and tap Approve Design or Request Changes. They do not need an account.', ''],
+    ['Step 3 of 4: take the order. In Orders, tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order.', 'new-order'],
+    ["Step 4 of 4: ask me anything. Tap me on any page and type a how-to question. In the Studio I can also change the cake for you. Try: add pink roses to the top tier. I'm an AI, so I can be wrong, and you can always send the team a message from the Contact page.", '']];
+  async function tour(i) { await loadHelp(); const s = TOUR[i]; if (!s) return; add('p', esc(s[0]) + (s[1] ? goBtn([s[1]]) : '') + (i < TOUR.length - 1 ? (s[1] ? '' : '<br>') + '<button type="button" class="pph-tour" data-step="' + (i + 1) + '">Next Step</button>' : '')); save(); }
   async function ask(q) {
     q = String(q || '').trim(); if (q.length < 3 || busy) return;
     busy = true; send.disabled = true; input.value = '';
@@ -115,13 +123,14 @@ html:has(details.menu[open]) .pph-btn{display:none}
     back.querySelector('.pph-x').onclick = close;
     back.addEventListener('click', e => { if (e.target === back) close(); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    log.addEventListener('click', e => { const g = e.target.closest('.pph-go'); if (g) go(g.dataset.go); });
+    log.addEventListener('click', e => { const g = e.target.closest('.pph-go'); if (g) go(g.dataset.go); const tb = e.target.closest('.pph-tour'); if (tb) { const n = +tb.dataset.step; tb.remove(); tour(n); } });
     log.addEventListener('click', async e => { const b = e.target.closest('.pph-do'); if (!b || b.disabled) return; b.disabled = true; let n = 0; try { n = await window.__dcsPiperDo(JSON.parse(b.dataset.acts || '[]')); } catch (err) {} const note = document.createElement('div'); note.style.cssText = 'margin-top:8px;font-size:13px;color:#7a5a70'; note.textContent = n ? 'Done! Tap Undo at the top of the Studio if you want your cake back the way it was.' : "I couldn't make that change. You can do it yourself in the Studio."; b.replaceWith(note); save(); if (n) setTimeout(close, 1600); });
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
     if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); log.querySelectorAll('.pph-do').forEach(b => b.remove()); return; }
     add('p', "Hi, I'm Piper! What can I help you do? Type a question, or pick one of these:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
+    { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Give Me the 60-Second Tour'; b.onclick = () => tour(0); sug.appendChild(b); }
     loadHelp().then(() => { const p = location.pathname, TABS = { tiers: ['piper-photo', 'studio-tiers'], frost: ['studio-frost', 'studio-fondant'], fx: ['studio-effects', 'studio-frost'], decor: ['studio-decor', 'piper-toppers'], msg: ['studio-message', 'studio-reference'], scene: ['studio-scene', 'studio-approve'], layers: ['studio-layers', 'studio-approve'] }, tabNow = (document.querySelector('.tab.on') || {}).dataset, pick = /studio/.test(p) ? (TABS[tabNow && tabNow.tab] || ['piper-photo', 'studio-start']) : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
       pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); });
       if (cakeNow()) { [['How Many Servings Is This Cake?', 'How many servings is this cake?'], ['Give Me Ideas for This Cake', 'Give me two ideas to finish this cake.']].forEach(([l, q]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => ask(q); sug.appendChild(b); }); } });
@@ -137,12 +146,13 @@ html:has(details.menu[open]) .pph-btn{display:none}
     if (!back) build();
     const view = b.classList.contains('st') && document.getElementById('view');
     if (view) { view.appendChild(b); ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation())); } else { b.classList.remove('st'); document.body.appendChild(b); }
-    try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'Need Help? Tap Me!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
+    try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
     const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
     lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);
   }
   // Arriving from a Take Me There button: /studio#tab=decor opens that Studio tab once the Studio is ready.
   { const m = /^#tab=([a-z]+)$/.exec(location.hash); if (m && /^\/studio/.test(location.pathname)) { let n = 0; const iv = setInterval(() => { const t = document.querySelector('.tab[data-tab="' + m[1] + '"]'); if (t && document.getElementById('view')) { clearInterval(iv); setTimeout(() => t.click(), 1500); } else if (++n > 40) clearInterval(iv); }, 500); } }
-  window.PiperHelp = { open, close, button };
+  if (location.hash === '#piper-tour') setTimeout(() => { open(); tour(0); }, 900);
+  window.PiperHelp = { open, close, button, tour: () => { open(); tour(0); } };
   if (document.currentScript && document.currentScript.dataset.button !== 'off') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', button); else button(); }
 })();
