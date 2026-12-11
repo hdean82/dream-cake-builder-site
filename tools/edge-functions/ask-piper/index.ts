@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     if (ue || !u.user) return reply(401, { error: "Sign in required" });
     const user = u.user, uid = user.id;
     const raw = await req.text();
-    if (raw.length > 12000) return reply(413, { error: "That question is too long." });
+    if (raw.length > 30000) return reply(413, { error: "That question is too long." });
     const body = raw ? JSON.parse(raw) : {};
     if (body.action === "rate") { // "Did This Help?" under an answer: only the asker can rate their own question
       const id = Number(body.id);
