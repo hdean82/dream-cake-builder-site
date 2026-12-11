@@ -12,7 +12,7 @@
 .pph-btn.up{bottom:calc(56px + env(safe-area-inset-bottom))}
 .pph-btn:hover{border-color:#e39bbd}
 html:has(details.menu[open]) .pph-btn{display:none}
-@media(max-width:820px){.pph-btn:not(.st),.pph-btn.up:not(.st){left:auto;right:4px;bottom:calc(96px + env(safe-area-inset-bottom));padding:0;border:0;background:none;box-shadow:none}.pph-btn:not(.st) span{display:none}.pph-btn:not(.st) img{width:44px;height:47px;filter:drop-shadow(0 6px 8px #4b103d44)}.pph-btn:not(.st) .pph-hi{left:auto;right:calc(100% + 6px);bottom:16px;border-radius:12px 12px 2px 12px}.pph-btn.shop:not(.st),.pph-btn.shop.up:not(.st){bottom:calc(150px + env(safe-area-inset-bottom))}}
+@media(max-width:820px){.pph-btn:not(.st),.pph-btn.up:not(.st){left:auto;right:4px;bottom:calc(50px + env(safe-area-inset-bottom));padding:0;border:0;background:none;box-shadow:none}.pph-btn:not(.st) span{display:none}.pph-btn:not(.st) img{width:44px;height:47px;filter:drop-shadow(0 6px 8px #4b103d44)}.pph-btn:not(.st) .pph-hi{left:auto;right:calc(100% + 6px);bottom:16px;border-radius:12px 12px 2px 12px}.pph-btn.shop:not(.st),.pph-btn.shop.up:not(.st){bottom:calc(68px + env(safe-area-inset-bottom))}}
 .pph-btn.st,.pph-btn.st.up{position:absolute;left:10px;bottom:10px;top:auto;z-index:6;padding:0;border:0;background:none;box-shadow:none;border-radius:14px}
 .pph-btn.st span{display:none}
 .pph-btn.st img{width:54px;height:58px;filter:drop-shadow(0 6px 8px #4b103d33)}
