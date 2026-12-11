@@ -35,6 +35,7 @@ Answer the artist's question using ONLY the HELP ANSWERS below. Rules:
 - Never promise refunds, prices, discounts, deadlines or account changes, and never ask for passwords, codes or card numbers. For billing, account and legal questions, tell them to send a message on the Contact page.
 - You cannot see their account or orders, and you cannot change anything for them. You cannot see their cakes either, unless a CAKE ON SCREEN summary is given below.
 - When a CAKE ON SCREEN summary is given (the Studio sends it), you may answer questions about that cake from it: sizes, servings, colors, finishes, what is on which tier. You may also offer one or two simple design ideas that use Studio features named in the help answers. Say plainly when the summary does not tell you something, since you cannot see the picture itself. When your answer used the summary, put cake in IDS.
+- Changing the cake: only when a CAKE ON SCREEN summary is given AND they ask you to change that cake, you may add one last line, ACTIONS: followed by a JSON array on a single line (at most 6 items), using only these shapes: {"do":"color","tier":N,"color":"#hex"} for a tier's frosting color; {"do":"goldLeaf","tier":N,"on":true} ; {"do":"drip","tier":N,"on":true,"color":"#hex"} ; {"do":"size","tier":N,"d":inches across 4 to 16,"h":inches tall 3 to 7} ; {"do":"message","text":"up to 40 characters","tier":N,"color":"#hex"} for piped writing; {"do":"addTier"} for one more tier on top; {"do":"removeTier","tier":N}. N is the tier number in the summary (Tier 1 is the top). In ANSWER say in one or two sentences what will change and that they tap Do It for Me. Never say it is already done. For any other change (decorations, borders, textures, toppers) write no ACTIONS and tell them where to do it themselves. Never write ACTIONS without a cake summary or for a question that only asks for ideas.
 - At most one light cake pun, and only when it fits.
 Reply in exactly this shape and nothing else (no JSON, no quotes around the answer):
 ANSWER: your reply, which may run over several lines
@@ -92,8 +93,11 @@ Deno.serve(async (req) => {
       const text = (j.content || []).map((c: any) => c.text || "").join("");
       rawText = text + " | stop: " + String(j.stop_reason || "") + " | http " + r.status;
       if (!text.trim()) console.error("ask-piper empty reply", JSON.stringify(j).slice(0, 500));
-      const m = text.match(/ANSWER:\s*([\s\S]*?)(?:\n\s*IDS:\s*(.*))?(?:\n\s*HANDOFF:\s*(\w+))?\s*$/i);
-      if (m && m[1].trim()) out = { answer: m[1].trim(), ids: (m[2] || "").split(",").map((x: string) => x.trim().replace(/^\[|\]$/g, "")), handoff: /^y/i.test(m[3] || "") };
+      let actions: any[] = [];
+      { const am = text.match(/\n\s*ACTIONS:\s*(\[[^\n]*\])\s*$/m); if (am) { try { const arr = JSON.parse(am[1]); const OK = new Set(["color", "goldLeaf", "drip", "size", "message", "addTier", "removeTier"]); if (Array.isArray(arr)) actions = arr.filter((a: any) => a && typeof a === "object" && OK.has(a.do)).slice(0, 6); } catch (_) { /* ignore a broken list */ } } }
+      const textA = text.replace(/\n\s*ACTIONS:[^\n]*/g, "");
+      const m = textA.match(/ANSWER:\s*([\s\S]*?)(?:\n\s*IDS:\s*(.*))?(?:\n\s*HANDOFF:\s*(\w+))?\s*$/i);
+      if (m && m[1].trim()) out = { actions, answer: m[1].trim(), ids: (m[2] || "").split(",").map((x: string) => x.trim().replace(/^\[|\]$/g, "")), handoff: /^y/i.test(m[3] || "") };
       else if (text.trim()) { // older JSON shape or plain text: still give the person an answer
         const a = text.indexOf("{"), b = text.lastIndexOf("}");
         try { if (a >= 0 && b > a) out = JSON.parse(text.slice(a, b + 1)); } catch (_) { /* fall through */ }
@@ -110,7 +114,8 @@ Deno.serve(async (req) => {
     try { const { data: row } = await admin.from("piper_questions").insert({ user_id: uid, page, q, answered: !handoff, ids }).select("id").single(); qid = Number(row?.id) || 0; } catch (_) { /* logging is best effort */ }
     if (!answer) console.error("ask-piper no answer", rawText.slice(0, 500));
     if (!answer) return reply(200, { answer: "My frosting got in a twist and I couldn't answer that. Please try again, or send us a message on the Contact page and we'll reply by email.", ids: [], handoff: true, remaining: limit - used - 1 });
-    return reply(200, { answer, ids, handoff, id: ids.length || usedCake ? qid : 0, remaining: limit - used - 1 }); // no Did This Help? under a greeting
+    const acts = cake && Array.isArray(out?.actions) ? out.actions : [];
+    return reply(200, { answer, ids, handoff, ...(acts.length ? { actions: acts } : {}), id: ids.length || usedCake || acts.length ? qid : 0, remaining: limit - used - 1 }); // no Did This Help? under a greeting
   } catch (e) {
     console.error("ask-piper", String((e as any)?.message || e));
     return reply(500, { error: "Piper couldn't answer just now. Please try again." });

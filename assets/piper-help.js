@@ -45,6 +45,8 @@ html:has(details.menu[open]) .pph-btn{display:none}
 
 .pph-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid #c2317a;background:#fff;color:#b3246f;border-radius:10px;padding:8px 12px;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pph-go:hover{background:#fff0f7}
+.pph-do{display:inline-flex;margin-top:10px;margin-right:6px;border:0;background:#c2317a;color:#fff;border-radius:10px;padding:9px 13px;font:600 14.5px/1 Fraunces,Georgia,serif;cursor:pointer}
+.pph-do:disabled{opacity:.6}
 .pph-f{border-top:1px solid #f3dfe9;padding:10px 12px}
 .pph-row{display:flex;gap:8px}
 .pph-row input{flex:1;min-width:0;border:1px solid #e6cfdc;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
@@ -89,7 +91,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
       try {
         const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-4), ...(cakeNow() ? { cake: cakeNow() } : {}) }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (Array.isArray(j.actions) && j.actions.length && inStudio && typeof window.__dcsPiperDo === 'function') html += '<br><button type="button" class="pph-do" data-acts="' + esc(JSON.stringify(j.actions)) + '">Do It for Me</button>'; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
       } catch (e) { html = "I couldn't reach my recipe book just now. Please try again in a moment."; }
     }
@@ -114,14 +116,15 @@ html:has(details.menu[open]) .pph-btn{display:none}
     back.addEventListener('click', e => { if (e.target === back) close(); });
     back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     log.addEventListener('click', e => { const g = e.target.closest('.pph-go'); if (g) go(g.dataset.go); });
+    log.addEventListener('click', async e => { const b = e.target.closest('.pph-do'); if (!b || b.disabled) return; b.disabled = true; let n = 0; try { n = await window.__dcsPiperDo(JSON.parse(b.dataset.acts || '[]')); } catch (err) {} const note = document.createElement('div'); note.style.cssText = 'margin-top:8px;font-size:13px;color:#7a5a70'; note.textContent = n ? 'Done! Tap Undo at the top of the Studio if you want your cake back the way it was.' : "I couldn't make that change. You can do it yourself in the Studio."; b.replaceWith(note); save(); if (n) setTimeout(close, 1600); });
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
-    if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); return; }
+    if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); log.querySelectorAll('.pph-do').forEach(b => b.remove()); return; }
     add('p', "Hi, I'm Piper! What can I help you do? Type a question, or pick one of these:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
     loadHelp().then(() => { const p = location.pathname, TABS = { tiers: ['piper-photo', 'studio-tiers'], frost: ['studio-frost', 'studio-fondant'], fx: ['studio-effects', 'studio-frost'], decor: ['studio-decor', 'piper-toppers'], msg: ['studio-message', 'studio-reference'], scene: ['studio-scene', 'studio-approve'], layers: ['studio-layers', 'studio-approve'] }, tabNow = (document.querySelector('.tab.on') || {}).dataset, pick = /studio/.test(p) ? (TABS[tabNow && tabNow.tab] || ['piper-photo', 'studio-start']) : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
       pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); });
-      if (cakeNow()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'How Many Servings Is This Cake?'; b.onclick = () => ask('How many servings is this cake?'); sug.appendChild(b); } });
+      if (cakeNow()) { [['How Many Servings Is This Cake?', 'How many servings is this cake?'], ['Give Me Ideas for This Cake', 'Give me two ideas to finish this cake.']].forEach(([l, q]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => ask(q); sug.appendChild(b); }); } });
   }
   function open(q) { if (!back) build(); back.hidden = false; back.style.display = ''; setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60); if (q) ask(q); }
   function close() { if (back) { back.hidden = true; back.style.display = 'none'; } }
