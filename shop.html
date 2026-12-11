@@ -2995,7 +2995,7 @@ async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();i
 function chooseCopy(snap){const d=snap.data||{},when=snap.updated_at?new Date(snap.updated_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"earlier";
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Which copy should we keep?</h2><p class="hint">This device and your account both have saved orders.</p></div></div>
  <div class="dbody"><div class="rows" style="margin-top:12px"><button class="rowi" data-a="cloudTake"><span class="bd"><span class="t">Use my account's copy</span><br><span class="d">Saved ${esc(when)} · ${(d.orders||[]).length} orders · ${(d.customers||[]).length} customers</span></span></button>
- <button class="rowi" data-a="cloudKeep"><span class="bd"><span class="t">Use this device's copy</span><br><span class="d">${S.orders.length} orders · ${S.customers.length} customers. Replaces your account's copy.</span></span></button></div>
+ <button class="rowi" data-a="cloudKeep"><span class="bd"><span class="t">Use this device's copy</span><br><span class="d">${S.orders.length} orders · ${S.customers.length} customers. Orders and customers that are only in your account are kept too.</span></span></button></div>
  <p class="note" style="margin-top:10px">Not sure? Copy a backup first from Studio Settings. Either way, photos stay on the device they were added on.</p></div>`;$("modal").classList.add("on")}
 async function cloudLatest(){const snap=await api("/rest/v1/rpc/shop_load_snapshot",{method:"POST",body:{}});CLOUD.latest=snap;return snap}
 
@@ -4653,7 +4653,11 @@ document.addEventListener("click",e=>{
   case"compose":planLoad();openCompose(b.dataset.k);break;
   case"ordTab":ordTab=b.dataset.v;ORD_PICKED=true;render();break;
   case"cloudTake":(async()=>{try{const snap=CLOUD.latest&&CLOUD.state==="conflict"&&CLOUD.latest.revision>=CLOUD.rev?CLOUD.latest:await cloudLatest();mergeCloud(snap.data);CLOUD.rev=+snap.revision;CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:CLOUD.rev,dirty:false});closeM();draft=blankOrder();render();toast("Loaded your account's copy")}catch{toast("Couldn't load it. Check your connection")}})();break;
-  case"cloudKeep":(async()=>{try{const snap=await cloudLatest();CLOUD.rev=+snap.revision||0;CLOUD.state="on";CLOUD.fails=0;CLOUD.lastTry=0;closeM();await cloudPush();toast(CLOUD.state==="on"?"Saved this device's copy to your account":"Couldn't save. Try again")}catch{toast("Couldn't reach your account. Check your connection")}})();break;
+  case"cloudKeep":(async()=>{try{const snap=await cloudLatest();
+   // Never drop work: orders and customers that only exist in the account's copy are carried over before this device's copy is saved (Dec 11: a paid order was lost to an older copy).
+   {const cd=snap&&snap.data||{},add=(k)=>{const have=new Set((S[k]||[]).map(x=>x&&x.id));const miss=(Array.isArray(cd[k])?cd[k]:[]).filter(x=>x&&x.id&&!have.has(x.id));if(miss.length){S[k]=[...(S[k]||[]),...miss]}return miss.length};
+    const no=add("orders"),nc=add("customers");if(no||nc){const mx=Math.max(0,...(S.orders||[]).map(o=>+o.no||0));if((+S.settings.nextNo||0)<=mx)S.settings.nextNo=mx+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}try{render()}catch{}toast(`Kept ${no} order${no===1?"":"s"} and ${nc} customer${nc===1?"":"s"} that were only in your account`)}}
+   CLOUD.rev=+snap.revision||0;CLOUD.state="on";CLOUD.fails=0;CLOUD.lastTry=0;closeM();await cloudPush();toast(CLOUD.state==="on"?"Saved this device's copy to your account":"Couldn't save. Try again")}catch{toast("Couldn't reach your account. Check your connection")}})();break;
   case"cloudRetry":CLOUD.state="on";CLOUD.fails=0;CLOUD.lastTry=0;cloudPush();break;
   case"rqReload":RQ.state="idle";render();break;
   case"rqFilter":RQ.filter=b.dataset.v;render();break;
