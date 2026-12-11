@@ -1,0 +1,112 @@
+/* Ask Piper: the site's AI helper, on every Dream Cake Builder page (loaded by dcb-site.js; never on pages an artist's customers see).
+   Signed-in people get answers written by Piper (edge function ask-piper, which only uses assets/help.json).
+   Signed-out visitors get the matching Quick Answers, found by plain word matching, and are told so. */
+(function () {
+  if (window.PiperHelp) return;
+  const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const FACE = '/assets/piper-wave.svg';
+  const CSS = `
+.pph-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9989;display:flex;align-items:center;gap:7px;border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:12px;padding:5px 11px 5px 6px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 8px 22px -10px #4b103d77;cursor:pointer}
+.pph-btn img{width:34px;height:27px;display:block}
+.pph-btn.up{bottom:calc(56px + env(safe-area-inset-bottom))}
+.pph-btn:hover{border-color:#e39bbd}
+.pph-btn.st,.pph-btn.st.up{bottom:auto;top:112px;left:12px}
+@media(min-width:900px){.pph-btn.st,.pph-btn.st.up{left:352px;top:106px}}
+@media(max-width:899px){.pph-btn.st span{display:none}.pph-btn.st{padding:5px 6px}.pph-btn.st::after{content:'Ask';font-weight:600}}
+.pph-back[hidden]{display:none!important}
+.pph-back{position:fixed;inset:0;z-index:9995;background:#4b103d33;display:flex;align-items:flex-end;justify-content:flex-start;padding:12px}
+.pph{width:min(380px,100%);max-height:min(620px,calc(100dvh - 24px));display:flex;flex-direction:column;background:#fff;border:1px solid #eed3e3;border-radius:16px;box-shadow:0 24px 60px -24px #4b103d99;font:14.5px/1.5 Inter,system-ui,sans-serif;color:#3a1230;overflow:hidden}
+@media(max-width:560px){.pph-back{padding:0}.pph{width:100%;border-radius:16px 16px 0 0;max-height:86dvh}}
+.pph-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #f3dfe9;background:#fff6fa}
+.pph-h img{width:56px;height:45px}
+.pph-h b{display:block;font-size:16px;color:#4b103d}
+.pph-h span{display:block;font-size:12.5px;color:#7a5a70}
+.pph-x{margin-left:auto;border:1px solid #eed3e3;background:#fff;border-radius:10px;padding:7px 10px;font:600 13px/1 Inter,system-ui,sans-serif;color:#4b103d;cursor:pointer}
+.pph-log{flex:1;overflow:auto;padding:12px 14px;display:grid;gap:10px;align-content:start}
+.pph-m{max-width:92%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pph-m.p{background:#fdf0f6;border:1px solid #f3dfe9;border-bottom-left-radius:3px;justify-self:start}
+.pph-m.u{background:#4b103d;color:#fff;border-bottom-right-radius:3px;justify-self:end}
+.pph-m a{color:#b3246f;font-weight:600}
+.pph-sug{display:grid;gap:6px}
+.pph-sug button{text-align:left;border:1px solid #eed3e3;background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;color:#4b103d;cursor:pointer}
+.pph-sug button:hover{border-color:#e39bbd;background:#fff6fa}
+.pph-f{border-top:1px solid #f3dfe9;padding:10px 12px}
+.pph-row{display:flex;gap:8px}
+.pph-row input{flex:1;min-width:0;border:1px solid #e6cfdc;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+.pph-row button{border:0;background:#c2317a;color:#fff;border-radius:10px;padding:0 16px;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pph-row button:disabled{opacity:.55}
+.pph-n{margin:8px 0 0;font-size:12px;color:#7a5a70}
+.pph-n a{color:#b3246f}
+.pph-dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#c2317a;animation:pphd 1s infinite}
+.pph-dots i:nth-child(2){animation-delay:.15s}.pph-dots i:nth-child(3){animation-delay:.3s}
+@keyframes pphd{0%,100%{opacity:.25}50%{opacity:1}}
+@media print{.pph-btn,.pph-back{display:none!important}}`;
+  let items = null, back = null, log = null, input = null, send = null, busy = false; const hist = [];
+  const token = async () => {
+    try { if (window.DCBAuth) { const s = await DCBAuth.session().catch(() => null); if (s && s.access_token) return s.access_token; } } catch (e) {}
+    try { const t = JSON.parse(localStorage.getItem(STORE) || 'null'); if (t && t.access_token && (!t.expires_at || t.expires_at > Date.now() / 1000 + 20)) return t.access_token; } catch (e) {}
+    return '';
+  };
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
+  function match(q) {
+    const w = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !STOP.has(x));
+    return (items || []).map(x => { const t = (x.q + ' ' + x.a).toLowerCase(), tq = x.q.toLowerCase(); let s = 0; w.forEach(k => { if (tq.includes(k)) s += 3; else if (t.includes(k)) s += 1; }); return { x, s }; }).filter(o => o.s >= 3).sort((a, b) => b.s - a.s).slice(0, 2).map(o => o.x);
+  }
+  function add(cls, html) { const d = document.createElement('div'); d.className = 'pph-m ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
+  async function ask(q) {
+    q = String(q || '').trim(); if (q.length < 3 || busy) return;
+    busy = true; send.disabled = true; input.value = '';
+    add('u', esc(q)); const wait = add('p', '<span class="pph-dots" aria-label="Piper is thinking"><i></i><i></i><i></i></span>');
+    await loadHelp();
+    const tk = await token();
+    let html = '';
+    if (tk) {
+      try {
+        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4) }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; if (j.handoff) html += '<br><br><a href="/contact">Contact a Person</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); }
+        else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Contact a Person</a>';
+      } catch (e) { html = "I couldn't reach my recipe book just now. Please try again in a moment."; }
+    }
+    if (!html) {
+      const m = match(q);
+      html = m.length ? 'Here is what my Quick Answers say:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
+        : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Contact a Person</a> and we'll help.";
+    }
+    wait.innerHTML = html; log.scrollTop = log.scrollHeight;
+    busy = false; send.disabled = false;
+  }
+  function build() {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    back = document.createElement('div'); back.className = 'pph-back'; back.hidden = true; back.style.display = 'none';
+    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. She can't see your orders or change your account. <a href="/contact">Contact a Person</a></p></div></div>`;
+    document.body.appendChild(back);
+    log = back.querySelector('.pph-log'); input = back.querySelector('input'); send = back.querySelector('.pph-row button');
+    back.querySelector('.pph-x').onclick = close;
+    back.addEventListener('click', e => { if (e.target === back) close(); });
+    back.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    add('p', "Hi, I'm Piper! Ask me how to do something in the Studio or Orders, or pick one of these:");
+    const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
+    loadHelp().then(() => { const p = location.pathname, pick = /studio/.test(p) ? ['piper', 'studio-3d', 'home-screen'] : /shop/.test(p) ? ['quote-invoice', 'payments', 'emails'] : ['piper', 'studio-3d', 'sign-in'];
+      pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); }); });
+  }
+  function open(q) { if (!back) build(); back.hidden = false; back.style.display = ''; setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60); if (q) ask(q); }
+  function close() { if (back) { back.hidden = true; back.style.display = 'none'; } }
+  function button() {
+    if (document.querySelector('.pph-btn') || document.body.dataset.noPiper) return;
+    const st = document.createElement('style'); st.textContent = '.pph-btn{position:fixed}'; document.head.appendChild(st);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pph-btn'; b.setAttribute('aria-haspopup', 'dialog');
+    b.innerHTML = `<img src="${FACE}" alt=""><span>Ask Piper</span>`; b.setAttribute('aria-label', 'Ask Piper, the AI helper'); if (/^\/studio/.test(location.pathname)) b.classList.add('st');
+    b.onclick = () => open();
+    if (!back) build();
+    document.body.appendChild(b);
+    const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
+    lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);
+  }
+  window.PiperHelp = { open, close, button };
+  if (document.currentScript && document.currentScript.dataset.button !== 'off') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', button); else button(); }
+})();
