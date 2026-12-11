@@ -96,3 +96,15 @@ body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:15px;border
 .qa .qmenu{box-shadow:0 8px 22px -14px rgba(75,16,61,.35)!important;border:1px solid var(--line)!important}
 .qa .qitem{font-weight:400!important}
 @media (max-width:600px){#main .jbar{gap:2px 12px!important;justify-content:space-between}#main .jbar .jbtn{font-size:13.5px!important}}
+
+/* ---- Studio, remaining tabs (Dec 11): choice rows as soft tint, Effects and Layers lighter ---- */
+.left .seg{background:none!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.left .seg button{font-weight:400!important;box-shadow:none!important}
+.left .seg button.on{background:#fdf0f6!important;color:var(--rose-ink)!important;font-weight:500!important;box-shadow:none!important}
+.left .pane>.seg{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;gap:4px!important}
+.left .pane>.seg button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:var(--muted)!important;margin-bottom:-1px;padding:9px 6px!important}
+.left .pane>.seg button.on{background:none!important;color:var(--rose-ink)!important;border-bottom-color:var(--rose)!important}
+.left .fxn,.left .lhead{font-weight:500!important}.left .fxst{font-weight:400!important}
+.left .fxsec{box-shadow:none!important}
+.left .fxon{background:none!important;border:0!important;padding:0 2px!important;color:var(--muted)!important;font-size:12.5px}
+.left .lname b{font-weight:400!important}

@@ -49,6 +49,6 @@ else api({action:'view'}).then(r=>{if(!r.ok)return done('Link Not Valid',esc(r.j
  if(r.j.status==='sent')return done('Already Sent','This reply was already sent.');if(r.j.status==='discarded')return done('Not Sent','This reply was set aside.');if(r.j.status==='expired')return done('Expired','This link has expired. Reply to the customer directly.');if(r.j.status==='escalated')return done('Needs You','There is no drafted reply for this one. Reply to the customer directly.');draw(r.j)}).catch(()=>done('We Couldn’t Load This','Please refresh and try again.'));
 }
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=3">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=4">
 </body>
 </html>
