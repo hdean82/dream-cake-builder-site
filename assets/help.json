@@ -83,7 +83,7 @@
   {
    "id": "ask-piper",
    "q": "What Can Piper Help Me With?",
-   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot see your orders or cakes, and she cannot change your account. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. You can ask her 30 questions a day."
+   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot see your orders, and she cannot change your account. In the Studio she gets a short text list of the cake on your screen, not the picture. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. You can ask her 30 questions a day."
   },
   {
    "id": "calendar",
@@ -437,6 +437,33 @@
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
+   }
+  },
+  {
+   "id": "piper-doit",
+   "q": "Can Piper Change My Cake For Me?",
+   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, ombre, borders, drips, gold leaf, piped messages and simple decorations, and add or remove a tier. She cannot place 3D figures, pictures, stencils or lace yet, so add those yourself.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   }
+  },
+  {
+   "id": "flavor-prices",
+   "q": "How Do I Change Flavor Or Filling Prices?",
+   "a": "In Orders, open Menu Box and go to Build Your Own. The prices for sizes, flavors and fillings on made-to-order cakes are set there. A set cake or treat under Menu Items has its own price for each size under Sizes and Prices.",
+   "go": {
+    "label": "Open the Menu Box",
+    "href": "/shop#items"
+   }
+  },
+  {
+   "id": "billing",
+   "q": "I Have A Billing Or Refund Question",
+   "a": "Piper cannot see or change billing, so please send us a message on the Contact page with the email you sign in with and what happened. We reply by email, usually within 1 business day. During the beta, Beta Artists are not charged for access.",
+   "go": {
+    "label": "Send Us a Message",
+    "href": "/contact"
    }
   },
   {
