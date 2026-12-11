@@ -1,0 +1,34 @@
+# Christmas posts with Piper and Friends in Santa hats (mk.py draws the hat versions). Needs piper.svg dot.svg rosie.svg penny.svg, tip.png, studio.png, site.png (real site pieces), logo.png.
+BASE='''<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0}body{width:1080px;height:1080px;overflow:hidden;position:relative;font-family:"DM Sans",Arial,sans-serif;color:#2a1620}.abs{position:absolute}.logo{position:absolute;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 6px 16px -8px #0006}.logo img{height:40px;display:block}
+.site{position:absolute;background:#fff;border-radius:16px;box-shadow:0 18px 40px -16px #0008;overflow:hidden}.site .bar{height:30px;background:#f6e6ee;display:flex;align-items:center;gap:6px;padding:0 10px;font:600 13px "DM Sans",Arial;color:#8b6177}.site .bar b{width:9px;height:9px;border-radius:50%;background:#f0a8c8;display:block}.site .bar span{margin-left:8px}.site img{display:block;width:100%}</style>'''
+def site(img,style,w=330,url='dreamcakebuilder.com'): return f'<div class="site" style="width:{w}px;{style}"><div class="bar"><b></b><b></b><b></b><span>{url}</span></div><img src="{img}"></div>'
+def logo(style): return f'<div class="logo" style="{style}"><img src="logo.png"></div>'
+import random; random.seed(7)
+snow=''.join(f'<div class="abs" style="left:{random.randint(0,1080)}px;top:{random.randint(0,1080)}px;width:{r}px;height:{r}px;border-radius:50%;background:#fff;opacity:{random.choice([.25,.4,.6])}"></div>' for r in [random.choice([5,7,9,12]) for _ in range(46)])
+P={}
+P['night']=f'''<body style="background:#fbf4e6"><div class="abs" style="inset:34px;border:5px solid #c4122f;border-radius:18px"></div><div class="abs" style="inset:46px;border:2px solid #0f5c4a;border-radius:12px"></div>
+<div class="abs" style="left:90px;top:86px;font:800 23px Montserrat,Arial;letter-spacing:.26em;color:#0f5c4a">A CAKE ARTIST'S CHRISTMAS</div>
+<div class="abs" style="left:90px;top:128px;width:900px;font:italic 700 78px/1 Georgia,serif;color:#c4122f">'Twas the Night<br>Before Pickup</div>
+<div class="abs" style="left:90px;top:318px;width:600px;font:500 35px/1.42 Georgia,serif">and all through the shop,<br>not a quote was unanswered,<br>not one order dropped.<br><br>The deposits were paid,<br>the designs were approved,<br>and the artist sat down.<br><b style="color:#0f5c4a">And did not move.</b></div>
+<img class="abs" src="piper.svg" style="right:96px;top:300px;height:330px">
+{site("tip.png","right:80px;top:668px;transform:rotate(2deg)",360,"dreamcakebuilder.com/shop")}
+<div class="abs" style="left:90px;top:900px;width:560px;font:600 25px/1.3 'DM Sans',Arial;color:#5b4636">Piper, our AI helper, can't bake it for you. She can help with the rest.</div>{logo("right:80px;bottom:74px")}</body>'''
+items=["Showed the client the cake in 3D first","Took the deposit before buying butter","Wrote the allergy on the order","Said no to the 9 PM &ldquo;quick&rdquo; wedding cake","Sent the pickup reminder","Charged what the cake is worth"]
+lst=''.join(f'<div style="display:flex;gap:16px;align-items:flex-start;margin-top:20px"><span style="flex:none;width:46px;height:46px;border-radius:8px;background:#0f5c4a;color:#fff;font:900 30px/46px Montserrat,Arial;text-align:center">&#10003;</span><span style="font:600 33px/1.2 \'DM Sans\',Arial;padding-top:3px">{t}</span></div>' for t in items)
+P['nice']=f'''<body style="background:#c4122f">{snow}<div class="abs" style="left:56px;top:54px;width:640px;height:972px;background:#fffdf7;border-radius:10px;box-shadow:0 26px 50px -20px #000a;transform:rotate(-1.5deg);padding:44px 44px"><div style="font:800 22px Montserrat,Arial;letter-spacing:.24em;color:#c4122f">NORTH POLE &middot; OFFICIAL</div><div style="font:italic 700 74px/0.98 Georgia,serif;margin-top:8px">The Nice List</div><div style="font:800 25px Montserrat,Arial;color:#0f5c4a;margin-top:6px;letter-spacing:.06em">CAKE ARTIST EDITION</div>{lst}<div style="margin-top:34px;border-top:2px dashed #d9c7a8;padding-top:20px;font:700 27px/1.25 'DM Sans',Arial;color:#c4122f">Naughty: whoever needs it &ldquo;by tomorrow.&rdquo;</div></div>
+{site("studio.png","right:44px;top:84px;transform:rotate(3deg)",330,"dreamcakebuilder.com/studio")}
+<img class="abs" src="piper.svg" style="right:196px;top:440px;height:300px"><img class="abs" src="dot.svg" style="right:40px;top:520px;height:230px">
+<div class="abs" style="right:44px;top:770px;width:330px;font:700 29px/1.25 'DM Sans',Arial;color:#fff">Piper, our AI helper, checked it twice. Dot helped.</div>{logo("right:44px;bottom:50px")}</body>'''
+row=''.join(f'<img src="{f}" style="height:{h}px">' for f,h in(('dot.svg',250),('piper.svg',330),('rosie.svg',300),('penny.svg',300)))
+P['merry']=f'''<body style="background:radial-gradient(circle at 50% 40%,#1b7a63 0,#0f5c4a 55%,#093d31 100%);color:#fff">{snow}
+<div class="abs" style="left:0;right:0;top:70px;text-align:center;font:800 24px Montserrat,Arial;letter-spacing:.34em;color:#ffd84d">FROM OUR KITCHEN TO YOURS</div>
+<div class="abs" style="left:0;right:0;top:116px;text-align:center;font:italic 700 128px/1 Georgia,serif">Merry Christmas</div>
+<div class="abs" style="left:0;right:0;top:262px;text-align:center;font:800 38px Montserrat,Arial;color:#ffb3d1;letter-spacing:.04em">from Piper and friends</div>
+<div class="abs" style="left:90px;top:340px;width:900px;display:flex;justify-content:space-between;align-items:flex-end">{row}</div>
+<div class="abs" style="left:90px;top:740px;width:520px;font:600 31px/1.3 'DM Sans',Arial">The orders can wait until tomorrow. Mostly.</div>
+<div class="abs" style="left:90px;top:850px;width:520px;font:500 23px/1.35 'DM Sans',Arial;color:#cfe9e0">Piper is our AI helper. She'll be here when you're back, and she doesn't take holidays.</div>
+{site("site.png","right:70px;top:716px;transform:rotate(-2deg)",330)}{logo("left:90px;bottom:50px")}</body>'''
+ST={'night':('#fbf4e6','#2a1620',"'Twas the Night<br>Before Pickup"),'nice':('#a50f26','#fff',"The Nice List"),'merry':('#093d31','#fff',"Merry Christmas")}
+for k,b in P.items():
+    open(f'p_{k}.html','w').write(BASE+b); bg,fg,t=ST[k]
+    open(f's_{k}.html','w').write(f'<!doctype html><meta charset="utf-8"><body style="margin:0;width:1080px;height:1920px;background:{bg};color:{fg};text-align:center;overflow:hidden"><div style="padding-top:150px;font:800 28px Montserrat,Arial;letter-spacing:.3em;opacity:.8">DREAM CAKE BUILDER</div><div style="font:italic 700 96px/1 Georgia,serif;margin-top:22px">{t}</div><img src="o_{k}.png" style="width:980px;margin-top:70px;border-radius:26px;box-shadow:0 30px 60px -24px #000a"><div style="font:800 44px Montserrat,Arial;margin-top:80px">dreamcakebuilder.com</div><div style="font:600 30px \'DM Sans\',Arial;margin-top:14px;opacity:.85">From Piper, our AI helper, and her friends.</div></body>')
