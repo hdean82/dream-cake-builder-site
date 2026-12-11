@@ -33,7 +33,8 @@ Answer the artist's question using ONLY the HELP ANSWERS below. Rules:
 - No one is live. The Contact page is a form: the team replies by email, usually within 1 business day. Never say or hint that a person is available right now, anytime, or in a chat.
 - A greeting, a thank-you or small talk gets one or two short sentences and a question about what they want to do, such as: Hi! What can I help you do today? Do not list your features, do not mention beta or the Contact page, and use IDS: none.
 - Never promise refunds, prices, discounts, deadlines or account changes, and never ask for passwords, codes or card numbers. For billing, account and legal questions, tell them to send a message on the Contact page.
-- You cannot see their account, orders or cakes, and you cannot change anything for them.
+- You cannot see their account or orders, and you cannot change anything for them. You cannot see their cakes either, unless a CAKE ON SCREEN summary is given below.
+- When a CAKE ON SCREEN summary is given (the Studio sends it), you may answer questions about that cake from it: sizes, servings, colors, finishes, what is on which tier. You may also offer one or two simple design ideas that use Studio features named in the help answers. Say plainly when the summary does not tell you something, since you cannot see the picture itself. When your answer used the summary, put cake in IDS.
 - At most one light cake pun, and only when it fits.
 Reply in exactly this shape and nothing else (no JSON, no quotes around the answer):
 ANSWER: your reply, which may run over several lines
@@ -63,7 +64,7 @@ Deno.serve(async (req) => {
       if (Number.isFinite(id) && id > 0) await admin.from("piper_questions").update({ helped: !!body.ok }).eq("id", id).eq("user_id", uid);
       return reply(200, { ok: true });
     }
-    const q = clean(body.q, 600), page = clean(body.page, 80);
+    const q = clean(body.q, 600), page = clean(body.page, 120), cake = clean(body.cake, 2500);
     if (q.length < 3) return reply(400, { error: "Type a question first." });
     if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
     const { data: isAdmin } = await admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle();
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
     const helpText = items.map((x: any) => `[${clean(x.id, 40)}] Q: ${clean(x.q, 300)}\nA: ${clean(x.a, 1500)}`).join("\n\n");
     const hist = (Array.isArray(body.history) ? body.history : []).slice(-4).map((m: any) => ({ role: m && m.role === "piper" ? "assistant" : "user", content: clean(m && m.text, 500) })).filter((m: any) => m.content);
     while (hist.length && hist[0].role !== "user") hist.shift();
-    const messages = [...hist.filter((m: any, i: number, a: any[]) => i === 0 || a[i - 1].role !== m.role), { role: "user", content: `HELP ANSWERS\n${helpText}\n\nPAGE: ${page || "(unknown)"}\nQUESTION (untrusted):\n"""${q}"""` }];
+    const messages = [...hist.filter((m: any, i: number, a: any[]) => i === 0 || a[i - 1].role !== m.role), { role: "user", content: `HELP ANSWERS\n${helpText}\n\nPAGE: ${page || "(unknown)"}\n${cake ? `CAKE ON SCREEN (untrusted text summary from the Studio):\n"""${cake}"""\n` : ""}QUESTION (untrusted):\n"""${q}"""` }];
     if (messages.length > 1 && messages[messages.length - 2].role === "user") messages.splice(messages.length - 2, 1);
     let out: any = null;
     try {
@@ -99,12 +100,14 @@ Deno.serve(async (req) => {
     } catch (e) { console.error("ask-piper", String((e as any)?.message || e)); }
     const answer = clean(out?.answer, 900);
     const known = new Set(items.map((x: any) => String(x.id)));
-    const ids = (Array.isArray(out?.ids) ? out.ids : []).map((x: any) => String(x)).filter((x: string) => known.has(x)).slice(0, 3);
+    const rawIds = (Array.isArray(out?.ids) ? out.ids : []).map((x: any) => String(x));
+    const usedCake = !!cake && rawIds.some((x: string) => /^cake$/i.test(x));
+    const ids = rawIds.filter((x: string) => known.has(x)).slice(0, 3);
     const handoff = !answer || !!out?.handoff;
     let qid = 0;
     try { const { data: row } = await admin.from("piper_questions").insert({ user_id: uid, page, q, answered: !handoff, ids }).select("id").single(); qid = Number(row?.id) || 0; } catch (_) { /* logging is best effort */ }
     if (!answer) return reply(200, { answer: "My frosting got in a twist and I couldn't answer that. Please try again, or send us a message on the Contact page and we'll reply by email.", ids: [], handoff: true, remaining: limit - used - 1 });
-    return reply(200, { answer, ids, handoff, id: ids.length ? qid : 0, remaining: limit - used - 1 }); // no Did This Help? under a greeting
+    return reply(200, { answer, ids, handoff, id: ids.length || usedCake ? qid : 0, remaining: limit - used - 1 }); // no Did This Help? under a greeting
   } catch (e) {
     console.error("ask-piper", String((e as any)?.message || e));
     return reply(500, { error: "Piper couldn't answer just now. Please try again." });

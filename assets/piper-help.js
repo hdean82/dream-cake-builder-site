@@ -62,6 +62,9 @@ html:has(details.menu[open]) .pph-btn{display:none}
     try { const t = JSON.parse(localStorage.getItem(STORE) || 'null'); if (t && t.access_token && (!t.expires_at || t.expires_at > Date.now() / 1000 + 20)) return t.access_token; } catch (e) {}
     return '';
   };
+  const inStudio = /^\/studio/.test(location.pathname);
+  const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
+  const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
   const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   function match(q) {
@@ -84,7 +87,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
     let html = '', rateId = 0;
     if (tk) {
       try {
-        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4) }) });
+        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-4), ...(cakeNow() ? { cake: cakeNow() } : {}) }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
@@ -104,7 +107,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
   function build() {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     back = document.createElement('div'); back.className = 'pph-back'; back.hidden = true; back.style.display = 'none';
-    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. She can't see your orders or change your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</p></div></div>`;
+    back.innerHTML = `<div class="pph" role="dialog" aria-modal="true" aria-labelledby="pphT"><div class="pph-h"><img src="${FACE}" alt=""><div><b id="pphT">Ask Piper</b><span>Your AI Helper</span></div><button type="button" class="pph-x">Close</button></div><div class="pph-log" aria-live="polite"></div><div class="pph-f"><form class="pph-row"><input type="text" maxlength="400" placeholder="Ask how to do something…" aria-label="Your question for Piper" autocomplete="off"><button type="submit">Ask</button></form><p class="pph-n">Piper is an AI and can be wrong. ${inStudio ? 'Here she can see a summary of the cake on your screen. ' : ''}She can't see your orders or change your account. Need a person? <a href="/contact">Send Us a Message</a> and we'll reply by email.</p></div></div>`;
     document.body.appendChild(back);
     log = back.querySelector('.pph-log'); input = back.querySelector('input'); send = back.querySelector('.pph-row button');
     back.querySelector('.pph-x').onclick = close;
@@ -116,8 +119,9 @@ html:has(details.menu[open]) .pph-btn{display:none}
     if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); return; }
     add('p', "Hi, I'm Piper! What can I help you do? Type a question, or pick one of these:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
-    loadHelp().then(() => { const p = location.pathname, pick = /studio/.test(p) ? ['piper-photo', 'studio-start', 'studio-approve'] : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
-      pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); }); });
+    loadHelp().then(() => { const p = location.pathname, TABS = { tiers: ['piper-photo', 'studio-tiers'], frost: ['studio-frost', 'studio-fondant'], fx: ['studio-effects', 'studio-frost'], decor: ['studio-decor', 'piper-toppers'], msg: ['studio-message', 'studio-reference'], scene: ['studio-scene', 'studio-approve'], layers: ['studio-layers', 'studio-approve'] }, tabNow = (document.querySelector('.tab.on') || {}).dataset, pick = /studio/.test(p) ? (TABS[tabNow && tabNow.tab] || ['piper-photo', 'studio-start']) : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
+      pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); });
+      if (cakeNow()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'How Many Servings Is This Cake?'; b.onclick = () => ask('How many servings is this cake?'); sug.appendChild(b); } });
   }
   function open(q) { if (!back) build(); back.hidden = false; back.style.display = ''; setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60); if (q) ask(q); }
   function close() { if (back) { back.hidden = true; back.style.display = 'none'; } }
