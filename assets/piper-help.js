@@ -48,7 +48,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
 .pph-rate{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px;color:#7a5a70}
 .pph-rate button{border:1px solid #eed3e3;background:#fff;border-radius:8px;padding:4px 9px;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#4b103d;cursor:pointer}
 
-.pph-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid #c2317a;background:#fff;color:#b3246f;border-radius:10px;padding:8px 12px;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.pph-go{text-decoration:none;display:inline-flex;align-items:center;gap:6px;margin-top:10px;border:1px solid #c2317a;background:#fff;color:#b3246f;border-radius:10px;padding:8px 12px;font:600 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .pph-go:hover{background:#fff0f7}
 .pph-do{display:inline-flex;margin-top:10px;margin-right:6px;border:0;background:#c2317a;color:#fff;border-radius:10px;padding:9px 13px;font:600 14.5px/1 Fraunces,Georgia,serif;cursor:pointer}
 .pph-do:disabled{opacity:.6}
@@ -112,7 +112,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g1').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -127,7 +127,7 @@ html:has(details.menu[open]) .pph-btn{display:none}
   }
   function save() { try { sessionStorage.setItem('pph-chat', JSON.stringify({ h: hist.slice(-12), m: [...log.querySelectorAll('.pph-m')].slice(-12).map(d => [d.classList.contains('u') ? 'u' : 'p', d.innerHTML]) })); } catch (e) {} }
   function add(cls, html) { const d = document.createElement('div'); d.className = 'pph-m ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
-  const goBtn = ids => { const x = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.go && y.go.label); return x ? '<br><button type="button" class="pph-go" data-go="' + esc(x.id) + '">' + esc(x.go.label) + ' &rarr;</button>' : ''; };
+  const goBtn = ids => { const x = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.go && y.go.label); const gd = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.guide); const gl = gd ? ' <a class="pph-go" href="/guides#' + esc(gd.guide) + '">Step-by-Step Guide &rarr;</a>' : ''; return x ? '<br><button type="button" class="pph-go" data-go="' + esc(x.id) + '">' + esc(x.go.label) + ' &rarr;</button>' + gl : (gl ? '<br>' + gl : ''); };
   function go(id) { const x = (items || []).find(y => y.id === id), g = x && x.go; if (!g) return; const here = location.pathname.replace(/\.html$/, '');
     if (g.tab) { const t = /^\/studio/.test(here) && document.querySelector('.tab[data-tab="' + g.tab + '"]'); if (t) { t.click(); close(); } else location.href = '/studio#tab=' + g.tab; return; }
     if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { location.hash = hash; close(); } else location.href = g.href; } }

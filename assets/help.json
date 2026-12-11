@@ -115,7 +115,8 @@
     "label": "Open the Tiers Tab",
     "tab": "tiers"
    },
-   "cat": "piper"
+   "cat": "piper",
+   "guide": "piper"
   },
   {
    "id": "piper-notes",
@@ -159,7 +160,8 @@
    "id": "piper-doit",
    "q": "Can Piper Change My Cake For Me?",
    "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and she plans the changes together. She cannot place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in her chat and say it out loud. She can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and her friend Rosie helps place it.",
-   "cat": "piper"
+   "cat": "piper",
+   "guide": "piper"
   },
   {
    "id": "piper-ready",
@@ -179,7 +181,8 @@
     "label": "Open the Studio",
     "href": "/studio"
    },
-   "cat": "studio"
+   "cat": "studio",
+   "guide": "studio"
   },
   {
    "id": "studio-move",
@@ -195,7 +198,8 @@
     "label": "Open the Tiers Tab",
     "tab": "tiers"
    },
-   "cat": "studio"
+   "cat": "studio",
+   "guide": "studio"
   },
   {
    "id": "studio-frost",
@@ -205,7 +209,8 @@
     "label": "Open Frost & Pipe",
     "tab": "frost"
    },
-   "cat": "studio"
+   "cat": "studio",
+   "guide": "studio"
   },
   {
    "id": "studio-effects",
@@ -225,7 +230,8 @@
     "label": "Open the Decor Tab",
     "tab": "decor"
    },
-   "cat": "studio"
+   "cat": "studio",
+   "guide": "studio"
   },
   {
    "id": "studio-message",
@@ -307,7 +313,8 @@
    "id": "studio-approve",
    "q": "How Does My Client Approve A Design?",
    "a": "Send the design link from the Studio. Your client opens it on any phone, turns the cake in 3D and taps Approve Design or Request Changes. They do not need an account, and you are told either way.",
-   "cat": "studio"
+   "cat": "studio",
+   "guide": "studio"
   },
   {
    "id": "design-proof",
@@ -333,7 +340,8 @@
     "label": "Start a New Order",
     "href": "/shop#new-order"
    },
-   "cat": "orders"
+   "cat": "orders",
+   "guide": "quote"
   },
   {
    "id": "quote-invoice",
@@ -343,7 +351,8 @@
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
    },
-   "cat": "orders"
+   "cat": "orders",
+   "guide": "quote"
   },
   {
    "id": "quote-expire",
@@ -417,7 +426,8 @@
     "label": "Open the Inbox",
     "href": "/shop#requests"
    },
-   "cat": "orders"
+   "cat": "orders",
+   "guide": "form"
   },
   {
    "id": "remind-next-year",
@@ -433,7 +443,8 @@
     "label": "Open Studio Settings",
     "href": "/shop#preferences"
    },
-   "cat": "money"
+   "cat": "money",
+   "guide": "pay"
   },
   {
    "id": "record-payment",
@@ -443,7 +454,8 @@
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
    },
-   "cat": "money"
+   "cat": "money",
+   "guide": "pay"
   },
   {
    "id": "deposit-full",
@@ -685,7 +697,8 @@
     "label": "Open Order Form",
     "href": "/shop#reqform"
    },
-   "cat": "setup"
+   "cat": "setup",
+   "guide": "form"
   },
   {
    "id": "order-form-edit",
@@ -695,7 +708,8 @@
     "label": "Open Order Form",
     "href": "/shop#reqform"
    },
-   "cat": "setup"
+   "cat": "setup",
+   "guide": "form"
   },
   {
    "id": "branding",

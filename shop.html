@@ -445,7 +445,7 @@ h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-
  .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important}
  body:has(.sticky) .toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 /* Phone fixes Dec 11: keep Piper clear of Quick Actions, hide her while its menu is open, and lift Give Feedback above the order's bottom bar. */
-body:has(.qa) .pph-btn.shop{bottom:calc(124px + env(safe-area-inset-bottom))!important}
+@media (max-width:820px){body:has(.qa) .pph-btn{display:none!important}}
 body:has(.qmenu:not([hidden])) .pph-btn{display:none!important}
 body:has(.sticky) .dcb-bug{bottom:calc(68px + env(safe-area-inset-bottom))!important}
 }
@@ -572,7 +572,7 @@ body:has(.sticky) .dcb-bug{bottom:calc(68px + env(safe-area-inset-bottom))!impor
 
 /* ===== Order page: header with status + ⋮ actions, at-a-glance facts, section icons ===== */
 .ohead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.jbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 0;margin:0 0 8px}@media(min-width:700px){.jbar{display:flex;flex-wrap:wrap}}.jbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.jbtn:hover{border-color:var(--rose);color:var(--rose-ink)}.jbtn.on{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}.oform>.card{scroll-margin-top:var(--jh,56px)}.addrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.addrow[hidden]{display:none}.qa{position:fixed;right:14px;bottom:84px;z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:6px}body:has(.modal.on) .pph-btn{display:none!important}.qa,body>.sticky,.pph-btn.shop{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}.qmain{border:1px solid var(--rose);background:var(--rose);color:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -8px #4b103d}.qmenu{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:170px}.qmenu[hidden]{display:none}.qitem{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 6px 16px -10px #4b103d}.qitem:hover{border-color:var(--rose);color:var(--rose-ink)}
+.jbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 0;margin:0 0 8px}@media(min-width:700px){.jbar{display:flex;flex-wrap:wrap}}.jbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.jbtn:hover{border-color:var(--rose);color:var(--rose-ink)}.jbtn.on{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-ink)}.oform>.card{scroll-margin-top:var(--jh,56px)}.addrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}.addrow[hidden]{display:none}.qa{position:fixed;right:14px;bottom:84px;z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:6px}body:has(.modal.on) .pph-btn{display:none!important}.qa,body>.sticky,.pph-btn.shop{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}.qmain{border:1px solid var(--rose);background:var(--rose);color:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -8px #4b103d}.qmenu{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:170px}.qmenu[hidden]{display:none}.qitem{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 6px 16px -10px #4b103d}.qitem:hover{border-color:var(--rose);color:var(--rose-ink)}.qitem.qpiper{display:flex;align-items:center;gap:6px}.qitem.qpiper img{display:inline-block;margin:0!important;width:20px;height:20px}
 .otitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .otitle h1{margin:0}
 .ostat{font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--rose-soft);color:var(--rose-ink);text-transform:none}
@@ -1222,7 +1222,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m42" defer></script>
+<script src="assets/dcb-site.js?v=m43" defer></script>
 
 <script>
 {
@@ -1542,13 +1542,14 @@ function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.que
  const n=$("nav"),a=$("appbar");let top=0;[a,n].forEach(x=>{if(x&&getComputedStyle(x).position==="sticky"&&x.offsetHeight)top+=x.offsetHeight});
  bar.style.top=top+"px";f.style.setProperty("--jh",(top+44)+"px");
  const q=document.createElement("div");q.className="qa";
- q.innerHTML=`<div class="qmenu" hidden><button type="button" class="qitem" data-q="pay">＄ Record Payment</button><button type="button" class="qitem" data-q="item">＋ Add Item</button><button type="button" class="qitem" data-q="note">✎ Add Note</button>${d&&d.id?`<button type="button" class="qitem" data-q="inv">📄 Invoice</button>`:""}</div><button type="button" class="qmain" aria-expanded="false">⚡ Quick Actions</button>`;
+ q.innerHTML=`<div class="qmenu" hidden><button type="button" class="qitem" data-q="pay">＄ Record Payment</button><button type="button" class="qitem" data-q="item">＋ Add Item</button><button type="button" class="qitem" data-q="note">✎ Add Note</button>${d&&d.id?`<button type="button" class="qitem" data-q="inv">📄 Invoice</button>`:""}<button type="button" class="qitem qpiper" data-q="piper"><img src="assets/piper-badge.svg?v=1" alt="" width="22" height="22" style="vertical-align:-6px;margin-right:6px">Ask Piper</button></div><button type="button" class="qmain" aria-expanded="false">⚡ Quick Actions</button>`;
  const menu=q.querySelector(".qmenu"),mb=q.querySelector(".qmain"),close=()=>{menu.hidden=true;mb.setAttribute("aria-expanded","false")};
  mb.addEventListener("click",()=>{menu.hidden=!menu.hidden;mb.setAttribute("aria-expanded",String(!menu.hidden))});
  q.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;close();const a=b.dataset.q;
   if(a==="pay"){ORD_TAB="Payments";PAY_OPEN=true;render();setTimeout(()=>{const x=$("p-amt");if(x){x.scrollIntoView({block:"center"});x.focus();x.select()}},60)}
   else if(a==="item"){window.__showOrdTab("Items");openItem()}
   else if(a==="note"){window.__showOrdTab("Notes");const x=$("o-notes");if(x){x.scrollIntoView({block:"center"});x.focus()}}
+  else if(a==="piper"){if(window.PiperHelp)PiperHelp.open("")}
   else if(a==="inv"){const x=document.querySelector('[data-a="docPreview"]');if(x)x.click()}});
  const outside=e=>{if(!q.isConnected){document.removeEventListener("click",outside);return}if(!q.contains(e.target))close()};document.addEventListener("click",outside);
  document.querySelectorAll(".qa").forEach(x=>x.remove());document.body.appendChild(q);show(ORD_TAB,false);

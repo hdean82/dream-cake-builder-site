@@ -739,8 +739,8 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
 // Ask Piper, the site's AI helper: on our own pages only, never on pages an artist's customers see (quotes, requests, portal, reviews, links).
 (function () {
   const p = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index';
-  const OURS = ['/index', '/help', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
+  const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=29'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=30'; s.defer = true; document.head.appendChild(s);
 })();

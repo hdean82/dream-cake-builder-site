@@ -38,7 +38,11 @@
 .hlist .hq summary{padding:11px 14px;font-size:15px;font-weight:600;gap:10px}
 .hlist .hq summary i{display:block;font-style:normal;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:1px}
 .hlist .hq[open]{background:#fffafc}
-.ha{padding:0 14px 14px}.ha p{margin:0;padding:0;line-height:1.55;font-size:15px}.ha .btn{margin-top:10px}
+.ha{padding:0 14px 14px}.ha p{margin:0;padding:0;line-height:1.55;font-size:15px}.hgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.hgo:empty{display:none}
+.hgd{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 2px;scrollbar-width:none}.hgd::-webkit-scrollbar{display:none}
+.hgd a{flex:0 0 auto;display:flex;gap:9px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px 8px 8px;color:var(--ink);text-decoration:none;max-width:230px}.hgd a:hover{border-color:#e39bbd}
+.hgd img{width:40px;height:40px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);flex:none}.hgd b{display:block;font-size:13.5px;line-height:1.2;font-weight:650}.hgd small{display:block;font-size:11.5px;color:var(--muted)}
+.hgh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 0}.hgh h2{font-size:17px;margin:0}.hgh a{font-size:13.5px}
 .hend{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#fff6fa;padding:12px 14px}
 .hend div{flex:1 1 240px;min-width:0}.hend b{display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d}.hend span{font-size:13.5px;color:var(--muted)}
 
@@ -71,6 +75,8 @@
   <div class="hh"><img src="assets/piper-badge.svg?v=1" alt="Piper, our AI helper" width="56" height="56"><div><span class="eyebrow">Help With Piper</span><h1>Piper's Quick Answers</h1></div></div>
   <p class="muted hsub">Pick a topic, search, or ask Piper, our AI helper, in your own words.</p>
   <div class="hbar"><input class="hs" id="q" type="search" placeholder="Search the answers…" aria-label="Search the answers" autocomplete="off"><button type="button" class="btn primary" id="askPiper">Ask Piper</button></div>
+  <div class="hgh"><h2>Step-by-Step Guides</h2><a href="guides.html">See All</a></div>
+  <div class="hgd"><a href="guides.html#studio"><img src="assets/guides/studio-3.webp" alt="" loading="lazy" width="40" height="40"><span><b>Design a Cake in the Studio</b><small>5 Steps With Pictures</small></span></a><a href="guides.html#piper"><img src="assets/guides/piper-3.webp" alt="" loading="lazy" width="40" height="40"><span><b>Start From a Photo With Piper</b><small>4 Steps With Pictures</small></span></a><a href="guides.html#quote"><img src="assets/guides/quote-6.webp" alt="" loading="lazy" width="40" height="40"><span><b>Send a Quote for Approval</b><small>7 Steps With Pictures</small></span></a><a href="guides.html#pay"><img src="assets/guides/quote-10.webp" alt="" loading="lazy" width="40" height="40"><span><b>Take a Payment</b><small>4 Steps With Pictures</small></span></a><a href="guides.html#form"><img src="assets/guides/form-2.webp" alt="" loading="lazy" width="40" height="40"><span><b>Set Up Your Order Form</b><small>4 Steps With Pictures</small></span></a></div>
   <div id="topics" class="htop" role="tablist" aria-label="Topics"></div>
   <h2 id="lt" class="hlt">Start Here</h2>
   <div id="list" class="hlist"><p class="muted" style="padding:12px 14px;margin:0">Loading…</p></div>
@@ -78,7 +84,7 @@
  </div>
 </main>
 <footer class="site-foot"><div class="foot-in"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="status.html">Status</a><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span></div></footer>
-<script src="assets/dcb-site.js?v=m42" defer></script>
+<script src="assets/dcb-site.js?v=m43" defer></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,7 +95,7 @@ let items=[],cur='';const list=document.getElementById('list'),lt=document.getEl
 const on=c=>!qi.value.trim()&&cur===c;
 const name=c=>(TOP.find(t=>t[0]===c)||[])[1]||'';
 const goTo=g=>g?(g.href||('/studio#tab='+encodeURIComponent(g.tab||''))):'';
-const row=(x,tag)=>`<details class="hq" id="${esc(x.id)}"><summary><span>${esc(x.q)}${tag?`<i>${esc(name(x.cat))}</i>`:''}</span></summary><div class="ha"><p>${esc(x.a)}</p>${x.go&&x.go.label?`<a class="btn sm" href="${esc(goTo(x.go))}">${esc(x.go.label)}</a>`:''}</div></details>`;
+const row=(x,tag)=>`<details class="hq" id="${esc(x.id)}"><summary><span>${esc(x.q)}${tag?`<i>${esc(name(x.cat))}</i>`:''}</span></summary><div class="ha"><p>${esc(x.a)}</p><div class="hgo">${x.go&&x.go.label?`<a class="btn sm" href="${esc(goTo(x.go))}">${esc(x.go.label)}</a>`:''}${x.guide?`<a class="btn sm" href="guides.html#${esc(x.guide)}">📖 Step-by-Step Guide</a>`:''}</div></div></details>`;
 function tiles(){tp.innerHTML=TOP.map(t=>`<button type="button" role="tab" aria-selected="${on(t[0])}" class="ht${on(t[0])?' on':''}" data-c="${t[0]}">${t[2]}<span><b>${t[1]}</b><small>${items.filter(x=>x.cat===t[0]).length} Answers</small></span></button>`).join('')}
 function draw(){const q=qi.value.trim().toLowerCase();let rows,head,tag=false;
  if(q){const w=q.split(/\s+/);rows=items.filter(x=>{const h=(x.q+' '+x.a).toLowerCase();return w.every(k=>h.includes(k))});head=rows.length+(rows.length===1?' Answer':' Answers')+' Found';tag=true}
@@ -101,7 +107,7 @@ function draw(){const q=qi.value.trim().toLowerCase();let rows,head,tag=false;
 function hash(){const id=location.hash.slice(1);if(!id)return;const x=items.find(y=>y.id===id);if(!x)return;qi.value='';cur=x.cat;draw();const e=document.getElementById(id);if(e){e.open=true;e.scrollIntoView({block:'center'})}}
 tp.addEventListener('click',e=>{const b=e.target.closest('.ht');if(!b)return;cur=cur===b.dataset.c?'':b.dataset.c;qi.value='';draw();if(cur)lt.scrollIntoView({behavior:'smooth',block:'start'})});
 list.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList&&d.classList.contains('hq'))list.querySelectorAll('.hq[open]').forEach(o=>{if(o!==d)o.open=false})},true);
-fetch('assets/help.json').then(r=>r.json()).then(j=>{items=j.items||[];draw();hash();
+fetch('assets/help.json?v=g1').then(r=>r.json()).then(j=>{items=j.items||[];draw();hash();
  const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))});document.head.appendChild(ld)})
  .catch(()=>{list.innerHTML='<p class="muted" style="padding:12px 14px;margin:0">The answers didn’t load. Please refresh, or <a href="contact.html">send us a message</a>.</p>'});
 qi.addEventListener('input',draw);addEventListener('hashchange',hash);
