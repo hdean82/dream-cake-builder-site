@@ -42,8 +42,8 @@ p{margin:0}
 
 /* ---------- header with frosting drip ---------- */
 .site-head{position:sticky;top:0;z-index:40;background:linear-gradient(105deg,#fff6f8,#fff7ef 52%,#f5eefb)}
-.site-head::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 2px);height:46px;pointer-events:none;
-  background:url("drip.svg") 0 0/460px 46px repeat-x;filter:drop-shadow(0 3px 3px #da6aa33a)}
+/* The frosting drip under the header was removed Dec 11 at the owner's request; a thin pink line stays. */
+.site-head{border-bottom:1px solid #f3d3e3}
 .head-in{max-width:var(--max);margin:0 auto;height:56px;padding:0 16px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px;white-space:nowrap}
 .brand img{width:34px;height:34px;border-radius:9px;object-fit:contain}
