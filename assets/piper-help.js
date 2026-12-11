@@ -5,10 +5,10 @@
   if (window.PiperHelp) return;
   const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const FACE = '/assets/piper-wave.svg';
+  const FACE = '/assets/piper-wave.svg?v=2';
   const CSS = `
 .pph-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9989;display:flex;align-items:center;gap:7px;border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:12px;padding:5px 11px 5px 6px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 8px 22px -10px #4b103d77;cursor:pointer}
-.pph-btn img{width:34px;height:27px;display:block}
+.pph-btn img{width:28px;height:30px;display:block}
 .pph-btn.up{bottom:calc(56px + env(safe-area-inset-bottom))}
 .pph-btn:hover{border-color:#e39bbd}
 .pph-btn.st,.pph-btn.st.up{bottom:auto;top:112px;left:12px}
@@ -19,7 +19,7 @@
 .pph{width:min(380px,100%);max-height:min(620px,calc(100dvh - 24px));display:flex;flex-direction:column;background:#fff;border:1px solid #eed3e3;border-radius:16px;box-shadow:0 24px 60px -24px #4b103d99;font:14.5px/1.5 Inter,system-ui,sans-serif;color:#3a1230;overflow:hidden}
 @media(max-width:560px){.pph-back{padding:0}.pph{width:100%;border-radius:16px 16px 0 0;max-height:86dvh}}
 .pph-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #f3dfe9;background:#fff6fa}
-.pph-h img{width:56px;height:45px}
+.pph-h img{width:44px;height:47px}
 .pph-h b{display:block;font-size:16px;color:#4b103d}
 .pph-h span{display:block;font-size:12.5px;color:#7a5a70}
 .pph-x{margin-left:auto;border:1px solid #eed3e3;background:#fff;border-radius:10px;padding:7px 10px;font:600 13px/1 Inter,system-ui,sans-serif;color:#4b103d;cursor:pointer}
