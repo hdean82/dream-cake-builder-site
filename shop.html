@@ -444,6 +444,10 @@ h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-
  .sticky{bottom:0!important}
  .toast{bottom:calc(16px + env(safe-area-inset-bottom))!important}
  body:has(.sticky) .toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+/* Phone fixes Dec 11: keep Piper clear of Quick Actions, hide her while its menu is open, and lift Give Feedback above the order's bottom bar. */
+body:has(.qa) .pph-btn.shop{bottom:calc(124px + env(safe-area-inset-bottom))!important}
+body:has(.qmenu:not([hidden])) .pph-btn{display:none!important}
+body:has(.sticky) .dcb-bug{bottom:calc(68px + env(safe-area-inset-bottom))!important}
 }
 ::view-transition-old(root){animation:dcb-out .18s cubic-bezier(.4,0,1,1) both}
 ::view-transition-new(root){animation:dcb-in .32s cubic-bezier(0,0,.2,1) .04s both}
