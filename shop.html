@@ -2354,6 +2354,7 @@ const RF_THUMB={
 // Visual option tiles: a little picture of each choice with its name under it.
 function rfTiles(L,k,opts){const cur=String(L[k]);return `<div class="rftiles" role="radiogroup">${opts.map(([v,l])=>{const on=k==="bg"?(v==="none"?L.bg==="none":L.bg!=="none"):cur===v;return `<button type="button" role="radio" aria-checked="${on}" class="rftile${on?" on":""}" data-a="rfLookSet" data-k="${k}" data-v="${k==="bg"&&v==="color"?"#ffffff":v}">${(RF_THUMB[k]||{})[v]||""}<span>${l}</span></button>`}).join("")}</div>`}
 function rfLook(F){if(F.look&&(!F.look.words||typeof F.look.words!=="object"))F.look.words={};if(F.look&&!Array.isArray(F.look.seasons))F.look.seasons=[];if(F.look&&F.look.label===undefined){F.look.label=F.look.heading!==false;F.look.intro=F.look.heading!==false}const L=F.look,seg=(k,opts)=>rfTiles(L,k,opts),col=(k,l)=>`<label class="rfcol"><input type="color" data-rf="look.${k}" value="${esc(L[k]&&L[k]!=="none"?L[k]:"#ffffff")}"><span>${l}</span></label>`,has=rfAddon();
+ queueMicrotask(rfFolds);
  return `${rfQuick(F)}<div class="card"><h3>Match Your Website</h3><p class="hint">Included with your plan. These change how the form looks when you put it on your own website with the website code from Share. The preview shows it that way while you're on this tab. Your Dream Cake Builder link keeps its usual look.</p>
  <div class="grid2">${rfFontSel(L,"font","rf-font","Text Font")}${rfFontSel(L,"hfont","rf-hfont","Heading Font")}</div>
  <div class="field"><span class="lbl">Colors</span><div class="rfcols">${col("accent","Buttons and Highlights")}${col("ink","Text")}${L.bg==="none"?"":col("bg","Background")}</div></div>
@@ -2365,6 +2366,15 @@ function rfLook(F){if(F.look&&(!F.look.words||typeof F.look.words!=="object"))F.
 
  <button class="btn sm" style="margin-top:12px" data-a="rfLookReset">Back to the Dream Cake Builder look</button></div>
  ${rfPro(F)}`}
+/* Branding tab tidy (Dec 11, owner: "organized and given the soft look"): Match Your Website and each Business Branding group fold closed, remembered in OPEN. */
+const RF_FOLD_SUB={"Match Your Website":"Fonts, colors, answer boxes and corners","Photos & Logo":"Cover photo, form logo, background photo","Buttons & Layout":"Button style, headings, columns, spacing","After They Send":"Thank-you heading, message, your own page","Your Own Font":"Upload a font file","Seasonal Looks":"Holiday colors and banners that switch on by date","Show Off Your Work":"A strip of your portfolio photos","Your Wording":"Rename anything on the form"};
+function rfFolds(){const p=document.querySelector(".rfpanel");if(!p||rfTab!=="look")return;const key=t=>"rfg-"+t.toLowerCase().replace(/[^a-z]+/g,"-");
+ const mk=(title,cls)=>{const d=document.createElement("details"),k=key(title);d.className=cls;d.dataset.keep=k;if(OPEN.has(k))d.open=true;const sm=document.createElement("summary");sm.innerHTML=`<span><b>${esc(title)}</b>${RF_FOLD_SUB[title]?`<small>${esc(RF_FOLD_SUB[title])}</small>`:""}</span><i class="rfchev" aria-hidden="true"></i>`;d.appendChild(sm);const b=document.createElement("div");b.className="rfgbody";d.appendChild(b);return[d,b]};
+ p.querySelectorAll(":scope > .card").forEach(c=>{if(c.classList.contains("rfquick")||c.classList.contains("rfpro"))return;const h=c.querySelector(":scope > h3");if(!h)return;const[d,b]=mk(h.textContent.trim(),"card rfgrp rffold");h.remove();while(c.firstChild)b.appendChild(c.firstChild);c.replaceWith(d)});
+ const pro=p.querySelector(".rfpro");if(!pro)return;let cur=null;
+ [...pro.children].forEach(el=>{if(el.classList.contains("rfsub")){const[d,b]=mk(el.textContent.trim(),"rfgrp");el.replaceWith(d);cur=b;return}
+  if(el.classList.contains("rfcss")||(el.classList.contains("rfrow")&&(el.getAttribute("style")||"").includes("border-top"))||el.matches("p.note")){cur=null;return}
+  if(cur)cur.appendChild(el)})}
 function rfImgBox(k,label,hint,F){const v=F.look[k];return `<div class="rfimg"><div class="rfimgp${k==="logo"?" lg":""}">${v?`<img src="${esc(v)}" alt="">`:`<span>${I.pic||""}</span>`}</div><div><b>${label}</b><small>${hint}</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><label class="btn sm">${v?"Change":"Upload"}<input type="file" accept="image/*" data-rfimg="${k}" hidden></label>${v?`<button class="btn sm" data-a="rfImgDel" data-k="${k}">Remove</button>`:""}</div></div></div>`}
 /* ---------- Business branding extras: presets, Match My Website, any font, seasonal looks, custom wording, show-off strip, confetti ---------- */
 const RF_PRESETS=[
@@ -5491,6 +5501,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=12">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=14">
 </body>
 </html>

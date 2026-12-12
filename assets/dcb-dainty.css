@@ -158,3 +158,25 @@ header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var
 .alchk button:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:4px}
 #main .oform .seg button{border-radius:8px!important}#main .oform .seg{border-radius:10px!important}
 @media (max-width:900px){#main .oform .sticky .jnext{display:none!important}}
+
+/* ---- Order Form page (Dec 11): text tabs, folded Branding groups, soft cards ---- */
+#main .rfpage .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+#main .rftabs{background:none!important;border:0!important;border-bottom:1px solid #f1dbe7!important;border-radius:0!important;padding:0!important;gap:0 6px!important}
+#main .rftabs button{border-radius:0!important;background:none!important;min-height:0!important;padding:8px 6px 9px!important;font-weight:400!important;color:var(--muted)!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px!important}
+#main .rftabs button svg{width:17px;height:17px;stroke-width:1.6}
+#main .rftabs button.on{color:var(--rose-ink)!important;font-weight:500!important;box-shadow:inset 0 -2px 0 var(--rose)!important}
+#main .rfpage .rqstrip [data-a],#main .rfpage .rqpill{border-radius:8px!important;box-shadow:none!important}
+#main .rfpage .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#main .rfpage .rftile,#main .rfpage .rftiles button{box-shadow:none!important}
+.rfgrp>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:11px 0}
+.rfgrp>summary::-webkit-details-marker{display:none}
+.rfgrp>summary>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rfgrp>summary b{font-size:14.5px;font-weight:500;color:var(--ink,#4b103d)}
+.rfgrp>summary small{font-size:12.5px;color:var(--muted)}
+.rfgrp .rfchev{flex:none;width:8px;height:8px;border-right:1.6px solid #c98aab;border-bottom:1.6px solid #c98aab;transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .15s}
+.rfgrp[open]>summary .rfchev{transform:rotate(-135deg);margin-bottom:-2px}
+.rfpro>.rfgrp{border-top:1px solid var(--line)}
+.rfgrp>.rfgbody{padding:0 0 12px}
+.card.rffold{padding:2px 14px!important}
+.card.rffold>summary b{font-family:var(--serif,Fraunces,Georgia,serif);font-size:16px}
+.rfgrp>summary small{text-transform:none!important}
