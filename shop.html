@@ -2300,7 +2300,7 @@ function rfChecks(F){const has=re=>F.secs.some(s=>s.qs.some(q=>re.test(q.q||"")|
   [!!priced,"Prices for the price estimate","Add Prices","go","products"],
   [F.f.photos&&F.f.photos.on!==false,"Customers can add inspiration photos","Turn On","rfTab","fields"]]}
 function rfCheckHtml(F){const C=rfChecks(F),ok=C.filter(c=>c[0]).length,pct=Math.round(100*ok/C.length);
- return `<details class="rfcheck"${ok<C.length&&rfCheckOpen?" open":""}><summary><span class="rfcs"><b>Form Strength</b> ${ok} of ${C.length}</span><span class="rfcbar"><i style="width:${pct}%"></i></span><span class="note">${ok===C.length?"All set":"See What's Missing"}</span></summary><ul>${C.map(([g,t,l,a,v])=>`<li class="${g?"ok":""}"><span>${g?"✓":"○"}</span><span>${esc(t)}</span>${g?"":`<button type="button" class="btn sm" data-a="${a}" ${a==="go"?`data-r="${v}"`:`data-v="${v}"`}>${esc(l)}</button>`}</li>`).join("")}</ul></details>`}
+ return `<details class="rfcheck"${ok<C.length&&rfCheckOpen?" open":""}><summary><img src="assets/friends/dot.svg?v=3#svgView(viewBox(38,28,90,136))" alt="Dot" width="30" height="46" class="rc-dot" title="Dot, Piper's detail checker"><span class="rfcs"><b>Dot's Form Check</b> ${ok} of ${C.length}</span><span class="rfcbar"><i style="width:${pct}%"></i></span><span class="note">${ok===C.length?"Every i dotted. Your form is ready to rise!":"Dot found a few things. Tap to see"}</span></summary><ul>${C.map(([g,t,l,a,v])=>`<li class="${g?"ok":""}"><span>${g?"✓":"○"}</span><span>${esc(t)}</span>${g?"":`<button type="button" class="btn sm" data-a="${a}" ${a==="go"?`data-r="${v}"`:`data-v="${v}"`}>${esc(l)}</button>`}</li>`).join("")}</ul></details>`}
 var rfCheckOpen=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("rfcheck"))rfCheckOpen=e.target.open},true);
 function rfCheckPaint(){const w=document.getElementById("rfCheck");if(w)w.innerHTML=rfCheckHtml(rfCfg())}
 // Daily and weekly capacity live in Studio Settings; edited here too.
@@ -5628,6 +5628,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=42">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=43">
 </body>
 </html>
