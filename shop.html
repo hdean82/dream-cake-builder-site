@@ -4175,7 +4175,7 @@ window.__dcbPiperOrder=dd=>{try{const d=dd||(route==="new-order"?draft:null);if(
  L.push((d.kind||"Order")+(d.id&&d.no?" #"+d.no:" (not saved yet)")+", status "+(d.status||"none"));
  if(d.date){const left=Math.round((new Date(d.date+"T00:00")-new Date(today+"T00:00"))/864e5);L.push("Event date "+d.date+(d.time?" at "+(()=>{const[h,m]=String(d.time).split(":").map(Number);return isNaN(h)?d.time:((h%12)||12)+(m?":"+String(m).padStart(2,"0"):"")+(h<12?" AM":" PM")})():", no time set")+" ("+(left<0?Math.abs(left)+" days ago":left===0?"today":"in "+left+" days")+")")}else L.push("Event date: not set");
  L.push("Today is "+today);
- L.push("Hand-off: "+(d.handoff||"not set")+(d.handoff==="Delivered"?(String(d.address||"").trim()?", delivery address entered":", NO delivery address"):""));
+ L.push("How the customer gets it: "+({Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipping"}[d.handoff]||d.handoff||"not set")+" (a plan, not a status: it does not mean the cake was handed over yet)"+(d.handoff==="Delivered"?(String(d.address||"").trim()?", delivery address entered":", NO delivery address"):""));
  (d.items||[]).slice(0,12).forEach(it=>{let n="";try{n=String(itemTitle(it)||"")}catch(e){}L.push("Item: "+(n||it.typeName||"item").replace(/\s+/g," ").slice(0,90)+(it.rush?" (rush fee)":"")+", qty "+(+it.qty||1)+", "+money(itemSub(it)))});
  if(!(d.items||[]).length)L.push("Items: none yet");
  L.push("Subtotal "+money(t.sub)+", tax "+money(t.tax)+", delivery fee "+money(t.fee)+", total "+money(t.total));
