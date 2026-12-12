@@ -7,7 +7,7 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const FACE = '/assets/piper-wave.svg?v=6', BADGE = '/assets/piper-badge.svg?v=1';
   const CSS = `
-@media (max-width:820px){body:has(input:focus,textarea:focus,select:focus,[contenteditable]:focus) .pph-btn:not(.st),body:has(.modal.on,dialog[open]) .pph-btn{display:none!important}}
+@media (max-width:820px){body:has(input:focus,textarea:focus,select:focus,[contenteditable]:focus) .pph-btn:not(.st):not(.dock),body:has(.modal.on,dialog[open]) .pph-btn:not(.dock){display:none!important}}
 .pph-btn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9989;display:flex;align-items:center;gap:7px;border:1px solid #eed3e3;background:#fff;color:#4b103d;border-radius:12px;padding:5px 12px 5px 6px;font:600 15px/1 Fraunces,Georgia,serif;letter-spacing:.01em;box-shadow:0 8px 22px -10px #4b103d77;cursor:pointer}
 .pph-btn img{width:32px;height:32px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1px solid #f0a8c8}
 @keyframes pphring{0%,70%{opacity:0;transform:scale(.92)}78%{opacity:.75}100%{opacity:0;transform:scale(1.28)}}
@@ -106,7 +106,12 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
 .pph-greet button.pri{border:0;background:#c2317a;color:#fff}
 .pph-greet button.txt{border:0;background:none;color:#7a5a70;font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 4px}
 @media(max-width:820px){.pph-greet{left:12px;right:12px;width:auto;bottom:calc(112px + env(safe-area-inset-bottom))}}
-@media print{.pph-btn,.pph-back,.pph-greet{display:none!important}}`;
+@media print{.pph-btn,.pph-back,.pph-greet{display:none!important}}
+.pph-btn.dock,.pph-btn.dock.up{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;width:36px;height:36px;margin:0 2px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:50%;z-index:2;display:flex!important;align-items:center;justify-content:center;transform:none!important;will-change:auto!important}
+.pph-btn.dock img{width:34px!important;height:34px!important;border:1.5px solid #e86aa6!important;box-shadow:none!important}
+.pph-btn.dock span,.pph-btn.dock::after{display:none!important;animation:none!important}
+.pph-btn.dock .pph-hi{position:absolute;left:auto!important;right:0!important;top:calc(100% + 8px)!important;bottom:auto!important;border-radius:12px 2px 12px 12px!important;white-space:nowrap}
+#appbar:has(.pph-btn.dock) #abSearch{display:none!important}`;
   let items = null, back = null, log = null, input = null, send = null, busy = false; const hist = [];
   const token = async () => {
     try { if (window.DCBAuth) { const s = await DCBAuth.session().catch(() => null); if (s && s.access_token) return s.access_token; } } catch (e) {}
@@ -266,6 +271,11 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     const view = b.classList.contains('st') && document.getElementById('view');
     if (view) { view.appendChild(b); ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation())); } else { b.classList.remove('st'); document.body.appendChild(b); }
     try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
+    // Phones: Piper sits in the page header beside the menu instead of floating over the page (owner, Dec 12: floating she blocked buttons and moved while scrolling).
+    const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const phone = matchMedia('(max-width:820px)').matches; const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
+      if (phone && host && host.parentNode) { if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
+      else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); } };
+    dock(); window.addEventListener('resize', dock); setTimeout(dock, 1500);
     const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
     lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);
     if (location.hash !== '#piper-tour') setTimeout(greet, 3500);
