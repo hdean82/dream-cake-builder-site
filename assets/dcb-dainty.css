@@ -333,3 +333,9 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 /* choice switches: soft pink tint for the chosen one, no dot */
 #main .oform .seg button::before,#main .oform .seg button.on::before{display:none!important}
 #main .oform .seg button.on{background:#fbeef5!important;color:#a01e65!important;border-color:#e8bcd2!important;box-shadow:none!important}
+/* header on phones: the messages button is a small icon with a count, so the brand name fits */
+@media (max-width:480px){
+ #abMsg{border-radius:8px!important;padding:0 8px!important;min-height:34px!important;height:34px!important;gap:4px!important;font-size:12.5px!important}
+ #abMsg .abnew{display:none!important}
+}
+#abMsg .abnew{font-style:normal}
