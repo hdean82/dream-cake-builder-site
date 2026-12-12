@@ -1400,7 +1400,7 @@ document.addEventListener("input",e=>{const t=e.target;if(!t||!t.dataset||t.data
 /* First real order: a little celebration and the next step (send the customer their link). Shown once. */
 function firstOrderCheer(o){const st=S.settings;if(st._firstCheer||o.sample)return;if(S.orders.filter(x=>!x.sample).length!==1)return;st._firstCheer=true;save();
  const first=String(o.customer||"").trim().split(/\s+/)[0]||"your customer",doc=o.kind==="Quote"?"quote":"invoice";
- $("dialog").innerHTML=`<div class="dhead"><div><h2>Your First Order Is Saved</h2><p class="hint">#${esc(o.no)} for ${esc(o.customer||"your customer")}. Nice work!</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
+ $("dialog").innerHTML=`<div class="dhead"><div><h2>Your First ${o.kind==="Quote"?"Quote":"Order"} Is Saved</h2><p class="hint">#${esc(o.no)} for ${esc(o.customer||"your customer")}. Nice work!</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
  <div class="dbody"><div class="cheer" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="34" width="40" height="18" rx="4" fill="#fde3f0" stroke="#c12c7e" stroke-width="2.5"/><rect x="18" y="22" width="28" height="13" rx="4" fill="#fff" stroke="#c12c7e" stroke-width="2.5"/><path d="M32 22v-8" stroke="#c12c7e" stroke-width="2.5" stroke-linecap="round"/><path d="M32 8c2 2 2 4 0 6-2-2-2-4 0-6z" fill="#ffdb70" stroke="#e0a100" stroke-width="1.5"/><path d="M12 42c4 3 8 3 13 0s8-3 13 0 9 3 14 0" fill="none" stroke="#c12c7e" stroke-width="2"/><g stroke-width="3" stroke-linecap="round"><path d="M6 14l3 2" stroke="#b69adb"/><path d="M56 12l-3 3" stroke="#177d79"/><path d="M8 28l3-1" stroke="#ffdb70"/><path d="M57 26l-3-1" stroke="#f07aa8"/></g></svg></div>
  <p style="margin:0 0 8px"><b>Next step:</b> send ${esc(first)} their ${doc} link. They can see the cake, check the details${o.kind==="Quote"?", say yes":""} and pay the deposit from their phone.</p>
  <p class="hint" style="margin:0">You can get the link anytime with Share Link on the order.</p></div>
@@ -1601,10 +1601,10 @@ function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.que
  // Next walks the tabs in order. Phones: the last thing on the page, under the summary. Wider screens: beside Save.
  const steps=names.filter(x=>x!=="All"),sbar=f.querySelector(".sticky"),sv=sbar&&sbar.querySelector('[data-a="saveOrder"]'),jn=document.createElement("button");jn.type="button";jn.className="btn jnext";
  window.__ordNext={btn:jn,form:f,sv};placeOrdNext();
- const stepRow=t=>{const i=steps.indexOf(t),isNew=!(d&&d.id),more=i>=0&&i<steps.length-1,wide=!ordNextPhone();
-  jn.hidden=!more;if(more){jn.textContent="Next: "+steps[i+1]+" →";jn.dataset.t=steps[i+1]}
+ const stepRow=t=>{const isNew=!(d&&d.id),st=isNew?steps.filter(x=>x!=="Kitchen"):steps,i=st.indexOf(t),more=i>=0&&i<st.length-1,wide=!ordNextPhone(),fin=isNew&&!more&&i>=0&&!!sv;
+  jn.hidden=!more&&!fin;jn.dataset.fin=fin?"1":"";if(more){jn.textContent="Next: "+st[i+1]+" →";jn.dataset.t=st[i+1]}else if(fin)jn.textContent=(sv.textContent||"Save").trim()+" ✓";
   jn.classList.toggle("primary",isNew||!wide);if(sv&&isNew)sv.classList.toggle("primary",!more)};
- jn.addEventListener("click",()=>{show(jn.dataset.t,false);const y=bar.getBoundingClientRect().top+scrollY-(parseFloat(bar.style.top)||0)-6;scrollTo(0,Math.max(0,y))});
+ jn.addEventListener("click",()=>{if(jn.dataset.fin&&sv){sv.click();return}show(jn.dataset.t,false);const y=bar.getBoundingClientRect().top+scrollY-(parseFloat(bar.style.top)||0)-6;scrollTo(0,Math.max(0,y))});
  window.__showOrdTab=n=>{if(n!==ORD_TAB)show(n,false)};
  const addrow=document.createElement("div");addrow.className="addrow";
  const paintAdd=()=>{const off=cards.filter(c=>c.dataset.optoff);addrow.hidden=!off.length;addrow.innerHTML=off.length?`<span class="note">Add</span>`+off.map(c=>`<button type="button" class="jbtn" data-o="${c.dataset.optname}">＋ ${c.dataset.optname}</button>`).join(""):""};
@@ -5610,6 +5610,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=24">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=25">
 </body>
 </html>

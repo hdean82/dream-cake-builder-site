@@ -330,3 +330,6 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 #side .btn:not(.primary):not(.rose):not(.danger):not(.on){background:#fff!important;border:1px solid #ecdbe5!important;box-shadow:none!important;color:#6d1f4f!important;font-weight:500!important}
 /* page tabs fit a phone width more often */
 @media (max-width:480px){#main .mtabs{gap:10px!important}#main .mtabs button{font-size:13.5px!important}}
+/* choice switches: soft pink tint for the chosen one, no dot */
+#main .oform .seg button::before,#main .oform .seg button.on::before{display:none!important}
+#main .oform .seg button.on{background:#fbeef5!important;color:#a01e65!important;border-color:#e8bcd2!important;box-shadow:none!important}
