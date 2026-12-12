@@ -1718,9 +1718,44 @@ function newItem(t){const opts=()=>t.tiers?tierDefaults(t):Object.fromEntries(t.
 // Tiers as a fold-open list, top tier first. Open one tier, tap a choice to change it.
 function tierName(i,n){return n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":n===3?"Middle Tier":`Tier ${i+1} From Bottom`}
 const TF_BADGE=[["var(--rose-soft)","var(--rose-ink)"]];
-const TF_COL=[[/red velvet/,"#a3203a"],[/dark choc|ganache|fudge|oreo|cookies/,"#3b1f17"],[/choc|mocha|coffee|espresso/,"#6b3a2a"],[/caramel|dulce|butterscotch|toffee/,"#c98a3d"],[/lemon|lime|pineapple|banana/,"#f6dd7a"],[/raspberry|cherry|cranberry/,"#d6336c"],[/strawberr|pink|blush|rose/,"#f4a3c0"],[/blueberr|blue/,"#6c86d6"],[/lavender|ube|purple|taro/,"#c9b6ef"],[/mint|pistachio|matcha|green/,"#bfe6cf"],[/orange|peach|mango|apricot/,"#f7b267"],[/funfetti|confetti|birthday/,"#fbe9d0"],[/carrot|spice|pumpkin|cinnamon/,"#d08c4a"],[/coconut|cream|vanilla|white|almond|buttercream|swiss|italian|french/,"#f6ecd2"],[/black/,"#2a1426"]];
-const tfDot=(v,g)=>{const l=String(v||"").toLowerCase();if(!l)return"";if(/fiesta|confetti|sprinkle|rainbow|funfetti|birthday cake|unicorn/.test(l))return `<i class="tfdot" style="background:conic-gradient(#f48fb1 0 25%,#ffd54f 0 50%,#81d4fa 0 75%,#a5d6a7 0)"></i>`;const m=TF_COL.find(([r])=>r.test(l));if(m)return `<i class="tfdot" style="background:${m[1]}"></i>`;
- if(g&&/flav|fill|frost|icing|ganache|cream|glaze/i.test(g)){let h=0;for(const c of l)h=(h*31+c.charCodeAt(0))%360;return `<i class="tfdot" style="background:hsl(${h},55%,82%)"></i>`}return""};
+const TF_COL=[
+[/zebra|tuxedo/,"linear-gradient(135deg,#2a1d1f 0 33%,#fff 0 66%,#2a1d1f 0)"],
+[/tiger/,"linear-gradient(135deg,#f08a24 0 30%,#2a1d1f 0 45%,#f08a24 0 70%,#2a1d1f 0 85%,#f08a24 0)"],
+[/leopard|cheetah/,"radial-gradient(circle at 30% 35%,#3b2a1a 0 14%,transparent 15%),radial-gradient(circle at 68% 62%,#3b2a1a 0 14%,transparent 15%),#e0b060"],
+[/pink.*(sunshine|lemon)|(sunshine|lemon).*pink|pink lemonade/,"linear-gradient(135deg,#f4a3c0 0 50%,#f6dd5a 0)"],
+[/marble|half.?and.?half|(choc\w*|vanilla) swirl|^swirl$/,"linear-gradient(135deg,#6b3a2a 0 50%,#f6ecd2 0)"],
+[/cookies? ?(&|and|n'?) ?cream|oreo/,"radial-gradient(circle at 35% 40%,#2a1d1f 0 16%,transparent 17%),radial-gradient(circle at 65% 65%,#2a1d1f 0 14%,transparent 15%),#f3efe8"],
+[/cookie dough|chocolate chip|choc chip/,"radial-gradient(circle at 35% 40%,#4a2a1c 0 13%,transparent 14%),radial-gradient(circle at 66% 64%,#4a2a1c 0 12%,transparent 13%),#e2bf86"],
+[/fiesta|confetti|sprinkle|rainbow|funfetti|birthday|unicorn|party/,"conic-gradient(#f48fb1 0 25%,#ffd54f 0 50%,#81d4fa 0 75%,#a5d6a7 0)"],
+[/strawberry shortcake|neapolitan/,"linear-gradient(90deg,#f4a3c0 0 50%,#f6ecd2 0)"],
+[/red velvet/,"#a3203a"],
+[/white choc/,"#f3ead6"],
+[/dark choc|devil|fudge|black forest|double choc|triple choc/,"#3b1f17"],
+[/hazelnut|nutella|praline/,"#7a4a2c"],
+[/choc|cocoa|mocha|brownie/,"#6b3a2a"],
+[/coffee|espresso|tiramisu|cappuccino|latte/,"#8a5a3c"],
+[/caramel|dulce|butterscotch|toffee|salted|brown sugar|maple|biscoff|cookie butter|churro/,"#c98a3d"],
+[/peanut/,"#c99a5b"],
+[/cookie|graham|snickerdoodle|gingerbread/,"#d6a76a"],
+[/banana/,"#f3e08a"],
+[/lemon|sunshine|citrus|limoncello/,"#f6dd5a"],
+[/lime|key lime/,"#c8e27a"],
+[/pineapple|pi[nñ]a colada/,"#f4d35e"],
+[/honey/,"#e8b44a"],
+[/butter(?!cream|milk|scotch)|butta|old.?fashion|pound|golden|yellow|classic|naked/,"#f1d98a"],
+[/raspberr|cherry|cranberr|pomegranate|hibiscus/,"#d6336c"],
+[/blackberr|boysenberr|black ?currant|mixed berr|berr(y|ies) ?medley/,"#6a2c5a"],
+[/watermelon|guava|flamingo|pink|strawberr|blush|rose|bubble ?gum|cotton candy/,"#f4a3c0"],
+[/blueberr|blue/,"#6c86d6"],
+[/lavender|ube|purple|taro|grape|violet|plum/,"#c9b6ef"],
+[/pistachio/,"#b8d58c"],
+[/mint|matcha|green tea|green|kiwi|apple/,"#bfe6cf"],
+[/orange|peach|mango|apricot|passion|tangerine|creamsicle|papaya/,"#f7b267"],
+[/carrot|spice|pumpkin|cinnamon|chai|apple pie|hummingbird|sweet potato|pecan|walnut/,"#d08c4a"],
+[/coconut|tres leches|cream cheese|cheesecake|white|almond|amaretto|vanilla|cream|buttercream|swiss|italian|french|meringue|marshmallow|fondant|wedding|champagne|elderflower|milk/,"#f6ecd2"],
+[/black|licorice|charcoal/,"#2a1426"]];
+const tfDot=(v,g)=>{const l=String(v||"").toLowerCase().replace(/[’']/g,"'");if(!l)return"";const m=TF_COL.find(([r])=>r.test(l));if(m)return `<i class="tfdot" style="background:${m[1]}"></i>`;
+ if(g&&/flav|fill|frost|icing|ganache|cream|glaze|cover/i.test(g)){let h=0;for(const c of l)h=(h*31+c.charCodeAt(0))%360;return `<i class="tfdot" style="background:hsl(${h},55%,82%)"></i>`}return""};
 function optChips(gr,val,key){const items=gr.items||[];const big=items.length>8;
  return `${big?`<input class="tffind" type="search" data-ofind placeholder="Search ${esc(items.length)} ${esc(gr.name.toLowerCase())}…" aria-label="Search ${esc(gr.name)}">`:""}<div class="ochips">${items.map(v=>`<button type="button" class="ochip${v===val?" on":""}" data-a="tOpt" data-k="${esc(key)}" data-v="${esc(v)}">${tfDot(v,gr.name)}${esc(v)}${gr.prices&&+gr.prices[v]?` <small>+${money(gr.prices[v])}</small>`:""}</button>`).join("")}${val&&!items.includes(val)?`<button type="button" class="ochip on" data-a="tOpt" data-k="${esc(key)}" data-v="${esc(val)}">${esc(val)}</button>`:""}</div>${optAddHtml(gr,key)}`}
 const optSing=n=>String(n||"").toLowerCase().replace(/ies$/,"y").replace(/(ches|shes|sses|xes)$/,m=>m.slice(0,-2)).replace(/s$/,"");
