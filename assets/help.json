@@ -421,9 +421,9 @@
   {
    "id": "inbox",
    "q": "Where Do Requests From My Order Form Go?",
-   "a": "They land in your Inbox in Orders, saved to your Dream Cake Builder account. Open a request to read it and reply to the customer, then tap Make a Quote to copy everything over into a quote. You need to be signed in to see them.",
+   "a": "They land in Orders, on the first tab, Requests, saved to your Dream Cake Builder account. Open a request to read it and reply to the customer, then tap Make a Quote to copy everything into a quote, which then shows on the Quotes tab. The number beside Orders in the menu is how many new requests are waiting. Messages with customers are under Messages. You need to be signed in to see them.",
    "go": {
-    "label": "Open the Inbox",
+    "label": "Open Requests",
     "href": "/shop#requests"
    },
    "cat": "orders",
@@ -728,7 +728,7 @@
   {
    "id": "order-form",
    "q": "How Do I Add The Order Form To My Website?",
-   "a": "Open Order Form in the Orders app menu. It gives you a link to share and an embed code you can paste into an Embed or Custom HTML block on your own website. Requests customers send arrive in your Inbox, and you can reply to them there.",
+   "a": "Open Order Form in the Orders app menu. It gives you a link to share and an embed code you can paste into an Embed or Custom HTML block on your own website. Requests customers send arrive in the Requests tab in Orders, and you can reply to them there.",
    "go": {
     "label": "Open Order Form",
     "href": "/shop#reqform"
