@@ -23,6 +23,7 @@ h2{font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600;margin:0 0 
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 td,th{padding:6px 6px;border-bottom:1px solid #f3e3ec;text-align:left;white-space:nowrap}
+.pl td:first-child{white-space:normal}
 th{font-size:12px;color:#79536e;font-weight:600}
 td.n,th.n{text-align:right}
 tr.b td{font-weight:600;border-top:1px solid #c9a3b8}
@@ -56,7 +57,7 @@ fetch(SB+'/rest/v1/rpc/shop_books_share_get',{method:'POST',headers:{apikey:KEY,
   app.innerHTML=`<h1>${esc(d.biz||'Bakery Books')}</h1>
   <p class="sub">${esc(per.label||'Books')} · ${per.a>'0001'?esc(dt(per.a))+' to '+esc(dt(per.b)):'All time'}. Read-only copy made ${esc(new Date(d.made||j.created).toLocaleDateString())}; this link works until ${esc(new Date(j.expires).toLocaleDateString())}. Figures come from the business's own records in Dream Cake Builder. Not tax advice.</p>
   <div class="bar"><button class="p" id="pr">Print or Save as PDF</button><button id="dx">Download Expenses CSV</button><button id="ds">Download Sales CSV</button><button id="dm">Download By Month CSV</button></div>
-  <section class="c"><h2>Profit and Loss</h2><div class="tw"><table>${sumRows.map(([k,v])=>`<tr class="${/^(Gross|Net) profit/.test(k)?'b':''}"><td>${esc(k)}</td><td class="n ${v<0&&/Net/.test(k)?'neg':''}">${m(v)}</td></tr>`).join('')}</table></div>${P.other?`<p class="note" style="margin:6px 0 0">Income includes ${m(P.other)} of other income (not from orders).</p>`:''}</section>
+  <section class="c"><h2>Profit and Loss</h2><div class="tw"><table class="pl">${sumRows.map(([k,v])=>`<tr class="${/^(Gross|Net) profit/.test(k)?'b':''}"><td>${esc(k)}</td><td class="n ${v<0&&/Net/.test(k)?'neg':''}">${m(v)}</td></tr>`).join('')}</table></div>${P.other?`<p class="note" style="margin:6px 0 0">Income includes ${m(P.other)} of other income (not from orders).</p>`:''}</section>
   ${(d.months||[]).length?`<section class="c"><h2>By Month</h2>${table(['Month','Income','Cost of goods','Gross','Expenses','Mileage','Net','Sales tax'],d.months.map(r=>[mo(r[0]),...r.slice(1).map(Number)]),[1,2,3,4,5,6,7])}</section>`:''}
   ${(d.taxRates||[]).length?`<section class="c"><h2>Sales Tax by Rate</h2>${table(['Rate','Orders','Taxable sales','Tax'],d.taxRates.map(([k,s,t,c])=>[k,c,s,t]),[2,3])}</section>`:''}
   ${(d.taxMonths||[]).length?`<section class="c"><h2>Sales Tax by Month</h2>${table(['Month','Orders','Taxable sales','Tax'],d.taxMonths.map(([k,c,s,t])=>[mo(k),c,s,t]),[2,3])}</section>`:''}
