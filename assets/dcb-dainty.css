@@ -340,5 +340,5 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 }
 #abMsg .abnew{font-style:normal}
 /* phone header: the brand name fits beside the icons */
-@media (max-width:400px){#appbar .bn,.site-head .bn{font-size:16px!important;letter-spacing:-.2px}#appbar .tag,.site-head .tag{font-size:10.5px!important}}
+@media (max-width:400px){#appbar:has(#abMsg:not([hidden])) #abSearch{display:none!important}}
 #main .rqlive .btn,#main [data-a=rqCopy],#main [data-a=rqView]{border-radius:8px!important}
