@@ -94,6 +94,22 @@ body.hp{background-color:#fffaf9}
 .hshot{margin:0;position:relative}
 .hshot picture{display:block;border-radius:22px;overflow:hidden;border:1px solid #f0d6e2;background:#f5eef1;box-shadow:0 34px 70px -36px #4b103d77}
 .hshot img{width:100%;height:auto;display:block}
+.hdemo{position:absolute;inset:0;border-radius:22px;overflow:hidden;pointer-events:none}
+.hdemo .hs{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff7fa,#f6eef8);opacity:0;transition:opacity .7s ease;padding:4% 4% 9%}
+.hdemo .hs.on{opacity:1}
+.hdemo .hsimg{position:relative;display:block;max-width:100%;max-height:100%;height:100%;aspect-ratio:var(--ar);border-radius:10px;overflow:hidden;box-shadow:0 18px 40px -24px #4b103d88;background:#fff}
+.hdemo .hsimg img{width:100%;height:100%;object-fit:contain;display:block}
+.hdemo .hs.on .hsimg{animation:hzoom 3.4s ease-out both}
+@keyframes hzoom{from{transform:scale(.97)}to{transform:scale(1.015)}}
+.hdemo .tap{position:absolute;left:27.7%;top:93.8%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#c12c7e55;border:2px solid #fff;opacity:0}
+.hdemo .hs.on .tap{animation:htap 3.4s ease both}
+@keyframes htap{0%,45%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(.8)}85%,100%{opacity:0;transform:scale(1.6)}}
+.hcap{position:absolute;left:14px;top:14px;background:#fffffff2;color:var(--ink,#4b103d);font-size:13px;font-weight:500;border-radius:8px;padding:6px 11px;box-shadow:0 6px 16px -10px #4b103d66;transition:opacity .3s}
+.hdots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
+.hdots i{width:22px;height:4px;border-radius:3px;background:#ffffffaa;box-shadow:0 0 0 1px #c12c7e33;cursor:pointer}
+.hdots i.on{background:var(--rose,#c12c7e)}
+@media(max-width:899px){.hdemo{inset:8px;border-radius:26px}.hdemo .hs[data-i="1"],.hdemo .hs[data-i="2"]{padding:0}.hdemo .hs[data-i="1"] .hsimg,.hdemo .hs[data-i="2"] .hsimg{aspect-ratio:auto;width:100%;height:100%;border-radius:0;box-shadow:none}.hdemo .hs[data-i="1"] img{object-fit:cover;object-position:18% 78%}.hdemo .hs[data-i="2"] img{object-fit:cover;object-position:74% 50%}}
+@media (prefers-reduced-motion:reduce){.hdemo .hs.on .hsimg,.hdemo .hs.on .tap{animation:none}}
 .hshot figcaption{position:absolute;left:16px;bottom:16px;background:#fffffff2;color:var(--ink);font-size:13px;font-weight:600;border-radius:999px;padding:6px 13px;box-shadow:0 6px 16px -8px #4b103d55}
 @media(max-width:899px){.hshot{order:-1;max-width:420px;margin:0 auto;width:100%}.hshot picture{border-radius:34px;border:8px solid #2b1424}}
 /* hero cake */
@@ -213,6 +229,13 @@ body.hp{background-color:#fffaf9}
 @media(max-width:899px){.live .picker{order:2;margin-top:0}}
 .stage{position:relative;aspect-ratio:1;border-radius:28px;overflow:hidden;background:#efe4e6 url(assets/home/mascot-bg.png) center/210px auto repeat}
 .stage img.poster{width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+.tryit{grid-column:1/-1;margin-top:14px;background:#fff;border:1px solid var(--line,#f0dfe6);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ti-h b{display:block;font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:500}.ti-h span{font-size:13.5px;color:var(--muted,#8a6e7c)}
+.ti-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0}.ti-l{flex:0 0 64px;font-size:13px;color:var(--muted,#8a6e7c)}
+.ti-sw{display:flex;gap:8px;flex-wrap:wrap}.ti-sw button{width:30px;height:30px;border-radius:8px;border:1px solid #e7d3dd;background:var(--c);cursor:pointer;padding:0}.ti-sw button.on{outline:2px solid var(--rose,#c12c7e);outline-offset:2px}
+.ti-btns{display:flex;gap:8px;flex-wrap:wrap}.tryit .btn{min-height:36px;padding:6px 12px;font-size:14px}
+.ti-msg input{flex:1 1 160px;min-width:0;height:38px;border:1px solid #e7d3dd;border-radius:8px;padding:0 10px;font:inherit;font-size:14.5px}
+.ti-end{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line,#f0dfe6);padding-top:10px}.ti-say{font-size:13px;color:var(--rose-ink,#a01e65);min-height:1em}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .stage .play{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;box-shadow:0 10px 24px #c12c7e55}
 .stage.loading::after{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid #fff;border-top-color:var(--rose);animation:spin .9s linear infinite}
@@ -398,7 +421,14 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <div class="hcta"><a class="btn primary" href="beta#apply">★ Apply to Be a Beta Artist</a><a class="btn" href="studio.html">Try the Studio Free</a></div>
     <p class="alt">The Studio runs in your web browser on any phone or computer, with a free 15-minute preview and nothing to download. Not ready to apply? <a href="#launch-list" data-open-news>Get launch news by email</a>.</p>
    </div>
-   <figure class="hshot"><picture><source media="(max-width:899px)" srcset="assets/home/studio-hero-phone.webp?v=r2" type="image/webp"><source media="(max-width:899px)" srcset="assets/home/studio-hero-phone.jpg?v=r2"><source srcset="assets/home/studio-hero-desktop.webp?v=r2" type="image/webp"><img src="assets/home/studio-hero-desktop.jpg?v=r2" alt="Dream Cake Studio with the Blush Lambeth open: the 3D cake in the middle and the design tools beside it" width="1440" height="900" fetchpriority="high"></picture></figure>
+   <figure class="hshot"><picture><source media="(max-width:899px)" srcset="assets/home/studio-hero-phone.webp?v=r2" type="image/webp"><source media="(max-width:899px)" srcset="assets/home/studio-hero-phone.jpg?v=r2"><source srcset="assets/home/studio-hero-desktop.webp?v=r2" type="image/webp"><img src="assets/home/studio-hero-desktop.jpg?v=r2" alt="Dream Cake Studio with the Blush Lambeth open: the 3D cake in the middle and the design tools beside it" width="1440" height="900" fetchpriority="high"></picture><div class="hdemo" id="hdemo" aria-hidden="true">
+     <div class="hs" data-i="1"><span class="hsimg"><img data-src="assets/home/step-themes.webp" alt="" width="1000" height="621"></span></div>
+     <div class="hs" data-i="2"><span class="hsimg"><img data-src="assets/home/step-design.webp" alt="" width="1200" height="707"></span></div>
+     <div class="hs" data-i="3"><span class="hsimg"><img data-src="assets/home/step-proof.webp" alt="" width="800" height="918"></span></div>
+     <div class="hs" data-i="4"><span class="hsimg"><img data-src="assets/home/step-review.webp" alt="" width="600" height="1212"><i class="tap"></i></span></div>
+     <span class="hcap" id="hcap">Design Cakes in 3D</span>
+     <span class="hdots" id="hdots"><i></i><i></i><i></i><i></i><i></i></span>
+    </div></figure>
   </div>
  </section>
 
@@ -516,6 +546,14 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
    </div>
    <div class="picker" id="picker"><button type="button" data-k="sig_peony" class="on" aria-label="Show Coral Peony Cascade in 3D"><img src="assets/home/cakes/sig_peony.jpg?v=0ff06681fd" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_peony">Coral Peony Cascade</span></button><button type="button" data-k="sig_monogram" aria-label="Show Champagne Gold Art Deco in 3D"><img src="assets/home/cakes/sig_monogram.jpg?v=71185d74e7" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_monogram">Champagne Gold Art Deco</span></button><button type="button" data-k="sig_moneybag" aria-label="Show Money Bag Birthday in 3D"><img src="assets/home/cakes/sig_moneybag.jpg?v=d1a2860697" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_moneybag">Money Bag Birthday</span></button><button type="button" data-k="sig_cow" aria-label="Show Pink Bow Cow in 3D"><img src="assets/home/cakes/sig_cow.jpg?v=4fab6353e7" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_cow">Cartoon Cow Cake</span></button><button type="button" data-k="sig_ruffles" aria-label="Show Forever Ruffles in 3D"><img src="assets/home/cakes/sig_ruffles.jpg?v=ce49366d18" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_ruffles">Forever Eva | Ivory Ruffles</span></button><button type="button" data-k="sig_crawfish" aria-label="Show Crawfish Boil Pot in 3D"><img src="assets/home/cakes/sig_crawfish.jpg?v=9946254f2d" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_crawfish">Crawfish Boil Pot</span></button></div>
    <div class="stage" id="stage"><img class="poster" id="stagePoster" src="assets/home/cakes/sig_peony.jpg?v=0ff06681fd" alt="Coral Peony Cascade cake" width="640" height="640" loading="lazy"><span class="sr" id="stageName">Coral Peony Cascade</span><button class="btn primary play" id="stagePlay" type="button">Spin it in 3D</button><a class="btn open" id="stageOpen" href="studio.html?theme=sig_peony" style="display:none">Customize this cake</a></div>
+  <div class="tryit" id="tryit" aria-label="Make this cake yours">
+    <div class="ti-h"><b>Make It Yours</b><span>Change the real 3D cake above. Nothing to sign up for.</span></div>
+    <div class="ti-row"><span class="ti-l">Color</span><div class="ti-sw">
+     <button type="button" data-c="#f6c9d6" style="--c:#f6c9d6" aria-label="Blush"></button><button type="button" data-c="#cfe9dc" style="--c:#cfe9dc" aria-label="Mint"></button><button type="button" data-c="#ddd0ee" style="--c:#ddd0ee" aria-label="Lavender"></button><button type="button" data-c="#cfe2f3" style="--c:#cfe2f3" aria-label="Sky Blue"></button><button type="button" data-c="#fbf5ea" style="--c:#fbf5ea" aria-label="Ivory"></button><button type="button" data-c="#6b4430" style="--c:#6b4430" aria-label="Chocolate"></button></div></div>
+    <div class="ti-row"><span class="ti-l">Extras</span><div class="ti-btns"><button type="button" class="btn" data-x="drip">+ Gold Drip</button><button type="button" class="btn" data-x="tier">+ Add a Tier</button></div></div>
+    <form class="ti-row ti-msg" id="tiMsg"><span class="ti-l">Writing</span><input type="text" maxlength="24" placeholder="Happy Birthday Emma" aria-label="Words to pipe on the cake"><button type="submit" class="btn">Pipe It</button></form>
+    <div class="ti-end"><span id="tiSay" class="ti-say" aria-live="polite"></span><a class="btn primary" id="tiOpen" href="studio.html">Keep Designing This Cake →</a></div>
+   </div>
   </div>
  </section>
 
@@ -644,7 +682,31 @@ const CAKEV={"berry":"27e2f7a693","butterfly":"bb0d6f8024","cherry":"cee49f6540"
  const load=k=>{cur=k;const b=document.querySelector('#picker [data-k="'+k+'"]');document.querySelectorAll('#picker button').forEach(x=>x.classList.toggle('on',x===b));const n=b?b.querySelector('span').textContent:'';nm.textContent=n;poster.src='assets/home/cakes/'+k+'.jpg?v='+(CAKEV[k]||'');poster.alt=n+' cake';open.href='studio.html?theme='+k;if(fr){ready=false;poster.style.opacity='1';fr.style.opacity='0';st.classList.add('loading');fr.src='studio.html?theme='+k+'&view=1&wm=1'}};
  if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();make()}},{rootMargin:'900px 0px'});io.observe(st)}
  play.addEventListener('click',start);
+ window.__dcbStage={start,frame:()=>fr,isReady:()=>ready};
  document.getElementById('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;load(b.dataset.k);start()});
+})();
+// Hero walk-through: the real Studio, then pick a cake, make it theirs, send the proof, they tap Approve
+(function(){const d=document.getElementById('hdemo');if(!d)return;const S=[...d.querySelectorAll('.hs')],cap=document.getElementById('hcap'),dots=[...document.querySelectorAll('#hdots i')];
+ const C=['Design Cakes in 3D','1 · Start From a Cake','2 · Make It Theirs','3 · Send One Proof Link','4 · They Tap Approve'];
+ S.forEach(s=>{const im=s.querySelector('img');s.querySelector('.hsimg').style.setProperty('--ar',im.width+'/'+im.height)});
+ let i=0,t=null,loaded=false;const load=()=>{if(loaded)return;loaded=true;S.forEach(s=>{const im=s.querySelector('img');im.src=im.dataset.src})};
+ const go=n=>{i=n;S.forEach(s=>s.classList.toggle('on',+s.dataset.i===i));cap.textContent=C[i];dots.forEach((x,k)=>x.classList.toggle('on',k===i))};
+ const next=()=>{go((i+1)%C.length);t=setTimeout(next,i===0?3600:3400)};
+ dots.forEach((x,k)=>x.addEventListener('click',()=>{load();clearTimeout(t);go(k);t=setTimeout(next,6000)}));go(0);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ addEventListener('load',()=>setTimeout(()=>{load();if(!reduce)t=setTimeout(next,1800)},600));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(t)}else if(loaded&&!reduce){clearTimeout(t);t=setTimeout(next,2000)}});
+})();
+// Make It Yours: small changes sent straight into the live Studio frame (same site), no sign-up
+(function(){const box=document.getElementById('tryit');if(!box||!window.__dcbStage)return;const S=window.__dcbStage,say=document.getElementById('tiSay');let drip=false;
+ const ready=()=>new Promise(res=>{S.start();const t0=Date.now(),w=()=>{const f=S.frame();if(S.isReady()&&f&&f.contentWindow&&f.contentWindow.__dcsPiperDo)return res(f.contentWindow);if(Date.now()-t0>20000)return res(null);setTimeout(w,250)};w()});
+ const go=async(acts,msg)=>{say.textContent='Changing the cake…';const w=await ready();if(!w){say.textContent='The 3D cake is still loading. Try again in a moment.';return}try{await w.__dcsPiperDo(acts);say.textContent=msg;document.getElementById('stage').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){say.textContent='That one did not work. Try another.'}};
+ box.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),x=e.target.closest('[data-x]');
+  if(c){box.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b===c));go([1,2,3,4,5,6].map(t=>({do:'color',tier:t,color:c.dataset.c})),'New color on every tier.')}
+  else if(x&&x.dataset.x==='drip'){drip=!drip;x.textContent=drip?'− Gold Drip':'+ Gold Drip';go([{do:'drip',tier:1,on:drip,color:'#d4af37'}],drip?'Gold drip on the top tier.':'Drip taken off.')}
+  else if(x&&x.dataset.x==='tier')go([{do:'addTier'}],'Added a tier on top.')});
+ document.getElementById('tiMsg').addEventListener('submit',e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(v)go([{do:'message',text:v,color:'#c12c7e'}],'Piped on the cake.')});
+ document.getElementById('tiOpen').addEventListener('click',e=>{const f=S.frame();try{const code=f&&f.contentWindow&&f.contentWindow.__dcsCode&&f.contentWindow.__dcsCode();if(code){localStorage.setItem('dcs-open-code',code)}}catch(err){}});
 })();
 // real vs 3D compare
 (function(){const c=document.getElementById('cmp');if(!c)return;
