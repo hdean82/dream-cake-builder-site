@@ -920,7 +920,7 @@
   {
    "id": "bills",
    "q": "Can I keep track of bills I still need to pay?",
-   "a": "Yes. Bakery Books > Bills: add who you owe, the amount and the due date. The Overview shows bills due within 2 weeks. Mark Paid turns a bill into an expense, and a monthly bill adds next month's when you pay it.",
+   "a": "Yes. Bakery Books > Bills: add who you owe, the amount and the due date. The Overview shows bills due within 2 weeks. Mark Paid turns a bill into an expense, and a monthly bill adds next month's when you pay it. Bills due within 3 days also show under Needs You on Today.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -930,7 +930,7 @@
   {
    "id": "who-owes",
    "q": "How do I see who still owes me money?",
-   "a": "Bakery Books > Reports > Who Owes You lists booked orders with a balance, grouped by Event Passed, Event Within 7 Days and Later. Tap one to open the order and record a payment.",
+   "a": "Bakery Books > Reports > Who Owes You lists booked orders with a balance, grouped by Event Passed, Event Within 7 Days and Later. Tap one to open the order and record a payment. Each one with an email has a Remind button that opens a payment reminder email for you to check before it sends.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -970,7 +970,7 @@
   {
    "id": "budgets",
    "q": "Can I set a budget for ingredients or other spending?",
-   "a": "Yes. Bakery Books > Settings > Monthly Budgets: enter a monthly limit for any category. The Overview and Expenses tabs show a bar for each one, turning orange near the limit and red when you go over.",
+   "a": "Yes. Bakery Books > Settings > Monthly Budgets: enter a monthly limit for any category. The Overview and Expenses tabs show a bar for each one, turning orange near the limit and red when you go over. A category that goes over this month shows under Needs You on Today.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
