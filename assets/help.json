@@ -335,7 +335,7 @@
   {
    "id": "new-order",
    "q": "How Do I Create An Order Or A Quote?",
-   "a": "In Orders, tap New Order. The form shows one section at a time: Customer, Details, Items, Notes and Payments. Add the customer, the date, and the cake or other items, then Save. A quote becomes an order when your customer approves it or when you record a payment on it.",
+   "a": "In Orders, tap New Order. The form shows one section at a time: Customer, Event, Cake, Payments and Kitchen (prep steps and your private notes). Add the customer, the date, and the cake or other items, then Save. A quote becomes an order when your customer approves it or when you record a payment on it.",
    "go": {
     "label": "Start a New Order",
     "href": "/shop#new-order"

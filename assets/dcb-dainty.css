@@ -130,3 +130,30 @@ header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var
 
 /* Order form bar on phones (Dec 11, owner's screen recording): it stuck to the screen bottom and jumped as Safari's toolbar slid in and out. On phones it now sits still at the end of the form. */
 @media (max-width:900px){#main .oform>.sticky{position:static!important;bottom:auto!important;box-shadow:none!important;background:none!important;border-top:0!important;margin:12px 0 0!important;padding:0!important}}
+
+/* ---- Order form, soft and organized (Dec 11; owner picked 5 tabs, a slim Dot line and checkbox allergies) ---- */
+#main .oform>.card{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:14px 14px!important}
+#main .oform>.card h3{font-size:15.5px!important;font-weight:500!important}
+#main .oform .btn:not(.primary):not(.rose):not(.danger){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#main .oform .btn.primary{font-weight:500!important;box-shadow:none!important}
+#main .oform .lbl,#main .oform label{font-weight:400!important}
+/* Dot: one slim line, tap to see the list */
+#main .readycard.rcslim{padding:0!important;background:#fff!important;overflow:hidden}
+.readycard.rcslim>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer}
+.readycard.rcslim>summary::-webkit-details-marker{display:none}
+.readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:-6px 0!important;flex:none}
+.readycard.rcslim summary h3{font-size:14px!important;margin:0!important}
+.readycard.rcslim summary .hint{font-size:12.5px!important;margin:0!important}
+.readycard.rcslim .rc-chev{flex:none;width:8px;height:8px;border-right:1.6px solid #c98aab;border-bottom:1.6px solid #c98aab;transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
+.readycard.rcslim[open] .rc-chev{transform:rotate(45deg)}
+.readycard.rcslim .rc-l{margin:0 12px!important}
+.readycard.rcslim .rc-foot{display:flex;align-items:center;gap:10px;padding:8px 12px 10px}
+.readycard.rcslim .rc-foot .note{margin:0;font-size:11.5px;flex:1}
+/* Allergies: a tidy two-column checklist */
+.alchk{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:6px 0 2px}
+.alchk button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;color:var(--ink,#4b103d);cursor:pointer}
+.alchk button i{flex:none;width:16px;height:16px;border:1.5px solid #d9b7c8;border-radius:4px;background:#fff;position:relative}
+.alchk button.on i{background:var(--rose,#c12c7e);border-color:var(--rose,#c12c7e)}
+.alchk button.on i::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.alchk button:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:4px}
+#main .oform .seg button{border-radius:8px!important}#main .oform .seg{border-radius:10px!important}
