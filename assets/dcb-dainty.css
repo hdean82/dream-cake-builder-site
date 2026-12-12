@@ -325,3 +325,8 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 #main .optlist .trash svg{width:15px!important;height:15px!important}
 #main form.addbar input{min-height:38px!important;font-size:14px!important}
 #main form.addbar .btn{min-height:38px!important;border-radius:8px!important}
+/* small status tags: soft corners, never round pills */
+#appbar .cc,.cc,#main .pill,#main .reqtag,#main .rfbadge,#main .tpill,#main .status{border-radius:6px!important}
+#side .btn:not(.primary):not(.rose):not(.danger):not(.on){background:#fff!important;border:1px solid #ecdbe5!important;box-shadow:none!important;color:#6d1f4f!important;font-weight:500!important}
+/* page tabs fit a phone width more often */
+@media (max-width:480px){#main .mtabs{gap:10px!important}#main .mtabs button{font-size:13.5px!important}}
