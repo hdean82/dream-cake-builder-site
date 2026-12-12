@@ -158,8 +158,10 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
   const REACT = /^(ok+|okay|k+|kk|cool|nice|wow|omg|bruh|bro|yay|yep|yup|nope|nah|hmm+|huh|ty|thx|thanks|thank you|👍|❤️|🥰|😍|🙏|💕)[\s!.?]*$/i;
   const LAUGHS = ["I'll take that giggle as a tip. The star kind, obviously. What are we making?", "Careful, if I laugh too hard I start piping on my own. What can I help with?", "That cracked my frosting a little. Okay, back to business, what do you need?", "Ha! You're a sweet one. Want to tackle an order or a cake design next?", "Glad I could add some sprinkles to your day. What's next on your list?", "Rosie snorted so hard she dropped a petal. What can I help you whip up?", "Laughing is basically a free crumb coat for the soul. Anything I can help with?", "Dot says that was a ten out of ten dots. Need a hand with anything?"];
   const REACTS = ["Sweet. What should we work on next?", "You got it. Need anything else squeezed out of me?", "Piped and done. What's next?", "Happy to help, that's what this bag is for. Anything else?", "Ready when you are. Ask me anything about cakes or the app."];
-  let qN = 0;
-  function quick(q) { const t = q.trim(); const pick = a => a[(qN++ + Math.floor(Math.random() * a.length)) % a.length]; if (LAUGH.test(t)) return pick(LAUGHS); if (REACT.test(t) && hist.length) return pick(REACTS); return ''; }
+  const BAGS = new Map();
+  // Deal lines like a shuffled deck, so the same one never comes back until all the others have been used.
+  const pick = a => { let b = BAGS.get(a); if (!b || !b.length) { const last = b && b.last; b = a.slice().sort(() => Math.random() - .5); if (b[0] === last) b.push(b.shift()); BAGS.set(a, b); } const x = b.shift(); b.last = x; return x; };
+  function quick(q) { const t = q.trim(); if (LAUGH.test(t)) return pick(LAUGHS); if (REACT.test(t) && hist.length) return pick(REACTS); return ''; }
   async function ask(q) {
     q = String(q || '').trim(); if (!q || busy) return;
     { const fun = quick(q); if (fun) { input.value = ''; add('u', esc(q)); add('p', esc(fun)); hist.push({ role: 'user', text: q }, { role: 'piper', text: fun }); save(); return; } }
