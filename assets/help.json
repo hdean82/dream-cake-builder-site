@@ -1086,6 +1086,46 @@
     "label": "Open Bakery Books",
     "href": "/shop#money"
    }
+  },
+  {
+   "id": "accounts",
+   "q": "How do I track what's in my bank, cash and Venmo?",
+   "a": "Bakery Books > Accounts > Add an Account: name it, pick the type (Bank Account, Cash, Payment App, Credit Card or Loan) and enter what's in it today (for a card or loan, what you owe). Under Where Payments Land, pick which account each payment method goes into (Venmo to your Venmo account, and so on). Expenses get a Paid From choice and other income a Went Into choice. Use Move Money Between Accounts for things like Venmo to your bank or paying off the card.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "balance-sheet",
+   "q": "Where is my balance sheet?",
+   "a": "Once you add your accounts, Bakery Books > Accounts and Reports show a Balance Sheet: what you have (each account plus what customers owe you), what you owe (cards, loans and unpaid bills), and what the business is worth.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "reconcile",
+   "q": "How do I reconcile my bank account?",
+   "a": "Bakery Books > Accounts > Reconcile beside the account. Enter your statement's end date and ending balance (or the balance owed for a card), then tick each item that shows on the statement. When the difference reaches $0.00, tap Finish Reconcile. Anything on the statement that's missing, add first as an expense, income or a payment on its order.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "helpers-1099",
+   "q": "Do I need to send a 1099 to someone I paid?",
+   "a": "Bakery Books > Reports > Helpers You Paid lists people you pay for work: anyone you mark as a helper, plus expenses in a Contract Labor category. It flags anyone paid enough that a form 1099-NEC is usually needed ($600 for 2025, $2,000 for 2026), leaving out money sent by card or payment app. Piper can't give tax advice, so check with your tax professional.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
   }
  ]
 }

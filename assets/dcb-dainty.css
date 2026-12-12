@@ -579,3 +579,10 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .card.rcfilled{border-color:#4fb39a!important}
 #main .yoyt{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}#main .yoyt th,#main .yoyt td{padding:4px 6px;border-bottom:1px solid var(--line,#f3e3ec);text-align:right}#main .yoyt th:first-child,#main .yoyt td:first-child{text-align:left}#main .yoyt th{font-weight:600;color:#6b5a63;font-size:12px}#main .yoyt tr.fut td{color:#b9a9b2}
 #main .yoy .up{color:#177d4f;font-size:12px}#main .yoy .down{color:#b3261e;font-size:12px}
+
+/* Bakery Books round 10 (Dec 12): accounts, balance sheet, reconcile, helpers */
+#main .bs .bsh{font-weight:600;font-size:12.5px;color:#8a6a7a;margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+#main .acrow .rowi .v{white-space:nowrap}
+#main .ptag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:6px;background:#fde7f1;color:#a3235f;vertical-align:1px}#main .ptag.warn{background:#fff1d6;color:#8a5a00}
+#main .rec .inamt{color:#177d4f}
+#main .hlpadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#main .hlpadd select{font-size:13px;padding:5px 8px;border:1px solid var(--line,#ead6e1);border-radius:8px;background:#fff;max-width:220px}
