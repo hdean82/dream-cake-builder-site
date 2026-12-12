@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "items": [
   {
    "id": "sign-in",
@@ -456,6 +456,16 @@
    },
    "cat": "money",
    "guide": "pay"
+  },
+  {
+   "id": "refund-customer",
+   "q": "How do I refund a customer, or give a refund or store credit?",
+   "a": "Open the order and go to the Payments tab. Next to the payment, tap ↩ Refund. Type the amount (it can be part of the payment) and a reason if you like. If they paid online by card, this sends the money back to their card right away and can't be undone. If they paid another way (cash, Venmo, Zelle), send it back yourself and this records it so the balance and your totals stay right. Turn on Save It as Store Credit Instead to keep it for their next order (good for 1 year), and tick the email box to let the customer know their refund is on its way. A payment entered by mistake is different: use ✕ Remove on it instead.",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   },
+   "cat": "money"
   },
   {
    "id": "deposit-full",
