@@ -2179,12 +2179,12 @@ window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.d
 function rfLink(){const b=RQ.biz||{},x=RFI>=0&&(S.reqForms||[])[RFI];return b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}${x&&x.key?"&form="+x.key:""}`:""}
 // Order form stats: opened, started and sent in the last 30 days.
 var RFSTATS=null,rfStatsBusy=false;
-function rfStatsHtml(){const t=RFSTATS||{};if(!(+t.opens||+t.sends))return "";const rate=+t.opens?Math.round(100*(+t.sends||0)/+t.opens):0;return `<span class="rfst" title="Last 30 days"><b>${+t.opens||0}</b> Opened</span><span class="rfst"><b>${+t.starts||0}</b> Started</span><span class="rfst"><b>${+t.sends||0}</b> Sent</span>${+t.opens>=5?`<span class="rfst note">${rate}% Sent It</span>`:""}<span class="note">Last 30 Days</span>`}
+function rfStatsHtml(){const t=RFSTATS||{};if(!(+t.opens||+t.sends))return "";const rate=+t.opens?Math.round(100*(+t.sends||0)/+t.opens):0,cell=(n,l)=>`<span class="rfnum"><b>${n}</b><small>${l}</small></span>`;return `<span class="rfnums" title="Last 30 days">${cell(+t.opens||0,"Opened")}${cell(+t.starts||0,"Started")}${cell(+t.sends||0,"Sent")}${+t.opens>=5?cell(rate+"%","Sent It"):""}</span><span class="note rfn30">Last 30 Days</span>`}
 async function rfStatsLoad(){if(rfStatsBusy||RFSTATS)return;rfStatsBusy=true;try{RFSTATS=await api("/rest/v1/rpc/shop_form_stats",{method:"POST",body:{p_days:30}})||{};const el=$("rfStats");if(el)el.innerHTML=rfStatsHtml()}catch{}rfStatsBusy=false}
 function rfFormCreate(){if(!rfAddon()){toast("Extra forms come with the Business plan");return}const n=String(prompt("Name your new form, like Wedding Cakes or Cupcakes","")||"").trim().slice(0,60);if(!n)return
   S.reqForms=S.reqForms||[];const base=clone(rfCfg());base.secs=(base.secs||[]).map(s=>({...s,id:"s"+uid(),qs:(s.qs||[]).map(q=>({...q,id:"q"+uid()}))}));let key=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,24)||"form";while(S.reqForms.some(x=>x.key===key))key+="-"+Math.floor(Math.random()*90+10);
   S.reqForms.push({id:uid(),key,name:n,cfg:base});RFI=S.reqForms.length-1;save();rfImgSent={};render();toast(`“${n}” made from a copy of your current form. Change anything you like`);return}
-function rfFormSwitch(){const L=S.reqForms||[];if(!L.length)return rfAddon()?`<button type="button" class="rqpill" data-a="rfFormNew">+ New Form</button>`:"";
+function rfFormSwitch(){const L=S.reqForms||[];if(!L.length)return rfAddon()?`<button type="button" class="rqpill" data-a="rfFormNew">＋ New Form</button>`:"";
  return `<span class="rfforms"><label class="rfformsel"><span>Editing</span><select id="rfFormSel" aria-label="Which order form you're editing"><option value="-1"${RFI<0?" selected":""}>Main Form</option>${L.map((x,i)=>`<option value="${i}"${RFI===i?" selected":""}>${esc(x.name||"Form "+(i+2))}</option>`).join("")}${L.length<5&&rfAddon()?`<option value="new">+ New Form</option>`:""}</select></label>${RFI>=0?`<button type="button" class="rqpill" data-a="rfFormRename">Rename</button><button type="button" class="rqpill" data-a="rfFormDel">Delete</button>`:""}</span>`}
 document.addEventListener("change",e=>{if(e.target.id!=="rfFormSel")return;const v=e.target.value;
  if(v==="new"){e.target.value=String(RFI);rfFormCreate();return}
@@ -5628,6 +5628,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=41">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=42">
 </body>
 </html>

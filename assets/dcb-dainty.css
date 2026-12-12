@@ -447,3 +447,19 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
  .site-head .pph-btn.dock{width:34px;height:34px;margin:0}
  .site-head .pph-btn.dock img{width:32px!important;height:32px!important}
 }
+/* Order Form live strip (Dec 12) */
+.rfstat.rqstrip{display:grid!important;grid-template-columns:1fr auto;gap:10px 8px;padding:12px!important;border-radius:10px!important}
+.rfstat .rqlive{font-size:14px;font-weight:500}
+.rfstat .rfstats{grid-column:1/-1;display:block!important}
+.rfnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border:1px solid var(--line,#eedfe6);border-radius:8px;overflow:hidden}
+.rfnum{display:flex;flex-direction:column;align-items:center;padding:7px 4px;min-width:0}
+.rfnum+.rfnum{border-left:1px solid var(--line,#eedfe6)}
+.rfnum b{font-size:16px;font-weight:600;color:#4b103d;line-height:1.1}
+.rfnum small{font-size:11.5px;color:#8a7a80;white-space:nowrap}
+.rfn30{display:block;font-size:11.5px!important;margin-top:4px;text-align:right}
+.rfstat .rqstripa{grid-column:1/-1;display:flex!important;gap:8px;align-items:center;flex-wrap:nowrap}
+.rfstat .rqpill{height:34px;padding:0 12px!important;font-size:13.5px!important;font-weight:500!important;background:#fff!important;border:1px solid var(--line,#eedfe6)!important;border-radius:8px!important;color:#4b103d!important;white-space:nowrap}
+.rfstat .rqpill.pri{background:#c12c7e!important;border-color:#c12c7e!important;color:#fff!important}
+.rfstat .rqpill svg{width:15px;height:15px}
+.rfstat .rfonsw{margin-left:auto}
+.rfstat>.rqpill,.rfstat>button[data-a=rfFormNew]{height:30px;font-size:13px!important}
