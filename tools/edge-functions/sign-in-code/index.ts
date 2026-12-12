@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     kicker: "Your Ideas Are Calling.",
     title: "Your Sign-In Code",
     body: `<p style="margin:0 0 6px">Type this code on the sign-in page. It works once and expires soon.</p>
-<div style="margin:16px 0 4px;padding:16px;border:1px solid #e6c7df;border-radius:14px;background:#fff8fb;text-align:center;font-size:34px;line-height:1.1;letter-spacing:8px;font-weight:bold;color:#472417;font-family:'Courier New',monospace">${code}</div>
+<div style="margin:16px 0 4px;padding:16px;border:1px solid #eed3e3;border-radius:10px;background:#fff4ed;text-align:center;font-size:34px;line-height:1.1;letter-spacing:8px;font-weight:bold;color:#4b103d;font-family:'Courier New',monospace">${code}</div>
 <p style="margin:14px 0 0">On this same device? You can tap the button instead.</p>`,
     button: link ? ["Sign Me In", link] : undefined,
     after: dcbBox("Didn't ask for this? You can ignore this email. Never share this code with anyone, including someone saying they're from Dream Cake Builder."),
