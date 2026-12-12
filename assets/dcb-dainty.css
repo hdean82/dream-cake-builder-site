@@ -435,3 +435,15 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 @media(max-width:900px){.rfprev.show .rfpvclose{display:inline-flex;margin-right:8px;border-radius:8px!important}}
 .rfcssin textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;box-sizing:border-box}
 .rffield .rfset>summary::before,.rffield .rfset>summary::after{content:none!important}
+/* Public header on phones: room for bell, Piper and menu (Dec 12) */
+.site-head details.menu{border:0!important;box-shadow:none!important;background:none!important}
+@media(max-width:480px){
+ .site-head .head-in{gap:8px!important;padding:0 12px!important}
+ .site-head .brand{min-width:0;flex:1 1 auto;overflow:hidden}
+ .site-head .brand img{width:30px!important;height:30px!important}
+ .site-head .brand .bt{min-width:0;overflow:hidden}
+ .site-head .brand .bn{font-size:15.5px!important}
+ .site-head .dcb-bell>button,.site-head .menu summary{width:36px!important;height:36px!important}
+ .site-head .pph-btn.dock{width:34px;height:34px;margin:0}
+ .site-head .pph-btn.dock img{width:32px!important;height:32px!important}
+}

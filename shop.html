@@ -1268,7 +1268,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m50" defer></script>
+<script src="assets/dcb-site.js?v=m51" defer></script>
 
 <script>
 {
@@ -3012,7 +3012,7 @@ function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(t
  </details>${clear.length?`<div class="card allclear"><h3>All Clear</h3><ul>${clear.map(([t,e])=>`<li><b>${esc(t)}</b><span>${esc(e)}</span></li>`).join("")}</ul></div>`:""}${piperCard()}</div>`;
 }
 // Piper, the AI helper, on Today: one true tip a day and a way to ask her anything (assets/piper-help.js opens the chat).
-const PIPER_TIPS=[["Short on time? Under an order's items, Add a Rush Fee remembers your last amount.","How do I add a rush fee?"],["Recording a payment on a quote turns it into a confirmed order.","How do I record a payment?"],["Customers can tick Optional Add-Ons right on their quote link.","Can customers choose add-ons on a quote?"],["A quote about to expire? Extend 3 Days is on its Customer Link card.","My quote is about to expire. Can I extend it?"],["Allergies you note on an order are saved to that customer for next time.","Where do I note allergies?"],["The Production tab shows your whole week with prep steps you can tick off.","What is the Production tab?"],["Gift Vouchers can be used as a payment method on any order.","How do gift vouchers work?"],["In the Studio, I can turn a cake photo into a 3D head start.","How do I start a cake from a photo?"]];
+const PIPER_TIPS=[["Short on time? Under an order's items, Add a Rush Fee remembers your last amount. Because rush jobs should rise to the occasion.","How do I add a rush fee?"],["Recording a payment on a quote turns it into a confirmed order. Sweet, right?","How do I record a payment?"],["Customers can tick Optional Add-Ons right on their quote link. A little extra sprinkle never hurt.","Can customers choose add-ons on a quote?"],["Quote going stale? Extend 3 Days is on its Customer Link card. Fresher than day-old bread.","My quote is about to expire. Can I extend it?"],["Allergies you note on an order are saved to that customer for next time.","Where do I note allergies?"],["The Production tab lays out your whole week, layer by layer, with prep steps to tick off.","What is the Production tab?"],["Gift Vouchers work as a payment on any order. The gift that keeps on frosting.","How do gift vouchers work?"],["In the Studio, hand me a cake photo and I'll pipe up a 3D head start. Piece of cake.","How do I start a cake from a photo?"]];
 /* Piper's Morning Rundown (Dec 11): a few plain sentences built from the orders, no AI call. Read Aloud uses the browser's own voice. */
 function rundownText(today,handoffs,expiring,tasks){const tom=addDays(today,1),L=[],nm=o=>String(o.customer||"a customer").split(/\s+/)[0],tm=o=>o.time?" at "+o.time:"";
  const tod=handoffs.filter(o=>o.date===today),tmw=handoffs.filter(o=>o.date===tom);
@@ -5628,6 +5628,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=40">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=41">
 </body>
 </html>

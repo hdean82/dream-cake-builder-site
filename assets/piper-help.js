@@ -144,16 +144,16 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
   // Piper's 60-second tour for new artists: four short steps, written here (no AI call), each with a button that takes them there.
   const TOUR = [
-    ["Here's the 60-second tour. Step 1 of 4: design a cake in 3D. In the Studio, pick a Starter Cake, start from a blank cake, or hand me a cake photo and I'll build a head start for you to finish.", 'studio-start'],
-    ['Step 2 of 4: show your client. Send the design link from the Studio. They turn the cake on their phone and tap Approve Design or Request Changes. They do not need an account.', ''],
-    ['Step 3 of 4: take the order. In Orders, tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order.', 'new-order'],
-    ["Step 4 of 4: ask me anything. Tap me on any page and type a how-to question. In the Studio I can also change the cake for you. Try: add pink roses to the top tier. I'm an AI, so I can be wrong, and you can always send the team a message from the Contact page.", '']];
+    ["Here's the 60-second tour, fresh out of the oven. Step 1 of 4: design a cake in 3D. In the Studio, pick a Starter Cake, start from a blank cake, or hand me a cake photo and I'll pipe up a head start for you to finish.", 'studio-start'],
+    ['Step 2 of 4: show your client. Send the design link from the Studio. They spin the cake on their phone and tap Approve Design or Request Changes. No account needed. Easy as pie, and we\'re a cake site.', ''],
+    ['Step 3 of 4: take the order. In Orders, tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order. That\'s the icing on the cake.', 'new-order'],
+    ["Step 4 of 4: ask me anything. Tap me on any page and type a how-to question. In the Studio I can also change the cake for you. Try: add pink roses to the top tier (Rosie will be thrilled). I'm an AI, so I can be wrong, and you can always send the team a message from the Contact page.", '']];
   async function tour(i) { await loadHelp(); const s = TOUR[i]; if (!s) return; add('p', esc(s[0]) + (s[1] ? goBtn([s[1]]) : '') + (i < TOUR.length - 1 ? (s[1] ? '' : '<br>') + '<button type="button" class="pph-tour" data-step="' + (i + 1) + '">Next Step</button>' : '')); save(); }
   async function ask(q) {
     q = String(q || '').trim(); if (q.length < 3 || busy) return;
     busy = true; send.disabled = true; input.value = '';
     add('u', esc(q)); const wait = add('p', '<span class="pph-dots" aria-label="Piper is thinking"><i></i><i></i><i></i></span>');
-    const slow = setTimeout(() => { if (wait.querySelector('.pph-dots')) { const n = document.createElement('span'); n.style.cssText = 'display:block;margin-top:6px;font-size:12.5px;color:#7a5a70'; n.textContent = 'Still thinking. Bigger questions take a few more seconds.'; wait.appendChild(n); log.scrollTop = log.scrollHeight; } }, 7000);
+    const slow = setTimeout(() => { if (wait.querySelector('.pph-dots')) { const n = document.createElement('span'); n.style.cssText = 'display:block;margin-top:6px;font-size:12.5px;color:#7a5a70'; n.textContent = 'Still mixing. Bigger questions need a few more seconds in the oven.'; wait.appendChild(n); log.scrollTop = log.scrollHeight; } }, 7000);
     await loadHelp();
     const tk = await token();
     let html = '', rateId = 0;
@@ -229,7 +229,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
       if (back && !back.hidden) return;
       localStorage.setItem(k, '1');
       const g = document.createElement('div'); g.className = 'pph-greet'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'A hello from Piper');
-      g.innerHTML = `<div class="gh"><img src="${FACE}" alt=""><div><b>Hi, I'm Piper!</b><span>Your AI Helper</span></div></div><p>I answer how-to questions on every page, and in the Studio I can turn a cake photo into a 3D head start. Want a quick look around?</p><div class="gb"><button type="button" class="pri" data-g="tour">Take the 60-Second Tour</button>${inStudio ? '<button type="button" data-g="photo">Start From a Photo</button>' : '<button type="button" data-g="studio">Start a Cake</button>'}<button type="button" class="txt" data-g="no">Not Now</button></div>`;
+      g.innerHTML = `<div class="gh"><img src="${FACE}" alt=""><div><b>Hi, I'm Piper!</b><span>Your AI Helper</span></div></div><p>I'm a piping bag full of answers. Ask me how-tos on any page, and in the Studio I can turn a cake photo into a 3D head start. Want a quick look around?</p><div class="gb"><button type="button" class="pri" data-g="tour">Take the 60-Second Tour</button>${inStudio ? '<button type="button" data-g="photo">Start From a Photo</button>' : '<button type="button" data-g="studio">Start a Cake</button>'}<button type="button" class="txt" data-g="no">Not Now</button></div>`;
       document.body.appendChild(g); document.querySelectorAll('.pph-hi').forEach(x => x.remove());
       g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.g; g.remove();
         if (a === 'tour') { open(); tour(0); } else if (a === 'studio') location.href = '/studio'; else if (a === 'photo') { const t = document.querySelector('.tab[data-tab="tiers"]'); if (t) t.click(); const u = document.getElementById('aiBtn') || document.querySelector('.aicard .btn.primary'); if (u) u.click(); } });
@@ -250,7 +250,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     back.querySelector('form').addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
     let old = null; try { old = JSON.parse(sessionStorage.getItem('pph-chat') || 'null'); } catch (e) {}
     if (old && Array.isArray(old.m) && old.m.length > 1) { old.m.forEach(([c, html]) => { if (!/pph-dots/.test(html)) add(c === 'u' ? 'u' : 'p', html); }); (old.h || []).forEach(x => hist.push(x)); log.querySelectorAll('.pph-rate').forEach(r => { if (r.querySelector('button')) r.remove(); }); log.querySelectorAll('.pph-do,.pph-say').forEach(b => b.remove()); return; }
-    add('p', "Hi, I'm Piper! Ask me anything, or pick one:");
+    add('p', "Hi, I'm Piper! Freshly filled and ready. Ask me anything, or pick one:");
     const sug = document.createElement('div'); sug.className = 'pph-sug'; log.appendChild(sug);
     { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Give Me the 60-Second Tour'; b.onclick = () => tour(0); sug.appendChild(b); }
     loadHelp().then(() => { const p = location.pathname, TABS = { tiers: ['piper-photo', 'studio-tiers'], frost: ['studio-frost', 'studio-fondant'], fx: ['studio-effects', 'studio-frost'], decor: ['studio-decor', 'piper-toppers'], msg: ['studio-message', 'studio-reference'], scene: ['studio-scene', 'studio-approve'], layers: ['studio-layers', 'studio-approve'] }, tabNow = (document.querySelector('.tab.on') || {}).dataset, pick = /studio/.test(p) ? (TABS[tabNow && tabNow.tab] || ['piper-photo', 'studio-start']) : /shop/.test(p) ? ['new-order', 'quote-invoice', 'record-payment'] : ['piper', 'studio-preview', 'sign-in'];
@@ -270,7 +270,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     if (!back) build();
     const view = b.classList.contains('st') && document.getElementById('view');
     if (view) { view.appendChild(b); ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation())); } else { b.classList.remove('st'); document.body.appendChild(b); }
-    try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
+    try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Sweet Little Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
     // Phones: Piper sits in the page header beside the menu instead of floating over the page (owner, Dec 12: floating she blocked buttons and moved while scrolling).
     const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const phone = matchMedia('(max-width:820px)').matches; const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
       if (phone && host && host.parentNode) { if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
