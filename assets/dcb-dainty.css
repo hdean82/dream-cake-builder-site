@@ -367,3 +367,12 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 .cins .cinsli svg{width:17px;height:17px;flex:none;color:#c0397f;margin-top:1px}
 .cins .cinsli .tfdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.1)}
 .cins .cinsli .nw{white-space:nowrap;display:inline-block;margin-right:10px}
+/* Customer Portal card buttons (Dec 12) */
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtns .btn{display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px!important;border-radius:8px!important;font-size:14px!important;font-weight:500!important;padding:0 10px!important}
+.pbtns .btn svg{width:16px;height:16px;flex:none}
+.pbtns .btn:only-child{grid-column:1/-1}
+.linkbtn.poff{display:inline-block;margin:10px 0 0;font-size:13px;color:#b23a3a!important;text-decoration:none!important}
+.pfind{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #f0e3ea}
+.pfind>div{flex:1;min-width:0}.pfind b{display:block;font-size:14px;font-weight:500}.pfind .note{display:block;font-size:12.5px;margin-top:2px}
+.pfind .btn{display:flex!important;align-items:center;gap:5px;flex:none;border-radius:8px!important}.pfind .btn svg{width:14px;height:14px}
