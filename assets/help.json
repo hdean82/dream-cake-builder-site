@@ -900,7 +900,7 @@
   {
    "id": "import-expenses",
    "q": "Can I bring in expenses from my bank, card or QuickBooks?",
-   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Only money going out is listed, each with a guessed category you can change, and anything that matches an expense you already have is unticked. Nothing is saved until you tap Add.",
+   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -991,6 +991,16 @@
    "id": "order-profit",
    "q": "How do I see how much I made on each order?",
    "a": "Bakery Books > Reports > Profit by Order shows each order's sale minus its item costs, any expense you linked to that order (tap + Link an Order when you add an expense) and its delivery mileage, with the percent kept. The accountant download includes Profit by Order too.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "next-30",
+   "q": "How much money will I have over the next month?",
+   "a": "The Bakery Books Overview shows Next 30 Days for the current month: balances still owed on booked orders coming up, minus unpaid bills and monthly repeating expenses, and what would be left over if everyone pays on time.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
