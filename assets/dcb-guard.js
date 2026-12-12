@@ -23,7 +23,10 @@
     } catch (e) { /* the form still works; the server decides */ }
   }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const BOX = { request: 'cfReq', contact: 'cfContact', beta: 'cfBeta' };
   async function pass(form) {
+    // never mounted (a returning visitor tapped straight through without typing): start the check now
+    if (wid[form] == null && BOX[form] && document.getElementById(BOX[form])) await mount(document.getElementById(BOX[form]), form);
     let t = tok[form] || '';
     for (let i = 0; i < 50 && !t && window.turnstile && wid[form] != null; i++) { await sleep(200); t = tok[form] || window.turnstile.getResponse(wid[form]) || ''; }
     if (!t && window.turnstile && wid[form] != null) throw new Error('Tap the “I’m not a robot” box just above the button, then send again.');

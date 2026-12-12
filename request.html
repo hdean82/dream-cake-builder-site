@@ -161,7 +161,7 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
 
 <footer class="site-foot"><div class="foot-in"><span>Order requests powered by <a href="index.html">Dream Cake Builder</a>.</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 
-<script src="assets/dcb-guard.js" defer></script>
+<script src="assets/dcb-guard.js?v=2" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfReq');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'request')});</script>
 <script src="assets/dcb-site.js?v=m69" defer></script>
 <script>
@@ -364,7 +364,7 @@ document.addEventListener('submit',async e=>{
   setTimeout(()=>{const d=app.querySelector('.done');try{(d||app).scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}sizeUp()},120);
   setTimeout(confetti,500);
   if(go)setTimeout(()=>{try{window.top.location.href=go}catch(e){location.href=go}},2500);
- }catch(err){m.className='msg';m.textContent=/fully booked/i.test(err.message)?'That date is fully booked. Please pick another date.':/too many/i.test(err.message)?'You have sent a few requests already. Please wait a little and try again.':/not taking/i.test(err.message)?'This shop is not taking requests right now.':'We couldn’t send your request. Please check your connection and try again.';btn.disabled=false;btn.textContent='Send My Request'}
+ }catch(err){m.className='msg';m.textContent=/robot/i.test(err.message||'')?err.message:/fully booked/i.test(err.message)?'That date is fully booked. Please pick another date.':/too many/i.test(err.message)?'You have sent a few requests already. Please wait a little and try again.':/not taking/i.test(err.message)?'This shop is not taking requests right now.':'We couldn’t send your request. Please check your connection and try again.';btn.disabled=false;btn.textContent='Send My Request'}
  finally{busy=false}
 });
 

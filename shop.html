@@ -4991,7 +4991,7 @@ const snap=()=>{undoSnap=clone(S)};
 const move=(arr,i,d)=>{const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
 
 let navDepth=0;
-function go(r){const same=route===r;if(r!=="items")MI=null;route=r;editType=null;editTpl=null;try{if(same)history.replaceState(null,"","#"+r);else{history.pushState(null,"","#"+r);navDepth++}}catch(e){location.hash=r}const run=()=>{RF_GOING=true;render();$("main").scrollTop=0;window.scrollTo(0,0);setTimeout(()=>{RF_GOING=false},300)};(!same&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)?document.startViewTransition(run):run()}
+function go(r){const same=route===r;if(r!=="items")MI=null;route=r;editType=null;editTpl=null;try{if(same)history.replaceState(null,"","#"+r);else{history.pushState(null,"","#"+r);navDepth++}}catch(e){location.hash=r}let ran=false;const run=()=>{if(ran)return;ran=true;RF_GOING=true;render();$("main").scrollTop=0;window.scrollTo(0,0);setTimeout(()=>{RF_GOING=false},300)};if(!same&&document.startViewTransition&&!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){try{const vt=document.startViewTransition(run);[vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}))}catch(e){run()}setTimeout(run,250)}else run()}
 
 const goNow=go;go=function(r){if(DIRTY&&r!==route&&SAVE_PAGES.has(route)){askLeave(()=>goNow(r));return}goNow(r)};
 /* ---------- events ---------- */
