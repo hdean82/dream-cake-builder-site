@@ -956,6 +956,46 @@
     "label": "Open Bakery Books",
     "href": "/shop#money"
    }
+  },
+  {
+   "id": "edit-expense",
+   "q": "How do I fix or find an expense?",
+   "a": "On Bakery Books > Expenses, tap the pencil on any expense to change the amount, date, category, who you paid, or add a receipt photo, then Save. The Search All Expenses box looks through every expense you've ever added, not just this month.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "budgets",
+   "q": "Can I set a budget for ingredients or other spending?",
+   "a": "Yes. Bakery Books > Settings > Monthly Budgets: enter a monthly limit for any category. The Overview and Expenses tabs show a bar for each one, turning orange near the limit and red when you go over.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "quarterly-tax",
+   "q": "Will it remind me about quarterly taxes?",
+   "a": "If you set a Tax Set-Aside percent in Bakery Books > Settings, the Overview shows a reminder 30 days before the usual US quarterly estimated tax dates (April 15, June 15, September 15, January 15) with your set-aside for that stretch. Turn it off with Remind Me Before Quarterly Tax Dates. Piper can't tell you what you owe; ask your tax professional.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "order-profit",
+   "q": "How do I see how much I made on each order?",
+   "a": "Bakery Books > Reports > Profit by Order shows each order's sale minus its item costs, any expense you linked to that order (tap + Link an Order when you add an expense) and its delivery mileage, with the percent kept. The accountant download includes Profit by Order too.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
   }
  ]
 }

@@ -554,3 +554,11 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 /* Bakery Books round 3 (Dec 12) */
 #main .argrp{margin:6px 0 4px}#main .argrp .kv.tot{border-top:0;padding-top:4px}#main .kv .neg,#main span.neg{color:#b3261e}
 #main .rowi .btn.sm{flex:none;margin-left:6px;padding:4px 8px;font-size:12px}
+
+/* Bakery Books round 4 (Dec 12) */
+#main .expedit{border:1px solid #ecd3e0;border-radius:8px;padding:10px;margin:6px 0;background:#fffafc}
+#main .expq{flex:1 1 160px;max-width:240px;font-size:13px;padding:6px 8px;border:1px solid var(--line,#ead6e1);border-radius:8px;background:#fff}
+#main .bud{margin:0 0 8px}#main .bud .kv{border:0;padding:2px 0}
+#main .budbar{height:6px;border-radius:4px;background:#f6e3ee;overflow:hidden}#main .budbar i{display:block;height:100%;background:#4fb39a;border-radius:4px}#main .budbar i.near{background:#e8a23a}#main .budbar i.over{background:#d9455f}
+#main .budin{width:110px;font-size:13px;padding:4px 6px;border:1px solid var(--line,#ead6e1);border-radius:8px;text-align:right}
+#main .card.qtr{border-color:#f0c6da;background:#fff7fb}
