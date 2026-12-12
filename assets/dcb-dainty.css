@@ -550,3 +550,7 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .impd{display:block;color:#6b5a63;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #main .impchk>span{min-width:0}
 #main .impl select{max-width:42%;font-size:12.5px;padding:4px 6px;border:1px solid var(--line,#ead6e1);border-radius:8px;background:#fff}
+
+/* Bakery Books round 3 (Dec 12) */
+#main .argrp{margin:6px 0 4px}#main .argrp .kv.tot{border-top:0;padding-top:4px}#main .kv .neg,#main span.neg{color:#b3261e}
+#main .rowi .btn.sm{flex:none;margin-left:6px;padding:4px 8px;font-size:12px}

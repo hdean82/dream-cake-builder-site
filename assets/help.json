@@ -906,6 +906,56 @@
     "label": "Open Bakery Books",
     "href": "/shop#money"
    }
+  },
+  {
+   "id": "other-income",
+   "q": "How do I record money that isn't from an order, like a class or a tip?",
+   "a": "Go to Bakery Books > Income and add it with a category (set your categories in Bakery Books > Settings). It counts in Money In, your profit, the Profit & Loss and the accountant download. Order payments are still recorded on each order.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "bills",
+   "q": "Can I keep track of bills I still need to pay?",
+   "a": "Yes. Bakery Books > Bills: add who you owe, the amount and the due date. The Overview shows bills due within 2 weeks. Mark Paid turns a bill into an expense, and a monthly bill adds next month's when you pay it.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "who-owes",
+   "q": "How do I see who still owes me money?",
+   "a": "Bakery Books > Reports > Who Owes You lists booked orders with a balance, grouped by Event Passed, Event Within 7 Days and Later. Tap one to open the order and record a payment.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "tax-aside",
+   "q": "How much should I set aside for taxes?",
+   "a": "In Bakery Books > Settings > Tax Set-Aside, enter the percent of profit you want to put away and the Overview shows the amount each month. Piper can't tell you the right percent; ask your tax professional.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "vendors",
+   "q": "Can I see where I spend the most?",
+   "a": "Fill in Paid To when you add an expense or a bill. Bakery Books > Reports > Top Vendors then shows who you spend the most with, and the accountant download includes it.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
   }
  ]
 }
