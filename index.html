@@ -110,6 +110,19 @@ body.hp{background-color:#fffaf9}
 .hdots i.on{background:var(--rose,#c12c7e)}
 @media(max-width:899px){.hdemo{inset:8px;border-radius:26px}.hdemo .hs[data-i="1"],.hdemo .hs[data-i="2"]{padding:0}.hdemo .hs[data-i="1"] .hsimg,.hdemo .hs[data-i="2"] .hsimg{aspect-ratio:auto;width:100%;height:100%;border-radius:0;box-shadow:none}.hdemo .hs[data-i="1"] img{object-fit:cover;object-position:18% 78%}.hdemo .hs[data-i="2"] img{object-fit:cover;object-position:74% 50%}}
 @media (prefers-reduced-motion:reduce){.hdemo .hs.on .hsimg,.hdemo .hs.on .tap{animation:none}}
+.oneway{padding:56px 0}.oneway h2{text-align:center;margin-left:auto!important;margin-right:auto!important;max-width:none!important}.oneway .lede{text-align:center;margin:6px auto 22px;max-width:560px}
+.owgrid{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:820px){.owgrid{grid-template-columns:1fr 1fr}}
+.owcol{background:#fff;border:1px solid #f0dfe6;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.owh{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:19px;margin-bottom:4px}
+.owcol.old{background:#faf7f8}.owcol.old .owh{color:#8a7a80}
+.bub{max-width:82%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.35}
+.bub.l{align-self:flex-start;background:#ece7ea;color:#3d3438;border-bottom-left-radius:4px}
+.bub.r{align-self:flex-end;background:#d9e8ff;color:#1f3a5c;border-bottom-right-radius:4px}
+.owfoot{margin:6px 0 0;font-size:13px;color:#8a7a80}
+.owsteps{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:12px}
+.owsteps li{display:flex;gap:12px;align-items:flex-start}.owsteps li>span{flex:none;width:28px;height:28px;border-radius:8px;background:#fdeaf3;color:#c12c7e;display:grid;place-items:center;font-weight:600;font-size:14px}
+.owsteps b{display:block;font-weight:500;font-size:15.5px}.owsteps small{display:block;color:#8a6e7c;font-size:13.5px}
+.owcol.new .btn{align-self:flex-start;margin-top:auto}
 .hshot figcaption{position:absolute;left:16px;bottom:16px;background:#fffffff2;color:var(--ink);font-size:13px;font-weight:600;border-radius:999px;padding:6px 13px;box-shadow:0 6px 16px -8px #4b103d55}
 @media(max-width:899px){.hshot{order:-1;max-width:420px;margin:0 auto;width:100%}.hshot picture{border-radius:34px;border:8px solid #2b1424}}
 /* hero cake */
@@ -438,8 +451,8 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
    <p class="lede">Tap a step to see it. This is exactly what you and your clients will see.</p>
    <div class="hw">
     <div class="hwtabs" role="tablist" aria-label="How it works">
-     <button type="button" role="tab" id="hwt0" aria-controls="hwp0" aria-selected="true" class="on"><span class="n">1</span><span class="tx"><b>Design it in 3D</b><span>Pick a theme, start blank, or upload a cake photo and let Piper, our AI cake helper, draft it. Then shape every tier, swag and flower.</span></span><i class="bar"></i></button>
-     <button type="button" role="tab" id="hwt1" aria-controls="hwp1" aria-selected="false" tabindex="-1"><span class="n">2</span><span class="tx"><b>Send one link</b><span>Your client turns the cake on their phone and taps Approve. No account needed.</span></span><i class="bar"></i></button>
+     <button type="button" role="tab" id="hwt0" aria-controls="hwp0" aria-selected="true" class="on"><span class="n">1</span><span class="tx"><b>Design It in 3D</b><span>Pick a theme, start blank, or upload a cake photo and let Piper, our AI cake helper, draft it. Then shape every tier, swag and flower.</span></span><i class="bar"></i></button>
+     <button type="button" role="tab" id="hwt1" aria-controls="hwp1" aria-selected="false" tabindex="-1"><span class="n">2</span><span class="tx"><b>Send One Link</b><span>Your client turns the cake on their phone and taps Approve. No account needed.</span></span><i class="bar"></i></button>
      <button type="button" role="tab" id="hwt2" aria-controls="hwp2" aria-selected="false" tabindex="-1"><span class="n">3</span><span class="tx"><b>Bake with a plan</b><span>Every yes becomes a one-page proof with sizes, servings, flavors and colors.</span></span><i class="bar"></i></button>
     </div>
     <div class="hwstage">
@@ -553,6 +566,34 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <div class="ti-row"><span class="ti-l">Extras</span><div class="ti-btns"><button type="button" class="btn" data-x="drip">+ Gold Drip</button><button type="button" class="btn" data-x="tier">+ Add a Tier</button></div></div>
     <form class="ti-row ti-msg" id="tiMsg"><span class="ti-l">Writing</span><input type="text" maxlength="24" placeholder="Happy Birthday Emma" aria-label="Words to pipe on the cake"><button type="submit" class="btn">Pipe It</button></form>
     <div class="ti-end"><span id="tiSay" class="ti-say" aria-live="polite"></span><a class="btn primary" id="tiOpen" href="studio.html">Keep Designing This Cake →</a></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="oneway" id="one-link" aria-labelledby="owT">
+  <div class="wrap">
+   <h2 id="owT">From a Pile of Texts to One Link</h2>
+   <p class="lede">The cake is the fun part. The back-and-forth is what eats your evenings.</p>
+   <div class="owgrid">
+    <div class="owcol old"><b class="owh">The Usual Way</b>
+     <div class="bub l">Hi! Can you do a cake like this? 📷</div>
+     <div class="bub r">Sure! How many people, and what date?</div>
+     <div class="bub l">Like 30? Wait which picture did I send</div>
+     <div class="bub r">The pink one? Do you want ribbons or pearls?</div>
+     <div class="bub l">Both?? Can you draw it so I can show my mom</div>
+     <div class="bub r">Deposit is $60, Venmo or Zelle</div>
+     <div class="bub l">Oh is it due now? What was the total again</div>
+     <p class="owfoot">Days of messages, a sketch, a screenshot of the price, and a date written on a sticky note.</p>
+    </div>
+    <div class="owcol new"><b class="owh">With Dream Cake Builder</b>
+     <ol class="owsteps">
+      <li><span>1</span><div><b>Design It in 3D</b><small>Or hand Piper their photo for a head start.</small></div></li>
+      <li><span>2</span><div><b>Send One Link</b><small>Their cake, the price, the date and your terms on one page.</small></div></li>
+      <li><span>3</span><div><b>They Spin It, Sign and Pay</b><small>From their phone. No account, no app.</small></div></li>
+      <li><span>4</span><div><b>It's Booked</b><small>On your calendar, with reminders that send themselves.</small></div></li>
+     </ol>
+     <a class="btn primary" href="studio.html">Try the Studio Free</a>
+    </div>
    </div>
   </div>
  </section>
