@@ -342,3 +342,9 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 /* phone header: the brand name fits beside the icons */
 @media (max-width:400px){#appbar:has(#abMsg:not([hidden])) #abSearch{display:none!important}}
 #main .rqlive .btn,#main [data-a=rqCopy],#main [data-a=rqView]{border-radius:8px!important}
+/* Getting to Know: plain lines instead of boxes and chips (Dec 12) */
+.cins .cinsl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 2px;font-size:14px}
+.cins .cinsl dt{color:#8a7380;font-size:13px}
+.cins .cinsl dd{margin:0;color:#3d2433}
+.cins .cnext2{margin-top:10px!important}
+.cnotes.alwarn{color:#a0283c;font-weight:500;margin:0}
