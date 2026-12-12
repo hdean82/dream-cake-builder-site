@@ -844,7 +844,7 @@
   {
    "id": "event-planner",
    "q": "How Do I Add an Event Planner or a Supplier?",
-   "a": "In Customers, tap + Add Customer. At the top under Who Is This?, pick Customer, Customer & Planner, Event Planner or Supplier. Event planners get their own Event Planners tab, and a Customer & Planner shows in both lists so they can still order cakes. Picking Supplier moves the contact to the Suppliers tab. You can change it later with Edit.",
+   "a": "In Customers, tap + Add Customer. At the top, Who Is This? lets you pick Customer, Event Planner or Supplier. Event planners live on their own Event Planners tab with a purple tag, and they can still order cakes: find them by name on the order form and their orders show on their page. Picking Supplier moves the contact to the Suppliers tab. You can change it later with Edit.",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
