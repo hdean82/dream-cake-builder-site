@@ -180,3 +180,9 @@ header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var
 .card.rffold{padding:2px 14px!important}
 .card.rffold>summary b{font-family:var(--serif,Fraunces,Georgia,serif);font-size:16px}
 .rfgrp>summary small{text-transform:none!important}
+
+/* ---- Orders app everywhere (Dec 11): white cards with a hairline, white hairline secondary buttons; pink only for the main action ---- */
+#main .card:not(.readycard):not(.monthcard):not(.empty):not(.rfpro){background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#main .btn:not(.primary):not(.rose):not(.danger):not(.on){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#main .btn:not(.primary):not(.rose):not(.danger):not(.on):hover{border-color:var(--rose)!important;color:var(--rose-ink)!important}
+#main .card.empty{background:#fff!important;border:1px dashed #ecd5e0!important;box-shadow:none!important}
