@@ -22,7 +22,7 @@ const dayKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "America
 let helpCache: { at: number; items: any[] } | null = null;
 async function help() {
   if (helpCache && Date.now() - helpCache.at < 300_000) return helpCache.items;
-  const r = await fetch(SITE + "/assets/help.json", { signal: AbortSignal.timeout(10000) });
+  const r = await fetch(SITE + "/assets/help.json?t=" + Math.floor(Date.now() / 300_000), { signal: AbortSignal.timeout(10000), cache: "no-store" });
   const j = await r.json();
   helpCache = { at: Date.now(), items: Array.isArray(j.items) ? j.items : [] };
   return helpCache.items;
