@@ -48,6 +48,7 @@
 
   // inside the Orders app (shop.html#orders → #calendar …) sections switch with the same soft fade
   if (document.startViewTransition && !calm) {
+    let vtBusy = false;
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href*="#"]');
       if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -56,11 +57,19 @@
       const id = decodeURIComponent(u.hash.slice(1));
       if (!id || u.hash === location.hash || document.getElementById(id)) return; // real in-page anchors just scroll
       e.preventDefault();
-      document.startViewTransition(() => new Promise(done => {
-        addEventListener('hashchange', () => requestAnimationFrame(done), { once: true });
-        setTimeout(done, 400);
-        location.hash = u.hash;
-      }));
+      if (vtBusy) { location.hash = u.hash; return; } // a fade is already running: just switch, no second fade
+      vtBusy = true;
+      try {
+        const vt = document.startViewTransition(() => new Promise(done => {
+          addEventListener('hashchange', () => requestAnimationFrame(done), { once: true });
+          setTimeout(done, 400);
+          location.hash = u.hash;
+        }));
+        const free = () => { vtBusy = false; };
+        vt.finished.then(free, free);
+        vt.ready.catch(() => {});
+        vt.updateCallbackDone.catch(() => {});
+      } catch (err) { vtBusy = false; location.hash = u.hash; }
     });
   }
 
