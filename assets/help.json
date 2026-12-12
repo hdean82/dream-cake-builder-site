@@ -92,13 +92,13 @@
   {
    "id": "ask-piper",
    "q": "What Can Piper Help Me With?",
-   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders, or a general cake question. When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot change your orders or your account. In the Studio she gets a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, she gets its dates, items and amounts, never your customer's name or contact details. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. You can ask her 30 questions a day.",
+   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders, a general cake question, or a question about running your cake business (captions, customer messages, pricing strategy, slow seasons). When you are signed in she answers in her own words, using these Quick Answers. She is an AI, so she can be wrong, she cannot change your orders or your account. In the Studio she gets a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, she gets its dates, items and amounts, never your customer's name or contact details. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. You can ask her 30 questions a day.",
    "cat": "piper"
   },
   {
    "id": "piper-smart",
    "q": "What Kinds Of Questions Can I Ask Piper?",
-   "a": "Two kinds. Ask how to do anything in Dream Cake Builder and she answers from her Quick Answers. Or ask a cake question, like how many dowels a three-tier needs, how much buttercream to make, how far ahead to bake, or how to price a wedding cake, and she gives general cake advice the way an experienced decorator would. She is an AI, so treat her numbers as starting points and check anything about allergies or food safety against your local rules.",
+   "a": "Three kinds. Ask how to do anything in Dream Cake Builder and she answers from her Quick Answers. Ask a cake question, like how many dowels a three-tier needs, how much buttercream to make or how far ahead to bake, and she gives general cake advice like an experienced decorator. Or ask about running your cake business: Instagram captions, post ideas, how to word a reply to a tricky customer, raising your prices, slow-season ideas or working with event planners, and she gives practical business tips. She is an AI, so treat her numbers as starting points, and for taxes, licenses or contracts she will point you to a local professional.",
    "cat": "piper"
   },
   {
@@ -652,12 +652,48 @@
   {
    "id": "booked-waitlist",
    "q": "How Do I Stop Taking Orders On A Full Day?",
-   "a": "On the Order Form page in Orders, set how many confirmed orders you take per day (there is a per week limit too). Once a day reaches that number it shows as Booked on your order form, and customers can join the waitlist for that date instead of ordering. Leave it blank for no limit.",
+   "a": "Open Order Form in Orders, then on the Fields tab tap Edit on Event Date. Under How Many Cakes You Can Take, set Per Day and Per Week. Once a day reaches that number it shows as Booked on your order form, and customers can join the waitlist for that date instead. Leave them blank for no limit. To block a vacation or holiday instead, use Block Off Days on the Calendar.",
    "go": {
     "label": "Open Order Form",
     "href": "/shop#reqform"
    },
    "cat": "kitchen"
+  },
+  {
+   "id": "block-days",
+   "q": "How Do I Block Off Days I Can't Take Orders?",
+   "a": "Open Calendar in Orders and tap Block Off Days. Pick From and, for more than one day, To. Choose why (Holiday, Personal, Fully Booked or Other), add a note if you like, then tap Block These Days. Customers can't pick those dates on your order form. Your blocked days are listed underneath with a Remove link.",
+   "go": {
+    "label": "Open the Calendar",
+    "href": "/shop#calendar"
+   },
+   "cat": "kitchen"
+  },
+  {
+   "id": "export-books",
+   "q": "Can I Export My Orders to QuickBooks or a Spreadsheet?",
+   "a": "There is no direct QuickBooks button. On the Money page in Orders, Download For Your Bookkeeping gives spreadsheet files (CSV) of your orders, payments, expenses and mileage. They open in Excel, Numbers or Google Sheets, and QuickBooks can import them. Customers can be downloaded from Customers with Export to a Spreadsheet.",
+   "go": {
+    "label": "Open Money",
+    "href": "/shop#money"
+   },
+   "cat": "money"
+  },
+  {
+   "id": "form-when",
+   "q": "How Do I Ask a Question Only Sometimes, Like Only for Delivery?",
+   "a": "On the Order Form's Questions tab, each section has Who Sees This Section: Everyone, Delivery Orders Only, or Optional Extra They Can Add (they tick a box to add it, like matching cupcakes). For a single question, tap + Only Ask This Sometimes under it and pick when to ask, for example only when they pick Delivery, or only if an earlier yes or no question was answered Yes.",
+   "go": {
+    "label": "Open the Order Form",
+    "href": "/shop#reqform"
+   },
+   "cat": "setup"
+  },
+  {
+   "id": "biz-help",
+   "q": "Can Piper Help With Marketing and Running My Business?",
+   "a": "Yes. Ask Piper for Instagram or Facebook captions, post ideas for a holiday, how to word a reply to a customer who wants a discount, how to raise your prices, ideas for a slow month, or how to work with event planners. She gives practical tips you can use right away. For taxes, licenses, cottage food rules or contracts she will tell you what to ask and suggest a local professional, since rules vary by state.",
+   "cat": "piper"
   },
   {
    "id": "food-labels",
@@ -703,7 +739,7 @@
   {
    "id": "order-form-edit",
    "q": "How Do I Change What My Order Form Asks?",
-   "a": "Open Order Form in Orders and choose what customers see when they ask you for a cake. The preview updates as you type. The same page can make an Instagram post or story image with your link and a QR code on it, ready to download and share. Colors, layout and photos for the form are under Branding, in Order Form Look.",
+   "a": "Open Order Form in Orders. It has four tabs. Fields: pick Off, Show or Required for each box (name, date, servings, budget and so on), tap Edit to rename one, and open Top of the Form for the heading and intro. Questions: add your own sections and questions, or pick a ready-made one like Flavors & Fillings or Allergies from the Add a Section list. Look: colors, fonts, photos and how the form works. Share: your form link, the website code and a social image. On a phone, tap the pink Preview button to see it like your customers do.",
    "go": {
     "label": "Open Order Form",
     "href": "/shop#reqform"
