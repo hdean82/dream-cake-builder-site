@@ -1854,11 +1854,12 @@ let calBlockKind="holiday";
 function offRanges(list){const s=[...list].sort(),out=[];for(const k of s){const g=out[out.length-1];if(g){const n=new Date(g[g.length-1]+"T00:00");n.setDate(n.getDate()+1);if(isoD(n)===k&&offInfo(k).kind[0]===offInfo(g[0]).kind[0]){g.push(k);continue}}out.push([k])}return out}
 function calBlockCard(){const k=calSel,off=(S.settings.daysOff||[]).includes(k);
  if(off){const{kind,note}=offInfo(k);return `<div class="card white calblk"><h3>Blocked</h3><p class="cbtag" style="--c:${kind[2]}"><i></i>${esc(kind[1])}${note?` · ${esc(note)}`:""}</p><p class="hint">Customers can't pick this date on your order form.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="calBlockEdit" data-d="${k}">Change</button><button class="btn sm" data-a="calUnblock" data-d="${k}">Unblock${(()=>{const g=offRanges(S.settings.daysOff||[]).find(g=>g.includes(k));return g&&g.length>1?" This Day":""})()}</button>${(()=>{const g=offRanges(S.settings.daysOff||[]).find(g=>g.includes(k));return g&&g.length>1?`<button class="btn sm" data-a="offDel" data-v="${g.join(",")}">Unblock All ${g.length} Days</button>`:""})()}</div></div>`}
- return `<div class="card white calblk"><h3>Block Out Days</h3><p class="hint">Blocked days show on your calendar and can't be picked on your order form.</p>
- <div class="seg" role="radiogroup" aria-label="Why">${OFF_KINDS.map(([v,l,c])=>`<button type="button" role="radio" aria-checked="${calBlockKind===v}" class="${calBlockKind===v?"on":""}" data-a="calBlockKind" data-v="${v}"><i class="dot" style="background:${c}"></i>${l}</button>`).join("")}</div>
- <div class="field"><label for="cbNote">Note <span class="note">optional, only you see it</span></label><input type="text" id="cbNote" maxlength="80" placeholder="${calBlockKind==="holiday"?"e.g. Christmas":calBlockKind==="personal"?"e.g. Family trip":calBlockKind==="booked"?"e.g. Wedding fair":"Reason"}"></div>
- <div class="field"><label for="cbTo">Through <span class="note">optional, for a stretch like the 12th through the 19th</span></label><input type="date" id="cbTo" min="${k}"></div>
- <button class="btn primary wide" data-a="calBlock">Block ${esc(new Date(k+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</button></div>`}
+ const today=isoD(new Date()),up=offRanges((S.settings.daysOff||[]).filter(x=>x>=today)),f=x=>new Date(x+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+ return `<div class="card white calblk"><div class="offrow"><label>From<input type="date" id="cbFrom" value="${esc(k>=today?k:today)}" min="${today}"></label><label><span>To <span class="note">(Optional)</span></span><input type="date" id="cbTo" min="${today}"></label></div>
+ <div class="offrow" style="margin-top:8px"><label>Why<select id="cbKind">${OFF_KINDS.map(([v,l])=>`<option value="${v}"${calBlockKind===v?" selected":""}>${v==="booked"?"Fully Booked":l}</option>`).join("")}</select></label><label><span>Note <span class="note">(Optional)</span></span><input type="text" id="cbNote" maxlength="80" placeholder="e.g. Vacation"></label></div>
+ <button class="btn primary wide" data-a="calBlock" style="margin-top:10px">Block These Days</button>
+ <p class="note" style="margin:6px 0 0">One day? Leave To empty. Customers can't pick blocked days on your order form.</p>
+ ${up.length?`<span class="lbl" style="margin-top:12px">Blocked Days Coming Up</span><ul class="offlist">${up.map(g=>`<li><span><i class="dot" style="background:${offInfo(g[0]).kind[2]}"></i> ${esc(g.length>1?f(g[0])+" – "+f(g[g.length-1]):new Date(g[0]+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}${offInfo(g[0]).note?` · ${esc(offInfo(g[0]).note)}`:""}</span><button class="linkbtn" data-a="offDel" data-v="${g.join(",")}">Remove</button></li>`).join("")}</ul>`:""}</div>`}
 function sideCalendar(){
  const list=ordersOn(calSel),d=new Date(calSel+"T00:00"),y=calCur.getFullYear(),m=calCur.getMonth();
  const mo=S.orders.filter(o=>{if(!o.date)return false;const x=new Date(o.date+"T00:00");return x.getFullYear()===y&&x.getMonth()===m&&o.status!=="Cancelled"});
@@ -1867,7 +1868,7 @@ function sideCalendar(){
  ${list.length?`<div class="rows">${list.map(o=>{const e=evt(o.eventId);return `<button class="rowi" data-a="calPeek" data-id="${esc(o.id)}"><span class="bd"><span class="t">${esc(o.time?t12(o.time)+" · ":"")}${esc(o.customer)}</span><br><span class="d"><i class="dot" style="background:${esc(e?.color||"#ccc")};width:9px;height:9px"></i> ${esc(e?.name||"")} · ${esc(o.status)}</span>${o.handoff==="Delivered"&&o.address?`<br><span class="d">Delivery: ${esc(o.address)}${o.dlvWho==="other"&&(o.dlvName||o.dlvPhone)?` · Contact ${esc([o.dlvName,o.dlvPhone].filter(Boolean).join(" "))}`:""}</span>`:""}</span><span class="v">${money(totals(o).total)}</span></button>`}).join("")}</div>`:`<p class="hint">Nothing booked this day.</p>`}
  <button class="btn wide" data-a="calNew" style="margin-top:8px">+ Order on this day</button></div>
  <div class="card white"><h3>${esc(calCur.toLocaleDateString(undefined,{month:"long"}))} at a glance</h3><div class="big">${money(tot)}</div><p class="hint">booked across ${mo.length} order${mo.length===1?"":"s"}</p><div class="kv"><span>Balances still due</span><span>${money(bal)}</span></div></div>
- <details class="calfold" data-keep="calblock"${OPEN.has("calblock")?" open":""}><summary>Block Out Days<small>Holidays, time off, fully booked</small></summary>${calBlockCard()}</details>
+ <details class="calfold" data-keep="calblock"${OPEN.has("calblock")?" open":""}><summary>Block Off Days<small>Vacations, holidays, fully booked</small></summary>${calBlockCard()}</details>
  <details class="calfold" data-keep="calsync"${OPEN.has("calsync")?" open":""}><summary>Sync to My Phone<small>Google, Apple or Outlook</small></summary>${calFeedCard()}</details>
  <details class="calfold" data-keep="calkey"${OPEN.has("calkey")?" open":""}><summary>What the Colors Mean</summary><div class="card white"><div class="legend">${S.events.map(e=>`<span><i class="dot" style="background:${esc(e.color)}"></i>${esc(e.name)}</span>`).join("")}</div><p class="hint" style="margin:8px 0 0">Striped days are blocked: ${OFF_KINDS.map(([v,l,c])=>`<b style="color:${c}">${l}</b>`).join(", ")}. <b>Full</b> means the day is fully booked.</p></div></details>`;
 }
@@ -4844,7 +4845,7 @@ document.addEventListener("click",e=>{
   case"fqDel":{snap();S.formQ.splice(i,1);save();render();toast("Question deleted",true);break}
   case"fqUp":{move(S.formQ,i,-1);save();render();break}
   case"calBlockKind":calBlockKind=b.dataset.v;side();break;
-  case"calBlock":{const from=calSel,to=($("cbTo")&&$("cbTo").value)||from,note=(($("cbNote")&&$("cbNote").value)||"").trim().slice(0,80);if(to<from){toast("The end date is before the start");break}
+  case"calBlock":{const from=($("cbFrom")&&$("cbFrom").value)||calSel,to=($("cbTo")&&$("cbTo").value)||from;if($("cbKind"))calBlockKind=$("cbKind").value;const note=(($("cbNote")&&$("cbNote").value)||"").trim().slice(0,80);if(to<from){toast("The end date is before the start");break}
    const days=[];const d=new Date(from+"T00:00"),end=new Date(to+"T00:00");while(d<=end&&days.length<92){days.push(isoD(d));d.setDate(d.getDate()+1)}
    S.settings.offInfo=S.settings.offInfo||{};days.forEach(k=>{if(!S.settings.daysOff.includes(k))S.settings.daysOff.push(k);S.settings.offInfo[k]={kind:calBlockKind,note}});
    const busy=days.filter(k=>ordersOn(k).some(o=>o.status!=="Cancelled")).length;save();render();toast(`${days.length>1?days.length+" days":"Day"} blocked${busy?`. ${busy} of them already ${busy>1?"have":"has"} orders`:""}`);break}
@@ -5638,6 +5639,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=50">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=51">
 </body>
 </html>
