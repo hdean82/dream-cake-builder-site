@@ -407,3 +407,31 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 .rfsd label.grow{grid-column:1/-1}
 .rfsd input,.rfsd select,.rfseason>input[type=text]{height:36px!important;min-height:36px!important;padding:4px 8px!important;font-size:14px!important;border-radius:8px!important;width:100%!important;box-sizing:border-box;min-width:0}
 .rfsd label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;min-width:0}
+/* Order Form page reorganized (Dec 12) */
+.rfst{display:inline-flex;border:1px solid var(--line,#eedfe6);border-radius:8px;overflow:hidden;background:#fff;flex:none}
+.rfst button{border:0;background:none;padding:6px 9px;font:500 12.5px/1.1 inherit;color:#7a6670;cursor:pointer;min-height:30px}
+.rfst button+button{border-left:1px solid var(--line,#eedfe6)}
+.rfst button.on{background:#fdeaf3;color:#a3236b}
+.rffield .rfset>summary{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:#a3236b;list-style:none;cursor:pointer}
+.rffield .rfset>summary::-webkit-details-marker{display:none}
+.rfaddl{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line,#eedfe6);border-radius:8px;overflow:hidden}
+.rfaddl.two{grid-template-columns:1fr}
+.rfaddl button{border:0;border-bottom:1px solid var(--line,#eedfe6);background:#fff;text-align:left;padding:9px 10px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.rfaddl:not(.two) button:nth-child(odd){border-right:1px solid var(--line,#eedfe6)}
+.rfaddl button b{display:block;font-size:13.5px;font-weight:500}
+.rfaddl button small{display:block;font-size:12px;color:#8a7a80;margin-top:2px}
+.rfaddl button:hover{background:#fff7fb}
+.qlib .chips{display:grid;grid-template-columns:1fr 1fr;gap:0!important;border:1px solid var(--line,#eedfe6);border-radius:8px;overflow:hidden}
+.qlib .chips .chip{border:0!important;border-bottom:1px solid var(--line,#eedfe6)!important;border-radius:0!important;background:#fff!important;justify-content:flex-start;text-align:left;font-size:13px!important;padding:8px 10px!important;margin:0!important}
+.rfonsw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.rfpvfab{display:none}
+@media(max-width:900px){
+ .rftabs button.rfpvtab{display:none!important}
+ .rfpvfab{display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:#c12c7e;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:500 14px/1 inherit;box-shadow:0 6px 16px -6px #4b103d88}
+ .rfpvfab.hide{display:none!important}
+ body:has(.savebar.dirty:not([hidden])) .rfpvfab{bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+.rfpvclose{display:none}
+@media(max-width:900px){.rfprev.show .rfpvclose{display:inline-flex;margin-right:8px;border-radius:8px!important}}
+.rfcssin textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;box-sizing:border-box}
+.rffield .rfset>summary::before,.rffield .rfset>summary::after{content:none!important}
