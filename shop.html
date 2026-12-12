@@ -1488,7 +1488,7 @@ const EICON={"📄": "<svg class=\"ei\" viewBox=\"0 0 24 24\" fill=\"none\" stro
 // Swap emoji at the start of buttons and links for matching line icons, so the app has one icon style.
 let ICQ=0;new MutationObserver(()=>{if(ICQ)return;ICQ=requestAnimationFrame(()=>{ICQ=0;try{iconize()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});
 function iconize(root){(root||document).querySelectorAll("button,a,summary,.chip").forEach(el=>{const n=el.firstChild;if(!n||n.nodeType!==3)return;const t=n.nodeValue.replace(/^\s+/,"");const ch=[...t][0];if(!ch||!EICON[ch])return;let rest=t.slice(ch.length).replace(/^\uFE0F/,"").replace(/^\s+/,"");n.nodeValue=rest;n.parentNode.insertBefore(document.createRange().createContextualFragment(EICON[ch]),n)})}
-function render(){document.documentElement.classList.toggle("calm",!!(S&&S.settings&&S.settings.calm));nav();siteCurrent();renderView();orderLock();fab();if(route!=="counter"){const m=$("sfMini");if(m)m.remove()}if(route==="emails"||route==="branding")setTimeout(ebDraw,0);foldInit();cloudChip();side();appbar();saveBar();tabHints()}
+function render(){if(route==="reqform")rfKeep();document.documentElement.classList.toggle("calm",!!(S&&S.settings&&S.settings.calm));nav();siteCurrent();renderView();orderLock();fab();if(route!=="counter"){const m=$("sfMini");if(m)m.remove()}if(route==="emails"||route==="branding")setTimeout(ebDraw,0);foldInit();cloudChip();side();appbar();saveBar();tabHints()}
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("#main .lead");if(l&&!e.target.closest("a,button"))l.classList.toggle("open")});
 function tabHints(){return;document.querySelectorAll("#main .tabseg").forEach(t=>{let w=t.parentElement;if(!w.classList.contains("tabwrap")){w=document.createElement("div");w.className="tabwrap";t.parentNode.insertBefore(w,t);w.appendChild(t);const cur=t.querySelector(".on");if(cur&&cur.offsetLeft+cur.offsetWidth>t.clientWidth)t.scrollLeft=cur.offsetLeft-16;t.addEventListener("scroll",()=>w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4),{passive:true})}w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4)})}
 window.addEventListener("resize",()=>{try{tabHints()}catch(e){}});
@@ -2507,7 +2507,8 @@ function vReqForm(){const F=rfCfg();if(RQ.state==="idle")setTimeout(loadRequests
   <div class="rfpanel">${rfTab==="top"?rfTop(F):rfTab==="fields"?rfFields(F):rfTab==="sections"?rfSecs(F):rfTab==="look"?rfLook(F):rfTab==="share"?rfShare(F)+rfHistHtml():""}</div></div>
  <div class="rfprev${rfTab==="preview"?" show":""}"><div class="rfprevbar"><span>Live preview</span><div class="seg"><button type="button" class="${rfWide?"":"on"}" data-a="rfWide" data-v="0">Phone</button><button type="button" class="${rfWide?"on":""}" data-a="rfWide" data-v="1">Computer</button></div></div><div class="rfframe${rfWide?" wide":""}"><iframe id="rfFrame" src="request.html?preview=1" title="Order form preview"></iframe></div></div></div></div>`}
 function sideReqForm(){return ""}
-function rfPaint(){if(route!=="reqform"||!document.querySelector(".rfpage .rfpanel")){render();return}const F=rfCfg();
+let RF_GOING=false;function rfKeep(){if(RF_GOING)return;const y=scrollY,m=$("main"),my=m?m.scrollTop:0;let n=0;const back=()=>{if(RF_GOING)return;if(Math.abs(scrollY-y)>2)scrollTo(0,y);if(m&&Math.abs(m.scrollTop-my)>2)m.scrollTop=my};queueMicrotask(()=>queueMicrotask(back));requestAnimationFrame(()=>{back();requestAnimationFrame(back)});setTimeout(back,80);setTimeout(back,250)}
+function rfPaint(){rfKeep();if(route!=="reqform"||!document.querySelector(".rfpage .rfpanel")){render();return}const F=rfCfg();
  document.querySelectorAll(".rftabs button").forEach(x=>{const on=x.dataset.v===rfTab;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
  document.querySelector(".rfpanel").innerHTML=rfTab==="top"?rfTop(F):rfTab==="fields"?rfFields(F):rfTab==="sections"?rfSecs(F):rfTab==="look"?rfLook(F):rfTab==="share"?rfShare(F)+rfHistHtml():"";
  document.querySelector(".rfprev").classList.toggle("show",rfTab==="preview");document.querySelector(".rfframe").classList.toggle("wide",rfWide);
@@ -4666,7 +4667,7 @@ const snap=()=>{undoSnap=clone(S)};
 const move=(arr,i,d)=>{const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
 
 let navDepth=0;
-function go(r){const same=route===r;if(r!=="items")MI=null;route=r;editType=null;editTpl=null;try{if(same)history.replaceState(null,"","#"+r);else{history.pushState(null,"","#"+r);navDepth++}}catch(e){location.hash=r}const run=()=>{render();$("main").scrollTop=0;window.scrollTo(0,0)};(!same&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)?document.startViewTransition(run):run()}
+function go(r){const same=route===r;if(r!=="items")MI=null;route=r;editType=null;editTpl=null;try{if(same)history.replaceState(null,"","#"+r);else{history.pushState(null,"","#"+r);navDepth++}}catch(e){location.hash=r}const run=()=>{RF_GOING=true;render();$("main").scrollTop=0;window.scrollTo(0,0);setTimeout(()=>{RF_GOING=false},300)};(!same&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)?document.startViewTransition(run):run()}
 
 const goNow=go;go=function(r){if(DIRTY&&r!==route&&SAVE_PAGES.has(route)){askLeave(()=>goNow(r));return}goNow(r)};
 /* ---------- events ---------- */

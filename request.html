@@ -504,7 +504,7 @@ if(PREVIEW)addEventListener('message',e=>{if(e.origin!==location.origin||!e.data
  if(d.q){const q=qEl(d.q);el=q&&q.closest('.field');if(!el||el.hidden){const qq=(info.questions||[]).find(x=>x.id===d.q);el=qq&&document.querySelector(`[data-sec="${CSS.escape(qq.sec||'')}"]`)||el}}
  else if(d.sec)el=document.querySelector(`[data-sec="${CSS.escape(d.sec)}"]`);
  if(el&&!step)step=stepOf(el);const f=$('rf');if(f&&f.classList.contains('stp')&&step&&step!==STEP)stepShow(step,true);
- if(el&&!el.closest('[hidden]')){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('pvflash');void el.offsetWidth;el.classList.add('pvflash')}
+ if(el&&!el.closest('[hidden]')){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,r.top+scrollY-(innerHeight-r.height)/2),behavior:'smooth'});el.classList.remove('pvflash');void el.offsetWidth;el.classList.add('pvflash')}
  else if(step===1)scrollTo({top:0,behavior:'smooth'})});
 // Test mode (?test=1 from Send Me a Test Request): fills in sample answers so the artist can try the whole flow.
 function testFill(){if(PREVIEW||params.get('test')!=='1'||!$('rf')||$('testNote'))return;const set=(id,v)=>{const el=$(id);if(el&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
