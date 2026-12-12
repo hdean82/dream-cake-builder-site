@@ -248,3 +248,23 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 #dialog .oadd input{flex:1;min-height:34px!important;font-size:13.5px!important;border:1px dashed #e2c3d3!important;background:#fff!important;border-radius:6px!important;padding:0 10px!important}
 #dialog .oadd input:focus{border-style:solid!important}
 #dialog .oadd button{all:unset;cursor:pointer;padding:0 12px;border:1px solid #ecdbe5;border-radius:6px;font-size:13px;font-weight:500;color:#a01e65;background:#fff;display:flex;align-items:center}
+/* Customers page, soft and organized (Dec 12) */
+#main .wrap>.seg:has([data-a=custTab]){display:flex!important;gap:18px!important;background:none!important;border:0!important;border-bottom:1px solid #f0e3ea!important;border-radius:0!important;padding:0!important;box-shadow:none!important;margin:10px 0 8px!important}
+#main .seg [data-a=custTab]{all:unset;cursor:pointer;padding:8px 2px 9px;font-size:14.5px;color:#7a5a6c;border-bottom:2px solid transparent;margin-bottom:-1px}
+#main .seg [data-a=custTab].on{color:#a01e65;border-bottom-color:#d6337f;font-weight:500}
+#main .seg [data-a=custTab]::before{display:none!important}
+#main .seg [data-a=custTab] .note{font-size:12px;margin-left:4px}
+#main p.lmore .linkbtn{text-decoration:none!important;font-size:13px!important;color:#8a5672!important}
+#main .cnext,#main .cins .chip,#main .custcard .mktag{border-radius:5px!important}
+#main .custcard{border-radius:10px!important;box-shadow:none!important}
+#main .custcard .t{font-weight:500!important}
+.cptabs{display:flex;gap:18px;border-bottom:1px solid #f0e3ea;margin:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.cptabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 2px 9px;font-size:14.5px;color:#7a5a6c;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cptabs button svg{width:15px;height:15px}
+.cptabs button.on{color:#a01e65;border-bottom-color:#d6337f;font-weight:500}
+.cptabs .note{font-size:12px;color:#a58a99}
+.cpage .ccol.cempty{display:none}
+.cpage .cdlmore{display:inline-block;margin-top:6px;font-size:13px;text-decoration:none!important}
+.cpage .cdl dt[hidden],.cpage .cdl dd[hidden]{display:none!important}
+.cpage .cpgrid .card[hidden]{display:none!important}
+.cpage .card[hidden]{display:none!important}
