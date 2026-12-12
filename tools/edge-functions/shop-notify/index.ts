@@ -199,10 +199,17 @@ function skipped(d: any, o: any, tplId: string) {
 }
 // The customer's private portal link (all their quotes, invoices and payments), added to automatic emails.
 // Made on first use. If the artist turned a customer's link off, it stays off. Artists can switch this off in Settings.
-async function portalLine(businessId: string, st: any, order: any) {
+async function portalLine(businessId: string, st: any, order: any, customers: any[] = [], to = "") {
   try {
-    const cid = String(order?.customerId || "");
-    if (st.portalEmails === false || !cid || cid.length > 64) return "";
+    // Every customer email carries their customer link (owner, Dec 12): use the linked customer, or match by email
+    let cid = String(order?.customerId || "");
+    if (!cid) {
+      const em = String(order?.email || to || "").trim().toLowerCase();
+      const c = em ? (customers || []).find((x: any) => String(x?.email || "").trim().toLowerCase() === em) : null;
+      cid = c ? String(c.id || "") : "";
+    }
+    const cust = (customers || []).find((x: any) => String(x?.id) === cid);
+    if (!cid || cid.length > 64 || cust?.portalOff) return "";
     let row = (await admin.from("shop_portal_links").select("token,revoked").eq("business_id", businessId).eq("customer_id", cid).maybeSingle()).data;
     if (!row) {
       await admin.from("shop_portal_links").upsert({ business_id: businessId, customer_id: cid }, { onConflict: "business_id,customer_id", ignoreDuplicates: true });
@@ -221,7 +228,7 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   if (claim.error) return false; // already sent once
   const name = String(st.biz || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const subject = fillTpl(tpl.subject, v).replace(/[\r\n]+/g, " ").slice(0, 200);
-  const text = fillTpl(tpl.body, v) + (await portalLine(businessId, st, order)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
+  const text = fillTpl(tpl.body, v) + (await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
   const isBiz = (await admin.rpc("shop_has_business", { p_business: businessId })).data === true;

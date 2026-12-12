@@ -269,7 +269,6 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 .cpage .cpgrid .card[hidden]{display:none!important}
 .cpage .card[hidden]{display:none!important}
 #main .seg [data-a=custTab],#main .seg [data-a=custTab].on{background:none!important;box-shadow:none!important;border-radius:0!important}
-@media (max-width:820px){#main .wrap>.cardhead>[data-a=custAdd]{display:none!important}}
 /* Menu Box (Dec 12) */
 #main .mtabs[aria-label="Menu Box"]{gap:8px!important;justify-content:space-between}
 #main .mtabs[aria-label="Menu Box"] button{font-size:13px!important;padding-left:1px!important;padding-right:1px!important}
