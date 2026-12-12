@@ -348,3 +348,10 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 .cins .cinsl dd{margin:0;color:#3d2433}
 .cins .cnext2{margin-top:10px!important}
 .cnotes.alwarn{color:#a0283c;font-weight:500;margin:0}
+/* customer page order rows: Copy to a New Order sits under the order, inside its box */
+.orow2{display:block!important;border:1px solid #ecdbe5;border-radius:10px;background:#fff;margin-bottom:8px;overflow:hidden}
+.orow2>.rowi{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;width:100%}
+.orow2>.oagain{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;width:100%;padding:8px 14px;border-top:1px solid #f4e8ee;font-size:13px;font-weight:500;color:#a01e65}
+.orow2>.oagain svg{width:14px;height:14px}
+.cpage .rows:has(>.orow2){border:0!important;background:none!important;box-shadow:none!important;padding:0!important;gap:0!important}
+.orow2>.rowi{background:#fff!important}
