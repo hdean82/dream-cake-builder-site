@@ -1753,7 +1753,7 @@ function renderItem(){
 }
 function prevHtml(){const T=M.item.tiers,i=M.tier,tr=T[i]||{opts:{},notes:""},vals=Object.entries(tr.opts||{}).filter(([,v])=>v);
  return `<div class="tp-h">Tier ${i+1} preview</div>${vals.length?`<div class="tp-chips">${vals.map(([g,v])=>`<span class="tp-chip" title="${esc(g)}">${esc(v)}</span>`).join("")}</div>`:`<p class="tp-empty">Pick a size, shape and flavor to see this tier.</p>`}${tr.notes?`<div class="tp-notes"><b>Design notes</b>${esc(tr.notes)}</div>`:""}${T.length>1?`<div class="tp-others">${T.map((x,k)=>k===i?"":`<div><b>Tier ${k+1}:</b> ${esc(Object.values(x.opts).filter(Boolean).join(" · ")||"not set yet")}</div>`).join("")}</div>`:""}`}
-function footLine(){const it=M&&M.item;if(!it)return"";const t=ptype(it.typeId)||{name:it.typeName||"item"},one=t.name.toLowerCase().replace(/s$/,"");const tot=itemSub(it)+itemTax(it);return `${it.tiers?`${it.tiers.length}-tier ${esc(one)}`:`${esc(it.qty||1)} × ${esc(one)}`} · ${money(tot)}`}
+function footLine(){const it=M&&M.item;if(!it)return"";const t=ptype(it.typeId)||{name:it.typeName||"item"},one=t.name.toLowerCase().replace(/s$/,"");const tot=itemSub(it)+itemTax(it);const tc=x=>String(x).replace(/(^|\s)([a-z])/g,(m,a,c)=>a+c.toUpperCase());return `${it.tiers?`${it.tiers.length}-Tier ${esc(tc(one))}`:`${esc(it.qty||1)} × ${esc(tc(one))}`} · ${money(tot)}`}
 /* Tier combos: one set price for a size combination (sizes[0] is the bottom tier; shown top first, e.g. 4"+6" = $185) */
 const sizeGrp=t=>t&&t.groups.find(g=>!g.hidden&&/size/i.test(g.name));
 function comboFor(it){const t=ptype(it.typeId);if(!t||!it.tiers||!(t.combos||[]).length)return null;const sg=sizeGrp(t);if(!sg)return null;const sz=it.tiers.map(tr=>(tr.opts||{})[sg.name]||"");if(sz.some(x=>!x))return null;return t.combos.find(c=>+c.price>0&&c.sizes.length===sz.length&&c.sizes.every((v,i)=>v===sz[i]))||null}
@@ -2982,7 +2982,7 @@ function planTiers(guests,style,shape){const t=ptype(M.item.typeId);const g=t&&t
  return pick.sort((a,b)=>a.n-b.n)}
 let planner={open:false,guests:"",style:"party",shape:"Round"};
 function plannerHtml(){const it=M.item;if(!it.tiers)return"";
- if(!planner.open)return `<button type="button" class="btn sm" data-a="planOpen" style="margin-top:12px">How many guests? Plan the tiers</button>`;
+ if(!planner.open)return `<button type="button" class="btn sm" data-a="planOpen" style="margin-top:12px">How Many Guests? Plan the Tiers</button>`;
  const res=+planner.guests>0?planTiers(+planner.guests,planner.style,planner.shape):[];
  return `<div class="card white plan" style="margin-top:12px"><div class="cardhead"><div><h3>Servings planner</h3><p class="hint" style="margin:0">Suggests tier sizes from your size list.</p></div><button type="button" class="mv" data-a="planClose" aria-label="Close planner">✕</button></div>
  <div class="grid3"><div class="field"><label for="pl-g">Guests</label><input type="number" id="pl-g" min="1" value="${esc(planner.guests)}" placeholder="e.g. 80"></div><div class="field"><label for="pl-s">Slices</label><select id="pl-s"><option value="party"${planner.style==="party"?" selected":""}>Party (bigger)</option><option value="wedding"${planner.style==="wedding"?" selected":""}>Wedding (finger)</option></select></div><div class="field"><label for="pl-sh">Shape</label><select id="pl-sh">${["Round","Square"].map(x=>`<option${planner.shape===x?" selected":""}>${x}</option>`).join("")}</select></div></div>
@@ -5534,6 +5534,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=16">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=17">
 </body>
 </html>
