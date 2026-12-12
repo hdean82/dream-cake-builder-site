@@ -52,7 +52,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>+String(v??'').replace(/[^0-9.-]/g,'')||0;
 const token=new URLSearchParams(location.search).get('t')||'';
 const msg=(h,p)=>{$('app').innerHTML=`<div class="empty" style="margin-top:30px"><b style="display:block;font-size:18px;color:var(--ink);margin-bottom:4px">${esc(h)}</b>${esc(p)}</div>`};
-const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'numeric'}):'';
+const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
 function chip(d){
  if(d.cancelled)return['Cancelled','off'];
  const bal=num(d.bal),tot=num(d.total);
