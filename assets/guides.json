@@ -15,7 +15,7 @@
     {
      "t": "Pick a Starting Point",
      "x": "On the Tiers tab [2], tap a Starter Cake [1] to begin from a finished design, or keep the blank cake. Undo brings back anything you change.",
-     "img": "assets/guides/studio-1.webp",
+     "img": "assets/guides/studio-1.webp?v=5",
      "r": 1.25,
      "m": [
       [
@@ -35,47 +35,53 @@
     {
      "t": "Build the Tiers",
      "x": "Tap Add Tier on Top [1] for each extra tier. Tap a tier in the list, or on the cake, to set its size and shape. Sizes read top tier first, like 6\"+8\".",
-     "img": "assets/guides/studio-2.webp",
+     "img": "assets/guides/studio-2.webp?v=5",
      "r": 0.974,
      "m": [
       [
        4.6,
-       45.3,
-       32.1,
+       51.4,
+       31.9,
        9.5
+      ],
+      [
+       4.6,
+       39.2,
+       90.8,
+       10.1
       ]
      ]
     },
     {
      "t": "Frost and Pipe",
      "x": "Open Frost & Pipe [2] and pick the Frosting Color [1] for the selected tier. Switch to Piping [3] for borders, swags and side designs.",
-     "img": "assets/guides/studio-3.webp",
-     "r": 1.097,
+     "img": "assets/guides/studio-3.webp?v=5",
+     "r": 1.081,
      "m": [
       [
        4.6,
-       64.9,
-       36.5,
-       4.7
+       64.4,
+       34.8,
+       4.8
       ],
       [
        14.3,
-       30.4,
+       30.8,
        14.3,
-       16.9
+       17.2
       ],
       [
        50.5,
        50.1,
-       45.6,
-       7.5
+       46.4,
+       7.6
       ]
      ]
     },
     {
      "t": "Add Decorations",
      "x": "On the Decor tab, tap any piece [1] to add it to the tier you're editing, then tap it on the cake to move, turn or resize it. Browse By Theme [2] or search.",
-     "img": "assets/guides/studio-4.webp",
+     "img": "assets/guides/studio-4.webp?v=5",
      "r": 1.436,
      "m": [
       [
@@ -85,9 +91,15 @@
        14.9
       ],
       [
-       4.6,
-       87.5,
-       46.7,
+       42.9,
+       -14.3,
+       14.3,
+       12.9
+      ],
+      [
+       4.1,
+       87.1,
+       47.0,
        6.4
       ]
      ]
@@ -95,11 +107,11 @@
     {
      "t": "Send It",
      "x": "Tap Send [1]. Send for Review gives your client a 3D link to approve or ask for changes. To Orders starts a quote with the tier sizes already filled in.",
-     "img": "assets/guides/studio-5.webp",
+     "img": "assets/guides/studio-5.webp?v=5",
      "r": 0.974,
      "m": [
       [
-       61.8,
+       61.9,
        2.7,
        16.2,
        9.0
@@ -122,7 +134,7 @@
     {
      "t": "Hand Piper the Photo",
      "x": "In the Studio's Tiers tab, tap Upload Cake Photo [1]. A clear, straight-on photo works best. Piper's Cake Notes [2] reopens her last read.",
-     "img": "assets/guides/piper-1.webp",
+     "img": "assets/guides/piper-1.webp?v=5",
      "r": 0.974,
      "m": [
       [
@@ -142,7 +154,7 @@
     {
      "t": "Check Piper's Cake Notes",
      "x": "What Piper Saw [1] lists each tier as she read it. Tick the figures you want [2] and pick a model for each. Something Wrong? [3] lets you tell her and rebuild. Then tap Build This Cake [4]. If the cake is mostly hand-sculpted, she says so at the top.",
-     "img": "assets/guides/notes-1.webp",
+     "img": "assets/guides/notes-1.webp?v=5",
      "r": 1.692,
      "m": [
       [
@@ -152,10 +164,10 @@
        24.2
       ],
       [
-       7.5,
-       53.0,
-       86.0,
-       11.5
+       9.5,
+       54.6,
+       3.3,
+       2.0
       ],
       [
        5.9,
@@ -192,7 +204,7 @@
     {
      "t": "Ask Her for Changes",
      "x": "Tap Piper in the corner and type [1] or speak [2] a change, like \"make the top tier pink\". Tap Do It for Me to apply it, and Undo to take it back. The suggestions [3] are quick starts.",
-     "img": "assets/guides/piper-2.webp",
+     "img": "assets/guides/piper-2.webp?v=5",
      "r": 1.082,
      "m": [
       [
@@ -231,47 +243,47 @@
     {
      "t": "Start a New Order",
      "x": "In Orders, tap New Order [1].",
-     "img": "assets/guides/quote-1.webp",
+     "img": "assets/guides/quote-1.webp?v=5",
      "r": 0.974,
      "m": [
       [
        3.1,
-       44.2,
-       28.5,
-       11.6
+       45.3,
+       27.7,
+       9.5
       ]
      ]
     },
     {
      "t": "Add the Customer",
-     "x": "Fill in First Name [1] and Last Name, phone and Email [2]. Typing a name or number offers saved customers. Then open Details [3].",
-     "img": "assets/guides/quote-2.webp",
+     "x": "Fill in First Name [1] and Last Name, phone and Email [2]. Typing a name or number offers saved customers. Then open Event [3].",
+     "img": "assets/guides/quote-2.webp?v=5",
      "r": 1.436,
      "m": [
       [
        6.9,
-       62.7,
+       55.8,
        41.8,
        6.8
       ],
       [
        51.3,
-       82.8,
+       75.9,
        41.8,
        6.8
       ],
       [
-       34.9,
-       10.4,
-       30.3,
-       5.9
+       24.7,
+       17.4,
+       9.7,
+       6.5
       ]
      ]
     },
     {
      "t": "Set the Date",
      "x": "Pick the Event Date [1] and Time [2]. Keep This Is A on Quote [3] until they book.",
-     "img": "assets/guides/quote-3.webp",
+     "img": "assets/guides/quote-3.webp?v=5",
      "r": 0.974,
      "m": [
       [
@@ -296,40 +308,40 @@
     },
     {
      "t": "Add the Cake",
-     "x": "On Items, tap Add Item and choose Cakes [1]. Menu items and treats live here too.",
-     "img": "assets/guides/quote-4.webp",
+     "x": "On Cake, tap Add Item and choose Cakes [1]. Menu items and treats live here too.",
+     "img": "assets/guides/quote-4.webp?v=5",
      "r": 2.164,
      "m": [
       [
-       6.7,
-       29.4,
-       42.3,
-       9.3
+       6.9,
+       27.9,
+       86.2,
+       6.4
       ]
      ]
     },
     {
      "t": "Size, Flavor and Price",
      "x": "Every tier needs a size and a flavor [1]. Use Add a Tier on Top [2] for more tiers, type the Sell Price, then tap Add Cake [3]. A cake sent from the Studio arrives with its sizes filled in.",
-     "img": "assets/guides/quote-5.webp",
+     "img": "assets/guides/quote-5.webp?v=5",
      "r": 2.164,
      "m": [
       [
        23.1,
-       37.2,
+       37.1,
        66.7,
        4.5
       ],
       [
        10.0,
-       54.1,
+       53.9,
        80.0,
        4.5
       ],
       [
-       38.5,
+       39.1,
        92.4,
-       54.9,
+       54.2,
        5.0
       ]
      ]
@@ -337,33 +349,33 @@
     {
      "t": "Let Dot Check It",
      "x": "Dot's Ready Check [1] lists anything missing, like a time or an allergy note. When you're happy, tap Create Quote [2].",
-     "img": "assets/guides/quote-6.webp",
+     "img": "assets/guides/quote-6.webp?v=5",
      "r": 1.436,
      "m": [
       [
        3.1,
-       14.5,
+       0.0,
        93.8,
-       44.2
+       9.5
       ],
       [
        3.1,
-       91.7,
-       75.3,
-       6.5
+       92.5,
+       70.2,
+       7.5
       ]
      ]
     },
     {
      "t": "Send the Link",
      "x": "Tap Send the Link [1]. Your customer gets a page where they see the cake, approve it and pay the deposit. You can send it later with Send Quote on the order.",
-     "img": "assets/guides/quote-7.webp",
+     "img": "assets/guides/quote-7.webp?v=5",
      "r": 0.974,
      "m": [
       [
-       38.5,
+       39.1,
        44.5,
-       54.9,
+       54.2,
        11.1
       ]
      ]
@@ -382,37 +394,37 @@
    },
    "steps": [
     {
-     "t": "Open Quick Actions",
-     "x": "Open the order and tap Quick Actions [1].",
-     "img": "assets/guides/quote-8.webp",
+     "t": "Open Payments",
+     "x": "Open the order and tap the Payments tab [1].",
+     "img": "assets/guides/quote-8.webp?v=5",
      "r": 1.395,
      "m": [
       [
-       60.2,
-       80.0,
-       36.2,
-       7.6
+       52.9,
+       -22.7,
+       16.6,
+       6.7
       ]
      ]
     },
     {
      "t": "Record Payment",
      "x": "Tap Record Payment [1].",
-     "img": "assets/guides/quote-9.webp",
+     "img": "assets/guides/quote-9.webp?v=5",
      "r": 1.395,
      "m": [
       [
-       52.8,
-       36.2,
-       43.6,
-       7.6
+       6.9,
+       27.0,
+       34.3,
+       5.3
       ]
      ]
     },
     {
      "t": "Enter and Save",
      "x": "Type the Amount [1], choose the Method [2] and tap Save Payment [3]. Tick Email A Thank-You to send one. A payment on a quote turns it into a confirmed order.",
-     "img": "assets/guides/quote-10.webp",
+     "img": "assets/guides/quote-10.webp?v=5",
      "r": 0.994,
      "m": [
       [
@@ -438,19 +450,19 @@
     {
      "t": "Deposit or Pay in Full",
      "x": "Under How They Pay, choose Deposit + Balance [1] or Pay in Full [2] for each order. To take cards online, connect Stripe or Square in Studio Settings under Payments; customers then pay from their quote or invoice link and it shows on the order by itself.",
-     "img": "assets/guides/quote-11.webp",
+     "img": "assets/guides/quote-11.webp?v=5",
      "r": 0.974,
      "m": [
       [
        6.9,
        45.3,
-       36.5,
+       37.6,
        9.5
       ],
       [
-       45.0,
+       46.1,
        45.3,
-       20.9,
+       21.6,
        9.5
       ]
      ]
@@ -471,66 +483,47 @@
     {
      "t": "Turn It On",
      "x": "Open Order Form in the Orders menu. Tap Turn It On [1] when you're ready for requests. See What's Missing [2] shows how to make the form stronger. Then open Fields [3].",
-     "img": "assets/guides/form-1.webp",
-     "r": 0.59,
-     "m": [
-      [
-       71.1,
-       14.4,
-       22.5,
-       13.4
-      ],
-      [
-       5.0,
-       52.0,
-       34.0,
-       11.0
-      ],
-      [
-       19.7,
-       73.1,
-       14.4,
-       23.5
-      ]
-     ]
+     "img": "assets/guides/form-1.webp?v=5",
+     "r": 2.164,
+     "m": []
     },
     {
      "t": "Choose the Fields",
      "x": "On Fields [1], switch off anything you never need. Always On [2] fields can't be removed. Tap Settings on a field to rename it, and + Add [3] to ask your own question.",
-     "img": "assets/guides/form-2.webp",
+     "img": "assets/guides/form-2.webp?v=5",
      "r": 1.241,
      "m": [
       [
-       19.7,
-       1.7,
+       19.0,
+       -5.1,
        14.4,
-       11.2
+       10.6
       ],
       [
        73.3,
-       46.1,
+       37.7,
        19.8,
        4.7
       ],
       [
-       76.5,
-       87.6,
-       19.9,
-       9.5
+       77.5,
+       88.8,
+       18.9,
+       8.3
       ]
      ]
     },
     {
      "t": "Preview It",
      "x": "Preview [1] shows the form as customers see it, on a phone or a computer. Heading, Sections and Branding set the wording, steps and colors.",
-     "img": "assets/guides/form-3.webp",
+     "img": "assets/guides/form-3.webp?v=5",
      "r": 1.241,
      "m": [
       [
-       81.3,
-       1.7,
+       82.6,
+       -5.1,
        14.4,
-       11.2
+       10.6
       ]
      ]
     },
