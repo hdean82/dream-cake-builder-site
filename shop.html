@@ -5328,8 +5328,8 @@ function custPageTabs(){const w=document.querySelector(".cpage");if(!w)return;co
  bar.addEventListener("click",e=>{const b=e.target.closest("[data-cpt]");if(!b)return;CPTAB=b.dataset.cpt;paint()});paint()}
 function custInsights(c,st){const live=st.os.filter(o=>o.status!=="Cancelled"&&o.kind==="Order");if(!live.length)return"";
  const today=isoD(new Date()),first=c.first||"They",dates=live.map(o=>o.date).filter(Boolean).sort();
- const cnt={};live.forEach(o=>(o.items||[]).forEach(it=>{if(it.discount)return;const t=ptype(it.typeId);if(t)cnt[t.name]=(cnt[t.name]||0)+(+it.qty||1);const vals=[...Object.values(it.opts||{}),...(it.tiers||[]).flatMap(x=>Object.values(x.opts||{}))];vals.forEach(v=>{v=String(v||"").trim();if(!v||/^\d+(\.\d+)?"?$/.test(v)||v.length>28)return;cnt[v]=(cnt[v]||0)+1})}));
- const favs=Object.entries(cnt).filter(([,n])=>n>1||live.length===1).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const cnt={},flv={},FLV=/flav|fill|frost|icing|ganache|glaze|cream|cover/i;live.forEach(o=>(o.items||[]).forEach(it=>{if(it.discount||it.rush)return;const t=ptype(it.typeId),nm=t?t.name:it.typeName;if(nm)cnt[nm]=(cnt[nm]||0)+1;const ents=[...Object.entries(it.opts||{}),...(it.tiers||[]).flatMap(x=>Object.entries(x.opts||{}))];const seenI=new Set();ents.forEach(([g,v])=>{v=String(v||"").trim();if(!v||!FLV.test(g)||seenI.has(lc(v)))return;seenI.add(lc(v));flv[v]=(flv[v]||0)+1})}));
+ const favs=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4),flavs=Object.entries(flv).sort((a,b)=>b[1]-a[1]).slice(0,5);
  const occ={};live.forEach(o=>{const e=evt(o.eventId);if(e)occ[e.name]=(occ[e.name]||0)+1});const occs=Object.entries(occ).sort((a,b)=>b[1]-a[1]);
  const leads=live.filter(o=>o.date&&o.issued&&o.date>=o.issued).map(o=>(Date.parse(o.date)-Date.parse(o.issued))/864e5),lead=leads.length?Math.round(leads.reduce((a,b)=>a+b,0)/leads.length):null;
  const nx=d=>{const[,m,dd]=d.split("-");let k=`${today.slice(0,4)}-${m}-${dd}`;if(k<today)k=`${+today.slice(0,4)+1}-${m}-${dd}`;return k};
@@ -5338,7 +5338,7 @@ function custInsights(c,st){const live=st.os.filter(o=>o.status!=="Cancelled"&&o
  const leadTxt=lead==null?"":lead>=14?`about ${Math.round(lead/7)} weeks ahead`:`about ${lead} day${lead===1?"":"s"} ahead`;
  const fd=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
  const since=dates.length?new Date(dates[0]+"T00:00").toLocaleDateString(undefined,{month:"short",year:"numeric"}):"",list=a=>a.map(([k,n])=>esc(k)+(n>1?` (${n})`:"")).join(", ");
- const rows=[["Spent",`${money(st.spent)} · ${live.length} order${live.length===1?"":"s"}${live.length>1?` · avg ${money(st.spent/live.length)}`:""}`],since?["Since",esc(since)+(leadTxt?` · books ${esc(leadTxt)}`:"")]:null,favs.length?[live.length===1?"Ordered":"Favorites",list(favs)]:null,occs.length?["Celebrates",list(occs)]:null].filter(Boolean);
+ const rows=[["Spent",`${money(st.spent)} · ${live.length} order${live.length===1?"":"s"}${live.length>1?` · avg ${money(st.spent/live.length)}`:""}`],since?["Since",esc(since)+(leadTxt?` · books ${esc(leadTxt)}`:"")]:null,favs.length?["Orders",list(favs)]:null,flavs.length?["Flavors",flavs.map(([k,n])=>tfDot(k,"Flavors")+esc(k)+(n>1?` (${n})`:"")).join(", ")]:null,occs.length?["Celebrates",list(occs)]:null].filter(Boolean);
  return `<div class="card cins"><h3>Getting to Know ${esc(first)}</h3>
  <dl class="cinsl">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
  ${nxt?`<div class="cnext2"><span class="ci">🎂</span><div><b>Next Likely Celebration</b><span class="note">${esc(nxt.l)} · ${esc(fd(nxt.k))}${Math.round((Date.parse(nxt.k)-Date.parse(today))/864e5)<=45?" · coming up soon":""}</span></div>${lead!=null&&addDays(nxt.k,-Math.max(7,lead))<=today?`<button class="btn sm primary" data-a="custOrder">Start an Order</button>`:""}</div>`:""}
@@ -5610,6 +5610,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=30">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=31">
 </body>
 </html>
