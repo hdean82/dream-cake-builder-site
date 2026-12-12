@@ -533,3 +533,10 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 .cfbar{display:flex;gap:8px;align-items:center;margin:10px 0 12px}
 .cfbar .search{flex:1;min-width:0;margin:0!important}
 .cfsel{flex:none;max-width:44%;height:42px!important;min-height:42px!important;font-size:14px!important;padding:4px 8px!important;border-radius:8px!important}
+
+/* Money: Profit & Loss, tax categories (Dec 12) */
+#main .pl .kv,#main .kv.taxrow{padding:6px 0;border-bottom:1px solid var(--line,#f0dde8);font-size:13.5px}
+#main .kv.tot{font-weight:600;border-top:1px solid #d9c3cf;border-bottom:0;padding-top:8px}
+#main .kv.tot.neg span:last-child{color:#b3261e}
+#main .kv.taxrow select{max-width:56%;font-size:13px;padding:4px 6px;border:1px solid var(--line,#ead6e1);border-radius:8px;background:#fff}
+#main .pl .kv>span:last-child{white-space:nowrap;flex:none}#main .pl .kv>span:first-child{min-width:0}

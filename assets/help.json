@@ -672,7 +672,7 @@
   {
    "id": "export-books",
    "q": "Can I Export My Orders to QuickBooks or a Spreadsheet?",
-   "a": "There is no direct QuickBooks button. On the Money page in Orders, Download For Your Bookkeeping gives spreadsheet files (CSV) of your orders, payments, expenses and mileage. They open in Excel, Numbers or Google Sheets, and QuickBooks can import them. Customers can be downloaded from Customers with Export to a Spreadsheet.",
+   "a": "Money > Reports > Download for My Accountant gives one package for the period you pick: Profit & Loss, sales, payments, expenses with tax categories, mileage, sales tax by month, and a QuickBooks Import file (Date, Description, Credit, Debit) that QuickBooks Online can upload as bank transactions. The single files are under it too. Not tax advice; your accountant has the final word.",
    "go": {
     "label": "Open Money",
     "href": "/shop#money"
@@ -886,6 +886,16 @@
     "href": "/shop#customers"
    },
    "cat": "customers"
+  },
+  {
+   "id": "profit-loss",
+   "q": "How do I see my profit and loss, sales tax, or repeating expenses?",
+   "a": "Money > Reports shows a Profit & Loss for the period you pick (income, cost of goods, expenses by tax category, net profit) with Print or PDF, plus Sales Tax Collected by month. Each expense category is matched to a tax category in Money > Settings > Tax Categories; change any that don't fit. To add a monthly cost like rent or software, tick Repeat Every Month when you add the expense and it adds itself each month. Not tax advice.",
+   "cat": "money",
+   "go": {
+    "label": "Open Money",
+    "href": "/shop#money"
+   }
   }
  ]
 }
