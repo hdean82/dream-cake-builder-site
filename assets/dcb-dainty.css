@@ -586,3 +586,5 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .ptag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:6px;background:#fde7f1;color:#a3235f;vertical-align:1px}#main .ptag.warn{background:#fff1d6;color:#8a5a00}
 #main .rec .inamt{color:#177d4f}
 #main .hlpadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#main .hlpadd select{font-size:13px;padding:5px 8px;border:1px solid var(--line,#ead6e1);border-radius:8px;background:#fff;max-width:220px}
+
+#main .rowi .mv.mvw{width:auto!important;padding:3px 7px;font-size:12px;display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
