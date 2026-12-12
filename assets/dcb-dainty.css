@@ -157,3 +157,4 @@ header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var
 .alchk button.on i::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .alchk button:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:4px}
 #main .oform .seg button{border-radius:8px!important}#main .oform .seg{border-radius:10px!important}
+@media (max-width:900px){#main .oform .sticky .jnext{display:none!important}}

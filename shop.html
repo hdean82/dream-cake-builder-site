@@ -1578,8 +1578,8 @@ let ORD_TAB="",ORD_TAB_KEY="",ORD_SHOW=new Set();
 const ORD_GROUPS=[["Customer",["customer","allergens & safety"]],["Event",["order details","pickup or delivery"]],["Cake",["order items","studio design","inspiration photos","notes"]],["Payments",["payments","customer link","history"]],["Kitchen",["prep countdown","delivery & structure check","artist toolbox"]]];
 const ordNextPhone=()=>matchMedia("(max-width:900px)").matches;
 function placeOrdNext(){const o=window.__ordNext;if(!o||!o.form.isConnected)return;const sd=$("side");
- if(ordNextPhone()&&sd&&!sd.hidden){let r=sd.querySelector(".jnextrow");if(!r){r=document.createElement("div");r.className="jnextrow";sd.appendChild(r)}r.appendChild(o.btn)}
- else if(o.sv&&o.sv.isConnected)o.sv.insertAdjacentElement("beforebegin",o.btn)}
+ if(ordNextPhone()){if(sd&&!sd.hidden){let r=sd.querySelector(".jnextrow");if(!r){r=document.createElement("div");r.className="jnextrow";sd.appendChild(r)}if(o.btn.parentElement!==r)r.appendChild(o.btn)}else if(o.btn.parentElement&&o.btn.closest(".sticky"))o.btn.remove()}
+ else if(o.sv&&o.sv.isConnected&&o.btn.nextElementSibling!==o.sv)o.sv.insertAdjacentElement("beforebegin",o.btn)}
 function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.querySelector(".jbar"))return;
  const d=draft,key=d&&d.id?d.id:"new";if(key!==ORD_TAB_KEY){ORD_TAB_KEY=key;ORD_SHOW=new Set();ORD_TAB=d&&d.id?"Cake":"Customer"}
  const cards=[...f.querySelectorAll(":scope > .card")];
@@ -1625,7 +1625,7 @@ function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.que
   else if(a==="inv"){const x=document.querySelector('[data-a="docPreview"]');if(x)x.click()}});
  const outside=e=>{if(!q.isConnected){document.removeEventListener("click",outside);return}if(!q.contains(e.target))close()};document.addEventListener("click",outside);
  document.querySelectorAll(".qa").forEach(x=>x.remove());document.body.appendChild(q);show(ORD_TAB,false);
- const place=()=>{if(!q.isConnected||!document.querySelector("#main .oform")){q.remove();clearInterval(tm);removeEventListener("resize",place);return}const st=document.querySelector("#main .sticky"),ex=document.querySelector('#main [data-a="stickyMore"][aria-expanded="true"]');q.style.display=ex?"none":"";if(ex)close();const r=st?st.getBoundingClientRect():null;q.style.bottom=(r&&r.top<innerHeight?Math.max(14,Math.round(innerHeight-r.top+10)):84)+"px"};
+ const place=()=>{if(!q.isConnected||!document.querySelector("#main .oform")){q.remove();clearInterval(tm);removeEventListener("resize",place);return}placeOrdNext();const st=document.querySelector("#main .sticky"),ex=document.querySelector('#main [data-a="stickyMore"][aria-expanded="true"]');q.style.display=ex?"none":"";if(ex)close();const r=st?st.getBoundingClientRect():null;q.style.bottom=(r&&r.top<innerHeight?Math.max(14,Math.round(innerHeight-r.top+10)):84)+"px"};
  const tm=setInterval(place,300);addEventListener("resize",place);place()}
 if(!HTMLElement.prototype.__ordFocus){const _f=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){const c=this.closest&&this.closest(".oform > .card[data-otab]");if(c&&c.dataset.optoff&&window.__revealOrdCard)window.__revealOrdCard(c);else if(c&&c.style.display==="none"&&window.__showOrdTab)window.__showOrdTab(c.dataset.otab);return _f.call(this,o)};HTMLElement.prototype.__ordFocus=1}
 // Days before the event each auto payment is due. Final Payment Due (Settings) moves the last one; earlier ones space out before it.
@@ -5491,6 +5491,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=11">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=12">
 </body>
 </html>
