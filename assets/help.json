@@ -800,6 +800,46 @@
     "label": "Open Today",
     "href": "/shop#today"
    }
+  },
+  {
+   "id": "by-dozen",
+   "q": "How Do I Sell Cupcakes or Cake Pops by the Dozen?",
+   "a": "When you add cupcakes, cake pops, cookies or any treat that isn't a tiered cake, the Pricing part of the item has Sold By: Each or By the Dozen. Pick By the Dozen, type your price per dozen, then tap ½, 1, 2, 3 or 4 for how many dozen (or type any amount). The quote and invoice show it as Per Dozen. Each item type remembers the last choice you made.",
+   "go": {
+    "label": "Start a New Order",
+    "href": "/shop#new-order"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "add-choice",
+   "q": "How Do I Add a New Size, Flavor or Filling While Making an Order?",
+   "a": "Every list in the Add Item window ends with a box like Add a New Size. Type the new choice and tap Add. It is picked for this item and saved to that list for next time, so you never need to open the Menu Box just to add one. For a cake, open the tier, tap the row (for example Filling) and the box is at the bottom.",
+   "go": {
+    "label": "Start a New Order",
+    "href": "/shop#new-order"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "add-new-item",
+   "q": "How Do I Add Something That Isn't on My List, Like a Wooden Topper?",
+   "a": "Tap Add Item on the order. At the top is Not on Your List? Add It Here. Type the name, tap Add, then set the price. It goes on the order and is saved to your item list, so it shows under Build Your Own next time.",
+   "go": {
+    "label": "Start a New Order",
+    "href": "/shop#new-order"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "customer-page",
+   "q": "Where Do I Find a Customer's Orders, Allergies and Emails?",
+   "a": "Open Customers and tap a name. Their page has three tabs: Profile (contact details, what they like, allergies, notes and special dates), Orders (every order, a statement you can print or send, and their cake requests) and Emails & Link (which automatic emails they get and their customer link). Tap Edit at the top to change their details.",
+   "go": {
+    "label": "Open Customers",
+    "href": "/shop#customers"
+   },
+   "cat": "customers"
   }
  ]
 }
