@@ -521,3 +521,7 @@ html:not(.c-pill) .ptc,html:not(.c-pill) .bchip span,.stag,.portal .chip,body .c
 html:not(.c-pill) .tpopt{border-radius:6px!important}
 .bkcols .bkcol{border-radius:8px!important}
 .bill button span,.bill span{border-radius:6px!important}
+/* Event planners (Dec 12) */
+.plntag{display:inline-block;font-size:11px;font-weight:600;color:#6b3fa0;background:#f1e9fb;border:1px solid #e0d0f4;border-radius:6px;padding:1px 6px;vertical-align:middle;letter-spacing:.01em}
+.seg.ckind{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:4px 0 10px}
+.seg.ckind button{font-size:12.5px!important;padding:7px 4px!important;white-space:normal;line-height:1.2}
