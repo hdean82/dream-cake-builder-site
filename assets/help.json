@@ -890,7 +890,7 @@
   {
    "id": "profit-loss",
    "q": "How do I see my profit and loss, sales tax, or repeating expenses?",
-   "a": "Bakery Books > Reports shows a Profit & Loss for the period you pick (income, cost of goods, expenses by tax category, net profit) with Print or PDF, plus Sales Tax Collected by month. Each expense category is matched to a tax category in Bakery Books > Settings > Tax Categories; change any that don't fit. To add a monthly cost like rent or software, tick Repeat Every Month when you add the expense and it adds itself each month. Not tax advice.",
+   "a": "Bakery Books > Reports shows a Profit & Loss for the period you pick (This Month, This or Last Quarter, This or Last Year, All Time or Custom Dates) (income, cost of goods, expenses by tax category, net profit) with Print or PDF, plus Sales Tax Collected by month. Each expense category is matched to a tax category in Bakery Books > Settings > Tax Categories; change any that don't fit. To add a monthly cost like rent or software, tick Repeat Every Month when you add the expense and it adds itself each month. Not tax advice.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",

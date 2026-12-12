@@ -564,3 +564,4 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .card.qtr{border-color:#f0c6da;background:#fff7fb}
 
 #main .mstat .up{color:#177d4f;font-weight:600}#main .mstat .down{color:#b3261e;font-weight:600}
+#main .repcus{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%}#main .repcus .field{margin:0}#main .repcus input{width:100%}

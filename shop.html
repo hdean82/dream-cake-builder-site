@@ -1268,7 +1268,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m64" defer></script>
+<script src="assets/dcb-site.js?v=m65" defer></script>
 
 <script>
 {
@@ -3203,9 +3203,10 @@ function vMoney(){S.otherIncome=S.otherIncome||[];S.bills=S.bills||[];recurRun()
 }
 /* ---------- Reports ---------- */
 let repRange="year";
-const REP_RANGES=[["month","This Month"],["lastmonth","Last Month"],["quarter","Last 3 Months"],["year","This Year"],["lastyear","Last Year"],["all","All Time"]];
+const REP_RANGES=[["month","This Month"],["lastmonth","Last Month"],["thisq","This Quarter"],["lastq","Last Quarter"],["quarter","Last 3 Months"],["year","This Year"],["lastyear","Last Year"],["all","All Time"],["custom","Custom Dates"]];
+let REP_FROM="",REP_TO="";
 function repSpan(){const t=new Date(),y=t.getFullYear(),m=t.getMonth(),d=(Y,M,D)=>isoD(new Date(Y,M,D));
- return {month:[d(y,m,1),d(y,m+1,0)],lastmonth:[d(y,m-1,1),d(y,m,0)],quarter:[d(y,m-2,1),d(y,m+1,0)],year:[`${y}-01-01`,`${y}-12-31`],lastyear:[`${y-1}-01-01`,`${y-1}-12-31`],all:["0000-01-01","9999-12-31"]}[repRange]}
+ return {month:[d(y,m,1),d(y,m+1,0)],lastmonth:[d(y,m-1,1),d(y,m,0)],quarter:[d(y,m-2,1),d(y,m+1,0)],year:[`${y}-01-01`,`${y}-12-31`],lastyear:[`${y-1}-01-01`,`${y-1}-12-31`],all:["0000-01-01","9999-12-31"],thisq:[d(y,m-m%3,1),d(y,m-m%3+3,0)],lastq:[d(y,m-m%3-3,1),d(y,m-m%3,0)],custom:[REP_FROM||`${y}-01-01`,REP_TO||isoD(t)]}[repRange]||[`${y}-01-01`,`${y}-12-31`]}
 function reportData(){const [a,b]=repSpan(),inR=d=>d&&d>=a&&d<=b;
  const orders=S.orders.filter(o=>o.kind==="Order"&&o.status!=="Cancelled"&&inR(o.date));
  const quotes=S.orders.filter(o=>inR(o.issued||o.date)&&(o.kind==="Quote"||(o.log||[]).some(l=>/quote/i.test(l.text||""))));
@@ -3236,7 +3237,7 @@ function cashAhead(){const today=isoD(new Date()),dow=(new Date().getDay()+6)%7,
  <div class="cashw">${wk.map((w,i)=>`<div class="cwr"><span class="cwl">${esc(lbl(w,i))}</span><span class="cwt"><i class="b" style="width:${w.b?Math.max(1.5,w.b/max*100):0}%"></i><i class="q" style="width:${w.q?Math.max(1.5,w.q/max*100):0}%"></i></span><span class="cwv">${w.b||w.q?(w.b?money(w.b):"")+(w.q?`<span class="note">${w.b?" ":""}+ ${money(w.q)}</span>`:""):`<span class="note">–</span>`}</span></div>`).join("")}</div></div>`}
 function reportsHtml(){const r=reportData(),avg=r.orders.length?r.sales/r.orders.length:0,conv=r.quotes.length?Math.round(r.won/r.quotes.length*100):0;
  const top=Object.entries(r.byCust).sort((x,y)=>y[1].v-x[1].v).slice(0,8);
- return `<div class="ltool" style="margin:0 0 12px"><select id="repPick" aria-label="Time period">${REP_RANGES.map(([v,l])=>`<option value="${v}"${repRange===v?" selected":""}>${l}</option>`).join("")}</select></div>
+ return `<div class="ltool" style="margin:0 0 12px"><select id="repPick" aria-label="Time period">${REP_RANGES.map(([v,l])=>`<option value="${v}"${repRange===v?" selected":""}>${l}</option>`).join("")}</select>${repRange==="custom"?(()=>{const[a,b]=repSpan();return `<div class="mgrid2 repcus"><div class="field"><label for="repFrom">From</label><input type="date" id="repFrom" value="${esc(a)}"></div><div class="field"><label for="repTo">To</label><input type="date" id="repTo" value="${esc(b)}"></div></div>`})():""}</div>
  <div class="mstats"><div class="card mstat"><span class="lbl">Sales</span><b>${money(r.sales)}</b><span class="note">${r.orders.length} order${r.orders.length===1?"":"s"} · avg ${money(avg)}</span></div>
   <div class="card mstat"><span class="lbl">Money received</span><b>${money(r.received)}</b><span class="note">${money(r.owed)} still owed</span></div>
   <div class="card mstat"><span class="lbl">Profit estimate</span><b>${money(r.sales+r.fees+r.otherTotal-r.cost-r.expenses-r.mileCost)}</b><span class="note">after costs, expenses & mileage</span></div>
@@ -5719,7 +5720,7 @@ function emlCard(){const wkAgo=Date.now()-7*864e5,cloud=EML.state==="ready";if(C
 setInterval(()=>{if(CLOUD.state==="on"&&!EML.at&&EML.state==="idle"&&route==="today")emlLoad()},1500);
 document.addEventListener("change",e=>{if(e.target.id==="rqSort"){RQ.sort=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target.id==="bakeDaysSel"){bakeDays=+e.target.value;render()}if(e.target.dataset&&e.target.dataset.prodcol){S.settings.prodCols=Object.assign(prodCols(),{[e.target.dataset.prodcol]:e.target.checked?1:0});persist();render()}});
-document.addEventListener("change",e=>{if(e.target.id==="repPick"){repRange=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="repPick"){repRange=e.target.value;render()}else if(e.target.id==="repFrom"||e.target.id==="repTo"){if(e.target.id==="repFrom")REP_FROM=e.target.value;else REP_TO=e.target.value;if(REP_FROM&&REP_TO&&REP_FROM>REP_TO){toast("From must be before To");return}render()}});
 document.addEventListener("change",e=>{if(e.target.id==="emlType"){EML.type=e.target.value;EML.all=false;render()}});
 /* ---------- Search everything ---------- */
 let GSQ="";
@@ -5830,6 +5831,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=58">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=59">
 </body>
 </html>
