@@ -1006,6 +1006,26 @@
     "label": "Open Bakery Books",
     "href": "/shop#money"
    }
+  },
+  {
+   "id": "bank-match",
+   "q": "Can it match my bank deposits to my orders?",
+   "a": "Yes. When you bring in a bank CSV (Bakery Books > Expenses > Bring In Expenses), each deposit is checked: one that matches a payment you already recorded says Already Recorded and stays unticked, and one that matches what a booked order still owes is ticked and picked as a payment on that order. Change the dropdown to Other Income or another order if it guessed wrong. Undo Last Import also removes those payments.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "year-end",
+   "q": "How do I get my books ready at the end of the year?",
+   "a": "From December through March, Bakery Books > Reports shows a Year-End Checklist: add missing receipts, log mileage, clear old bills, collect what's owed, check tax categories and download the package for your accountant. Not tax advice.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
   }
  ]
 }

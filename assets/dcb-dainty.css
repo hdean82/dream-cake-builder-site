@@ -565,3 +565,8 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 
 #main .mstat .up{color:#177d4f;font-weight:600}#main .mstat .down{color:#b3261e;font-weight:600}
 #main .repcus{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%}#main .repcus .field{margin:0}#main .repcus input{width:100%}
+
+/* Bakery Books round 8 (Dec 12): bank reconcile tags, year-end checklist */
+#main .impl li{flex-wrap:wrap}#main .imprec{flex-basis:100%;font-size:11.5px;color:#8a6a7a;padding-left:26px}#main .imprec.ok{color:#177d4f}
+#main .yelist{list-style:none;margin:0;padding:0}#main .yelist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#f0dde8);font-size:13.5px}#main .yelist li>span:nth-child(2){flex:1;min-width:0}
+#main .yck{flex:none;width:20px;height:20px;border:1.5px solid #d9b3c6;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#fff}#main .yelist li.ok .yck{background:#4fb39a;border-color:#4fb39a}#main .yelist li.ok b{color:#6b5a63}
