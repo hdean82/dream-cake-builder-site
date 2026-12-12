@@ -119,10 +119,11 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     return '';
   };
   const inStudio = /^\/studio/.test(location.pathname);
+  const booksNow = () => { try { return typeof window.__dcbPiperBooks === 'function' ? String(window.__dcbPiperBooks() || '').slice(0, 4900) : ''; } catch (e) { return ''; } };
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g20').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g21').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -159,7 +160,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     let html = '', rateId = 0;
     if (tk) {
       try {
-        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-8), ...(cakeNow() ? { cake: cakeNow(), opts: (typeof window.__dcsPiperOpts === 'function' && window.__dcsPiperOpts()) || undefined } : {}), ...(orderNow() ? { order: orderNow() } : {}) }) });
+        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname + studioTab(), history: hist.slice(-8), ...(cakeNow() ? { cake: cakeNow(), opts: (typeof window.__dcsPiperOpts === 'function' && window.__dcsPiperOpts()) || undefined } : {}), ...(orderNow() ? { order: orderNow() } : {}), ...(booksNow() ? { books: booksNow() } : {}) }) });
         const j = await r.json().catch(() => ({}));
         if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (Array.isArray(j.actions) && j.actions.length && inStudio && typeof window.__dcsPiperDo === 'function') html += '<br><button type="button" class="pph-do" data-acts="' + esc(JSON.stringify(j.actions)) + '">Do It for Me</button>'; if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); lastAnswer = j.answer; if (j.id && !j.handoff) rateId = j.id; }
         else if (r.status !== 401) html = esc(j.error || "I couldn't answer just now. Please try again.") + '<br><br><a href="/contact">Send Us a Message</a>';
@@ -257,7 +258,8 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
       pick.map(id => items.find(x => x.id === id)).filter(Boolean).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => ask(x.q); sug.appendChild(b); });
       if (orderNow()) { [['What Is Missing on This Order?', 'What is missing on this order?'], ['What Is Still Owed?', 'What is still owed on this order, and when should I collect it?']].forEach(([l, q]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => ask(q); sug.appendChild(b); }); }
       if (!cakeNow()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Ask a Cake Question'; b.onclick = () => ask('How far ahead can I bake and decorate a cake?'); sug.appendChild(b); }
-      if (!cakeNow() && !orderNow()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Write Me an Instagram Caption'; b.onclick = () => ask('Write me a fun Instagram caption for a birthday cake I just finished.'); sug.appendChild(b); }
+      if (booksNow()) { [['How Much Did I Make This Month?', 'How much did I make this month, and how does it compare with last month?'], ['What Did I Spend the Most On?', 'What did I spend the most on this year?']].forEach(([l, q]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => ask(q); sug.appendChild(b); }); }
+      if (!cakeNow() && !orderNow() && !booksNow()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Write Me an Instagram Caption'; b.onclick = () => ask('Write me a fun Instagram caption for a birthday cake I just finished.'); sug.appendChild(b); }
       if (cakeNow()) { [['How Many Servings Is This Cake?', 'How many servings is this cake?'], ['Give Me Ideas for This Cake', 'Give me two ideas to finish this cake.'], ['How Many Dowels Does This Cake Need?', 'How many dowels and boards does this cake need?']].forEach(([l, q]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => ask(q); sug.appendChild(b); }); } });
   }
   function open(q) { if (!back) build(); back.hidden = false; back.style.display = ''; setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60); if (q) ask(q); }

@@ -572,3 +572,10 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .yck{flex:none;width:20px;height:20px;border:1.5px solid #d9b3c6;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#fff}#main .yelist li.ok .yck{background:#4fb39a;border-color:#4fb39a}#main .yelist li.ok b{color:#6b5a63}
 
 #main .arrow{display:flex;gap:6px;align-items:center}#main .arrow>.rowi{flex:1;min-width:0}#main .arrow>.btn{flex:none;display:inline-flex;gap:4px;align-items:center;padding:5px 8px;font-size:12px}
+
+/* Bakery Books round 9 (Dec 12) */
+#main .rcread{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px dashed #efc2d8;border-radius:8px;background:#fff8fb}
+#main .rcread .btn{display:inline-flex;gap:6px;align-items:center;cursor:pointer}#main .rcread .note{flex:1 1 180px;font-size:12px}
+#main .card.rcfilled{border-color:#4fb39a!important}
+#main .yoyt{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}#main .yoyt th,#main .yoyt td{padding:4px 6px;border-bottom:1px solid var(--line,#f3e3ec);text-align:right}#main .yoyt th:first-child,#main .yoyt td:first-child{text-align:left}#main .yoyt th{font-weight:600;color:#6b5a63;font-size:12px}#main .yoyt tr.fut td{color:#b9a9b2}
+#main .yoy .up{color:#177d4f;font-size:12px}#main .yoy .down{color:#b3261e;font-size:12px}

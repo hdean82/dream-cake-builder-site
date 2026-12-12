@@ -1026,6 +1026,66 @@
     "label": "Open Bakery Books",
     "href": "/shop#money"
    }
+  },
+  {
+   "id": "receipt-read",
+   "q": "Can Piper read my receipts?",
+   "a": "Yes. On Bakery Books > Expenses, tap Let Piper Read a Receipt and take or pick a photo. Piper, our AI helper, fills in the amount, date, store, what it was and a category, and keeps the photo as the receipt. Check the boxes, then tap Add Expense. Nothing is saved until you do. Each read counts as one of your daily Piper questions.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "books-ask",
+   "q": "Can I ask Piper about my money?",
+   "a": "Yes. Open Bakery Books, then ask Piper things like How much did I make this month? or What did I spend the most on this year? While Bakery Books is open she sees a summary of your own figures to answer from. She won't give tax advice.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "tax-by-rate",
+   "q": "How do I see sales tax for each state?",
+   "a": "Bakery Books > Reports > Sales Tax by Rate splits the tax you collected by each tax rate in your Settings, so if you name your rates by state (for example Mississippi and Tennessee), each one is ready for its own filing. It's in the Print or PDF report and the accountant download too.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "pay-methods",
+   "q": "How do I see how much came in by Venmo, cash or card?",
+   "a": "Bakery Books > Reports > Money In by Method totals your payments by method (Cash, Venmo, Zelle, Card and so on) for the period you pick, so you can check them against each app.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "year-compare",
+   "q": "How does this year compare with last year?",
+   "a": "Bakery Books > Reports shows this year next to last year: profit for each month, plus money in, money out and profit so far compared with the same months last year.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
+  },
+  {
+   "id": "accountant-link",
+   "q": "How do I share my books with my accountant?",
+   "a": "Bakery Books > Reports > Share With My Accountant > Make a View Link. It makes a private, read-only page of your books for the period you picked (Profit & Loss, months, sales tax, expenses, mileage and sales by order number, with no customer names) and copies the link. It stops working after 30 days, or tap Turn Off any time. You can also send the Download for My Accountant package instead.",
+   "cat": "money",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   }
   }
  ]
 }
