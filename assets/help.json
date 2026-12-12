@@ -411,7 +411,7 @@
   {
    "id": "find-fast",
    "q": "How Do I Find An Order Or Customer Fast?",
-   "a": "Tap Search at the top of the Orders menu (on a computer, press Ctrl K, or Command K on a Mac) and type a name, order number or cake. On Orders & Quotes, the tabs also sort things for you: Upcoming, Quotes, Not Sent, Unpaid, Done and All.",
+   "a": "Tap Search at the top of the Orders menu (on a computer, press Ctrl K, or Command K on a Mac) and type a name, order number or cake. On Orders & Quotes, the tabs also sort things for you: Booked, Quotes, Not Sent, Unpaid, Done and All.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"

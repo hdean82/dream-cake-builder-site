@@ -1268,7 +1268,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m46" defer></script>
+<script src="assets/dcb-site.js?v=m47" defer></script>
 
 <script>
 {
@@ -1894,7 +1894,7 @@ let ordTab="upcoming",ORD_PICKED=false,ordSort="date";
 /* "Not Sent": saved but the customer hasn't been sent anything yet (no share link, no email, no approval or payment). Works as a drafts list. */
 const isSent=o=>!!((o.share&&o.share.token&&!o.share.off)||(o.emails||[]).some(e=>e&&e.sent!==false)||o.status==="Quote sent"||(o.approval&&o.approval.at)||(o.payments||[]).length);
 const notSent=o=>!["Completed","Cancelled"].includes(o.status)&&!isSent(o);
-const ORD_TABS=[["upcoming","Upcoming",o=>o.kind==="Order"&&!["Completed","Cancelled"].includes(o.status)&&(!o.date||o.date>=new Date().toISOString().slice(0,10))],["quotes","Quotes",o=>o.kind==="Quote"&&o.status!=="Cancelled"],["unsent","Not Sent",o=>notSent(o)],["unpaid","Unpaid",o=>o.status!=="Cancelled"&&totals(o).bal>0.005],["done","Done",o=>["Completed","Cancelled"].includes(o.status)||(o.kind==="Order"&&o.date&&o.date<new Date().toISOString().slice(0,10))],["all","All",()=>true]];
+const ORD_TABS=[["upcoming","Booked",o=>o.kind==="Order"&&!["Completed","Cancelled"].includes(o.status)&&(!o.date||o.date>=new Date().toISOString().slice(0,10))],["quotes","Quotes",o=>o.kind==="Quote"&&o.status!=="Cancelled"],["unsent","Not Sent",o=>notSent(o)],["unpaid","Unpaid",o=>o.status!=="Cancelled"&&totals(o).bal>0.005],["done","Done",o=>["Completed","Cancelled"].includes(o.status)||(o.kind==="Order"&&o.date&&o.date<new Date().toISOString().slice(0,10))],["all","All",()=>true]];
 // Quote expiry: a quote is good through the end of issued + expiryDays.
 function qExp(o){if(!o||o.kind!=="Quote"||!o.issued||!(+o.expiryDays>0)||o.status==="Cancelled"||(o.approval&&o.approval.status==="approved"))return null;const end=addDays(o.issued,+o.expiryDays),left=Math.round((new Date(end+"T00:00")-new Date(isoD(new Date())+"T00:00"))/864e5);return{end,left,expired:left<0}}
 const qExpChip=o=>{const x=qExp(o);return !x?"":x.expired?`<span class="qxchip off">Expired</span>`:`<span class="qxchip${x.left<=2?" soon":""}">⏳ ${x.left===0?"Last day":x.left+"d left"}</span>`};
