@@ -960,7 +960,7 @@
   {
    "id": "edit-expense",
    "q": "How do I fix or find an expense?",
-   "a": "On Bakery Books > Expenses, tap the pencil on any expense to change the amount, date, category, who you paid, or add a receipt photo, then Save. The Search All Expenses box looks through every expense you've ever added, not just this month.",
+   "a": "On Bakery Books > Expenses, tap the pencil on any expense to change the amount, date, category, who you paid, or add a receipt photo, then Save. The Search All Expenses box looks through every expense you've ever added, not just this month. Under the list, Show Them lists every expense this year that has no receipt photo yet.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",

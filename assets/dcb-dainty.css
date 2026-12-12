@@ -562,3 +562,5 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .budbar{height:6px;border-radius:4px;background:#f6e3ee;overflow:hidden}#main .budbar i{display:block;height:100%;background:#4fb39a;border-radius:4px}#main .budbar i.near{background:#e8a23a}#main .budbar i.over{background:#d9455f}
 #main .budin{width:110px;font-size:13px;padding:4px 6px;border:1px solid var(--line,#ead6e1);border-radius:8px;text-align:right}
 #main .card.qtr{border-color:#f0c6da;background:#fff7fb}
+
+#main .mstat .up{color:#177d4f;font-weight:600}#main .mstat .down{color:#b3261e;font-weight:600}
