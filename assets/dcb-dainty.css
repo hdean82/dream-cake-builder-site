@@ -186,3 +186,12 @@ header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var
 #main .btn:not(.primary):not(.rose):not(.danger):not(.on){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
 #main .btn:not(.primary):not(.rose):not(.danger):not(.on):hover{border-color:var(--rose)!important;color:var(--rose-ink)!important}
 #main .card.empty{background:#fff!important;border:1px dashed #ecd5e0!important;box-shadow:none!important}
+/* Order form: shorter Prep Countdown and Allergens (Dec 11, 9:40 PM) */
+.cdprog{display:flex;align-items:center;gap:10px;font-size:13px;color:#7a5a6c;margin:6px 0 4px}.cdprog i{flex:1;height:4px;border-radius:4px;background:#f3e4ec;overflow:hidden}.cdprog b{display:block;height:100%;background:#d6337f}
+.cdmore,.almore{border-top:1px solid #f0e3ea;margin-top:8px;padding-top:6px}
+.cdmore>summary,.almore>summary{cursor:pointer;list-style:none;font-size:14px;font-weight:500;color:#a01e65;padding:6px 0;display:flex;align-items:center;gap:6px}
+.cdmore>summary::-webkit-details-marker,.almore>summary::-webkit-details-marker{display:none}
+.cdmore>summary::before,.almore>summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.cdmore[open]>summary::before,.almore[open]>summary::before{transform:rotate(45deg)}
+.cdmore>summary .note,.almore>summary .note{font-weight:400;color:#8a7380}
+.cdmore>summary,.almore>summary{flex-wrap:wrap;row-gap:0}.cdmore>summary .note,.almore>summary .note{flex-basis:100%;padding-left:15px;font-size:12.5px}
