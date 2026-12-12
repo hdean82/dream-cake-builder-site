@@ -493,3 +493,31 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 .qcondd .qcond{display:block;margin-top:6px}
 .qcondd select,.rfsec select[data-secmode]{width:100%;height:38px!important;min-height:38px!important;font-size:14px!important;padding:4px 8px!important;border-radius:8px!important}
 .qcondd .note{display:block;margin-top:4px;font-size:12px}
+.rfprevbar .seg button,.rfprevbar .btn{border-radius:8px!important}
+.rfprevbar{gap:6px;flex-wrap:nowrap}
+.rfprevbar .seg button{padding:5px 10px!important;font-size:13px!important;min-height:32px!important}
+.rfprevbar .rfpvclose{padding:5px 10px!important;font-size:13px!important;min-height:32px}
+.rfprevbar>span{font-size:14px;white-space:nowrap}
+/* ===== No round pill buttons anywhere (Dec 12 full sweep; owner: "no round pill buttons") =====
+   Buttons, choices and tabs get 8px corners; small tags get 6px. Circles (switch tracks, count bubbles,
+   color swatches, Piper) are left alone. On customer forms an artist who picked Extra Round keeps it (html.c-pill). */
+/* Orders */
+#main .chip,.achip,.attchip,.ccount button,.mtabs button,.otabs button,#main .tabseg button,.ptabs button,.pjump button,
+.newver button,.qfbtn,.qlib>summary,.qxchip,.rfready .chip,.rqquick .chip,.rqpill,.tagchip,.tpill,.mipa button,
+.colors.pills>button,.ntchip,.sfstaffbtn,.sfcart,.abmsg,.rfformsel select,.cloudchip .cc,.rfchip{border-radius:8px!important}
+.navtag,.bltag,.cnext,.ctq,.mktag,.msgsrc,.ostat,.pflock .ftag,#main .pill,.reqtag,.rfbadge,.rfdmock em,.rfhrow em,.rflive,
+.rfsecn,.rftag,.rqmc,.rqst,.tpri,.sfkick,.mipa em,.calkey>span{border-radius:6px!important}
+/* Studio */
+.left .chip,.modal .chip,.hkquick .chip,.opt,.optchip,.ptb,.fpswitch,.fpswitch button,.fptabs button,.stlswitch,.stlswitch button,
+.tstrip button,.sbmore>summary,.seldone,.lshow,.swcustom,.sumx,.tstudio,.rotbox,.studiobar,.dcb-sitemenu .here,.tpwrap .chip{border-radius:8px!important}
+.ai2beta,.fxst,.tgc,.tgtag,.szl,.rvstat,#selChip .tpn,.piplbl{border-radius:6px!important}
+.dcb-pv,.dcb-pv a{border-radius:8px!important}
+/* Public pages */
+.site-head .chip,main .chip,.chips button,.design .chipsf span,.stage .play,.stage .open,.hcake .hcplay,.hcake .hchint,.bill,.bill button{border-radius:8px!important}
+.pill,.mbeta b,.bsk span,.soon,.ftag,.pop,.betaband .bbk,.bpop .stamp,.plan .ok{border-radius:6px!important}
+/* Customer pages (artist branding can still choose Extra Round) */
+html:not(.c-pill) .qmulti label,html:not(.c-pill) .tper,html:not(.c-pill) .tper button,html:not(.c-pill) .mnsz button,
+html:not(.c-pill) .ptc,html:not(.c-pill) .bchip span,.stag,.portal .chip,body .chip{border-radius:8px!important}
+html:not(.c-pill) .tpopt{border-radius:6px!important}
+.bkcols .bkcol{border-radius:8px!important}
+.bill button span,.bill span{border-radius:6px!important}

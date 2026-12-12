@@ -125,6 +125,14 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
 .calk{display:flex;gap:12px;flex-wrap:wrap;margin:8px 2px 0;font-size:12px;color:var(--muted)}.calk .k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:#f3fbf8;border:1px solid #cfe9e1}.calk .k.full{background:#fde8e8;border-color:#f3c2c2}.calk .k.past{background:#fff;border-color:var(--line)}
 .s3d{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--lk-accent,var(--rose)) 6%,#fff)}.s3d .fine{margin:0;flex:1 1 200px}.s3d .ok{flex-basis:100%;font-size:13.5px;color:#0f6b5c}.s3d .ok:empty{display:none}
 </style>
+<style id="dcb-qtidy">/* Customer form: tidy answer lists (Dec 12) */
+.qmulti{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 12px!important;margin-top:6px!important}
+.qmulti label{display:flex!important;align-items:center;gap:8px!important;border:0!important;border-radius:0!important;background:none!important;padding:7px 0!important;font-size:15px!important;text-transform:none!important}
+.qmulti label:has(input:checked){background:none!important;font-weight:500}
+.qmulti input{width:18px;height:18px;flex:none}
+@media(max-width:340px){.qmulti{grid-template-columns:1fr}}
+.field>.lbl,.field>label,.qmulti label,.qyes label{text-transform:none!important}
+</style>
 </head>
 <body class="custpage">
 <header class="site-head">
@@ -536,6 +544,6 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
 })();
 }
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=46">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=49">
 </body>
 </html>
