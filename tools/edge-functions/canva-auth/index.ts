@@ -1,0 +1,169 @@
+// canva-auth: lets a shop's artists design edible images in the shop's own Canva account from an order.
+// The shop owner connects Canva once (Canva OAuth with PKCE); the owner and active staff can then use it.
+//  GET ?code&state            -> Canva sends the owner back here; finishes connecting and goes to the Orders app
+//  GET                        -> whether the Canva keys are set (never their values)
+//  Signed in (owner or staff): {action:"status"} | {action:"create", title, w, h} -> new design + edit link
+//                              {action:"open", id}   -> a fresh edit link for a design made earlier
+//                              {action:"pull", id, name?} -> exports the design as PNG and saves it in the shop's files
+//  Owner only:                 {action:"connect"} -> Canva sign-in link | {action:"disconnect"}
+import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+
+const SITES = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
+const SITE = "https://www.dreamcakebuilder.com";
+const env = (k: string) => (Deno.env.get(k) || "").trim();
+const REDIRECT = env("SUPABASE_URL") + "/functions/v1/canva-auth";
+const API = "https://api.canva.com/rest/v1";
+const SCOPES = "design:content:read design:content:write design:meta:read";
+const MAX_BYTES = 12 * 1048576;
+const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
+const authc = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
+class CErr extends Error { constructor(msg: string, public status = 400) { super(msg); } }
+
+const b64u = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b as ArrayBuffer))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const basic = () => "Basic " + btoa(env("CANVA_CLIENT_ID") + ":" + env("CANVA_CLIENT_SECRET"));
+
+async function tokenCall(body: Record<string, string>) {
+  const r = await fetch(API + "/oauth/token", { method: "POST", headers: { Authorization: basic(), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body), signal: AbortSignal.timeout(15000) });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new CErr("Canva didn't finish connecting. Please try again.", 502);
+  return j;
+}
+async function acct(businessId: string) {
+  return (await admin.from("shop_canva_accounts").select("*").eq("business_id", businessId).maybeSingle()).data;
+}
+// A usable access token; refresh tokens work once, so the new pair is saved right away.
+async function tok(a: any) {
+  if (a.expires_at && new Date(a.expires_at).getTime() - Date.now() > 5 * 60e3) return a.access_token as string;
+  if (!a.refresh_token) throw new CErr("Canva needs to be connected again.", 409);
+  let j: any;
+  try { j = await tokenCall({ grant_type: "refresh_token", refresh_token: a.refresh_token }); }
+  catch { await admin.from("shop_canva_accounts").delete().eq("business_id", a.business_id); throw new CErr("Canva needs to be connected again.", 409); }
+  await admin.from("shop_canva_accounts").update({ access_token: j.access_token, refresh_token: j.refresh_token || null, expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() }).eq("business_id", a.business_id);
+  return j.access_token as string;
+}
+async function canva(path: string, token: string, init: { method?: string; body?: unknown } = {}) {
+  const r = await fetch(API + path, { method: init.method || "GET", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: init.body ? JSON.stringify(init.body) : undefined, signal: AbortSignal.timeout(20000) });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 401) throw new CErr("Canva needs to be connected again.", 409);
+    if (r.status === 404) throw new CErr("That design isn't in the connected Canva account anymore.", 404);
+    if (r.status === 429) throw new CErr("Canva is busy. Wait a minute and try again.", 429);
+    throw new CErr(j?.message || "Canva couldn't finish that. Please try again.", 502);
+  }
+  return j;
+}
+// Owner or active staff of a shop.
+async function member(req: Request) {
+  const h = req.headers.get("authorization") || "";
+  if (!h.startsWith("Bearer ")) throw new CErr("Sign in first.", 401);
+  const { data: { user }, error } = await authc.auth.getUser(h.slice(7));
+  if (error || !user) throw new CErr("Sign in first.", 401);
+  const own = await admin.from("shop_businesses").select("id,name,owner_id").eq("owner_id", user.id).maybeSingle();
+  if (own.data) return { user, biz: own.data, owner: true };
+  const st = await admin.from("shop_staff").select("business_id").eq("user_id", user.id).eq("active", true).limit(1).maybeSingle();
+  if (!st.data) throw new CErr("Set up your shop in Orders first.", 409);
+  const b = await admin.from("shop_businesses").select("id,name,owner_id").eq("id", st.data.business_id).maybeSingle();
+  if (!b.data) throw new CErr("Set up your shop in Orders first.", 409);
+  return { user, biz: b.data, owner: false };
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") || "";
+  const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store", Vary: "Origin" };
+  if (SITES.has(origin)) Object.assign(headers, { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
+
+  if (req.method === "GET") {
+    const u = new URL(req.url), code = u.searchParams.get("code"), state = u.searchParams.get("state") || "";
+    if (!code && !u.searchParams.get("error")) return reply({ ready: !!(env("CANVA_CLIENT_ID") && env("CANVA_CLIENT_SECRET")) });
+    const go = (ok: boolean) => new Response(null, { status: 302, headers: { Location: `${SITE}/shop.html?canva=${ok ? "1" : "0"}`, "Cache-Control": "no-store" } });
+    try {
+      if (!code || !/^[0-9a-f]{32}$/.test(state)) return go(false);
+      const s = (await admin.from("shop_canva_states").select("business_id,verifier,created_at").eq("state", state).maybeSingle()).data;
+      await admin.from("shop_canva_states").delete().eq("state", state);
+      if (!s || Date.now() - new Date(s.created_at).getTime() > 3600e3) return go(false);
+      const j = await tokenCall({ grant_type: "authorization_code", code, code_verifier: s.verifier, redirect_uri: REDIRECT });
+      await admin.from("shop_canva_accounts").upsert({ business_id: s.business_id, access_token: j.access_token, refresh_token: j.refresh_token || null, expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "business_id" });
+      return go(true);
+    } catch { return go(false); }
+  }
+  if (req.method !== "POST") return reply({ error: "Use POST." }, 405);
+  if (!SITES.has(origin)) return reply({ error: "Origin not allowed." }, 403);
+  try {
+    const raw = await req.text();
+    if (raw.length > 2000) throw new CErr("Request too large.", 413);
+    let p: any; try { p = JSON.parse(raw); } catch { throw new CErr("Invalid request."); }
+    if (!env("CANVA_CLIENT_ID") || !env("CANVA_CLIENT_SECRET")) throw new CErr("Canva is being set up. Please try again soon.", 503);
+    const { biz, owner } = await member(req);
+    const a = await acct(biz.id);
+
+    if (p.action === "status") return reply({ connected: !!a, owner });
+    if (p.action === "connect") {
+      if (!owner) throw new CErr("Only the shop owner can connect Canva.", 403);
+      const state = crypto.randomUUID().replace(/-/g, "");
+      const verifier = b64u(crypto.getRandomValues(new Uint8Array(48)));
+      const challenge = b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+      await admin.from("shop_canva_states").delete().lt("created_at", new Date(Date.now() - 864e5).toISOString());
+      await admin.from("shop_canva_states").insert({ state, business_id: biz.id, verifier });
+      const q = new URLSearchParams({ code_challenge_method: "S256", response_type: "code", client_id: env("CANVA_CLIENT_ID"), scope: SCOPES, redirect_uri: REDIRECT, state, code_challenge: challenge });
+      return reply({ url: "https://www.canva.com/api/oauth/authorize?" + q.toString() });
+    }
+    if (p.action === "disconnect") {
+      if (!owner) throw new CErr("Only the shop owner can disconnect Canva.", 403);
+      if (a?.access_token) await fetch(API + "/oauth/revoke", { method: "POST", headers: { Authorization: basic(), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: a.refresh_token || a.access_token }), signal: AbortSignal.timeout(10000) }).catch(() => null);
+      await admin.from("shop_canva_accounts").delete().eq("business_id", biz.id);
+      return reply({ ok: true });
+    }
+    if (!a) throw new CErr("Canva isn't connected yet. Ask the shop owner to connect it.", 409);
+    const t = await tok(a);
+
+    if (p.action === "create") {
+      const w = Math.round(Number(p.w)), h = Math.round(Number(p.h));
+      if (!(w >= 40 && w <= 8000 && h >= 40 && h <= 8000 && w * h <= 25_000_000)) throw new CErr("That size is too big or too small for Canva.");
+      const title = String(p.title || "Edible Image").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 120) || "Edible Image";
+      const j = await canva("/designs", t, { method: "POST", body: { design_type: { type: "custom", width: w, height: h }, title } });
+      const d = j.design || {};
+      if (!d.id || !/^https:\/\/([a-z0-9-]+\.)*canva\.com\//.test(d.urls?.edit_url || "")) throw new CErr("Canva didn't return a design. Please try again.", 502);
+      return reply({ id: d.id, url: d.urls.edit_url });
+    }
+    if (p.action === "open") {
+      if (!/^[A-Za-z0-9_-]{6,40}$/.test(p.id || "")) throw new CErr("Invalid request.");
+      const j = await canva("/designs/" + p.id, t);
+      const url = j.design?.urls?.edit_url || "";
+      if (!/^https:\/\/([a-z0-9-]+\.)*canva\.com\//.test(url)) throw new CErr("Canva didn't return a link. Please try again.", 502);
+      return reply({ url });
+    }
+    if (p.action === "pull") {
+      if (!/^[A-Za-z0-9_-]{6,40}$/.test(p.id || "")) throw new CErr("Invalid request.");
+      const job = (await canva("/exports", t, { method: "POST", body: { design_id: p.id, format: { type: "png" } } })).job;
+      let urls: string[] = [];
+      for (let i = 0; i < 24 && job?.id; i++) {
+        await new Promise((r) => setTimeout(r, i < 3 ? 1000 : 2000));
+        const s = (await canva("/exports/" + encodeURIComponent(job.id), t)).job;
+        if (s?.status === "failed") throw new CErr(s.error?.code === "license_required" ? "That design uses Canva Pro items this account hasn't licensed." : "Canva couldn't export that design.", 502);
+        if (s?.status === "success") { urls = (s.urls || []).slice(0, 4); break; }
+      }
+      if (!urls.length) throw new CErr("Canva is still exporting. Wait a moment and tap Pull Finished Image again.", 504);
+      const base = String(p.name || "Canva Design").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 50) || "Canva Design";
+      const files: unknown[] = [];
+      for (let i = 0; i < urls.length; i++) {
+        if (!/^https:\/\/([a-z0-9-]+\.)*(canva\.com|canva-user-content\.com|canva\.cn|amazonaws\.com)\//.test(urls[i])) continue;
+        const r = await fetch(urls[i], { signal: AbortSignal.timeout(30000) });
+        if (!r.ok) throw new CErr("Canva's export couldn't be downloaded. Please try again.", 502);
+        const buf = new Uint8Array(await r.arrayBuffer());
+        if (buf.length > MAX_BYTES) throw new CErr("That image is over 12 MB. Make the Canva design a little smaller and try again.", 413);
+        const path = `${biz.id}/kit/${crypto.randomUUID()}.png`;
+        const up = await admin.storage.from("shop-files").upload(path, buf, { contentType: "image/png", upsert: false });
+        if (up.error) throw new CErr("Couldn't save the image. Please try again.", 502);
+        files.push({ name: `${base}${urls.length > 1 ? " Page " + (i + 1) : ""}.png`.slice(0, 80), path, size: buf.length, type: "image/png" });
+      }
+      if (!files.length) throw new CErr("Canva didn't return an image. Please try again.", 502);
+      return reply({ files });
+    }
+    throw new CErr("Unknown action.");
+  } catch (e) {
+    const msg = e instanceof CErr ? e.message : "Canva is temporarily unavailable. Please try again.";
+    return reply({ error: msg }, e instanceof CErr ? e.status : 502);
+  }
+});
