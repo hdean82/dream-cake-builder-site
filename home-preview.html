@@ -16,6 +16,15 @@
 .pair.wipe input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:5;cursor:ew-resize}
 .pair.wipe:has(input:focus-visible){outline:3px solid #c12c7e;outline-offset:3px}
 .cmphint{text-align:center;font-size:13.5px;color:#79536e;margin:10px 0 0}
+/* Home redesign preview: quick links under the top line (square-ish, not pills) */
+.hfeat{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:560px}
+.hfeat a{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border:1px solid #f1dbe7;border-radius:8px;background:#fff;color:var(--rose-ink);text-decoration:none;font-size:14px}
+.hfeat a b{font-weight:500}
+.hfeat a:hover{border-color:#e58fb9;background:#fff6fa}
+.evkick{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c12c7e}
+.evc{scroll-margin-top:80px;display:flex;flex-direction:column}
+.evgo{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:#c12c7e;text-decoration:none}
+.evgo::after{content:" →"}
 /* Everything It Does: the full feature list in six small groups (home page redesign preview, Dec 14) */
 .every{background:#fff}
 .every .wrap{display:flex;flex-direction:column;gap:14px}
@@ -443,8 +452,9 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   <div class="wrap">
    <div>
     <a class="soon bsoon" href="beta#apply"><i></i>We Need Beta Artists · <b>Join Us</b></a>
-    <h1>Show your client the cake before you bake it.</h1>
-    <p class="lede">Design cakes in 3D, send your client one link, and get their approval on any phone. No more guessing from sketches.</p>
+    <h1>Your whole cake business in one sweet place.</h1>
+    <p class="lede">Design cakes in 3D, get approvals and deposits, run every order, keep your books and build your own website. Made for cake artists, on any phone.</p>
+    <nav class="hfeat" aria-label="What it does"><a href="#ev-design"><b>3D Design</b></a><a href="#ev-orders"><b>Orders &amp; Payments</b></a><a href="#ev-menu"><b>Menu &amp; Recipes</b></a><a href="#ev-money"><b>Bakery Books</b></a><a href="#ev-web"><b>Your Website</b></a><a href="#ev-help"><b>AI Helpers</b></a></nav>
     <div class="hcta"><a class="btn primary" href="beta#apply">★ Become a Beta Artist</a><a class="btn" href="studio.html">Try the Studio Free</a></div>
     <p class="alt">The Studio runs in your web browser on any phone or computer, with a free 15-minute preview and nothing to download. Not ready to join? <a href="#launch-list" data-open-news>Get launch news by email</a>.</p>
    </div>
@@ -456,6 +466,22 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
      <span class="hcap" id="hcap">Design Cakes in 3D</span>
      <span class="hdots" id="hdots"><i></i><i></i><i></i><i></i><i></i></span>
     </div></figure>
+  </div>
+ </section>
+
+<section class="every" id="everything" aria-labelledby="evT">
+  <div class="wrap">
+   <p class="evkick">Everything in One Place</p>
+   <h2 id="evT">Everything Dream Cake Builder Does</h2>
+   <p class="lede">One place for the whole cake business, from the first sketch to the books at tax time.</p>
+   <div class="evgrid">
+    <article class="evc" id="ev-design"><p class="evk">Design</p><h3>Dream Cake Studio</h3><ul><li>Design cakes in 3D with tiers, piping, flowers, toppers and text</li><li>Start from a theme, a blank cake or a cake photo</li><li>Send one link your client can turn and approve</li><li>A one-page proof with sizes, servings, flavors and colors</li></ul><a class="evgo" href="#how-it-works">See How It Works</a></article>
+    <article class="evc" id="ev-orders"><p class="evk">Orders</p><h3>Dream Cake Orders</h3><ul><li>An order form for your website and Instagram bio</li><li>Quotes and invoices clients sign and pay online</li><li>Deposits, payment reminders and thank-you emails</li><li>A calendar with booked dates and a waitlist</li><li>A bake sheet with batter and buttercream for every tier</li><li>Customers, messages and gift vouchers in one place</li></ul><a class="evgo" href="#one-link">See One Link</a></article>
+    <article class="evc" id="ev-menu"><p class="evk">Menu & Recipes</p><h3>Menu Box and Recipe Box</h3><ul><li>Set cakes and treats with photos, sizes and prices</li><li>Packages and tier combos ready to drop into a quote</li><li>Recipes with ingredient costs, so you know what a cake costs you</li><li>Baker's tools for pricing and servings</li></ul></article>
+    <article class="evc" id="ev-money"><p class="evk">Money</p><h3>Bakery Books</h3><ul><li>Money in and money out, by month and by order</li><li>Snap a receipt and Piper reads it for you</li><li>Bring in expenses from your bank file</li><li>Sales tax, mileage and year-end reports</li><li>A read-only link for your accountant</li></ul></article>
+    <article class="evc" id="ev-web"><p class="evk">Your Website</p><h3>Made From What You Already Have</h3><ul><li>A one-page website in your colors and fonts</li><li>Your gallery, with an Order Something Like This button</li><li>Your menu and prices, flavors and policies</li><li>Star reviews from your customers</li></ul></article>
+    <article class="evc" id="ev-help"><p class="evk">Helpers</p><h3>Piper, Dot and Penny</h3><ul><li>Piper answers questions on every page and drafts a cake from a photo</li><li>Dot checks a quote before you send it</li><li>Penny writes customer emails in your voice</li><li>They are AI, so they can miss details. You stay in charge.</li></ul><a class="evgo" href="#piper">Meet Piper</a></article>
+   </div>
   </div>
  </section>
 
@@ -612,47 +638,9 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   </div>
  </section>
 
- <section class="after" id="orders-tools">
-  <div class="wrap">
-   <div>
-    <h2>Everything After the Yes</h2>
-    <p class="lede">Dream Cake Orders keeps the rest of the order in one place, from the first message to the five-star review.</p>
-    <ul class="pts">
-     <li>An order form for your website and Instagram bio, with your pickup times and a waitlist for booked dates</li>
-     <li>Quotes your clients sign and pay online</li>
-     <li>A bake sheet that works out batter and buttercream for every tier</li>
-     <li>Reminders and thank-you emails that send themselves</li>
-     <li>Reviews, a QR code for your counter, and Instagram posts made from your cakes</li>
-    </ul>
-   </div>
-   <div class="ticket" aria-label="Example order from request to review">
-    <div class="th"><b>Order #1042 · Jess</b><span>Blush Lambeth · 30 servings</span></div>
-    <ol>
-     <li><time>Mon</time><span>Request came in from your order form<small>Picked Saturday, 2:00 pm pickup</small></span></li>
-     <li><time>Tue</time><span>Quote signed and deposit paid online<small>Date is now booked on your calendar</small></span></li>
-     <li><time>Thu</time><span>Bake sheet ready<small>10&quot; + 7&quot; vanilla · 15 cups batter · 10 cups buttercream</small></span></li>
-     <li><time>Fri</time><span>Pickup reminder sent to Jess</span></li>
-     <li><time>Sun</time><span>Thank-you email with your review link<small class="stars" aria-label="5 stars">★★★★★</small></span></li>
-    </ol>
-   </div>
-  </div>
- </section>
+ <!-- Everything After the Yes moved into Everything Dream Cake Builder Does (home redesign preview) -->
 
-  <section class="every" id="everything" aria-labelledby="evT">
-  <div class="wrap">
-   <h2 id="evT">Everything Dream Cake Builder Does</h2>
-   <p class="lede">One place for the whole cake business, from the first sketch to the books at tax time.</p>
-   <div class="evgrid">
-    <article class="evc"><p class="evk">Design</p><h3>Dream Cake Studio</h3><ul><li>Design cakes in 3D with tiers, piping, flowers, toppers and text</li><li>Start from a theme, a blank cake or a cake photo</li><li>Send one link your client can turn and approve</li><li>A one-page proof with sizes, servings, flavors and colors</li></ul></article>
-    <article class="evc"><p class="evk">Orders</p><h3>Dream Cake Orders</h3><ul><li>An order form for your website and Instagram bio</li><li>Quotes and invoices clients sign and pay online</li><li>Deposits, payment reminders and thank-you emails</li><li>A calendar with booked dates and a waitlist</li><li>A bake sheet with batter and buttercream for every tier</li><li>Customers, messages and gift vouchers in one place</li></ul></article>
-    <article class="evc"><p class="evk">Menu & Recipes</p><h3>Menu Box and Recipe Box</h3><ul><li>Set cakes and treats with photos, sizes and prices</li><li>Packages and tier combos ready to drop into a quote</li><li>Recipes with ingredient costs, so you know what a cake costs you</li><li>Baker's tools for pricing and servings</li></ul></article>
-    <article class="evc"><p class="evk">Money</p><h3>Bakery Books</h3><ul><li>Money in and money out, by month and by order</li><li>Snap a receipt and Piper reads it for you</li><li>Bring in expenses from your bank file</li><li>Sales tax, mileage and year-end reports</li><li>A read-only link for your accountant</li></ul></article>
-    <article class="evc"><p class="evk">Your Website</p><h3>Made From What You Already Have</h3><ul><li>A one-page website in your colors and fonts</li><li>Your gallery, with an Order Something Like This button</li><li>Your menu and prices, flavors and policies</li><li>Star reviews from your customers</li></ul></article>
-    <article class="evc"><p class="evk">Helpers</p><h3>Piper, Dot and Penny</h3><ul><li>Piper answers questions on every page and drafts a cake from a photo</li><li>Dot checks a quote before you send it</li><li>Penny writes customer emails in your voice</li><li>They are AI, so they can miss details. You stay in charge.</li></ul></article>
-   </div>
-  </div>
- </section>
- <section class="baker" id="made-with" aria-labelledby="mwT">
+  <section class="baker" id="made-with" aria-labelledby="mwT">
   <div class="bktop"><h2 id="mwT">Real Artists. Real Cakes. Real Sweet Results.</h2><p class="lede">See how cake artists are using Dream Cake Builder.</p>
    <div class="anav" id="aNav" role="tablist" aria-label="Choose an artist" hidden></div></div>
   <!-- Artist stories: copy one <article class="astory"> block per artist. With 2 or more, artist buttons and arrows show up on their own. -->
