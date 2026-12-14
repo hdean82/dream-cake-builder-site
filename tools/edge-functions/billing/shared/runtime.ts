@@ -35,7 +35,12 @@ const clampLoc=(n:unknown)=>Math.max(1,Math.min(MAX_LOCATIONS,Math.floor(Number(
 const GALLERY_MAX=5;
 const galleryPrice=(live:boolean)=>(env(live?'DCB_GALLERY_LIVE_PRICE_ID':'DCB_GALLERY_TEST_PRICE_ID')||'').trim();
 // The secret may hold the price ID (price_...) or the product ID (prod_...); a product means its default price.
-async function galleryPriceId(stripe:any,live:boolean){const v=galleryPrice(live);if(!v.startsWith('prod_'))return v;try{const p=await stripe.products.retrieve(v);return (typeof p.default_price==='string'?p.default_price:p.default_price?.id)||'';}catch{return '';}}
+// If the secret is missing or not found in this Stripe account, use the active product named Extra Gallery Space (its monthly price).
+async function galleryByName(stripe:any){try{const list=await stripe.products.list({active:true,limit:100});const p=list.data.find((x:any)=>String(x.name||'').trim().toLowerCase()==='extra gallery space');if(!p)return '';const d=typeof p.default_price==='string'?p.default_price:p.default_price?.id;if(d)return d;const pr=await stripe.prices.list({product:p.id,active:true,limit:10});return (pr.data.find((x:any)=>x.recurring?.interval==='month')||{}).id||'';}catch{return '';}}
+async function galleryPriceId(stripe:any,live:boolean){const v=galleryPrice(live);let id='';
+ if(v.startsWith('prod_')){try{const p=await stripe.products.retrieve(v);id=(typeof p.default_price==='string'?p.default_price:p.default_price?.id)||'';}catch{id='';}}
+ else if(v.startsWith('price_')){try{await stripe.prices.retrieve(v);id=v;}catch{id='';}}
+ return id||await galleryByName(stripe);}
 async function syncGallery({stripe,store,admin,customer,live}:any){const priceId=await galleryPriceId(stripe,live);if(!priceId||!customer)return 0;
  const owner=await store.customerOwner(customer,live);if(!owner)return 0;
  const biz=(await admin.from('shop_businesses').select('id').eq('owner_id',owner).maybeSingle()).data;if(!biz)return 0;
@@ -91,11 +96,11 @@ if(input.action==='printable-download'){
  headers.set('Content-Disposition','attachment; filename="'+filename+'"');
  return new Response(data,{headers});
 }
-const galPid=galleryPrice(live)?await galleryPriceId(stripe,live):'';
+const galPid=/^gallery-/.test(String(input.action||''))||!!galleryPrice(live)?await galleryPriceId(stripe,live):'';
 const notPrintable=(subscription:any)=>!(printablePriceId&&subscription.items?.data?.length===1&&subscription.items.data[0].price?.id===printablePriceId)&&!galleryOnly(subscription,galPid);
 // Extra Gallery Space: status (also brings the add-on row up to date), checkout for the first one, and changing how many.
 if(input.action==='gallery-status'){const priceId=galPid;const c=await store.customerFor(user.id,live);const qty=c?await syncGallery({stripe,store,admin,customer:c,live}):0;
- let amount=null,why=priceId?'':(galleryPrice(live)?'product has no default price or was not found':'no price id set');if(priceId){try{const p=await stripe.prices.retrieve(priceId);if(!p.active)why='price is archived';else if(p.livemode!==live)why='price is in the other Stripe mode';else if(p.type!=='recurring'||p.recurring?.interval!=='month')why='price is not monthly';else amount=p.unit_amount;}catch(e:any){why=e?.code==='resource_missing'?'price not found in this Stripe account':'Stripe could not be reached';}}return reply({ready:!!priceId&&amount!=null,qty,amount,max:GALLERY_MAX,why,mode:live?'live':'test'},200,origin);}
+ const sec=galleryPrice(live);let amount=null,why=priceId?'':(sec?`the saved ID (${sec.slice(0,5)}…${sec.slice(-4)}) is not in this Stripe account, and no product named Extra Gallery Space was found here`:'no price id set and no product named Extra Gallery Space was found');if(priceId){try{const p=await stripe.prices.retrieve(priceId);if(!p.active)why='price is archived';else if(p.livemode!==live)why='price is in the other Stripe mode';else if(p.type!=='recurring'||p.recurring?.interval!=='month')why='price is not monthly';else amount=p.unit_amount;}catch(e:any){why=e?.code==='resource_missing'?'price not found in this Stripe account':'Stripe could not be reached';}}return reply({ready:!!priceId&&amount!=null,qty,amount,max:GALLERY_MAX,why,mode:live?'live':'test'},200,origin);}
 if(input.action==='gallery-checkout'||input.action==='gallery-set'){const priceId=galPid;if(!priceId)throw new BillingError('Extra Gallery Space is not available yet.',503);
  if(((await rpc('dcb_tier_for',{p_user:user.id}))||0)<3)throw new BillingError('Extra Gallery Space is for the Business plan and up.',403);
  const price=await stripe.prices.retrieve(priceId);if(!price.active||price.livemode!==live||price.type!=='recurring'||price.recurring?.interval!=='month'||price.recurring.usage_type!=='licensed'||!(price.unit_amount>0))throw new BillingError('Extra Gallery Space is not available yet.',503);
