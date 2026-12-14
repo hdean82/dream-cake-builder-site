@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Queue · Dream Cake Builder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=nodrip1">
+<style>
+.qm{max-width:var(--max);margin:0 auto;padding:52px 16px 40px;min-width:0;width:100%;box-sizing:border-box;overflow-x:clip}
+.qh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 12px}.qh h1{margin:0;font-size:28px}.qh p{margin:2px 0 0;color:var(--muted)}
+.add{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 14px}
+.add textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:10px 12px;min-height:70px;resize:vertical}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 10px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--rose-soft);color:var(--rose-ink)}
+#n-guess{font-weight:600;color:var(--rose-ink)}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin-right:2px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs .t{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--rose-soft)}.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .t button{position:absolute;top:2px;right:2px;border:0;border-radius:999px;width:20px;height:20px;background:#4b103dcc;color:#fff;cursor:pointer;font-size:11px}
+.addrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.qs{display:flex;gap:8px;align-items:center;margin:0 0 10px}.qs input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:8px 11px;background:#fff;box-sizing:border-box}.qs .note{white-space:nowrap}
+.tabs{display:none;gap:4px;margin:0 0 10px;overflow-x:auto}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+.col{background:#fffaf5cc;border:1px solid var(--line);border-radius:14px;padding:8px;min-height:120px}
+.col h2{font-size:14px;margin:4px 4px 8px;display:flex;justify-content:space-between;font-family:Inter,system-ui,sans-serif;font-weight:600}
+.col h2 span{color:var(--muted);font-weight:500}
+.card2{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:0 0 7px;cursor:pointer;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+.card2:hover{border-color:#e2b4ca}.card2 b{display:block;font-size:14px;line-height:1.3;margin-bottom:5px}
+.card2 .m{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted)}
+.pl{font-size:11px;font-weight:600;border-radius:999px;padding:1px 7px;border:1px solid var(--line);background:#fff}
+.pl.studio{background:#efe7fb;border-color:#d9c8f3;color:#5b3a99}.pl.orders{background:var(--rose-soft);border-color:#f3c4da;color:var(--rose-ink)}.pl.website{background:var(--teal-soft);border-color:#b9e0d9;color:var(--teal)}
+.pl.high{background:#fde8e6;border-color:#f3c3bd;color:#b3261e}.pl.discuss{background:#fff4dc;border-color:#f0d9a6;color:#8a5a00}
+.card2.nyou{border-color:#f0d9a6;background:#fffaf0}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 6px}
+.gate{max-width:520px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.modal{position:fixed;inset:0;background:#4b103d59;display:none;align-items:center;justify-content:center;padding:14px;z-index:60}.modal.on{display:flex}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:640px;max-height:92dvh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dh{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:19px}
+.db{padding:14px 16px;overflow:auto}.df{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted);padding:2px 8px}
+.fld{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}.fld>span{font-size:12.5px;color:var(--muted);font-weight:600}
+.fld input,.fld textarea,.fld select{font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:9px 11px;background:#fff;width:100%;box-sizing:border-box}.fld textarea{min-height:110px;resize:vertical}
+.box{border-radius:12px;padding:10px 12px;margin:0 0 10px;white-space:pre-wrap;font-size:14.5px}
+.box.res{background:var(--teal-soft);border:1px solid #b9e0d9}.box.q{background:#fff4dc;border:1px solid #f0d9a6}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:0 0 10px}.imgs img{width:100%;border-radius:8px;display:block}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sw:first-child{border-top:0}
+.sw b{display:block;font-size:14.5px}.sw small{color:var(--muted);font-size:12.5px}
+.sw input[type=checkbox]{width:44px;height:26px;accent-color:var(--rose)}
+.note{color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#4b103d;color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:900px){.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);overflow:visible}.board{grid-template-columns:1fr}.col{display:none}.col.show{display:block}.col h2{display:none}}
+@media(max-width:560px){.modal{padding:0;align-items:flex-end}.dlg{border-radius:16px 16px 0 0;max-height:94dvh}.qh h1{font-size:24px}}
+</style>
+<link rel="stylesheet" href="assets/dcb-candy.css?v=2"><style>
+.cn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cn span{font-size:13.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 10px}.chk label{display:flex;gap:6px;align-items:center;font-size:14px}
+.pr{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin:0 0 7px;align-items:center}
+.pr img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:var(--rose-soft)}
+.pr .t{flex:1;min-width:0}.pr b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr small{color:var(--muted);font-size:12px}
+.pr .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;border:1px solid var(--line);background:#fff}
+.tag.ok{background:var(--teal-soft);border-color:#b9e0d9}.tag.bad{background:#fde8e6;border-color:#f3c3bd;color:#b3261e}
+@media(max-width:560px){.two{grid-template-columns:1fr}.pr{flex-wrap:wrap}.pr .b{width:100%;justify-content:flex-start}}
+</style>
+
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="index.html">Home</a>
+   <a href="index.html#how-it-works">How It Works</a>
+   <a href="studio.html">Studio</a>
+   <a href="shop.html#orders" data-team>Orders</a>
+   <a href="shop.html#calendar" data-team>Calendar</a>
+   <a href="contact.html">Contact</a>
+   <a href="account.html" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+  </details>
+ </div>
+</header>
+<main class="qm" id="app"><p class="note">Loading…</p></main>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made for creative cake artists.</span>
+  <nav aria-label="Footer"><a href="studio.html">Studio</a><a href="help.html">Help</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Beta Artists</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
+<script src="assets/dcb-auth.js"></script>
+<script src="assets/dcb-site.js?v=m73" defer></script>
+<script>
+(()=>{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const TABS=[['scheduled','Scheduled'],['posted','Posted'],['failed','Needs Attention'],['draft','Drafts']];
+let S=null,ITEMS=[],TAB='scheduled',CHK=null;
+const fmt=t=>t?new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' CT':'';
+async function tok(){S=await DCBAuth.session();return S&&S.access_token}
+async function req(path,{method='GET',body,prefer}={}){const t=await tok();const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});const x=await r.text();if(!r.ok)throw new Error((x&&JSON.parse(x).message)||r.status);return x?JSON.parse(x):null}
+async function fn(body){const t=await tok();const r=await fetch(SB+'/functions/v1/social-post',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json().catch(()=>({error:'No answer'}))}
+async function boot(){if(!await tok()){app.innerHTML='<div class="gate"><h1>Social Queue</h1><p>Sign in with the owner account.</p><a class="btn primary" href="account.html?next=social.html">Sign In</a></div>';return}
+ let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:{}})===true}catch{}
+ if(!adm){app.innerHTML='<div class="gate"><h1>Social Queue</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>';return}
+ shell();await load()}
+function shell(){app.innerHTML=`<div class="qh"><div><h1>Social Queue</h1><p>Posts and Stories go to Instagram and Facebook at the time you pick. Nothing posts twice.</p></div><button class="btn" data-a="new">＋ New Post</button></div>
+ <div class="cn"><span id="cn-t">Connection not checked yet.</span><button class="btn sm" data-a="check">Check Connection</button></div>
+ <div class="tabs seg" id="tabs" style="display:flex"></div><div id="list"></div>`}
+async function load(){try{ITEMS=await req('/rest/v1/social_posts?select=*&status=neq.cancelled&order=post_at.asc&limit=400');draw()}catch(e){toast(e.message)}}
+function draw(){const n=k=>ITEMS.filter(x=>x.status===k||(k==='scheduled'&&x.status==='posting')).length;
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${TAB===k?'on':''}">${l} ${n(k)}</button>`).join('');
+ let L=ITEMS.filter(x=>x.status===TAB||(TAB==='scheduled'&&x.status==='posting'));if(TAB==='posted')L=L.slice().reverse();
+ $('list').innerHTML=L.map(row).join('')||'<p class="empty">Nothing here.</p>'}
+function row(x){const r=x.results||{},pl=(x.platforms||[]).map(p=>`<span class="tag ${r[p]&&r[p].id?'ok':(x.status==='failed'?'bad':'')}">${p==='instagram'?'Instagram':'Facebook'}${r[p]&&r[p].id?' ✓':''}</span>`).join(' ');
+ const b=[];if(['scheduled','draft','failed'].includes(x.status))b.push(`<button class="btn sm primary" data-a="now" data-id="${x.id}">Post Now</button>`);
+ if(x.status==='draft')b.push(`<button class="btn sm" data-a="sched" data-id="${x.id}">Schedule</button>`);
+ if(x.status==='scheduled')b.push(`<button class="btn sm" data-a="hold" data-id="${x.id}">Make Draft</button>`);
+ if(x.status!=='posted'&&x.status!=='posting')b.push(`<button class="btn sm" data-a="when" data-id="${x.id}">Change Time</button>`,`<button class="btn sm" data-a="rm" data-id="${x.id}">Remove</button>`);
+ return `<div class="pr"><img src="${esc(x.image_url)}" alt="" loading="lazy"><div class="t"><b>${esc(x.title||x.caption.slice(0,60))}</b><small>${x.kind==='story'?'Story':'Feed Post'} · ${fmt(x.post_at)}</small><div style="margin-top:3px">${pl}</div>${x.error?`<small style="color:#b3261e;display:block;margin-top:3px">${esc(x.error)}</small>`:''}</div><div class="b">${b.join('')}</div></div>`}
+const local=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+// Times are entered as Central time no matter where this device is.
+function ctToIso(v){const [d,t]=v.split('T');const [y,m,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);let guess=Date.UTC(y,m-1,da,h,mi);
+ for(let i=0;i<2;i++){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(guess)).reduce((a,p)=>(a[p.type]=+p.value,a),{});
+  const seen=Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute);guess+=Date.UTC(y,m-1,da,h,mi)-seen}return new Date(guess).toISOString()}
+function isoToCt(iso){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(iso)).reduce((a,x)=>(a[x.type]=x.value,a),{});return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`}
+async function up(file){const t=await tok();const ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');const p=`${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}.${ext}`;
+ const r=await fetch(`${SB}/storage/v1/object/social-media/${p}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':file.type||'image/png'},body:file});if(!r.ok)throw new Error('Upload failed');return `${SB}/storage/v1/object/public/social-media/${p}`}
+function openNew(){$('dlg').innerHTML=`<div class="dh"><div><h2>New Post</h2><p class="note" style="margin:2px 0 0">Makes the feed post and its Story together.</p></div><button class="x" data-a="close">✕</button></div>
+ <div class="db"><div class="fld"><span>Name (only you see this)</span><input id="n-title"></div>
+ <div class="fld"><span>Caption</span><textarea id="n-cap"></textarea></div>
+ <div class="two"><div class="fld"><span>Feed Image (1080x1080)</span><input type="file" id="n-f" accept="image/*"><input id="n-fu" placeholder="Or paste an image address"></div>
+ <div class="fld"><span>Story Image (1080x1920)</span><input type="file" id="n-s" accept="image/*"><input id="n-su" placeholder="Or paste an image address"></div></div>
+ <div class="fld"><span>When (Central Time)</span><input type="datetime-local" id="n-when" value="${isoToCt(new Date(Date.now()+3600e3).toISOString())}"></div>
+ <div class="chk"><label><input type="checkbox" id="p-ig" checked> Instagram</label><label><input type="checkbox" id="p-fb" checked> Facebook</label></div></div>
+ <div class="df"><button class="btn" data-a="close">Cancel</button><button class="btn" data-a="savedraft">Save As Draft</button><button class="btn primary" data-a="savenew">Schedule</button></div>`;$('modal').classList.add('on')}
+async function saveNew(status,btn){const cap=$('n-cap').value.trim(),title=$('n-title').value.trim()||cap.slice(0,50);const pl=[$('p-ig').checked&&'instagram',$('p-fb').checked&&'facebook'].filter(Boolean);
+ if(!pl.length){toast('Pick Instagram or Facebook');return}if(!$('n-when').value){toast('Pick a time');return}
+ btn.disabled=true;btn.textContent='Saving…';
+ try{const fi=$('n-f').files[0]?await up($('n-f').files[0]):$('n-fu').value.trim(),si=$('n-s').files[0]?await up($('n-s').files[0]):$('n-su').value.trim();
+  if(!fi&&!si){throw new Error('Add at least one image')}
+  const at=ctToIso($('n-when').value),g=crypto.randomUUID(),rows=[];
+  if(fi)rows.push({title,kind:'feed',caption:cap,image_url:fi,platforms:pl,post_at:at,status,group_key:g});
+  if(si)rows.push({title:title+' (Story)',kind:'story',caption:'',image_url:si,platforms:pl,post_at:at,status,group_key:g});
+  await req('/rest/v1/social_posts',{method:'POST',body:rows,prefer:'return=minimal'});close();toast(status==='draft'?'Saved as a draft':'Scheduled');TAB=status==='draft'?'draft':'scheduled';await load()}catch(e){toast(e.message);btn.disabled=false;btn.textContent=status==='draft'?'Save As Draft':'Schedule'}}
+function close(){$('modal').classList.remove('on')}
+const patch=async(id,b)=>{await req('/rest/v1/social_posts?id=eq.'+id,{method:'PATCH',body:b,prefer:'return=minimal'});await load()};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){TAB=b.dataset.tab;draw();return}const a=b.dataset.a;if(!a)return;const id=b.dataset.id;
+ try{if(a==='new')openNew();else if(a==='close')close();else if(a==='savenew')saveNew('scheduled',b);else if(a==='savedraft')saveNew('draft',b);
+ else if(a==='check'){b.disabled=true;$('cn-t').textContent='Checking…';const r=await fn({action:'check'});b.disabled=false;
+  $('cn-t').innerHTML=r.ok?`✓ Connected: Facebook “${esc(r.facebook)}”, Instagram @${esc(r.instagram)}`:(r.missing?`Not set up yet. Missing: ${esc(r.missing.join(', '))}`:`Problem: ${esc(r.error||'unknown')}`)}
+ else if(a==='now'){if(!confirm('Post this to the selected platforms right now?'))return;b.disabled=true;b.textContent='Posting…';const r=await fn({action:'now',id});toast(r.ok?(r.results[0].status==='posted'?'Posted':'Some failed: see Needs Attention'):(r.error||'Could not post'));await load()}
+ else if(a==='sched')await patch(id,{status:'scheduled'});else if(a==='hold')await patch(id,{status:'draft'});
+ else if(a==='rm'){if(confirm('Remove this from the queue?'))await patch(id,{status:'cancelled'})}
+ else if(a==='when'){const x=ITEMS.find(i=>i.id===id);const v=prompt('New time, Central (YYYY-MM-DDTHH:MM)',isoToCt(x.post_at));if(v&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)){const g=x.group_key;const iso=ctToIso(v);await req('/rest/v1/social_posts?'+(g?'group_key=eq.'+g+'&':'id=eq.'+id+'&')+'status=in.(draft,scheduled,failed)',{method:'PATCH',body:{post_at:iso,...(x.status==='failed'?{status:'scheduled',error:null}:{})},prefer:'return=minimal'});await load()}}
+ }catch(err){toast(err.message)}});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+setInterval(()=>{if(!document.hidden&&$('list')&&!$('modal').classList.contains('on'))load()},60000);
+boot();
+})();
+</script>
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=64">
+</body>
+</html>

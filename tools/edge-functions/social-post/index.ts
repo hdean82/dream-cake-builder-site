@@ -1,0 +1,123 @@
+// Social Queue: posts due items to Instagram and Facebook through Meta's Graph API.
+//  - POST {action:"run"} with x-cron-secret (hourly cron): posts everything that is due.
+//  - POST {action:"now", id} with the owner's sign-in: posts one item right away.
+//  - POST {action:"check"} with the owner's sign-in: confirms the Meta connection (shows names only).
+// Secrets (Supabase > Edge Functions > Secrets, pasted by the owner): META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID.
+// Nothing posts twice: a row is claimed before posting, and each platform's result is saved the moment it succeeds.
+import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+
+const SBU = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const admin = createClient(SBU, SRK, { auth: { persistSession: false } });
+const G = "https://graph.facebook.com/v21.0";
+const TOKEN = () => Deno.env.get("META_PAGE_TOKEN") || "", FB = () => Deno.env.get("FB_PAGE_ID") || "", IG = () => Deno.env.get("IG_USER_ID") || "";
+const MAX_LATE_MS = 2 * 3600e3; // never post something more than 2 hours late
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function gcall(path: string, params: Record<string, string>, method = "POST") {
+  const body = new URLSearchParams({ ...params, access_token: TOKEN() });
+  const r = await fetch(method === "GET" ? `${G}${path}?${body}` : `${G}${path}`, { method, body: method === "GET" ? undefined : body, signal: AbortSignal.timeout(60000) });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(`${path}: ${j?.error?.message || r.status}`);
+  return j;
+}
+
+async function igPublish(row: any): Promise<string> {
+  const p: Record<string, string> = {};
+  if (row.video_url) { p.media_type = row.kind === "story" ? "STORIES" : "REELS"; p.video_url = row.video_url; if (row.kind !== "story") p.share_to_feed = "true"; }
+  else if (row.kind === "story") { p.media_type = "STORIES"; p.image_url = row.image_url; }
+  else p.image_url = row.image_url;
+  if (row.kind !== "story" && row.caption) p.caption = row.caption;
+  const c = await gcall(`/${IG()}/media`, p);
+  for (let i = 0; i < 30; i++) { // wait until Instagram has processed the media
+    const s = await gcall(`/${c.id}`, { fields: "status_code" }, "GET");
+    if (s.status_code === "FINISHED") break;
+    if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error("Instagram could not process the media (" + s.status_code + ")");
+    await sleep(4000);
+  }
+  const pub = await gcall(`/${IG()}/media_publish`, { creation_id: c.id });
+  return String(pub.id);
+}
+
+async function fbPublish(row: any): Promise<string> {
+  if (row.video_url) {
+    const j = await gcall(`/${FB()}/videos`, { file_url: row.video_url, description: row.caption || "" });
+    return String(j.id);
+  }
+  if (row.kind === "story") {
+    const ph = await gcall(`/${FB()}/photos`, { url: row.image_url, published: "false" });
+    const st = await gcall(`/${FB()}/photo_stories`, { photo_id: String(ph.id) });
+    return String(st.post_id || st.id || ph.id);
+  }
+  const j = await gcall(`/${FB()}/photos`, { url: row.image_url, caption: row.caption || "", published: "true" });
+  return String(j.post_id || j.id);
+}
+
+async function postRow(row: any) {
+  const results: Record<string, any> = { ...(row.results || {}) };
+  const errs: string[] = [];
+  for (const pl of row.platforms as string[]) {
+    if (results[pl]?.id) continue; // already posted there: never twice
+    try {
+      const id = pl === "instagram" ? await igPublish(row) : pl === "facebook" ? await fbPublish(row) : "";
+      if (!id) throw new Error("Unknown platform " + pl);
+      results[pl] = { id, at: new Date().toISOString() };
+      await admin.from("social_posts").update({ results }).eq("id", row.id); // save immediately
+    } catch (e) { errs.push(`${pl}: ${(e as Error).message}`); }
+  }
+  const done = (row.platforms as string[]).every((pl) => results[pl]?.id);
+  await admin.from("social_posts").update({
+    results, status: done ? "posted" : "failed", error: errs.join(" | ") || null, posted_at: done ? new Date().toISOString() : null,
+  }).eq("id", row.id);
+  return { id: row.id, status: done ? "posted" : "failed", errors: errs };
+}
+
+async function claim(id?: string) {
+  // Atomically take rows that are due so two runs can never post the same one.
+  const now = new Date().toISOString();
+  let q = admin.from("social_posts").update({ status: "posting", error: null }).eq("status", "scheduled").lte("post_at", now);
+  if (id) q = admin.from("social_posts").update({ status: "posting", error: null }).eq("id", id).in("status", ["scheduled", "draft", "failed"]);
+  const { data } = await q.select("*").order("post_at", { ascending: true }).limit(id ? 1 : 6);
+  return data || [];
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("Use POST", { status: 405 });
+  const body: any = await req.json().catch(() => ({}));
+  const action = body.action || "run";
+  const given = req.headers.get("x-cron-secret") || "";
+  let isCron = false, isOwner = false;
+  if (given.length >= 32) isCron = (await admin.rpc("shop_check_cron_secret", { p_secret: given })).data === true;
+  if (!isCron) {
+    const auth = req.headers.get("authorization") || "";
+    if (auth.startsWith("Bearer ")) {
+      const u = createClient(SBU, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+      isOwner = (await u.rpc("is_site_admin")).data === true;
+    }
+  }
+  if (!isCron && !isOwner) return json({ error: "No" }, 401);
+
+  if (action === "check") {
+    if (!TOKEN() || !FB() || !IG()) return json({ ok: false, missing: [!TOKEN() && "META_PAGE_TOKEN", !FB() && "FB_PAGE_ID", !IG() && "IG_USER_ID"].filter(Boolean) });
+    try {
+      const f = await gcall(`/${FB()}`, { fields: "name" }, "GET");
+      const i = await gcall(`/${IG()}`, { fields: "username" }, "GET");
+      return json({ ok: true, facebook: f.name, instagram: i.username });
+    } catch (e) { return json({ ok: false, error: (e as Error).message }); }
+  }
+
+  if (!TOKEN() || !FB() || !IG()) return json({ ok: false, error: "Meta keys are not set yet" });
+  if (action === "now") {
+    const rows = await claim(String(body.id || ""));
+    if (!rows.length) return json({ ok: false, error: "Nothing to post (already posted or being posted)" });
+    return json({ ok: true, results: [await postRow(rows[0])] });
+  }
+
+  // run: mark anything that is too late as missed, then post what is due
+  const late = new Date(Date.now() - MAX_LATE_MS).toISOString();
+  await admin.from("social_posts").update({ status: "failed", error: "Missed its time by more than 2 hours, so it was not posted. Use Post Now or pick a new time." }).eq("status", "scheduled").lt("post_at", late);
+  const rows = await claim();
+  const out = [];
+  for (const r of rows) out.push(await postRow(r));
+  return json({ ok: true, ran: out.length, results: out });
+});
