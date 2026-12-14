@@ -69,6 +69,8 @@ details.pol[open] summary::after{content:"–"}
 .about{white-space:pre-line;color:var(--muted);font-size:18px}
 .flav{display:flex;flex-direction:column;gap:8px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
+.fbtn small{opacity:.65;font-weight:400;margin-left:2px}
+.gq{font:400 16px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;width:100%;max-width:420px;min-height:46px}
 .fbtn{font:500 14px var(--font);padding:9px 14px;min-height:40px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--ink);cursor:pointer}
 .fbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:600}
 .more{align-self:center}
@@ -133,26 +135,28 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
 
 (async()=>{
  if(!slug)return msg('Website Not Found','Check the link you were given.');
- const [S,F,PF,RV,PO]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug})]);
+ const [S,F,PF,RV,PO,GL]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug}),rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:0,p_limit:24})]);
  if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting):msg('Website Not Found','Check the link you were given.');
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
  look(L);
  const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
  document.title=`${name} · Custom Cakes`;
- const items=!hide('gallery')&&PF&&PF.items?PF.items:[],revs=!hide('reviews')&&RV&&RV.reviews?RV.reviews:[];
+ // Big gallery (table shop_gallery, paged with categories) when the artist has one; otherwise the up-to-60 portfolio photos.
+ const G=!hide('gallery')&&GL&&GL.total>0?GL:null,lib=!!G;
+ const items=!hide('gallery')&&!lib&&PF&&PF.items?PF.items:[],revs=!hide('reviews')&&RV&&RV.reviews?RV.reviews:[];
  const pols=!hide('policies')&&PO?[...(PO.policies||[]),...(PO.terms?[{t:'Terms & Conditions',h:PO.terms}]:[])]:[];
  const about=!hide('about')?String(C.about||'').trim():'',flav=!hide('flavors')&&Array.isArray(C.flavors)?C.flavors.filter(g=>g&&g.t&&Array.isArray(g.items)&&g.items.length):[];
  // Menu: the artist's Menu Items that are on their order form (set cakes and treats with prices).
  const menu=!hide('menu')&&Array.isArray(form.menu)?form.menu.filter(m=>m&&m.name).slice(0,24):[],money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
  if(C.style==='editorial'||C.style==='soft')document.documentElement.classList.add('st-'+C.style);
  const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
- const nav=[[about,'about','About'],[items.length,'gallery','Gallery'],[menu.length,'menu','Menu'],[flav.length,'flavors','Flavors'],[revs.length,'reviews','Reviews'],[pols.length,'policies','Policies'],[showContact,'contact','Contact']].filter(x=>x[0]).map(x=>`<a href="#${x[1]}">${x[2]}</a>`).join('');
+ const nav=[[about,'about','About'],[items.length||lib,'gallery','Gallery'],[menu.length,'menu','Menu'],[flav.length,'flavors','Flavors'],[revs.length,'reviews','Reviews'],[pols.length,'policies','Policies'],[showContact,'contact','Contact']].filter(x=>x[0]).map(x=>`<a href="#${x[1]}">${x[2]}</a>`).join('');
  const cta=S.accepting?`<a class="btn" href="${showForm?'#order':reqUrl}">Request a Cake</a>`:'';
  app.innerHTML=`<header class="top"><div class="wrap"><a class="brand" href="#top">${logo?`<img src="${logo}" alt="">`:''}<span>${esc(name)}</span></a><nav aria-label="Sections">${nav}</nav>${cta}</div></header>
  <main id="top">
  <section class="hero"><div class="wrap">${C.tagline?`<p class="eyebrow">${esc(C.tagline)}</p>`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${cta}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}<div class="heroimg" id="heroImg"></div></div></section>
  ${about?`<section class="sec" id="about"><div class="wrap narrow"><div><p class="eyebrow">About</p><h2>Meet the Artist</h2></div><p class="about">${esc(about)}</p></div></section>`:''}
- ${items.length?`<section class="sec" id="gallery"><div class="wrap"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2>${PF.intro?`<p class="muted" style="margin-top:8px">${esc(PF.intro)}</p>`:''}</div><div class="filters" id="filters" hidden></div><div class="grid" id="grid"></div><button type="button" class="btn ghost more" id="more" hidden>Show More</button></div></section>`:''}
+ ${items.length||lib?`<section class="sec" id="gallery"><div class="wrap"><div><p class="eyebrow">Gallery</p><h2>${lib?'Our Cakes':'Recent Work'}</h2>${lib?`<p class="muted" style="margin-top:8px">${G.total.toLocaleString()} cakes and treats. Pick a category or search.</p>`:PF&&PF.intro?`<p class="muted" style="margin-top:8px">${esc(PF.intro)}</p>`:''}</div>${lib?`<input type="search" id="gq" class="gq" placeholder="Search, like unicorn or wedding" aria-label="Search the gallery" maxlength="60">`:''}<div class="filters" id="filters" hidden></div><div class="grid" id="grid"></div><button type="button" class="btn ghost more" id="more" hidden>Show More</button></div></section>`:''}
  ${menu.length?`<section class="sec" id="menu"><div class="wrap"><div><p class="eyebrow">Menu</p><h2>Menu &amp; Prices</h2></div><div class="menu">${menu.map(m=>{const zs=(m.sizes||[]).filter(z=>z&&(z.n||+z.p)),ps=zs.map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<article class="mi">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="${esc(m.name)}" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length&&zs.length!==1?`<span class="from">From ${money(Math.min(...ps))}</span>`:ps.length?`<span class="from">${money(ps[0])}${zs[0].s?` · Serves ${esc(zs[0].s)}`:''}</span>`:''}${m.desc?`<p class="muted" style="font-size:15px">${esc(m.desc)}</p>`:''}${zs.length>1?`<ul class="mis">${zs.map(z=>`<li><span>${esc(z.n||'Standard')}${z.s?` <small>Serves ${esc(z.s)}</small>`:''}</span>${+z.p?`<b>${money(z.p)}</b>`:''}</li>`).join('')}</ul>`:''}${S.accepting?`<a class="btn ghost" href="${C.checkout===true?ordUrl:reqUrl}&menu=${encodeURIComponent(m.id||'')}">Order This</a>`:''}</div></article>`}).join('')}</div></div></section>`:''}
  ${flav.length?`<section class="sec" id="flavors"><div class="wrap"><div><p class="eyebrow">Flavors</p><h2>Flavors &amp; Fillings</h2></div>${flav.map(g=>`<div class="flav"><h3>${esc(g.t)}</h3><ul class="checks">${g.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></section>`:''}
  ${revs.length?`<section class="sec" id="reviews"><div class="wrap"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div><div class="revs">${revs.slice(0,12).map(r=>`<article class="rev"><div class="stars" aria-label="${+r.rating||0} out of 5 stars">${'★'.repeat(+r.rating||0)}${'☆'.repeat(5-(+r.rating||0))}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="muted" style="font-size:14px">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div></div></section>`:''}
@@ -166,21 +170,32 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
 
  // Photos: gallery and menu pictures are private files, shown through day-long signed links.
  const urls={},mimgs=menu.map(m=>(m.img||[])[0]).filter(Boolean),grid=$('grid');
+ const sign=ps=>{const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL})}).catch(()=>{})};
  let filt='',shown=12;
- const evs=[...new Set(items.map(x=>String(x.event||'').trim()).filter(Boolean))];
- const draw=()=>{if(!grid)return;const L=filt?items.filter(x=>x.event===filt):items;
-  grid.innerHTML=L.slice(0,shown).map(x=>{const u=urls[x.path]||'';return `<figure class="cake"><button type="button" data-zoom="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger">${u?`<img src="${esc(u)}" alt="${esc(x.title||'Cake')}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button><figcaption><strong>${esc(x.title||'Custom Cake')}</strong>${x.event||x.servings?`<span class="muted">${esc([x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · '))}</span>`:''}${x.note?`<span>${esc(x.note)}</span>`:''}${S.accepting?`<a href="${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${u?`&img=${encodeURIComponent(u)}`:''}">Order Something Like This</a>`:''}</figcaption></figure>`}).join('');
-  $('more').hidden=L.length<=shown;
-  document.querySelectorAll('#filters .fbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filt)))};
- if(items.length){
+ const LB={cat:'',q:'',list:lib?G.items||[]:[],found:lib?G.found:0,seq:0};
+ const card=x=>{const k=x.thumb||x.path,u=urls[k]||'';const meta=lib?x.cat:[x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · ');
+  return `<figure class="cake"><button type="button" data-zoom="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger">${u?`<img src="${esc(u)}" alt="${esc(x.title||'Cake')}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button><figcaption><strong>${esc(x.title||'Custom Cake')}</strong>${meta?`<span class="muted">${esc(meta)}</span>`:''}${x.note?`<span>${esc(x.note)}</span>`:''}${S.accepting?`<a href="${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${u?`&img=${encodeURIComponent(u)}`:''}">Order Something Like This</a>`:''}</figcaption></figure>`};
+ const draw=()=>{if(!grid)return;
+  if(lib){grid.innerHTML=LB.list.length?LB.list.map(card).join(''):`<p class="muted">No cakes match that. Try another word or category.</p>`;$('more').hidden=LB.list.length>=LB.found}
+  else{const L=filt?items.filter(x=>x.event===filt):items;grid.innerHTML=L.slice(0,shown).map(card).join('');$('more').hidden=L.length<=shown}
+  document.querySelectorAll('#filters .fbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===(lib?LB.cat:filt))))};
+ // Next page (or a new category or search) of the big gallery, asked from the server 24 at a time.
+ async function libLoad(reset){const my=++LB.seq;if(reset){LB.list=[];LB.found=0;grid.innerHTML='<p class="muted">Loading…</p>';$('more').hidden=true}
+  const r=await rpc('shop_gallery_page',{p_slug:slug,p_cat:LB.cat,p_q:LB.q,p_offset:LB.list.length,p_limit:24});if(my!==LB.seq)return;
+  if(!r){draw();return}LB.found=r.found;const add=r.items||[];await sign(add.map(x=>x.thumb||x.path));if(my!==LB.seq)return;LB.list=LB.list.concat(add);draw()}
+ if(lib){const cats=(G.cats||[]).slice(0,24);if(cats.length>1){$('filters').hidden=false;$('filters').innerHTML=[['','All',G.total],...cats.map(c=>[c.name,c.name,c.n])].map(([v,l,n])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)} <small>${n}</small></button>`).join('')}
+  draw();let t=0;$('gq').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{const q=e.target.value.trim();if(q===LB.q)return;LB.q=q;libLoad(true)},350)})}
+ else if(items.length){const evs=[...new Set(items.map(x=>String(x.event||'').trim()).filter(Boolean))];
   if(evs.length>1&&items.length>6){$('filters').hidden=false;$('filters').innerHTML=[['','All'],...evs.slice(0,12).map(e=>[e,e])].map(([v,l])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join('')}
   draw()}
- const paths=[...new Set([...items.map(x=>x.path),...mimgs])];
- if(paths.length)fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{a.forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL});draw();
+ const first=lib?LB.list[0]:items[0];
+ sign([...(lib?LB.list.map(x=>x.thumb||x.path):items.map(x=>x.path)),...mimgs,...(first&&C.style==='editorial'?[first.path]:[])]).then(()=>{draw();
    document.querySelectorAll('[data-mimg]').forEach(im=>{const u=urls[im.dataset.mimg];if(u){im.src=u;im.style.visibility=''}else im.parentNode.remove()});
-   const h=items.length&&urls[items[0].path];if(h&&C.style==='editorial'){$('heroImg').innerHTML=`<img src="${esc(h)}" alt="${esc(items[0].title||'Cake')}">`;document.documentElement.classList.add('hasimg')}}).catch(()=>{document.querySelectorAll('.miimg').forEach(d=>d.remove())});
- document.addEventListener('click',e=>{const f=e.target.closest('.fbtn');if(f){filt=f.dataset.f;shown=12;draw();return}if(e.target.id==='more'){shown+=12;draw();return}
-  const z=e.target.closest('[data-zoom]');if(z&&urls[z.dataset.zoom]){$('lbImg').src=urls[z.dataset.zoom];$('lb').classList.add('on');$('lbX').focus();return}if(e.target.id==='lb'||e.target.id==='lbX')$('lb').classList.remove('on')});
+   const h=first&&urls[first.path];if(h&&C.style==='editorial'){$('heroImg').innerHTML=`<img src="${esc(h)}" alt="${esc(first.title||'Cake')}">`;document.documentElement.classList.add('hasimg')}});
+ document.addEventListener('click',async e=>{const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true)}else{filt=f.dataset.f;shown=12;draw()}return}
+  if(e.target.id==='more'){if(lib){e.target.disabled=true;await libLoad(false);e.target.disabled=false}else{shown+=12;draw()}return}
+  const z=e.target.closest('[data-zoom]');if(z){const p=z.dataset.zoom;if(!urls[p])await sign([p]);if(urls[p]){$('lbImg').src=urls[p];$('lb').classList.add('on');$('lbX').focus()}return}
+  if(e.target.id==='lb'||e.target.id==='lbX')$('lb').classList.remove('on')});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
 })();
 }
