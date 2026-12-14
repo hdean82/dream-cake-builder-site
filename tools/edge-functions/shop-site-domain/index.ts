@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
     const j = await r.json().catch(() => ({}));
     return { ok: r.ok && j?.success !== false, status: r.status, j };
   };
+  // What Cloudflare said when it refused (its status and error codes, never the token), so setup problems can be told apart.
+  const why = (r: any) => ({ status: r.status, errors: (Array.isArray(r.j?.errors) ? r.j.errors : []).slice(0, 3).map((e: any) => ({ code: e?.code ?? null, message: String(e?.message || "").slice(0, 140) })) });
   // Cloudflare says: initializing, pending, active, deactivated, blocked, error. We keep pending, active or problem.
   const state = (s: unknown) => s === "active" ? "active" : (s === "blocked" || s === "error" || s === "deactivated") ? "problem" : "pending";
   const view = (row: any) => row ? { domain: row.domain, status: row.status, note: row.note || "", target, host: row.domain.split(".")[0] } : null;
@@ -79,14 +81,15 @@ Deno.serve(async (req) => {
       if (cur && cur.domain === domain) return respond(200, { domain: view(cur), ready });
       const taken = await admin.from("shop_site_domains").select("business_id").eq("domain", domain).maybeSingle();
       if (taken.data && taken.data.business_id !== bid) return respond(409, { error: "That web address is already set up on another account" });
-      let r = await cf("", "POST", { name: domain });
+      const first = await cf("", "POST", { name: domain });
+      let r = first;
       if (!r.ok) {
         // Already attached to our project (for example added before): only reuse it when no other shop holds it, which was checked above.
         const g = await cf("/" + encodeURIComponent(domain));
         if (g.ok && g.j?.result?.name === domain) r = g;
       }
-      if (r.status === 401 || r.status === 403) return respond(503, { error: "Own web addresses aren't switched on for Dream Cake Builder yet" });
-      if (!r.ok || !r.j?.result) return respond(502, { error: "Couldn't set up that web address. Check the spelling and try again" });
+      if (r.status === 401 || r.status === 403) return respond(503, { error: "Own web addresses aren't switched on for Dream Cake Builder yet", why: why(first) });
+      if (!r.ok || !r.j?.result) return respond(502, { error: "Couldn't set up that web address. Check the spelling and try again", why: why(first) });
       if (cur && cur.domain !== domain) await cf("/" + encodeURIComponent(cur.domain), "DELETE").catch(() => null);
       const row = { business_id: bid, domain, status: state(r.j.result.status), note: "", updated_at: new Date().toISOString() };
       const up = await admin.from("shop_site_domains").upsert(row).select("*").single();
