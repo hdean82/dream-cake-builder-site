@@ -39,7 +39,7 @@ const galleryPrice=(live:boolean)=>(env(live?'DCB_GALLERY_LIVE_PRICE_ID':'DCB_GA
 const GLOOK:any={};
 async function galleryByName(stripe:any){
  // 1) by product name (needs Products read on the key)
- try{const list=await stripe.products.list({active:true,limit:100});GLOOK.products=list.data.length;const p=list.data.find((x:any)=>String(x.name||'').trim().toLowerCase()==='extra gallery space');
+ try{const list=await stripe.products.list({active:true,limit:100});GLOOK.products=list.data.length;GLOOK.names=list.data.map((x:any)=>String(x.name||'').slice(0,40)).slice(0,20);const p=list.data.find((x:any)=>String(x.name||'').trim().toLowerCase()==='extra gallery space');
   if(p){const d=typeof p.default_price==='string'?p.default_price:p.default_price?.id;if(d)return d;const pr=await stripe.prices.list({product:p.id,active:true,limit:10});const m=pr.data.find((x:any)=>x.recurring?.interval==='month');if(m)return m.id;}}
  catch(e:any){GLOOK.products=String(e?.code||e?.type||'error');}
  // 2) prices only (always allowed): the one active $5.00 monthly price whose product is named Extra Gallery Space, or, if names can't be read, the only $5.00 monthly price
