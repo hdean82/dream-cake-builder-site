@@ -69,6 +69,8 @@ details.pol[open] summary::after{content:"–"}
 .checks li{padding:9px 0;border-bottom:1px solid var(--line)}
 .about{white-space:pre-line;color:var(--muted);font-size:18px}
 .flav{display:flex;flex-direction:column;gap:8px}
+.faqgrp{display:flex;flex-direction:column;gap:4px}.faqgrp h3{margin-top:10px}
+#faq details.pol summary{font-family:var(--font);font-size:17px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .fbtn small{opacity:.65;font-weight:400;margin-left:2px}
 .gq{font:400 16px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;width:100%;max-width:420px;min-height:46px}
@@ -148,10 +150,11 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  const pols=!hide('policies')&&PO?[...(PO.policies||[]),...(PO.terms?[{t:'Terms & Conditions',h:PO.terms}]:[])]:[];
  const about=!hide('about')?String(C.about||'').trim():'',flav=!hide('flavors')&&Array.isArray(C.flavors)?C.flavors.filter(g=>g&&g.t&&Array.isArray(g.items)&&g.items.length):[];
  // Menu: the artist's Menu Items that are on their order form (set cakes and treats with prices).
+ const faq=!hide('faq')&&Array.isArray(C.faq)?C.faq.filter(f=>f&&f.q&&f.a):[],faqG=[...new Set(faq.map(f=>f.g||''))];
  const menu=!hide('menu')&&Array.isArray(form.menu)?form.menu.filter(m=>m&&m.name).slice(0,24):[],money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
  if(C.style==='editorial'||C.style==='soft')document.documentElement.classList.add('st-'+C.style);
  const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
- const nav=[[about,'about','About'],[items.length||lib,'gallery','Gallery'],[menu.length,'menu','Menu'],[flav.length,'flavors','Flavors'],[revs.length,'reviews','Reviews'],[pols.length,'policies','Policies'],[showContact,'contact','Contact']].filter(x=>x[0]).map(x=>`<a href="#${x[1]}">${x[2]}</a>`).join('');
+ const nav=[[about,'about','About'],[items.length||lib,'gallery','Gallery'],[menu.length,'menu','Menu'],[flav.length,'flavors','Flavors'],[revs.length,'reviews','Reviews'],[faq.length,'faq','FAQ'],[pols.length,'policies','Policies'],[showContact,'contact','Contact']].filter(x=>x[0]).map(x=>`<a href="#${x[1]}">${x[2]}</a>`).join('');
  const cta=S.accepting?`<a class="btn" href="${showForm?'#order':reqUrl}">Request a Cake</a>`:'';
  app.innerHTML=`<header class="top"><div class="wrap"><a class="brand" href="#top">${logo?`<img src="${logo}" alt="">`:''}<span>${esc(name)}</span></a><nav aria-label="Sections">${nav}</nav>${cta}</div></header>
  <main id="top">
@@ -162,6 +165,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  ${flav.length?`<section class="sec" id="flavors"><div class="wrap"><div><p class="eyebrow">Flavors</p><h2>Flavors &amp; Fillings</h2></div>${flav.map(g=>`<div class="flav"><h3>${esc(g.t)}</h3><ul class="checks">${g.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></section>`:''}
  ${revs.length?`<section class="sec" id="reviews"><div class="wrap"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div><div class="revs">${revs.slice(0,12).map(r=>`<article class="rev"><div class="stars" aria-label="${+r.rating||0} out of 5 stars">${'★'.repeat(+r.rating||0)}${'☆'.repeat(5-(+r.rating||0))}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="muted" style="font-size:14px">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div></div></section>`:''}
  ${showForm?`<section class="sec" id="order"><div class="wrap narrow"><div><p class="eyebrow">Order Request</p><h2>Request a Cake</h2></div><div id="formBox"></div><p class="muted" style="font-size:15px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.</p></div></section>`:''}
+ ${faq.length?`<section class="sec" id="faq"><div class="wrap narrow"><div><p class="eyebrow">FAQ</p><h2>Questions &amp; Answers</h2></div>${faqG.map(g=>`<div class="faqgrp">${g&&faqG.length>1?`<h3>${esc(g)}</h3>`:''}<div>${faq.filter(f=>(f.g||'')===g).map(f=>`<details class="pol"><summary>${esc(f.q)}</summary><div class="rich about" style="font-size:16px">${esc(f.a)}</div></details>`).join('')}</div></div>`).join('')}</div></section>`:''}
  ${pols.length?`<section class="sec" id="policies"><div class="wrap narrow"><div><p class="eyebrow">Good to Know</p><h2>Policies</h2></div><div>${pols.map(p=>`<details class="pol"><summary>${esc(p.t)}</summary><div class="rich">${richHtml(p.h)}</div></details>`).join('')}</div></div></section>`:''}
  ${showContact?`<section class="sec" id="contact"><div class="wrap narrow"><div><p class="eyebrow">Contact</p><h2>Say Hello</h2></div><div class="contact">${email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email)?`<a class="btn ghost" href="mailto:${esc(email)}">${esc(email)}</a>`:''}${phone?`<a class="btn ghost" href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a>`:''}</div></div></section>`:''}
  </main>
