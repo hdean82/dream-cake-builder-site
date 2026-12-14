@@ -15,6 +15,28 @@
 .pair.wipe input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:5;cursor:ew-resize}
 .pair.wipe:has(input:focus-visible){outline:3px solid #c12c7e;outline-offset:3px}
 .cmphint{text-align:center;font-size:13.5px;color:#79536e;margin:10px 0 0}
+/* Home redesign preview: quick links under the top line (square-ish, not pills) */
+.hfeat{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:560px}
+.hfeat a{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border:1px solid #f1dbe7;border-radius:8px;background:#fff;color:var(--rose-ink);text-decoration:none;font-size:14px}
+.hfeat a b{font-weight:500}
+.hfeat a:hover{border-color:#e58fb9;background:#fff6fa}
+.evkick{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c12c7e}
+.evc{scroll-margin-top:80px;display:flex;flex-direction:column}
+.evgo{margin-top:auto;padding-top:12px;font-size:14px;font-weight:600;color:#c12c7e;text-decoration:none}
+.evgo::after{content:" →"}
+/* Everything It Does: the full feature list in six small groups (home page redesign preview, Dec 14) */
+.every{background:#fff}
+.every .wrap{display:flex;flex-direction:column;gap:14px}
+.every .lede{max-width:56ch}
+.evgrid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+@media (min-width:620px){.evgrid{grid-template-columns:1fr 1fr}}
+@media (min-width:960px){.evgrid{grid-template-columns:repeat(3,1fr)}}
+.evc{border:1px solid #f1dbe7;border-radius:14px;background:#fffafc;padding:14px 16px}
+.evc .evk{margin:0 0 2px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#c12c7e}
+.evc h3{margin:0 0 8px;font-size:19px}
+.evc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px;line-height:1.4}
+.evc li{padding-left:18px;position:relative}
+.evc li::before{content:"";position:absolute;left:2px;top:.5em;width:7px;height:7px;border-radius:50%;background:#e58fb9}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dream Cake Builder · 3D Cake Design &amp; Client Approval</title>
@@ -429,8 +451,9 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   <div class="wrap">
    <div>
     <a class="soon bsoon" href="beta#apply"><i></i>We Need Beta Artists · <b>Join Us</b></a>
-    <h1>Show your client the cake before you bake it.</h1>
-    <p class="lede">Design cakes in 3D, send your client one link, and get their approval on any phone. No more guessing from sketches.</p>
+    <h1>Your whole cake business in one sweet place.</h1>
+    <p class="lede">Design cakes in 3D, get approvals and deposits, run every order, keep your books and build your own website. Made for cake artists, on any phone.</p>
+    <nav class="hfeat" aria-label="What it does"><a href="#ev-design"><b>3D Design</b></a><a href="#ev-orders"><b>Orders &amp; Payments</b></a><a href="#ev-menu"><b>Menu &amp; Recipes</b></a><a href="#ev-money"><b>Bakery Books</b></a><a href="#ev-web"><b>Your Website</b></a><a href="#ev-help"><b>AI Helpers</b></a></nav>
     <div class="hcta"><a class="btn primary" href="beta#apply">★ Become a Beta Artist</a><a class="btn" href="studio.html">Try the Studio Free</a></div>
     <p class="alt">The Studio runs in your web browser on any phone or computer, with a free 15-minute preview and nothing to download. Not ready to join? <a href="#launch-list" data-open-news>Get launch news by email</a>.</p>
    </div>
@@ -442,6 +465,22 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
      <span class="hcap" id="hcap">Design Cakes in 3D</span>
      <span class="hdots" id="hdots"><i></i><i></i><i></i><i></i><i></i></span>
     </div></figure>
+  </div>
+ </section>
+
+<section class="every" id="everything" aria-labelledby="evT">
+  <div class="wrap">
+   <p class="evkick">Everything in One Place</p>
+   <h2 id="evT">Everything Dream Cake Builder Does</h2>
+   <p class="lede">One place for the whole cake business, from the first sketch to the books at tax time.</p>
+   <div class="evgrid">
+    <article class="evc" id="ev-design"><p class="evk">Design</p><h3>Dream Cake Studio</h3><ul><li>Design cakes in 3D with tiers, piping, flowers, toppers and text</li><li>Start from a theme, a blank cake or a cake photo</li><li>Send one link your client can turn and approve</li><li>A one-page proof with sizes, servings, flavors and colors</li></ul><a class="evgo" href="#how-it-works">See How It Works</a></article>
+    <article class="evc" id="ev-orders"><p class="evk">Orders</p><h3>Dream Cake Orders</h3><ul><li>An order form for your website and Instagram bio</li><li>Quotes and invoices clients sign and pay online</li><li>Deposits, payment reminders and thank-you emails</li><li>A calendar with booked dates and a waitlist</li><li>A bake sheet with batter and buttercream for every tier</li><li>Customers, messages and gift vouchers in one place</li></ul><a class="evgo" href="#one-link">See One Link</a></article>
+    <article class="evc" id="ev-menu"><p class="evk">Menu & Recipes</p><h3>Menu Box and Recipe Box</h3><ul><li>Set cakes and treats with photos, sizes and prices</li><li>Packages and tier combos ready to drop into a quote</li><li>Recipes with ingredient costs, so you know what a cake costs you</li><li>Baker's tools for pricing and servings</li></ul></article>
+    <article class="evc" id="ev-money"><p class="evk">Money</p><h3>Bakery Books</h3><ul><li>Money in and money out, by month and by order</li><li>Snap a receipt and Piper reads it for you</li><li>Bring in expenses from your bank file</li><li>Sales tax, mileage and year-end reports</li><li>A read-only link for your accountant</li></ul></article>
+    <article class="evc" id="ev-web"><p class="evk">Your Website</p><h3>Made From What You Already Have</h3><ul><li>A one-page website in your colors and fonts</li><li>Your gallery, with an Order Something Like This button</li><li>Your menu and prices, flavors and policies</li><li>Star reviews from your customers</li></ul></article>
+    <article class="evc" id="ev-help"><p class="evk">Helpers</p><h3>Piper, Dot and Penny</h3><ul><li>Piper answers questions on every page and drafts a cake from a photo</li><li>Dot checks a quote before you send it</li><li>Penny writes customer emails in your voice</li><li>They are AI, so they can miss details. You stay in charge.</li></ul><a class="evgo" href="#piper">Meet Piper</a></article>
+   </div>
   </div>
  </section>
 
@@ -540,35 +579,9 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   </div>
  </section>
 
- <section id="real" class="realsec">
-  <div class="wrap">
-   <h2>Before and After</h2>
-   <p class="lede">Real cakes from real artists, rebuilt in the Studio to show how close a 3D design gets to the finished cake. Pick one to compare.</p>
-   <div class="cmpbox">
-    <div class="pair" id="cmp"><figure><picture><source id="cmpRealW" srcset="assets/home/real/peony.webp?v=6" type="image/webp"><img loading="lazy" decoding="async" src="assets/home/real/peony.jpg?v=6" alt="The real Coral Peony Cascade cake" width="640" height="800" data-fallback id="cmpReal"></picture></figure><figure class="d3"><picture><source id="cmp3dW" srcset="assets/home/cakes/sig_peony-pair.webp?v=0ff06681fd" type="image/webp"><img loading="lazy" decoding="async" src="assets/home/cakes/sig_peony-pair.jpg?v=0ff06681fd" alt="The same cake designed in the Studio" width="640" height="640" data-fallback id="cmp3d"></picture></figure></div>
-    <div class="chips" id="cmptabs" role="group" aria-label="Choose a cake to compare"><button type="button" data-c="peony" class="on">Coral Peony Cascade</button><button type="button" data-c="cow">Pink Bow Cow</button><button type="button" data-c="moneybag">Money Bag Birthday</button><button type="button" data-c="crawfish">Crawfish Boil Pot</button><button type="button" data-c="bee">Bumble Bee Garden</button><button type="button" data-c="movie">Movie Night Popcorn</button></div>
-   </div>
-  </div>
- </section>
+ <!-- real section removed in the home redesign preview (owner: too much 3D) -->
 
- <section class="live" id="spin">
-  <div class="wrap">
-   <div>
-    <h2>Turn a cake around yourself</h2>
-    <p class="lede">This is the real Studio, running right here. Pick a cake, then drag to spin it and pinch to zoom.</p>
-   </div>
-   <div class="picker" id="picker"><button type="button" data-k="sig_peony" class="on" aria-label="Show Coral Peony Cascade in 3D"><img src="assets/home/cakes/sig_peony.jpg?v=0ff06681fd" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_peony">Coral Peony Cascade</span></button><button type="button" data-k="sig_monogram" aria-label="Show Champagne Gold Art Deco in 3D"><img src="assets/home/cakes/sig_monogram.jpg?v=71185d74e7" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_monogram">Champagne Gold Art Deco</span></button><button type="button" data-k="sig_moneybag" aria-label="Show Money Bag Birthday in 3D"><img src="assets/home/cakes/sig_moneybag.jpg?v=d1a2860697" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_moneybag">Money Bag Birthday</span></button><button type="button" data-k="sig_cow" aria-label="Show Pink Bow Cow in 3D"><img src="assets/home/cakes/sig_cow.jpg?v=4fab6353e7" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_cow">Cartoon Cow Cake</span></button><button type="button" data-k="sig_ruffles" aria-label="Show Forever Ruffles in 3D"><img src="assets/home/cakes/sig_ruffles.jpg?v=ce49366d18" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_ruffles">Forever Eva | Ivory Ruffles</span></button><button type="button" data-k="sig_crawfish" aria-label="Show Crawfish Boil Pot in 3D"><img src="assets/home/cakes/sig_crawfish.jpg?v=9946254f2d" alt="" loading="lazy" width="640" height="640"><span hidden data-n="sig_crawfish">Crawfish Boil Pot</span></button></div>
-   <div class="stage" id="stage"><img class="poster" id="stagePoster" src="assets/home/cakes/sig_peony.jpg?v=0ff06681fd" alt="Coral Peony Cascade cake" width="640" height="640" loading="lazy"><span class="sr" id="stageName">Coral Peony Cascade</span><button class="btn primary play" id="stagePlay" type="button">Spin it in 3D</button><a class="btn open" id="stageOpen" href="studio.html?theme=sig_peony" style="display:none">Customize this cake</a></div>
-  <div class="tryit" id="tryit" aria-label="Make this cake yours">
-    <div class="ti-h"><b>Make It Yours</b><span>Change the real 3D cake above. Nothing to sign up for.</span></div>
-    <div class="ti-row"><span class="ti-l">Color</span><div class="ti-sw">
-     <button type="button" data-c="#f6c9d6" style="--c:#f6c9d6" aria-label="Blush"></button><button type="button" data-c="#cfe9dc" style="--c:#cfe9dc" aria-label="Mint"></button><button type="button" data-c="#ddd0ee" style="--c:#ddd0ee" aria-label="Lavender"></button><button type="button" data-c="#cfe2f3" style="--c:#cfe2f3" aria-label="Sky Blue"></button><button type="button" data-c="#fbf5ea" style="--c:#fbf5ea" aria-label="Ivory"></button><button type="button" data-c="#6b4430" style="--c:#6b4430" aria-label="Chocolate"></button></div></div>
-    <div class="ti-row"><span class="ti-l">Extras</span><div class="ti-btns"><button type="button" class="btn" data-x="drip">+ Gold Drip</button><button type="button" class="btn" data-x="tier">+ Add a Tier</button></div></div>
-    <form class="ti-row ti-msg" id="tiMsg"><span class="ti-l">Writing</span><input type="text" maxlength="24" placeholder="Happy Birthday Emma" aria-label="Words to pipe on the cake"><button type="submit" class="btn">Pipe It</button></form>
-    <div class="ti-end"><span id="tiSay" class="ti-say" aria-live="polite"></span><a class="btn primary" id="tiOpen" href="studio.html">Keep Designing This Cake →</a></div>
-   </div>
-  </div>
- </section>
+ <!-- spin section removed in the home redesign preview (owner: too much 3D) -->
 
  <section class="oneway" id="one-link" aria-labelledby="owT">
   <div class="wrap">
@@ -598,33 +611,9 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   </div>
  </section>
 
- <section class="after" id="orders-tools">
-  <div class="wrap">
-   <div>
-    <h2>Everything After the Yes</h2>
-    <p class="lede">Dream Cake Orders keeps the rest of the order in one place, from the first message to the five-star review.</p>
-    <ul class="pts">
-     <li>An order form for your website and Instagram bio, with your pickup times and a waitlist for booked dates</li>
-     <li>Quotes your clients sign and pay online</li>
-     <li>A bake sheet that works out batter and buttercream for every tier</li>
-     <li>Reminders and thank-you emails that send themselves</li>
-     <li>Reviews, a QR code for your counter, and Instagram posts made from your cakes</li>
-    </ul>
-   </div>
-   <div class="ticket" aria-label="Example order from request to review">
-    <div class="th"><b>Order #1042 · Jess</b><span>Blush Lambeth · 30 servings</span></div>
-    <ol>
-     <li><time>Mon</time><span>Request came in from your order form<small>Picked Saturday, 2:00 pm pickup</small></span></li>
-     <li><time>Tue</time><span>Quote signed and deposit paid online<small>Date is now booked on your calendar</small></span></li>
-     <li><time>Thu</time><span>Bake sheet ready<small>10&quot; + 7&quot; vanilla · 15 cups batter · 10 cups buttercream</small></span></li>
-     <li><time>Fri</time><span>Pickup reminder sent to Jess</span></li>
-     <li><time>Sun</time><span>Thank-you email with your review link<small class="stars" aria-label="5 stars">★★★★★</small></span></li>
-    </ol>
-   </div>
-  </div>
- </section>
+ <!-- Everything After the Yes moved into Everything Dream Cake Builder Does (home redesign preview) -->
 
- <section class="baker" id="made-with" aria-labelledby="mwT">
+  <section class="baker" id="made-with" aria-labelledby="mwT">
   <div class="bktop"><h2 id="mwT">Real Artists. Real Cakes. Real Sweet Results.</h2><p class="lede">See how cake artists are using Dream Cake Builder.</p>
    <div class="anav" id="aNav" role="tablist" aria-label="Choose an artist" hidden></div></div>
   <!-- Artist stories: copy one <article class="astory"> block per artist. With 2 or more, artist buttons and arrows show up on their own. -->
