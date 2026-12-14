@@ -98,6 +98,9 @@ p{margin:0}
 @media (max-width:860px){
   .site-nav{display:none}
   .menu{display:block}
+  /* Phones: the menu button sits on the left, where thumbs reach first (owner, Dec 14); its list opens under it. */
+  .site-head .menu{order:-1;margin-left:0}
+  .site-head .menu-panel{left:12px;right:auto}
   .site-head::after{height:37px;background-size:368px 37px}
   .foot-in .end{margin-left:0}
 }
