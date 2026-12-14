@@ -1268,7 +1268,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m74" defer></script>
+<script src="assets/dcb-site.js?v=m75" defer></script>
 
 <script>
 {
@@ -2591,7 +2591,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a^='rf']")
 
 /* ---------- Your Website: a one-page site drawn from the Order Form look, gallery, reviews and policies (public page site.html, lookup shop_site) ---------- */
 function siteCfg(){S.site=Object.assign({on:false,tagline:"",intro:"",about:"",style:"classic"},S.site||{});S.site.hide=S.site.hide||{};return S.site}
-const SITE_SECS=[["about","About"],["gallery","Gallery"],["flavors","Flavors"],["reviews","Reviews"],["form","Order Form"],["policies","Policies"],["contact","Contact"]];
+const SITE_SECS=[["about","About"],["gallery","Gallery"],["menu","Menu"],["flavors","Flavors"],["reviews","Reviews"],["form","Order Form"],["policies","Policies"],["contact","Contact"]];
 const SITE_STYLES=[["classic","Classic (Centered)"],["editorial","Editorial (Big Photo)"],["soft","Soft (Tinted Bands)"]];
 // Flavor lists for the website: the flavor, filling and frosting choices of every item type that is on (hidden lists left out).
 function siteFlavors(){const out=[],seen={},rx=/flavou?r|filling|frosting|icing|ganache|glaze|cream|covering/i,plain=/^(flavou?rs?|fillings?|frostings?|icings?)$/i;
@@ -2604,7 +2604,7 @@ function siteCard(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`https://
   <div class="field"><label for="wsAbout">About You</label><textarea id="wsAbout" data-ws="about" rows="4" maxlength="2000" placeholder="Your story: how you started, what you love making">${esc(W.about||"")}</textarea></div>
   <div class="field"><label for="wsStyle">Layout</label><select id="wsStyle" data-ws="style">${SITE_STYLES.map(([k,l])=>`<option value="${k}"${(W.style||"classic")===k?" selected":""}>${l}</option>`).join("")}</select></div>
   <div class="field"><label>Sections to Show</label><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px">${SITE_SECS.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:400"><input type="checkbox" data-wsh="${k}"${W.hide[k]?"":" checked"}> ${l}</label>`).join("")}</div></div>
-  <p class="note" style="margin:6px 0">It uses your Order Form look (colors and fonts), your gallery photos, your flavor and filling lists, the reviews you show and your policies, so a change in one place shows on your website too.</p>
+  <p class="note" style="margin:6px 0">It uses your Order Form look (colors and fonts), your gallery photos below, your Menu Items with prices (the ones on your order form), your flavor and filling lists, the reviews you show and your policies, so a change in one place shows on your website too.</p>
   ${link&&W.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so your website can go online.</p>`:""}</div>`}
 /* ---------- Portfolio ---------- */
