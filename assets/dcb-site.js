@@ -503,7 +503,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   window.DCBTitle = (s) => String(s).split(/(\s+)/).map((t, i, a) => /[A-Za-z]/.test(t) ? word(t, i === 0 || i === a.length - 1) : t).join('');
 })();
 
-// Beta Artists: a pink "Now picking Beta Artists · Apply" bar under the phone header, and a button at the top of the menu.
+// Beta Artists: a pink "We Need Beta Artists · Join Us" bar under the phone header, and a button at the top of the menu.
 (() => {
   const page = (location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index').split('/').pop() || 'index';
   if (!['index', 'contact', 'pricing', 'privacy', 'terms', 'community', 'account', '404', 'coming-soon', 'leave-list'].includes(page)) return;
@@ -513,7 +513,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     const head = document.querySelector('.site-head .head-in'), menu = head && head.querySelector('.menu');
     if (!head || !menu || head.querySelector('.mbeta')) return;
     const a = document.createElement('a'); a.className = 'mbeta'; a.href = '/beta#apply';
-    a.innerHTML = '<span>★ Now Picking Beta Artists</span><b>Apply</b>';
+    a.innerHTML = '<span>★ We Need Beta Artists</span><b>Join Us</b>';
     head.after(a);
     const panel = menu.querySelector('.menu-panel');
     if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/beta#apply'; b.textContent = '★ Become a Beta Artist'; panel.prepend(b); }
@@ -751,6 +751,6 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=62'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=63'; s.defer = true; document.head.appendChild(s);
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=1';s.defer=true;document.head.appendChild(s)})();

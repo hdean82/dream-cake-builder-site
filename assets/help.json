@@ -36,7 +36,7 @@
   {
    "id": "studio-preview",
    "q": "Can I Try The Studio Before Joining?",
-   "a": "Yes. Before launch anyone can try the Studio free for 15 minutes in their browser, with nothing to download. Beta Artists get full access while we test. Apply on the Beta page.",
+   "a": "Yes. Before launch anyone can try the Studio free for 15 minutes in their browser, with nothing to download. Beta Artists get full access while we test. Join on the Beta page.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"

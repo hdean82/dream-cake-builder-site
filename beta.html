@@ -133,9 +133,9 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  <p class="st bad" id="bErr" hidden></p>
  <section class="bhero">
   <div>
-   <span class="pill">Invite only · a small group of artists</span>
+   <span class="pill">We need cake artists like you</span>
    <h1>Help Shape Dream Cake Builder</h1>
-   <p class="lede">We're inviting a few cake artists to use the Studio and Orders on real cakes before launch. You get early access and a direct line to us, and we get your honest feedback.</p>
+   <p class="lede">We need cake artists to use the Studio and Orders on real cakes before launch and help make it what artists really want. You get early access and a direct line to us, and we build from your honest feedback.</p>
   </div>
   <div class="bimg"><picture><source srcset="assets/home/lambeth-hero.webp?v=r2" type="image/webp"><img src="assets/home/lambeth-hero.jpg?v=r2" alt="A two-tier blush Lambeth cake designed in the Studio" width="1400" height="1017"></picture></div>
  </section>
@@ -160,8 +160,8 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   <ol class="tlist"><li><b>Design a cake in the Studio</b><span>Start from a theme or a blank cake. Try tiers, colors, toppers and text.</span></li><li><b>Hand Piper a cake photo</b><span>Piper, the pink piping bag, is our AI helper. Upload a picture on the Tiers tab and she builds a 3D head start. Tell us what she got right and what she missed.</span></li><li><b>Send a design for approval</b><span>Send the link to a client, or to yourself, and tap Approve or Request Changes.</span></li><li><b>Take a cake request</b><span>Share your order form link or put it on your website, then send a test request.</span></li><li><b>Turn it into a quote and an order</b><span>Add the cake, flavors and price, then save it as an order with a deposit.</span></li><li><b>Send the quote or invoice link</b><span>See what your client sees. If you connect Square or Stripe, try a small payment.</span></li><li><b>Run a busy week</b><span>Use the Calendar and Kitchen views to plan baking and pickups.</span></li><li><b>Try every device you use</b><span>Phone, tablet and computer. Tell us where it feels slow or cramped.</span></li><li><b>Tell us what's missing</b><span>Anything you still do on paper or in another app is worth a report.</span></li></ol>
  </section>
  <section class="card bform" id="apply">
-  <h2>Ask to Join</h2>
-  <p class="sub">Spots are limited. These questions help us build a well-rounded team, from artists who love new tech to ones who just want it simple. Takes about 2 minutes.</p>
+  <h2>Join the Beta</h2>
+  <p class="sub">We need all kinds of artists, from ones who love new tech to ones who just want it simple. These questions help us get to know you. Takes about 2 minutes.</p>
   <form id="bForm" class="fgrid" novalidate>
    <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div><label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
    <div class="row2"><label>Business Name<input name="business" maxlength="120" autocomplete="organization" required></label><label>Instagram or Website<input name="social" maxlength="200" placeholder="@yourbakery" required></label></div>
@@ -181,7 +181,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    <label>Why do you want to try it?<textarea name="why" maxlength="1500" required placeholder="Tell us how you show clients their cake today, and what you'd love to be easier."></textarea></label>
    <p class="note">Everything here is saved to your Dream Cake Builder account if you join, so you won't need to tell us twice.</p>
    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-   <div id="cfBeta" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Ask to Join the Beta</button><p class="st" id="bStatus" role="status" aria-live="polite"></p></div>
+   <div id="cfBeta" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Join the Beta</button><p class="st" id="bStatus" role="status" aria-live="polite"></p></div>
   </form>
  </section>
 </main>
@@ -236,7 +236,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   if(d.why.trim().length<10)return say("Tell us a little about why you'd like to try it.",'bad'),f.why.focus();
   btn.disabled=true;say('Sending…');
   try{if(window.DCBGuard)d.pass=await DCBGuard.pass('beta');const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
-   if(r.ok&&j.ok){f.reset();say("Thanks! We've got your request and we'll email you soon.",'good')}else say(j.error||"Your request couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
+   if(r.ok&&j.ok){f.reset();say("Thank you! We're so glad you want to help. We'll email your invite link soon.",'good')}else say(j.error||"Your request couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
   catch(err){say(err&&/robot/i.test(err.message||'')?err.message:"Your request couldn't be sent. Check your connection and try again.",'bad')}btn.disabled=false});
 })();
 </script>
@@ -271,7 +271,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 <script src="assets/dcb-auth.js" defer></script>
 <script src="assets/dcb-guard.js?v=2" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfBeta');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'beta')});</script>
-<script src="assets/dcb-site.js?v=m78" defer></script>
+<script src="assets/dcb-site.js?v=m79" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=64">
 </body>
 </html>
