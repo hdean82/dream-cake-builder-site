@@ -1,6 +1,7 @@
 /o/:shop/:form  /request.html?shop=:shop&form=:form  302
 /o/:shop  /request.html?shop=:shop  302
 /l/:shop  /links.html?shop=:shop  302
+/s/:shop  /site.html?shop=:shop  302
 /editor          /studio.html   301
 /editor/*        /studio.html   301
 /editor.html     /studio.html   301

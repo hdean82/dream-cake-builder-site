@@ -2589,6 +2589,17 @@ function rfAct(a,b){const F=rfCfg(),i=+b.dataset.i,j=+b.dataset.j;
  return false}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a^='rf']");if(!b||!b.closest("main"))return;if(rfAct(b.dataset.a,b)){e.stopImmediatePropagation();e.preventDefault()}},true);
 
+/* ---------- Your Website: a one-page site drawn from the Order Form look, gallery, reviews and policies (public page site.html, lookup shop_site) ---------- */
+function siteCfg(){S.site=Object.assign({on:false,tagline:"",intro:""},S.site||{});S.site.hide=S.site.hide||{};return S.site}
+const SITE_SECS=[["gallery","Gallery"],["reviews","Reviews"],["form","Order Form"],["policies","Policies"],["contact","Contact"]];
+function siteCard(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`https://www.dreamcakebuilder.com/s/${slug}`:"";
+ return `<div class="card"><div class="cardhead"><div><h3>Your Website</h3><p class="hint" style="margin:0">${W.on?(link?"Live. One page with your gallery, reviews, order form and policies.":"Pick your order form link name under Requests to get a website link."):"Off. A one-page website made from what you already have here."}</p></div><label class="toggle" style="margin:0;padding:6px 10px"><span class="d" style="font-size:12.5px">Show Publicly</span><span class="sw2"><input type="checkbox" id="wsOn"${W.on?" checked":""}><i></i></span></label></div>
+  <div class="field"><label for="wsTag">Tagline</label><input type="text" id="wsTag" data-ws="tagline" value="${esc(W.tagline||"")}" maxlength="120" placeholder="Custom Cakes in Your Town"></div>
+  <div class="field"><label for="wsIntro">Welcome Message</label><textarea id="wsIntro" data-ws="intro" rows="3" maxlength="1200" placeholder="A few friendly lines about you and your cakes">${esc(W.intro||"")}</textarea></div>
+  <div class="field"><label>Sections to Show</label><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px">${SITE_SECS.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:400"><input type="checkbox" data-wsh="${k}"${W.hide[k]?"":" checked"}> ${l}</label>`).join("")}</div></div>
+  <p class="note" style="margin:6px 0">It uses your Order Form look (colors and fonts), your gallery photos, the reviews you show and your policies, so a change in one place shows on your website too.</p>
+  ${link&&W.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
+  ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so your website can go online.</p>`:""}</div>`}
 /* ---------- Portfolio ---------- */
 let pfPick=false;
 function pfLink(){const b=RQ.biz||{};const slug=b.slug;return slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}portfolio.html?shop=${slug}`:""}
@@ -2649,6 +2660,7 @@ function vPortfolio(){if(CLOUD.state==="on"){if(PLAN.tier==null&&!PLAN.failed){p
   <div class="field"><label for="pfIntro">A line at the top</label><input type="text" id="pfIntro" value="${esc(P.intro||"")}" maxlength="400" placeholder="Custom cakes baked from scratch in …"></div>
   ${link&&P.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so the gallery can go online.</p>`:""}</div>
+ ${siteCard()}
  ${reviewsCard()}
  <div class="card"><div class="cardhead"><div><h3>Get Featured on Dream Cake Builder</h3><p class="hint" style="margin:0">Share how you use Dream Cake Builder and a cake you made. With your OK, we may show it on our home page with a link to your shop.</p></div><a class="btn sm" href="story.html" target="_blank" rel="noopener">Share Your Story</a></div></div>
  <div class="pfgrid">${P.items.map((x,i)=>`<div class="card pfitem"><div class="pfimg">${imgTag(x.src,x.title||"Cake photo")}</div>
@@ -3122,6 +3134,7 @@ const writeMeta=m=>{try{if(CLOUD.uid&&!m.user)m={...m,user:CLOUD.uid};localStora
 function fullDates(){const out=new Set((S.settings.daysOff||[]).filter(Boolean));const t=new Date();for(let i=0;i<400;i++){const d=new Date(t);d.setDate(t.getDate()+i);const k=isoD(d);const c=capacity(k);if(c.dayFull||c.weekFull)out.add(k)}return[...out].filter(k=>k>=isoD(t)).sort()}
 function rfFormsPublic(){const out={};if(!rfAddon())return out;const keep=RFI;try{(S.reqForms||[]).slice(0,5).forEach((x,i)=>{if(!x||!x.key)return;RFI=i;const P=rfPublic();out[x.key]={name:x.name||"Form",form:P.form,questions:P.questions}})}finally{RFI=keep}return out}
 function publicInfo(){const P=S.portfolio||{},keepI=RFI;RFI=-1;let RP;try{RP=rfPublic()}finally{RFI=keepI}return{forms:rfFormsPublic(),full_dates:fullDates(),review_url:/^https:\/\/\S{8,290}$/.test(S.settings.reviewUrl||"")?S.settings.reviewUrl:"",questions:RP.questions,form:RP.form,
+ site:(()=>{const W=S.site||{};return{on:!!W.on,tagline:W.tagline||"",intro:W.intro||"",hide:Object.keys(W.hide||{}).filter(k=>W.hide[k])}})(),
  portfolio_on:!!P.on,portfolio_intro:P.intro||"",portfolio:(P.items||[]).filter(x=>String(x.src).startsWith("sb:")).map(x=>({path:x.src.slice(3),title:x.title||"",note:x.note||"",event:x.event||"",servings:x.servings||null}))}}
 function forCloud(){const d=clone(S);(d.orders||[]).forEach(o=>{o.images=(o.images||[]).filter(x=>String(x).startsWith("sb:"));if(o.kit&&o.kit.pics)o.kit.pics=o.kit.pics.filter(x=>String(x).startsWith("sb:"))});if(d.portfolio)d.portfolio.items=(d.portfolio.items||[]).filter(x=>String(x.src).startsWith("sb:"));(d.packages||[]).forEach(p=>{if(String(p.img||"").startsWith("data:"))p.img=""});(d.menu||[]).forEach(m=>{m.images=(m.images||[]).filter(x=>!String(x).startsWith("data:"))});if((S.tpls||[]).some(t=>t.careCard)){const a=isoD(new Date()),z=new Date();z.setDate(z.getDate()+30);const zz=isoD(z);(d.orders||[]).forEach((o,i)=>{const so=S.orders[i];if(so&&so.kind==="Order"&&so.date&&so.date>=a&&so.date<=zz&&so.status!=="Cancelled"){try{o.card=cardData(so)}catch(e){}}})}d.public=publicInfo();d.staffView=staffView();delete d.__local;return d}
 function mergeCloud(data){const localImgs={};(S.orders||[]).forEach(o=>{if((o.images||[]).length)localImgs[o.id]=o.images});
@@ -3887,7 +3900,7 @@ function domHtml(){if(CLOUD.state!=="on")return `<p class="hint" style="margin:0
  <div class="rowbtns" style="margin-top:10px">${ok?"":`<button class="btn sm primary" type="button" data-a="domCheck">↻ Check Now</button>`}<button class="btn sm ghost" type="button" data-a="domRemove">Stop Using This Domain</button></div>`}
 // Your own web address: a step-by-step guide to point a domain the artist owns at their order form, link page or gallery.
 let WEBA_LOAD=false;function webAddrHtml(){const slug=(RQ.biz||{}).slug;if(!slug){if(CLOUD.state==="on"&&!WEBA_LOAD){WEBA_LOAD=true;api("/rest/v1/rpc/shop_ensure_business",{method:"POST",body:{}}).then(b=>{if(b&&b.slug){RQ.biz=b;if(["preferences","branding"].includes(route)&&!DIRTY)render()}}).catch(()=>{})}return `<p class="hint" style="margin:0">${CLOUD.state==="on"?"Loading…":"Sign in to see your links."}</p>`}
- const L=[["Order Form",`https://www.dreamcakebuilder.com/o/${slug}`],["Link Page",`https://www.dreamcakebuilder.com/l/${slug}`],["Gallery",`https://www.dreamcakebuilder.com/portfolio.html?shop=${slug}`]];
+ const L=[["Order Form",`https://www.dreamcakebuilder.com/o/${slug}`],["Link Page",`https://www.dreamcakebuilder.com/l/${slug}`],["Gallery",`https://www.dreamcakebuilder.com/portfolio.html?shop=${slug}`],["Website",`https://www.dreamcakebuilder.com/s/${slug}`]];
  const how=[["GoDaddy","My Products → your domain → DNS → Forwarding → Add Forwarding. Choose Subdomain, type order, paste the link, pick Permanent (301)."],["Squarespace Domains","Domains → your domain → DNS → Domain Forwarding → Add Rule. Type order as the subdomain and paste the link."],["Namecheap","Domain List → Manage → Advanced DNS → Add New Record → URL Redirect Record. Host: order, Value: the link, Permanent (301)."],["Google / Wix / Other","Look for Forwarding, Redirect or URL Redirect in your domain's settings. Use order as the subdomain (or leave it blank to use the whole domain) and paste the link."]];
  return `<p class="hint" style="margin-top:0">Own a domain like <b>yourbakery.com</b>? Point an easy address, like <b>order.yourbakery.com</b>, at your Dream Cake Builder pages. Customers type your address and land on your page.</p>
  <span class="lbl">1. Copy the Page You Want</span>${L.map(([k,u])=>`<div class="domrec" style="margin-top:6px"><div class="dv" style="margin:0"><small>${k}</small><code>${esc(u)}</code><button class="mv" type="button" data-a="domCopy" data-v="${esc(u)}" aria-label="Copy ${k} link">📋 Copy</button></div></div>`).join("")}
@@ -5618,6 +5631,8 @@ document.addEventListener("change",e=>{
  if(el.id==="pfIn"){addPortfolio(el.files);el.value="";return}
  if(el.id==="miIn"){const fs=[...(el.files||[])];el.value="";if(!MI)return;(async()=>{for(const f of fs){if((MI.images||[]).length>=6){toast("Up to 6 photos per item");break}try{MI.images.push(await shrinkImg(f,1000,.82))}catch{toast("That photo couldn't be read")}}render()})();return}
   if(el.id==="pkIn"){const f=el.files&&el.files[0];el.value="";const p=S.packages.find(x=>x.id===editPkg);if(!f||!p)return;shrinkImg(f,1000,.82).then(d=>{p.img=d;persist();render()}).catch(()=>toast("That photo couldn't be read"));return}
+ if(el.id==="wsOn"){siteCfg().on=el.checked;save();setTimeout(render,0);toast(el.checked?(CLOUD.state==="on"?"Your Website Is Live":"Sign in to put your website online"):"Your Website Is Off");return}
+ if(el.dataset.wsh){siteCfg().hide[el.dataset.wsh]=!el.checked;save();return}
  if(el.id==="pfOn"){S.portfolio.on=el.checked;save();setTimeout(render,0);toast(el.checked?(CLOUD.state==="on"?"Your gallery is public":"Sign in to put your gallery online"):"Your gallery is private");return}
  if(el.dataset.lbb){S.settings.label[el.dataset.lbb]=el.checked;save();const pv=document.querySelector(".lblprev");if(pv)pv.innerHTML=labelHtml();return}
  if(el.dataset.fq&&(el.type==="checkbox"||el.tagName==="SELECT")){const[i,k]=el.dataset.fq.split(":");S.formQ[+i][k]=el.type==="checkbox"?el.checked:el.value;save();if(k==="type")setTimeout(render,0);return}
@@ -5670,6 +5685,7 @@ document.addEventListener("input",e=>{
  if(el.id==="pl-g"){planner.guests=el.value;const pos=el.selectionStart;renderItem();const n=$("pl-g");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}return}
  if(el.dataset.fq&&el.type!=="checkbox"&&el.tagName==="INPUT"){const[i,k]=el.dataset.fq.split(":");S.formQ[+i][k]=el.value;save();return}
  if(el.dataset.pf&&el.tagName==="INPUT"){const[i,k]=el.dataset.pf.split(":");S.portfolio.items[+i][k]=el.value;save();return}
+ if(el.dataset.ws){siteCfg()[el.dataset.ws]=el.value;save();return}
  if(el.id==="pfIntro"){S.portfolio.intro=el.value;save();return}
  if(el.dataset.lb!=null&&LBL){LBL[el.dataset.lb]=el.value;const pv=document.querySelector(".lblprev");if(pv)pv.innerHTML=labelHtml();return}
  if(el.dataset.lbs!=null){S.settings.label[el.dataset.lbs]=el.value;save();const pv=document.querySelector(".lblprev");if(pv)pv.innerHTML=labelHtml();return}

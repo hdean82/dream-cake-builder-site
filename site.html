@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Cakes</title>
+<meta name="description" content="Custom cakes, made to order.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+/* An artist's own one-page website, drawn from their Dream Cake Builder settings.
+   Colors, fonts and corners come from their Form look (set in :root by the script below). */
+:root{--accent:#8a6a2f;--ink:#33262a;--bg:#fffaf9;--font:"Inter",system-ui,sans-serif;--hfont:"Fraunces",Georgia,serif;--r:10px;
+ --muted:color-mix(in srgb,var(--ink) 72%,transparent);--line:color-mix(in srgb,var(--ink) 16%,transparent);--tint:color-mix(in srgb,var(--accent) 10%,transparent)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg)}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--hfont);font-weight:600;line-height:1.12;margin:0}
+h1{font-size:clamp(38px,6vw,68px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.narrow{max-width:760px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.btn{display:inline-block;font:600 15px var(--font);text-decoration:none;padding:13px 22px;border-radius:var(--r);border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;text-align:center}
+html.bs-outline .btn,.btn.ghost{background:transparent;color:var(--accent)}
+html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border-color:transparent}
+.top{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,#fff)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--hfont);font-weight:600;font-size:23px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand img{height:46px;width:auto;max-width:150px;object-fit:contain}
+.top nav{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;font-weight:500}
+.top nav a{color:var(--ink);text-decoration:none;padding:11px 0}
+.hero{padding:64px 0 56px;text-align:center}
+.hero .wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.hero .lead{font-size:19px;color:var(--muted);max-width:640px;white-space:pre-line}
+.sec{padding:56px 0;border-top:1px solid var(--line)}
+.sec>.wrap{display:flex;flex-direction:column;gap:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}}
+.cake{margin:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.cake button{border:0;padding:0;background:var(--tint);cursor:zoom-in;display:block;width:100%}
+.cake img{width:100%;aspect-ratio:1;object-fit:cover}
+.cake figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;font-size:14px;flex:1}
+.cake figcaption strong{font-family:var(--hfont);font-size:18px;line-height:1.2}
+.cake figcaption a{margin-top:auto;padding-top:8px;font-weight:600}
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rev{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:16px;display:flex;flex-direction:column;gap:6px}
+.stars{color:#b7791f;letter-spacing:1px}
+details.pol{border-bottom:1px solid var(--line)}
+details.pol summary{cursor:pointer;list-style:none;padding:16px 34px 16px 0;font-family:var(--hfont);font-size:21px;font-weight:600;position:relative}
+details.pol summary::-webkit-details-marker{display:none}
+details.pol summary::after{content:"+";position:absolute;right:4px;top:12px;font:400 24px var(--font);color:var(--accent)}
+details.pol[open] summary::after{content:"–"}
+.rich{color:var(--muted);padding:0 0 18px}
+.contact{display:flex;flex-wrap:wrap;gap:12px}
+.foot{border-top:1px solid var(--line);padding:26px 0 36px;font-size:14px;color:var(--muted);text-align:center}
+.lb{position:fixed;inset:0;background:rgba(30,20,24,.9);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.lb.on{display:flex}.lb img{max-width:100%;max-height:85vh;border-radius:8px}
+.lb button{position:absolute;top:14px;right:14px;min-width:44px;height:44px;border-radius:8px;border:0;background:#fff;font:600 14px var(--font);cursor:pointer;padding:0 12px}
+.msg{max-width:520px;margin:80px auto;padding:0 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg"><p class="muted">Loading…</p></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Larger photo"><button type="button" id="lbX">Close</button><img id="lbImg" alt=""></div>
+<script>
+{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const $=id=>document.getElementById(id),app=$('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// The shop comes from /s/shop-name or ?shop=shop-name.
+const slug=((location.pathname.match(/\/s\/([a-z0-9-]+)/i)||[])[1]||new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+const reqUrl=`/request.html?shop=${encodeURIComponent(slug)}`;
+function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="/">Go to Dream Cake Builder</a>`}</div>`}
+
+// Policy text is the artist's own rich text: keep plain formatting tags only.
+const OK={B:1,I:1,U:1,STRONG:1,EM:1,BR:1,DIV:1,P:1,UL:1,OL:1,LI:1};
+function clean(node,into){node.childNodes.forEach(n=>{if(n.nodeType===3)into.appendChild(document.createTextNode(n.nodeValue));else if(n.nodeType===1){if(OK[n.tagName]){const el=document.createElement(n.tagName);into.appendChild(el);clean(n,el)}else if(n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')clean(n,into)}})}
+function richHtml(h){const d=document.createElement('div');clean(new DOMParser().parseFromString(String(h||''),'text/html').body,d);return d.innerHTML}
+
+function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
+ const f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;
+ const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+[...new Set([f,hf])].map(x=>'family='+encodeURIComponent(x).replace(/%20/g,'+')+':wght@400;500;600;700').join('&')+'&display=swap';document.head.appendChild(ln);
+ R.style.setProperty('--font',`"${f}",system-ui,sans-serif`);R.style.setProperty('--hfont',`"${hf}",Georgia,serif`);
+ if(hex(L.accent))R.style.setProperty('--accent',L.accent);if(hex(L.ink))R.style.setProperty('--ink',L.ink);if(hex(L.bg))R.style.setProperty('--bg',L.bg);
+ R.style.setProperty('--r',L.corner==='square'?'0px':L.corner==='pill'?'18px':'10px');
+ if(L.btnStyle==='outline'||L.btnStyle==='soft')R.classList.add('bs-'+L.btnStyle)}
+
+(async()=>{
+ if(!slug)return msg('Website Not Found','Check the link you were given.');
+ const [S,F,PF,RV,PO]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug})]);
+ if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting):msg('Website Not Found','Check the link you were given.');
+ const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
+ look(L);
+ const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
+ document.title=`${name} · Custom Cakes`;
+ const items=!hide('gallery')&&PF&&PF.items?PF.items:[],revs=!hide('reviews')&&RV&&RV.reviews?RV.reviews:[];
+ const pols=!hide('policies')&&PO?[...(PO.policies||[]),...(PO.terms?[{t:'Terms & Conditions',h:PO.terms}]:[])]:[];
+ const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
+ const nav=[[items.length,'gallery','Gallery'],[revs.length,'reviews','Reviews'],[pols.length,'policies','Policies'],[showContact,'contact','Contact']].filter(x=>x[0]).map(x=>`<a href="#${x[1]}">${x[2]}</a>`).join('');
+ const cta=S.accepting?`<a class="btn" href="${showForm?'#order':reqUrl}">Request a Cake</a>`:'';
+ app.innerHTML=`<header class="top"><div class="wrap"><a class="brand" href="#top">${logo?`<img src="${logo}" alt="">`:''}<span>${esc(name)}</span></a><nav aria-label="Sections">${nav}</nav>${cta}</div></header>
+ <main id="top">
+ <section class="hero"><div class="wrap">${C.tagline?`<p class="eyebrow">${esc(C.tagline)}</p>`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${cta}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}</div></section>
+ ${items.length?`<section class="sec" id="gallery"><div class="wrap"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2>${PF.intro?`<p class="muted" style="margin-top:8px">${esc(PF.intro)}</p>`:''}</div><div class="grid" id="grid"></div></div></section>`:''}
+ ${revs.length?`<section class="sec" id="reviews"><div class="wrap"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div><div class="revs">${revs.slice(0,12).map(r=>`<article class="rev"><div class="stars" aria-label="${+r.rating||0} out of 5 stars">${'★'.repeat(+r.rating||0)}${'☆'.repeat(5-(+r.rating||0))}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="muted" style="font-size:14px">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div></div></section>`:''}
+ ${showForm?`<section class="sec" id="order"><div class="wrap narrow"><div><p class="eyebrow">Order Request</p><h2>Request a Cake</h2></div><div id="formBox"></div><p class="muted" style="font-size:15px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.</p></div></section>`:''}
+ ${pols.length?`<section class="sec" id="policies"><div class="wrap narrow"><div><p class="eyebrow">Good to Know</p><h2>Policies</h2></div><div>${pols.map(p=>`<details class="pol"><summary>${esc(p.t)}</summary><div class="rich">${richHtml(p.h)}</div></details>`).join('')}</div></div></section>`:''}
+ ${showContact?`<section class="sec" id="contact"><div class="wrap narrow"><div><p class="eyebrow">Contact</p><h2>Say Hello</h2></div><div class="contact">${email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email)?`<a class="btn ghost" href="mailto:${esc(email)}">${esc(email)}</a>`:''}${phone?`<a class="btn ghost" href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a>`:''}</div></div></section>`:''}
+ </main>
+ <footer class="foot"><div class="wrap">© ${new Date().getFullYear()} ${esc(name)}${F&&F.brand===false?'':` · <a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></footer>`;
+
+ if(showForm){const sc=document.createElement('script');sc.src='/embed.js';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';$('formBox').appendChild(sc)}
+
+ if(items.length){const urls={},grid=$('grid');
+  const draw=()=>{grid.innerHTML=items.map(x=>{const u=urls[x.path]||'';return `<figure class="cake"><button type="button" data-zoom="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger">${u?`<img src="${esc(u)}" alt="${esc(x.title||'Cake')}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button><figcaption><strong>${esc(x.title||'Custom Cake')}</strong>${x.event||x.servings?`<span class="muted">${esc([x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · '))}</span>`:''}${x.note?`<span>${esc(x.note)}</span>`:''}${S.accepting?`<a href="${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${u?`&img=${encodeURIComponent(u)}`:''}">Order Something Like This</a>`:''}</figcaption></figure>`}).join('')};
+  draw();
+  fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:items.map(x=>x.path)}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{a.forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL});draw()}).catch(()=>{});
+  document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z&&urls[z.dataset.zoom]){$('lbImg').src=urls[z.dataset.zoom];$('lb').classList.add('on');$('lbX').focus();return}if(e.target.id==='lb'||e.target.id==='lbX')$('lb').classList.remove('on')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')})}
+})();
+}
+</script>
+</body>
+</html>
