@@ -1268,7 +1268,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m73" defer></script>
+<script src="assets/dcb-site.js?v=m74" defer></script>
 
 <script>
 {
@@ -2590,14 +2590,21 @@ function rfAct(a,b){const F=rfCfg(),i=+b.dataset.i,j=+b.dataset.j;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a^='rf']");if(!b||!b.closest("main"))return;if(rfAct(b.dataset.a,b)){e.stopImmediatePropagation();e.preventDefault()}},true);
 
 /* ---------- Your Website: a one-page site drawn from the Order Form look, gallery, reviews and policies (public page site.html, lookup shop_site) ---------- */
-function siteCfg(){S.site=Object.assign({on:false,tagline:"",intro:""},S.site||{});S.site.hide=S.site.hide||{};return S.site}
-const SITE_SECS=[["gallery","Gallery"],["reviews","Reviews"],["form","Order Form"],["policies","Policies"],["contact","Contact"]];
+function siteCfg(){S.site=Object.assign({on:false,tagline:"",intro:"",about:"",style:"classic"},S.site||{});S.site.hide=S.site.hide||{};return S.site}
+const SITE_SECS=[["about","About"],["gallery","Gallery"],["flavors","Flavors"],["reviews","Reviews"],["form","Order Form"],["policies","Policies"],["contact","Contact"]];
+const SITE_STYLES=[["classic","Classic (Centered)"],["editorial","Editorial (Big Photo)"],["soft","Soft (Tinted Bands)"]];
+// Flavor lists for the website: the flavor, filling and frosting choices of every item type that is on (hidden lists left out).
+function siteFlavors(){const out=[],seen={},rx=/flavou?r|filling|frosting|icing|ganache|glaze|cream|covering/i,plain=/^(flavou?rs?|fillings?|frostings?|icings?)$/i;
+ (S.types||[]).filter(t=>t&&t.on!==false).forEach((t,ti)=>(t.groups||[]).forEach(g=>{if(!g||g.hidden===true||!rx.test(g.name||""))return;const items=(g.items||[]).map(x=>String(x||"").trim()).filter(Boolean);if(!items.length)return;
+  const label=ti>0&&plain.test(String(g.name).trim())?`${t.name}: ${g.name}`:String(g.name).trim(),k=lc(label);if(seen[k]||out.length>=6)return;seen[k]=1;out.push({t:label,items:items.slice(0,40)})}));return out}
 function siteCard(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`https://www.dreamcakebuilder.com/s/${slug}`:"";
  return `<div class="card"><div class="cardhead"><div><h3>Your Website</h3><p class="hint" style="margin:0">${W.on?(link?"Live. One page with your gallery, reviews, order form and policies.":"Pick your order form link name under Requests to get a website link."):"Off. A one-page website made from what you already have here."}</p></div><label class="toggle" style="margin:0;padding:6px 10px"><span class="d" style="font-size:12.5px">Show Publicly</span><span class="sw2"><input type="checkbox" id="wsOn"${W.on?" checked":""}><i></i></span></label></div>
   <div class="field"><label for="wsTag">Tagline</label><input type="text" id="wsTag" data-ws="tagline" value="${esc(W.tagline||"")}" maxlength="120" placeholder="Custom Cakes in Your Town"></div>
   <div class="field"><label for="wsIntro">Welcome Message</label><textarea id="wsIntro" data-ws="intro" rows="3" maxlength="1200" placeholder="A few friendly lines about you and your cakes">${esc(W.intro||"")}</textarea></div>
+  <div class="field"><label for="wsAbout">About You</label><textarea id="wsAbout" data-ws="about" rows="4" maxlength="2000" placeholder="Your story: how you started, what you love making">${esc(W.about||"")}</textarea></div>
+  <div class="field"><label for="wsStyle">Layout</label><select id="wsStyle" data-ws="style">${SITE_STYLES.map(([k,l])=>`<option value="${k}"${(W.style||"classic")===k?" selected":""}>${l}</option>`).join("")}</select></div>
   <div class="field"><label>Sections to Show</label><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px">${SITE_SECS.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:400"><input type="checkbox" data-wsh="${k}"${W.hide[k]?"":" checked"}> ${l}</label>`).join("")}</div></div>
-  <p class="note" style="margin:6px 0">It uses your Order Form look (colors and fonts), your gallery photos, the reviews you show and your policies, so a change in one place shows on your website too.</p>
+  <p class="note" style="margin:6px 0">It uses your Order Form look (colors and fonts), your gallery photos, your flavor and filling lists, the reviews you show and your policies, so a change in one place shows on your website too.</p>
   ${link&&W.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so your website can go online.</p>`:""}</div>`}
 /* ---------- Portfolio ---------- */
@@ -3134,7 +3141,7 @@ const writeMeta=m=>{try{if(CLOUD.uid&&!m.user)m={...m,user:CLOUD.uid};localStora
 function fullDates(){const out=new Set((S.settings.daysOff||[]).filter(Boolean));const t=new Date();for(let i=0;i<400;i++){const d=new Date(t);d.setDate(t.getDate()+i);const k=isoD(d);const c=capacity(k);if(c.dayFull||c.weekFull)out.add(k)}return[...out].filter(k=>k>=isoD(t)).sort()}
 function rfFormsPublic(){const out={};if(!rfAddon())return out;const keep=RFI;try{(S.reqForms||[]).slice(0,5).forEach((x,i)=>{if(!x||!x.key)return;RFI=i;const P=rfPublic();out[x.key]={name:x.name||"Form",form:P.form,questions:P.questions}})}finally{RFI=keep}return out}
 function publicInfo(){const P=S.portfolio||{},keepI=RFI;RFI=-1;let RP;try{RP=rfPublic()}finally{RFI=keepI}return{forms:rfFormsPublic(),full_dates:fullDates(),review_url:/^https:\/\/\S{8,290}$/.test(S.settings.reviewUrl||"")?S.settings.reviewUrl:"",questions:RP.questions,form:RP.form,
- site:(()=>{const W=S.site||{};return{on:!!W.on,tagline:W.tagline||"",intro:W.intro||"",hide:Object.keys(W.hide||{}).filter(k=>W.hide[k])}})(),
+ site:(()=>{const W=S.site||{};return{on:!!W.on,tagline:W.tagline||"",intro:W.intro||"",about:W.about||"",style:W.style||"classic",flavors:siteFlavors(),hide:Object.keys(W.hide||{}).filter(k=>W.hide[k])}})(),
  portfolio_on:!!P.on,portfolio_intro:P.intro||"",portfolio:(P.items||[]).filter(x=>String(x.src).startsWith("sb:")).map(x=>({path:x.src.slice(3),title:x.title||"",note:x.note||"",event:x.event||"",servings:x.servings||null}))}}
 function forCloud(){const d=clone(S);(d.orders||[]).forEach(o=>{o.images=(o.images||[]).filter(x=>String(x).startsWith("sb:"));if(o.kit&&o.kit.pics)o.kit.pics=o.kit.pics.filter(x=>String(x).startsWith("sb:"))});if(d.portfolio)d.portfolio.items=(d.portfolio.items||[]).filter(x=>String(x.src).startsWith("sb:"));(d.packages||[]).forEach(p=>{if(String(p.img||"").startsWith("data:"))p.img=""});(d.menu||[]).forEach(m=>{m.images=(m.images||[]).filter(x=>!String(x).startsWith("data:"))});if((S.tpls||[]).some(t=>t.careCard)){const a=isoD(new Date()),z=new Date();z.setDate(z.getDate()+30);const zz=isoD(z);(d.orders||[]).forEach((o,i)=>{const so=S.orders[i];if(so&&so.kind==="Order"&&so.date&&so.date>=a&&so.date<=zz&&so.status!=="Cancelled"){try{o.card=cardData(so)}catch(e){}}})}d.public=publicInfo();d.staffView=staffView();delete d.__local;return d}
 function mergeCloud(data){const localImgs={};(S.orders||[]).forEach(o=>{if((o.images||[]).length)localImgs[o.id]=o.images});
