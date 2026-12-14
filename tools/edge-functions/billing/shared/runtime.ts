@@ -30,6 +30,22 @@ function pickPrice(catalog:any[],plan:string,interval:string,offer:string|null){
 }
 const clampLoc=(n:unknown)=>Math.max(1,Math.min(MAX_LOCATIONS,Math.floor(Number(n)||1)));
 
+// Extra Gallery Space add-on (Dec 14): its own small subscription (plan subscriptions keep their single item); quantity = how many
+// (each adds 1,000 Website Gallery photos). Kept in public.shop_addons (addon extra_gallery, qty, active_until) by syncGallery.
+const GALLERY_MAX=5;
+const galleryPrice=(live:boolean)=>env(live?'DCB_GALLERY_LIVE_PRICE_ID':'DCB_GALLERY_TEST_PRICE_ID')||'';
+async function syncGallery({stripe,store,admin,customer,live}:any){const priceId=galleryPrice(live);if(!priceId||!customer)return 0;
+ const owner=await store.customerOwner(customer,live);if(!owner)return 0;
+ const biz=(await admin.from('shop_businesses').select('id').eq('owner_id',owner).maybeSingle()).data;if(!biz)return 0;
+ const subs=await stripe.subscriptions.list({customer,status:'all',limit:100});let qty=0,end=0;
+ for(const s of subs.data){if(s.livemode!==live||!['active','trialing','past_due'].includes(s.status))continue;
+  for(const it of s.items?.data||[]){if(it.price?.id!==priceId)continue;qty+=it.quantity||1;const e=Number(it.current_period_end??s.current_period_end)||0;if(e>end)end=e;}}
+ qty=Math.min(20,qty);
+ if(qty>0){const r=await admin.from('shop_addons').upsert({business_id:biz.id,addon:'extra_gallery',qty,active_until:new Date((end+3*86400)*1000).toISOString(),note:'Stripe'},{onConflict:'business_id,addon'});if(r.error)throw new BillingError('Billing could not be updated. Please try again.',503);}
+ else await admin.from('shop_addons').delete().eq('business_id',biz.id).eq('addon','extra_gallery');
+ return qty;}
+const galleryOnly=(s:any,priceId:string)=>!!priceId&&s.items?.data?.length===1&&s.items.data[0].price?.id===priceId;
+
 // Daily: Founding Artists (first 50) move to the regular price after their first year.
 async function foundingSweep(admin:any){const {live,stripe,store,rpc}=services(admin);const due=await rpc('dcb_founding_due',{p_live:live});const catalog=await store.catalog(live,true);let moved=0;
  for(const d of due||[]){try{const regular=catalog.find((r:any)=>r.plan_key===d.plan&&r.interval==='month'&&!r.founding);if(!regular)continue;const sub=await stripe.subscriptions.retrieve(d.subscription);const item=sub.items.data[0];
@@ -73,7 +89,25 @@ if(input.action==='printable-download'){
  headers.set('Content-Disposition','attachment; filename="'+filename+'"');
  return new Response(data,{headers});
 }
-const notPrintable=(subscription:any)=>!(printablePriceId&&subscription.items?.data?.length===1&&subscription.items.data[0].price?.id===printablePriceId);
+const notPrintable=(subscription:any)=>!(printablePriceId&&subscription.items?.data?.length===1&&subscription.items.data[0].price?.id===printablePriceId)&&!galleryOnly(subscription,galleryPrice(live));
+// Extra Gallery Space: status (also brings the add-on row up to date), checkout for the first one, and changing how many.
+if(input.action==='gallery-status'){const priceId=galleryPrice(live);const c=await store.customerFor(user.id,live);const qty=c?await syncGallery({stripe,store,admin,customer:c,live}):0;
+ let amount=null;if(priceId){try{const p=await stripe.prices.retrieve(priceId);amount=p.unit_amount;}catch{amount=null;}}return reply({ready:!!priceId&&amount!=null,qty,amount,max:GALLERY_MAX},200,origin);}
+if(input.action==='gallery-checkout'||input.action==='gallery-set'){const priceId=galleryPrice(live);if(!priceId)throw new BillingError('Extra Gallery Space is not available yet.',503);
+ if(((await rpc('dcb_tier_for',{p_user:user.id}))||0)<3)throw new BillingError('Extra Gallery Space is for the Business plan and up.',403);
+ const price=await stripe.prices.retrieve(priceId);if(!price.active||price.livemode!==live||price.type!=='recurring'||price.recurring?.interval!=='month'||price.recurring.usage_type!=='licensed'||!(price.unit_amount>0))throw new BillingError('Extra Gallery Space is not available yet.',503);
+ const want=Math.max(input.action==='gallery-set'?0:1,Math.min(GALLERY_MAX,Math.floor(Number(input.qty)||0)||(input.action==='gallery-set'?0:1)));
+ let c=await store.customerFor(user.id,live);if(!c){const made=await stripe.customers.create({email:user.email||undefined,metadata:{dcb_user:user.id}},{idempotencyKey:'dcb-customer-'+live+'-'+user.id});c=await store.saveCustomer(user.id,live,made.id);}
+ const subs=await stripe.subscriptions.list({customer:c,status:'all',limit:100});const sub=subs.data.find((s:any)=>['active','trialing','past_due'].includes(s.status)&&s.items?.data?.some((it:any)=>it.price?.id===priceId));
+ if(sub){const item=sub.items.data.find((it:any)=>it.price?.id===priceId);
+  if(want===0){await stripe.subscriptions.update(sub.id,{cancel_at_period_end:true});}
+  else{await stripe.subscriptions.update(sub.id,{cancel_at_period_end:false,items:[{id:item.id,quantity:want}],proration_behavior:'create_prorations'});}
+  return reply({ok:true,qty:await syncGallery({stripe,store,admin,customer:c,live})},200,origin);}
+ if(input.action==='gallery-set')throw new BillingError('Add Extra Gallery Space first.',409);
+ const session=await stripe.checkout.sessions.create({mode:'subscription',customer:c,line_items:[{price:priceId,quantity:want,adjustable_quantity:{enabled:true,minimum:1,maximum:GALLERY_MAX}}],
+  subscription_data:{metadata:{dcb_addon:'extra_gallery'}},success_url:origin+'/shop.html?gallery=added#website',cancel_url:origin+'/shop.html#website',expires_at:Math.floor(Date.now()/1000)+3600},
+  {idempotencyKey:'dcb-gallery-'+live+'-'+user.id+'-'+want+'-'+Math.floor(Date.now()/600000)});
+ return reply({url:safeStripeURL(session.url,'checkout')},200,origin);}
 // What this person would pay for each plan, whether a founding price applies and whether the free trial is still available.
 if(input.action==='plans'){const catalog=(await store.catalog(live,true)).filter((r:any)=>NEW_PLANS.includes(r.plan_key));const list=await stripe.prices.list({active:true,limit:100});const amt=new Map(list.data.map((p:any)=>[p.id,p.unit_amount]));
  const offer=await rpc('dcb_founding_offer',{p_user:user.id});const trial=!(await rpc('dcb_trial_used',{p_user:user.id}));
@@ -97,4 +131,4 @@ if(input.action==='portal'){if(!customer)throw new BillingError('There is no bil
 if(input.action==='status'){if(customer)await reconcileCustomer({stripe,store,customer,live});const subscription=await checked(await admin.from('billing_access').select('plan_key,status,current_period_end,cancel_at_period_end,has_paid_access').eq('user_id',user.id).eq('livemode',live).maybeSingle());return reply({live,customer:!!customer,subscription},200,origin);}
 throw new BillingError('Unknown billing action.');
 }catch(error){return reply({error:error instanceof BillingError?error.message:'Billing is temporarily unavailable. Your saved cakes are unchanged.'},error instanceof BillingError?error.status:503,origin);}}
-export async function stripeWebhook(req:Request){if(req.method!=='POST')return reply({error:'Use POST.'},405);try{if(Number(req.headers.get('content-length')||0)>1048576)throw new BillingError('Request too large.',413);const {admin}=clients();const {live,stripe,store}=services(admin);return reply(await processWebhook({request:req,stripe,store,secret:env('STRIPE_WEBHOOK_SECRET'),live,cryptoProvider:Stripe.createSubtleCryptoProvider()}));}catch(error){return reply({error:error instanceof BillingError?error.message:'Webhook processing failed. Retry delivery.'},error instanceof BillingError?error.status:503);}}
+export async function stripeWebhook(req:Request){if(req.method!=='POST')return reply({error:'Use POST.'},405);try{if(Number(req.headers.get('content-length')||0)>1048576)throw new BillingError('Request too large.',413);const {admin}=clients();const {live,stripe,store}=services(admin);const out:any=await processWebhook({request:req,stripe,store,secret:env('STRIPE_WEBHOOK_SECRET'),live,cryptoProvider:Stripe.createSubtleCryptoProvider()});if(out.customer){try{await syncGallery({stripe,store,admin,customer:out.customer,live});}catch(_e){/* the gallery status call fixes it later */}}delete out.customer;return reply(out);}catch(error){return reply({error:error instanceof BillingError?error.message:'Webhook processing failed. Retry delivery.'},error instanceof BillingError?error.status:503);}}
