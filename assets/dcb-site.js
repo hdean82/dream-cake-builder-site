@@ -663,15 +663,24 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     return a.closest('.dcb-privm') ? IC.lock : IC.doc;
   };
   // Signed-out menus get the same sections as the app.
-  const GROUPS = [['Explore', /^(index\.html)?$|how-it-works|studio|portfolio|community/], ['Your Account', /#orders|#calendar|account|launch-list|beta/], ['Help', /contact|privacy|terms|help/]];
+  const GROUPS = [['Explore', /^(index\.html)?$|everything|how-it-works|#piper|studio|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
+  // Every public page, so the menu is the same on every page (owner, Dec 14: the menu didn't list all the pages). Pages a page already lists keep its own wording.
+  const PUBLIC = [['index.html', 'Home'], ['index.html#everything', 'Everything It Does'], ['index.html#how-it-works', 'How It Works'], ['studio.html', 'Studio'],
+    ['cake-pricing-calculator.html', 'Cake Pricing Calculator'], ['how-to-price-a-tiered-cake.html', 'How to Price a Tiered Cake'], ['cake-deposit-policy.html', 'Cake Deposit Policies'],
+    ['community.html', 'Community'], ['story.html', 'Share Your Story'],
+    ['account.html', 'Sign In'], ['beta', 'Become a Beta Artist'], ['beta-board.html', 'Beta Board'], ['find-orders.html', 'Find My Cake Orders'], ['index.html#launch-list', 'Join Waitlist'],
+    ['help.html', 'Help'], ['guides.html', 'Step-by-Step Guides'], ['contact.html', 'Contact'], ['status.html', 'Status'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms']];
+  const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; return h === '' ? 'index.html' : h; };
   const group = p => {
     if (p.dataset.app === '1' || p.dataset.grp === '1' || p.querySelector('.mp-sec')) return;
     const links = [...p.children].filter(a => a.tagName === 'A' && !a.matches('.mpbeta,.dcb-out'));
     if (links.length < 3) return;
-    const extra = ['privacy.html', 'terms.html'].filter(h => !links.some(a => (a.getAttribute('href') || '').replace(/^\//, '') === h)).map(h => { const a = document.createElement('a'); a.href = (location.pathname.split('/').length > 2 ? '/' : '') + h; a.textContent = h === 'privacy.html' ? 'Privacy' : 'Terms'; return a; });
+    const have = new Set(links.map(a => norm(a.getAttribute('href')))), onHome = /^\/(index\.html)?$/.test(location.pathname);
+    const extra = PUBLIC.filter(([h]) => !have.has(h) && !(h === 'beta' && p.querySelector('.mpbeta'))).map(([h, t]) => { const a = document.createElement('a'); a.href = onHome && h.startsWith('index.html#') ? h.slice(10) : '/' + h; a.textContent = t; return a; });
     const all = links.concat(extra), used = new Set(), frag = document.createDocumentFragment();
     GROUPS.forEach(([name, re]) => {
-      const mine = all.filter(a => !used.has(a) && re.test((a.getAttribute('href') || '').replace(/^\//, '')));
+      const rank = a => { const i = PUBLIC.findIndex(([h]) => h === norm(a.getAttribute('href'))); return i < 0 ? 99 : i; };
+      const mine = all.filter(a => !used.has(a) && re.test((a.getAttribute('href') || '').replace(/^\//, ''))).sort((x, y) => rank(x) - rank(y));
       if (!mine.length) return;
       const s = document.createElement('div'); s.className = 'mp-sec dcb-ms'; s.textContent = name; frag.appendChild(s);
       mine.forEach(a => { used.add(a); frag.appendChild(a); });
