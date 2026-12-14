@@ -1268,7 +1268,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m75" defer></script>
+<script src="assets/dcb-site.js?v=m76" defer></script>
 
 <script>
 {
@@ -2606,7 +2606,19 @@ function siteCard(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`https://
   <div class="field"><label>Sections to Show</label><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px">${SITE_SECS.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:400"><input type="checkbox" data-wsh="${k}"${W.hide[k]?"":" checked"}> ${l}</label>`).join("")}</div></div>
   <p class="note" style="margin:6px 0">It uses your Order Form look (colors and fonts), your gallery photos below, your Menu Items with prices (the ones on your order form), your flavor and filling lists, the reviews you show and your policies, so a change in one place shows on your website too.</p>
   ${link&&W.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
+  ${W.on?wsdHtml():""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so your website can go online.</p>`:""}</div>`}
+// Own web address for the website (Business plan): www.yourbakery.com shows the artist's website. Set up through the shop-site-domain function.
+const WSD={data:undefined,busy:false,ready:true};
+async function wsdApi(body){const se=await DCBAuth.session();if(!se)throw new Error("Sign in first");const r=await fetch(`${SB}/functions/v1/shop-site-domain`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Something went wrong");WSD.data=j.domain||null;WSD.ready=j.ready!==false;return WSD.data}
+function wsdHtml(){if(CLOUD.state!=="on")return "";
+ if(WSD.data===undefined){if(!WSD.busy){WSD.busy=true;wsdApi({action:"get"}).catch(()=>{WSD.data=null;WSD.ready=false}).finally(()=>{WSD.busy=false;if(route==="portfolio"&&!DIRTY)render()})}return `<div class="field"><label>Your Own Web Address</label><p class="hint" style="margin:0">Loading…</p></div>`}
+ const d=WSD.data;
+ if(!d)return `<div class="field"><label for="wsdIn">Your Own Web Address</label>${WSD.ready?`<p class="hint" style="margin:0 0 6px">Own a domain like <b>yourbakery.com</b>? Show this website on it, so customers see your address instead of ours.</p><div class="addbar" style="margin:0"><input type="text" id="wsdIn" placeholder="www.yourbakery.com" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn sm primary" type="button" data-a="wsdAdd">Connect</button></div>`:`<p class="hint" style="margin:0">Coming soon: show this website on your own address, like www.yourbakery.com.</p>`}</div>`;
+ const ok=d.status==="active",bad=d.status==="problem",url="https://"+d.domain;
+ return `<div class="field"><label>Your Own Web Address</label><div class="domst ${ok?"ok":""}"><b>${ok?"✓ Connected":bad?"Needs a Look":"⏳ Waiting for Your Domain Settings"}</b><span>${ok?`Your website shows at <b>${esc(d.domain)}</b>.`:bad?`We couldn't connect <b>${esc(d.domain)}</b>${d.note?` (${esc(d.note)})`:""}. Check the record below, then tap Check Now.`:`Add the record below where you bought <b>${esc(d.domain)}</b> (GoDaddy, Squarespace, Namecheap, Wix and so on), then tap Check Now. It can take a few hours to go through.`}</span></div>
+ ${ok?"":`<div class="domrecs"><div class="domrec"><div class="dk"><span class="pill">CNAME</span></div><div class="dv"><small>Name / Host</small><code>${esc(d.host)}</code><button class="mv" type="button" data-a="domCopy" data-v="${esc(d.host)}" aria-label="Copy name">📋 Copy</button></div><div class="dv"><small>Value / Points To</small><code>${esc(d.target)}</code><button class="mv" type="button" data-a="domCopy" data-v="${esc(d.target)}" aria-label="Copy value">📋 Copy</button></div></div></div><p class="note" style="margin:6px 0 0">If a record named ${esc(d.host)} is already there, change it to this one instead of adding a second.</p>`}
+ <div class="rowbtns" style="margin-top:10px">${ok?`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Open</a><button class="btn sm" type="button" data-a="rqCopy" data-v="${esc(url)}">Copy Link</button>`:`<button class="btn sm primary" type="button" data-a="wsdCheck">↻ Check Now</button>`}<button class="btn sm ghost" type="button" data-a="wsdRemove">Stop Using This Address</button></div></div>`}
 /* ---------- Portfolio ---------- */
 let pfPick=false;
 function pfLink(){const b=RQ.biz||{};const slug=b.slug;return slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}portfolio.html?shop=${slug}`:""}
@@ -3912,7 +3924,8 @@ let WEBA_LOAD=false;function webAddrHtml(){const slug=(RQ.biz||{}).slug;if(!slug
  return `<p class="hint" style="margin-top:0">Own a domain like <b>yourbakery.com</b>? Point an easy address, like <b>order.yourbakery.com</b>, at your Dream Cake Builder pages. Customers type your address and land on your page.</p>
  <span class="lbl">1. Copy the Page You Want</span>${L.map(([k,u])=>`<div class="domrec" style="margin-top:6px"><div class="dv" style="margin:0"><small>${k}</small><code>${esc(u)}</code><button class="mv" type="button" data-a="domCopy" data-v="${esc(u)}" aria-label="Copy ${k} link">📋 Copy</button></div></div>`).join("")}
  <span class="lbl" style="margin-top:12px">2. Forward Your Address Where You Bought Your Domain</span>${how.map(([k,t])=>`<details class="whelp"><summary>${k}</summary><p class="hint" style="margin:4px 0 0">${t}</p></details>`).join("")}
- <span class="lbl" style="margin-top:12px">3. Test It</span><p class="hint" style="margin:0">Changes can take up to an hour. Then open your new address on your phone. Already have a website? You can also put your order form right on a page with the embed code in Customers → Order Form.</p>`}
+ <span class="lbl" style="margin-top:12px">3. Test It</span><p class="hint" style="margin:0">Changes can take up to an hour. Then open your new address on your phone. Already have a website? You can also put your order form right on a page with the embed code in Customers → Order Form.</p>
+ <p class="hint" style="margin:10px 0 0">Want your whole Dream Cake Builder website to show on your own address, with no forwarding? Connect it in Portfolio &amp; Reviews → Your Website → Your Own Web Address.</p>`}
 function vCustomers(){
  if(editCust){const c=S.customers.find(x=>x.id===editCust);if(!c){editCust=null;return vCustomers()}fixCustomer(c);const st=custStats(c);
   const mine=st.os.filter(o=>!o.imported).sort((a,b)=>(b.date||"").localeCompare(a.date||"")),old=st.os.filter(o=>o.imported).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -5425,6 +5438,9 @@ document.addEventListener("click",e=>{
   case"portalOpen":{const c=S.customers.find(x=>x.id===editCust);if(c&&c.portal)window.open("portal.html?t="+c.portal,"_blank","noopener");break}
   case"portalOff":{const c=S.customers.find(x=>x.id===editCust);if(!c||!confirm("Turn off this portal link? It will stop working. You can make a new one anytime."))break;api("/rest/v1/rpc/shop_portal_revoke",{method:"POST",body:{p_customer:c.id}}).then(()=>{delete c.portal;c.portalOff=true;persist();render();toast("Portal link turned off")}).catch(e=>toast(e.message||"Couldn't turn it off"));break}
   case"domAdd":{const v=($("domIn")||{}).value||"";if(!v.trim()){toast("Type your domain, like yourbakery.com");break}b.disabled=true;domApi({action:"add",domain:v.trim()}).then(()=>{render();toast("Domain added. Now add the records shown")}).catch(e=>{b.disabled=false;toast(e.message)});break}
+  case"wsdAdd":{const v=($("wsdIn")||{}).value||"";if(!v.trim()){toast("Type your web address, like www.yourbakery.com");break}b.disabled=true;wsdApi({action:"add",domain:v.trim()}).then(()=>{render();toast("Address added. Now add the record shown")}).catch(e=>{b.disabled=false;toast(e.message)});break}
+  case"wsdCheck":{b.disabled=true;wsdApi({action:"check"}).then(d=>{render();toast(d&&d.status==="active"?"Connected! Your website shows on your address":d&&d.status==="problem"?"That didn't connect. Check the record":"Not found yet. Domain changes can take a few hours")}).catch(e=>{b.disabled=false;toast(e.message)});break}
+  case"wsdRemove":{if(!confirm("Stop showing your website on this address? Your Dream Cake Builder link keeps working."))break;wsdApi({action:"remove"}).then(()=>{render();toast("Address removed")}).catch(e=>toast(e.message));break}
   case"domCheck":{b.disabled=true;domApi({action:"check"}).then(d=>{render();toast(d&&d.status==="verified"?"Connected! Emails now come from your address":"Not found yet. DNS changes can take a few hours")}).catch(e=>{b.disabled=false;toast(e.message)});break}
   case"domLocal":{const v=(($("domLocal")||{}).value||"").trim().toLowerCase();domApi({action:"local",local:v}).then(()=>{render();toast("Saved")}).catch(e=>toast(e.message));break}
   case"domCopy":{navigator.clipboard.writeText(b.dataset.v||"").then(()=>toast("Copied")).catch(()=>prompt("Copy this",b.dataset.v||""));break}

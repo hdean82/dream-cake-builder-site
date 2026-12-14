@@ -109,10 +109,12 @@ const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json
 const $=id=>document.getElementById(id),app=$('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The shop comes from /s/shop-name or ?shop=shop-name.
-const slug=((location.pathname.match(/\/s\/([a-z0-9-]+)/i)||[])[1]||new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+// On an artist's own web address the server writes the shop into <meta name="dcb-shop">, and our pages are linked in full.
+const OWN=((document.querySelector('meta[name="dcb-shop"]')||{}).content||'').trim(),HOME=OWN?'https://www.dreamcakebuilder.com':'';
+const slug=(OWN||(location.pathname.match(/\/s\/([a-z0-9-]+)/i)||[])[1]||new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
 const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
-const reqUrl=`/request.html?shop=${encodeURIComponent(slug)}`;
-function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="/">Go to Dream Cake Builder</a>`}</div>`}
+const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
+function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="https://www.dreamcakebuilder.com/">Go to Dream Cake Builder</a>`}</div>`}
 
 // Policy text is the artist's own rich text: keep plain formatting tags only.
 const OK={B:1,I:1,U:1,STRONG:1,EM:1,BR:1,DIV:1,P:1,UL:1,OL:1,LI:1};
@@ -158,7 +160,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  </main>
  <footer class="foot"><div class="wrap">© ${new Date().getFullYear()} ${esc(name)}${F&&F.brand===false?'':` · <a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></footer>`;
 
- if(showForm){const sc=document.createElement('script');sc.src='/embed.js';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';$('formBox').appendChild(sc)}
+ if(showForm){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';$('formBox').appendChild(sc)}
 
  // Photos: gallery and menu pictures are private files, shown through day-long signed links.
  const urls={},mimgs=menu.map(m=>(m.img||[])[0]).filter(Boolean),grid=$('grid');

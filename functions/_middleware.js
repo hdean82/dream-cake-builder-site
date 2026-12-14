@@ -63,9 +63,54 @@ async function withPreview(res, p, url) {
   return out;
 }
 
+// An artist's own web address (like www.yourbakery.com, connected in Orders > Portfolio & Reviews > Your Website)
+// shows that artist's website on the front page and nothing else of ours.
+const OURS = /^(www\.)?dreamcakebuilder\.com$|\.pages\.dev$|^localhost$|^127\.0\.0\.1$/;
+const SITE_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.dreamcakebuilder.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://gcorvodfcxhumesttwvj.supabase.co; connect-src 'self' https://gcorvodfcxhumesttwvj.supabase.co; frame-src https://www.dreamcakebuilder.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests";
+const plain = (text, status) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${text}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font:17px system-ui,sans-serif;color:#33262a;background:#fffaf9;text-align:center;padding:20px"><p>${text}</p></body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+async function hostShop(host) {
+  const key = new Request('https://site-host.dreamcakebuilder.com/' + encodeURIComponent(host));
+  const cache = typeof caches !== 'undefined' && caches.default;
+  try { const hit = cache && await cache.match(key); if (hit) return await hit.json(); } catch {}
+  const r = await fetch(SB + '/rest/v1/rpc/shop_site_host', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_host: host }), signal: AbortSignal.timeout(4000) }).catch(() => null);
+  if (!r || !r.ok) return undefined;
+  const j = await r.json().catch(() => null);
+  // remembered for two minutes, so a website switched on or off shows quickly
+  try { if (cache) await cache.put(key, new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' } })); } catch {}
+  return j;
+}
+async function artistSite(host, url, request, env, next) {
+  const path = url.pathname;
+  if (path === '/lilac/assets/favicon.svg') return next();
+  if (request.method !== 'GET' && request.method !== 'HEAD') return plain('Not found', 404);
+  if (!/^[a-z0-9.-]{4,253}$/.test(host)) return plain('Not found', 404);
+  const shop = await hostShop(host);
+  if (shop === undefined) return plain('This website is taking a moment. Please try again shortly.', 503);
+  if (!shop || !/^[a-z0-9-]{2,60}$/.test(shop.slug || '')) return plain('This web address is not connected to a website yet.', 404);
+  if (path !== '/') return go('/');
+  const res = await env.ASSETS.fetch(new Request(new URL('/site', url), { headers: { Accept: 'text/html' } }));
+  if (!res.ok) return plain('This website is taking a moment. Please try again shortly.', 503);
+  const name = String(shop.business || 'Custom Cakes').slice(0, 80), title = `${name} · Custom Cakes`;
+  const desc = (String(shop.intro || shop.tagline || '').replace(/\s+/g, ' ').trim() || `Custom cakes by ${name}. See the gallery and request your cake.`).slice(0, 180);
+  const at = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const out = new HTMLRewriter()
+    .on('title', { element(e) { e.setInnerContent(title); } })
+    .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
+    .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/"><link rel="canonical" href="https://${at(host)}/">`, { html: true }); } })
+    .transform(new Response(res.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  out.headers.set('Content-Security-Policy', SITE_CSP);
+  out.headers.set('X-Content-Type-Options', 'nosniff');
+  out.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  out.headers.set('Cache-Control', 'public, max-age=120');
+  return out;
+}
+
 export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);
   const path = url.pathname;
+
+  const host = url.hostname.toLowerCase();
+  if (!OURS.test(host)) return artistSite(host, url, request, env, next);
 
   // Build files (scripts, tools, workflows) live in the repo but are not part of the website.
   if (/^\/(tools|scripts|\.github)(\/|$)/i.test(path) || /^\/(README\.md|CLAUDE\.md|AGENTS\.md|\.gitignore)$/i.test(path) || /^\/\.claude(\/|$)/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
