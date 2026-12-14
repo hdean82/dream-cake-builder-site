@@ -840,7 +840,7 @@
   {
    "id": "piper-write",
    "q": "Can Penny (Piper's Friend) Write My Customer Emails?",
-   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Penny at the top (Penny is Piper's writing friend, part of our AI helper). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Penny only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send.",
+   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Penny at the top (Penny is Piper's writing friend, part of our AI helper). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Penny only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send. Before she writes, Penny checks which emails you already sent that customer and whether they have ordered before, so a second reminder reads like a gentle follow-up instead of a copy of the first. A short note under her box says what she noticed. She never sends anything herself.",
    "cat": "piper",
    "go": {
     "label": "Open Orders",
@@ -920,7 +920,7 @@
   {
    "id": "import-expenses",
    "q": "Can I bring in expenses from my bank, card or QuickBooks?",
-   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out.",
+   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out. On the Check Before Adding list you can tap Let Piper Tidy This List: she cleans up store names (they are saved as Paid To), picks a category for each row using how you filed the same stores before, and unticks rows that are not business costs, such as transfers, card payments, refunds and things that look personal. Rows she is not sure about are marked. Nothing is added until you tap Add.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
