@@ -112,7 +112,7 @@ function vars(o: any, d: any, link: string) {
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
     QUOTE_EXPIRY: fmtDate(addDaysIso(issued, +o.expiryDays || 0)), QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
     BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
-    REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) : ""}` : "",
+    REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) + (/\s/.test(firstName(o, d)) ? "&first=" + encodeURIComponent(firstName(o, d)) : "") : ""}` : "",
   } as Record<string, string>;
 }
 // When nothing is owed on an order: the balance line says Paid in Full and any "pay online" line is left out.

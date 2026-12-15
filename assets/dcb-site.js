@@ -204,7 +204,7 @@
     if (built || document.documentElement.classList.contains('viewer') || window.top !== window) return;
     if (!(await tester())) return;
     built = true;
-    const CSS2 = '.dcb-bug{opacity:.92}@media(max-width:820px){.dcb-bug span{display:none}.dcb-bug{padding:9px!important;border-radius:999px!important}}body{padding-bottom:max(var(--dcb-pb,0px),56px)}';
+    const CSS2 = '.dcb-bug{opacity:.92}@media(max-width:820px){.dcb-bug span{display:none}.dcb-bug{padding:8px!important;left:-9px!important;border-radius:0 12px 12px 0!important}}body:has(.modal.on) .dcb-bug,body:has(#modal.on) .dcb-bug,body:has(.tdwarn) .dcb-bug{display:none}body{padding-bottom:max(var(--dcb-pb,0px),56px)}';
     { const s2 = document.createElement('style'); s2.textContent = CSS2; document.head.appendChild(s2); }
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     if (!document.body.dataset.betaBoard) {
