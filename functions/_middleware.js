@@ -46,8 +46,26 @@ async function shopPreview(slug, kind) {
     const desc = String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || `Tell ${name} about your celebration and request a custom cake.`;
     const img = /^https:\/\//.test(f.logo || '') ? f.logo : '';
     if (kind === 'portfolio') return { title: `${name} · Cake gallery`, desc: `See cakes by ${name} and request your own.`, img };
+    if (kind === 'site') return { title: `${name} · Custom Cakes`, desc: String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || `Custom cakes by ${name}. See the gallery and request your cake.`, img };
     if (kind === 'review') return { title: `Leave a review for ${name}`, desc: `How was your cake? Share a few words with ${name}.`, img };
     return { title: `Order a cake from ${name}`, desc, img };
+  } catch { return null; }
+}
+// The picture shown when an artist's website link is shared (Facebook, Instagram, texts): their main photo,
+// else their About photo, else their newest gallery photo. Photos are private files, so we sign one and pass the bytes on.
+async function shareImg(slug) {
+  const post = (path, body) => fetch(SB + path, { method: 'POST', headers: { apikey: SBKEY, Authorization: 'Bearer ' + SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
+  try {
+    const j = await (await post('/rest/v1/rpc/shop_site', { p_slug: slug })).json();
+    const site = (j && j.site) || {};
+    let pic = [site.heroImg, site.aboutImg].find((x) => typeof x === 'string' && /^[0-9a-f-]{36}\/[\w./-]+$/.test(x));
+    if (!pic) { const g = await (await post('/rest/v1/rpc/shop_gallery_page', { p_slug: slug, p_cat: '', p_q: '', p_offset: 0, p_limit: 1 })).json().catch(() => null); const it = g && g.items && g.items[0]; pic = it && (it.path || it.thumb); }
+    if (!pic) return null;
+    const sg = await (await post('/storage/v1/object/sign/shop-files', { expiresIn: 600, paths: [pic] })).json();
+    const u = Array.isArray(sg) && sg[0] && sg[0].signedURL; if (!u) return null;
+    const img = await fetch(SB + '/storage/v1' + u, { signal: AbortSignal.timeout(8000) });
+    if (!img.ok) return null;
+    return new Response(img.body, { headers: { 'Content-Type': img.headers.get('Content-Type') || 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
   } catch { return null; }
 }
 async function withPreview(res, p, url) {
@@ -58,7 +76,12 @@ async function withPreview(res, p, url) {
     .on('meta[property="og:title"]', set(0, p.title)).on('meta[name="twitter:title"]', set(0, p.title))
     .on('meta[property="og:description"]', set(0, p.desc)).on('meta[name="description"]', set(0, p.desc))
     .on('meta[property="og:url"]', set(0, url));
-  if (p.img) rw = rw.on('meta[property="og:image"]', set(0, p.img)).on('meta[name="twitter:image"]', set(0, p.img));
+  if (p.img) {
+    let had = false;
+    const at = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    rw = rw.on('meta[property="og:image"]', { element(e) { had = true; e.setAttribute('content', p.img); } }).on('meta[name="twitter:image"]', set(0, p.img))
+      .on('head', { element(e) { e.onEndTag((end) => { if (!had) end.before(`<meta property="og:image" content="${at(p.img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${at(p.img)}">`, { html: true }); }); } });
+  }
   const out = rw.transform(res);
   out.headers.set('Cache-Control', 'public, max-age=300');
   return out;
@@ -88,6 +111,7 @@ async function artistSite(host, url, request, env, next) {
   const shop = await hostShop(host);
   if (shop === undefined) return plain('This website is taking a moment. Please try again shortly.', 503);
   if (!shop || !/^[a-z0-9-]{2,60}$/.test(shop.slug || '')) return plain('This web address is not connected to a website yet.', 404);
+  if (path === '/share.jpg') return (await shareImg(shop.slug)) || plain('Not found', 404);
   if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   // Every page of the artist's website for Google: built-in pages that are switched on, plus their extra pages.
   if (path === '/sitemap.xml') {
@@ -111,7 +135,7 @@ async function artistSite(host, url, request, env, next) {
   const out = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
-    .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/${pq}"><link rel="canonical" href="https://${at(host)}/${pq}">`, { html: true }); } })
+    .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/${pq}"><meta property="og:image" content="https://${at(host)}/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://${at(host)}/share.jpg"><link rel="canonical" href="https://${at(host)}/${pq}">`, { html: true }); } })
     .transform(new Response(res.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
   out.headers.set('Content-Security-Policy', SITE_CSP);
   out.headers.set('X-Content-Type-Options', 'nosniff');
@@ -192,6 +216,18 @@ export async function onRequest({ request, next, env }) {
     out.headers.set('Cache-Control', 'private, no-store');
     out.headers.set('X-Robots-Tag', 'noindex');
     return out;
+  }
+  if (path === '/share-img' && request.method === 'GET') {
+    const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
+    return (/^[a-z0-9-]{2,60}$/.test(slug) && await shareImg(slug)) || new Response('Not found', { status: 404 });
+  }
+  if (/^\/site(\.html)?\/?$/i.test(path) && request.method === 'GET') {
+    const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
+    if (/^[a-z0-9-]{2,60}$/.test(slug)) {
+      const [res, p] = await Promise.all([next(), shopPreview(slug, 'site')]);
+      if (p) p.img = `${url.origin}/share-img?shop=${slug}`;
+      return withPreview(res, p, url.href);
+    }
   }
   const pv = path.match(/^\/(request|review|portfolio)(\.html)?\/?$/i);
   if (pv && request.method === 'GET') {
