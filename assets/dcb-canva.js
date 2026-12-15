@@ -118,7 +118,9 @@
       const b = await call({ action: 'image', id, clear: !!x.s[3] }, true); if (CUR !== x) return;
       const to = list().find(y => y.key === x.key); if (!to) throw new Error('That upload box is no longer open. Open it and try again.');
       const dt = new DataTransfer(); dt.items.add(new File([b], x.s[0] + '.png', { type: 'image/png' }));
-      to.i.files = dt.files; keep(page + '|' + x.key, null); D.close(); to.i.dispatchEvent(new Event('change', { bubbles: true }));
+      to.i.files = dt.files; keep(page + '|' + x.key, null); D.close(); 
+      // A browser sends both after a file is chosen; some boxes listen to one, some to the other.
+      to.i.dispatchEvent(new Event('input', { bubbles: true })); to.i.dispatchEvent(new Event('change', { bubbles: true }));
     } catch (e) { if (CUR === x) { busy(false); say(e.message); } }
   }
   async function act(c, b) {
