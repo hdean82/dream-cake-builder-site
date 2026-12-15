@@ -8,6 +8,8 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co" crossorigin>
+<link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
@@ -547,7 +549,11 @@ ${ORD.map(k=>HS[k]).join('\n')}
  if(v==='order'){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';{const qd=(QP.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/);if(qd)sc.dataset.date=qd[0]}$('formBox').appendChild(sc)}
 
  // Photos are private files, shown through day-long signed links.
- const urls={},sign=ps=>{const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL})}).catch(()=>{})};
+ // Signed links are kept in this browser for most of their day, so coming back shows photos straight from the browser's cache.
+ const urls={},SC=(()=>{try{const o=JSON.parse(localStorage.getItem('dcb-su')||'{}'),t=Date.now()+72e5,k={};for(const p in o)if(Array.isArray(o[p])&&o[p][1]>t)k[p]=o[p];return k}catch{return{}}})();
+ for(const p in SC)urls[p]=SC[p][0];
+ const saveSC=()=>{try{const e=Object.entries(SC).sort((a,b)=>b[1][1]-a[1][1]).slice(0,1500);localStorage.setItem('dcb-su',JSON.stringify(Object.fromEntries(e)))}catch{}};
+ const sign=ps=>{const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path){urls[x.path]=SB+'/storage/v1'+x.signedURL;SC[x.path]=[urls[x.path],Date.now()+864e5-6e4]}});saveSC()}).catch(()=>{})};
  const fill=()=>{document.querySelectorAll('[data-mimg],[data-cover]').forEach(im=>{const k=im.dataset.mimg||im.dataset.cover,u=urls[k];if(u){im.src=u;im.style.visibility=''}else if(im.dataset.mimg)im.parentNode.remove()})};
  const mimgs=[...document.querySelectorAll('[data-mimg]')].map(i=>i.dataset.mimg),covers=[...document.querySelectorAll('[data-cover]')].map(i=>i.dataset.cover);
 
