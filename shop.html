@@ -450,6 +450,7 @@ main{background:transparent;padding-top:72px}
 .faqlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}.faqit{border:1px solid var(--line);border-radius:10px;background:#fff}.faqit summary{cursor:pointer;padding:9px 12px;display:flex;flex-direction:column;gap:1px;list-style:none}.faqit summary::-webkit-details-marker{display:none}.faqit .faqg{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a27f97}.faqit summary b{font-weight:500;font-size:14.5px}.faqbody{padding:0 12px 10px}
 .dupg{border:1px solid var(--line);border-radius:10px;padding:8px;margin:0 0 8px;background:#fff}.dupimgs{display:flex;gap:8px;overflow-x:auto;margin:0 0 6px}.dupit{flex:0 0 112px;border:2px solid var(--line);border-radius:9px;padding:4px;background:#fff;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;font:inherit}.dupit.on{border-color:var(--rose,#c12c7e)}.dupit img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;background:#fdf1f5}.dupit span{font-size:12.5px;font-weight:600;color:var(--ink)}.dupit.on span{color:var(--rose,#c12c7e)}.dupit small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nmrow{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}.nmimg{flex:0 0 76px}.nmimg img{width:76px;height:76px;object-fit:cover;border-radius:7px;display:block;background:#fdf1f5}.nmrow input{width:100%;font-size:14px;margin:3px 0 5px}
 .updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:300;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 6px 24px rgba(80,20,50,.16);font-size:14px;max-width:calc(100vw - 24px)}
+.pennyrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:#fff8fb}
 .galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.galit{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff;display:flex;flex-direction:column;gap:5px}.galit.off{opacity:.55}.galimg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block;background:#fdf1f5}.galit input{font-size:13px;padding:6px 8px;min-height:34px}.galacts{display:flex;gap:5px;flex-wrap:wrap}.galacts .btn{flex:1 1 auto}
 .pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.pfitem{margin:0}.pfimg{aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f6e7ee;margin-bottom:8px}.pfimg img{width:100%;height:100%;object-fit:cover;display:block}
  .pfadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:200px;border:2px dashed var(--line);cursor:pointer;color:var(--rose);margin:0}.pfadd svg{width:28px;height:28px}
@@ -2712,8 +2713,23 @@ function siteAnnHtml(){const W=siteCfg(),a=W.ann||{},so=W.social||{};
 // Short descriptions of flavors and fillings for the website (S.site.fdesc {name: text}); only names still on the lists are sent.
 function siteDescs(){const W=siteCfg(),d=W.fdesc||{},out={};siteFlavors().forEach(g=>g.items.forEach(n=>{const v=String(d[n]||"").trim();if(v&&Object.keys(out).length<150)out[n]=v.slice(0,200)}));return out}
 let FD_OPEN=true;
+// Penny writes flavor descriptions (edge function penny-flavors): the lines go into the website draft, so Save keeps them and Discard Changes undoes them.
+const PF={busy:false,err:""};
+async function pfWrite(mode){const W=siteCfg(),d=W.fdesc||(W.fdesc={}),seen=new Set(),items=[];
+ siteFlavors().forEach(g=>g.items.forEach(n=>{if(seen.has(lc(n)))return;seen.add(lc(n));if(mode==="all"||!String(d[n]||"").trim())items.push({n,g:g.t})}));
+ if(!items.length){toast("Every flavor already has a description");return}
+ if(mode==="all"&&Object.values(d).some(v=>String(v||"").trim())&&!confirm("Penny will rewrite all your flavor descriptions. You can still Discard Changes before you Save. Go ahead?"))return;
+ PF.busy=true;PF.err="";FD_OPEN=true;render();
+ try{const se=await DCBAuth.session();if(!se)throw new Error("Sign in first");
+  const r=await fetch(`${SB}/functions/v1/penny-flavors`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+se.access_token,apikey:SBKEY},body:JSON.stringify({items:items.slice(0,120)}),signal:AbortSignal.timeout(70000)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Penny couldn't write just now. Try again.");
+  let k=0;Object.entries(j.desc||{}).forEach(([n,v])=>{if(seen.has(lc(n))){d[n]=String(v).slice(0,200);k++}});save();
+  toast(`Penny wrote ${k} description${k===1?"":"s"}. Change any, then tap Save`,true)}catch(e){PF.err=String(e.message||e)}
+ PF.busy=false;render()}
 function fdescCard(){const W=siteCfg(),names=[...new Set(siteFlavors().flatMap(g=>g.items))];if(!names.length)return "";const d=W.fdesc||{},n=names.filter(x=>String(d[x]||"").trim()).length;
  return `<div class="card"><details class="faqit"${FD_OPEN?" open":""} data-fdwrap><summary><b>Flavor Descriptions</b> <span class="note">${n} of ${names.length} described</span></summary><div class="faqbody"><p class="hint" style="margin:0 0 8px">A short line for each flavor or filling, like "A fluffy, moist white vanilla cake." For a marble flavor, name the two flavors in it. They show on your website's Flavors page.</p>
+ <div class="pennyrow"><img src="assets/friends/penny.svg?v=3" alt="" width="34" height="34"><div style="flex:1;min-width:0"><b style="font-size:14px">Let Penny Write Them</b><p class="note" style="margin:0">${PF.busy?"Penny Is Writing…":n<names.length?`She writes the ${names.length-n} empty one${names.length-n===1?"":"s"}. You can change any line, then tap Save.`:"She can rewrite them all. Nothing changes until you tap Save."}</p>${PF.err?`<p class="note" style="margin:2px 0 0;color:var(--danger,#b3261e)">${esc(PF.err)}</p>`:""}</div>
+  <span style="display:flex;gap:6px;flex-wrap:wrap">${n<names.length?`<button type="button" class="btn sm primary" data-a="pfWrite" data-v="empty"${PF.busy?" disabled":""}>Write ${n?"the Empty Ones":"Them"}</button>`:""}${n?`<button type="button" class="btn sm" data-a="pfWrite" data-v="all"${PF.busy?" disabled":""}>Rewrite All</button>`:""}</span></div>
  ${names.map(x=>`<div class="field" style="margin:0 0 6px"><label>${esc(x)}</label><input type="text" data-fd="${esc(x)}" value="${esc(d[x]||"")}" maxlength="200" placeholder="Optional"></div>`).join("")}</div></details></div>`}
 // Your Website page, grouped in tabs so every website setting sits with what it changes (owner, Dec 14: too many settings, hard to find).
 let WS_TAB=(()=>{try{return localStorage.getItem("dcb-ws-tab")||"setup"}catch{return "setup"}})();
@@ -5833,6 +5849,7 @@ document.addEventListener("click",e=>{
    if(mo.pay==="full")o.payFull=true;else o.deposit=mo.due_cents/100;
    logEv(o,`Created from a paid menu order on your website · ${money(totals(o).total)}`);linkCustomer(o);S.orders.push(o);save();draft=blankOrder();
    rqPatch(r.id,{status:"converted"}).catch(()=>{});setTimeout(payApply,400);ordTab="all";go("orders");toast(`Order #${o.no} made. The card payment is being added`);break}
+  case"pfWrite":pfWrite(b.dataset.v);break;
   case"rqMenuInv":{const r=RQ.list.find(x=>x.id===b.dataset.id),wm=r&&rqWebMenu(r);if(!wm)break;{const bc=blMatch(r.name,r.email);if(bc&&!confirm(`${fullName(bc)} is blacklisted${bc.blReason?" ("+bc.blReason+")":""}. Make an invoice anyway?`))break}
    const {c,isNew}=draftFromRequest(r,null);
    const it=draft.items.find(i=>i.menu);if(it)it.qty=wm.qty;
