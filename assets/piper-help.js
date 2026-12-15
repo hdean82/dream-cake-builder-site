@@ -106,7 +106,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
 .pph-greet button.pri{border:0;background:#c2317a;color:#fff}
 .pph-greet button.txt{border:0;background:none;color:#7a5a70;font:600 13px/1 Inter,system-ui,sans-serif;padding:9px 4px}
 @media(max-width:820px){.pph-greet{left:12px;right:12px;width:auto;bottom:calc(112px + env(safe-area-inset-bottom))}}
-@media print{.pph-btn,.pph-back,.pph-greet{display:none!important}}
+@media print{.pph-btn,.pph-back,.pph-greet{display:none!important}} .pph-btn.dockd{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;flex:none;display:inline-flex!important;align-items:center;gap:6px;height:36px;margin:0 6px 0 4px;padding:0 11px 0 5px!important;border:1px solid #eed3e3!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important;font:600 13.5px/1 Inter,system-ui,sans-serif!important;color:#4b103d;animation:none!important;transform:none!important} .pph-btn.dockd img{width:26px!important;height:26px!important} .pph-btn.dockd:hover{background:#fff4f7!important} .pph-btn.dockd .pph-hi{display:none!important} body.pph-top .pph-back{align-items:flex-start;justify-content:flex-end;padding-top:64px} body.pph-top .pph-greet{left:auto;right:16px;top:64px;bottom:auto}
 .pph-btn.dock,.pph-btn.dock.up{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;flex:none;width:36px;height:36px;margin:0 2px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:50%;z-index:2;display:flex!important;align-items:center;justify-content:center;transform:none!important;will-change:auto!important}
 .pph-btn.dock img{width:34px!important;height:34px!important;border:1.5px solid #e86aa6!important;box-shadow:none!important}
 .pph-btn.dock span,.pph-btn.dock::after{display:none!important;animation:none!important}
@@ -292,7 +292,11 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const phone = matchMedia('(max-width:820px)').matches; const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
       // The menu button stays first on the left (owner, Dec 14); Piper sits on the right of the Orders bar.
       if (phone && host && host.parentNode) { if (host.id === 'abMenu') { if (b.parentNode !== host.parentNode) host.parentNode.appendChild(b); } else if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
-      else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); } };
+      else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); }
+      // Computers (owner, Dec 15: the floating button covered the side menu): Piper sits in the top bar, next to the bell.
+      const top = !phone && !b.classList.contains('st') && document.querySelector('.site-head .site-nav');
+      if (top) { const bell = top.parentNode.querySelector('.dcb-bell') || top.querySelector('.dcb-bell'); if (bell && bell.parentNode) { if (b.nextSibling !== bell) bell.parentNode.insertBefore(b, bell); } else if (b.parentNode !== top) top.appendChild(b); b.classList.add('dockd'); document.body.classList.add('pph-top'); }
+      else if (b.classList.contains('dockd')) { b.classList.remove('dockd'); document.body.classList.remove('pph-top'); if (!b.classList.contains('dock')) document.body.appendChild(b); } };
     dock(); window.addEventListener('resize', dock); setTimeout(dock, 1500);
     const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
     lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);

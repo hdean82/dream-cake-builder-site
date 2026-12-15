@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="assets/dcb-theme.css?v=menuleft1">
 <style>
 .cm{max-width:var(--max);margin:0 auto;padding:52px 16px 40px;min-width:0;width:100%;box-sizing:border-box;overflow-x:clip}
+.cmgrid{display:block}.cmside{display:none}@media(min-width:1180px){.cm:has(.cmgrid){max-width:1420px}.cmgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}.cmside{display:flex;flex-direction:column;gap:14px;position:sticky;top:76px}}
+.sbx .sbl{display:flex;flex-direction:column;padding:6px}.sbi{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;border-radius:9px;padding:8px;text-align:left;cursor:pointer;font:inherit;color:inherit}.sbi:hover{background:#fff4f7}.sbi>span:first-child{width:32px;height:32px;border-radius:9px;background:#fde3f0;display:grid;place-items:center;flex:none}.sbi b{display:block;font-size:14px}.sbi small{display:block;font-size:12.5px;opacity:.75}.sbp{padding:10px 14px;font-size:13.5px}.sbp p{margin:0 0 8px}.sbp a{color:#9a1b5f}.sbr{margin:0;padding:10px 14px 12px 30px;font-size:13.5px;line-height:1.6}
 .cmhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .cmhead h1{margin:0;font-size:30px}.cmhead p{margin:4px 0 0;color:var(--muted);max-width:620px}
 .cmbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
@@ -140,7 +142,7 @@
 </footer>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-appnav.js?v=1" data-active="community"></script>
-<script src="assets/dcb-site.js?v=m89" defer></script>
+<script src="assets/dcb-site.js?v=m90" defer></script>
 <script>
 (()=>{
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -180,11 +182,20 @@ const who=x=>x.sim?String(x.author).replace(/ \(Simulated\)$/,''):x.author;
 const SIMB='<span class="badge simb" title="Written by the Dream Cake Builder test panel, not a real artist">Simulated</span>';
 const badges=p=>FB(p.founding)+(p.sim?' '+SIMB:'')+(p.status==='pending'?' <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' <span class="badge hid">Hidden</span>':'')+(p.has_design?' <span class="badge sd">Studio Design</span>':'');
 function home(){ST.view='home';
- app.innerHTML=`<div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips and remix designs from other artists.</p></div>${NEWB}</div>
+ app.innerHTML=`<div class="cmgrid"><div class="cmmain"><div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips and remix designs from other artists.</p></div>${NEWB}</div>
  <div class="cmbar">${SRCH('Search all posts')}<a class="btn" href="#mine">My Posts</a>${ST.admin?`<button type="button" class="btn" data-a="review">Review Queue</button>`:''}</div>
  <div class="box" id="bbox"${ST.q?' hidden':''}><div class="boxh">Boards<small>Latest Post</small></div><div id="boards"><p class="empty">Loading…</p></div></div>
- <div class="box"><div class="boxh" id="listH">${ST.q?'Search Results':'Latest Activity'}</div><div id="list"></div></div>`;
+ <div class="box"><div class="boxh" id="listH">${ST.q?'Search Results':'Latest Activity'}</div><div id="list"></div></div></div>${SIDE()}</div>`;
  loadBoards();load(true)}
+/* Right column on wide screens (owner, Dec 15: the right side was empty): quick ways to post, where to get help, and the house rules. */
+const SIDE=()=>`<aside class="cmside" aria-label="Community shortcuts">
+ <div class="box sbx"><div class="boxh">Start Something</div><div class="sbl">
+  <button type="button" class="sbi" data-a="newin" data-t="show"><span aria-hidden="true">📸</span><span><b>Share a Cake</b><small>Show off something you made</small></span></button>
+  <button type="button" class="sbi" data-a="newin" data-t="help"><span aria-hidden="true">🛠️</span><span><b>Ask for Help</b><small>Stuck on something? Ask here</small></span></button>
+  <button type="button" class="sbi" data-a="newin" data-t="pricing"><span aria-hidden="true">💲</span><span><b>Get a Price Check</b><small>What would you charge?</small></span></button>
+  <button type="button" class="sbi" data-a="newin" data-t="tips"><span aria-hidden="true">🧁</span><span><b>Share a Tip</b><small>A recipe, method or shortcut</small></span></button></div></div>
+ <div class="box sbx"><div class="boxh">Need an Answer Now?</div><div class="sbp"><p>Piper knows Dream Cake Builder inside out. Ask her anything about the app, any time.</p><p><a href="help.html">Help &amp; Guides</a> · <a href="contact.html">Message the Team</a></p></div></div>
+ <div class="box sbx"><div class="boxh">House Rules</div><ul class="sbr"><li>Be kind. Every artist started somewhere.</li><li>Share your own cakes and photos.</li><li>No selling or spam.</li><li>Keep customer names and details private.</li></ul></div></aside>`;
 async function loadBoards(){const el=$('boards');if(!el)return;let B={};try{B=await rpc('community_boards')||{}}catch{}
  el.innerHTML=TOPICS.map(([k,l])=>{const b=B[k]||{threads:0,replies:0},L=b.last;
   return `<a class="brd" href="#b=${k}"><span class="bic" aria-hidden="true">${TI[k][0]}</span><span><b>${l}</b><span class="d">${TI[k][1]}</span></span><span class="bst"><b>${b.threads||0}</b>${b.threads===1?'thread':'threads'}<br>${b.replies||0} ${b.replies===1?'reply':'replies'}</span><span class="blast">${L?`<span class="lt notc">${esc(L.title||'Cake Photo')}</span><span class="notc">${esc(L.author)}</span> · ${esc(ago(L.at))}`:'<span class="none">No posts yet</span>'}</span></a>`}).join('')}
@@ -286,7 +297,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(b.dataset.repc){report(null,b.dataset.repc);return}
  if(b.dataset.mod){try{await rpc('community_moderate',{p_post:b.dataset.p||null,p_comment:b.dataset.c||null,p_action:b.dataset.mod});toast({approve:'Approved',hide:'Hidden',dismiss:'Kept'}[b.dataset.mod]);openReview();if(ST.view!=='thread')route()}catch(err){toast(err.message)}return}
  const a=b.dataset.a;if(!a)return;
- if(a==='new')openNew();else if(a==='editpost')openEdit();else if(a==='dropnew'){if(confirm('Delete what you wrote?')){NP=null;NPD=null;openNew()}}else if(a==='close')closeM();else if(a==='more')load(false);else if(a==='review')openReview();
+ if(a==='new')openNew();else if(a==='newin'){openNew();if(NP){NP.topic=b.dataset.t||'show';drawNew()}}else if(a==='editpost')openEdit();else if(a==='dropnew'){if(confirm('Delete what you wrote?')){NP=null;NPD=null;openNew()}}else if(a==='close')closeM();else if(a==='more')load(false);else if(a==='review')openReview();
  else if(a==='pickdesign')pickDesign();else if(a==='nodesign'){keepNew();NP.design=null;NP.designName='';drawNew()}else if(a==='post')submitNew();
  else if(a==='remix')remix();else if(a==='report')report(CUR.id,null);
  else if(a==='like'){try{const on=!CUR.liked;CUR.likes=await rpc('community_like',{p_post:CUR.id,p_on:on});CUR.liked=on;drawPost()}catch(err){toast(err.message)}}
