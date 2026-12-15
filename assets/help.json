@@ -936,6 +936,16 @@
    "cat": "orders"
   },
   {
+   "id": "canva",
+   "q": "How Do I Design an Edible Image in Canva?",
+   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. Then open any order, go to the Cake tab and find Edible Image. Pick a sheet size and tap Design in Canva. When your design is done, come back to the order and tap Pull Finished Image. The picture saves to that order, and only you and your staff see it.",
+   "go": {
+    "label": "Open Business Settings",
+    "href": "/shop#preferences"
+   },
+   "cat": "orders"
+  },
+  {
    "id": "customer-page",
    "q": "Where Do I Find a Customer's Orders, Allergies and Emails?",
    "a": "Open Customers and tap a name. Their page has three tabs: Profile (contact details, what they like, allergies, notes and special dates), Orders (every order, a statement you can print or send, and their cake requests) and Emails & Link (which automatic emails they get and their customer link). Tap Edit at the top to change their details.",
