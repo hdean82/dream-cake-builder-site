@@ -137,7 +137,7 @@ async function artistSite(host, url, request, env, next) {
   const sv = url.searchParams.get('v') || '', pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : /^(gallery|flavors|about|reviews|faq|info|order|guides|dates|servings|orders|preorder|gifts)$/.test(sv) ? '?v=' + sv : '';
   const res = await env.ASSETS.fetch(new Request(new URL('/site', url), { headers: { Accept: 'text/html' } }));
   if (!res.ok) return plain('This website is taking a moment. Please try again shortly.', 503);
-  const name = String(shop.business || 'Custom Cakes').slice(0, 80), title = `${name} · Custom Cakes`;
+  const name = String(shop.business || 'Custom Cakes').slice(0, 80), area = String(shop.area || '').trim().slice(0, 60), title = `${name} · Custom Cakes${area ? ' in ' + area : ''}`;
   const desc = (String(shop.intro || shop.tagline || '').replace(/\s+/g, ' ').trim() || `Custom cakes by ${name}. See the gallery and request your cake.`).slice(0, 180);
   const at = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const out = new HTMLRewriter()

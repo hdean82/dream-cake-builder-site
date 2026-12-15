@@ -437,6 +437,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const revHtml=list=>`<div class="revs">${list.map(r=>`<article class="rev"><div class="stars" aria-label="${+r.rating||0} out of 5 stars">${'★'.repeat(+r.rating||0)}${'☆'.repeat(5-(+r.rating||0))}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="muted" style="font-size:14px">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div>`;
  const galTools=`${lib?`<div class="tools"><input type="search" id="gq" class="gq" placeholder="Search, like unicorn or wedding" aria-label="Search the gallery" maxlength="60"><div class="filters" id="filters" hidden></div></div>`:`<div class="tools"><div class="filters" id="filters" hidden></div></div>`}<div class="grid" id="grid"></div><p class="count" id="count"></p><button type="button" class="btn ghost more" id="more" hidden>Show More</button>`;
 
+ const AREA=String(C.area||'').trim();if(!pg&&!v)document.title=`${name} · Custom Cakes${AREA?' in '+AREA:''}`;
  let body='';
  if(pg){document.title=`${pg.t} · ${name}`;
   body=`${pageHead(name,pg.t,'')}<section class="sec"><div class="wrap narrow"><div class="pgbody">${md(pg.b,(k,n)=>{if(k==='prices')return priceHtml();const L=n?flav.filter(g=>sl(g.t)===sl(n)||sl(g.t).endsWith(sl(n))):flav;return L.length?`<div class="flavs" style="margin:8px 0">${L.map(g=>flavGroup(g)).join('')}</div>`:''})}</div>${S.accepting?`<div class="btns" style="margin-top:28px"><a class="btn" href="${orderHref}">Request a Cake</a>${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`:''}</div></section>`}
@@ -489,7 +490,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  {const f=$('suF');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const em=$('suE').value.trim(),m=$('suM');if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){m.textContent='Type a valid email.';$('suE').focus();return}
   const ok=await rpc('shop_site_signup',{p_slug:slug,p_email:em,p_first:$('suN').value.trim()});m.textContent=ok?'You’re on the list! Thank you.':'Something went wrong. Please try again.';if(ok){f.reset();hit(['v:signup'])}})}
  // For Google: who this business is (schema.org), and a description for each page.
- {const ld={'@context':'https://schema.org','@type':'Bakery',name,url:(OWN?location.origin:location.origin+location.pathname+'?shop='+slug),description:String(C.intro||C.tagline||'Custom cakes').slice(0,300),...(phone&&!hide('contact')?{telephone:phone}:{}),...(mailOk&&!hide('contact')?{email}:{}),...(SOC.length?{sameAs:SOC.map(([k])=>C.social[k])}:{}),...(fullDates?{}:{})};
+ {const ld={'@context':'https://schema.org','@type':'Bakery',name,url:(OWN?location.origin:location.origin+location.pathname+'?shop='+slug),description:String(C.intro||C.tagline||'Custom cakes').slice(0,300),...(AREA?{areaServed:AREA}:{}),image:(OWN?location.origin+'/share.jpg':location.origin+'/share-img?shop='+slug),...(C.iconImg?{logo:(OWN?location.origin+'/favicon.png':location.origin+'/site-icon?shop='+slug)}:{}),...(phone&&!hide('contact')?{telephone:phone}:{}),...(mailOk&&!hide('contact')?{email}:{}),...(SOC.length?{sameAs:SOC.map(([k])=>C.social[k])}:{}),...(fullDates?{}:{})};
   const sc=document.createElement('script');sc.type='application/ld+json';sc.textContent=JSON.stringify(ld);document.head.appendChild(sc);
   const md=document.querySelector('meta[name=description]');if(md){const t=(pg?pg.t:document.title.split(' · ')[0])+' · '+String(C.intro||C.tagline||'Custom cakes by '+name);md.content=t.slice(0,160)}}
 
@@ -569,7 +570,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  let filt='',shown=homeGrid?8:12,open=-1;
  const shownList=()=>lib?LB.list:(filt?items.filter(x=>x.event===filt):items).slice(0,shown);
  const card=(x,i)=>{const k=x.thumb||x.path,u=urls[k]||'';const meta=lib?(LB.cat?'':x.cat):[x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · ');
-  return `<figure class="cake"><button type="button" data-i="${i}" aria-label="View ${esc(x.title||'cake')} larger">${u?`<img src="${esc(u)}" alt="${esc(x.title||'Cake')}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button>${homeGrid?'':`<figcaption><strong>${esc(x.title||'Custom Cake')}</strong>${meta?`<span class="muted">${esc(meta)}</span>`:''}</figcaption>`}</figure>`};
+  return `<figure class="cake"><button type="button" data-i="${i}" aria-label="View ${esc(x.title||'cake')} larger">${u?`<img src="${esc(u)}" alt="${esc((x.title||'Cake')+' by '+name)}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button>${homeGrid?'':`<figcaption><strong>${esc(x.title||'Custom Cake')}</strong>${meta?`<span class="muted">${esc(meta)}</span>`:''}</figcaption>`}</figure>`};
  const draw=()=>{if(!grid)return;const L=homeGrid?shownList().slice(0,8):shownList();
   grid.innerHTML=L.length?L.map(card).join(''):`<p class="muted">No cakes match that. Try another word or category.</p>`;
   if(homeGrid)return;
@@ -592,7 +593,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  const firstList=grid&&!(lib&&LB.cat)?shownList():[];
  sign([...firstList.map(x=>x.thumb||x.path),...heroPics.map(x=>x.path),...mimgs,...covers]).then(()=>{
   if(grid&&!(lib&&LB.cat))draw();fill();
-  if(mosaic)mosaic.innerHTML=heroPics.filter(x=>urls[x.path]).map(x=>`<button type="button" data-hero="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger"><img src="${esc(urls[x.path])}" alt="${esc(x.title||'Cake')}"></button>`).join('')});
+  if(mosaic)mosaic.innerHTML=heroPics.filter(x=>urls[x.path]).map(x=>`<button type="button" data-hero="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger"><img src="${esc(urls[x.path])}" alt="${esc((x.title||'Cake')+' by '+name)}"></button>`).join('')});
 
  // Larger photo with Back and Next
  const lb=$('lb');
