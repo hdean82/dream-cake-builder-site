@@ -937,8 +937,8 @@
   },
   {
    "id": "canva",
-   "q": "How Do I Design an Edible Image in Canva?",
-   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. Then open any order, go to the Cake tab and find Edible Image. Pick a sheet size and tap Design in Canva. When your design is done, come back to the order and tap Pull Finished Image. The picture saves to that order, and only you and your staff see it.",
+   "q": "How Do I Use Canva With Dream Cake Builder?",
+   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, go to the Cake tab and find Edible Image. Only the shop owner can look through the Canva account.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"

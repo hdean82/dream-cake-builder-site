@@ -5,7 +5,9 @@
 //  Signed in (owner or staff): {action:"status"} | {action:"create", title, w, h} -> new design + edit link
 //                              {action:"open", id}   -> a fresh edit link for a design made earlier
 //                              {action:"pull", id, name?} -> exports the design as PNG and saves it in the shop's files
-//  Owner only:                 {action:"connect"} -> Canva sign-in link | {action:"disconnect"}
+//                              {action:"image", id, clear?} -> the design's first page as PNG bytes (nothing is stored)
+//  Owner only:                 {action:"list", q?, next?} -> the account's own designs with small pictures, newest first
+//                              {action:"connect"} -> Canva sign-in link | {action:"disconnect"}
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 const SITES = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
@@ -27,6 +29,35 @@ async function tokenCall(body: Record<string, string>) {
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw new CErr("Canva didn't finish connecting. Please try again.", 502);
   return j;
+}
+// Until Canva releases the app (secret CANVA_RELEASED = 1), only our own accounts can connect, so nobody else is offered it.
+async function offered(user: any) {
+  if (env("CANVA_RELEASED") === "1" || user.email === "hello@dreamcakebuilder.com") return true;
+  return !!(await admin.from("site_admins").select("user_id").eq("user_id", user.id).maybeSingle()).data;
+}
+const CANVA_FILE = /^https:\/\/([a-z0-9-]+\.)*(canva\.com|canva-user-content\.com|canva\.cn|amazonaws\.com)\//;
+// Small pictures come back inside the answer, because our pages only load pictures from our own addresses.
+async function thumb(url: string) {
+  try {
+    if (!CANVA_FILE.test(url)) return "";
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const type = (r.headers.get("content-type") || "").split(";")[0];
+    if (!r.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return "";
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (b.length > 400_000) return "";
+    let t = ""; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192));
+    return `data:${type};base64,${btoa(t)}`;
+  } catch { return ""; }
+}
+async function exportUrls(id: string, token: string, format: Record<string, unknown>) {
+  const job = (await canva("/exports", token, { method: "POST", body: { design_id: id, format } })).job;
+  for (let i = 0; i < 24 && job?.id; i++) {
+    await new Promise((r) => setTimeout(r, i < 3 ? 1000 : 2000));
+    const s = (await canva("/exports/" + encodeURIComponent(job.id), token)).job;
+    if (s?.status === "failed") throw new CErr(s.error?.code === "license_required" ? "That design uses Canva Pro items this account hasn't licensed." : "Canva couldn't export that design.", 502);
+    if (s?.status === "success") return (s.urls || []) as string[];
+  }
+  return [];
 }
 async function acct(businessId: string) {
   return (await admin.from("shop_canva_accounts").select("*").eq("business_id", businessId).maybeSingle()).data;
@@ -92,15 +123,16 @@ Deno.serve(async (req) => {
   if (!SITES.has(origin)) return reply({ error: "Origin not allowed." }, 403);
   try {
     const raw = await req.text();
-    if (raw.length > 2000) throw new CErr("Request too large.", 413);
+    if (raw.length > 4000) throw new CErr("Request too large.", 413);
     let p: any; try { p = JSON.parse(raw); } catch { throw new CErr("Invalid request."); }
     if (!env("CANVA_CLIENT_ID") || !env("CANVA_CLIENT_SECRET")) throw new CErr("Canva is being set up. Please try again soon.", 503);
-    const { biz, owner } = await member(req);
+    const { user, biz, owner } = await member(req);
     const a = await acct(biz.id);
 
-    if (p.action === "status") return reply({ connected: !!a, owner });
+    if (p.action === "status") return reply({ connected: !!a, owner, offered: !!a || await offered(user) });
     if (p.action === "connect") {
       if (!owner) throw new CErr("Only the shop owner can connect Canva.", 403);
+      if (!(await offered(user))) throw new CErr("Canva is coming soon.", 403);
       const state = crypto.randomUUID().replace(/-/g, "");
       const verifier = b64u(crypto.getRandomValues(new Uint8Array(48)));
       const challenge = b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
@@ -134,21 +166,37 @@ Deno.serve(async (req) => {
       if (!/^https:\/\/([a-z0-9-]+\.)*canva\.com\//.test(url)) throw new CErr("Canva didn't return a link. Please try again.", 502);
       return reply({ url });
     }
+    if (p.action === "list") {
+      if (!owner) throw new CErr("Only the shop owner can look through the Canva account.", 403);
+      const q = new URLSearchParams({ ownership: "owned", sort_by: "modified_descending", limit: "12" });
+      const term = String(p.q || "").trim().slice(0, 100); if (term) q.set("query", term);
+      if (typeof p.next === "string" && p.next && p.next.length < 1500) q.set("continuation", p.next);
+      const j = await canva("/designs?" + q, t);
+      const items = await Promise.all((j.items || []).slice(0, 12).map(async (d: any) => ({ id: d.id, title: String(d.title || "Untitled Design").slice(0, 120), at: d.updated_at || 0, pages: d.page_count || 1, pic: d.thumbnail?.url ? await thumb(d.thumbnail.url) : "" })));
+      return reply({ items, next: j.continuation || "" });
+    }
+    if (p.action === "image") {
+      if (!/^[A-Za-z0-9_-]{6,40}$/.test(p.id || "")) throw new CErr("Invalid request.");
+      const base = { type: "png", pages: [1] };
+      let urls: string[] = [];
+      // See-through backgrounds need a paid Canva plan, so a refusal falls back to the normal picture.
+      if (p.clear) { try { urls = await exportUrls(p.id, t, { ...base, transparent_background: true }); } catch { urls = []; } }
+      if (!urls.length) urls = await exportUrls(p.id, t, base);
+      if (!urls.length || !CANVA_FILE.test(urls[0])) throw new CErr("Canva is still getting that picture ready. Wait a moment and try again.", 504);
+      const r = await fetch(urls[0], { signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new CErr("Canva's picture couldn't be downloaded. Please try again.", 502);
+      const buf = new Uint8Array(await r.arrayBuffer());
+      if (buf.length > MAX_BYTES) throw new CErr("That picture is over 12 MB. Make the Canva design a little smaller and try again.", 413);
+      return new Response(buf, { headers: { ...headers, "Content-Type": "image/png" } });
+    }
     if (p.action === "pull") {
       if (!/^[A-Za-z0-9_-]{6,40}$/.test(p.id || "")) throw new CErr("Invalid request.");
-      const job = (await canva("/exports", t, { method: "POST", body: { design_id: p.id, format: { type: "png" } } })).job;
-      let urls: string[] = [];
-      for (let i = 0; i < 24 && job?.id; i++) {
-        await new Promise((r) => setTimeout(r, i < 3 ? 1000 : 2000));
-        const s = (await canva("/exports/" + encodeURIComponent(job.id), t)).job;
-        if (s?.status === "failed") throw new CErr(s.error?.code === "license_required" ? "That design uses Canva Pro items this account hasn't licensed." : "Canva couldn't export that design.", 502);
-        if (s?.status === "success") { urls = (s.urls || []).slice(0, 4); break; }
-      }
+      const urls = (await exportUrls(p.id, t, { type: "png" })).slice(0, 4);
       if (!urls.length) throw new CErr("Canva is still exporting. Wait a moment and tap Pull Finished Image again.", 504);
       const base = String(p.name || "Canva Design").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 50) || "Canva Design";
       const files: unknown[] = [];
       for (let i = 0; i < urls.length; i++) {
-        if (!/^https:\/\/([a-z0-9-]+\.)*(canva\.com|canva-user-content\.com|canva\.cn|amazonaws\.com)\//.test(urls[i])) continue;
+        if (!CANVA_FILE.test(urls[i])) continue;
         const r = await fetch(urls[i], { signal: AbortSignal.timeout(30000) });
         if (!r.ok) throw new CErr("Canva's export couldn't be downloaded. Please try again.", 502);
         const buf = new Uint8Array(await r.arrayBuffer());
