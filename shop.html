@@ -2973,7 +2973,7 @@ function siteLookHtml(){const W=siteCfg();
  ${wsFrom([["reqform","Order Form","your logo and colors (Look), used by Classic, Editorial and Soft"]])}`}
 function siteWordsHtml(){const W=siteCfg();
  return `${pwHtml()}<div class="card"><h3>Your Words</h3>
-  <div class="field"><label for="wsTag">Tagline</label><input type="text" id="wsTag" data-ws="tagline" value="${esc(W.tagline||"")}" maxlength="120" placeholder="Custom Cakes in Your Town"><span class="note">The thin line across the very top of every page.</span></div>
+  <div class="field"><label for="wsTag">Tagline</label><input type="text" id="wsTag" data-ws="tagline" value="${esc(W.tagline||"")}" maxlength="120" placeholder="Custom Cakes in Your Town"><span class="note">The thin line across the very top of every page. While an announcement is showing, the announcement takes its place.</span></div>
   <div class="field"><label for="wsArea">Your Town or Area</label><input type="text" id="wsArea" data-ws="area" value="${esc(W.area||"")}" maxlength="60" placeholder="Southaven, MS"><span class="note">Helps people find you on Google, like "custom cakes in Southaven, MS". It goes in your page title.</span></div>
   <div class="field"><label for="wsIntro">Welcome Message</label><textarea id="wsIntro" data-ws="intro" rows="3" maxlength="1200" placeholder="A few friendly lines about you and your cakes">${esc(W.intro||"")}</textarea>${blankNote(W.intro)}<span class="note">Under your name at the top of your home page.</span></div></div>
  <div class="card"><h3>Meet the Artist</h3>
