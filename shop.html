@@ -2598,7 +2598,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a^='rf']")
 /* ---------- Your Website: a one-page site drawn from the Order Form look, gallery, reviews and policies (public page site.html, lookup shop_site) ---------- */
 function siteCfg(){S.site=Object.assign({on:false,tagline:"",intro:"",about:"",style:"classic"},S.site||{});S.site.hide=S.site.hide||{};S.site.faq=Array.isArray(S.site.faq)?S.site.faq:[];S.site.pages=Array.isArray(S.site.pages)?S.site.pages:[];return S.site}
 const SITE_SECS=[["about","About"],["gallery","Gallery"],["menu","Menu"],["flavors","Flavors"],["reviews","Reviews"],["form","Order Form"],["faq","FAQ"],["policies","Policies"],["contact","Contact"]];
-const SITE_STYLES=[["classic","Classic (Centered)"],["editorial","Editorial (Big Photo)"],["soft","Soft (Tinted Bands)"]];
+const SITE_STYLES=[["boutique","Boutique (Blush & Gold)"],["classic","Classic (Centered)"],["editorial","Editorial (Big Photo)"],["soft","Soft (Tinted Bands)"]];
 // Flavor lists for the website: the flavor, filling and frosting choices of every item type that is on (hidden lists left out).
 function siteFlavors(){const out=[],seen={},rx=/flavou?r|filling|frosting|icing|ganache|glaze|cream|covering/i,plain=/^(flavou?rs?|fillings?|frostings?|icings?)$/i;
  (S.types||[]).filter(t=>t&&t.on!==false).forEach((t,ti)=>(t.groups||[]).forEach(g=>{if(!g||g.hidden===true||!rx.test(g.name||""))return;const items=(g.items||[]).map(x=>String(x||"").trim()).filter(Boolean);if(!items.length)return;
