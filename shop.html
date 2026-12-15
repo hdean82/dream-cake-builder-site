@@ -2780,7 +2780,20 @@ const siteBlanks=t=>String(t||"").match(BLANK_RX)||[];
 function siteClean(t){t=String(t||"");if(!siteBlanks(t).length)return t;return t.split("\n").map(p=>{if(!siteBlanks(p).length)return p;return p.replace(/([.!?])\s+/g,"$1\u0001").split("\u0001").map(x=>x.replace(/^(?:\[[^\[\]]{3,200}\][.!?]?\s*)+(?=[A-Z"'“]|$)/,"")).filter(x=>x.trim()&&!siteBlanks(x).length).join(" ")}).join("\n").replace(/\n{3,}/g,"\n\n").trim()}
 function siteBlankN(){const W=siteCfg();return [W.tagline,W.intro,W.about,...(W.faq||[]).flatMap(f=>[f&&f.q,f&&f.a]),...(W.pages||[]).map(g=>g&&g.b)].reduce((a,t)=>a+siteBlanks(t).length,0)}
 const blankNote=t=>{const b=siteBlanks(t);return b.length?`<p class="mnote warn" style="margin:6px 0 0"><b>${b.length} Blank${b.length===1?"":"s"} to Fill In</b><br>${b.map(x=>esc(x)).join("<br>")}<br>Swap ${b.length===1?"it":"each one"} for your own words. Until then, ${b.length===1?"that sentence stays":"those sentences stay"} off your website.</p>`:""};
-function siteCheckHtml(){const W=siteCfg(),d=WSD.data,soc=W.social||{},sd=W.shareDone||{};
+/* Set Up My Website guide (Dec 14): five short steps for a new artist, shown until the website is on or the guide is skipped. */
+var WSG=0;
+function siteGuideHtml(){const W=siteCfg();if(W.on||W.guideDone)return "";const slug=(RQ.biz||{}).slug;
+ const S5=[["Pick a Look",!!W.styleSet,`<div class="field"><label for="wgStyle">Template</label><select id="wgStyle" data-ws="style">${SITE_STYLES.map(([k,l])=>`<option value="${k}"${(W.style||"classic")===k?" selected":""}>${l}</option>`).join("")}</select>${slug?`<a class="btn sm" style="margin-top:6px" href="/site-templates.html?shop=${esc(slug)}">See All 10 Templates</a>`:""}<span class="note">You can change it any time. Your words and photos move with you.</span></div>`],
+  ["Add Your Main Photo",!!W.heroImg,sitePhotoHtml("heroImg","Main Photo","Your best cake, a photo of you, or your shop. It goes big at the top of your home page.")],
+  ["Say Hello",!!String(W.intro||"").trim(),`<div class="field"><label for="wgIntro">Welcome Message</label><textarea id="wgIntro" data-ws="intro" rows="3" maxlength="1200" placeholder="Hi, I'm Jess! I bake custom cakes for birthdays, weddings and every sweet moment in between.">${esc(W.intro||"")}</textarea><span class="note">A few friendly lines. Stuck? Piper can write it for you under Words.</span></div>`],
+  ["Where You Bake",!!String(W.area||"").trim(),`<div class="field"><label for="wgArea">Your Town or Area</label><input type="text" id="wgArea" data-ws="area" value="${esc(W.area||"")}" maxlength="60" placeholder="Southaven, MS"><span class="note">Helps local customers find you on Google.</span></div>`],
+  ["Go Live",false,`<p class="hint" style="margin:0 0 10px">That's it! Switch your website on and share your link. You can keep adding photos, flavors and pages any time.</p><button type="button" class="btn primary" data-a="wsGuideLive">🎉 Switch My Website On</button>`]];
+ const i=Math.max(0,Math.min(4,WSG));
+ return `<div class="card wsguide"><div class="cardhead"><div><h3>Set Up My Website</h3><p class="hint" style="margin:0">Five quick steps. Step ${i+1} of 5.</p></div><button type="button" class="linkbtn" data-a="wsGuideSkip">Skip the Guide</button></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 12px">${S5.map((x,j)=>`<button type="button" data-a="wsGuideGo" data-v="${j}" aria-label="Step ${j+1}: ${x[0]}" style="height:6px;padding:0;border:0;border-radius:3px;cursor:pointer;background:${j===i?"var(--rose,#c12c7e)":x[1]?"#e9a8c8":"var(--line,#eadfdc)"}"></button>`).join("")}</div>
+  <h4 style="margin:0 0 8px;font-size:16px">${S5[i][1]?"✅ ":""}${S5[i][0]}</h4>${S5[i][2]}
+  <div class="rowbtns" style="margin-top:12px">${i?`<button type="button" class="btn sm" data-a="wsGuideGo" data-v="${i-1}">← Back</button>`:""}${i<4?`<button type="button" class="btn sm primary" data-a="wsGuideGo" data-v="${i+1}">${S5[i][1]?"Next →":"Next (or Skip This Step) →"}</button>`:""}</div></div>`}
+function siteCheckHtml(){if(!siteCfg().on&&!siteCfg().guideDone)return "";const W=siteCfg(),d=WSD.data,soc=W.social||{},sd=W.shareDone||{};
  const L=[["on","Switch Your Website On",W.on,"setup"],["intro","Write a Welcome Message",!!String(W.intro||"").trim(),"words"],["about","Tell Your Story in Meet the Artist",!!String(W.about||"").trim(),"words"],
   ...(siteBlankN()?[["blanks",`Fill In ${siteBlankN()} Blank${siteBlankN()===1?"":"s"} Piper Left for You`,false,"words"]]:[]),
   ["hero","Pick a Main Photo",!!W.heroImg,"look"],["gal","Add Gallery Photos",GAL.state==="idle"?null:(GAL.sum.total||0)>0,"photos"],["fdesc","Describe Your Flavors",Object.keys(W.fdesc||{}).length>0,"flavors"],
@@ -2794,6 +2807,7 @@ function siteSetupHtml(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`htt
  return `<div class="card"><div class="cardhead"><div><h3>Show Your Website</h3><p class="hint" style="margin:0">${W.on?(link?"Live for everyone to see.":"Pick your order form link name under Requests to get a website link."):"Off. Nobody can see it until you switch it on."}</p></div><label class="toggle" style="margin:0;padding:6px 10px"><span class="d" style="font-size:12.5px">Show Publicly</span><span class="sw2"><input type="checkbox" id="wsOn"${W.on?" checked":""}><i></i></span></label></div>
   ${link&&W.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so your website can go online.</p>`:""}</div>
+ ${siteGuideHtml()}
  ${siteCheckHtml()}
  ${siteShareHtml()}
  ${W.on?`<div class="card">${wsdHtml()}</div>`:""}
@@ -5821,6 +5835,9 @@ document.addEventListener("click",e=>{
   case"nwTest":{newsGo("test");break}
   case"nwSend":{newsGo("send");break}
   case"wsvReload":{WSV.state="idle";render();break}
+  case"wsGuideGo":{const v=+b.dataset.v||0;if(WSG===0&&v>0){siteCfg().styleSet=true;save()}WSG=v;render();break}
+  case"wsGuideSkip":{siteCfg().guideDone=true;save();render();break}
+  case"wsGuideLive":{const W=siteCfg();W.on=true;W.guideDone=true;W.styleSet=true;save();render();toast(CLOUD.state==="on"?"Your Website Is Live":"Sign in to put your website online",true);break}
   case"wsMore":{WS_MORE=!WS_MORE;try{localStorage.setItem("dcb-ws-more",WS_MORE?"1":"0")}catch{}render();break}
 case"wsTab":{WS_TAB=b.dataset.v;if(WS_TAB==="visitors"){WSV.state="idle";WSU.state="idle"}if(WS_TAB==="sell"){PRE.loaded=false;GIFT.state="idle"}try{localStorage.setItem("dcb-ws-tab",WS_TAB)}catch{}render();scrollTo(0,0);break}
   case"shotDel":{const W=siteCfg();W.shots.splice(+b.dataset.i,1);save();render();toast("Screenshot removed",true);break}
