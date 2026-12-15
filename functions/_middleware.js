@@ -134,7 +134,7 @@ async function artistSite(host, url, request, env, next) {
   }
   // Old page addresses (like /faq.html or /party-cakes.html from the artist's last website) land on the matching part of this one.
   if (path !== '/') { const m = /^\/([a-z0-9-]{1,60})(?:\.html?)?\/?$/i.exec(path); return go(m && m[1].toLowerCase() !== 'index' ? '/?p=' + m[1].toLowerCase() : '/', null, 301); }
-  const sv = url.searchParams.get('v') || '', pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : /^(gallery|flavors|about|reviews|faq|info|order|guides|dates|servings|orders|preorder|gifts)$/.test(sv) ? '?v=' + sv : '';
+  const sv = url.searchParams.get('v') || '', pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : /^(gallery|menu|flavors|about|reviews|faq|info|order|guides|dates|servings|orders|preorder|gifts)$/.test(sv) ? '?v=' + sv : '';
   const res = await env.ASSETS.fetch(new Request(new URL('/site', url), { headers: { Accept: 'text/html' } }));
   if (!res.ok) return plain('This website is taking a moment. Please try again shortly.', 503);
   const name = String(shop.business || 'Custom Cakes').slice(0, 80), area = String(shop.area || '').trim().slice(0, 60), title = `${name} · Custom Cakes${area ? ' in ' + area : ''}`;

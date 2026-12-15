@@ -82,6 +82,8 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   if(s&&s.ok)return app.innerHTML=`<div class="msg"><p class="eyebrow">${esc(name)}</p><h1>Thank You${s.first?', '+esc(s.first):''}!</h1><p>Your order is in and your date is held.</p><div class="box" style="text-align:left;width:100%"><div class="sum"><div><span>${esc(s.qty)} × ${esc(s.item)}</span></div><div><span>Pickup</span><span>${esc(nice(s.date))}</span></div><div><span>Paid Today</span><span>${money(s.paid)}</span></div>${s.balance>0?`<div class="tot"><span>Balance Due Later</span><span>${money(s.balance)}</span></div>`:''}</div></div><p class="muted small">${esc(name)} will email you to confirm pickup details${s.balance>0?' and how to pay the balance':''}.</p>${back}</div>`;
   return msg('We’re Still Confirming Your Payment','If you finished paying, your order is safe and '+name+' will be told within a few minutes. You don’t need to pay again.',back)}
 
+ // Back from Stripe without paying: free the spot before checking how many are left.
+ const backId=P.get('back')||'';if(/^[0-9a-f-]{36}$/i.test(backId)){try{await pay({action:'back',id:backId})}catch(e){}try{P.delete('back');history.replaceState(null,'',location.pathname+'?'+P)}catch(e){}}
  let I=null;try{I=await pay({action:'info',slug,...(isPre?{pre:true}:{})})}catch(e){}
  const PM=isPre&&I&&I.pre&&Array.isArray(I.pre.menu)&&I.pre.menu.length?I.pre.menu:(form.menu||[]);
  const M=PM.find(m=>m&&String(m.id)===menuId),sizes=M?(M.sizes||[]).filter(z=>z&&(z.n||+z.p)):[];

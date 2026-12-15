@@ -3,6 +3,7 @@
 //  Customer: {action:"info", slug}                                   -> whether checkout is on, tax, deposit rule, dates
 //            {action:"start", slug, menu, size, qty, date, first, last, email, phone, notes, pay}  -> Stripe Checkout link
 //            {action:"confirm", id, session?}                         -> records a finished payment (checked with Stripe)
+//            {action:"back", id}                              -> customer left checkout: close it and free the spot
 //  Cron:     {action:"sweep"}                                         -> confirms payments whose customer never came back
 // A paid order becomes an order request in Orders (with the payment waiting to be applied), never an order by itself.
 import Stripe from "npm:stripe@22.6.0";
@@ -106,6 +107,18 @@ Deno.serve(async (req) => {
       for (const r of rows) { try { const s = await settle(r.id); if (s?.ok) paid++; } catch (_e) { /* try again next time */ } }
       return reply({ checked: rows.length, paid });
     }
+    // The customer pressed back on the Stripe page. Stripe closes the checkout first, so a freed spot can never also be paid for.
+    if (p.action === "back") {
+      if (!UUID.test(p.id || "")) throw new PayError("Invalid request.");
+      const m: any = (await admin.from("shop_menu_orders").select("id,status,session_id,business_id").eq("id", p.id).maybeSingle()).data;
+      if (!m || m.status !== "pending" || !m.session_id) return reply({ ok: false });
+      const a: any = (await admin.from("shop_payment_accounts").select("account_id").eq("business_id", m.business_id).maybeSingle()).data;
+      if (!a) return reply({ ok: false });
+      const s: any = await stripeClient().stripe.checkout.sessions.expire(m.session_id, {}, { stripeAccount: a.account_id }).catch(() => null);
+      if (s?.status !== "expired") return reply({ ok: false });
+      await admin.from("shop_menu_orders").update({ status: "cancelled" }).eq("id", m.id).eq("status", "pending");
+      return reply({ ok: true });
+    }
     if (p.action === "confirm") {
       if (!UUID.test(p.id || "") || (p.session != null && !/^cs_(test|live)_[A-Za-z0-9]+$/.test(p.session))) throw new PayError("Invalid request.");
       const s = await settle(p.id, p.session || undefined);
@@ -176,7 +189,7 @@ Deno.serve(async (req) => {
         mode: "payment", customer_email: email,
         line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: due, product_data: { name, description: `${biz} · Pickup ${date}${due < total ? ` · Balance ${usd(total - due)} due later` : ""}`.slice(0, 240) } } }],
         success_url: `${origin}/order.html?shop=${s.b.slug}&done=${id}&paid={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/order.html?shop=${s.b.slug}&menu=${encodeURIComponent(String(item.id))}${isPre ? "&pre=1" : ""}`,
+        cancel_url: `${origin}/order.html?shop=${s.b.slug}&menu=${encodeURIComponent(String(item.id))}${isPre ? "&pre=1" : ""}&back=${id}`,
         metadata: meta, payment_intent_data: { metadata: meta, description: name },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
       }, { stripeAccount: s.acct.account_id, idempotencyKey: `dcb-menu-${id}` });
