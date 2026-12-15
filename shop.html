@@ -1289,7 +1289,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m93" defer></script>
+<script src="assets/dcb-site.js?v=m94" defer></script>
 
 <script>
 {
@@ -2650,6 +2650,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a^='rf']")
 /* Website Save (owner, Dec 15): website edits go to a draft (S.siteDraft) and only reach the live website (S.site, published by
    publicInfo) when the artist taps Save. Discard puts the draft back; the last 8 saved versions can be loaded again (S.siteHist).
    A few settings are not website content and apply straight away (checklist ticks, welcome email, mailing address). */
+// Where the artist last tapped in About You, so Add Link puts the link there.
+var WS_ABOUT_AT=null;document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="wsAbout")WS_ABOUT_AT=e.target.selectionStart});
 const SITE_META=["shareDone","guideDone","styleSet","mailAddr","welcome"];
 const siteNorm=o=>{o=Object.assign({on:false,tagline:"",intro:"",about:"",style:"classic"},o||{});o.hide=o.hide||{};o.faq=Array.isArray(o.faq)?o.faq:[];o.pages=Array.isArray(o.pages)?o.pages:[];o.shots=Array.isArray(o.shots)?o.shots:[];o.fdesc=o.fdesc&&typeof o.fdesc==="object"?o.fdesc:{};return o};
 const siteClone=o=>JSON.parse(JSON.stringify(o||{}));
@@ -2960,6 +2962,7 @@ function siteWordsHtml(){const W=siteCfg();
   <div class="field"><label for="wsIntro">Welcome Message</label><textarea id="wsIntro" data-ws="intro" rows="3" maxlength="1200" placeholder="A few friendly lines about you and your cakes">${esc(W.intro||"")}</textarea>${blankNote(W.intro)}<span class="note">Under your name at the top of your home page.</span></div></div>
  <div class="card"><h3>Meet the Artist</h3>
   <div class="field"><label for="wsAbout">About You</label><textarea id="wsAbout" data-ws="about" rows="5" maxlength="2000" placeholder="Your story: how you started, what you love making">${esc(W.about||"")}</textarea>${blankNote(W.about)}</div>
+  <div class="field"><label for="wsLkT">Add a Link to Your Story</label><div class="kitlink kitadd"><input type="text" id="wsLkT" maxlength="80" placeholder="Words to show"><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="wsLkU" maxlength="500" placeholder="Paste a web address" aria-label="Web address"><button type="button" class="btn sm" data-a="wsLink">Add Link</button></div><span class="note">It goes where you last tapped in About You, or at the end. In the box it looks like [Words](https://address); visitors see only the words, as a link.</span></div>
   ${sitePhotoHtml("aboutImg","Your Photo","Shows beside your About text.")}</div>
  ${siteAnnHtml()}`}
 /* Menu on Your Website (Dec 15): one place to choose which Menu Items show, turn on card checkout and see if card payments are ready.
@@ -6143,6 +6146,12 @@ document.addEventListener("click",e=>{
   case"wsColAll":{const W=siteCfg();W.col={};save();render();break}
   case"wsOrd":{const o=siteOrder(),i=+b.dataset.i,j=i+(+b.dataset.v);if(j<0||j>=o.length)break;[o[i],o[j]]=[o[j],o[i]];siteCfg().order=o;save();render();break}
   case"pwGo":{PW.vibe=(($("pwVibe")||{}).value||"").slice(0,300);pwRun();break}
+  case"wsLink":{const W=siteCfg(),tEl=$("wsLkT"),uEl=$("wsLkU");let u=((uEl||{}).value||"").trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;let ok="";try{const x=new URL(u);if(/^https?:$/.test(x.protocol)&&x.hostname.includes("."))ok=x.href.replace(/\(/g,"%28").replace(/\)/g,"%29").replace(/'/g,"%27")}catch(e){}
+   if(!ok||ok.length>500){toast("Paste a full web address, like https://www.example.com");uEl&&uEl.focus();break}
+   const t=((tEl||{}).value||"").replace(/[\[\]\n]/g," ").replace(/\s+/g," ").trim().slice(0,80)||new URL(ok).hostname.replace(/^www\./,""),lk=`[${t}](${ok})`,a=String(W.about||""),p=WS_ABOUT_AT==null||WS_ABOUT_AT>=a.trimEnd().length?null:WS_ABOUT_AT;
+   let n;if(p==null)n=a.trimEnd()+(a.trim()?"\n\n":"")+lk;else{const l=a.slice(0,p),r=a.slice(p);n=l+(l&&!/\s$/.test(l)?" ":"")+lk+(r&&!/^[\s.,!?;:)]/.test(r)?" ":"")+r}
+   if(n.length>2000){toast("That link won't fit. About You holds 2,000 characters, so trim a little first.");break}
+   snap();W.about=n;WS_ABOUT_AT=null;save();render();toast("Link added. Tap Save to Put It on Your Website",true);break}
   case"pwUse":{const d=PW.data,W=siteCfg();if(!d)break;snap();W.tagline=d.tagline;W.intro=d.intro;W.about=d.about;save();render();toast("Penny's words are in your editor. Fill in any [brackets], then tap Save.",true);break}
   case"pwFaq":{const d=PW.data,W=siteCfg();if(!d)break;snap();const have=new Set(W.faq.map(f=>String(f.q).toLowerCase()));(d.faq||[]).forEach(f=>{if(!have.has(f.q.toLowerCase())&&W.faq.length<80)W.faq.push({g:f.g||"",q:f.q,a:f.a})});save();render();toast("Questions added. See them in the Questions tab.",true);break}
   case"pwStyle":{const d=PW.data;if(!d)break;snap();siteCfg().style=d.style;save();render();toast("Template changed",true);break}
