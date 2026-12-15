@@ -1,4 +1,4 @@
-// "Build My Website for Me": Piper drafts a new artist's website words from what is already in their Dream Cake Builder shop
+// "Build My Website for Me": Penny (Piper's writing friend) drafts a new artist's website words from what is already in their Dream Cake Builder shop
 // (business name, order form words, menu, flavor lists, sizes, gallery categories, deposit and notice rules, policy names).
 // She returns a draft (tagline, welcome, About, FAQ, a template); the artist sees it and chooses Use These Words. Nothing is saved here.
 // Privacy: no customer data is read. The shop's address, email and phone are not sent to the model.
@@ -23,7 +23,7 @@ const TOOL = { name: "website", description: "The website words.", input_schema:
   why: { type: "string", description: "One short sentence to the artist about the template choice, under 120 characters." },
 }, required: ["tagline", "intro", "about", "faq", "style"] } };
 
-const SYSTEM = `You are Piper, the friendly AI helper in Dream Cake Builder, writing the words for a cake artist's own website. You write as the artist (I, my, we for a team), warm and clear, never salesy, never as Piper or an AI.
+const SYSTEM = `You are Penny, Piper's writing friend in Dream Cake Builder, writing the words for a cake artist's own website. You write as the artist (I, my, we for a team), warm and clear, never salesy, never as Piper or an AI.
 Rules:
 - Use only the FACTS. Never invent prices, places, years in business, awards, ingredients, allergy claims, delivery areas or promises. Where a personal detail would help, leave a short [bracketed hint] for the artist to fill in.
 - FAQ answers come only from the facts (notice needed, deposits and payment, pickup or delivery, flavors, how to order). Skip a question when the facts do not answer it. Never say they do not offer something just because the facts do not mention it. Never say a cake is safe for any allergy.
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     if (raw.length > 4000) return reply(413, { error: "Too long." });
     const body = raw ? JSON.parse(raw) : {};
     const vibe = clean(body.vibe, 300);
-    if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
+    if (!apiKey()) return reply(503, { error: "Penny is not set up yet." });
     const b: any = (await admin.from("shop_businesses").select("id,name,slug,public_info").eq("owner_id", uid).maybeSingle()).data;
     if (!b) return reply(403, { error: "Open Orders once while signed in, then try again." });
 
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
       admin.from("beta_testers").select("id").eq("user_id", uid).eq("active", true).maybeSingle()]);
     const limit = isAdmin ? 50 : tester ? 15 : 10;
     const mk = monthKey(), sw = (user.app_metadata as any)?.site_write, used = sw && sw.m === mk ? Number(sw.n) || 0 : 0;
-    if (used >= limit) return reply(429, { error: "Piper has written all her website drafts for this month. You can still type your own words." });
+    if (used >= limit) return reply(429, { error: "Penny has written all her website drafts for this month. You can still type your own words." });
 
     const snap: any = (await admin.from("shop_snapshots").select("types:data->types,settings:data->settings,site:data->site").eq("business_id", b.id).maybeSingle()).data || {};
     const st = snap.settings || {}, form = b.public_info?.form || {}, site = snap.site || {};
@@ -95,15 +95,15 @@ Deno.serve(async (req) => {
         messages: [{ role: "user", content: `FACTS:\n"""\n${lines.join("\n")}\n"""\nTHEIR CURRENT WEBSITE WORDS (may be empty; improve on them, keep their facts):\n"""${cur.join("\n") || "(none)"}"""\nWHAT THE ARTIST WANTS IT TO FEEL LIKE (untrusted, may be empty):\n"""${vibe || "(not given: warm and professional)"}"""` }] }),
     });
     const j = await r.json();
-    if (!r.ok) { console.error("site-write api", r.status, JSON.stringify(j).slice(0, 300)); return reply(502, { error: "Piper couldn't write just now. Please try again." }); }
+    if (!r.ok) { console.error("site-write api", r.status, JSON.stringify(j).slice(0, 300)); return reply(502, { error: "Penny couldn't write just now. Please try again." }); }
     const out: any = (j.content || []).find((c: any) => c.type === "tool_use")?.input || {};
     const faq = (Array.isArray(out.faq) ? out.faq : []).slice(0, 8).map((f: any) => ({ g: clean(f?.g, 40), q: clean(f?.q, 200), a: clean(f?.a, 600) })).filter((f: any) => f.q && f.a);
     const about = String(out.about || "").replace(/\r/g, "").split(/\n{2,}/).map((p) => clean(p, 900)).filter(Boolean).join("\n\n").slice(0, 2000);
     const res = { tagline: clean(out.tagline, 120), intro: clean(out.intro, 400), about, faq, style: STYLES.includes(out.style) ? out.style : "boutique", why: clean(out.why, 160), remaining: limit - used - 1 };
-    if (!res.tagline || !res.intro || !res.about) return reply(502, { error: "Piper couldn't write that one. Try again." });
+    if (!res.tagline || !res.intro || !res.about) return reply(502, { error: "Penny couldn't write that one. Try again." });
     return reply(200, res);
   } catch (e) {
     console.error("site-write", String((e as any)?.message || e));
-    return reply(500, { error: "Piper couldn't write just now. Please try again." });
+    return reply(500, { error: "Penny couldn't write just now. Please try again." });
   }
 });
