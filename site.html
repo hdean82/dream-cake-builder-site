@@ -181,7 +181,7 @@ html.st-classic .pagehead .wrap{align-items:center}
 .cake{margin:0;display:flex;flex-direction:column;gap:7px}
 /* Photos the artist marked "Blur on My Website": a soft blur with a quiet notice; one tap shows the photo. */
 .cake.veil button{position:relative}.cake.veil img{filter:blur(22px) saturate(.7);transform:scale(1.12)}.cake.veil button:hover img{transform:scale(1.12)}
-.veilnote{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;background:color-mix(in srgb,var(--band,#fbf3f5) 35%,transparent);color:var(--ink);pointer-events:none}
+.veilnote{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;background:color-mix(in srgb,var(--band,#fbf3f5) 35%,transparent);color:var(--ink);pointer-events:none}
 .veilnote b{font-family:var(--hfont);font-weight:500;font-size:17px;letter-spacing:.02em;line-height:1.2}.veilnote small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);opacity:.75}.veilnote i{display:block;width:26px;height:1px;background:currentColor;opacity:.45}
 .cake:not(.veil) .veilnote{display:none}
 .lb.veil #lbImg{filter:blur(28px)}.lb #lbV{display:none}.lb.veil #lbV{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:8px;padding:18px 26px;border:1px solid rgba(255,255,255,.55);border-radius:var(--rs);background:rgba(20,12,16,.45);color:#fff;font:inherit;cursor:pointer;text-align:center}
@@ -577,9 +577,9 @@ ${ORD.map(k=>HS[k]).join('\n')}
  let filt='',shown=homeGrid?8:12,open=-1;
  const shownList=()=>lib?LB.list:(filt?items.filter(x=>x.event===filt):items).slice(0,shown);
  const SEEN=new Set();
-  document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('figure.cake.veil');if(f){e.preventDefault();e.stopImmediatePropagation();f.classList.remove('veil');const b=f.querySelector('button[data-i]');const x=b&&shownList()[+b.dataset.i];if(x)SEEN.add(x.path)}},true);
+  document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('figure.cake.veil');if(f){e.preventDefault();e.stopImmediatePropagation();f.classList.remove('veil');const st=f.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t;const b=f.querySelector('button[data-i]');const x=b&&shownList()[+b.dataset.i];if(x)SEEN.add(x.path)}},true);
   const card=(x,i)=>{const k=x.thumb||x.path,u=urls[k]||'';const meta=lib?(LB.cat?'':x.cat):[x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · ');
-  const vl=x.blur&&!SEEN.has(x.path);return `<figure class="cake${vl?' veil':''}"><button type="button" data-i="${i}" aria-label="${vl?'Show this grown-up celebration cake':`View ${esc(x.title||'cake')} larger`}">${x.blur?'<span class="veilnote"><small>For Grown-Up Celebrations</small><i></i><b>Tap to View</b></span>':''}${u?`<img src="${esc(u)}" alt="${esc((x.title||'Cake')+' by '+name)}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button>${homeGrid?'':`<figcaption><strong>${esc(x.title||'Custom Cake')}</strong>${meta?`<span class="muted">${esc(meta)}</span>`:''}</figcaption>`}</figure>`};
+  const vl=x.blur&&!SEEN.has(x.path);return `<figure class="cake${vl?' veil':''}"><button type="button" data-i="${i}" aria-label="${vl?'Show this grown-up celebration cake':`View ${esc(x.title||'cake')} larger`}">${x.blur?'<span class="veilnote"><small>For Grown-Up Celebrations</small><i></i><b>Tap to View</b></span>':''}${u?`<img src="${esc(u)}" alt="${esc((x.title||'Cake')+' by '+name)}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button>${homeGrid?'':`<figcaption><strong${x.blur?` data-t="${esc(x.title||'Custom Cake')}"`:''}>${vl?'A Grown-Up Celebration Cake':esc(x.title||'Custom Cake')}</strong>${meta?`<span class="muted">${esc(meta)}</span>`:''}</figcaption>`}</figure>`};
  const draw=()=>{if(!grid)return;const L=homeGrid?shownList().slice(0,8):shownList();
   grid.innerHTML=L.length?L.map(card).join(''):`<p class="muted">No cakes match that. Try another word or category.</p>`;
   if(homeGrid)return;
@@ -607,11 +607,11 @@ ${ORD.map(k=>HS[k]).join('\n')}
  // Larger photo with Back and Next
  const lb=$('lb');
  async function show(i){const L=shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open];if(!urls[x.path])await sign([x.path]);
-  $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||'Cake';lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=`${esc(x.title||'Custom Cake')}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;
+  $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||'Cake';lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?'A Grown-Up Celebration Cake':`${esc(x.title||'Custom Cake')}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
   const o=$('lbO');o.hidden=!S.accepting;o.href=`${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${urls[x.thumb||x.path]?`&img=${encodeURIComponent(urls[x.thumb||x.path])}`:''}`;
   $('lbP').hidden=$('lbN').hidden=L.length<2;lb.classList.add('on');$('lbX').focus()}
- $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=shownList()[open];if(x){SEEN.add(x.path);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open)b.closest('figure').classList.remove('veil')})}});
+ $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=shownList()[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});
   async function showOne(p,title){if(!urls[p])await sign([p]);$('lbImg').src=urls[p]||'';lb.classList.remove('veil');$('lbCap').textContent=title||'';$('lbP').hidden=$('lbN').hidden=true;$('lbO').hidden=true;open=-1;lb.classList.add('on');$('lbX').focus()}
  const close=()=>{lb.classList.remove('on');$('lbImg').removeAttribute('src')};
  document.addEventListener('click',async e=>{const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{filt=f.dataset.f;shown=12;draw()}return}
