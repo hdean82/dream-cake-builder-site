@@ -111,8 +111,10 @@ Deno.serve(async (req) => {
     if (ue || !u.user) return reply(401, { error: "Sign in required" });
     const user = u.user, uid = user.id;
     const raw = await req.text();
-    if (raw.length > 30000) return reply(413, { error: "That question is too long." });
+    if (raw.length > 2_100_000) return reply(413, { error: "That photo is too big. Try a smaller one." });
     const body = raw ? JSON.parse(raw) : {};
+    // Only a receipt photo may be big. (Until Dec 15 the 30,000 limit also blocked receipts, so real photos never got through.)
+    if (raw.length > 30000 && body.action !== "receipt") return reply(413, { error: "That question is too long." });
     if (body.action === "rate") { // "Did This Help?" under an answer: only the asker can rate their own question
       const id = Number(body.id);
       if (Number.isFinite(id) && id > 0) await admin.from("piper_questions").update({ helped: !!body.ok }).eq("id", id).eq("user_id", uid);
