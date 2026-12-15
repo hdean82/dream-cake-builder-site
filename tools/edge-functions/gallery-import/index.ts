@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   }
   // {photo: {src, kind: "hero" | "about"}}: copy one photo from the owner's old site files on GitHub for the website's main photo or artist photo; returns its path.
   if (b.photo) {
-    const src = String(b.photo.src || ""), kind = b.photo.kind === "about" ? "about" : "hero";
+    const src = String(b.photo.src || ""), kind = ["about", "shot"].includes(b.photo.kind) ? b.photo.kind : "hero";
     let ok = false; try { const x = new URL(src); ok = x.protocol === "https:" && x.hostname === "raw.githubusercontent.com" && x.pathname.startsWith("/hdean82/sprinklemesilly/") && /\.(jpe?g)$/i.test(x.pathname); } catch { ok = false; }
     if (!UUID.test(bid) || !ok) return Response.json({ ok: false, error: "bad request" }, { status: 400 });
     const path = `${bid}/portfolio/site-${kind}-${crypto.randomUUID()}.jpg`;

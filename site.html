@@ -211,6 +211,8 @@ html.st-classic .pagehead .wrap{align-items:center}
 .about{white-space:pre-line;color:var(--muted);font-size:18px}
 .aboutteaser{display:flex;flex-direction:column;gap:14px;align-items:flex-start;max-width:760px}
 .aboutteaser p{font-size:19px;color:var(--ink);font-family:var(--hfont);line-height:1.45}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media (min-width:700px){.shots{grid-template-columns:repeat(4,1fr);gap:16px}}
+.shots button{border:1px solid var(--line);padding:0;background:var(--card);border-radius:var(--rs);overflow:hidden;cursor:zoom-in}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
 .revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .rev{border:1px solid var(--line);border-radius:var(--rs);background:var(--card);padding:18px;display:flex;flex-direction:column;gap:8px}
 .stars{color:#b7791f;letter-spacing:1px}
@@ -325,10 +327,13 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
  const mailOk=email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email);
  const pages=Array.isArray(C.pages)?C.pages.filter(g=>g&&g.t&&g.b):[];
+ // Review screenshots: customer messages saved as pictures (Orders > Your Website > Review Screenshots).
+ const shots=!hide('reviews')&&Array.isArray(C.shots)?C.shots.filter(x=>typeof x==='string').slice(0,40):[];
+ const shotHtml=list=>`<div class="shots">${list.map(p=>`<button type="button" data-one="${esc(p)}" aria-label="Read this message larger"><img data-cover="${esc(p)}" alt="A message from a happy customer" loading="lazy" style="visibility:hidden"></button>`).join('')}</div>`;
  const hasGal=lib||items.length>0;
 
  // Which page: ?v=gallery|flavors|about|reviews|faq|info|order, ?page=N for an extra page, ?p=old-name from the artist's last website.
- const VIEWS={gallery:hasGal,flavors:menu.length||flav.length,about:!!about,reviews:revs.length,faq:faq.length,info:pols.length||showContact,order:showForm};
+ const VIEWS={gallery:hasGal,flavors:menu.length||flav.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm};
  let v=String(QP.get('v')||'').toLowerCase(),cat0=String(QP.get('cat')||'').slice(0,80),pgN=Math.trunc(+QP.get('page')||0);
  const oldP=sl(QP.get('p')).slice(0,60);
  if(oldP){const pi=pages.findIndex(g=>sl(g.t)===oldP);
@@ -373,7 +378,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else if(v==='about'){document.title=`About · ${name}`;
   body=`${pageHead('About','Meet the Artist','')}<section class="sec"><div class="wrap${aboutImg?'':' narrow'}"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<p class="about">${esc(about)}</p></div></div></section>${ctaBand}`}
  else if(v==='reviews'){document.title=`Reviews · ${name}`;
-  body=`${pageHead('Reviews','Kind Words','')}<section class="sec"><div class="wrap">${revHtml(revs.slice(0,30))}</div></section>${ctaBand}`}
+  body=`${pageHead('Reviews','Kind Words',shots.length?'Real messages from happy customers. Tap one to read it bigger.':'')}<section class="sec"><div class="wrap">${revs.length?revHtml(revs.slice(0,30)):''}${shots.length?`${revs.length?'<h2 style="margin:40px 0 18px">Straight From Customers</h2>':''}${shotHtml(shots)}`:''}</div></section>${ctaBand}`}
  else if(v==='faq'){document.title=`Questions · ${name}`;
   body=`${pageHead('FAQ','Questions & Answers','')}<section class="sec"><div class="wrap narrow">${faqHtml(faq)}</div></section>${ctaBand}`}
  else if(v==='info'){document.title=`${showContact?'Contact':'Policies'} · ${name}`;
@@ -387,7 +392,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
    :hasGal?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2></div><a class="link" href="${href({v:'gallery'})}">See the Gallery</a></div><div class="grid" id="grid"></div></div></section>`:''}`;
   const H_about=`${about?`<section class="sec band"><div class="wrap"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<div class="aboutteaser"><p class="eyebrow">Meet the Artist</p><p>${esc(aboutShort)}</p>${about.length>320?`<a class="link" href="${href({v:'about'})}">Read My Story</a>`:''}</div></div></div></section>`:''}`;
   const H_flavors=`${VIEWS.flavors?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">The Sweet Stuff</p><h2>${teaseFlav?'From the Menu':'Flavors & Fillings'}</h2></div><a class="link" href="${href({v:'flavors'})}">${teaseFlav?'See the Full Menu':'See All Flavors'}</a></div>${teaseFlav?`<div class="menu">${teaseFlav.map(m=>{const ps=(m.sizes||[]).map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<a class="mi" style="text-decoration:none;color:inherit" href="${href({v:'flavors'})}">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length?`<span class="from">From ${money(Math.min(...ps))}</span>`:''}</div></a>`}).join('')}</div>`:`<div class="flavs">${flav.slice(0,2).map(g=>flavGroup(g,8)).join('')}</div>`}${pages.length?`<div class="btns" style="margin-top:22px">${pages.slice(0,3).map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>`:''}`;
-  const H_reviews=`${revs.length?`<section class="sec band"><div class="wrap"><div class="head"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div>${revs.length>3?`<a class="link" href="${href({v:'reviews'})}">Read More</a>`:''}</div>${revHtml(revs.slice(0,3))}</div></section>`:''}`;
+  const H_reviews=`${revs.length||shots.length?`<section class="sec band"><div class="wrap"><div class="head"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div>${revs.length>3||shots.length>4||(revs.length&&shots.length)?`<a class="link" href="${href({v:'reviews'})}">Read More</a>`:''}</div>${revs.length?revHtml(revs.slice(0,3)):shotHtml(shots.slice(0,4))}</div></section>`:''}`;
   const H_faq=`${faq.length?`<section class="sec"><div class="wrap narrow"><div class="head"><div><p class="eyebrow">FAQ</p><h2>Good Questions</h2></div>${faq.length>5?`<a class="link" href="${href({v:'faq'})}">All ${faq.length} Questions</a>`:''}</div>${faqHtml(faq.slice(0,5).map(f=>({...f,g:''})))}</div></section>`:''}`;
   const ORD=[...(Array.isArray(C.order)?C.order:[]),...'gallery about flavors reviews faq'.split(' ')].filter((k,i,a)=>a.indexOf(k)===i&&['gallery','about','flavors','reviews','faq'].includes(k));
   const HS={gallery:H_gallery,about:H_about,flavors:H_flavors,reviews:H_reviews,faq:H_faq};
@@ -451,6 +456,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  document.addEventListener('click',async e=>{const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{filt=f.dataset.f;shown=12;draw()}return}
   if(e.target.id==='more'){if(lib){e.target.disabled=true;await libLoad(false);e.target.disabled=false}else{shown+=12;draw()}return}
   const z=e.target.closest('[data-i]');if(z){show(+z.dataset.i);return}
+  const one=e.target.closest('[data-one]');if(one){showOne(one.dataset.one,'');return}
   const h=e.target.closest('[data-hero]');if(h){const x=heroPics.find(p=>p.path===h.dataset.hero);showOne(h.dataset.hero,x&&x.title);return}
   if(e.target.id==='lbP'){show(open-1);return}if(e.target.id==='lbN'){if(lib&&open===LB.list.length-1&&LB.list.length<LB.found){await libLoad(false)}show(open+1);return}
   if(e.target.id==='lb'||e.target.id==='lbX')close()});
