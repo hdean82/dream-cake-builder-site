@@ -207,13 +207,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(act==='approve'&&$('sigPad')&&!SIG.has){out.textContent='Please sign in the box to approve.';$('sigPad').scrollIntoView({block:'center',behavior:'smooth'});return}
  if(act==='decline'&&!confirm('Decline this quote?'))return;
  const was=b.textContent;document.querySelectorAll('[data-act]').forEach(x=>x.disabled=true);b.textContent='Sending…';
- try{const st=await rpc('shop_quote_respond',{p_token:token,p_action:act,p_name:name,p_message:((act==='decline'||!adl)?m:['Add-ons requested: '+adl,m].filter(Boolean).join('\n\n'))||null});
+ try{const st=await rpc('shop_quote_respond',{p_token:token,p_action:act,p_name:name,p_message:((act==='decline'||!adl)?m:['Add-ons requested: '+adl,m].filter(Boolean).join('\n\n'))||null,p_seen:(Q.doc.total||'')+'|'+((Q.doc.design||{}).rev||'')});
   fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'quote',token}),keepalive:true}).catch(()=>{});
   if(act==='approve'&&SIG.has){try{await rpc('shop_quote_sign',{p_token:token,p_signature:sigData()});Q.signed=true}catch(e){console.warn('signature',e)}}
   Q.status=st;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
   if(act==='message'){const o=$('a-out');if(o){o.style.color='#0f5f5b';o.textContent='Message sent. Thank you!'}}
   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})
- }catch(err){document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=err.message||'Something went wrong. Please try again.'}});
+ }catch(err){if(/just updated/.test(err.message||'')){try{const n=await rpc('shop_quote_view',{p_token:token});if(n){Q=n;SIG.has=false;['a-design','a-terms'].forEach(k=>{if($(k))$(k).checked=false});draw();payInit();$('a-out').textContent=err.message;window.scrollTo({top:0,behavior:'smooth'});const b0=document.createElement('div');b0.className='state no noprint';b0.innerHTML='<b>This quote was just updated.</b> Please look it over, then approve again.';app.prepend(b0);return}}catch{}}document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=err.message||'Something went wrong. Please try again.'}});
 
 
 // Add the pickup or delivery to the client's own calendar (an .ics file every calendar app opens).

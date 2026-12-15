@@ -25,10 +25,12 @@
 textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;resize:vertical}
 .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.row .btn{min-height:46px;padding:0 22px}
 .st{font-size:14px;color:var(--muted)}.st.bad{color:#b3261e}
+/* Customer page: just the conversation, no site menu */
+.custpage .site-head{display:none!important}.custpage main{padding-top:20px}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 </head>
-<body>
+<body class="custpage">
 <header class="site-head">
  <div class="head-in">
   <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
@@ -60,11 +62,13 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,
 const t=(new URLSearchParams(location.search).get('t')||'').trim(),app=$('app');let D=null,busy=false,draft='';
 const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 const when=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-function draw(){const m=D.messages||[];const box=$('reply');if(box)draft=box.value;
+const thread=()=>{const m=D.messages||[];return m.length?m.map(x=>`<div class="msg ${x.from==='customer'?'customer':'artist'}">${esc(x.body)}<small>${x.from==='customer'?'You':esc(D.business)} · ${esc(when(x.at))}</small></div>`).join(''):'<p class="empty">No messages yet.</p>'};
+// A new message only redraws the messages, so the reply box keeps its words, cursor and keyboard.
+function draw(){const old=document.querySelector('.thread');if(old&&$('reply')){old.innerHTML=thread();return}
  app.innerHTML=`<span class="eyebrow">Your cake request</span><h1>Chat with ${esc(D.business)}</h1>
  <p class="muted" style="margin:0">Hi ${esc(D.name||'there')}! Messages about your cake request are all here. Write back below and ${esc(D.business)} gets an email.</p>
  ${D.details?`<div class="sum">${D.event_date?'<b>'+esc(new Date(D.event_date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric',year:'numeric'}))+'</b>\n':''}${esc(D.details)}</div>`:''}
- <div class="thread" aria-live="polite">${m.length?m.map(x=>`<div class="msg ${x.from==='customer'?'customer':'artist'}">${esc(x.body)}<small>${x.from==='customer'?'You':esc(D.business)} · ${esc(when(x.at))}</small></div>`).join(''):'<p class="empty">No messages yet.</p>'}</div>
+ <div class="thread" aria-live="polite">${thread()}</div>
  <form id="rf"><label for="reply" class="lbl" style="display:block;color:var(--muted);font-size:13px;margin-bottom:4px">Your reply</label><textarea id="reply" maxlength="4000" required placeholder="Type your message…"></textarea>
  <div class="row"><button class="btn primary" type="submit">Send</button><span class="st" id="st" role="status"></span></div></form>`;
  $('reply').value=draft;}

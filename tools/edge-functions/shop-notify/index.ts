@@ -60,7 +60,7 @@ async function send(to: string, subject: string, html: string, text: string, key
   return r.ok;
 }
 
-const money = (n: number) => "$" + (Math.round(n * 100) / 100).toFixed(2);
+const money = (n: number) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // $1,362.50, the same as Orders
 const cents = (n: number) => Math.round(+((+n || 0) * 100).toFixed(6)) / 100; // whole cents, the same as the Orders app
 function withTax(o: any, taxes: any[]) {
   let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
@@ -90,6 +90,7 @@ function schedRows(o: any, total: number) {
 
 // ---------- Automatic emails to customers (only when the artist switches them on)
 function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
+const prettyDay = (iso: string) => new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
 function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 // "Mary Ann" stays whole when the customer's profile has the first name on its own.
@@ -125,6 +126,14 @@ function fillTpl(str: string, v: Record<string, string>) {
       && !(!paid && /^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
     .map((line) => paid ? paidLine(line) : line)
     .join("\n").replace(/\{\{([A-Z_]+)\}\}/g, (_m, k) => (k in v ? v[k] : "")).replace(/\n{3,}/g, "\n\n").trim();
+}
+// "due before the event" becomes the real due date, and a payment plan asks for the next payment, not the whole balance. Keep matching payWords in shop.html.
+type PayNext = { amt: number; due: string; bal: number; event: string; today: string };
+function payWords(str: string, p: PayNext | null) {
+  if (!p || !p.due) return str;
+  const part = p.amt < p.bal - 0.005, when = p.due < p.today ? "was due on " + fmtDate(p.due) : p.due === p.today ? "is due today" : p.event && p.due >= p.event ? "is due before {{EVENT_DATE}}" : "is due by " + fmtDate(p.due);
+  return String(str || "").replace(/Your remaining balance of \{\{BALANCE_DUE\}\} is due before \{\{EVENT_DATE\}\}/g, part ? `Your next payment of ${money(p.amt)} ${when}. Your full balance is {{BALANCE_DUE}}` : "Your remaining balance of {{BALANCE_DUE}} " + when)
+    .replace(/is due before \{\{EVENT_DATE\}\}/g, when);
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
   const acc = brand?.btn || accent;
@@ -232,7 +241,7 @@ async function portalLine(businessId: string, st: any, order: any, customers: an
     return `\n\nSee all your quotes, invoices and payments anytime: ${SITE}/portal.html?t=${row.token}`;
   } catch (_e) { return ""; }
 }
-async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null, order: any = null) {
+async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null, order: any = null, pay: PayNext | null = null) {
   const st = d.settings || {};
   if (!st.autoSend || !EMAIL.test(to || "")) return false;
   const tpl = (d.tpls || []).find((t: any) => t.id === tplId);
@@ -241,7 +250,7 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   if (claim.error) return false; // already sent once
   const name = String(st.biz || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const subject = fillTpl(tpl.subject, v).replace(/[\r\n]+/g, " ").slice(0, 200);
-  const text = fillTpl(tpl.body, v) + (await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
+  const text = fillTpl(payWords(tpl.body, pay), v) + (await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
   const isBiz = (await admin.rpc("shop_has_business", { p_business: businessId })).data === true;
@@ -299,10 +308,10 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     const v = vars(o, d, links[o.id] || "");
     // Reminders are remembered for this event date, so a moved order is reminded again. A reminder sent in the last 2 weeks under the old, date-less key still counts.
     const DATED = ["remind", "remindDel", "payrem", "followup"];
-    const go = async (tpl: string) => {
+    const go = async (tpl: string, pay: PayNext | null = null) => {
       if (skipped(d, o, tpl)) return false;
       if (!DATED.includes(tpl)) return autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card, o);
-      return await sentLately(businessId, o.id, tpl) ? false : autoSend(businessId, d, `${o.id}@${o.date}`, tpl, o.email, v, replyTo, o.card, o);
+      return await sentLately(businessId, o.id, tpl) ? false : autoSend(businessId, d, `${o.id}@${o.date}`, tpl, o.email, v, replyTo, o.card, o, pay);
     };
     if (o.kind === "Order" && o.date) {
       const t = withTax(o, d.taxes || []);
@@ -313,16 +322,16 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
       }
       // Final payment is due "Final Payment Due" days before the event (Settings); remind 3 days before that.
       const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : ((+o.plan || +st.instalments || 1) > 2 ? 7 : 0), finalDue = addDaysIso(o.date, -fd);
-      if (!customSched(o) && finalDue <= payOn && finalDue >= day && t.bal > 0.005) n += +(await go("payrem"));
+      if (!customSched(o) && finalDue <= payOn && finalDue >= day && t.bal > 0.005) n += +(await go("payrem", { amt: t.bal, due: finalDue, bal: t.bal, event: o.date, today: day }));
       if (o.date === yest) n += +(await go("followup"));
     }
     // Custom payment schedule: one reminder per unpaid scheduled payment, 3 days before its due date.
     if (o.kind === "Order" && customSched(o) && !skipped(d, o, "payrem")) {
       const t = withTax(o, d.taxes || []);
-      let paid = t.paid;
+      let paid = t.paid, owed = 0;
       for (const r of schedRows(o, t.total)) {
-        const done = paid >= r.amt - 0.005; paid = Math.max(0, paid - r.amt);
-        if (!done && r.remind && r.due && r.due <= payOn && r.due >= day && !(await sentLately(businessId, `${o.id}~${r.id}`, "payrem"))) n += +(await autoSend(businessId, d, `${o.id}~${r.id}@${r.due}`, "payrem", o.email, v, replyTo, o.card, o));
+        const done = paid >= r.amt - 0.005; owed = cents(owed + Math.max(0, r.amt - paid)); paid = Math.max(0, paid - r.amt);
+        if (!done && r.remind && r.due && r.due <= payOn && r.due >= day && !(await sentLately(businessId, `${o.id}~${r.id}`, "payrem"))) n += +(await autoSend(businessId, d, `${o.id}~${r.id}@${r.due}`, "payrem", o.email, v, replyTo, o.card, o, { amt: owed, due: r.due, bal: t.bal, event: o.date || "", today: day }));
       }
     }
     const ls = (links as any)._status?.[o.id];
@@ -359,15 +368,15 @@ async function digest() {
         .sort((a, b) => a.o.date.localeCompare(b.o.date));
       if (due.length) {
         parts.push(`<p style="margin:0 0 6px"><b>Balances due soon</b></p>` + due.map((x) =>
-          `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #eed3e3;padding:6px 0"><span>${esc(x.o.date < day ? "Overdue · " : "")}${esc(x.o.date)} · ${esc(x.o.customer)} (#${esc(x.o.no)})</span><b>${money(x.t.bal)}</b></div>`).join(""));
-        texts.push("Balances due soon:\n" + due.map((x) => `${x.o.date} ${x.o.customer} #${x.o.no}: ${money(x.t.bal)}`).join("\n"));
+          `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #eed3e3;padding:6px 0"><span>${esc(x.o.date < day ? "Overdue · " : "")}${esc(prettyDay(x.o.date))} · ${esc(x.o.customer)} (#${esc(x.o.no)})</span><b>${money(x.t.bal)}</b></div>`).join(""));
+        texts.push("Balances due soon:\n" + due.map((x) => `${x.o.date < day ? "Overdue · " : ""}${prettyDay(x.o.date)} · ${x.o.customer} #${x.o.no}: ${money(x.t.bal)}`).join("\n"));
       }
     }
     if (st.report && monday) {
       const week = live.filter((o) => o.date >= day && o.date <= plus(6)).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
       parts.push(`<p style="margin:14px 0 6px"><b>Your week ahead</b> · ${week.length} order${week.length === 1 ? "" : "s"}</p>` + (week.length ? week.map((o) =>
-        `<div style="border-top:1px solid #eed3e3;padding:6px 0">${esc(new Date(o.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}${o.time ? " " + esc(o.time) : ""} · <b>${esc(o.customer)}</b> (#${esc(o.no)})<br><span style="color:#79536e;font-size:13px">${esc((o.items || []).map((i: any) => i.notes || i.typeName || "Item").join(", ").slice(0, 160))}</span></div>`).join("") : `<p style="margin:0;color:#79536e">Nothing booked this week.</p>`));
-      texts.push(`Your week ahead (${week.length}):\n` + week.map((o) => `${o.date} ${o.time || ""} ${o.customer} #${o.no}`).join("\n"));
+        `<div style="border-top:1px solid #eed3e3;padding:6px 0">${esc(new Date(o.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}${o.time ? " · " + esc(t12(o.time)) : ""} · <b>${esc(o.customer)}</b> (#${esc(o.no)})<br><span style="color:#79536e;font-size:13px">${esc((o.items || []).map((i: any) => i.notes || i.typeName || "Item").join(", ").slice(0, 160))}</span></div>`).join("") : `<p style="margin:0;color:#79536e">Nothing booked this week.</p>`));
+      texts.push(`Your week ahead (${week.length}):\n` + week.map((o) => `${prettyDay(o.date)}${o.time ? " · " + t12(o.time) : ""} · ${o.customer} #${o.no}`).join("\n"));
     }
     const main = parts.length > 0;
     const yr = yearlyDue(d, day).filter(nudgeDays);
