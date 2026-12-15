@@ -1289,7 +1289,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m94" defer></script>
+<script src="assets/dcb-site.js?v=m95" defer></script>
 
 <script>
 {
@@ -2650,8 +2650,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a^='rf']")
 /* Website Save (owner, Dec 15): website edits go to a draft (S.siteDraft) and only reach the live website (S.site, published by
    publicInfo) when the artist taps Save. Discard puts the draft back; the last 8 saved versions can be loaded again (S.siteHist).
    A few settings are not website content and apply straight away (checklist ticks, welcome email, mailing address). */
-// Where the artist last tapped in About You, so Add Link puts the link there.
-var WS_ABOUT_AT=null;document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="wsAbout")WS_ABOUT_AT=e.target.selectionStart});
+// Add a Link (About You, Extra Pages, FAQ answers): remembers where the artist last tapped in that box, so the link goes there.
+// Keys: "about", "pages:0", "faq:0". The public page draws [Words](https://address) as a link (linkTx in site.html).
+var WS_LINK_AT=null;document.addEventListener("focusout",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.lkk;if(k)WS_LINK_AT={k,p:e.target.selectionStart,t:e.target.value}});
+function wsLinkField(key){const W=siteCfg(),[s,i]=String(key||"").split(":");if(s==="about")return{o:W,k:"about",max:2000,open(){}};
+ const o=s==="pages"?W.pages[+i]:s==="faq"?W.faq[+i]:null;return o?{o,k:s==="pages"?"b":"a",max:s==="pages"?8000:1500,open(){if(s==="pages")PG_OPEN=+i;else FAQ_OPEN=+i}}:null}
+const wsLinkRow=(key,label,box)=>`<div class="field"><label>${label}</label><div class="kitlink kitadd"><input type="text" maxlength="80" placeholder="Words to show" aria-label="Words to show"><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="Paste a web address" aria-label="Web address"><button type="button" class="btn sm" data-a="wsLink" data-v="${key}">Add Link</button></div><span class="note">It goes where you last tapped in ${box}, or at the end. In the box it looks like [Words](https://address); visitors see only the words. A link on its own line shows as a button-style card.</span></div>`;
 const SITE_META=["shareDone","guideDone","styleSet","mailAddr","welcome"];
 const siteNorm=o=>{o=Object.assign({on:false,tagline:"",intro:"",about:"",style:"classic"},o||{});o.hide=o.hide||{};o.faq=Array.isArray(o.faq)?o.faq:[];o.pages=Array.isArray(o.pages)?o.pages:[];o.shots=Array.isArray(o.shots)?o.shots:[];o.fdesc=o.fdesc&&typeof o.fdesc==="object"?o.fdesc:{};return o};
 const siteClone=o=>JSON.parse(JSON.stringify(o||{}));
@@ -2963,8 +2967,8 @@ function siteWordsHtml(){const W=siteCfg();
   <div class="field"><label for="wsArea">Your Town or Area</label><input type="text" id="wsArea" data-ws="area" value="${esc(W.area||"")}" maxlength="60" placeholder="Southaven, MS"><span class="note">Helps people find you on Google, like "custom cakes in Southaven, MS". It goes in your page title.</span></div>
   <div class="field"><label for="wsIntro">Welcome Message</label><textarea id="wsIntro" data-ws="intro" rows="3" maxlength="1200" placeholder="A few friendly lines about you and your cakes">${esc(W.intro||"")}</textarea>${blankNote(W.intro)}<span class="note">Under your name at the top of your home page.</span></div></div>
  <div class="card"><h3>Meet the Artist</h3>
-  <div class="field"><label for="wsAbout">About You</label><textarea id="wsAbout" data-ws="about" rows="5" maxlength="2000" placeholder="Your story: how you started, what you love making">${esc(W.about||"")}</textarea>${blankNote(W.about)}</div>
-  <div class="field"><label for="wsLkT">Add a Link to Your Story</label><div class="kitlink kitadd"><input type="text" id="wsLkT" maxlength="80" placeholder="Words to show"><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="wsLkU" maxlength="500" placeholder="Paste a web address" aria-label="Web address"><button type="button" class="btn sm" data-a="wsLink">Add Link</button></div><span class="note">It goes where you last tapped in About You, or at the end. In the box it looks like [Words](https://address); visitors see only the words, as a link.</span></div>
+  <div class="field"><label for="wsAbout">About You</label><textarea id="wsAbout" data-lkk="about" data-ws="about" rows="5" maxlength="2000" placeholder="Your story: how you started, what you love making">${esc(W.about||"")}</textarea>${blankNote(W.about)}</div>
+  ${wsLinkRow("about","Add a Link to Your Story","About You")}
   ${sitePhotoHtml("aboutImg","Your Photo","Shows beside your About text.")}</div>
  ${siteAnnHtml()}`}
 /* Menu on Your Website (Dec 15): one place to choose which Menu Items show, turn on card checkout and see if card payments are ready.
@@ -3117,7 +3121,8 @@ function pagesCard(){const W=siteCfg(),L=W.pages,slug=(RQ.biz||{}).slug;
  return `<div class="card"><div class="cardhead"><div><h3>Extra Pages</h3><p class="hint" style="margin:0">${L.length?`${L.length} page${L.length===1?"":"s"} on your website, like a Flavor Shop, Cake Care or Serving Guide.`:"Add pages like a Flavor Shop, Cake Care tips or a Serving Guide. Each one gets its own link in your website's menu."}</p></div><button class="btn sm primary" data-a="pgAdd">+ Add Page</button></div>
   ${L.length?`<div class="faqlist">${L.map((g,i)=>`<details class="faqit"${PG_OPEN===i?" open":""}><summary><span class="faqg">Page ${i+1}${g.menu===false?" · Not in Menu":""}</span><b>${esc(g.t||"New Page")}</b></summary>
    <div class="faqbody"><div class="field"><label>Page Title</label><input type="text" data-wpg="${i}:t" value="${esc(g.t||"")}" maxlength="60" placeholder="Like Flavor Shop"></div>
-   <div class="field"><label>Page Text</label><textarea data-wpg="${i}:b" rows="10" maxlength="8000" placeholder="Write your page here.">${esc(g.b||"")}</textarea><span class="note">Start a line with ## for a heading, or - for a list item. In a list item, words before a colon show in bold, like - Lemon: freshly zested lemons. Put [[flavors]] on its own line to show your flavor and filling lists straight from Build Your Own (or [[flavors: Cake Flavors]] for one list), and [[prices]] for your starting prices. They update by themselves.</span></div>
+   <div class="field"><label>Page Text</label><textarea data-lkk="pages:${i}" data-wpg="${i}:b" rows="10" maxlength="8000" placeholder="Write your page here.">${esc(g.b||"")}</textarea><span class="note">Start a line with ## for a heading, or - for a list item. In a list item, words before a colon show in bold, like - Lemon: freshly zested lemons. Put [[flavors]] on its own line to show your flavor and filling lists straight from Build Your Own (or [[flavors: Cake Flavors]] for one list), and [[prices]] for your starting prices. They update by themselves.</span></div>
+   ${wsLinkRow(`pages:${i}`,"Add a Link to This Page","Page Text")}
    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px"><input type="checkbox" data-wpgm="${i}"${g.menu!==false?" checked":""}> Show in My Website's Menu</label>
    <div class="pfmove"><span>Move</span><button type="button" class="mv" data-a="pgMove" data-i="${i}" data-v="-1" aria-label="Move up">↑</button><button type="button" class="mv" data-a="pgMove" data-i="${i}" data-v="1" aria-label="Move down">↓</button>${slug&&W.on&&g.t&&g.b?`<a class="btn sm" href="https://www.dreamcakebuilder.com/site?shop=${esc(slug)}&page=${L.slice(0,i+1).filter(x=>x&&String(x.t||"").trim()&&String(x.b||"").trim()).length}" target="_blank" rel="noopener">Open</a>`:""}<button type="button" class="btn sm ghost danger" data-a="pgDel" data-i="${i}">Delete</button></div></div></details>`).join("")}</div>`:""}</div>`}
 /* ---------- Website FAQ (Dec 14): questions and answers in groups, shown as a FAQ section on the artist's website (S.site.faq) ---------- */
@@ -3128,7 +3133,8 @@ function faqCard(){const W=siteCfg(),L=W.faq,groups=[...new Set(L.map(f=>f.g).fi
   ${L.length?`<div class="faqlist">${L.map((f,i)=>`<details class="faqit"${FAQ_OPEN===i?" open":""} data-i="${i}"><summary><span class="faqg">${esc(f.g||"No Group")}</span><b>${esc(f.q||"New Question")}</b></summary>
    <div class="faqbody"><div class="field"><label>Group</label><input type="text" data-wfq="${i}:g" value="${esc(f.g||"")}" list="faqGroups" maxlength="40" placeholder="Like Ordering or Delivery"></div>
    <div class="field"><label>Question</label><input type="text" data-wfq="${i}:q" value="${esc(f.q||"")}" maxlength="200" placeholder="How far ahead should I order?"></div>
-   <div class="field"><label>Answer</label><textarea data-wfq="${i}:a" rows="4" maxlength="1500" placeholder="Your answer">${esc(f.a||"")}</textarea></div>
+   <div class="field"><label>Answer</label><textarea data-lkk="faq:${i}" data-wfq="${i}:a" rows="4" maxlength="1500" placeholder="Your answer">${esc(f.a||"")}</textarea></div>
+   ${wsLinkRow(`faq:${i}`,"Add a Link to This Answer","Answer")}
    <div class="pfmove"><span>Move</span><button type="button" class="mv" data-a="faqMove" data-i="${i}" data-v="-1" aria-label="Move up">↑</button><button type="button" class="mv" data-a="faqMove" data-i="${i}" data-v="1" aria-label="Move down">↓</button><button type="button" class="btn sm ghost danger" data-a="faqDel" data-i="${i}">Delete</button></div></div></details>`).join("")}</div>`:""}</div>`}
 /* ---------- Your Website (its own page since Dec 14; same Business plan gate as the gallery) ---------- */
 function vWebsite(){if(CLOUD.state==="on"){if(PLAN.tier==null&&!PLAN.failed){planLoad();$("main").innerHTML=`<div class="wrap"><p class="hint">Checking your plan…</p></div>`;return}if(PLAN.tier!=null&&PLAN.tier<3){$("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Your Website</h1><p class="lead" style="margin:0">A one-page website for your cake business, made from what you already have here.</p></div></div><div class="card pflock"><span class="ftag">Business Plan</span><h2>Your Own Website</h2><p>Your gallery, menu and prices, flavors, reviews, order form and policies on one page, in your colors and fonts, on our address or your own.</p><a class="btn primary" href="pricing.html">See the Business Plan</a></div></div>`;return}}if(RQ.state==="idle")setTimeout(loadRequests,0);
@@ -6148,12 +6154,15 @@ document.addEventListener("click",e=>{
   case"wsColAll":{const W=siteCfg();W.col={};save();render();break}
   case"wsOrd":{const o=siteOrder(),i=+b.dataset.i,j=i+(+b.dataset.v);if(j<0||j>=o.length)break;[o[i],o[j]]=[o[j],o[i]];siteCfg().order=o;save();render();break}
   case"pwGo":{PW.vibe=(($("pwVibe")||{}).value||"").slice(0,300);pwRun();break}
-  case"wsLink":{const W=siteCfg(),tEl=$("wsLkT"),uEl=$("wsLkU");let u=((uEl||{}).value||"").trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;let ok="";try{const x=new URL(u);if(/^https?:$/.test(x.protocol)&&x.hostname.includes("."))ok=x.href.replace(/\(/g,"%28").replace(/\)/g,"%29").replace(/'/g,"%27")}catch(e){}
-   if(!ok||ok.length>500){toast("Paste a full web address, like https://www.example.com");uEl&&uEl.focus();break}
-   const t=((tEl||{}).value||"").replace(/[\[\]\n]/g," ").replace(/\s+/g," ").trim().slice(0,80)||new URL(ok).hostname.replace(/^www\./,""),lk=`[${t}](${ok})`,a=String(W.about||""),p=WS_ABOUT_AT==null||WS_ABOUT_AT>=a.trimEnd().length?null:WS_ABOUT_AT;
-   let n;if(p==null)n=a.trimEnd()+(a.trim()?"\n\n":"")+lk;else{const l=a.slice(0,p),r=a.slice(p);n=l+(l&&!/\s$/.test(l)?" ":"")+lk+(r&&!/^[\s.,!?;:)]/.test(r)?" ":"")+r}
-   if(n.length>2000){toast("That link won't fit. About You holds 2,000 characters, so trim a little first.");break}
-   snap();W.about=n;WS_ABOUT_AT=null;save();render();toast("Link added. Tap Save to Put It on Your Website",true);break}
+  case"wsLink":{const F=wsLinkField(b.dataset.v),row=b.closest(".kitadd");if(!F||!row)break;const [tEl,uEl]=row.querySelectorAll("input");let u=uEl.value.trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;let ok="";try{const x=new URL(u);if(/^https?:$/.test(x.protocol)&&x.hostname.includes("."))ok=x.href.replace(/\(/g,"%28").replace(/\)/g,"%29").replace(/'/g,"%27")}catch(e){}
+   if(!ok||ok.length>500){toast("Paste a full web address, like https://www.example.com");uEl.focus();break}
+   const t=tEl.value.replace(/[\[\]\n]/g," ").replace(/\s+/g," ").trim().slice(0,80)||new URL(ok).hostname.replace(/^www\./,""),lk=`[${t}](${ok})`,a=String(F.o[F.k]||"");
+   let p=WS_LINK_AT&&WS_LINK_AT.k===b.dataset.v&&WS_LINK_AT.t===a&&WS_LINK_AT.p<a.trimEnd().length?WS_LINK_AT.p:null,n;
+   // Never split a [[flavors]] style marker: it only works alone on its line, so the link goes on the next line.
+   if(p!=null){const s=a.lastIndexOf("\n",p-1)+1,x=a.indexOf("\n",p),end=x<0?a.length:x;if(/^\s*\[\[.*\]\]\s*$/.test(a.slice(s,end)))n=a.slice(0,end)+"\n"+lk+a.slice(end)}
+   if(n==null){if(p==null)n=a.trimEnd()+(a.trim()?"\n\n":"")+lk;else{const l=a.slice(0,p),r=a.slice(p);n=l+(l&&!/\s$/.test(l)?" ":"")+lk+(r&&!/^[\s.,!?;:)]/.test(r)?" ":"")+r}}
+   if(n.length>F.max){toast(`That link won't fit. This box holds ${F.max.toLocaleString()} characters, so trim a little first.`);break}
+   snap();F.o[F.k]=n;F.open();WS_LINK_AT=null;save();render();toast("Link added. Tap Save to Put It on Your Website",true);break}
   case"pwUse":{const d=PW.data,W=siteCfg();if(!d)break;snap();W.tagline=d.tagline;W.intro=d.intro;W.about=d.about;save();render();toast("Penny's words are in your editor. Fill in any [brackets], then tap Save.",true);break}
   case"pwFaq":{const d=PW.data,W=siteCfg();if(!d)break;snap();const have=new Set(W.faq.map(f=>String(f.q).toLowerCase()));(d.faq||[]).forEach(f=>{if(!have.has(f.q.toLowerCase())&&W.faq.length<80)W.faq.push({g:f.g||"",q:f.q,a:f.a})});save();render();toast("Questions added. See them in the Questions tab.",true);break}
   case"pwStyle":{const d=PW.data;if(!d)break;snap();siteCfg().style=d.style;save();render();toast("Template changed",true);break}
