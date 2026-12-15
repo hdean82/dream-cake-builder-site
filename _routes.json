@@ -78,7 +78,11 @@
     "/gallery",
     "/menu",
     "/about",
-    "/reviews"
+    "/reviews",
+    "/share.jpg",
+    "/share-img",
+    "/site",
+    "/site.html"
   ],
   "exclude": []
 }
