@@ -38,10 +38,6 @@ html.st-rustic .eyebrow{color:#8b5e3c}
 html.st-rustic .sec+.sec{border-top:1px dashed var(--line)}
 /* Minimal: white space, thin lines, quiet type */
 html.st-minimal h1,html.st-minimal h2,html.st-minimal h3{font-weight:500;letter-spacing:-.01em}
-html.st-minimal .hero .wrap{grid-template-columns:1fr;text-align:center}
-html.st-minimal .hero .txt{align-items:center;margin:0 auto}html.st-minimal .hero .lead{margin:0 auto}
-html.st-minimal .mosaic{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;aspect-ratio:3/1.3}
-html.st-minimal .mosaic button:first-child{grid-row:auto}
 html.st-minimal .pagehead,html.st-minimal .sec.band{background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 html.st-minimal .ann{background:transparent;border-bottom:1px solid var(--line)}
 html.st-minimal .ctaband{background:transparent;border-top:1px solid var(--line)}
@@ -112,14 +108,31 @@ html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);co
 .mosaic button:first-child{grid-row:1 / span 2}
 .mosaic img{width:100%;height:100%;object-fit:cover}
 @media (min-width:860px){.hero{padding:64px 0 72px}.hero .wrap{grid-template-columns:1fr 1.1fr;gap:56px}}
-html.st-classic .hero .wrap{grid-template-columns:1fr;text-align:center}
-html.st-classic .hero .txt{align-items:center;margin:0 auto}
-html.st-classic .hero .lead{margin:0 auto}
-html.st-classic .mosaic{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;aspect-ratio:3/1.25}
-html.st-classic .mosaic button:first-child{grid-row:auto}
-html.st-editorial .mosaic{grid-template-columns:1fr;grid-template-rows:1fr;aspect-ratio:4/5;max-height:620px}
-html.st-editorial .mosaic button:not(:first-child){display:none}
-html.st-editorial .mosaic button:first-child{grid-row:auto}
+/* Welcome arrangements (html.hr-<name>): mosaic, right, left, full, center, text */
+html.hr-center .hero .wrap,html.hr-text .hero .wrap{grid-template-columns:1fr;text-align:center}
+html.hr-center .hero .txt,html.hr-text .hero .txt{align-items:center;margin:0 auto}
+html.hr-center .hero .lead,html.hr-text .hero .lead{margin:0 auto}
+html.hr-center .mosaic{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;aspect-ratio:3/1.25}
+html.hr-center .mosaic button:first-child{grid-row:auto}
+html.hr-text .mosaic{display:none}
+html.hr-text .hero{padding:80px 0}
+html.hr-right .mosaic,html.hr-left .mosaic{grid-template-columns:1fr;grid-template-rows:1fr;aspect-ratio:4/5;max-height:620px}
+html.hr-right .mosaic button:not(:first-child),html.hr-left .mosaic button:not(:first-child){display:none}
+html.hr-right .mosaic button:first-child,html.hr-left .mosaic button:first-child{grid-row:auto}
+@media (min-width:860px){html.hr-left .hero .wrap{grid-template-columns:1.1fr 1fr}html.hr-left .mosaic{order:-1}}
+html.hr-full .hero{position:relative;padding:0;min-height:min(78vh,680px);display:flex;align-items:flex-end;color:#fff;background:#2a2024}
+html.hr-full .hero .wrap{position:relative;z-index:1;width:100%;grid-template-columns:1fr;padding-top:120px;padding-bottom:56px}
+html.hr-full .hero .txt{max-width:640px}
+html.hr-full .hero .lead,html.hr-full .hero .eyebrow{color:#fff}
+html.hr-full .hero .btn.ghost{color:#fff;border-color:#fff}
+html.hr-full .mosaic{position:absolute;inset:0;aspect-ratio:auto;display:block;z-index:0}
+html.hr-full .mosaic button{width:100%;height:100%;border-radius:0;cursor:default}
+html.hr-full .mosaic button:not(:first-child){display:none}
+html.hr-full .mosaic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,12,16,.78),rgba(20,12,16,.25) 60%,rgba(20,12,16,.1))}
+.aboutwrap{display:grid;gap:26px;align-items:center}
+.aboutwrap .aimg{border-radius:var(--rs);overflow:hidden;background:var(--band2);aspect-ratio:4/5;max-width:420px;width:100%}
+.aboutwrap .aimg img{width:100%;height:100%;object-fit:cover}
+@media (min-width:760px){.aboutwrap.hasimg{grid-template-columns:minmax(0,380px) 1fr;gap:48px}}
 html.st-editorial h1{font-size:clamp(42px,7vw,82px)}
 html.st-soft .hero,html.st-boutique .hero,html.st-luxe .hero{background:var(--band)}
 html.st-boutique .hero .eyebrow{color:#a8843f}
@@ -266,9 +279,11 @@ const PRESET={
  minimal:{font:'Inter',hfont:'Inter',accent:'#1d1d1f',ink:'#1d1d1f',bg:'#ffffff',band:'#ffffff',band2:'#f6f6f6',r:'0px'},
  luxe:{font:'Montserrat',hfont:'Cormorant Garamond',accent:'#d4af6a',ink:'#f4ece6',bg:'#1c1618',band:'#241d20',band2:'#2d2427',r:'2px',btnink:'#1c1618',foot:'#120e0f'},
  pastel:{font:'Quicksand',hfont:'Quicksand',accent:'#9b59c9',ink:'#4a3a4f',bg:'#fff9fb',band:'#f3eaff',band2:'#d9f5ec',r:'14px'}};
-function look(L,P){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
+function look(L,P,O){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
  if(P)L={font:P.font,hfont:P.hfont,accent:P.accent,ink:P.ink,bg:P.bg,btnStyle:P.btn||'solid',corner:'x'};
- const f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;
+ let f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;
+ // Fonts picked for the website itself (Orders > Your Website > Fonts and Arrangement) win over the template.
+ if(O&&font(O.font))f=O.font;if(O&&font(O.hfont))hf=O.hfont;
  const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+[...new Set([f,hf])].map(x=>'family='+encodeURIComponent(x).replace(/%20/g,'+')+':wght@400;500;600;700').join('&')+'&display=swap';document.head.appendChild(ln);
  R.style.setProperty('--font',`"${f}",system-ui,sans-serif`);R.style.setProperty('--hfont',`"${hf}",Georgia,serif`);
  if(hex(L.accent))R.style.setProperty('--accent',L.accent);if(hex(L.ink))R.style.setProperty('--ink',L.ink);if(hex(L.bg))R.style.setProperty('--bg',L.bg);
@@ -295,7 +310,10 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
  const tq=String(QP.get('tpl')||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
  document.documentElement.classList.add('st-'+style);
- look(L,PRESET[style]);
+ look(L,PRESET[style],C);
+ const heroMode=['mosaic','right','left','full','center','text'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
+ document.documentElement.classList.add('hr-'+heroMode);
+ const heroImg=String(C.heroImg||''),aboutImg=String(C.aboutImg||'');
  const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
  // Big gallery (table shop_gallery, paged with categories) when the artist has one; otherwise the up-to-60 portfolio photos.
  const G=!hide('gallery')&&GL&&GL.total>0?GL:null,lib=!!G,cats=lib?(G.cats||[]).slice(0,24):[];
@@ -353,7 +371,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else if(v==='flavors'){document.title=`${menu.length?'Menu & Flavors':'Flavors'} · ${name}`;
   body=`${pageHead('The Sweet Stuff',menu.length?'Menu & Flavors':'Flavors & Fillings','')}<section class="sec"><div class="wrap">${flavHtml()}${pages.length?`<div class="btns" style="margin-top:28px">${pages.map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>${ctaBand}`}
  else if(v==='about'){document.title=`About · ${name}`;
-  body=`${pageHead('About','Meet the Artist','')}<section class="sec"><div class="wrap narrow"><p class="about">${esc(about)}</p></div></section>${ctaBand}`}
+  body=`${pageHead('About','Meet the Artist','')}<section class="sec"><div class="wrap${aboutImg?'':' narrow'}"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<p class="about">${esc(about)}</p></div></div></section>${ctaBand}`}
  else if(v==='reviews'){document.title=`Reviews · ${name}`;
   body=`${pageHead('Reviews','Kind Words','')}<section class="sec"><div class="wrap">${revHtml(revs.slice(0,30))}</div></section>${ctaBand}`}
  else if(v==='faq'){document.title=`Questions · ${name}`;
@@ -365,13 +383,16 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else{document.title=`${name} · Custom Cakes`;
   const btns=`<div class="btns">${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`;
   const teaseFlav=menu.length?menu.slice(0,3):null,aboutShort=about.length>320?about.slice(0,about.lastIndexOf(' ',300)).trim()+'…':about;
-  body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?'<p class="eyebrow">Custom Cakes & Sweet Treats</p>':''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}</div>${hasGal?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
-  ${lib&&cats.length>1?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Browse the Cakes</h2></div><a class="link" href="${href({v:'gallery'})}">See all ${G.total.toLocaleString()}</a></div><div class="tiles">${cats.slice(0,8).map(c=>`<a class="tile" href="${href({v:'gallery',cat:c.name})}"><div class="ph">${c.cover?`<img data-cover="${esc(c.cover)}" alt="" loading="lazy" style="visibility:hidden">`:''}</div><b>${esc(c.name)}</b><small>${c.n.toLocaleString()} photos</small></a>`).join('')}</div></div></section>`
-   :hasGal?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2></div><a class="link" href="${href({v:'gallery'})}">See the Gallery</a></div><div class="grid" id="grid"></div></div></section>`:''}
-  ${about?`<section class="sec band"><div class="wrap"><div class="aboutteaser"><p class="eyebrow">Meet the Artist</p><p>${esc(aboutShort)}</p>${about.length>320?`<a class="link" href="${href({v:'about'})}">Read My Story</a>`:''}</div></div></section>`:''}
-  ${VIEWS.flavors?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">The Sweet Stuff</p><h2>${teaseFlav?'From the Menu':'Flavors & Fillings'}</h2></div><a class="link" href="${href({v:'flavors'})}">${teaseFlav?'See the Full Menu':'See All Flavors'}</a></div>${teaseFlav?`<div class="menu">${teaseFlav.map(m=>{const ps=(m.sizes||[]).map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<a class="mi" style="text-decoration:none;color:inherit" href="${href({v:'flavors'})}">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length?`<span class="from">From ${money(Math.min(...ps))}</span>`:''}</div></a>`}).join('')}</div>`:`<div class="flavs">${flav.slice(0,2).map(g=>flavGroup(g,8)).join('')}</div>`}${pages.length?`<div class="btns" style="margin-top:22px">${pages.slice(0,3).map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>`:''}
-  ${revs.length?`<section class="sec band"><div class="wrap"><div class="head"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div>${revs.length>3?`<a class="link" href="${href({v:'reviews'})}">Read More</a>`:''}</div>${revHtml(revs.slice(0,3))}</div></section>`:''}
-  ${faq.length?`<section class="sec"><div class="wrap narrow"><div class="head"><div><p class="eyebrow">FAQ</p><h2>Good Questions</h2></div>${faq.length>5?`<a class="link" href="${href({v:'faq'})}">All ${faq.length} Questions</a>`:''}</div>${faqHtml(faq.slice(0,5).map(f=>({...f,g:''})))}</div></section>`:''}
+  const H_gallery=`${lib&&cats.length>1?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Browse the Cakes</h2></div><a class="link" href="${href({v:'gallery'})}">See all ${G.total.toLocaleString()}</a></div><div class="tiles">${cats.slice(0,8).map(c=>`<a class="tile" href="${href({v:'gallery',cat:c.name})}"><div class="ph">${c.cover?`<img data-cover="${esc(c.cover)}" alt="" loading="lazy" style="visibility:hidden">`:''}</div><b>${esc(c.name)}</b><small>${c.n.toLocaleString()} photos</small></a>`).join('')}</div></div></section>`
+   :hasGal?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2></div><a class="link" href="${href({v:'gallery'})}">See the Gallery</a></div><div class="grid" id="grid"></div></div></section>`:''}`;
+  const H_about=`${about?`<section class="sec band"><div class="wrap"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<div class="aboutteaser"><p class="eyebrow">Meet the Artist</p><p>${esc(aboutShort)}</p>${about.length>320?`<a class="link" href="${href({v:'about'})}">Read My Story</a>`:''}</div></div></div></section>`:''}`;
+  const H_flavors=`${VIEWS.flavors?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">The Sweet Stuff</p><h2>${teaseFlav?'From the Menu':'Flavors & Fillings'}</h2></div><a class="link" href="${href({v:'flavors'})}">${teaseFlav?'See the Full Menu':'See All Flavors'}</a></div>${teaseFlav?`<div class="menu">${teaseFlav.map(m=>{const ps=(m.sizes||[]).map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<a class="mi" style="text-decoration:none;color:inherit" href="${href({v:'flavors'})}">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length?`<span class="from">From ${money(Math.min(...ps))}</span>`:''}</div></a>`}).join('')}</div>`:`<div class="flavs">${flav.slice(0,2).map(g=>flavGroup(g,8)).join('')}</div>`}${pages.length?`<div class="btns" style="margin-top:22px">${pages.slice(0,3).map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>`:''}`;
+  const H_reviews=`${revs.length?`<section class="sec band"><div class="wrap"><div class="head"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div>${revs.length>3?`<a class="link" href="${href({v:'reviews'})}">Read More</a>`:''}</div>${revHtml(revs.slice(0,3))}</div></section>`:''}`;
+  const H_faq=`${faq.length?`<section class="sec"><div class="wrap narrow"><div class="head"><div><p class="eyebrow">FAQ</p><h2>Good Questions</h2></div>${faq.length>5?`<a class="link" href="${href({v:'faq'})}">All ${faq.length} Questions</a>`:''}</div>${faqHtml(faq.slice(0,5).map(f=>({...f,g:''})))}</div></section>`:''}`;
+  const ORD=[...(Array.isArray(C.order)?C.order:[]),...'gallery about flavors reviews faq'.split(' ')].filter((k,i,a)=>a.indexOf(k)===i&&['gallery','about','flavors','reviews','faq'].includes(k));
+  const HS={gallery:H_gallery,about:H_about,flavors:H_flavors,reviews:H_reviews,faq:H_faq};
+  body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?'<p class="eyebrow">Custom Cakes & Sweet Treats</p>':''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
+${ORD.map(k=>HS[k]).join('\n')}
   ${ctaBand}`}
 
  app.innerHTML=`${head}<main id="top">${body}</main>${foot}`;
@@ -413,7 +434,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  if(lib&&LB.cat&&grid&&!homeGrid){draw();libLoad(true);const fb=[...document.querySelectorAll('#filters .fbtn')].find(b=>b.dataset.f===LB.cat);if(fb)fb.scrollIntoView({block:'nearest',inline:'center'})}
 
  // Home page photos: three for the welcome, from the gallery.
- const coverSet=new Set(covers),heroPics=(lib?G.items||[]:items).filter(x=>!coverSet.has(x.thumb||x.path)).slice(0,3),mosaic=$('mosaic');
+ const coverSet=new Set(covers),heroPics=[...(heroImg?[{path:heroImg,title:name}]:[]),...(lib?G.items||[]:items).filter(x=>!coverSet.has(x.thumb||x.path))].slice(0,3),mosaic=$('mosaic');
  const firstList=grid&&!(lib&&LB.cat)?shownList():[];
  sign([...firstList.map(x=>x.thumb||x.path),...heroPics.map(x=>x.path),...mimgs,...covers]).then(()=>{
   if(grid&&!(lib&&LB.cat))draw();fill();
