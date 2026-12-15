@@ -290,7 +290,8 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
     try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Sweet Little Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
     // Phones: Piper sits in the page header beside the menu instead of floating over the page (owner, Dec 12: floating she blocked buttons and moved while scrolling).
     const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const phone = matchMedia('(max-width:820px)').matches; const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
-      if (phone && host && host.parentNode) { if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
+      // The menu button stays first on the left (owner, Dec 14); Piper sits on the right of the Orders bar.
+      if (phone && host && host.parentNode) { if (host.id === 'abMenu') { if (b.parentNode !== host.parentNode) host.parentNode.appendChild(b); } else if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
       else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); } };
     dock(); window.addEventListener('resize', dock); setTimeout(dock, 1500);
     const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
