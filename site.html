@@ -121,12 +121,12 @@ html.hr-right .mosaic button:not(:first-child),html.hr-left .mosaic button:not(:
 html.hr-right .mosaic button:first-child,html.hr-left .mosaic button:first-child{grid-row:auto}
 @media (min-width:860px){html.hr-left .hero .wrap{grid-template-columns:1.1fr 1fr}html.hr-left .mosaic{order:-1}}
 html.hr-full .hero{position:relative;padding:0;min-height:min(78vh,680px);display:flex;align-items:flex-end;color:#fff;background:#2a2024}
-html.hr-full .hero .wrap{position:relative;z-index:1;width:100%;grid-template-columns:1fr;padding-top:120px;padding-bottom:56px}
-html.hr-full .hero .txt{max-width:640px}
+html.hr-full .hero .wrap{position:static;width:100%;grid-template-columns:1fr;padding-top:140px;padding-bottom:56px}
+html.hr-full .hero .txt{max-width:640px;position:relative;z-index:2}
 html.hr-full .hero .lead,html.hr-full .hero .eyebrow{color:#fff}
 html.hr-full .hero .btn.ghost{color:#fff;border-color:#fff}
 html.hr-full .mosaic{position:absolute;inset:0;aspect-ratio:auto;display:block;z-index:0}
-html.hr-full .mosaic button{width:100%;height:100%;border-radius:0;cursor:default}
+html.hr-full .mosaic button{display:block;width:100%;height:100%;border-radius:0;cursor:default}
 html.hr-full .mosaic button:not(:first-child){display:none}
 html.hr-full .mosaic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,12,16,.78),rgba(20,12,16,.25) 60%,rgba(20,12,16,.1))}
 .aboutwrap{display:grid;gap:26px;align-items:center}
