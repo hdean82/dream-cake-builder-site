@@ -2907,7 +2907,9 @@ const SITE_LAY=[["head","Header",[["","Template's Choice"],["center","Name Cente
  ["gal","Gallery Photos",[["","Template's Choice"],["square","Square Tiles"],["natural","Natural Shapes"],["large","Big Photos"],["tight","Photo Wall (No Gaps)"]]],
  ["btn","Buttons",[["","Template's Choice"],["solid","Solid"],["outline","Outline"],["soft","Soft Tint"]]],
  ["corner","Corners",[["","Template's Choice"],["square","Square"],["soft","Slightly Rounded"],["round","Rounded"]]],
- ["pat","Background Pattern",[["","None"],["dots","Polka Dots"],["sprinkles","Sprinkles"],["stripes","Stripes"],["gingham","Gingham"],["hearts","Hearts"]]]];
+ ["pat","Background Pattern",[["","None"],["dots","Polka Dots"],["sprinkles","Sprinkles"],["stripes","Stripes"],["gingham","Gingham"],["hearts","Hearts"]]],
+ ["hph","Home Page Photo Style",[["","Template's Choice"],["arch","Arch"],["circle","Circle"],["blob","Soft Blob"],["polaroid","Polaroid"],["frame","Offset Frame"],["stack","Stacked Card"]]],
+ ["aph","About Photo Style",[["","Template's Choice"],["arch","Arch"],["circle","Circle"],["blob","Soft Blob"],["polaroid","Polaroid"],["frame","Offset Frame"],["stack","Stacked Card"]]]];
 function siteLayHtml(){const W=siteCfg(),L=W.lay||{};
  return `<div class="card"><h3>Layout</h3><p class="hint" style="margin:0 0 8px">Mix and match with any template. Background patterns show softly in your tinted sections.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 12px">${SITE_LAY.map(([k,l,o])=>`<div class="field" style="margin:0"><label for="wsl-${k}">${l}</label><select id="wsl-${k}" data-wsl="${k}">${o.map(([v,t])=>`<option value="${v}"${(L[k]||"")===v?" selected":""}>${t}</option>`).join("")}</select></div>`).join("")}</div></div>`}
 const SITE_COLS=[["accent","Main Color","Buttons, links and highlights","#c12c7e"],["ink","Text Color","","#33262a"],["bg","Page Background","","#fffaf9"],["band","Section Background","The tinted bands between sections","#fdf1f5"]];
