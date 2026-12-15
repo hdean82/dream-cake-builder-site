@@ -67,16 +67,16 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:
 <div class="frame phone" id="frame"><iframe id="f" title="Template preview"></iframe></div><p class="note">Tap around inside the preview. It works like the real website.</p></div></div>
 <script>
 {
-const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine bakery.',['#fdf1f3','#f7d9de','#8a6a2f','#33262a']],
+const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine bakery.',['#fdf1f3','#f7d9de','#775b29','#33262a']],
  ['classic','Classic','Centered and simple, in your own Order Form colors and fonts.',['#ffffff','#f3ede6','#8a6a2f','#33262a']],
  ['editorial','Editorial','One big photo beside your welcome, magazine style.',['#ffffff','#efe8e2','#8a6a2f','#33262a']],
  ['soft','Soft','Gentle tinted bands in your own colors.',['#f6efe6','#efe3d4','#8a6a2f','#33262a']],
- ['modern','Modern','Bold big type, black and white with hot pink.',['#ffffff','#111111','#e4407b','#f4f4f4']],
- ['whimsy','Whimsy','Playful sprinkles, sky blue and lemon. Great for kids’ cakes.',['#e6f6ff','#fff2b8','#e83e8c','#3a2d4a']],
- ['rustic','Rustic','Warm cream and kraft tones with a classic serif.',['#faf6ef','#e8d8c0','#8b5e3c','#3b2f26']],
+ ['modern','Modern','Bold big type, black and white with hot pink.',['#ffffff','#111111','#c61c59','#f4f4f4']],
+ ['whimsy','Whimsy','Playful sprinkles, sky blue and lemon. Great for kids’ cakes.',['#e6f6ff','#fff2b8','#d0196d','#3a2d4a']],
+ ['rustic','Rustic','Warm cream and kraft tones with a classic serif.',['#faf6ef','#e8d8c0','#7d5436','#3b2f26']],
  ['minimal','Minimal','Lots of white space and thin lines. Lets the cakes talk.',['#ffffff','#f6f6f6','#1d1d1f','#d9d9d9']],
  ['luxe','Luxe','Dark and dramatic with gold. Perfect for weddings.',['#1c1618','#2d2427','#d4af6a','#f4ece6']],
- ['pastel','Pastel','Candy lavender and mint with soft corners.',['#f3eaff','#d9f5ec','#9b59c9','#4a3a4f']]];
+ ['pastel','Pastel','Candy lavender and mint with soft corners.',['#f3eaff','#d9f5ec','#8f46c3','#4a3a4f']]];
 const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shop=(new URLSearchParams(location.search).get('shop')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 let cur=T[0][0],mode='phone';
