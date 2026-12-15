@@ -5935,15 +5935,9 @@ document.addEventListener("click",e=>{
    galBill(n?{action:"gallery-set",qty:v}:{action:"gallery-checkout",qty:1}).then(j=>{if(j.url){location.href=j.url;return}toast(v>n?"Extra Gallery Space added":v===0?"Add-on canceled at the end of this billing month":"Extra Gallery Space updated",true);galLoad(true)}).catch(e=>{b.disabled=false;toast(e.message)});break}
   case"wsOrd":{const o=siteOrder(),i=+b.dataset.i,j=i+(+b.dataset.v);if(j<0||j>=o.length)break;[o[i],o[j]]=[o[j],o[i]];siteCfg().order=o;save();render();break}
   case"pwGo":{PW.vibe=(($("pwVibe")||{}).value||"").slice(0,300);pwRun();break}
-<<<<<<< Updated upstream
   case"pwUse":{const d=PW.data,W=siteCfg();if(!d)break;W.tagline=d.tagline;W.intro=d.intro;W.about=d.about;save();render();toast("Penny's words are in your editor. Fill in any [brackets], then tap Save.",true);break}
   case"pwFaq":{const d=PW.data,W=siteCfg();if(!d)break;const have=new Set(W.faq.map(f=>String(f.q).toLowerCase()));(d.faq||[]).forEach(f=>{if(!have.has(f.q.toLowerCase())&&W.faq.length<80)W.faq.push({g:f.g||"",q:f.q,a:f.a})});save();render();toast("Questions added. See them in the Questions tab.",true);break}
   case"pwStyle":{const d=PW.data;if(!d)break;siteCfg().style=d.style;save();render();toast("Template changed",true);break}
-=======
-  case"pwUse":{const d=PW.data,W=siteCfg();if(!d)break;snap();W.tagline=d.tagline;W.intro=d.intro;W.about=d.about;save();render();toast("Piper's words are on your website. Fill in any [brackets].",true);break}
-  case"pwFaq":{const d=PW.data,W=siteCfg();if(!d)break;snap();const have=new Set(W.faq.map(f=>String(f.q).toLowerCase()));(d.faq||[]).forEach(f=>{if(!have.has(f.q.toLowerCase())&&W.faq.length<80)W.faq.push({g:f.g||"",q:f.q,a:f.a})});save();render();toast("Questions added. See them in the Questions tab.",true);break}
-  case"pwStyle":{const d=PW.data;if(!d)break;snap();siteCfg().style=d.style;save();render();toast("Template changed",true);break}
->>>>>>> Stashed changes
   case"suCopy":{const t=(WSU.list||[]).filter(x=>!x.unsubscribed_at).map(x=>x.email).join(", ");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(`${WSU.list.length} emails copied`,true)).catch(()=>toast("Couldn't copy. Try Download instead"));break}
   case"suCsv":{const rows=[["First Name","Email","Joined"],...(WSU.list||[]).filter(x=>!x.unsubscribed_at).map(x=>[x.first_name||"",x.email,String(x.created_at).slice(0,10)])];const csv=csvText(rows);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="email-signups.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);break}
   case"suDel":{if(!confirm("Remove this email from your list?"))break;api(`/rest/v1/shop_site_signups?id=eq.${encodeURIComponent(b.dataset.v)}`,{method:"DELETE"}).then(()=>{WSU.list=WSU.list.filter(x=>x.id!==b.dataset.v);render();toast("Removed",true)}).catch(()=>toast("Couldn't remove. Try again"));break}
