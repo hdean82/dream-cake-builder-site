@@ -306,7 +306,8 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     if (o.kind === "Quote" && o.issued && ls && ls.status === "sent" && ls.sent && !(o.approval && o.approval.status) &&
         addDaysIso(ls.sent, 3) <= day && addDaysIso(ls.sent, 6) >= day && (!o.date || o.date > day) &&
         !(+o.expiryDays > 0 && addDaysIso(o.issued, +o.expiryDays) < day)) n += +(await go("nudge"));
-    if (o.kind === "Quote" && o.issued && +o.expiryDays > 0 && !(o.approval && o.approval.status === "approved")) {
+    // Only a quote the customer was sent and has not answered can "expire". The link knows about an answer before the saved order does.
+    if (o.kind === "Quote" && o.issued && +o.expiryDays > 0 && ls && ls.status === "sent" && !(o.approval && o.approval.status)) {
       if (addDaysIso(o.issued, +o.expiryDays) === yest) n += +(await go("expired"));
     }
   }
