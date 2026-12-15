@@ -60,6 +60,7 @@ function chip(d){
  if(d.kind!=='invoice'&&d.status!=='approved')return['Waiting on You','due'];
  if(tot>0&&bal<=0.005)return['Paid in Full ✓','ok'];
  if(num(d.paid)>0)return['Balance Due','due'];
+ if(d.kind!=='invoice'&&num(d.dep)>0.005)return['Deposit Needed','due'];
  return[d.status==='approved'?'Booked':'Payment Due','due'];
 }
 function draw(P){
@@ -69,7 +70,7 @@ function draw(P){
  const card=d=>{const[c,k]=chip(d),bal=num(d.bal),open='quote.html?t='+encodeURIComponent(d.token);
   return `<div class="pdoc"><div class="pdtop"><div><b>${esc(d.title||(d.kind==='invoice'?'Invoice':'Quote'))}${d.no?' #'+esc(d.no):''}</b><small>${esc([d.event,fmt(d.date),d.item].filter(Boolean).join(' · '))}</small></div><span class="chip ${k}">${esc(c)}</span></div>
   ${num(d.total)?`<div class="pmoney"><span>Total <b>${esc(d.total)}</b></span>${num(d.paid)?`<span>Paid <b>${esc(d.paid)}</b></span>`:''}${bal>0.005?`<span>Left <b>${esc(d.bal)}</b></span>`:''}</div>`:''}
-  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">📄 ${d.kind!=='invoice'&&d.status!=='approved'&&!d.cancelled?'View & Answer':bal>0.005&&!d.cancelled?'View & Pay':'View'}</a></div></div>`};
+  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">📄 ${d.cancelled||d.status==='declined'?'View':d.kind!=='invoice'&&d.status!=='approved'?'View & Answer':bal>0.005?'View & Pay':'View'}</a></div></div>`};
  const contact=[P.phone&&`<a href="tel:${esc(P.phone.replace(/[^0-9+]/g,''))}">📞 Call</a>`,P.phone&&`<a href="sms:${esc(P.phone.replace(/[^0-9+]/g,''))}">💬 Text</a>`,P.email&&`<a href="mailto:${esc(P.email)}">✉ Email</a>`,P.slug&&`<a href="o/${encodeURIComponent(P.slug)}">🎂 Order Another Cake</a>`].filter(Boolean).join('');
  document.title=(P.biz?P.biz+' · ':'')+'Your Cake Orders';
  $('app').innerHTML=`<div class="phead">${P.logo?`<img src="${esc(P.logo)}" alt="">`:''}<div><b>${esc(P.biz||'Your Cake Artist')}</b><span>Your quotes, invoices and payments</span></div></div>
