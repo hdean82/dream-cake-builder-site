@@ -1204,6 +1204,36 @@
     "label": "Open Bakery Books",
     "href": "/shop#money"
    }
+  },
+  {
+   "id": "price-how",
+   "q": "How Do My Cake Prices Work?",
+   "a": "Your prices are base prices, set in Build Your Own (Menu Box). 1) Sizes: the price for a simple cake in each size, like a 6\" for $105. 2) Extras: give a price to anything that costs more, like a Square shape, a premium flavor or filling; it is added on top for each tier that uses it. 3) Tier Combos: a set price for stacked sizes, like 4\"+6\" for $185, used instead of adding up each size so you can charge for boards, dowels and stacking. When you add a cake to an order, the app suggests a price from all of this. Tap Use It, then raise it for the design and techniques, or add toppers and decorations as their own items. Each of those pages has a How Your Prices Work guide at the top.",
+   "go": {
+    "label": "Open Build Your Own",
+    "href": "/shop#products"
+   },
+   "cat": "money"
+  },
+  {
+   "id": "price-shapes",
+   "q": "How Do I Charge More For Square Or Shaped Cakes?",
+   "a": "Open Build Your Own, tap Edit on your cakes and find the Shapes list (add one if you don't have it). Type a price next to each shape that costs more, like Square +$40 or Heart +$25, and leave Round empty. When you pick that shape for a cake or a tier on an order, the extra is added to the suggested price, once for each tier with that shape. For carved or sculpted cakes, many artists quote each one separately.",
+   "go": {
+    "label": "Open Build Your Own",
+    "href": "/shop#products"
+   },
+   "cat": "money"
+  },
+  {
+   "id": "tier-combos",
+   "q": "How Do Tier Combo Prices Work?",
+   "a": "Open Tier Combos (under Menu Box). Tap + Add Combo, pick the sizes, top tier first like 4\"+6\", and type its base price. When an order's tiers match a combo, its price fills in as the suggested price instead of adding up each size. Flavor, filling and shape extras are still added on top, and you can add toppers or decorations as their own items. A combo is usually a little more than its sizes sold one by one, to cover boards, dowels and stacking.",
+   "go": {
+    "label": "Open Tier Combos",
+    "href": "/shop#combos"
+   },
+   "cat": "money"
   }
  ]
 }
