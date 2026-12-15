@@ -55,12 +55,22 @@ Deno.serve(async (req) => {
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 
   try {
-    const auth = await user.auth.getUser(bearer.slice(7));
-    const uid = auth.data.user?.id;
-    if (auth.error || !uid) return respond(401, { error: "Sign in first" });
-    const biz = await admin.from("shop_businesses").select("id").eq("owner_id", uid).maybeSingle();
-    if (!biz.data) return respond(409, { error: "Open Orders once while signed in, then try again" });
-    const bid = biz.data.id;
+    // Our own server jobs (x-cron-secret, never from a browser) may act for one named shop, so Claude can connect an address for the owner.
+    const given = String(req.headers.get("x-cron-secret") || "");
+    const cron = !origin && given.length >= 32 && /^[0-9a-f-]{36}$/.test(String(p?.shop || "")) && (await admin.rpc("shop_check_cron_secret", { p_secret: given })).data === true;
+    let bid: string;
+    if (cron) {
+      const b = await admin.from("shop_businesses").select("id").eq("id", p.shop).maybeSingle();
+      if (!b.data) return respond(404, { error: "No such shop" });
+      bid = b.data.id;
+    } else {
+      const auth = await user.auth.getUser(bearer.slice(7));
+      const uid = auth.data.user?.id;
+      if (auth.error || !uid) return respond(401, { error: "Sign in first" });
+      const biz = await admin.from("shop_businesses").select("id").eq("owner_id", uid).maybeSingle();
+      if (!biz.data) return respond(409, { error: "Open Orders once while signed in, then try again" });
+      bid = biz.data.id;
+    }
     const cur = (await admin.from("shop_site_domains").select("*").eq("business_id", bid).maybeSingle()).data;
     const action = String(p?.action || "get");
 

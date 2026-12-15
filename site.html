@@ -157,7 +157,9 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  if(C.style==='editorial'||C.style==='soft')document.documentElement.classList.add('st-'+C.style);
  const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
  // Extra pages (?page=N): the artist's own text pages, opened from the top menu.
- const QP=new URLSearchParams(location.search),pages=Array.isArray(C.pages)?C.pages.filter(g=>g&&g.t&&g.b):[],pgN=Math.trunc(+QP.get('page')||0),pg=pgN>=1&&pages[pgN-1]?pages[pgN-1]:null;
+ const QP=new URLSearchParams(location.search),pages=Array.isArray(C.pages)?C.pages.filter(g=>g&&g.t&&g.b):[],sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''),oldP=sl(QP.get('p')).slice(0,60),pIdx=oldP?pages.findIndex(g=>sl(g.t)===oldP):-1,pgN=pIdx>=0?pIdx+1:Math.trunc(+QP.get('page')||0),pg=pgN>=1&&pages[pgN-1]?pages[pgN-1]:null;
+ // An old page address (?p=faq, from the artist's last website): show the matching page, or scroll to the matching part.
+ if(oldP)try{history.replaceState(null,'',pg?(OWN?`/?page=${pgN}`:`?shop=${encodeURIComponent(slug)}&page=${pgN}`):(OWN?'/':`?shop=${encodeURIComponent(slug)}`))}catch{}
  const homeHref=OWN?'/':`?shop=${encodeURIComponent(slug)}`,pgHref=i=>OWN?`/?page=${i+1}`:`?shop=${encodeURIComponent(slug)}&page=${i+1}`,hp=pg?homeHref:'';
  // Page text: ## heading, - list item (words before a colon in bold), blank line = new paragraph. Everything is escaped first.
  const md=t=>{const out=[];let list=null,para=[];const flush=()=>{if(para.length){out.push(`<p>${para.join('<br>')}</p>`);para=[]}if(list){out.push(`<ul class="pgul">${list.join('')}</ul>`);list=null}};
@@ -204,6 +206,10 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  else if(items.length){const evs=[...new Set(items.map(x=>String(x.event||'').trim()).filter(Boolean))];
   if(evs.length>1&&items.length>6){$('filters').hidden=false;$('filters').innerHTML=[['','All'],...evs.slice(0,12).map(e=>[e,e])].map(([v,l])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join('')}
   draw()}
+ if(oldP&&!pg){const al=oldP.replace(/^misc-/,'miscellaneous-'),cat=lib&&(G.cats||[]).find(c=>{const k=sl(c.name);return k===al||al.startsWith(k+'-')||k.startsWith(al+'-')});
+  if(cat){LB.cat=cat.name;libLoad(true)}
+  const want=cat?'gallery':[[/^(faq|questions)/,'faq'],[/^contact/,'contact'],[/^(order|request)/,'order'],[/^(about|meet)/,'about'],[/^(portfolio|gallery|cakes?$)/,'gallery'],[/^(sweet-words|reviews?|testimonials)/,'reviews'],[/^menu/,'menu'],[/^flavou?r/,'flavors'],[/^(privacy|polic|terms)/,'policies']].reduce((a,[r,id])=>a||(r.test(oldP)?id:''),'');
+  const el=want&&$(want);if(el)setTimeout(()=>el.scrollIntoView(),60)}
  const first=lib?LB.list[0]:items[0];
  sign([...(lib?LB.list.map(x=>x.thumb||x.path):items.map(x=>x.path)),...mimgs,...(first&&C.style==='editorial'?[first.path]:[])]).then(()=>{draw();
    document.querySelectorAll('[data-mimg]').forEach(im=>{const u=urls[im.dataset.mimg];if(u){im.src=u;im.style.visibility=''}else im.parentNode.remove()});

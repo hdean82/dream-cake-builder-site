@@ -19,8 +19,9 @@ function cookie(req, name) {
 }
 const go = (url, ...cookies) => {
   const h = new Headers({ Location: url, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  const status = typeof cookies[cookies.length - 1] === 'number' ? cookies.pop() : 302;
   for (const c of cookies) if (c) h.append('Set-Cookie', c);
-  return new Response(null, { status: 302, headers: h });
+  return new Response(null, { status, headers: h });
 };
 // the token cookie is HttpOnly so page scripts can never read it; dcb_team_ui only says "show the Orders links"
 const keyCookie = tok => `dcb_team=${tok}; Path=/; Max-Age=${YEAR}; Secure; HttpOnly; SameSite=Lax`;
@@ -87,7 +88,11 @@ async function artistSite(host, url, request, env, next) {
   const shop = await hostShop(host);
   if (shop === undefined) return plain('This website is taking a moment. Please try again shortly.', 503);
   if (!shop || !/^[a-z0-9-]{2,60}$/.test(shop.slug || '')) return plain('This web address is not connected to a website yet.', 404);
-  if (path !== '/') return go('/');
+  if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+  if (path === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${host}/</loc></url></urlset>\n`, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+  // Old page addresses (like /faq.html or /party-cakes.html from the artist's last website) land on the matching part of this one.
+  if (path !== '/') { const m = /^\/([a-z0-9-]{1,60})(?:\.html?)?\/?$/i.exec(path); return go(m && m[1].toLowerCase() !== 'index' ? '/?p=' + m[1].toLowerCase() : '/', null, 301); }
+  const pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : '';
   const res = await env.ASSETS.fetch(new Request(new URL('/site', url), { headers: { Accept: 'text/html' } }));
   if (!res.ok) return plain('This website is taking a moment. Please try again shortly.', 503);
   const name = String(shop.business || 'Custom Cakes').slice(0, 80), title = `${name} · Custom Cakes`;
@@ -96,7 +101,7 @@ async function artistSite(host, url, request, env, next) {
   const out = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
-    .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/"><link rel="canonical" href="https://${at(host)}/">`, { html: true }); } })
+    .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/${pq}"><link rel="canonical" href="https://${at(host)}/${pq}">`, { html: true }); } })
     .transform(new Response(res.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
   out.headers.set('Content-Security-Policy', SITE_CSP);
   out.headers.set('X-Content-Type-Options', 'nosniff');
