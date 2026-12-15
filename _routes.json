@@ -87,7 +87,8 @@
     "/favicon.ico",
     "/apple-touch-icon.png",
     "/site-icon",
-    "/site.webmanifest"
+    "/site.webmanifest",
+    "/app-version"
   ],
   "exclude": []
 }

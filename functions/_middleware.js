@@ -221,11 +221,16 @@ export async function onRequest({ request, next, env }) {
     const beta = BETA_OPEN.test(path) && tok && same(cookie(request, 'dcb_beta'), await betaFor(env));
     if (!same(cookie(request, 'dcb_team'), tok) && !beta) return go('/coming-soon', ...clear);
     const res = await next();
-    const out = new Response(res.body, res);
+    // The Orders app is told which release it is, so a tab left open for days can notice a newer one (see /app-version).
+    const ver = String(env.CF_PAGES_COMMIT_SHA || '').slice(0, 12);
+    const body = ver && /^\/shop/i.test(path) && (res.headers.get('content-type') || '').includes('text/html')
+      ? new HTMLRewriter().on('head', { element(e) { e.append(`<meta name="dcb-v" content="${ver}">`, { html: true }); } }).transform(res).body : res.body;
+    const out = new Response(body, res);
     out.headers.set('Cache-Control', 'private, no-store');
     out.headers.set('X-Robots-Tag', 'noindex');
     return out;
   }
+  if (path === '/app-version') return new Response(JSON.stringify({ v: String(env.CF_PAGES_COMMIT_SHA || '').slice(0, 12) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   if (path === '/site-icon' && request.method === 'GET') {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     return (/^[a-z0-9-]{2,60}$/.test(slug) && await shareImg(slug, true)) || next();
