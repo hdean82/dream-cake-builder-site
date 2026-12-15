@@ -184,7 +184,7 @@ if(params.get('embed')==='1')document.documentElement.classList.add('embed');
 // Demo order form (shop=demo): Sugar & Bloom Cakery from the demo website. Nothing is sent; Send shows what the artist would get.
 const DEMO=(new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase()==='demo';
 const demoRes=v=>({ok:true,json:async()=>v,clone(){return demoRes(v)}});
-const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json').then(r=>r.json());if(fn==='shop_form_info2')return demoRes(d.shop_form_info2);if(fn==='shop_reviews_public')return demoRes({reviews:[]});return demoRes(null)};
+const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());if(fn==='shop_form_info2')return demoRes(d.shop_form_info2);if(fn==='shop_reviews_public')return demoRes({reviews:[]});return demoRes(null)};
 const rpc=(fn,body)=>DEMO?demoRpc(fn):fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res({blob:b,url:URL.createObjectURL(b)}):rej(),'image/jpeg',.82)};img.src=r.result};r.readAsDataURL(file)})}

@@ -307,7 +307,7 @@ const slug=(OWN||(location.pathname.match(/\/s\/([a-z0-9-]+)/i)||[])[1]||new URL
 // Demo website (shop=demo): a built-in sample bakery with Studio cake pictures. Nothing is read from or written to any account.
 const DEMO=!OWN&&slug==='demo';let DEMOD=null;
 const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={};try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['tpl','hero','hf','bf'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
-const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.json').then(r=>r.json());const d=JSON.parse(JSON.stringify(DEMOD));
+const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());const d=JSON.parse(JSON.stringify(DEMOD));
  if(fn==='shop_gallery_page'){const g=d.gallery,q=String(body.p_q||'').toLowerCase().trim(),f=g.filter(x=>(!body.p_cat||x.cat===body.p_cat)&&(!q||(x.title+' '+x.cat).toLowerCase().includes(q)));const cats=[];g.forEach(x=>{let c=cats.find(c=>c.name===x.cat);if(!c)cats.push(c={name:x.cat,n:0,cover:x.thumb});c.n++});return{total:g.length,found:f.length,cats,items:f.slice(body.p_offset||0,(body.p_offset||0)+(body.p_limit||24))}}
  if(fn==='shop_site'){const c=d.shop_site.site;if(DS.hero)c.hero=DS.hero;if(DS.hf)c.hfont=DS.hf;if(DS.bf)c.font=DS.bf;return d.shop_site}
  if(fn==='shop_site_signup')return true;
