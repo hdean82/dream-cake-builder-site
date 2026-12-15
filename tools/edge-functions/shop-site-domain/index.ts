@@ -58,6 +58,28 @@ Deno.serve(async (req) => {
     // Our own server jobs (x-cron-secret, never from a browser) may act for one named shop, so Claude can connect an address for the owner.
     const given = String(req.headers.get("x-cron-secret") || "");
     const cron = !origin && given.length >= 32 && /^[0-9a-f-]{36}$/.test(String(p?.shop || "")) && (await admin.rpc("shop_check_cron_secret", { p_secret: given })).data === true;
+    // Every few minutes (cron, x-cron-secret): look at addresses still waiting for DNS and switch them on by themselves once Cloudflare says active.
+    if (String(p?.action) === "sweep") {
+      const ok = !origin && given.length >= 32 && (await admin.rpc("shop_check_cron_secret", { p_secret: given })).data === true;
+      if (!ok) return respond(403, { error: "forbidden" });
+      if (!ready) return respond(200, { checked: 0, ready });
+      const since = new Date(Date.now() - 14 * 864e5).toISOString(), stale = Date.now() - 30 * 60e3;
+      const rows = (await admin.from("shop_site_domains").select("*").neq("status", "active").gte("updated_at", since).order("updated_at").limit(25)).data || [];
+      let active = 0;
+      for (const row of rows) {
+        const nudge = Date.parse(row.updated_at) < stale; // ask Cloudflare to try again at most every 30 minutes
+        if (nudge) await cf("/" + encodeURIComponent(row.domain), "PATCH").catch(() => null);
+        const r = await cf("/" + encodeURIComponent(row.domain)).catch(() => null);
+        if (!r || !r.ok || !r.j?.result) continue;
+        const st = state(r.j.result.status);
+        if (st === "active") active++;
+        if (st !== row.status || nudge) {
+          const note = st === "problem" ? String(r.j.result.verification_data?.error_message || r.j.result.validation_data?.error_message || "").slice(0, 200) : "";
+          await admin.from("shop_site_domains").update({ status: st, note, updated_at: new Date().toISOString() }).eq("business_id", row.business_id).eq("domain", row.domain);
+        }
+      }
+      return respond(200, { checked: rows.length, active, ready });
+    }
     let bid: string;
     if (cron) {
       const b = await admin.from("shop_businesses").select("id").eq("id", p.shop).maybeSingle();
