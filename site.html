@@ -209,7 +209,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  if(oldP&&!pg){const al=oldP.replace(/^misc-/,'miscellaneous-'),cat=lib&&(G.cats||[]).find(c=>{const k=sl(c.name);return k===al||al.startsWith(k+'-')||k.startsWith(al+'-')});
   if(cat){LB.cat=cat.name;libLoad(true)}
   const want=cat?'gallery':[[/^(faq|questions)/,'faq'],[/^contact/,'contact'],[/^(order|request)/,'order'],[/^(about|meet)/,'about'],[/^(portfolio|gallery|cakes?$)/,'gallery'],[/^(sweet-words|reviews?|testimonials)/,'reviews'],[/^menu/,'menu'],[/^flavou?r/,'flavors'],[/^(privacy|polic|terms)/,'policies']].reduce((a,[r,id])=>a||(r.test(oldP)?id:''),'');
-  const el=want&&$(want);if(el)setTimeout(()=>el.scrollIntoView(),60)}
+  const el=want&&$(want);if(el){let moved=false;addEventListener('wheel',()=>moved=true,{once:true});addEventListener('touchmove',()=>moved=true,{once:true});[60,900,2200,4000].forEach(t=>setTimeout(()=>{if(!moved)el.scrollIntoView()},t))}}
  const first=lib?LB.list[0]:items[0];
  sign([...(lib?LB.list.map(x=>x.thumb||x.path):items.map(x=>x.path)),...mimgs,...(first&&C.style==='editorial'?[first.path]:[])]).then(()=>{draw();
    document.querySelectorAll('[data-mimg]').forEach(im=>{const u=urls[im.dataset.mimg];if(u){im.src=u;im.style.visibility=''}else im.parentNode.remove()});
