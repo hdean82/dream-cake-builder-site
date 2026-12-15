@@ -96,7 +96,7 @@
   {
    "id": "piper",
    "q": "Who Is Piper?",
-   "a": "Piper is Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She makes 3D toppers from a description. And in the Studio she can change the cake on your screen when you ask. She is an AI and still in beta, so she can be wrong or miss details. In Orders, when a quote or order is open, she can see its dates, items and amounts so she can answer questions about it, but never your customer's name or contact details. She cannot change your orders or your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day. Her friends Dot, Rosie and Penny are piping bags too.",
+   "a": "Piper is Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She designs 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio she can change the cake on your screen when you ask. She is an AI and still in beta, so she can be wrong or miss details. In Orders, when a quote or order is open, she can see its dates, items and amounts so she can answer questions about it, but never your customer's name or contact details. She cannot change your orders or your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day. Her friends Dot, Rosie and Penny are piping bags too.",
    "cat": "piper"
   },
   {
@@ -155,7 +155,7 @@
   {
    "id": "piper-toppers",
    "q": "How Do I Make A 3D Topper With Piper?",
-   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, describe what you want, and she makes a 3D topper you can place on your cake. Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
+   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, describe what you want, and she makes a digital 3D topper you can place on your cake design (it is not a physical topper). Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
    "go": {
     "label": "Open the Decor Tab",
     "tab": "decor"
