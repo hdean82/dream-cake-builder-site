@@ -82,7 +82,7 @@ async function withPreview(res, p, url) {
     const at = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     rw = rw.on('meta[property="og:image"]', { element(e) { had = true; e.setAttribute('content', p.img); } }).on('meta[name="twitter:image"]', set(0, p.img))
       .on('meta[property="og:title"]', { element() { hadT = true; } })
-      .on('head', { element(e) { e.onEndTag((end) => { if (!had) end.before(`<meta property="og:image" content="${at(p.img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${at(p.img)}">`, { html: true }); if (!hadT) end.before(`<meta property="og:title" content="${at(p.title)}"><meta property="og:description" content="${at(p.desc)}"><meta property="og:url" content="${at(url)}"><meta property="og:type" content="website">`, { html: true }); }); } });
+      .on('head', { element(e) { e.onEndTag((end) => { if (!had) end.before(`<meta property="og:image" content="${at(p.img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${at(p.img)}">`, { html: true }); if (!hadT) end.before(`<meta property="og:title" content="${at(p.title)}"><meta property="og:description" content="${at(p.desc)}"><meta property="og:url" content="${at(url)}">`, { html: true }); }); } });
   }
   const out = rw.transform(res);
   out.headers.set('Cache-Control', 'public, max-age=300');
