@@ -309,7 +309,7 @@
 
 // Owner and team devices: a "Private" menu with every locked page, so they're one tap away from anywhere on the site.
 (() => {
-  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Beta Board'], ['queue', 'Work Queue'], ['pricing', 'Pricing (Draft)'], ['https://claude.ai/artifact/XnPeWmb416pfwgLN4PQ6cM', 'Edit Studio Themes ↗']];
+  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Beta Board'], ['queue', 'Work Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
   function add() {
     if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
