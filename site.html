@@ -269,7 +269,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  if(oldP)try{history.replaceState(null,'',pg?href({page:pgN}):href({v,cat:v==='gallery'?cat0:''}))}catch{}
 
  const orderHref=showForm?href({v:'order'}):reqUrl;
- const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">Request a Cake</span><span class="sm">Order a Cake</span></a>`:'';
+ const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">Request a Cake</span><span class="sm">Order</span></a>`:'';
  const links=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['info',showContact?'Contact':'Policies',VIEWS.info]]
   .filter(x=>x[2]).map(([k,t])=>`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
   .concat(pages.map((g,i)=>g.menu!==false?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'')).join('');
