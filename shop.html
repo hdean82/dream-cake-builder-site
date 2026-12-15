@@ -5634,7 +5634,7 @@ document.addEventListener("click",e=>{
   case"cardPrint":try{document.body.classList.add("printing-card");window.print();setTimeout(()=>document.body.classList.remove("printing-card"),500)}catch(e){toast("Printing isn't available here")}break;
   case"custAllergen":{const c=S.customers.find(x=>x.id===editCust);if(!c)break;c.allergens=c.allergens||[];const v=b.dataset.v,k=c.allergens.indexOf(v);k>=0?c.allergens.splice(k,1):c.allergens.push(v);b.classList.toggle("on",k<0);b.setAttribute("aria-checked",String(k<0));save();break}
   case"payMode":{draft.payFull=b.dataset.v==="full";logEv(draft,draft.payFull?"Set to pay in full (no deposit)":"Set to deposit plus balance");save();render();break}
-  case"allergenAdd":{const el=$("al-custom"),v=(el.value||"").trim().replace(/\s+/g," ").slice(0,40).replace(/(^|\s)([a-z])/g,(m,a,c)=>a+c.toUpperCase());if(!v)break;draft.allergens=draft.allergens||[];if(!draft.allergens.some(x=>lc(x)===lc(v)))draft.allergens.push(v);render();break}
+  case"allergenAdd":{const el=$("al-custom"),v=(el.value||"").trim().replace(/\s+/g," ").slice(0,40).replace(/(^|\s)([a-z])/g,(m,a,c)=>a+c.toUpperCase());if(!v){toast("Type the allergy first");el.focus();break}draft.allergens=draft.allergens||[];if(!draft.allergens.some(x=>lc(x)===lc(v)))draft.allergens.push(v);render();break}
   case"allergen":{draft.allergens=draft.allergens||[];const v=b.dataset.v,k=draft.allergens.indexOf(v);k>=0?draft.allergens.splice(k,1):draft.allergens.push(v);b.classList.toggle("on",k<0);b.setAttribute("aria-checked",String(k<0));{const p=$("al-say");if(p){p.hidden=!draft.allergens.length;p.innerHTML=draft.allergens.length?"<b>Cake Card Will Say:</b> Does NOT contain "+esc(draft.allergens.join(", "))+".":""}}break}
   case"compose":planLoad();openCompose(b.dataset.k);break;
   case"noteOk":{const o=S.orders.find(x=>x.id===draft.id),a=o&&o.approval;if(!a)break;a.noteOk=a.at;if(draft.approval)draft.approval.noteOk=a.at;persist();render();toast("Note put away. It stays in Messages and History");break}
@@ -5783,7 +5783,7 @@ document.addEventListener("click",e=>{
   case"recX":REC=null;render();break;
   case"recAll":case"recNone":{if(!REC)break;const a=(S.accounts||[]).find(x=>x.id===REC.acct);if(!a)break;REC.tick={};if(b.dataset.a==="recAll")acctTx(a,REC.end).filter(t=>!(S.reconciled||{})[t.k]).forEach(t=>REC.tick[t.k]=1);render();break}
   case"recDone":{if(!REC)break;const a=(S.accounts||[]).find(x=>x.id===REC.acct);if(!a)break;const rid=uid();S.reconciled=S.reconciled||{};Object.keys(REC.tick||{}).forEach(k=>S.reconciled[k]=rid);S.recons=S.recons||[];S.recons.push({id:rid,acct:a.id,date:REC.end,bal:Math.round((+REC.bal)*(isLiab(a)?-1:1)*100)/100,n:Object.keys(REC.tick||{}).length});REC=null;save();render();if(typeof sprinkleBurst==="function")try{sprinkleBurst()}catch{}toast("Reconciled! Your books match the statement");break}
-  case"hlpAdd":{const v=($("hlp-pick")||{}).value;if(!v)break;S.settings.contractors=[...new Set([...(S.settings.contractors||[]),v])];save();render();break}
+  case"hlpAdd":{const v=($("hlp-pick")||{}).value;if(!v){toast("Pick a name from the list first");break}S.settings.contractors=[...new Set([...(S.settings.contractors||[]),v])];save();render();break}
   case"hlpDel":S.settings.contractors=(S.settings.contractors||[]).filter(x=>x!==b.dataset.v);save();render();break;
   case"yeDone":{S.settings.yeDone=S.settings.yeDone||{};const k=b.dataset.v;if(S.settings.yeDone[k])delete S.settings.yeDone[k];else S.settings.yeDone[k]=1;save();render();break}
   case"yeGo":monTab="expenses";EXP_NORC=true;EXP_Q="";render();break;
@@ -6460,7 +6460,7 @@ function afterCard(today){const from=addDays(today,-10);
 /* ---------- Batch job sheets ---------- */
 let JOBSEL=null;
 function jobsOpen(){const list=bakeOrders();if(!list.length){toast(`No confirmed orders in the next ${bakeDays} days`);return}
- if(!JOBSEL||!list.some(o=>JOBSEL.has(o.id)))JOBSEL=new Set(list.map(o=>o.id));
+ if(!JOBSEL||JOBSEL.size&&!list.some(o=>JOBSEL.has(o.id)))JOBSEL=new Set(list.map(o=>o.id));
  const fd=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
  const pick=list.filter(o=>JOBSEL.has(o.id));
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Job Sheets</h2><p class="hint">One page per order for the next ${bakeDays} days. Prices are left off.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
