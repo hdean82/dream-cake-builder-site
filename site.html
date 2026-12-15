@@ -304,7 +304,15 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 // On an artist's own web address the server writes the shop into <meta name="dcb-shop">, and our pages are linked in full.
 const OWN=((document.querySelector('meta[name="dcb-shop"]')||{}).content||'').trim(),HOME=OWN?'https://www.dreamcakebuilder.com':'';
 const slug=(OWN||(location.pathname.match(/\/s\/([a-z0-9-]+)/i)||[])[1]||new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
-const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+// Demo website (shop=demo): a built-in sample bakery with Studio cake pictures. Nothing is read from or written to any account.
+const DEMO=!OWN&&slug==='demo';let DEMOD=null;
+const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={};try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['tpl','hero','hf','bf'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
+const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.json').then(r=>r.json());const d=JSON.parse(JSON.stringify(DEMOD));
+ if(fn==='shop_gallery_page'){const g=d.gallery,q=String(body.p_q||'').toLowerCase().trim(),f=g.filter(x=>(!body.p_cat||x.cat===body.p_cat)&&(!q||(x.title+' '+x.cat).toLowerCase().includes(q)));const cats=[];g.forEach(x=>{let c=cats.find(c=>c.name===x.cat);if(!c)cats.push(c={name:x.cat,n:0,cover:x.thumb});c.n++});return{total:g.length,found:f.length,cats,items:f.slice(body.p_offset||0,(body.p_offset||0)+(body.p_limit||24))}}
+ if(fn==='shop_site'){const c=d.shop_site.site;if(DS.hero)c.hero=DS.hero;if(DS.hf)c.hfont=DS.hf;if(DS.bf)c.font=DS.bf;return d.shop_site}
+ if(fn==='shop_site_signup')return true;
+ return fn in d?d[fn]:null};
+const rpc=(fn,body)=>DEMO?demoRpc(fn,body).catch(()=>null):fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
 const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
 // Shops with online checkout switched on send Menu Items to the pay page; it falls back to the order form by itself.
 const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
@@ -362,7 +370,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting):msg('Website Not Found','Check the link you were given.');
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
  if(!OWN&&C.iconImg){const li=document.querySelector('link[rel="icon"]');if(li){li.removeAttribute('type');li.href='/site-icon?shop='+encodeURIComponent(slug)}}
- const tq=String(QP.get('tpl')||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
+ const tq=String(QP.get('tpl')||(DEMO&&DS.tpl)||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
  document.documentElement.classList.add('st-'+style);
  look(L,PRESET[style],C);
  const heroMode=['mosaic','right','left','full','center','text'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
@@ -473,8 +481,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else if(v==='guides'){document.title=`Cake Guides · ${name}`;
   body=`${pageHead('The Cake Know-How Club','Cake Guides','How to cut your cake into party pieces, and what holds a tiered cake up. Tap through the steps.')}<section class="sec"><div class="wrap narrow"><div class="gtabs" role="tablist"><button type="button" data-guide="cutting" role="tab">How to Cut Your Cake</button><button type="button" data-guide="supports" role="tab">Tiered Cake Supports</button></div><div class="sheet" id="guide"></div></div></section>${ctaBand}`}
  else if(v==='order'){document.title=`Request a Cake · ${name}`;
-  body=`${pageHead('Order Request','Request a Cake','Share your celebration details, and you’ll get a personal quote once the date is checked.')}<section class="sec"><div class="wrap narrow"><div id="formBox"><p class="muted" id="fbWait" style="font-size:15px;padding:30px 0;text-align:center">Loading the order form…</p></div><p class="muted" style="font-size:15px;margin-top:14px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.${VIEWS.orders?` Already ordered? <a href="${href({v:'orders'})}">See My Orders</a>.`:''}</p></div></section>`}
- else{document.title=`${name} · Custom Cakes`;
+  body=`${pageHead('Order Request','Request a Cake','Share your celebration details, and you’ll get a personal quote once the date is checked.')}<section class="sec"><div class="wrap narrow"><div id="formBox"><p class="muted" id="fbWait" style="font-size:15px;padding:30px 0;text-align:center">Loading the order form…</p></div>${DEMO?'':`<p class="muted" style="font-size:15px;margin-top:14px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.${VIEWS.orders?` Already ordered? <a href="${href({v:'orders'})}">See My Orders</a>.`:''}</p>`}</div></section>`}
+ else{document.title=`${name} · Custom Cakes${AREA?' in '+AREA:''}`;
   const btns=`<div class="btns">${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`;
   const teaseFlav=menu.length?menu.slice(0,3):null,aboutShort=about.length>320?about.slice(0,about.lastIndexOf(' ',300)).trim()+'…':about;
   const H_gallery=`${lib&&cats.length>1?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Browse the Cakes</h2></div><a class="link" href="${href({v:'gallery'})}">See all ${G.total.toLocaleString()}</a></div><div class="tiles">${cats.slice(0,8).map(c=>`<a class="tile" href="${href({v:'gallery',cat:c.name})}"><div class="ph">${c.cover?`<img data-cover="${esc(c.cover)}" alt="" loading="lazy" style="visibility:hidden">`:''}</div><b>${esc(c.name)}</b><small>${c.n.toLocaleString()} photos</small></a>`).join('')}</div></div></section>`
@@ -507,7 +515,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  dr.addEventListener('click',e=>{if(e.target.closest('[data-close]')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false');mo.focus()}});
  // Visitor counts for the artist (Orders > Your Website > Visitors). Nothing personal is sent; previews (?tpl=) are not counted.
  const tplPreview=!!QP.get('tpl');
- function hit(keys){if(tplPreview)return;try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
+ function hit(keys){if(tplPreview||DEMO)return;try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
  {const k=[],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit')}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k)}
  // Announcement pop-up: once per visitor for each announcement.
  if(ann&&ann.pop&&!tplPreview){const ak='dcbann:'+slug+':'+ann.t.length+':'+ann.t.slice(0,20);let seen=false;try{seen=!!localStorage.getItem(ak);localStorage.setItem(ak,'1')}catch{}
@@ -560,14 +568,15 @@ ${ORD.map(k=>HS[k]).join('\n')}
   const draw=()=>{const g=Math.trunc(+inp.value||0);if(!g){out.innerHTML=`<div class="servlist">${L.map(x=>`<div class="servrow"><span><b>${esc(x.n)}</b><small>Serves about ${x.s}</small></span>${+x.p?`<em>From ${money(x.p)}</em>`:''}</div>`).join('')}</div>`;return}
    const fit=L.filter(x=>x.s>=g),best=fit.slice(0,3);out.innerHTML=best.length?`<p class="servmsg">For <b>${g}</b> guests, these sizes fit:</p><div class="servlist">${best.map((x,i)=>`<div class="servrow${i?'':' best'}"><span><b>${esc(x.n)}</b><small>Serves about ${x.s}${i?'':' · Best fit'}</small></span>${+x.p?`<em>From ${money(x.p)}</em>`:''}</div>`).join('')}</div>${S.accepting?`<a class="btn" style="margin-top:16px" href="${orderHref}">Request a Cake for ${g} Guests</a>`:''}`:`<p class="servmsg">That’s a big party! Ask about a larger cake or extra sheet cakes when you request your cake.</p>${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}`};
   inp.addEventListener('input',draw);draw()}
- if(v==='order'){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';{const qd=(QP.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/);if(qd)sc.dataset.date=qd[0]}$('formBox').appendChild(sc)}
+ if(v==='order'&&DEMO){$('formBox').innerHTML=`<div class="demoform"><p class="eyebrow">On Your Real Website</p><h3>Your Order Form Goes Here</h3><p class="muted">Customers pick their date, servings, flavors and design, add inspiration photos, and send it straight to your Orders inbox. You quote, they approve and pay online.</p><a class="btn" href="https://www.dreamcakebuilder.com/pricing.html">Start My Free Trial</a></div>`}
+ else if(v==='order'){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';{const qd=(QP.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/);if(qd)sc.dataset.date=qd[0]}$('formBox').appendChild(sc)}
 
  // Photos are private files, shown through day-long signed links.
  // Signed links are kept in this browser for most of their day, so coming back shows photos straight from the browser's cache.
  const urls={},SC=(()=>{try{const o=JSON.parse(localStorage.getItem('dcb-su')||'{}'),t=Date.now()+72e5,k={};for(const p in o)if(Array.isArray(o[p])&&o[p][1]>t)k[p]=o[p];return k}catch{return{}}})();
  for(const p in SC)urls[p]=SC[p][0];
  const saveSC=()=>{try{const e=Object.entries(SC).sort((a,b)=>b[1][1]-a[1][1]).slice(0,1500);localStorage.setItem('dcb-su',JSON.stringify(Object.fromEntries(e)))}catch{}};
- const sign=ps=>{const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path){urls[x.path]=SB+'/storage/v1'+x.signedURL;SC[x.path]=[urls[x.path],Date.now()+864e5-6e4]}});saveSC()}).catch(()=>{})};
+ const sign=ps=>{if(DEMO){ps.forEach(p=>{if(p&&String(p).startsWith('demo/'))urls[p]='/assets/home/cakes/'+String(p).slice(5).replace(/[^a-z0-9_-]/gi,'')+'.webp'});return Promise.resolve()}const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path){urls[x.path]=SB+'/storage/v1'+x.signedURL;SC[x.path]=[urls[x.path],Date.now()+864e5-6e4]}});saveSC()}).catch(()=>{})};
  const fill=()=>{document.querySelectorAll('[data-mimg],[data-cover]').forEach(im=>{const k=im.dataset.mimg||im.dataset.cover,u=urls[k];if(u){im.src=u;im.style.visibility=''}else if(im.dataset.mimg)im.parentNode.remove()})};
  const mimgs=[...document.querySelectorAll('[data-mimg]')].map(i=>i.dataset.mimg),covers=[...document.querySelectorAll('[data-cover]')].map(i=>i.dataset.cover);
 
@@ -609,7 +618,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  async function show(i){const L=shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open];if(!urls[x.path])await sign([x.path]);
   $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||'Cake';lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?'A Grown-Up Celebration Cake':`${esc(x.title||'Custom Cake')}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
-  const o=$('lbO');o.hidden=!S.accepting;o.href=`${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${urls[x.thumb||x.path]?`&img=${encodeURIComponent(urls[x.thumb||x.path])}`:''}`;
+  const o=$('lbO');o.hidden=!S.accepting||DEMO;o.href=`${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${urls[x.thumb||x.path]?`&img=${encodeURIComponent(urls[x.thumb||x.path])}`:''}`;
   $('lbP').hidden=$('lbN').hidden=L.length<2;lb.classList.add('on');$('lbX').focus()}
  $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=shownList()[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});
   async function showOne(p,title){if(!urls[p])await sign([p]);$('lbImg').src=urls[p]||'';lb.classList.remove('veil');$('lbCap').textContent=title||'';$('lbP').hidden=$('lbN').hidden=true;$('lbO').hidden=true;open=-1;lb.classList.add('on');$('lbX').focus()}
@@ -625,6 +634,37 @@ ${ORD.map(k=>HS[k]).join('\n')}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();if(dr.classList.contains('on')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false')}}
   if(lb.classList.contains('on')&&open>=0){if(e.key==='ArrowLeft')show(open-1);if(e.key==='ArrowRight')$('lbN').click()}});
 })();
+
+
+// Demo website: a bar across the bottom ("Demo Website · Made With Dream Cake Builder") and a Try It panel that
+// switches the template, welcome arrangement and fonts, so visitors can see what their own website could look like.
+if(typeof DEMO!=='undefined'&&DEMO){
+ const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
+ const st=document.createElement('style');st.textContent=`.demobar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);padding:8px 10px 8px 14px;border-radius:12px;background:#2e1a26;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);font:500 13.5px/1.3 system-ui,sans-serif}
+.demobar b{font-weight:700}.demobar a,.demobar button{font:600 13px system-ui,sans-serif;border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}.demobar .go{background:#e44a92;border-color:#e44a92}
+.demopanel{position:fixed;right:12px;bottom:76px;z-index:61;width:min(320px,calc(100% - 24px));max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:#fff;color:#2e1a26;border:1px solid #ead7df;box-shadow:0 10px 30px rgba(0,0,0,.2);font:14px system-ui,sans-serif}
+.demopanel[hidden]{display:none}.demopanel h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}.demopanel p{margin:0 0 10px;color:#7a5f6c;font-size:12.5px}.demopanel label{display:block;margin:10px 0 4px;font-weight:600;font-size:12.5px}.demopanel select{width:100%;padding:8px;border:1px solid #e3cfd8;border-radius:8px;font:14px system-ui,sans-serif;background:#fff}
+.demopanel .row{display:flex;gap:6px;margin-top:12px}.demopanel .row button{flex:1;padding:8px;border-radius:8px;border:1px solid #e3cfd8;background:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
+.demoform{padding:28px 22px;border:1px dashed var(--line,#e3cfd8);border-radius:var(--rs,8px);text-align:center;background:var(--card,#fff)}.demoform h3{font-family:var(--hfont);font-size:26px;margin:4px 0 8px}.demoform p{max-width:520px;margin:0 auto 16px}
+@media(max-width:600px){.demobar span.t{width:100%;text-align:center}}`;document.head.appendChild(st);
+ const TN={boutique:'Boutique (Blush & Gold)',classic:'Classic',editorial:'Editorial (Big Photo)',soft:'Soft (Tinted Bands)',modern:'Modern (Bold & Bright)',whimsy:'Whimsy (Sprinkles)',rustic:'Rustic (Warm & Cozy)',minimal:'Minimal (Clean & Quiet)',luxe:'Luxe (Black & Gold)',pastel:'Pastel (Candy Colors)'};
+ const HM=[['','Template’s Choice'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Full Photo'],['center','Centered Words'],['mosaic','Photo Collage'],['text','Words Only']];
+ const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','DM Serif Display','Great Vibes','Pacifico','Fredoka','Quicksand','Jost','Inter','Nunito','Poppins','Montserrat'];
+ const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('');
+ const bar=document.createElement('div');bar.className='demobar';bar.innerHTML='<span class="t">✨ <b>Demo Website</b> · Made With Dream Cake Builder</span><button type="button" id="demoTry">🎨 Try It</button><a class="go" href="https://www.dreamcakebuilder.com/pricing.html">Make Mine Free →</a>';
+ const pn=document.createElement('div');pn.className='demopanel';pn.hidden=true;pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in.</p>
+  <label for="dTpl">Template</label><select id="dTpl">${opt(Object.entries(TN),DS.tpl||'boutique')}</select>
+  <label for="dHero">Top of the Home Page</label><select id="dHero">${opt(HM,DS.hero)}</select>
+  <label for="dHf">Heading Font</label><select id="dHf">${opt(FN.map(f=>[f,f||'Template’s Choice']),DS.hf)}</select>
+  <label for="dBf">Text Font</label><select id="dBf">${opt(FN.map(f=>[f,f||'Template’s Choice']),DS.bf)}</select>
+  <div class="row"><button type="button" id="dReset">Start Over</button><button type="button" id="dClose">Close</button></div>`;
+ document.body.append(bar,pn);
+ const go=()=>{const o={tpl:pn.querySelector('#dTpl').value,hero:pn.querySelector('#dHero').value,hf:pn.querySelector('#dHf').value,bf:pn.querySelector('#dBf').value};try{sessionStorage.setItem('dcb-demo',JSON.stringify(o));sessionStorage.setItem('dcb-demo-open','1')}catch{}const u=new URL(location.href);['tpl','hero','hf','bf'].forEach(k=>u.searchParams.delete(k));location.replace(u.href)};
+ pn.addEventListener('change',go);
+ bar.querySelector('#demoTry').onclick=()=>{pn.hidden=!pn.hidden};pn.querySelector('#dClose').onclick=()=>{pn.hidden=true;try{sessionStorage.removeItem('dcb-demo-open')}catch{}};
+ pn.querySelector('#dReset').onclick=()=>{try{sessionStorage.removeItem('dcb-demo')}catch{}const u=new URL(location.href);['tpl','hero','hf','bf'].forEach(k=>u.searchParams.delete(k));location.replace(u.href)};
+ try{if(sessionStorage.getItem('dcb-demo-open'))pn.hidden=false}catch{}
+}
 }
 </script>
 </body>
