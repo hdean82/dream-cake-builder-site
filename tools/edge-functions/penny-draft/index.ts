@@ -60,7 +60,9 @@ Rules for the message:
 - Never sign with a name: not Penny, not Piper, not a made-up name. End with a short closing line and stop (the artist's own footer adds their name), unless the draft already ends with a signature, in which case keep theirs.
 - Write dates and times the way a person would (Monday, December 21 and 2 PM), never 2026-12-21 or 14:00. The same goes for your why note.
 - Keep every {{PLACEHOLDER}} exactly as written (for example {{FIRST}} or {{CUSTOMER}}) and every web address exactly, character for character; they are filled in later.
-- Use only facts from the ORDER, the DRAFT and your lookups: never invent prices, dates, times, flavors, discounts, deadlines, policies or promises. If the message needs a fact you do not have, leave a clear gap like [pickup time].
+- Use only facts from the ORDER, the DRAFT and your lookups: never invent prices, dates, times, flavors, discounts, deadlines, policies or promises. If the message needs a fact you do not have, leave a clear gap like [pickup time] in the exact spot it belongs, and never write that a gap is confirmed, attached or below. Use no gap for a fact the ORDER already gives.
+- The time on the order is the pickup or delivery time, not the time of the party. Never call it the time of their event.
+- For a refund, say only what the artist said and the amount paid. Never say how or when the money goes back unless the draft or request says it.
 - Amounts and dates must match the ORDER exactly. If the order shows a balance, a deposit owed or a payment schedule and the message is about money, state the amount and the date it is due when the order gives one.
 - If the draft is a template, keep its purpose. If the artist gave a request, follow it. If neither says what the message is for, write the most useful next message for this order: a payment reminder when money is owed and the event is close, pickup or delivery details when the event is within a few days and it is paid, a check-in when a quote has had no answer, otherwise a short friendly update.
 - Never say a cake is safe for an allergy. Never ask the customer for card numbers or passwords.

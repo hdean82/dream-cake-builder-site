@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "items": [
   {
    "id": "sign-in",
@@ -56,9 +56,25 @@
    "cat": "start"
   },
   {
+   "id": "community",
+   "q": "What Is The Community, And Can I Edit My Post?",
+   "a": "The Community is a set of boards for artists: share cakes, swap tips, talk pricing and ask for help. Tap + New Post to start. Your first post is checked by our team before it goes live. To change a post of yours, open it and tap Edit, then Save Changes. It will say Edited next to your name. Replies can't be edited yet, but you can delete one and write it again.",
+   "go": {
+    "label": "Open the Community",
+    "href": "/community"
+   },
+   "cat": "start"
+  },
+  {
    "id": "data",
    "q": "Where Is My Data Saved, And Can I Back It Up?",
    "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Business Settings under Your Data and keep it somewhere safe.",
+   "cat": "start"
+  },
+  {
+   "id": "delete-account",
+   "q": "How Do I Delete My Account?",
+   "a": "Email support@dreamcakebuilder.com from the email address you sign in with and ask us to delete your account. Deleting can't be undone, so first save anything you want to keep: copy a backup in Business Settings under Your Data, and download your books from Bakery Books, then Reports.",
    "cat": "start"
   },
   {
@@ -266,11 +282,17 @@
   {
    "id": "studio-layers",
    "q": "How Do I Undo Something Or Find A Piece On The Cake?",
-   "a": "Undo and Redo are at the top of the Studio. The Layers tab lists everything on the cake, top tier first: tap a row to go to it, and use the eye to hide or show it. History there shows every change, newest first, and tapping one takes you back to just before it.",
+   "a": "Undo and Redo are at the top of the Studio. The Layers tab lists everything on the cake, top tier first: tap a row to go to it, and use the eye to hide or show it. History there shows every change, newest first, and tapping one takes you back to just before it. Undo is only for changes to the cake on your screen. It does not bring back a cake you deleted from your Cake Box.",
    "go": {
     "label": "Open the Layers Tab",
     "tab": "layers"
    },
+   "cat": "studio"
+  },
+  {
+   "id": "cake-deleted",
+   "q": "Can I Get Back A Cake I Deleted From My Cake Box?",
+   "a": "No, deleting a cake from your Cake Box can't be undone, and it goes from your other devices too. Two things can still help: if that cake is still open in the Studio, tap Save to keep it again, and if you attached the design to an order, open that order and the design is still on it.",
    "cat": "studio"
   },
   {
@@ -468,6 +490,16 @@
    "cat": "money"
   },
   {
+   "id": "free-cake",
+   "q": "How Do I Record A Cake I Gave Away For Free?",
+   "a": "Open the order, go to Payments and tap Record Payment, then Mark the Rest Complimentary. The balance goes to zero, and the amount you gave away does not count as sales or money received in your Bakery Books reports. If they paid part of it, record that payment first, then mark the rest.",
+   "go": {
+    "label": "Open Orders & Quotes",
+    "href": "/shop#orders"
+   },
+   "cat": "money"
+  },
+  {
    "id": "deposit-full",
    "q": "Can A Customer Pay In Full Instead Of A Deposit?",
    "a": "Yes. On the order, How They Pay lets you choose Deposit + Balance or Pay In Full. With Pay In Full the invoice and the customer link ask for the whole amount at once. A payment plan with more payments is under More Options.",
@@ -612,10 +644,20 @@
   {
    "id": "import-customers",
    "q": "Can I Bring In My Existing Customers?",
-   "a": "Yes. In Orders, open Customers and choose Import Customers.",
+   "a": "Yes. In Orders, open Customers and choose Import Customers, then pick a CSV file from your old software or a spreadsheet. The same window also brings in past orders, supplies and recipes: tap the one you want at the top.",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
+   },
+   "cat": "customers"
+  },
+  {
+   "id": "import-recipes",
+   "q": "Can I Bring In My Recipes, Ingredients Or Past Orders?",
+   "a": "Yes, from a spreadsheet saved as a CSV file (in Excel or Google Sheets, use File, then Download or Save As, then CSV). In Orders, open Recipe Box and tap Import Recipes. For recipes, use one row per ingredient with the recipe name repeated on each row. Amounts like 1 1/2 are fine. In the same window you can switch to Customers, Past Orders & Invoices, or Supplies & Ingredients. Check that each column matches, then tap Import.",
+   "go": {
+    "label": "Open the Recipe Box",
+    "href": "/shop#recipes"
    },
    "cat": "customers"
   },
@@ -708,6 +750,12 @@
     "href": "/shop#money"
    },
    "cat": "money"
+  },
+  {
+   "id": "other-apps",
+   "q": "Does It Connect To Etsy, Shopify Or Other Apps?",
+   "a": "It does not connect to Etsy, Shopify or other online shops. It can show your orders on your phone's calendar, make files your bookkeeper can open or bring into QuickBooks, and read expenses from a CSV file your bank gives you.",
+   "cat": "setup"
   },
   {
    "id": "form-when",
@@ -891,6 +939,16 @@
    "id": "customer-page",
    "q": "Where Do I Find a Customer's Orders, Allergies and Emails?",
    "a": "Open Customers and tap a name. Their page has three tabs: Profile (contact details, what they like, allergies, notes and special dates), Orders (every order, a statement you can print or send, and their cake requests) and Emails & Link (which automatic emails they get and their customer link). Tap Edit at the top to change their details.",
+   "go": {
+    "label": "Open Customers",
+    "href": "/shop#customers"
+   },
+   "cat": "customers"
+  },
+  {
+   "id": "duplicate-customers",
+   "q": "Can I Merge Two Customers Who Are The Same Person?",
+   "a": "There isn't a merge button yet. To tidy up by hand, open each order under the extra customer, start typing the name in First Name, pick the right customer from the list and save. When the extra customer has no orders left, open it, tap Edit and use Delete Customer.",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"

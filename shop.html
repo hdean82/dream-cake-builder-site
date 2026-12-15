@@ -1283,7 +1283,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m88" defer></script>
+<script src="assets/dcb-site.js?v=m89" defer></script>
 
 <script>
 {
@@ -4136,7 +4136,7 @@ function vRecipes(){
   <div class="card"><h3>Method</h3><textarea data-r="steps" style="min-height:120px" placeholder="Steps, oven temperature, bake time…">${esc(r.steps||"")}</textarea></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" data-a="labelOpen">Print Food Label</button><button class="btn sm" data-a="recDup">Duplicate</button><button class="btn danger sm" data-a="recDel">Delete recipe</button></div></div>`;return}
  if(recTab==="recipes"){
-  $("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Recipe Box</h1><p class="lead" style="margin:0">Your recipes with live costs, so you know what each cake really costs to make.</p></div><button class="btn primary" data-a="recAdd">+ Add recipe</button></div>${tabs}
+  $("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Recipe Box</h1><p class="lead" style="margin:0">Your recipes with live costs, so you know what each cake really costs to make.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-a="impOpen" data-k="recipes">Import Recipes</button><button class="btn primary" data-a="recAdd">+ Add recipe</button></div></div>${tabs}
   ${S.recipes.length?`<div class="rows">${S.recipes.slice().sort((a,b)=>(a.category||"").localeCompare(b.category||"")||a.name.localeCompare(b.name)).map(r=>{const c=recipeCost(r);return `<button class="rowi" data-a="recEdit" data-id="${esc(r.id)}"><span class="ico">${I.book}</span><span class="bd"><span class="t">${esc(r.name)}</span><br><span class="d">${esc([r.category,r.yield,r.servings?r.servings+" servings":""].filter(Boolean).join(" · ")||"No details yet")}</span></span><span class="v">${money(c.total)}${c.per?`<br><span class="note">${money(c.per)}/serving</span>`:""}</span></button>`}).join("")}</div>`:`<div class="card empty">${I.book}No recipes yet.<div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-a="recExample">Start with an example</button><button class="btn primary sm" data-a="recAdd">+ Add recipe</button></div></div>`}</div>`;return}
  $("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Recipe Box</h1><p class="lead" style="margin:0">Enter what you pay and the package size. Recipe costs update everywhere.</p></div></div>${tabs}
  <div class="card"><form class="addbar" data-a="ingAdd"><input type="text" placeholder="Add an ingredient, e.g. Cake flour" aria-label="New ingredient"><button class="btn primary" type="submit">Add</button></form>
@@ -4643,7 +4643,7 @@ function readyCard(d){if(d&&d.kind!=="Quote"&&d.id&&d.status!=="Cancelled"&&d.st
 /* What Piper may know about the order on screen when the artist asks her (owner said yes Dec 11, 2026): dates, items, amounts and what is missing. Never the customer's name, email, phone, address or the order notes. */
 window.__dcbPiperOrder=dd=>{try{const d=dd||(route==="new-order"?draft:null);if(!d||!Array.isArray(d.items))return"";const t=totals(d),L=[],today=isoD(new Date());
  L.push((d.kind||"Order")+(d.id&&d.no?" #"+d.no:" (not saved yet)")+", status "+(d.status||"none"));
- if(d.date){const left=Math.round((new Date(d.date+"T00:00")-new Date(today+"T00:00"))/864e5);L.push("Event date "+d.date+(d.time?" at "+(()=>{const[h,m]=String(d.time).split(":").map(Number);return isNaN(h)?d.time:((h%12)||12)+(m?":"+String(m).padStart(2,"0"):"")+(h<12?" AM":" PM")})():", no time set")+" ("+(left<0?Math.abs(left)+" days ago":left===0?"today":"in "+left+" days")+")")}else L.push("Event date: not set");
+ if(d.date){const left=Math.round((new Date(d.date+"T00:00")-new Date(today+"T00:00"))/864e5);L.push("Event date "+d.date+(d.time?", "+(d.handoff==="Delivered"?"delivery":d.handoff==="Shipped"?"ship":"pickup")+" time "+(()=>{const[h,m]=String(d.time).split(":").map(Number);return isNaN(h)?d.time:((h%12)||12)+(m?":"+String(m).padStart(2,"0"):"")+(h<12?" AM":" PM")})():", no time set")+" ("+(left<0?Math.abs(left)+" days ago":left===0?"today":"in "+left+" days")+")")}else L.push("Event date: not set");
  L.push("Today is "+today);
  L.push("How the customer gets it: "+({Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipping"}[d.handoff]||d.handoff||"not set")+" (a plan, not a status: it does not mean the cake was handed over yet)"+(d.handoff==="Delivered"?(String(d.address||"").trim()?", delivery address entered":", NO delivery address"):""));
  (d.items||[]).slice(0,12).forEach(it=>{let n="";try{n=String(itemTitle(it)||"")}catch(e){}L.push("Item: "+(n||it.typeName||"item").replace(/\s+/g," ").slice(0,90)+(it.rush?" (rush fee)":"")+", qty "+(+it.qty||1)+", "+money(itemSub(it)))});
