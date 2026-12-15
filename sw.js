@@ -3,8 +3,9 @@
    Safe by design: it only touches same-origin GET requests, never caches data from
    Supabase, sign-in, or team pages, and always tries the network first for pages so
    a new deploy shows up right away. It also shows push notifications and opens the right page when one is tapped. */
-const V = 'dcb-app-v2';
-const SHELL = ['/offline.html', '/assets/app/icon-192.png', '/assets/app/icon-512.png', '/assets/app/apple-touch-icon.png'];
+const V = 'dcb-app-v3';
+// '/offline' without .html: the site redirects /offline.html, and browsers refuse to show a redirected page when offline.
+const SHELL = ['/offline', '/assets/app/icon-192.png', '/assets/app/icon-512.png', '/assets/app/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,7 +27,7 @@ self.addEventListener('fetch', e => {
 
   // Pages: network first, fall back to the offline page.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
+    e.respondWith(fetch(req).catch(() => caches.match('/offline')));
     return;
   }
 
