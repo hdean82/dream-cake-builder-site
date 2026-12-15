@@ -73,7 +73,7 @@
 
 <footer class="site-foot"><div class="foot-in"><span>Gallery powered by <a href="index.html">Dream Cake Builder</a>.</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 
-<script src="assets/dcb-site.js?v=m92" defer></script>
+<script src="assets/dcb-site.js?v=m93" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -85,16 +85,16 @@ const params=new URLSearchParams(location.search.slice(1)||location.hash.slice(1
 const slug=(params.get('shop')||'').trim().toLowerCase();
 let P=null,urls={},filter='',RV=[];
 
-function msg(title,text,req){app.innerHTML=`<div class="empty"><div class="big">${esc(title)}</div><p>${esc(text)}</p><p style="margin-top:14px">${req&&slug?`<a class="btn primary" href="request.html?shop=${encodeURIComponent(slug)}">Request a cake</a>`:`<a href="index.html">Go to Dream Cake Builder</a>`}</p></div>`}
+function msg(title,text,req){app.innerHTML=`<div class="empty"><div class="big">${esc(title)}</div><p>${esc(text)}</p><p style="margin-top:14px">${req&&slug?`<a class="btn primary" href="request.html?shop=${encodeURIComponent(slug)}">Request a Cake</a>`:`<a href="index.html">Go to Dream Cake Builder</a>`}</p></div>`}
 function draw(){
  const events=[...new Set(P.items.map(x=>x.event).filter(Boolean))];
  const shown=P.items.filter(x=>!filter||x.event===filter);
  const reqBase=`request.html?shop=${encodeURIComponent(P.slug||slug)}`;
- app.innerHTML=`<div class="pf-head"><div><span class="eyebrow">Cake gallery</span><h1>${esc(P.business)}</h1>${P.intro?`<p class="lead">${esc(P.intro)}</p>`:''}</div>${P.accepting?`<a class="btn primary" href="${reqBase}">Request a cake</a>`:''}</div>
+ app.innerHTML=`<div class="pf-head"><div><span class="eyebrow">Cake Gallery</span><h1>${esc(P.business)}</h1>${P.intro?`<p class="lead">${esc(P.intro)}</p>`:''}</div>${P.accepting?`<a class="btn primary" href="${reqBase}">Request a Cake</a>`:''}</div>
  ${events.length>1?`<div class="filters"><button type="button" class="${filter?'':'on'}" data-f="">All</button>${events.map(e=>`<button type="button" class="${filter===e?'on':''}" data-f="${esc(e)}">${esc(e)}</button>`).join('')}</div>`:''}
  ${shown.length?`<div class="grid">${shown.map(x=>{const u=urls[x.path]||'';return `<article class="cake"><button type="button" class="img" data-zoom="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger">${u?`<img src="${esc(u)}" alt="${esc(x.title||'Cake')}" loading="lazy">`:''}</button>
   <div class="body"><h3>${esc(x.title||'Custom cake')}</h3>${x.event||x.servings?`<div class="meta">${esc([x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · '))}</div>`:''}${x.note?`<p>${esc(x.note)}</p>`:''}
-  ${P.accepting?`<a class="btn sm" href="${reqBase}&like=${encodeURIComponent(x.title||'this cake')}${u?`&img=${encodeURIComponent(u)}`:''}">Order something like this</a>`:''}</div></article>`}).join('')}</div>`:`<div class="empty">No cakes here yet.</div>`}${RV.length?(()=>{const avg=RV.reduce((a,r)=>a+r.rating,0)/RV.length;return `<section class="revs" aria-label="Reviews"><h2>What customers say</h2><p class="sum"><b>${'★'.repeat(Math.round(avg))}</b> ${avg.toFixed(1)} from ${RV.length} review${RV.length>1?'s':''}</p><div class="rgrid">${RV.slice(0,12).map(r=>`<article class="rcard"><div class="st" aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="who">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div></section>`})():''}`;
+  ${P.accepting?`<a class="btn sm" href="${reqBase}&like=${encodeURIComponent(x.title||'this cake')}${u?`&img=${encodeURIComponent(u)}`:''}">Order Something Like This</a>`:''}</div></article>`}).join('')}</div>`:`<div class="empty">No cakes here yet.</div>`}${RV.length?(()=>{const avg=RV.reduce((a,r)=>a+r.rating,0)/RV.length;return `<section class="revs" aria-label="Reviews"><h2>What Customers Say</h2><p class="sum"><b>${'★'.repeat(Math.round(avg))}</b> ${avg.toFixed(1)} from ${RV.length} review${RV.length>1?'s':''}</p><div class="rgrid">${RV.slice(0,12).map(r=>`<article class="rcard"><div class="st" aria-label="${r.rating} out of 5 stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="who">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div></section>`})():''}`;
 }
 document.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;draw();return}
  const z=e.target.closest('[data-zoom]');if(z&&urls[z.dataset.zoom]){$('lbImg').src=urls[z.dataset.zoom];$('lb').classList.add('on');$('lbX').focus();return}
