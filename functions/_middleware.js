@@ -78,10 +78,11 @@ async function withPreview(res, p, url) {
     .on('meta[property="og:description"]', set(0, p.desc)).on('meta[name="description"]', set(0, p.desc))
     .on('meta[property="og:url"]', set(0, url));
   if (p.img) {
-    let had = false;
+    let had = false, hadT = false;
     const at = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     rw = rw.on('meta[property="og:image"]', { element(e) { had = true; e.setAttribute('content', p.img); } }).on('meta[name="twitter:image"]', set(0, p.img))
-      .on('head', { element(e) { e.onEndTag((end) => { if (!had) end.before(`<meta property="og:image" content="${at(p.img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${at(p.img)}">`, { html: true }); }); } });
+      .on('meta[property="og:title"]', { element() { hadT = true; } })
+      .on('head', { element(e) { e.onEndTag((end) => { if (!had) end.before(`<meta property="og:image" content="${at(p.img)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${at(p.img)}">`, { html: true }); if (!hadT) end.before(`<meta property="og:title" content="${at(p.title)}"><meta property="og:description" content="${at(p.desc)}"><meta property="og:url" content="${at(url)}"><meta property="og:type" content="website">`, { html: true }); }); } });
   }
   const out = rw.transform(res);
   out.headers.set('Cache-Control', 'public, max-age=300');
@@ -113,6 +114,11 @@ async function artistSite(host, url, request, env, next) {
   if (shop === undefined) return plain('This website is taking a moment. Please try again shortly.', 503);
   if (!shop || !/^[a-z0-9-]{2,60}$/.test(shop.slug || '')) return plain('This web address is not connected to a website yet.', 404);
   if (path === '/favicon.png' || path === '/favicon.ico' || path === '/apple-touch-icon.png') return (await shareImg(shop.slug, true)) || env.ASSETS.fetch(new Request(new URL('/lilac/assets/favicon.svg', url)));
+  if (path === '/site.webmanifest') {
+    const nm = String(shop.business || 'Custom Cakes').slice(0, 60);
+    return new Response(JSON.stringify({ name: nm, short_name: nm.slice(0, 24), start_url: '/', scope: '/', display: 'browser', background_color: '#ffffff', theme_color: '#ffffff',
+      icons: [{ src: '/favicon.png', sizes: '256x256', type: 'image/png', purpose: 'any' }] }), { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=3600' } });
+  }
   if (path === '/share.jpg') return (await shareImg(shop.slug)) || plain('Not found', 404);
   if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   // Every page of the artist's website for Google: built-in pages that are switched on, plus their extra pages.
@@ -137,7 +143,7 @@ async function artistSite(host, url, request, env, next) {
   const out = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
-    .on('link[rel="icon"]', { element(e) { e.setAttribute('href', '/favicon.png'); e.removeAttribute('type'); e.after('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', { html: true }); } })
+    .on('link[rel="icon"]', { element(e) { e.setAttribute('href', '/favicon.png'); e.removeAttribute('type'); e.after('<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="apple-mobile-web-app-title" content="' + at(name.slice(0, 24)) + '">', { html: true }); } })
     .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/${pq}"><meta property="og:image" content="https://${at(host)}/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://${at(host)}/share.jpg"><link rel="canonical" href="https://${at(host)}/${pq}">`, { html: true }); } })
     .transform(new Response(res.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
   out.headers.set('Content-Security-Policy', SITE_CSP);
