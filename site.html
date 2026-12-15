@@ -659,7 +659,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  dr.addEventListener('click',e=>{if(e.target.closest('[data-close]')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false');mo.focus()}});
  // Visitor counts for the artist (Orders > Your Website > Visitors). Nothing personal is sent; previews (?tpl=) are not counted.
  const tplPreview=!!QP.get('tpl');
- const artistHere=(()=>{try{const t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')||'null');return !!(t&&t.access_token)}catch{return false}})();
+ const artistHere=(()=>{try{const t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')||'null');const mk='dcb-mine-'+slug;if(location.hash==='#mine'){localStorage.setItem(mk,'1');history.replaceState(null,'',location.pathname+location.search)}return !!(t&&t.access_token)||localStorage.getItem(mk)==='1'}catch{return false}})();
  function hit(keys){if(tplPreview||DEMO||artistHere)return;/* a signed-in artist checking a website is not a visitor */try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
  {const k=[],vk='dcbv:'+slug+':'+todayS;let fresh=false;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit');fresh=true}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k);
   // Visit details (Dec 15, owner wanted analytics in depth): where the visitor came from, phone or computer, and the hour. No names, no addresses.
