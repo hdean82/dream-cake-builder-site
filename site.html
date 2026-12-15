@@ -211,6 +211,19 @@ html.st-classic .pagehead .wrap{align-items:center}
 .about{white-space:pre-line;color:var(--muted);font-size:18px}
 .aboutteaser{display:flex;flex-direction:column;gap:14px;align-items:flex-start;max-width:760px}
 .aboutteaser p{font-size:19px;color:var(--ink);font-family:var(--hfont);line-height:1.45}
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.gtabs button,.sheet .gbtn,.sheet select{font:500 14px var(--font);padding:9px 14px;min-height:42px;border:1px solid var(--line);border-radius:min(var(--r),6px);background:var(--card);color:var(--ink);cursor:pointer}
+.gtabs button[aria-selected=true],.sheet .gbtn[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--btnink)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:22px;display:flex;flex-direction:column;gap:12px}
+.sheet .gsteps,.sheet .gtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sheet .gtools label{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sheet .stage{background:var(--band);border-radius:var(--rs);padding:8px}
+.sheet svg{display:block;width:100%;max-height:330px}
+.sheet .gcount{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.sheet .gnote{background:var(--band);border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px;font-size:15px}
+.sheet .gcopy{color:var(--muted)}
+.sheet .gfoot{font-size:12.5px;color:var(--muted)}
+@media print{.top,.ann,.foot,.ctaband,.gtabs,.pagehead,.gsteps,.gtools,.gnext{display:none!important}.sheet{border:0}}
 .shots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media (min-width:700px){.shots{grid-template-columns:repeat(4,1fr);gap:16px}}
 .shots button{border:1px solid var(--line);padding:0;background:var(--card);border-radius:var(--rs);overflow:hidden;cursor:zoom-in}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
 .revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -333,21 +346,21 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const hasGal=lib||items.length>0;
 
  // Which page: ?v=gallery|flavors|about|reviews|faq|info|order, ?page=N for an extra page, ?p=old-name from the artist's last website.
- const VIEWS={gallery:hasGal,flavors:menu.length||flav.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm};
+ const VIEWS={gallery:hasGal,flavors:menu.length||flav.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm,guides:!hide('guides')};
  let v=String(QP.get('v')||'').toLowerCase(),cat0=String(QP.get('cat')||'').slice(0,80),pgN=Math.trunc(+QP.get('page')||0);
  const oldP=sl(QP.get('p')).slice(0,60);
  if(oldP){const pi=pages.findIndex(g=>sl(g.t)===oldP);
   if(pi>=0)pgN=pi+1;
   else{const al=oldP.replace(/^misc-/,'miscellaneous-'),c=cats.find(c=>{const k=sl(c.name);return k===al||al.startsWith(k+'-')||k.startsWith(al+'-')});
    if(c){v='gallery';cat0=c.name}
-   else v=[[/^(faq|questions)/,'faq'],[/^(contact|privacy|polic|terms)/,'info'],[/^(order|request)/,'order'],[/^(about|meet)/,'about'],[/^(portfolio|gallery|cakes?$)/,'gallery'],[/^(sweet-words|reviews?|testimonials)/,'reviews'],[/^(menu|flavou?r)/,'flavors']].reduce((a,[r,id])=>a||(r.test(oldP)?id:''),'')}}
+   else v=[[/^(faq|questions)/,'faq'],[/^(contact|privacy|polic|terms)/,'info'],[/^(order|request)/,'order'],[/^(about|meet)/,'about'],[/^(portfolio|gallery|cakes?$)/,'gallery'],[/^(sweet-words|reviews?|testimonials)/,'reviews'],[/^(menu|flavou?r)/,'flavors'],[/^(cake-guides?|guides?|cutting|know-how)/,'guides']].reduce((a,[r,id])=>a||(r.test(oldP)?id:''),'')}}
  const pg=pgN>=1&&pages[pgN-1]?pages[pgN-1]:null;
  if(pg)v='';else if(!VIEWS[v])v='';
  if(oldP)try{history.replaceState(null,'',pg?href({page:pgN}):href({v,cat:v==='gallery'?cat0:''}))}catch{}
 
  const orderHref=showForm?href({v:'order'}):reqUrl;
  const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">Request a Cake</span><span class="sm">Order</span></a>`:'';
- const links=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['info',showContact?'Contact':'Policies',VIEWS.info]]
+ const links=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['guides','Cake Guides',VIEWS.guides],['info',showContact?'Contact':'Policies',VIEWS.info]]
   .filter(x=>x[2]).map(([k,t])=>`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
   .concat(pages.map((g,i)=>g.menu!==false?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'')).join('');
  const menuIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -383,6 +396,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   body=`${pageHead('FAQ','Questions & Answers','')}<section class="sec"><div class="wrap narrow">${faqHtml(faq)}</div></section>${ctaBand}`}
  else if(v==='info'){document.title=`${showContact?'Contact':'Policies'} · ${name}`;
   body=`${pageHead('Good to Know',showContact&&pols.length?'Contact & Policies':showContact?'Contact':'Policies','')}<section class="sec"><div class="wrap"><div class="info"><div>${pols.length?`<h2 style="margin-bottom:10px">Policies</h2>${pols.map(p=>`<details class="pol"><summary>${esc(p.t)}</summary><div class="rich">${richHtml(p.h)}</div></details>`).join('')}`:''}</div>${showContact?`<div class="contactcard"><h3>Say Hello</h3>${mailOk?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:''}${phone?`<a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a>`:''}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div>`:''}</div></div></section>`}
+ else if(v==='guides'){document.title=`Cake Guides · ${name}`;
+  body=`${pageHead('The Cake Know-How Club','Cake Guides','How to cut your cake into party pieces, and what holds a tiered cake up. Tap through the steps.')}<section class="sec"><div class="wrap narrow"><div class="gtabs" role="tablist"><button type="button" data-guide="cutting" role="tab">How to Cut Your Cake</button><button type="button" data-guide="supports" role="tab">Tiered Cake Supports</button></div><div class="sheet" id="guide"></div></div></section>${ctaBand}`}
  else if(v==='order'){document.title=`Request a Cake · ${name}`;
   body=`${pageHead('Order Request','Request a Cake','Share your celebration details, and you’ll get a personal quote once the date is checked.')}<section class="sec"><div class="wrap narrow"><div id="formBox"></div><p class="muted" style="font-size:15px;margin-top:14px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.</p></div></section>`}
  else{document.title=`${name} · Custom Cakes`;
@@ -407,6 +422,35 @@ ${ORD.map(k=>HS[k]).join('\n')}
  mo.addEventListener('click',()=>{dr.classList.add('on');mo.setAttribute('aria-expanded','true');const a=dr.querySelector('.panel a');if(a)a.focus()});
  dr.addEventListener('click',e=>{if(e.target.closest('[data-close]')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false');mo.focus()}});
 
+ // Cake Guides: step-by-step pictures for cutting a cake and for the supports inside a tiered cake (from the owner's old site, any artist's name).
+ if(v==='guides'){const G0={kind:String(QP.get('guide')||'')==='supports'?'supports':'cutting',step:0,shape:'round',small:false},who0=String(name),who=esc(name);
+  const tabs=[...document.querySelectorAll('[data-guide]')],box=$('guide');
+  const cutSteps=['Get Ready','Make Strips','Party Pieces'],safeSteps=['Peek Inside','Separate Tiers','Remove Supports'];
+  const paint=()=>{const sup=G0.kind==='supports',caps=sup?safeSteps:cutSteps,st=G0.step;tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.guide===G0.kind)));
+   const outline=G0.shape==='square'?'M100 55H340V285H100Z':G0.shape==='heart'?'M220 290C100 210 65 135 110 80C140 40 190 48 220 92C252 45 300 42 332 80C380 138 335 215 220 290Z':'M220 50A120 120 0 1 1 219.99 50Z';
+   let a='',head='',copy='',note='';
+   if(!sup){a='<defs><clipPath id="cake"><path d="'+outline+'"/></clipPath></defs><ellipse cx="220" cy="294" rx="160" ry="18" fill="#442348" opacity=".12"/><path d="'+outline+'" fill="#ffb4d3" stroke="#442348" stroke-width="4"/><path d="'+outline+'" fill="none" stroke="#fff8ef" stroke-width="13" stroke-dasharray="1 19" stroke-linecap="round"/>';
+    if(st===0){head='First, clear the cake runway.';copy='Use a steady surface and a clean knife. If your cake has tiers, separate them first. Remove all dowels, support straws, toppers and other non-edible decorations before slicing.';a+='<path d="M365 55v160q25 0 25-26V55Z" fill="#d9f7f4" stroke="#442348" stroke-width="3"/><rect x="365" y="215" width="25" height="65" rx="8" fill="#b986e9" stroke="#442348" stroke-width="3"/>'}
+    if(st===1){head='Strips first. Wedges can sit this one out.';copy='Cut straight across in strips about 2 inches wide. Move one manageable strip at a time to a cutting board. Curved edge pieces will vary.';a+='<g clip-path="url(#cake)" stroke="#a02575" stroke-width="4" stroke-dasharray="9 7">';for(let x=125;x<340;x+=48)a+='<path d="M'+x+' 35V305"/>';a+='</g><path d="M370 120v100m-12-14 12 14 12-14" fill="none" stroke="#238e95" stroke-width="6"/>'}
+    if(st===2){head='Little rectangles. Big happy energy.';copy='Lay a 2-inch-wide strip on a board and cut across it at '+(G0.small?'1-inch':'1½-inch')+' intervals. Each piece keeps the full height of the cake. This sample shows a 6-inch-long strip, not your cake’s total servings.';a='<rect x="45" y="70" width="350" height="80" rx="10" fill="#ffb4d3" stroke="#442348" stroke-width="4"/>';const n=G0.small?6:4;for(let i=1;i<n;i++)a+='<path d="M'+(45+i*350/n)+' 60V160" stroke="#a02575" stroke-width="4" stroke-dasharray="8 6"/>';for(let i=0;i<n;i++)a+='<rect x="'+(45+i*350/n)+'" y="220" width="'+(350/n-8)+'" height="60" rx="7" fill="'+(i%2?'#51cdd0':'#ffcb4d')+'" stroke="#442348" stroke-width="3"/>';a+='<path d="M220 165v35m-9-9 9 9 9-9" fill="none" stroke="#442348" stroke-width="4"/>'}
+    note='Party pieces ≈ 1½″ × 2″. Smaller pieces ≈ 1″ × 2″. Portion totals vary with size, height and cutting.'}
+   else{head=['The secret team holding it up.','One tier at a time, please.','The helpers do not go on the plate.'][st];
+    copy=['This example shows one wooden dowel through the cake and four clear support straws in each supporting tier. Cake boards sit between tiers. '+who0+' will confirm what is inside your cake.','Remove toppers and the central wooden dowel, then lift and support each tier on its own board. Place tiers on a steady surface before cutting. Ask '+who0+' if you need help separating your cake.','Find and remove all clear support straws from each supporting tier, all wooden dowels, cake boards and other non-edible decorations before slicing or serving. Check carefully for extra supports.'][st];
+    for(let i=0;i<3;i++){const w=300-i*70,x=220-w/2,y=255-i*83-(st===1?i*22:0);a+='<rect x="'+x+'" y="'+(y-58)+'" width="'+w+'" height="67" rx="12" fill="'+['#ffb4d3','#51cdd0','#ffcb4d'][i]+'" stroke="#442348" stroke-width="3"/>';for(let k=0;k<3;k++)a+='<rect x="'+(x+8)+'" y="'+(y-47+k*17)+'" width="'+(w-16)+'" height="11" rx="3" fill="#fff2d9"/>';a+='<path d="M'+x+' '+(y+10)+'h'+w+'" stroke="#775780" stroke-width="6"/>';if(i<2&&st!==2)for(const f of [-.3,-.1,.1,.3])a+='<rect x="'+(220+f*w-4)+'" y="'+(y-50)+'" width="8" height="54" rx="3" fill="#e3ffff" stroke="#238e95" stroke-width="2"/>'}
+    if(st===0)a+='<rect x="215" y="20" width="10" height="247" rx="4" fill="#c68d4c" stroke="#442348" stroke-width="2"/>';
+    if(st===2){a+='<rect x="365" y="30" width="12" height="145" rx="5" fill="#c68d4c" stroke="#442348" stroke-width="2"/>';for(let i=0;i<4;i++)a+='<rect x="'+(330+i*18)+'" y="210" width="10" height="60" rx="4" fill="#d9ffff" stroke="#238e95" stroke-width="2"/>'}
+    note='Remove every non-edible support before serving. This is a caution picture, not your cake’s exact construction.'}
+   box.innerHTML=`<h2>${sup?'Big cake. Hidden helpers!':'Let’s slice this party!'}</h2>
+    ${sup?'':`<div class="gtools"><label>Shape <select id="gShape">${[['round','Round'],['square','Square'],['heart','Heart']].map(([k,l])=>`<option value="${k}"${G0.shape===k?' selected':''}>${l}</option>`).join('')}</select></label><button type="button" class="gbtn" id="gPortion" aria-pressed="${G0.small}">${G0.small?'Smaller Pieces · 1″ × 2″':'Party Pieces · 1½″ × 2″'}</button></div>`}
+    <div class="gsteps">${caps.map((c,i)=>`<button type="button" class="gbtn" data-gstep="${i}" aria-pressed="${i===st}">${i+1} · ${c}</button>`).join('')}</div>
+    <div class="stage"><svg viewBox="0 0 440 330" role="img" aria-label="${esc(head)}">${a}</svg></div>
+    <p class="gcount">Step ${st+1} of 3 · ${caps[st]}</p><h3>${esc(head)}</h3><p class="gcopy">${esc(copy)}</p><p class="gnote">${esc(note)}</p>
+    <div class="btns"><button type="button" class="btn gnext" id="gNext">${st===2?'↻ Play It Again':'Next Step →'}</button><button type="button" class="btn ghost gnext" onclick="print()">Print This Guide</button></div>
+    <p class="gfoot">${who} · Examples only. ${who} will confirm your cake’s portions and supports.</p>`};
+  box.addEventListener('click',e=>{const s=e.target.closest('[data-gstep]');if(s){G0.step=+s.dataset.gstep;paint();return}if(e.target.id==='gNext'){G0.step=(G0.step+1)%3;paint();return}if(e.target.id==='gPortion'){G0.small=!G0.small;paint()}});
+  box.addEventListener('change',e=>{if(e.target.id==='gShape'){G0.shape=e.target.value;paint()}});
+  tabs.forEach(b=>b.addEventListener('click',()=>{G0.kind=b.dataset.guide;G0.step=0;paint();try{history.replaceState(null,'',href({v:'guides',guide:G0.kind==='supports'?'supports':''}))}catch{}}));
+  paint()}
  if(v==='order'){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';$('formBox').appendChild(sc)}
 
  // Photos are private files, shown through day-long signed links.

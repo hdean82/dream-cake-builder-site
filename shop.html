@@ -2618,7 +2618,7 @@ async function shotUp(files){const W=siteCfg(),L=[...files].filter(f=>f.type.sta
 async function siteImgShow(){const els=[...document.querySelectorAll("[data-wsimg]")];if(!els.length)return;try{const se=await DCBAuth.session();if(!se)return;
  const r=await fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:3600,paths:els.map(e=>e.dataset.wsimg)})});const a=r.ok?await r.json():[];
  els.forEach(e=>{const x=(a||[]).find(y=>y.path===e.dataset.wsimg);if(x&&x.signedURL)e.src=SB+"/storage/v1"+x.signedURL})}catch{}}
-const SITE_SECS=[["about","About"],["gallery","Gallery"],["menu","Menu"],["flavors","Flavors"],["reviews","Reviews"],["form","Order Form"],["faq","FAQ"],["policies","Policies"],["contact","Contact"]];
+const SITE_SECS=[["about","About"],["gallery","Gallery"],["menu","Menu"],["flavors","Flavors"],["reviews","Reviews"],["form","Order Form"],["faq","FAQ"],["guides","Cake Guides"],["policies","Policies"],["contact","Contact"]];
 const SITE_STYLES=[["boutique","Boutique (Blush & Gold)"],["classic","Classic (Your Colors)"],["editorial","Editorial (Big Photo)"],["soft","Soft (Tinted Bands)"],["modern","Modern (Bold & Bright)"],["whimsy","Whimsy (Sprinkles)"],["rustic","Rustic (Warm & Cozy)"],["minimal","Minimal (Clean & Quiet)"],["luxe","Luxe (Dark & Gold)"],["pastel","Pastel (Candy Colors)"]];
 // Flavor lists for the website: the flavor, filling and frosting choices of every item type that is on (hidden lists left out).
 function siteFlavors(){const out=[],seen={},rx=/flavou?r|filling|frosting|icing|ganache|glaze|cream|covering/i,plain=/^(flavou?rs?|fillings?|frostings?|icings?)$/i;
