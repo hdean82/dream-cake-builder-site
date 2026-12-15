@@ -38,7 +38,7 @@ html.st-whimsy .tile .ph,html.st-whimsy .cake button,html.st-whimsy .mosaic butt
 /* Rustic: warm cream and kraft, classic serif */
 html.st-rustic .hero{background:var(--band)}
 html.st-rustic h1,html.st-rustic h2{font-style:italic;font-weight:600}
-html.st-rustic .eyebrow{color:#8b5e3c}
+html.st-rustic .eyebrow{color:#7d5436}
 html.st-rustic .sec+.sec{border-top:1px dashed var(--line)}
 /* Minimal: white space, thin lines, quiet type */
 html.st-minimal h1,html.st-minimal h2,html.st-minimal h3{font-weight:500;letter-spacing:-.01em}
@@ -140,7 +140,7 @@ html.hr-full .mosaic::after{content:"";position:absolute;inset:0;background:line
 @media (min-width:760px){.aboutwrap.hasimg{grid-template-columns:minmax(0,380px) 1fr;gap:48px}}
 html.st-editorial h1{font-size:clamp(42px,7vw,82px)}
 html.st-soft .hero,html.st-boutique .hero,html.st-luxe .hero{background:var(--band)}
-html.st-boutique .hero .eyebrow{color:#a8843f}
+html.st-boutique .hero .eyebrow{color:#8a6a2f}
 
 /* Sections */
 .sec{padding:52px 0}
@@ -321,13 +321,13 @@ function richHtml(h){const d=document.createElement('div');clean(new DOMParser()
 // The ten templates. Classic, Editorial and Soft dress in the artist's own Form look; the others bring their own fonts and colors.
 const TEMPLATES=['boutique','classic','editorial','soft','modern','whimsy','rustic','minimal','luxe','pastel'];
 const PRESET={
- boutique:{font:'Jost',hfont:'Cormorant Garamond',accent:'#8a6a2f',ink:'#33262a',bg:'#fffaf9',band:'#fdf1f3',band2:'#f7d9de',r:'4px',btn:'outline'},
- modern:{font:'Inter',hfont:'Inter',accent:'#e4407b',ink:'#111111',bg:'#ffffff',band:'#f4f4f4',band2:'#ffe3ee',r:'0px'},
- whimsy:{font:'Nunito',hfont:'Fredoka',accent:'#e83e8c',ink:'#3a2d4a',bg:'#fffdf7',band:'#e6f6ff',band2:'#fff2b8',r:'16px'},
- rustic:{font:'Source Sans 3',hfont:'Playfair Display',accent:'#8b5e3c',ink:'#3b2f26',bg:'#faf6ef',band:'#f1e8da',band2:'#e8d8c0',r:'2px'},
+ boutique:{font:'Jost',hfont:'Cormorant Garamond',accent:'#775b29',ink:'#33262a',bg:'#fffaf9',band:'#fdf1f3',band2:'#f7d9de',r:'4px',btn:'outline'},
+ modern:{font:'Inter',hfont:'Inter',accent:'#c61c59',ink:'#111111',bg:'#ffffff',band:'#f4f4f4',band2:'#ffe3ee',r:'0px'},
+ whimsy:{font:'Nunito',hfont:'Fredoka',accent:'#d0196d',ink:'#3a2d4a',bg:'#fffdf7',band:'#e6f6ff',band2:'#fff2b8',r:'16px'},
+ rustic:{font:'Source Sans 3',hfont:'Playfair Display',accent:'#7d5436',ink:'#3b2f26',bg:'#faf6ef',band:'#f1e8da',band2:'#e8d8c0',r:'2px'},
  minimal:{font:'Inter',hfont:'Inter',accent:'#1d1d1f',ink:'#1d1d1f',bg:'#ffffff',band:'#ffffff',band2:'#f6f6f6',r:'0px'},
  luxe:{font:'Montserrat',hfont:'Cormorant Garamond',accent:'#d4af6a',ink:'#f4ece6',bg:'#1c1618',band:'#241d20',band2:'#2d2427',r:'2px',btnink:'#1c1618',foot:'#120e0f'},
- pastel:{font:'Quicksand',hfont:'Quicksand',accent:'#9b59c9',ink:'#4a3a4f',bg:'#fff9fb',band:'#f3eaff',band2:'#d9f5ec',r:'14px'}};
+ pastel:{font:'Quicksand',hfont:'Quicksand',accent:'#8f46c3',ink:'#4a3a4f',bg:'#fff9fb',band:'#f3eaff',band2:'#d9f5ec',r:'14px'}};
 function look(L,P,O){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
  if(P)L={font:P.font,hfont:P.hfont,accent:P.accent,ink:P.ink,bg:P.bg,btnStyle:P.btn||'solid',corner:'x'};
  let f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;
