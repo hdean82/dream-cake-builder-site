@@ -150,7 +150,7 @@ function withTax(o: any, taxes: any[]) {
   let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
   for (const it of o.items || []) {
     const sub = (+it.price || 0) * (+it.qty || 1);
-    const rate = +(taxes.find((x) => x.id === it.tax)?.rate || 0);
+    const rate = it.taxRate != null ? +it.taxRate || 0 : +(taxes.find((x) => x.id === it.tax)?.rate || 0); // booked orders keep their own rate
     total += sub + sub * rate / 100;
   }
   const paid = (o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0);

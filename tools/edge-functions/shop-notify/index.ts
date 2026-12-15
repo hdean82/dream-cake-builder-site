@@ -65,7 +65,7 @@ function withTax(o: any, taxes: any[]) {
   let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
   for (const it of o.items || []) {
     const sub = (+it.price || 0) * (+it.qty || 1);
-    const rate = +(taxes.find((x) => x.id === it.tax)?.rate || 0);
+    const rate = it.taxRate != null ? +it.taxRate || 0 : +(taxes.find((x) => x.id === it.tax)?.rate || 0); // booked orders keep their own rate
     total += sub + sub * rate / 100;
   }
   const paid = (o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0);
@@ -124,7 +124,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const rate = (id: string) => +(taxes.find((x: any) => x.id === id)?.rate || 0);
   const line = (it: any) => (+it.price || 0) * (+it.qty || 1);
   const sub = (o.items || []).reduce((a: number, it: any) => a + line(it), 0);
-  const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * rate(it.tax) / 100, 0);
+  const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * (it.taxRate != null ? +it.taxRate || 0 : rate(it.tax)) / 100, 0);
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
   const dep = o.payFull ? t.total : o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
