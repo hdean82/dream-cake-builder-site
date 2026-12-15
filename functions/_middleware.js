@@ -53,13 +53,14 @@ async function shopPreview(slug, kind) {
 }
 // The picture shown when an artist's website link is shared (Facebook, Instagram, texts): their main photo,
 // else their About photo, else their newest gallery photo. Photos are private files, so we sign one and pass the bytes on.
-async function shareImg(slug) {
+async function shareImg(slug, icon) {
   const post = (path, body) => fetch(SB + path, { method: 'POST', headers: { apikey: SBKEY, Authorization: 'Bearer ' + SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
   try {
     const j = await (await post('/rest/v1/rpc/shop_site', { p_slug: slug })).json();
     const site = (j && j.site) || {};
+    if (icon) { const ic = typeof site.iconImg === 'string' && /^[0-9a-f-]{36}\/portfolio\/site-icon-[\w-]+\.png$/.test(site.iconImg) ? site.iconImg : ''; if (!ic) return null; site.heroImg = ic; site.aboutImg = ''; }
     let pic = [site.heroImg, site.aboutImg].find((x) => typeof x === 'string' && /^[0-9a-f-]{36}\/[\w./-]+$/.test(x));
-    if (!pic) { const g = await (await post('/rest/v1/rpc/shop_gallery_page', { p_slug: slug, p_cat: '', p_q: '', p_offset: 0, p_limit: 1 })).json().catch(() => null); const it = g && g.items && g.items[0]; pic = it && (it.path || it.thumb); }
+    if (!pic && !icon) { const g = await (await post('/rest/v1/rpc/shop_gallery_page', { p_slug: slug, p_cat: '', p_q: '', p_offset: 0, p_limit: 1 })).json().catch(() => null); const it = g && g.items && g.items[0]; pic = it && (it.path || it.thumb); }
     if (!pic) return null;
     const sg = await (await post('/storage/v1/object/sign/shop-files', { expiresIn: 600, paths: [pic] })).json();
     const u = Array.isArray(sg) && sg[0] && sg[0].signedURL; if (!u) return null;
@@ -111,6 +112,7 @@ async function artistSite(host, url, request, env, next) {
   const shop = await hostShop(host);
   if (shop === undefined) return plain('This website is taking a moment. Please try again shortly.', 503);
   if (!shop || !/^[a-z0-9-]{2,60}$/.test(shop.slug || '')) return plain('This web address is not connected to a website yet.', 404);
+  if (path === '/favicon.png' || path === '/favicon.ico' || path === '/apple-touch-icon.png') return (await shareImg(shop.slug, true)) || env.ASSETS.fetch(new Request(new URL('/lilac/assets/favicon.svg', url)));
   if (path === '/share.jpg') return (await shareImg(shop.slug)) || plain('Not found', 404);
   if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   // Every page of the artist's website for Google: built-in pages that are switched on, plus their extra pages.
@@ -135,6 +137,7 @@ async function artistSite(host, url, request, env, next) {
   const out = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
     .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
+    .on('link[rel="icon"]', { element(e) { e.setAttribute('href', '/favicon.png'); e.removeAttribute('type'); e.after('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', { html: true }); } })
     .on('head', { element(e) { e.append(`<meta name="dcb-shop" content="${at(shop.slug)}"><meta property="og:title" content="${at(title)}"><meta property="og:description" content="${at(desc)}"><meta property="og:url" content="https://${at(host)}/${pq}"><meta property="og:image" content="https://${at(host)}/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://${at(host)}/share.jpg"><link rel="canonical" href="https://${at(host)}/${pq}">`, { html: true }); } })
     .transform(new Response(res.body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
   out.headers.set('Content-Security-Policy', SITE_CSP);
@@ -216,6 +219,10 @@ export async function onRequest({ request, next, env }) {
     out.headers.set('Cache-Control', 'private, no-store');
     out.headers.set('X-Robots-Tag', 'noindex');
     return out;
+  }
+  if (path === '/site-icon' && request.method === 'GET') {
+    const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
+    return (/^[a-z0-9-]{2,60}$/.test(slug) && await shareImg(slug, true)) || next();
   }
   if (path === '/share-img' && request.method === 'GET') {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();

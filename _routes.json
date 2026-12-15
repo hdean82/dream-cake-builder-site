@@ -82,7 +82,11 @@
     "/share.jpg",
     "/share-img",
     "/site",
-    "/site.html"
+    "/site.html",
+    "/favicon.png",
+    "/favicon.ico",
+    "/apple-touch-icon.png",
+    "/site-icon"
   ],
   "exclude": []
 }
