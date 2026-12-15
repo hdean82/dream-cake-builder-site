@@ -642,7 +642,13 @@ ${ORD.map(k=>HS[k]).join('\n')}
  // Visitor counts for the artist (Orders > Your Website > Visitors). Nothing personal is sent; previews (?tpl=) are not counted.
  const tplPreview=!!QP.get('tpl');
  function hit(keys){if(tplPreview||DEMO)return;try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
- {const k=[],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit')}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k)}
+ {const k=[],vk='dcbv:'+slug+':'+todayS;let fresh=false;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit');fresh=true}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k);
+  // Visit details (Dec 15, owner wanted analytics in depth): where the visitor came from, phone or computer, and the hour. No names, no addresses.
+  if(fresh){let src='direct';try{const u=String(QP.get('utm_source')||'').toLowerCase(),r=document.referrer?new URL(document.referrer).hostname.toLowerCase():'',t=u||r;
+    if(r&&r===location.hostname)src='';else if(/instagram|^ig$/.test(t))src='instagram';else if(/facebook|fb\.|^fb$|messenger/.test(t))src='facebook';else if(/tiktok/.test(t))src='tiktok';else if(/pinterest|pin\.it/.test(t))src='pinterest';else if(/google/.test(t))src='google';else if(/bing|yahoo|duckduckgo|ecosia/.test(t))src='search';else if(/dreamcakebuilder/.test(t))src='dream';else if(t)src='other'}catch{}
+   const w=Math.min(screen.width||innerWidth,innerWidth),dev=/iPad|Tablet/i.test(navigator.userAgent)||(w>=700&&w<1024&&'ontouchstart' in window)?'tablet':w<700?'phone':'computer';
+   hit([...(src?['src:'+src]:[]),'dev:'+dev,'hr:'+new Date().getHours(),'wd:'+new Date().getDay()])}}
+ document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('#filters .fbtn');if(f&&f.dataset.f)hit(['gc:'+String(f.dataset.f).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)])});
  // Announcement pop-up: once per visitor for each announcement.
  if(ann&&ann.pop&&!tplPreview){const ak='dcbann:'+slug+':'+ann.t.length+':'+ann.t.slice(0,20);let seen=false;try{seen=!!localStorage.getItem(ak);localStorage.setItem(ak,'1')}catch{}
   if(!seen){const m=document.createElement('div');m.className='annpop';m.innerHTML=`<div class="annbox" role="dialog" aria-label="Announcement"><p class="eyebrow">${esc(name)}</p><h2>${esc(ann.t)}</h2><div class="btns">${annGo?`<a class="btn" href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'}</a>`:''}<button type="button" class="btn ghost" data-annx>Close</button></div></div>`;document.body.appendChild(m);
