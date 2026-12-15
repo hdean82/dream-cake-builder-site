@@ -1889,14 +1889,14 @@ function calFilter(q,ev){if(q!=null)CALF.q=q;if(ev!=null)CALF.ev=ev;const t=CALF
  document.querySelectorAll(".cgrid .cday").forEach(c=>{let hit=0;c.querySelectorAll(".cchip").forEach(ch=>{const ok=(!t||ch.dataset.q.includes(t))&&(!CALF.ev||ch.dataset.ev===CALF.ev);ch.classList.toggle("dim",on&&!ok);if(ok)hit++});c.classList.toggle("hit",on&&hit>0);c.classList.toggle("miss",on&&!hit)});let n=0;document.querySelectorAll(".cmrow").forEach(r=>{const ok=(!t||r.dataset.q.includes(t))&&(!CALF.ev||r.dataset.ev===CALF.ev);r.hidden=!ok;if(ok)n++});const nn=document.querySelector(".cmnone");if(nn)nn.hidden=!on||n>0}
 const OFF_KINDS=[["holiday","Holiday","#e0892e"],["personal","Personal","#7c5cc4"],["booked","Booked","#c12c7e"],["other","Other","#8a7a80"]];
 const offInfo=k=>{const I=S.settings.offInfo||{};const x=I[k]||{};const kind=OFF_KINDS.find(o=>o[0]===x.kind)||OFF_KINDS[3];return{kind,note:x.note||""}};
-let calBlockKind="holiday";
+let calBlockKind="holiday",calEdit=""; // calEdit: the blocked day being changed. It stays blocked until Save Changes.
 function offRanges(list){const s=[...list].sort(),out=[];for(const k of s){const g=out[out.length-1];if(g){const n=new Date(g[g.length-1]+"T00:00");n.setDate(n.getDate()+1);if(isoD(n)===k&&offInfo(k).kind[0]===offInfo(g[0]).kind[0]){g.push(k);continue}}out.push([k])}return out}
-function calBlockCard(){const k=calSel,off=(S.settings.daysOff||[]).includes(k);
- if(off){const{kind,note}=offInfo(k);return `<div class="card white calblk"><h3>Blocked</h3><p class="cbtag" style="--c:${kind[2]}"><i></i>${esc(kind[1])}${note?` · ${esc(note)}`:""}</p><p class="hint">Customers can't pick this date on your order form.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="calBlockEdit" data-d="${k}">Change</button><button class="btn sm" data-a="calUnblock" data-d="${k}">Unblock${(()=>{const g=offRanges(S.settings.daysOff||[]).find(g=>g.includes(k));return g&&g.length>1?" This Day":""})()}</button>${(()=>{const g=offRanges(S.settings.daysOff||[]).find(g=>g.includes(k));return g&&g.length>1?`<button class="btn sm" data-a="offDel" data-v="${g.join(",")}">Unblock All ${g.length} Days</button>`:""})()}</div></div>`}
+function calBlockCard(){const k=calSel,off=(S.settings.daysOff||[]).includes(k),ed=off&&calEdit===k;
+ if(off&&!ed){const{kind,note}=offInfo(k);return `<div class="card white calblk"><h3>Blocked</h3><p class="cbtag" style="--c:${kind[2]}"><i></i>${esc(kind[1])}${note?` · ${esc(note)}`:""}</p><p class="hint">Customers can't pick this date on your order form.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="calBlockEdit" data-d="${k}">Change</button><button class="btn sm" data-a="calUnblock" data-d="${k}">Unblock${(()=>{const g=offRanges(S.settings.daysOff||[]).find(g=>g.includes(k));return g&&g.length>1?" This Day":""})()}</button>${(()=>{const g=offRanges(S.settings.daysOff||[]).find(g=>g.includes(k));return g&&g.length>1?`<button class="btn sm" data-a="offDel" data-v="${g.join(",")}">Unblock All ${g.length} Days</button>`:""})()}</div></div>`}
  const today=isoD(new Date()),up=offRanges((S.settings.daysOff||[]).filter(x=>x>=today)),f=x=>new Date(x+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
- return `<div class="card white calblk"><div class="offrow"><label>From<input type="date" id="cbFrom" value="${esc(k>=today?k:today)}" min="${today}"></label><label><span>To <span class="note">(Optional)</span></span><input type="date" id="cbTo" min="${today}"></label></div>
- <div class="offrow" style="margin-top:8px"><label>Why<select id="cbKind">${OFF_KINDS.map(([v,l])=>`<option value="${v}"${calBlockKind===v?" selected":""}>${v==="booked"?"Fully Booked":l}</option>`).join("")}</select></label><label><span>Note <span class="note">(Optional)</span></span><input type="text" id="cbNote" maxlength="80" placeholder="e.g. Vacation"></label></div>
- <button class="btn primary wide" data-a="calBlock" style="margin-top:10px">Block These Days</button>
+ return `<div class="card white calblk"><div class="offrow"><label>From<input type="date" id="cbFrom" value="${esc(ed||k>=today?k:today)}" min="${ed&&k<today?k:today}"></label><label><span>To <span class="note">(Optional)</span></span><input type="date" id="cbTo" min="${today}"></label></div>
+ <div class="offrow" style="margin-top:8px"><label>Why<select id="cbKind">${OFF_KINDS.map(([v,l])=>`<option value="${v}"${calBlockKind===v?" selected":""}>${v==="booked"?"Fully Booked":l}</option>`).join("")}</select></label><label><span>Note <span class="note">(Optional)</span></span><input type="text" id="cbNote" maxlength="80" value="${ed?esc(offInfo(k).note):""}" placeholder="e.g. Vacation"></label></div>
+ <button class="btn primary wide" data-a="calBlock" style="margin-top:10px">${ed?"Save Changes":"Block These Days"}</button>${ed?`<button class="btn sm" data-a="calBlockKeep" style="margin-top:6px">Cancel</button>`:""}
  <p class="note" style="margin:6px 0 0">One day? Leave To empty. Customers can't pick blocked days on your order form.</p>
  ${up.length?`<span class="lbl" style="margin-top:12px">Blocked Days Coming Up</span><ul class="offlist">${up.map(g=>`<li><span><i class="dot" style="background:${offInfo(g[0]).kind[2]}"></i> ${esc(g.length>1?f(g[0])+" – "+f(g[g.length-1]):new Date(g[0]+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}${offInfo(g[0]).note?` · ${esc(offInfo(g[0]).note)}`:""}</span><button class="linkbtn" data-a="offDel" data-v="${g.join(",")}">Remove</button></li>`).join("")}</ul>`:""}</div>`}
 function sideCalendar(){
@@ -3501,15 +3501,16 @@ function cloudChip(){const m=$("main");if(!m)return;let html="";const st=CLOUD.s
  else if(st==="error")html=`<span class="cc warn">Not saved to your account yet</span><button class="linkbtn" data-a="cloudRetry">Try again</button>`;
  else html=`<span class="cc ok">${CLOUD.busy||CLOUD.dirty?"Saving…":"✓ Saved to your account"}</span>`;
  let el=$("cloudChip");if(!el){el=document.createElement("div");el.id="cloudChip";el.className="cloudchip"}el.innerHTML=html;el.classList.toggle("allok",st==="on"&&!CLOUD.busy&&!CLOUD.dirty);m.prepend(el)}
-function schedulePush(){if(CLOUD.state!=="on"&&CLOUD.state!=="error")return;CLOUD.dirty=true;const me=readMeta();me.dirty=true;writeMeta(me);clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,1200);cloudChip()}
+function schedulePush(){if(CLOUD.state!=="on"&&CLOUD.state!=="error")return;CLOUD.dirty=true;CLOUD.n=(CLOUD.n||0)+1;const me=readMeta();me.dirty=true;writeMeta(me);clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,1200);cloudChip()}
 async function cloudPush(){if(CLOUD.busy){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,800);return}
  // Safety brake: never send the order book more than once every 4 seconds, and after a failed save wait longer each time (up to 5 minutes).
  {const now=Date.now(),gap=CLOUD.fails?Math.min(300e3,15e3*2**(CLOUD.fails-1)):4e3,wait=(CLOUD.lastTry||0)+gap-now;if(wait>0){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,wait);return}CLOUD.lastTry=now}
  if(CLOUD.state==="conflict"||CLOUD.state==="noaccess"||CLOUD.state==="off")return;
  CLOUD.busy=true;cloudChip();
  try{await uploadPending()}catch{}
+ const sentN=CLOUD.n||0; // changes made while this save is on its way still need their own save
  try{const r=await api("/rest/v1/rpc/shop_save_snapshot_v2",{method:"POST",body:{p_data:forCloud(),p_revision:CLOUD.rev}});
-  CLOUD.rev=r.revision;CLOUD.dirty=false;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:false,at:CLOUD.last.toISOString()});if(LOCAL_FAIL){if(localWrite())LOCAL_FAIL=false;else{try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch(e){}}}}
+  CLOUD.rev=r.revision;CLOUD.dirty=(CLOUD.n||0)!==sentN;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:CLOUD.dirty,at:CLOUD.last.toISOString()});if(LOCAL_FAIL){if(localWrite())LOCAL_FAIL=false;else{try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch(e){}}}}
  catch(e){CLOUD.fails=(CLOUD.fails||0)+1;if(e.code==="40001"||/conflict/i.test(e.message))CLOUD.state="conflict";else if(e.code==="42501")CLOUD.state="noaccess";else if(e.code==="signin")CLOUD.state="off";else CLOUD.state="error"}
  finally{CLOUD.busy=false;cloudChip()}}
 async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();if(!se){CLOUD.state="off";cloudChip();return}
@@ -4107,7 +4108,7 @@ function printLabels(){const n=Math.min(60,Math.max(1,+LBL.copies||1)),L=S.setti
 
 /* ---------- Recipes & ingredient costing ---------- */
 const UNITS={g:["w",1],kg:["w",1000],oz:["w",28.3495],lb:["w",453.592],ml:["v",1],l:["v",1000],tsp:["v",4.929],tbsp:["v",14.787],cup:["v",236.588],each:["e",1]};
-const unitOpts=(fam,sel)=>Object.entries(UNITS).filter(([u,[f]])=>!fam||f===fam).map(([u])=>`<option${u===sel?" selected":""}>${u}</option>`).join("");
+const unitOpts=(fam,sel)=>Object.entries(UNITS).filter(([u,[f]])=>!fam||f===fam||u===sel).map(([u])=>`<option${u===sel?" selected":""}>${u}</option>`).join("");
 const ingById=id=>S.ingredients.find(x=>x.id===id);
 function lineCost(l){const g=ingById(l.ingId);if(!g||!(+g.packSize)||!(+g.packPrice))return 0;const a=UNITS[l.unit],b=UNITS[g.unit];if(!a||!b||a[0]!==b[0])return 0;return (+l.amount||0)*a[1]/(+g.packSize*b[1])*(+g.packPrice)}
 function recipeCost(r){const ing=(r.lines||[]).reduce((a,l)=>a+lineCost(l),0),labor=(+r.laborMin||0)/60*(+S.settings.labor||0),total=ing+labor,per=(+r.servings||0)?total/(+r.servings):0,m=Math.min(95,+S.settings.margin||0),price=m?total/(1-m/100):0;return{ing,labor,total,per,price}}
@@ -4363,6 +4364,8 @@ const impMoney=v=>{const s=String(v||"").replace(/[^0-9.\-]/g,"");const n=parseF
 function impDate(v){v=String(v||"").trim();if(!v)return"";let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
  m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return`${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`}
  const d=new Date(v);return isNaN(d)?"":isoD(d)}
+/* Amounts as people write them: 1,200 · 2.5 · 1/2 · 1 1/2 · 1½. Gives "" when there's no number. */
+const impAmt=s=>{let t=String(s==null?"":s).replace(/[\u00bc-\u00be\u2150-\u215e]/g,c=>" "+c.normalize("NFKC")).replace(/\u2044/g,"/").replace(/(\d),(?=\d{3}(?!\d))/g,"$1");const m=/(\d+)[\s-]+(\d+)\s*\/\s*(\d+)|(\d+)\s*\/\s*(\d+)|\d*\.?\d+/.exec(t);if(!m)return "";const v=m[3]?+m[1]+ +m[2]/+m[3]:m[5]?+m[4]/+m[5]:parseFloat(m[0]);return Number.isFinite(v)?Math.round(v*1e4)/1e4:""};
 const impUnit=u=>{u=lc(u).replace(/\.$/,"");const M={g:"g",gram:"g",grams:"g",gr:"g",kg:"kg",kilogram:"kg",kilograms:"kg",oz:"oz",ounce:"oz",ounces:"oz",lb:"lb",lbs:"lb",pound:"lb",pounds:"lb",ml:"ml",milliliter:"ml",milliliters:"ml",l:"l",liter:"l",liters:"l",litre:"l",tsp:"tsp",teaspoon:"tsp",teaspoons:"tsp",tbsp:"tbsp",tablespoon:"tbsp",tablespoons:"tbsp",tbs:"tbsp",cup:"cup",cups:"cup",c:"cup",each:"each",ea:"each",pc:"each",pcs:"each",piece:"each",pieces:"each",unit:"each",units:"each",egg:"each",eggs:"each"};return M[u]||(UNITS[u]?u:"")};
 const yes=v=>/^(y|yes|true|1|x|blacklisted|blocked|banned)$/i.test(String(v||"").trim());
 // One name column: "Tester, Mary Ann" is last name first. Jr., Sr. and the like are endings, not first names.
@@ -4401,7 +4404,7 @@ function runImport(){const K=IMP.kind,M=IMP.map,clean=x=>String(x??"").replace(/
   if(maxNo>=+S.settings.nextNo)S.settings.nextNo=maxNo+1;later.forEach(o=>{o.no=S.settings.nextNo;S.settings.nextNo=+S.settings.nextNo+1});
   persist();closeM();render();toast(`${n.added} past order${n.added===1?"":"s"} added${n.cust?` · ${n.cust} new customer${n.cust===1?"":"s"}`:""}${n.same?` · ${n.same} already here`:""}${n.skip?` · ${n.skip} skipped`:""}${n.part?` · ${n.part} paid a deposit, so add the amount on ${n.part===1?"that order":"those orders"}`:""}`,true);return}
  if(K==="supplies"){if(M.name==null){toast("Pick the column with the supply name");return}
-  IMP.rows.forEach(r=>{const v=val(r);if(!v.name){n.skip++;return}let g=S.ingredients.find(x=>lc(x.name)===lc(v.name));const d={packSize:v.packSize?parseFloat(String(v.packSize).replace(/[^0-9.]/g,""))||"":"",unit:impUnit(v.unit)||(v.unit?"each":""),packPrice:v.packPrice?impMoney(v.packPrice):"",onHand:v.onHand!=null&&v.onHand!==""?parseFloat(v.onHand)||0:"",low:v.low?parseFloat(v.low)||"":"",supplier:v.supplier||"",notes:v.notes||""};
+  IMP.rows.forEach(r=>{const v=val(r);if(!v.name){n.skip++;return}let g=S.ingredients.find(x=>lc(x.name)===lc(v.name));const d={packSize:impAmt(v.packSize)||"",unit:impUnit(v.unit)||(v.unit?"each":""),packPrice:v.packPrice?impMoney(v.packPrice):"",onHand:v.onHand!=null&&v.onHand!==""?impAmt(v.onHand)||0:"",low:impAmt(v.low)||"",supplier:v.supplier||"",notes:v.notes||""};
    if(g){let ch=false;for(const[k,x]of Object.entries(d)){if(x!==""&&(g[k]==null||g[k]==="")){g[k]=x;ch=true}}n[ch?"updated":"same"]++}else{S.ingredients.push({id:uid(),name:v.name.slice(0,120),...d,unit:d.unit||"each"});n.added++}});
   persist();closeM();recTab="ingredients";render();toast(`${n.added} supplies added${n.updated?` · ${n.updated} filled in`:""}${n.same?` · ${n.same} already here`:""}`,true);return}
  if(K==="recipes"){if(M.name==null){toast("Pick the column with the recipe name");return}let ing=0;const by=new Map();
@@ -4409,9 +4412,9 @@ function runImport(){const K=IMP.kind,M=IMP.map,clean=x=>String(x??"").replace(/
    if(!rc){rc=S.recipes.find(x=>lc(x.name)===lc(v.name));if(rc){if(rc.lines&&rc.lines.length){by.set(lc(v.name),{skip:true});n.same++;return}}else{rc={id:uid(),name:v.name.slice(0,120),category:"",yield:"",servings:"",laborMin:"",steps:"",lines:[]};S.recipes.push(rc);n.added++}by.set(lc(v.name),rc)}
    if(rc.skip)return;
    if(v.category&&!rc.category){rc.category=v.category;if(!S.lists.recipe.includes(v.category))S.lists.recipe.push(v.category)}
-   ["yield","servings","laborMin"].forEach(k=>{if(v[k]&&!rc[k])rc[k]=k==="yield"?v[k]:parseFloat(v[k])||""});if(v.steps&&!String(rc.steps).includes(v.steps))rc.steps=[rc.steps,v.steps].filter(Boolean).join("\n");
+   ["yield","servings","laborMin"].forEach(k=>{if(v[k]&&!rc[k])rc[k]=k==="yield"?v[k]:impAmt(v[k])||""});if(v.steps&&!String(rc.steps).includes(v.steps))rc.steps=[rc.steps,v.steps].filter(Boolean).join("\n");
    if(v.ingredient){let g=S.ingredients.find(x=>lc(x.name)===lc(v.ingredient));const u=impUnit(v.unit)||"each";if(!g){g={id:uid(),name:v.ingredient.slice(0,120),packSize:"",unit:u,packPrice:""};S.ingredients.push(g);ing++}
-    rc.lines.push({ingId:g.id,amount:parseFloat(String(v.amount||"").replace(/[^0-9.\/]/g,""))||"",unit:UNITS[u]&&UNITS[g.unit]&&UNITS[u][0]===UNITS[g.unit][0]?u:g.unit})}});
+    rc.lines.push({ingId:g.id,amount:impAmt(v.amount)||"",unit:impUnit(v.unit)&&UNITS[u]?u:g.unit})}});
   persist();closeM();recTab="recipes";editRec=null;render();toast(`${n.added} recipe${n.added===1?"":"s"} added${ing?` · ${ing} new ingredient${ing===1?"":"s"} (add their prices)`:""}${n.same?` · ${n.same} already here`:""}`,true);return}
 }
 
@@ -5507,7 +5510,7 @@ document.addEventListener("click",e=>{
   case"a2hs":if(A2HS){const ev=A2HS;ev.prompt();ev.userChoice.then(c=>{A2HS=null;if(c.outcome==="accepted"){S.settings.a2hsSeen=true;save();toast("Added to your Home Screen")}render()}).catch(()=>{})}break;
   case"a2hsShow":OPEN.add("pr-install");go("preferences");setTimeout(()=>{const x=document.querySelector('[data-keep="pr-install"]');if(x)x.scrollIntoView({block:"center"})},120);break;
   case"a2hsNo":S.settings.a2hsSeen=true;save();render();toast("You can add it anytime in Business Settings");break;
-  case"calDay":calSel=b.dataset.d;{const d=new Date(calSel+"T00:00");if(d.getMonth()!==calCur.getMonth())calCur=new Date(d.getFullYear(),d.getMonth(),1)}render();if(matchMedia("(max-width:900px)").matches)$("side").scrollIntoView({behavior:"smooth"});break;
+  case"calDay":calEdit="";calSel=b.dataset.d;{const d=new Date(calSel+"T00:00");if(d.getMonth()!==calCur.getMonth())calCur=new Date(d.getFullYear(),d.getMonth(),1)}render();if(matchMedia("(max-width:900px)").matches)$("side").scrollIntoView({behavior:"smooth"});break;
   case"calPeek":{e.stopPropagation&&e.stopPropagation();const o=S.orders.find(x=>x.id===b.dataset.id);if(!o)break;calPeek(o);break}
   case"calInv":{const o=S.orders.find(x=>x.id===b.dataset.id);if(!o)break;const on=o.share&&o.share.token&&!o.share.off;if(on){window.open(shareUrl(o.share.token),"_blank","noopener");break}
    const w=window.open("about:blank","_blank");b.disabled=true;b.textContent="Creating…";shareOrder(o).then(u=>{save();if(w)w.location=u;else window.open(u,"_blank","noopener");calPeek(o)}).catch(er=>{if(w)w.close();toast(er.message||"Couldn't create the link");b.disabled=false;b.textContent=o.kind==="Quote"?"Open Quote":"Open Invoice"});break}
@@ -5659,12 +5662,14 @@ document.addEventListener("click",e=>{
   case"fqUp":{move(S.formQ,i,-1);save();render();break}
   case"calBlockKind":calBlockKind=b.dataset.v;side();break;
   case"calBlock":{const from=($("cbFrom")&&$("cbFrom").value)||calSel,to=($("cbTo")&&$("cbTo").value)||from;if($("cbKind"))calBlockKind=$("cbKind").value;const note=(($("cbNote")&&$("cbNote").value)||"").trim().slice(0,80);if(to<from){toast("The end date is before the start");break}
-   const days=[];const d=new Date(from+"T00:00"),end=new Date(to+"T00:00");while(d<=end&&days.length<92){days.push(isoD(d));d.setDate(d.getDate()+1)}
+   const days=[];const d=new Date(from+"T00:00"),end=new Date(to+"T00:00");while(d<=end&&days.length<366){days.push(isoD(d));d.setDate(d.getDate()+1)}
    S.settings.offInfo=S.settings.offInfo||{};days.forEach(k=>{if(!S.settings.daysOff.includes(k))S.settings.daysOff.push(k);S.settings.offInfo[k]={kind:calBlockKind,note}});
-   const busy=days.filter(k=>ordersOn(k).some(o=>o.status!=="Cancelled")).length;save();render();toast(`${days.length>1?days.length+" days":"Day"} blocked${busy?`. ${busy} of them already ${busy>1?"have":"has"} orders`:""}`);break}
+   const was=calEdit;if(was){if(!days.includes(was)){S.settings.daysOff=S.settings.daysOff.filter(x=>x!==was);delete S.settings.offInfo[was]}calEdit=""}
+   const busy=days.filter(k=>ordersOn(k).some(o=>o.status!=="Cancelled")).length;save();render();toast(was&&days.length===1?"Changes saved":`${days.length>1?days.length+" days":"Day"} blocked${busy?`. ${busy} of them already ${busy>1?"have":"has"} orders`:""}`);break}
   case"calUnblock":{const k=b.dataset.d;S.settings.daysOff=S.settings.daysOff.filter(x=>x!==k);if(S.settings.offInfo)delete S.settings.offInfo[k];save();render();toast("Day unblocked");break}
-  case"calBlockEdit":{const k=b.dataset.d;const x=(S.settings.offInfo||{})[k]||{};calBlockKind=x.kind||"other";S.settings.daysOff=S.settings.daysOff.filter(y=>y!==k);if(S.settings.offInfo)delete S.settings.offInfo[k];render();setTimeout(()=>{const n=$("cbNote");if(n){n.value=x.note||"";n.focus()}},0);break}
-  case"offAdd":{const v=$("offDay").value,to=($("offTo")&&$("offTo").value)||v;if(!v){toast("Pick a date first");break}if(to<v){toast("Through is before From");break}const days=[];const d=new Date(v+"T00:00"),end=new Date(to+"T00:00");while(d<=end&&days.length<92){days.push(isoD(d));d.setDate(d.getDate()+1)}S.settings.offInfo=S.settings.offInfo||{};const kind=($("offKind")&&$("offKind").value)||"personal";days.forEach(k=>{if(!S.settings.daysOff.includes(k))S.settings.daysOff.push(k);S.settings.offInfo[k]={kind,note:""}});save();render();toast(days.length>1?`${days.length} days blocked on your form`:"That day is blocked on your form");break}
+  case"calBlockEdit":{const k=b.dataset.d,x=(S.settings.offInfo||{})[k]||{};calEdit=k;calBlockKind=x.kind||"other";render();setTimeout(()=>{const n=$("cbNote");if(n)n.focus()},0);break}
+  case"calBlockKeep":calEdit="";render();break;
+  case"offAdd":{const v=$("offDay").value,to=($("offTo")&&$("offTo").value)||v;if(!v){toast("Pick a date first");break}if(to<v){toast("Through is before From");break}const days=[];const d=new Date(v+"T00:00"),end=new Date(to+"T00:00");while(d<=end&&days.length<366){days.push(isoD(d));d.setDate(d.getDate()+1)}S.settings.offInfo=S.settings.offInfo||{};const kind=($("offKind")&&$("offKind").value)||"personal";days.forEach(k=>{if(!S.settings.daysOff.includes(k))S.settings.daysOff.push(k);S.settings.offInfo[k]={kind,note:""}});save();render();toast(days.length>1?`${days.length} days blocked on your form`:"That day is blocked on your form");break}
   case"offDel":{const ks=b.dataset.v.split(",");S.settings.daysOff=S.settings.daysOff.filter(k=>!ks.includes(k));if(S.settings.offInfo)ks.forEach(k=>delete S.settings.offInfo[k]);save();render();break}
   case"pfAddFromOrders":{openPfPick();break}
   case"pfPickOne":{const x=(openPfPick.list||[])[+b.dataset.k];if(!x)break;if(S.portfolio.items.some(p=>p.src===x.src)){toast("Already in your portfolio");break}if(S.portfolio.items.length>=60){toast("Your portfolio is full (60 photos)");break}
@@ -5761,7 +5766,7 @@ document.addEventListener("click",e=>{
   case"acAdd":{const n=$("ac-name").value.trim();if(!n){toast("Give it a name");$("ac-name").focus();break}const t=$("ac-type").value,v=+$("ac-bal").value||0;S.accounts=S.accounts||[];const a={id:uid(),name:n,type:t,start:Math.round((t==="card"||t==="loan"?-v:v)*100)/100,asOf:$("ac-date").value||isoD(new Date())};S.accounts.push(a);if(!S.settings.defAcct&&!isLiab(a))S.settings.defAcct=a.id;ACCT_ADD=false;save();render();toast("Account added");break}
   case"acDefault":S.settings.defAcct=b.dataset.id;save();render();break;
   case"acDel":{const a=(S.accounts||[]).find(x=>x.id===b.dataset.id);if(!a)break;if(!confirm(`Remove ${a.name}? Its records stay; they just won't count toward an account.`))break;snap();S.accounts=S.accounts.filter(x=>x.id!==a.id);if(S.settings.defAcct===a.id)S.settings.defAcct=(S.accounts.find(x=>!isLiab(x))||{}).id||"";save();render();toast("Account removed",true);break}
-  case"trAdd":{const f=$("tr-from").value,t=$("tr-to").value,amt=+$("tr-amt").value;if(!amt){toast("Enter the amount");break}if(f===t){toast("Pick two different accounts");break}S.transfers=S.transfers||[];S.transfers.push({id:uid(),from:f,to:t,amount:Math.round(amt*100)/100,date:$("tr-date").value||isoD(new Date())});save();render();toast("Money moved");break}
+  case"trAdd":{const f=$("tr-from").value,t=$("tr-to").value,amt=+$("tr-amt").value;if(!(amt>0)){toast("Enter an amount above $0");break}if(f===t){toast("Pick two different accounts");break}S.transfers=S.transfers||[];S.transfers.push({id:uid(),from:f,to:t,amount:Math.round(amt*100)/100,date:$("tr-date").value||isoD(new Date())});save();render();toast("Money moved");break}
   case"trDel":snap();S.transfers=(S.transfers||[]).filter(x=>x.id!==b.dataset.id);save();render();toast("Removed",true);break;
   case"recStart":REC={acct:b.dataset.id,end:isoD(new Date()),bal:"",tick:{}};render();scrollTo(0,0);break;
   case"recX":REC=null;render();break;
@@ -5789,7 +5794,7 @@ document.addEventListener("click",e=>{
   case"plPrint":plPrint();break;
   case"expRc":{const e=S.expenses.find(x=>x.id===b.dataset.id);if(!e||!e.receipt)break;const u=picSrc(e.receipt);if(u===PLACEHOLDER){toast("Loading the receipt, tap again in a second");break}const w=window.open("","_blank");if(w){w.document.title="Receipt";w.document.body.style.margin="0";const im=w.document.createElement("img");im.src=u;im.style.cssText="max-width:100%;display:block;margin:0 auto";w.document.body.append(im)}else location.href=u;break}
   case"expDel":snap();S.expenses=S.expenses.filter(x=>x.id!==b.dataset.id);save();render();toast("Expense deleted",true);break;
-  case"tripAdd":{let mi=+$("t-mi").value;if(!mi){toast("Enter the distance");$("t-mi").focus();break}if($("t-rt").checked)mi*=2;S.trips.push({id:uid(),date:$("t-date").value||todayISO(),miles:Math.round(mi*10)/10,purpose:$("t-why").value.trim(),orderId:$("t-ord").value||null});save();render();toast("Trip logged");break}
+  case"tripAdd":{let mi=+$("t-mi").value;if(!(mi>0)){toast("Enter the distance");$("t-mi").focus();break}if($("t-rt").checked)mi*=2;S.trips.push({id:uid(),date:$("t-date").value||todayISO(),miles:Math.round(mi*10)/10,purpose:$("t-why").value.trim(),orderId:$("t-ord").value||null});save();render();toast("Trip logged");break}
   case"tripDel":snap();S.trips=S.trips.filter(x=>x.id!==b.dataset.id);save();render();toast("Trip deleted",true);break;
   case"bakeDays":bakeDays=+b.dataset.v;render();break;
   case"prodWk":{const n=+b.dataset.n;prodWk=n===0?weekOf(isoD(new Date()))[0]:addDays(prodWk||weekOf(isoD(new Date()))[0],n*7);render();break}
@@ -5970,10 +5975,10 @@ case"wsTab":{WS_TAB=b.dataset.v;if(WS_TAB==="visitors"){WSV.state="idle";WSU.sta
    case"miAdd":{MI={id:uid(),name:"",typeId:(S.types[0]||{}).id||"",desc:"",images:[],sizes:[{name:"",serves:"",price:""}],cost:{at:0,recipes:[],supplies:[],laborHrs:"",overhead:""},pricing:{mode:"margin",margin:"",pps:""},visible:true,onForm:true,featured:false,_new:true};if(route!=="items")go("items");else render();setTimeout(()=>{const n=$("mi-name");if(n)n.focus()},60);break}
    case"miEdit":{const m=(S.menu||[]).find(x=>x.id===b.dataset.id);if(!m)break;MI=miFix(clone(m));if(route!=="items")go("items");else render();break}
    case"miCancel":MI=null;render();break;
-   case"miSave":{if(!MI.name.trim()){toast("Give it a name");$("mi-name")&&$("mi-name").focus();break}MI.sizes=MI.sizes.filter(z=>z.name.trim()||+z.price);if(!MI.sizes.length)MI.sizes=[{name:"",serves:"",price:""}];const k=S.menu.findIndex(x=>x.id===MI.id);delete MI._new;if(k>-1)S.menu[k]=MI;else S.menu.push(MI);const nm=MI.name;MI=null;persist();render();toast(`${nm} saved`);break}
+   case"miSave":{if(!MI.name.trim()){toast("Give it a name");$("mi-name")&&$("mi-name").focus();break}const costZ=MI.sizes[MI.cost.at];MI.sizes=MI.sizes.filter(z=>z.name.trim()||+z.price);MI.cost.at=Math.max(0,MI.sizes.indexOf(costZ));if(!MI.sizes.length)MI.sizes=[{name:"",serves:"",price:""}];const k=S.menu.findIndex(x=>x.id===MI.id);delete MI._new;if(k>-1)S.menu[k]=MI;else S.menu.push(MI);const nm=MI.name;MI=null;persist();render();toast(`${nm} saved`);break}
    case"miDel":{if(!confirm("Delete this menu item? Orders that already have it keep it."))break;snap();S.menu=S.menu.filter(x=>x.id!==MI.id);MI=null;persist();render();toast("Menu item deleted",true);break}
    case"miSizeAdd":MI.sizes.push({name:"",serves:"",price:""});render();setTimeout(()=>{const x=document.querySelectorAll("[data-mis$=':name']");x.length&&x[x.length-1].focus()},40);break;
-   case"miSizeDel":MI.sizes.splice(i,1);if(!MI.sizes.length)MI.sizes.push({name:"",serves:"",price:""});if(MI.cost.at>=MI.sizes.length)MI.cost.at=0;render();break;
+   case"miSizeDel":MI.sizes.splice(i,1);if(i<MI.cost.at)MI.cost.at--;if(!MI.sizes.length)MI.sizes.push({name:"",serves:"",price:""});if(MI.cost.at>=MI.sizes.length)MI.cost.at=0;render();break;
    case"miRecAdd":MI.cost.recipes.push({id:(S.recipes[0]||{}).id||"",mult:1});render();break;
    case"miRecDel":MI.cost.recipes.splice(i,1);render();break;
    case"miSupAdd":MI.cost.supplies.push({name:"",cost:""});render();setTimeout(()=>{const x=document.querySelectorAll("[data-misu$=':name']");x.length&&x[x.length-1].focus()},40);break;
