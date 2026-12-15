@@ -40,6 +40,15 @@ Deno.serve(async (req) => {
     b.items = all.slice(off, off + 25);
     b.total = all.length;
   }
+  // {photo: {src, kind: "hero" | "about"}}: copy one photo from the owner's old site files on GitHub for the website's main photo or artist photo; returns its path.
+  if (b.photo) {
+    const src = String(b.photo.src || ""), kind = b.photo.kind === "about" ? "about" : "hero";
+    let ok = false; try { const x = new URL(src); ok = x.protocol === "https:" && x.hostname === "raw.githubusercontent.com" && x.pathname.startsWith("/hdean82/sprinklemesilly/") && /\.(jpe?g)$/i.test(x.pathname); } catch { ok = false; }
+    if (!UUID.test(bid) || !ok) return Response.json({ ok: false, error: "bad request" }, { status: 400 });
+    const path = `${bid}/portfolio/site-${kind}-${crypto.randomUUID()}.jpg`;
+    try { await copy(src, path); } catch (e) { return Response.json({ ok: false, error: String((e as Error).message).slice(0, 120) }, { status: 502 }); }
+    return Response.json({ ok: true, path });
+  }
   if (!UUID.test(bid) || !Array.isArray(b.items) || b.items.length > 25) return Response.json({ ok: false, error: "bad request" }, { status: 400 });
   let added = 0; const failed: string[] = [];
   for (const it of b.items) {
