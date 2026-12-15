@@ -48,6 +48,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 .send .btn{min-height:48px;padding:0 24px;font-weight:600}
 .st{font-size:14px}.st.bad{color:#b3261e}.st.good{color:#22703c}
 .bsteps{margin:0 0 6px}
+.bsErr{margin:6px 0 0;font-size:14px;font-weight:600}.bsbad [aria-invalid]:not([type=radio]):not([type=checkbox]){border-color:#b3261e}fieldset.bsbad{outline:1.5px solid #b3261e;outline-offset:6px;border-radius:8px}
 .bsk{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.bsk span{font-size:13px;font-weight:600;color:#9a1b5f;background:#fde3f0;border-radius:999px;padding:3px 10px}.bsk b{font:600 21px/1.2 Fraunces,Georgia,serif;color:#4b103d}
 .bsbar{height:8px;border-radius:999px;background:#f6e3ec;overflow:hidden}.bsbar i{display:block;height:100%;width:0;border-radius:inherit;background:repeating-linear-gradient(135deg,#c12c7e 0 10px,#e0559d 10px 20px);transition:width .35s ease}
 .bsdots{display:flex;gap:6px;list-style:none;margin:12px 0 4px;padding:0}.bsdots li{flex:1;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#8a6a80;cursor:pointer;min-width:0}.bsdots li span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:#fff;border:1.5px solid #e3c3d4}.bsdots li em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -252,15 +253,22 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  const send=f.querySelector('.send');const nav=document.createElement('div');nav.className='bsnav';
  nav.innerHTML='<button type="button" class="btn" id="bsBack">← Back</button><button type="button" class="btn primary" id="bsNext">Next →</button>';
  f.appendChild(nav);f.appendChild(send);send.prepend(nav.querySelector('#bsBack').cloneNode(true));send.firstChild.id='bsBack2';
- const st=document.getElementById('bStatus');f.appendChild(st),say=(m)=>{st.textContent=m;st.className='st bad'};
+ const st=document.getElementById('bStatus');f.appendChild(st);
+ // The message goes right by the question that needs fixing, so it is always on screen on a phone (Dec 14). It goes away once that question is answered.
+ const errEl=document.createElement('p');errEl.className='st bad bsErr';errEl.setAttribute('role','alert');let errOn=null;
+ const clearErr=()=>{errEl.remove();if(errOn){errOn.classList.remove('bsbad');errOn.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));errOn=null}};
+ const say=(m,at,field)=>{clearErr();errEl.textContent=m;errOn=at;at.classList.add('bsbad');if(at.matches('fieldset'))at.querySelector('legend').after(errEl);else at.appendChild(errEl);if(field)field.setAttribute('aria-invalid','true');if(field)field.focus({preventScroll:true});at.scrollIntoView({behavior:'smooth',block:'center'})};
+ f.addEventListener('input',e=>{if(errOn&&errOn.contains(e.target))clearErr()});
  let at=0;
  const show=i=>{at=i;wraps.forEach((w,k)=>w.hidden=k!==i);nav.hidden=i===N-1;send.hidden=i!==N-1;document.getElementById('bsBack').style.visibility=i?'visible':'hidden';
   document.getElementById('bsN').textContent=`Step ${i+1} of ${N}`;document.getElementById('bsT').textContent=names[i];document.getElementById('bsBar').style.width=((i+1)/N*100)+'%';
-  head.querySelector('.bsbar').setAttribute('aria-valuenow',i+1);head.querySelectorAll('.bsdots li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('done',k<i)});st.textContent='';st.className='st'};
+  head.querySelector('.bsbar').setAttribute('aria-valuenow',i+1);head.querySelectorAll('.bsdots li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('done',k<i)});st.textContent='';st.className='st';clearErr()};
  const check=i=>{const w=wraps[i];
-  for(const el of w.querySelectorAll('input[required],textarea[required]')){if(el.closest('[hidden]')||el.type==='radio'||el.type==='checkbox')continue;if(!el.value.trim()||(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()))){say(el.type==='email'?'Check your email address.':'Fill in '+(el.closest('label')?.firstChild?.textContent||'this').trim().toLowerCase()+'.');el.focus();return false}}
-  for(const fs of w.querySelectorAll('fieldset.chips')){if(fs.closest('[hidden]'))continue;if(!fs.querySelector('input:checked')){say('Pick an answer for: '+fs.querySelector('legend').firstChild.textContent.trim());fs.querySelector('input').focus();return false}}
+  for(const el of w.querySelectorAll('input[required],textarea[required]')){if(el.closest('[hidden]')||el.type==='radio'||el.type==='checkbox')continue;if(!el.value.trim()||(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()))){say(el.type==='email'?'Check your email address.':'Fill this in to keep going.',el.closest('label')||el.parentElement,el);return false}}
+  for(const fs of w.querySelectorAll('fieldset.chips')){if(fs.closest('[hidden]'))continue;if(!fs.querySelector('input:checked')){say('Pick an answer here to keep going.',fs,fs.querySelector('input'));return false}}
   return true};
+ // The last step gets the same check before it sends.
+ document.addEventListener('submit',e=>{if(e.target===f&&!check(at)){e.preventDefault();e.stopImmediatePropagation()}},true);
  document.getElementById('bsNext').onclick=()=>{if(!check(at))return;show(at+1);document.getElementById('apply').scrollIntoView({behavior:'smooth',block:'start'})};
  const back=()=>{if(at>0){show(at-1);document.getElementById('apply').scrollIntoView({behavior:'smooth',block:'start'})}};
  document.getElementById('bsBack').onclick=back;document.getElementById('bsBack2').onclick=back;

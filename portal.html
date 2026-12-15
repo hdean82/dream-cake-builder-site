@@ -64,7 +64,7 @@ function chip(d){
 }
 function draw(P){
  const acc=/^#[0-9a-f]{6}$/i.test(P.accent||'')?P.accent:'#c12c7e';document.documentElement.style.setProperty('--acc',acc);
- const today=new Date().toISOString().slice(0,10);
+ const today=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
  const docs=(P.docs||[]),up=docs.filter(d=>!d.date||d.date>=today),past=docs.filter(d=>d.date&&d.date<today);
  const card=d=>{const[c,k]=chip(d),bal=num(d.bal),open='quote.html?t='+encodeURIComponent(d.token);
   return `<div class="pdoc"><div class="pdtop"><div><b>${esc(d.title||(d.kind==='invoice'?'Invoice':'Quote'))}${d.no?' #'+esc(d.no):''}</b><small>${esc([d.event,fmt(d.date),d.item].filter(Boolean).join(' · '))}</small></div><span class="chip ${k}">${esc(c)}</span></div>
