@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       if (p.pre) {
         if (!s.pre) return reply({ enabled: false, pre: null });
         const sold = await preSold(s.b.id, s.pre.k), cap = Math.max(0, Number(s.pre.cap) || 0);
-        return reply({ enabled: true, business: s.b.name, depositPct: 100, fullUnder: 0, tax: s.tax, pre: { t: s.pre.t, note: s.pre.note || "", by: s.pre.by, dates: (s.pre.dates as string[]).filter((d) => d >= s.today).sort(), items: s.pre.items, left: cap ? Math.max(0, cap - sold) : null } });
+        return reply({ enabled: true, business: s.b.name, depositPct: 100, fullUnder: 0, tax: s.tax, pre: { t: s.pre.t, note: s.pre.note || "", by: s.pre.by, dates: (s.pre.dates as string[]).filter((d) => d >= s.today).sort(), items: s.pre.items, menu: Array.isArray(s.pre.menu) ? s.pre.menu : [], left: cap ? Math.max(0, cap - sold) : null } });
       }
       return reply({ enabled: s.on, business: s.b.name, depositPct: s.depositPct, fullUnder: s.fullUnder, tax: s.tax, minDate: s.minDate, maxDate: s.maxDate, fullDates: s.fullDates.filter((d) => d >= s.minDate).slice(0, 400) });
     }
@@ -128,7 +128,7 @@ Deno.serve(async (req) => {
       const isPre = !!p.pre;
       if (isPre ? !s.pre : !s.on) throw new PayError(isPre ? "This pre-order is closed." : "Online checkout isn't available for this shop right now. Please use the order form.", 409);
       if (isPre && !(s.pre.items as string[]).includes(String(p.menu || ""))) throw new PayError("That item isn't part of this pre-order.", 409);
-      const item: any = s.menu.find((m: any) => m && String(m.id) === String(p.menu || ""));
+      const item: any = (isPre && Array.isArray(s.pre.menu) && s.pre.menu.length ? s.pre.menu : s.menu).find((m: any) => m && String(m.id) === String(p.menu || ""));
       if (!item || !item.name) throw new PayError("That menu item isn't available anymore.", 409);
       const sizes = (Array.isArray(item.sizes) ? item.sizes : []).filter((z: any) => z && (z.n || +z.p));
       const z: any = sizes[Math.trunc(Number(p.size)) || 0];

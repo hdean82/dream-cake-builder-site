@@ -375,7 +375,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const socHtml=()=>SOC.map(([k,l])=>`<li><a href="${esc(C.social[k])}" target="_blank" rel="noopener">${l}</a></li>`).join('');
  // Holiday pre-order (open until its order-by date, with future pickup dates and items that still have a price) and gift cards.
  const PREC=C.pre&&C.pre.on&&C.pre.by>=todayS&&Array.isArray(C.pre.dates)&&C.pre.dates.some(d=>d>=todayS)?C.pre:null;
- const preItems=PREC?(Array.isArray(form.menu)?form.menu:[]).filter(m=>m&&PREC.items.includes(String(m.id))&&(m.sizes||[]).some(z=>+z.p>0)):[];
+ const preItems=PREC?(Array.isArray(PREC.menu)&&PREC.menu.length?PREC.menu:Array.isArray(form.menu)?form.menu:[]).filter(m=>m&&PREC.items.includes(String(m.id))&&(m.sizes||[]).some(z=>+z.p>0)):[];
  const preLeft=PRELEFT&&PRELEFT.left!=null?+PRELEFT.left:null,preOn=!!PREC&&preItems.length>0;
  const giftOn=GIFTON===true&&!hide('gifts'),giftUrl=`https://www.dreamcakebuilder.com/voucher.html?s=${encodeURIComponent(slug)}`;
  const plist=C.prices===true&&Array.isArray(C.pricelist)?C.pricelist.filter(g=>g&&g.t&&Array.isArray(g.rows)&&g.rows.length):[];

@@ -83,7 +83,8 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   return msg('We’re Still Confirming Your Payment','If you finished paying, your order is safe and '+name+' will be told within a few minutes. You don’t need to pay again.',back)}
 
  let I=null;try{I=await pay({action:'info',slug,...(isPre?{pre:true}:{})})}catch(e){}
- const M=(form.menu||[]).find(m=>m&&String(m.id)===menuId),sizes=M?(M.sizes||[]).filter(z=>z&&(z.n||+z.p)):[];
+ const PM=isPre&&I&&I.pre&&Array.isArray(I.pre.menu)&&I.pre.menu.length?I.pre.menu:(form.menu||[]);
+ const M=PM.find(m=>m&&String(m.id)===menuId),sizes=M?(M.sizes||[]).filter(z=>z&&(z.n||+z.p)):[];
  // Holiday pre-order: its own pickup dates, paid in full, until it closes or sells out.
  const PR=isPre&&I&&I.pre?I.pre:null;
  if(isPre&&(!PR||!M||!PR.items.includes(menuId)||!sizes.some(z=>+z.p>0)))return msg('This Pre-Order Is Closed','Pre-orders for this item are closed or sold out. You can still send a custom cake request.',`<a class="btn" href="${formUrl}" style="max-width:320px">Request a Cake</a>${back}`);
