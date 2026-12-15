@@ -355,7 +355,6 @@ html[class*=" hp-"] .mosaic{overflow:visible}html.hp-circle.hr-mosaic .mosaic bu
 .herologo{display:block;height:auto;max-height:120px;max-width:min(260px,70%);object-fit:contain;margin:0 0 14px}html.hr-center .herologo,html.hr-text .herologo{margin-left:auto;margin-right:auto}
 .footlogo{display:block;height:64px;width:auto;max-width:200px;object-fit:contain;margin:0 0 10px}
 .annbar{background:var(--barbg,var(--accent));color:var(--barfg,var(--btnink))}.annbar a{color:var(--barfg,var(--btnink))}
-.ann{background:var(--barbg2,inherit)}
 html.bar-sm .annbar{font-size:12.5px;padding:6px 14px}html.bar-lg .annbar{font-size:16.5px;padding:13px 18px;font-weight:600}
 html.bar-hfont .annbar .annt{font-family:var(--hfont);font-size:1.12em;letter-spacing:.01em}
 html.bar-move .annbar{flex-wrap:nowrap;overflow:hidden;justify-content:flex-start}html.bar-move .annbar .annt{flex:1;overflow:hidden;white-space:nowrap}html.bar-move .annbar .annt span{display:inline-block;padding-left:100%;animation:barmove 22s linear infinite}
@@ -478,7 +477,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   if(cn([243,233,236],rc('--footbg'))<4.5)set('--footbg',lm(B)<.2?mx(B,Z,.4):DK);
   if(cn(W,K)<4.5)set('--inkbg',lm(B)<.2?mx(B,W,.12):DK);
   if(cn(rc('--btnink'),A)<3)set('--btnink',best(A));
-  {const V=C.bar&&typeof C.bar==='object'?C.bar:{},h6=v=>/^#[0-9a-f]{6}$/i.test(v||'');if(h6(V.bg)||h6(V.fg)){const g=h6(V.bg)?px(V.bg):A,w=h6(V.fg)?px(V.fg):rc('--btnink');if(cn(w,g)<3)set('--barfg',best(g))}}
+  {const V=C.bar&&typeof C.bar==='object'?C.bar:{},h6=v=>/^#[0-9a-f]{6}$/i.test(v||'');if(h6(V.bg)||h6(V.fg)){const g=h6(V.bg)?px(V.bg):A,w=h6(V.fg)?px(V.fg):rc('--btnink');if(cn(w,g)<3){set('--barfg',best(g));R.classList.add('barfix')}}}
   const b1=rc('--band'),b2=rc('--band2'),bad1=cn(K,b1)<4.5,bad2=cn(K,b2)<4.5;
   if(Math.min(...[B,cd,...(bad1?[]:[b1]),...(bad2?[]:[b2])].map(b=>cn(mx(b,K,.72),b)))<3.2)set('--muted',K);
   set('--actx',word(A,K,[B,cd,...(bad1?[]:[b1]),...(bad2?[]:[b2])]));
@@ -507,7 +506,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const serv=!hide('servings')&&Array.isArray(C.serv)?C.serv.filter(x=>x&&x.n&&+x.s>0):[];
  const ann=C.ann&&C.ann.t&&(!C.ann.until||C.ann.until>=todayS)?C.ann:null;
  // Top banner look (Dec 15): the artist's own colors, size and an optional slow scroll.
- {const B=C.bar&&typeof C.bar==='object'?C.bar:{},hx=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',R=document.documentElement;if(hx(B.bg))R.style.setProperty('--barbg',B.bg);if(hx(B.fg))R.style.setProperty('--barfg',B.fg);if(['sm','lg'].includes(B.size))R.classList.add('bar-'+B.size);if(B.move)R.classList.add('bar-move');if(B.font==='head')R.classList.add('bar-hfont')}
+ {const B=C.bar&&typeof C.bar==='object'?C.bar:{},hx=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',R=document.documentElement;if(hx(B.bg))R.style.setProperty('--barbg',B.bg);if(hx(B.fg)&&!R.classList.contains('barfix'))R.style.setProperty('--barfg',B.fg);if(['sm','lg'].includes(B.size))R.classList.add('bar-'+B.size);if(B.move)R.classList.add('bar-move');if(B.font==='head')R.classList.add('bar-hfont')}
  const SOC=[['ig','Instagram'],['fb','Facebook'],['tt','TikTok'],['pin','Pinterest'],['yt','YouTube']].filter(([k])=>C.social&&/^https:\/\//.test(C.social[k]||''));
  // Social links as words, logo icons, or both (Your Website → Words → Social Links → Show As; Dec 15).
   const SIC={ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
