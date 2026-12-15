@@ -40,6 +40,7 @@ textarea{min-height:120px;resize:vertical}
 .pic.add:hover{background:var(--rose-soft)}
 .submit{width:100%;min-height:46px;font-size:16px;margin-top:6px}
 .msg{padding:12px 14px;border-radius:10px;background:var(--rose-soft);color:var(--rose-ink);font-weight:500;margin:10px 0}
+.ferr{margin:6px 0 0;font-size:14px;font-weight:600;color:#b3261e}.fbad input[aria-invalid],.fbad select[aria-invalid],.fbad textarea[aria-invalid],.fbad .cal{border-color:#b3261e!important}
 .msg.ok{background:var(--teal-soft);color:var(--teal)}
 .fine{font-size:12px;color:var(--muted);margin-top:8px}
 .qyes{display:flex;gap:14px}.qyes label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px}
@@ -382,8 +383,9 @@ const TC_SMALL=new Set(['a','an','the','and','but','for','nor','or','so','yet','
 function tcLabel(t){t=String(t||'');if(!t||/[?.!:]\s*$/.test(t)||t.length>48||/https?:/.test(t))return t;const w=t.split(' ');return w.map((x,i)=>{if(!x||/[A-Z]/.test(x.slice(1))||!/^[a-z]/.test(x))return x;if(i>0&&i<w.length-1&&TC_SMALL.has(x.replace(/[^a-z]/g,'')))return x;return x[0].toUpperCase()+x.slice(1)}).join(' ')}
 function labelQs(){(info.questions||[]).forEach(q=>{const k=LBK[q.id];if(k){if(!q._q)q._q=q.q;q.q=LB(k,q._q)}q.q=tcLabel(q.q)})}
 function budgetField(q){const lab=`${esc(q.q)}${req(q.required)}`;return `<div class="field"><span class="lbl">${lab}</span><div class="bchips" role="radiogroup" aria-label="${esc(q.q)}">${(q.options||[]).map(o=>`<label class="bchip"><input type="radio" name="q-f_budget" data-q="f_budget" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>${HB('budget')}</div>`}
-const SERV=[[12,'6" round'],[24,'8" round'],[32,'9" round'],[38,'10" round'],[56,'12" round'],[62,'2-tier 6"+10"'],[74,'3-tier 6"+8"+10"'],[100,'3-tier 6"+9"+12"'],[118,'3-tier 8"+10"+12"'],[156,'3-tier 10"+12"+14"'],[200,'4-tier 6"+8"+10"+12"']];
-function servHelp(){const o=$('servHelp'),n=+(($('f-serv')||{}).value||0);if(!o)return;if(!n||F().servHelp===false){o.textContent='';return}const m=SERV.find(x=>x[0]>=n);o.textContent=m?`For about ${n} servings, a ${m[1]} would work (serves about ${m[0]}).`:'That\'s a big party! We\'ll suggest a size when we reply.';sizeUp()}
+// Party slices, 1.5 x 2 in, the same chart as Baker's Tools in the Orders app. Tier combos are added up here, never typed in (Dec 14: one said 200 when it was really 130).
+const SERV1={6:8,8:20,9:24,10:28,12:40,14:63},SERV=[...[6,8,9,10,12].map(d=>[SERV1[d],d+'" round']),...[[6,8],[6,10],[8,10],[6,8,10],[6,9,12],[8,10,12],[6,8,10,12],[10,12,14],[8,10,12,14],[6,8,10,12,14]].map(t=>[t.reduce((a,d)=>a+SERV1[d],0),t.length+'-tier '+t.map(d=>d+'"').join('+')])].sort((a,b)=>a[0]-b[0]);
+function servHelp(){const o=$('servHelp'),n=+(($('f-serv')||{}).value||0);if(!o)return;if(!n||F().servHelp===false){o.textContent='';return}const m=SERV.find(x=>x[0]>=n);o.textContent=m?`For about ${n} servings, a ${m[1]} would work (about ${m[0]} party slices).`:'That\'s a big party! We\'ll suggest a size when we reply.';sizeUp()}
 document.addEventListener('input',e=>{if(e.target.id==='f-serv')servHelp()});
 // Format US phone numbers as (555) 555-0123 while typing. Leaves +country numbers alone.
 document.addEventListener('input',e=>{const el=e.target;if(el.id!=='f-phone'||/^\s*\+/.test(el.value)||(e.inputType||'').startsWith('delete'))return;let d=el.value.replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);if(d.length>10)return;el.value=d.length<4?d:d.length<7?`(${d.slice(0,3)}) ${d.slice(3)}`:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`});
@@ -435,12 +437,19 @@ function stepShow(n,quiet){const f=$('rf');if(!f)return;STEP=n;f.dataset.cur=n;
  f.querySelectorAll('.stepmsg').forEach(m=>m.textContent='');if(n===4){const b=$('rvwBody');if(b)b.innerHTML=reviewHtml()}
  estUpdate();sizeUp();if(quiet)return;
  if(EMBED&&parent!==window){try{parent.postMessage({type:'dcb-form-top'},'*')}catch(e){}}else{const top=f.getBoundingClientRect().top+scrollY-12;if(top<scrollY)scrollTo({top,behavior:'smooth'})}}
+// The message goes right by the box that needs fixing, so it is always on screen on a phone (Dec 14). It goes away once that box changes.
+let errP=null,errW=null;
+function clearErr(){if(errP)errP.remove();if(errW){errW.classList.remove('fbad');errW.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}errP=errW=null;document.querySelectorAll('.stepmsg').forEach(x=>{x.textContent=''})}
+function fieldErr(t,el){clearErr();errW=el.closest('.field')||el.closest('label')||el.parentElement||el;errP=document.createElement('p');errP.className='ferr';errP.setAttribute('role','alert');errP.textContent=t;errW.classList.add('fbad');if(el.id==='cal')el.after(errP);else errW.appendChild(errP);
+ const inp=el.matches('input,select,textarea,[tabindex]')?el:el.querySelector('input,select,textarea,button');if(inp){if(inp.matches('input,select,textarea'))inp.setAttribute('aria-invalid','true');try{inp.focus({preventScroll:true})}catch(e){}}
+ setTimeout(()=>{(errP||el).scrollIntoView({behavior:'smooth',block:'center'})},30)}
+['input','change'].forEach(k=>document.addEventListener(k,e=>{if(errW&&errW.contains(e.target))clearErr()}));
 function stepGo(n){const f=$('rf');if(!f||!f.classList.contains('stp'))return;n=Math.max(1,Math.min(4,n));
- if(n>STEP&&!PREVIEW){for(let k=STEP;k<n;k++){const bad=stepCheck(k);if(bad){if(k!==STEP)stepShow(k);const m=f.querySelector(`.stepmsg[data-step="${k}"]`);if(m)m.textContent=bad[0];if(bad[1]&&bad[1].focus)try{bad[1].focus({preventScroll:false})}catch(e){}sizeUp();return}}}
- stepShow(n)}
+ if(n>STEP&&!PREVIEW){for(let k=STEP;k<n;k++){const bad=stepCheck(k);if(bad){if(k!==STEP)stepShow(k);const m=f.querySelector(`.stepmsg[data-step="${k}"]`);if(bad[1])fieldErr(bad[0],bad[1]);else{clearErr();if(m)m.textContent=bad[0]}sizeUp();return}}}
+ clearErr();stepShow(n)}
 function stepCheck(n){const cf=F().f,v=id=>($(id)&&$(id).value||'').trim();
  if(n===1){if(!v('f-first'))return['Please add your first name.',$('f-first')];if(!v('f-last'))return['Please add your last name.',$('f-last')];
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('f-email')))return['Please add a valid email.',$('f-email')];if($('f-phone')&&(!F().phoneOpt||v('f-phone'))&&v('f-phone').replace(/\D/g,'').length<7)return['Please add your phone number.',$('f-phone')]}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('f-email')))return['Please add a valid email.',$('f-email')];if($('f-phone')&&(!F().phoneOpt||v('f-phone'))&&v('f-phone').replace(/\D/g,'').length<7)return[v('f-phone')?'Please check your phone number. It looks too short.':'Please add your phone number.',$('f-phone')]}
  if(n===2){const d=v('f-date');if(!WAIT&&!d)return['Please pick your event date.',$('cal')];if(d&&isFull(d)&&!WAIT)return['That date is fully booked. Pick another date, or join the waitlist for it below the calendar.',$('cal')];
   if(d&&d<leadMin())return[`Please pick a date at least ${+F().minDays} day${+F().minDays===1?'':'s'} from today.`,$('cal')];
   if(slotPick()&&$('q-f_ptime')&&!v('q-f_ptime'))return['Please pick a pickup time.',$('q-f_ptime')];
