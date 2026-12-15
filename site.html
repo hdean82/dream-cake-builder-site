@@ -14,11 +14,48 @@
 /* An artist's website, drawn from their Dream Cake Builder settings (Orders > Your Website).
    Several small pages (?v=gallery, ?v=flavors, ...) instead of one long page.
    Colors, fonts and corners come from their Form look (set in :root by the script below).
-   Layouts: classic, editorial, soft, boutique (html.st-<name>). */
+   Templates (html.st-<name>): classic, editorial and soft use the artist's Form look; boutique, modern, whimsy, rustic, minimal, luxe and pastel bring their own fonts and colors (PRESET in the script). ?tpl=<name> previews one. */
 :root{--accent:#8a6a2f;--ink:#33262a;--bg:#fffaf9;--font:"Inter",system-ui,sans-serif;--hfont:"Fraunces",Georgia,serif;--r:10px;
  --muted:color-mix(in srgb,var(--ink) 72%,transparent);--line:color-mix(in srgb,var(--ink) 14%,transparent);--tint:color-mix(in srgb,var(--accent) 9%,var(--bg));
- --band:var(--tint);--band2:color-mix(in srgb,var(--accent) 16%,var(--bg));--card:#fff;--rs:min(var(--r),8px)}
-html.st-boutique{--band:#fdf1f3;--band2:#f7d9de;--line:color-mix(in srgb,#c6a15b 30%,transparent)}
+ --band:var(--tint);--band2:color-mix(in srgb,var(--accent) 16%,var(--bg));--card:#fff;--rs:min(var(--r),8px);--btnink:#fff;--footbg:color-mix(in srgb,var(--ink) 92%,#000)}
+html.st-boutique{--line:color-mix(in srgb,#c6a15b 30%,transparent)}
+/* Modern: bold sans type, black and white with a bright accent */
+html.st-modern h1{font-weight:800;letter-spacing:-.03em;font-size:clamp(44px,8vw,96px);line-height:.98}
+html.st-modern h2{font-weight:800;letter-spacing:-.02em}
+html.st-modern .eyebrow{letter-spacing:.08em}
+html.st-modern .ann{background:var(--ink);color:#fff}
+html.st-modern .ctaband{background:var(--ink);color:#fff}html.st-modern .ctaband .muted{color:#ddd}html.st-modern .ctaband .eyebrow{color:var(--accent)}
+html.st-modern .top nav a{text-transform:uppercase;font-size:13px;letter-spacing:.08em}
+/* Whimsy: sprinkles, sky blue and lemon */
+html.st-whimsy .hero,html.st-whimsy .ctaband{background-color:var(--band);background-image:radial-gradient(circle at 12% 20%,#ff5fa2 0 3px,transparent 4px),radial-gradient(circle at 78% 30%,#ffc93c 0 3px,transparent 4px),radial-gradient(circle at 40% 80%,#5bc0eb 0 3px,transparent 4px),radial-gradient(circle at 90% 75%,#9b5de5 0 3px,transparent 4px),radial-gradient(circle at 25% 55%,#00c49a 0 3px,transparent 4px);background-size:180px 160px}
+html.st-whimsy .ctaband{background-color:var(--band2)}
+html.st-whimsy h1,html.st-whimsy h2{font-weight:700}
+html.st-whimsy .tile .ph,html.st-whimsy .cake button,html.st-whimsy .mosaic button{border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+/* Rustic: warm cream and kraft, classic serif */
+html.st-rustic .hero{background:var(--band)}
+html.st-rustic h1,html.st-rustic h2{font-style:italic;font-weight:600}
+html.st-rustic .eyebrow{color:#8b5e3c}
+html.st-rustic .sec+.sec{border-top:1px dashed var(--line)}
+/* Minimal: white space, thin lines, quiet type */
+html.st-minimal h1,html.st-minimal h2,html.st-minimal h3{font-weight:500;letter-spacing:-.01em}
+html.st-minimal .hero .wrap{grid-template-columns:1fr;text-align:center}
+html.st-minimal .hero .txt{align-items:center;margin:0 auto}html.st-minimal .hero .lead{margin:0 auto}
+html.st-minimal .mosaic{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;aspect-ratio:3/1.3}
+html.st-minimal .mosaic button:first-child{grid-row:auto}
+html.st-minimal .pagehead,html.st-minimal .sec.band{background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+html.st-minimal .ann{background:transparent;border-bottom:1px solid var(--line)}
+html.st-minimal .ctaband{background:transparent;border-top:1px solid var(--line)}
+/* Luxe: dark with gold */
+html.st-luxe{--card:#241d20}
+html.st-luxe .top{background:color-mix(in srgb,var(--bg) 94%,#000)}
+html.st-luxe h1,html.st-luxe h2{font-weight:500}
+html.st-luxe .ann{color:var(--accent)}
+html.st-luxe .lb .nav a{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+/* Pastel: candy colors, soft round corners */
+html.st-pastel h1,html.st-pastel h2{font-weight:700}
+html.st-pastel .hero{background:linear-gradient(135deg,var(--band),var(--band2))}
+html.st-pastel .sec.band{background:var(--band2)}
+html.st-pastel .ctaband{background:linear-gradient(135deg,var(--band2),var(--band))}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--font);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg)}
@@ -33,7 +70,7 @@ a{color:var(--accent)}
 .narrow{max-width:780px}
 .eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .muted{color:var(--muted)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--font);text-decoration:none;padding:13px 22px;min-height:46px;border-radius:var(--rs);border:1.5px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--font);text-decoration:none;padding:13px 22px;min-height:46px;border-radius:var(--rs);border:1.5px solid var(--accent);background:var(--accent);color:var(--btnink);cursor:pointer;text-align:center}
 html.bs-outline .btn,.btn.ghost{background:transparent;color:var(--accent)}
 html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border-color:transparent}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -62,7 +99,7 @@ html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);co
 .drawer .panel{position:absolute;top:0;left:0;bottom:0;width:min(320px,86vw);background:var(--bg);padding:18px 20px 28px;display:flex;flex-direction:column;gap:4px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.18)}
 .drawer .panel a{color:var(--ink);text-decoration:none;font-family:var(--hfont);font-size:22px;padding:10px 0;border-bottom:1px solid var(--line)}
 .drawer .panel a[aria-current=page]{color:var(--accent)}
-.drawer .panel .btn{margin-top:14px;font-family:var(--font);font-size:15px;border-bottom:1.5px solid var(--accent);color:#fff}
+.drawer .panel .btn{margin-top:14px;font-family:var(--font);font-size:15px;border-bottom:1.5px solid var(--accent);color:var(--btnink)}
 .drawer .x{align-self:flex-end}
 
 /* Home: welcome with photos */
@@ -84,7 +121,7 @@ html.st-editorial .mosaic{grid-template-columns:1fr;grid-template-rows:1fr;aspec
 html.st-editorial .mosaic button:not(:first-child){display:none}
 html.st-editorial .mosaic button:first-child{grid-row:auto}
 html.st-editorial h1{font-size:clamp(42px,7vw,82px)}
-html.st-soft .hero,html.st-boutique .hero{background:var(--band)}
+html.st-soft .hero,html.st-boutique .hero,html.st-luxe .hero{background:var(--band)}
 html.st-boutique .hero .eyebrow{color:#a8843f}
 
 /* Sections */
@@ -92,7 +129,7 @@ html.st-boutique .hero .eyebrow{color:#a8843f}
 .sec+.sec{border-top:1px solid var(--line)}
 .sec.band{background:var(--band);border-top:0}
 .sec.band+.sec{border-top:0}
-html.st-soft .sec,html.st-boutique .sec{border-top:0}
+html.st-soft .sec,html.st-boutique .sec,html.st-whimsy .sec,html.st-pastel .sec,html.st-luxe .sec{border-top:0}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:24px}
 .head>div{display:flex;flex-direction:column;gap:6px}
 .center{text-align:center}.center .head{justify-content:center;text-align:center}
@@ -118,7 +155,7 @@ html.st-classic .pagehead .wrap{align-items:center}
 @media (min-width:700px){.filters{flex-wrap:wrap;overflow:visible}}
 .fbtn{flex:none;font:500 14px var(--font);padding:8px 13px;min-height:40px;border:1px solid var(--line);border-radius:min(var(--r),6px);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
 .fbtn small{opacity:.6;font-weight:400;margin-left:3px}
-.fbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.fbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--btnink)}
 .gq{font:400 16px var(--font);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:11px 12px;width:100%;max-width:420px;min-height:46px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:16px}}
@@ -180,7 +217,7 @@ details.pol[open] summary::after{content:"–"}
 /* Call to order and footer */
 .ctaband{padding:56px 0;background:var(--band2);text-align:center}
 .ctaband .wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
-.foot{background:color-mix(in srgb,var(--ink) 92%,#000);color:#f3e9ec;padding:44px 0 26px;font-size:15px}
+.foot{background:var(--footbg);color:#f3e9ec;padding:44px 0 26px;font-size:15px}
 .foot a{color:#f3e9ec;text-decoration:none}
 .foot a:hover{text-decoration:underline}
 .foot .cols{display:grid;gap:26px}
@@ -209,7 +246,8 @@ const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
 // Shops with online checkout switched on send Menu Items to the pay page; it falls back to the order form by itself.
 const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 // Links inside the website: /?v=gallery on an own address, ?shop=name&v=gallery on ours.
-const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
+const TPLQ=(new URLSearchParams(location.search).get('tpl')||'').replace(/[^a-z]/g,'').slice(0,12);
+const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
 function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="https://www.dreamcakebuilder.com/">Go to Dream Cake Builder</a>`}</div>`}
 
 // Policy text is the artist's own rich text: keep plain formatting tags only.
@@ -217,13 +255,24 @@ const OK={B:1,I:1,U:1,STRONG:1,EM:1,BR:1,DIV:1,P:1,UL:1,OL:1,LI:1};
 function clean(node,into){node.childNodes.forEach(n=>{if(n.nodeType===3)into.appendChild(document.createTextNode(n.nodeValue));else if(n.nodeType===1){if(OK[n.tagName]){const el=document.createElement(n.tagName);into.appendChild(el);clean(n,el)}else if(n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')clean(n,into)}})}
 function richHtml(h){const d=document.createElement('div');clean(new DOMParser().parseFromString(String(h||''),'text/html').body,d);return d.innerHTML}
 
-function look(L,boutique){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
- // Boutique uses an elegant serif for headings unless the artist picked their own heading font.
- const f=font(L.font)||(boutique?'Jost':'Inter'),hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:(boutique?'Cormorant Garamond':f);
+// The ten templates. Classic, Editorial and Soft dress in the artist's own Form look; the others bring their own fonts and colors.
+const TEMPLATES=['boutique','classic','editorial','soft','modern','whimsy','rustic','minimal','luxe','pastel'];
+const PRESET={
+ boutique:{font:'Jost',hfont:'Cormorant Garamond',accent:'#8a6a2f',ink:'#33262a',bg:'#fffaf9',band:'#fdf1f3',band2:'#f7d9de',r:'4px',btn:'outline'},
+ modern:{font:'Inter',hfont:'Inter',accent:'#e4407b',ink:'#111111',bg:'#ffffff',band:'#f4f4f4',band2:'#ffe3ee',r:'0px'},
+ whimsy:{font:'Nunito',hfont:'Fredoka',accent:'#e83e8c',ink:'#3a2d4a',bg:'#fffdf7',band:'#e6f6ff',band2:'#fff2b8',r:'16px'},
+ rustic:{font:'Source Sans 3',hfont:'Playfair Display',accent:'#8b5e3c',ink:'#3b2f26',bg:'#faf6ef',band:'#f1e8da',band2:'#e8d8c0',r:'2px'},
+ minimal:{font:'Inter',hfont:'Inter',accent:'#1d1d1f',ink:'#1d1d1f',bg:'#ffffff',band:'#ffffff',band2:'#f6f6f6',r:'0px'},
+ luxe:{font:'Montserrat',hfont:'Cormorant Garamond',accent:'#d4af6a',ink:'#f4ece6',bg:'#1c1618',band:'#241d20',band2:'#2d2427',r:'2px',btnink:'#1c1618',foot:'#120e0f'},
+ pastel:{font:'Quicksand',hfont:'Quicksand',accent:'#9b59c9',ink:'#4a3a4f',bg:'#fff9fb',band:'#f3eaff',band2:'#d9f5ec',r:'14px'}};
+function look(L,P){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
+ if(P)L={font:P.font,hfont:P.hfont,accent:P.accent,ink:P.ink,bg:P.bg,btnStyle:P.btn||'solid',corner:'x'};
+ const f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;
  const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+[...new Set([f,hf])].map(x=>'family='+encodeURIComponent(x).replace(/%20/g,'+')+':wght@400;500;600;700').join('&')+'&display=swap';document.head.appendChild(ln);
  R.style.setProperty('--font',`"${f}",system-ui,sans-serif`);R.style.setProperty('--hfont',`"${hf}",Georgia,serif`);
  if(hex(L.accent))R.style.setProperty('--accent',L.accent);if(hex(L.ink))R.style.setProperty('--ink',L.ink);if(hex(L.bg))R.style.setProperty('--bg',L.bg);
- R.style.setProperty('--r',L.corner==='square'?'0px':L.corner==='pill'?'18px':'10px');
+ R.style.setProperty('--r',P?P.r:L.corner==='square'?'0px':L.corner==='pill'?'18px':'10px');
+ if(P){R.style.setProperty('--band',P.band);R.style.setProperty('--band2',P.band2);if(P.btnink)R.style.setProperty('--btnink',P.btnink);if(P.foot)R.style.setProperty('--footbg',P.foot);document.querySelector('meta[name=theme-color]').content=P.bg}
  if(L.btnStyle==='outline'||L.btnStyle==='soft')R.classList.add('bs-'+L.btnStyle)}
 
 // Page text: ## heading, - list item (words before a colon in bold), blank line = new paragraph. Everything is escaped first.
@@ -239,9 +288,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const [S,F,PF,RV,PO,GL]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug}),rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:0,p_limit:24})]);
  if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting):msg('Website Not Found','Check the link you were given.');
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
- const style=['editorial','soft','boutique'].includes(C.style)?C.style:'classic';
+ const tq=String(QP.get('tpl')||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
  document.documentElement.classList.add('st-'+style);
- look(L,style==='boutique');
+ look(L,PRESET[style]);
  const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
  // Big gallery (table shop_gallery, paged with categories) when the artist has one; otherwise the up-to-60 portfolio photos.
  const G=!hide('gallery')&&GL&&GL.total>0?GL:null,lib=!!G,cats=lib?(G.cats||[]).slice(0,24):[];

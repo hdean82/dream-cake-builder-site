@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Templates · Dream Cake Builder</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/lilac/assets/favicon.svg">
+<style>
+/* Shows an artist all 10 website templates, live, with their own photos and words (site.html?tpl=<name>). */
+:root{--pink:#e8559b;--ink:#3a2433;--muted:#6f5a68;--line:#f0dbe5;--bg:#fff8fb}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 16px 8px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+header h1{font-size:22px;margin:0}
+header p{margin:0;color:var(--muted);font-size:14px;flex-basis:100%}
+.back{margin-left:auto;color:var(--pink);font-weight:600;text-decoration:none;font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px 30px;display:grid;gap:14px}
+@media (min-width:980px){.wrap{grid-template-columns:300px 1fr;align-items:start}}
+.list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+@media (min-width:980px){.list{flex-direction:column;overflow:visible}}
+.t{flex:none;width:200px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
+@media (min-width:980px){.t{width:auto}}
+.t[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink) inset}
+.t b{font-size:15px}.t small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.sw{display:flex;gap:4px}.sw i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.08)}
+.stage{display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar b{font-size:17px;margin-right:auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 12px;font:600 13px system-ui;cursor:pointer;color:var(--ink);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.use{border:0;background:var(--pink);color:#fff;border-radius:6px;padding:9px 14px;font:600 14px system-ui;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.frame{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;margin:0 auto;width:100%}
+.frame.phone{width:390px;max-width:100%;height:740px}
+.frame.phone iframe{width:100%;height:100%;border:0;display:block}
+.frame.desk{height:720px}
+.frame.desk iframe{position:absolute;top:0;left:0;width:1280px;height:calc(720px / var(--k));border:0;transform:scale(var(--k));transform-origin:0 0}
+.note{font-size:13px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header><h1>Website Templates</h1><a class="back" href="/shop.html#website">← Back to Your Website</a><p>All 10 shown with your own cakes and words. Tap one to see it, then Use This Template.</p></header>
+<div class="wrap"><div class="list" id="list"></div>
+<div class="stage"><div class="bar"><b id="name"></b><div class="seg"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="desk" aria-pressed="false">Computer</button></div><a class="use" id="use" href="#">Use This Template</a></div>
+<div class="frame phone" id="frame"><iframe id="f" title="Template preview"></iframe></div><p class="note">Tap around inside the preview. It works like the real website.</p></div></div>
+<script>
+{
+const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine bakery.',['#fdf1f3','#f7d9de','#8a6a2f','#33262a']],
+ ['classic','Classic','Centered and simple, in your own Order Form colors and fonts.',['#ffffff','#f3ede6','#8a6a2f','#33262a']],
+ ['editorial','Editorial','One big photo beside your welcome, magazine style.',['#ffffff','#efe8e2','#8a6a2f','#33262a']],
+ ['soft','Soft','Gentle tinted bands in your own colors.',['#f6efe6','#efe3d4','#8a6a2f','#33262a']],
+ ['modern','Modern','Bold big type, black and white with hot pink.',['#ffffff','#111111','#e4407b','#f4f4f4']],
+ ['whimsy','Whimsy','Playful sprinkles, sky blue and lemon. Great for kids’ cakes.',['#e6f6ff','#fff2b8','#e83e8c','#3a2d4a']],
+ ['rustic','Rustic','Warm cream and kraft tones with a classic serif.',['#faf6ef','#e8d8c0','#8b5e3c','#3b2f26']],
+ ['minimal','Minimal','Lots of white space and thin lines. Lets the cakes talk.',['#ffffff','#f6f6f6','#1d1d1f','#d9d9d9']],
+ ['luxe','Luxe','Dark and dramatic with gold. Perfect for weddings.',['#1c1618','#2d2427','#d4af6a','#f4ece6']],
+ ['pastel','Pastel','Candy lavender and mint with soft corners.',['#f3eaff','#d9f5ec','#9b59c9','#4a3a4f']]];
+const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shop=(new URLSearchParams(location.search).get('shop')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+let cur=T[0][0],mode='phone';
+$('list').innerHTML=T.map(([k,n,d,c])=>`<button type="button" class="t" data-t="${k}" aria-pressed="false"><b>${esc(n)}</b><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><small>${esc(d)}</small></button>`).join('');
+function fit(){if(mode!=='desk')return;const w=$('frame').clientWidth;$('frame').style.setProperty('--k',String(Math.min(1,w/1280)))}
+function show(k){cur=k;const t=T.find(x=>x[0]===k);$('name').textContent=t[1];
+ document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===k)));
+ $('f').src=`/site?shop=${encodeURIComponent(shop)}&tpl=${k}`;$('use').href=`/shop.html?tpl=${k}#website`}
+document.addEventListener('click',e=>{const b=e.target.closest('.t');if(b){show(b.dataset.t);if(innerWidth<980)$('frame').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===m)));$('frame').className='frame '+mode;fit()}});
+addEventListener('resize',fit);
+if(!shop){$('frame').innerHTML='<p style="padding:30px;text-align:center">Open this from Orders → Your Website.</p>'}else show(cur);
+}
+</script>
+</body>
+</html>
