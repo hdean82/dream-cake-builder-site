@@ -2,6 +2,8 @@
 // Orders > Your Website > Visitors > Email Your List; it goes out in the artist's name with their reply-to address.
 //  Artist (signed in): {action:"test", subject, body, button, address}  -> sends one copy to the artist
 //                      {action:"send", subject, body, button, address}  -> sends to everyone still subscribed
+//  Server only (x-cron-secret, from the shop_site_signup database function): {action:"welcome", id} -> the thank-you email
+//                      to a brand-new sign-up, if the artist hasn't switched it off (Your Website > Visitors). Sent once.
 //  Anyone:             GET or POST ?u=<token>                          -> unsubscribes that one person (one-click, from the email)
 // Rules: every email carries the artist's mailing address and a one-click unsubscribe link (CAN-SPAM). At most one send a day
 // and 8 a month per shop, up to 2,000 people. Deployed as "site-news", verify_jwt off (the function checks the user itself).
@@ -34,7 +36,7 @@ function mailHtml(o: { biz: string; accent: string; subject: string; body: strin
 <tr><td style="padding:14px 24px 22px;font-size:16px;line-height:1.6;color:#4a3b40">${hi}${paras}
 ${o.button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0"><tr><td style="border-radius:8px;background:${o.accent}"><a href="${o.button[1]}" style="display:inline-block;padding:13px 22px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">${esc(o.button[0])}</a></td></tr></table>` : ""}
 </td></tr>
-<tr><td style="padding:16px 24px 20px;border-top:1px solid #eadfdc;font-size:12px;line-height:1.6;color:#8a7a80">You're getting this because you signed up on ${esc(o.biz)}'s website. <a href="${o.unsub}" style="color:#8a7a80">Unsubscribe</a>.<br>${esc(o.address)}<br>Sent with <a href="${SITE}" style="color:#8a7a80">Dream Cake Builder</a></td></tr>
+<tr><td style="padding:16px 24px 20px;border-top:1px solid #eadfdc;font-size:12px;line-height:1.6;color:#8a7a80">You're getting this because you signed up on ${esc(o.biz)}'s website. <a href="${o.unsub}" style="color:#8a7a80">Unsubscribe</a>.${o.address ? `<br>${esc(o.address)}` : ""}<br>Sent with <a href="${SITE}" style="color:#8a7a80">Dream Cake Builder</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -48,6 +50,37 @@ Deno.serve(async (req) => {
     return req.method === "POST" ? new Response("ok") : page("You're Unsubscribed", "You won't get these emails anymore. Sorry to see you go!");
   }
   const origin = req.headers.get("origin");
+  // Welcome email for a brand-new sign-up (our own database calls this right after the sign-up is saved).
+  const secret = String(req.headers.get("x-cron-secret") || "");
+  if (!origin && secret.length >= 32 && req.method === "POST") {
+    try {
+      if ((await admin.rpc("shop_check_cron_secret", { p_secret: secret })).data !== true) return new Response("no", { status: 403 });
+      const p = await req.json().catch(() => ({}));
+      if (p.action !== "welcome" || !UUID.test(String(p.id || ""))) return new Response("bad", { status: 400 });
+      const su: any = (await admin.from("shop_site_signups").update({ welcomed_at: new Date().toISOString() }).eq("id", p.id).is("welcomed_at", null).is("unsubscribed_at", null)
+        .gt("created_at", new Date(Date.now() - 36e5).toISOString()).select("business_id,email,first_name,token").maybeSingle()).data;
+      if (!su) return new Response("skip");
+      const b: any = (await admin.from("shop_businesses").select("name,slug,email,public_info").eq("id", su.business_id).maybeSingle()).data;
+      const snap: any = (await admin.from("shop_snapshots").select("data->site").eq("business_id", su.business_id).maybeSingle()).data;
+      const W = (snap && snap.site) || {}, wel = W.welcome || {};
+      if (!b || wel.on === false) return new Response("off");
+      const key = env("RESEND_API_KEY");
+      if (!key) return new Response("no key", { status: 503 });
+      const biz = clean(b.name, 80) || "Your cake artist", look = b.public_info?.form?.look || {};
+      const accent = /^#[0-9a-f]{6}$/i.test(look.accent || "") ? look.accent : "#c12c7e";
+      const own: any = (await admin.from("shop_site_domains").select("domain,status").eq("business_id", su.business_id).maybeSingle()).data;
+      const site = own && own.status === "active" ? `https://${own.domain}` : `${SITE}/s/${b.slug}`;
+      const subject = clean(wel.subject, 120) || `Thanks for Joining ${biz}!`;
+      const body = clean(wel.msg, 2000) || `Thank you for signing up! You'll be the first to hear about open dates, holiday pre-orders and specials.\n\nWhenever you're ready for a cake, you can request one right from my website.`;
+      const unsub = UNSUB + su.token, first = clean(su.first_name, 40), address = clean(W.mailAddr, 200);
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: `${biz.replace(/[<>"]/g, "")} <hello@dreamcakebuilder.com>`, to: [su.email], subject, ...(b.email ? { reply_to: clean(b.email, 200) } : {}),
+          html: mailHtml({ biz, accent, subject, body, button: ["Visit My Website", site], first, unsub, address, site }),
+          text: `${first ? `Hi ${first},\n\n` : ""}${body}\n\nVisit my website: ${site}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${unsub}${address ? "\n" + address : ""}`,
+          headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }, tags: [{ name: "kind", value: "site-welcome" }] }) });
+      return new Response(r.ok ? "sent" : "fail");
+    } catch (e) { console.error("site-news welcome", String((e as any)?.message || e)); return new Response("err", { status: 500 }); }
+  }
   const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store", Vary: "Origin", "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
   if (origin && ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
   const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers });

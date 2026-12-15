@@ -2664,6 +2664,7 @@ function fdescCard(){const W=siteCfg(),names=[...new Set(siteFlavors().flatMap(g
  ${names.map(x=>`<div class="field" style="margin:0 0 6px"><label>${esc(x)}</label><input type="text" data-fd="${esc(x)}" value="${esc(d[x]||"")}" maxlength="200" placeholder="Optional"></div>`).join("")}</div></details></div>`}
 // Your Website page, grouped in tabs so every website setting sits with what it changes (owner, Dec 14: too many settings, hard to find).
 let WS_TAB=(()=>{try{return localStorage.getItem("dcb-ws-tab")||"setup"}catch{return "setup"}})();
+var WS_MORE=(()=>{try{return localStorage.getItem("dcb-ws-more")==="1"}catch{return false}})();
 const WS_TABS=[["setup","Setup"],["visitors","Visitors"],["look","Look"],["words","Words"],["photos","Photos"],["flavors","Flavors & Prices"],["sell","Pre-Orders & Gift Cards"],["faq","Questions"],["pages","Extra Pages"]];
 // Visitors tab: website visits, page and photo counts (rpc shop_site_stats_summary).
 const WSV={data:null,state:"idle",days:30};
@@ -2676,6 +2677,7 @@ function siteVisitorsHtml(){if(CLOUD.state!=="on")return `<div class="card"><p c
  return `<div class="card"><h3>Website Visitors</h3><div class="wsvnums"><div><b>${N(d.week)}</b><span>Visits This Week</span></div><div><b>${N(d.visits)}</b><span>Last ${WSV.days} Days</span></div><div><b>${N(d.orders)}</b><span>Opened Request a Cake</span></div><div><b>${N(d.likes)}</b><span>Tapped Order Something Like This</span></div></div>
   <div class="wsvbars" aria-label="Visits each day, last ${WSV.days} days">${bars.join("")}</div><p class="note" style="margin:4px 0 0">A visit is one person on one day. Counting started Dec 14, 2026.</p></div>
  ${suHtml()}
+ ${welHtml()}
  ${newsHtml()}
  <div class="card"><h3>Most Visited Pages</h3>${(d.pages||[]).length?(d.pages||[]).slice(0,10).map(x=>`<div class="wsvrow"><span>${esc(WSV_PAGES[x.k]||x.k)}</span><b>${N(x.n)}</b></div>`).join(""):`<p class="hint" style="margin:0">No visits yet.</p>`}</div>
  <div class="card"><h3>Most Loved Photos</h3><p class="hint" style="margin:0 0 8px">The gallery photos visitors opened most.</p>${(d.photos||[]).length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px">${d.photos.map(x=>`<div><img data-wsimg="${esc(x.thumb||x.path)}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#f6eef2"><div class="note" style="font-size:12px">${esc(x.title||"Photo")} · ${N(x.n)}</div></div>`).join("")}</div>`:`<p class="hint" style="margin:0">No photos opened yet.</p>`}</div>`}
@@ -2725,6 +2727,11 @@ function suHtml(){if(WSU.state==="idle"&&CLOUD.state==="on")setTimeout(suLoad,0)
   <p class="note" style="margin-top:8px">Only email people about your cakes and specials, and remove anyone who asks. Turn the box off in Setup → Pages on Your Website.</p></div>`}
 // Email Your List (site-news): the artist writes a short email to everyone who signed up on their website.
 const NEWS={subject:"",body:"",button:"order",busy:false,msg:"",sent:null};
+function welHtml(){const W=siteCfg(),w=W.welcome||{},on=w.on!==false;
+ return `<details class="card" data-keep="wswel"${OPEN.has("wswel")?" open":""}><summary style="cursor:pointer"><h3 style="display:inline">Welcome Email</h3> <span class="note">${on?"On: new sign-ups get a thank-you right away":"Off"}</span></summary>
+  <label class="toggle" style="margin:8px 0"><span class="d">Send a Thank-You When Someone Signs Up</span><span class="sw2"><input type="checkbox" data-wwel="on"${on?" checked":""}><i></i></span></label>
+  ${on?`<div class="field"><label for="wwS">Subject</label><input type="text" id="wwS" data-wwel="subject" value="${esc(w.subject||"")}" maxlength="120" placeholder="Thanks for Joining ${esc(S.settings.biz||"My Cake Shop")}!"></div>
+  <div class="field"><label for="wwM">Message</label><textarea id="wwM" data-wwel="msg" rows="4" maxlength="2000" placeholder="Thank you for signing up! You'll be the first to hear about open dates, holiday pre-orders and specials.">${esc(w.msg||"")}</textarea><span class="note">Leave these empty to use the words shown. It ends with a Visit My Website button and an Unsubscribe link.</span></div>`:""}</details>`}
 function newsHtml(){const W=siteCfg(),n=(WSU.list||[]).filter(x=>!x.unsubscribed_at).length;
  if(NEWS.sent===null&&CLOUD.state==="on"){NEWS.sent=[];api("/rest/v1/shop_site_news?select=subject,sent_count,created_at&order=created_at.desc&limit=5").then(r=>{NEWS.sent=r||[];if(route==="website"&&WS_TAB==="visitors")render()}).catch(()=>{})}
  return `<div class="card"><h3>Email Your List</h3><p class="hint" style="margin:0 0 8px">Tell your ${n?`${n} subscriber${n===1?"":"s"}`:"subscribers"} about open dates, pre-orders or specials. It goes out in your name, and replies come to your email.</p>
@@ -2871,7 +2878,7 @@ function faqCard(){const W=siteCfg(),L=W.faq,groups=[...new Set(L.map(f=>f.g).fi
 /* ---------- Your Website (its own page since Dec 14; same Business plan gate as the gallery) ---------- */
 function vWebsite(){if(CLOUD.state==="on"){if(PLAN.tier==null&&!PLAN.failed){planLoad();$("main").innerHTML=`<div class="wrap"><p class="hint">Checking your plan…</p></div>`;return}if(PLAN.tier!=null&&PLAN.tier<3){$("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Your Website</h1><p class="lead" style="margin:0">A one-page website for your cake business, made from what you already have here.</p></div></div><div class="card pflock"><span class="ftag">Business Plan</span><h2>Your Own Website</h2><p>Your gallery, menu and prices, flavors, reviews, order form and policies on one page, in your colors and fonts, on our address or your own.</p><a class="btn primary" href="pricing.html">See the Business Plan</a></div></div>`;return}}if(RQ.state==="idle")setTimeout(loadRequests,0);
  $("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Your Website</h1><p class="lead" style="margin:0">Your cake business website, made from what you already have here. Each tab holds the settings for one part of it.</p></div></div>
- <div class="wstabs" role="tablist">${WS_TABS.map(([k,l])=>`<button type="button" role="tab" data-a="wsTab" data-v="${k}" aria-selected="${WS_TAB===k}">${l}</button>`).join("")}</div>
+ <div class="wstabs" role="tablist">${(()=>{const MORE=["visitors","sell","faq","pages"],open=WS_MORE||MORE.includes(WS_TAB);return WS_TABS.filter(([k])=>open||!MORE.includes(k)).map(([k,l])=>`<button type="button" role="tab" data-a="wsTab" data-v="${k}" aria-selected="${WS_TAB===k}">${l}</button>`).join("")+(MORE.includes(WS_TAB)?"":`<button type="button" data-a="wsMore" aria-expanded="${open}">${open?"Fewer ▴":"More ▾"}</button>`)})()}</div>
  ${WS_TAB==="sell"?siteSellHtml():WS_TAB==="visitors"?siteVisitorsHtml():WS_TAB==="look"?siteLookHtml():WS_TAB==="words"?siteWordsHtml():WS_TAB==="photos"?`${galCard()}${shotsCard()}${wsFrom([["portfolio","Portfolio & Reviews","written reviews you choose to show"]])}`:WS_TAB==="flavors"?siteFlavorsHtml():WS_TAB==="faq"?faqCard():WS_TAB==="pages"?`${pagesCard()}<p class="note">Cake Guides is a built-in page. Switch it on or off in Setup → Pages and Sections to Show.</p>`:siteSetupHtml()}</div>`;setTimeout(siteImgShow,0)}
 function sideWebsite(){const W=siteCfg(),P=S.portfolio||{items:[]},n=(S.menu||[]).filter(m=>m&&m.name&&m.visible!==false&&m.onForm!==false).length;return `<div class="card white"><h3>Your Website</h3><div class="big">${W.on?"Live":"Off"}</div><p class="hint" style="margin:0">${(P.items||[]).length} gallery photo${(P.items||[]).length===1?"":"s"} and ${n} menu item${n===1?"":"s"} ready to show.</p></div>`}
 /* ---------- Portfolio ---------- */
@@ -5716,7 +5723,8 @@ document.addEventListener("click",e=>{
   case"nwTest":{newsGo("test");break}
   case"nwSend":{newsGo("send");break}
   case"wsvReload":{WSV.state="idle";render();break}
-  case"wsTab":{WS_TAB=b.dataset.v;if(WS_TAB==="visitors"){WSV.state="idle";WSU.state="idle"}if(WS_TAB==="sell"){PRE.loaded=false;GIFT.state="idle"}try{localStorage.setItem("dcb-ws-tab",WS_TAB)}catch{}render();scrollTo(0,0);break}
+  case"wsMore":{WS_MORE=!WS_MORE;try{localStorage.setItem("dcb-ws-more",WS_MORE?"1":"0")}catch{}render();break}
+case"wsTab":{WS_TAB=b.dataset.v;if(WS_TAB==="visitors"){WSV.state="idle";WSU.state="idle"}if(WS_TAB==="sell"){PRE.loaded=false;GIFT.state="idle"}try{localStorage.setItem("dcb-ws-tab",WS_TAB)}catch{}render();scrollTo(0,0);break}
   case"shotDel":{const W=siteCfg();W.shots.splice(+b.dataset.i,1);save();render();toast("Screenshot removed",true);break}
   case"wsImgDel":{siteCfg()[b.dataset.v]="";save();render();toast("Photo removed from your website",true);break}
   case"pgAdd":{const W=siteCfg();if(W.pages.length>=8){toast("You can have up to 8 extra pages");break}W.pages.push({t:"",b:"",menu:true});PG_OPEN=W.pages.length-1;save();render();setTimeout(()=>{const n=document.querySelector(`[data-wpg="${PG_OPEN}:t"]`);if(n){n.scrollIntoView({block:"center"});n.focus()}},60);break}
@@ -6012,6 +6020,7 @@ document.addEventListener("input",e=>{
  if(el.dataset.wpre){const W=siteCfg();W.pre=Object.assign({dates:[],items:[]},W.pre||{});W.pre[el.dataset.wpre]=el.dataset.wpre==="cap"?Math.max(0,Math.trunc(+el.value||0)):el.value;save();return}
  if(el.dataset.wpred!=null){const W=siteCfg();W.pre=Object.assign({dates:[],items:[]},W.pre||{});const d=[...(W.pre.dates||[])];d[+el.dataset.wpred]=el.value;W.pre.dates=[...new Set(d.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(0,6);save();if(el.value&&+el.dataset.wpred===d.length-1)setTimeout(render,0);return}
  if(el.dataset.wprei){const W=siteCfg();W.pre=Object.assign({dates:[],items:[]},W.pre||{});const s2=new Set(W.pre.items||[]);el.checked?s2.add(el.dataset.wprei):s2.delete(el.dataset.wprei);W.pre.items=[...s2].slice(0,12);save();return}
+ if(el.dataset.wwel){const W=siteCfg(),k=el.dataset.wwel;W.welcome=Object.assign({},W.welcome||{},{[k]:k==="on"?el.checked:el.value.slice(0,k==="msg"?2000:120)});save();if(k==="on")render();return}
  if(el.dataset.nw){NEWS[el.dataset.nw]=el.value;return}
  if(el.dataset.wsdone){const W=siteCfg();W.shareDone=Object.assign({},W.shareDone||{},{[el.dataset.wsdone]:el.checked});save();render();return}
  if(el.dataset.wsmail!=null){siteCfg().mailAddr=el.value.slice(0,200);save();return}
