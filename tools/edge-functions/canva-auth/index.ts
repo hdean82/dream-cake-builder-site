@@ -59,8 +59,45 @@ async function exportUrls(id: string, token: any, format: Record<string, unknown
   }
   return [];
 }
+// Canva tokens are kept encrypted (AES-256-GCM). The keys come from the Canva app secret, which lives outside the
+// database, with a different key for each kind of token; the shop's id is bound in, so a row can't be swapped for another.
+// If the Canva app secret is ever replaced, shops just connect Canva again.
+type Kind = "access" | "refresh";
+const keys: Partial<Record<Kind, Promise<CryptoKey>>> = {};
+const te = new TextEncoder();
+const unb64u = (t: string) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const keyFor = (kind: Kind) => keys[kind] ??= (async () => {
+  const base = await crypto.subtle.importKey("raw", te.encode(env("CANVA_CLIENT_SECRET")), "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: te.encode("dcb-canva-tokens-v1"), info: te.encode(kind) }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+})();
+const isSealed = (t: string) => t.startsWith("v1.");
+async function seal(kind: Kind, biz: string, t: string | null | undefined) {
+  if (!t) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(kind + ":" + biz) }, await keyFor(kind), te.encode(t));
+  return `v1.${b64u(iv)}.${b64u(ct)}`;
+}
+async function unseal(kind: Kind, biz: string, t: string | null) {
+  if (!t || !isSealed(t)) return t;
+  const [, iv, ct] = t.split(".");
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv), additionalData: te.encode(kind + ":" + biz) }, await keyFor(kind), unb64u(ct)));
+}
+// Rows saved before encryption was added (Dec 15, 2026) are encrypted the first time anyone uses Canva.
+async function sealOld() {
+  const rows = (await admin.from("shop_canva_accounts").select("business_id,access_token,refresh_token").not("access_token", "like", "v1.%").limit(50)).data || [];
+  for (const x of rows) {
+    await admin.from("shop_canva_accounts").update({ access_token: await seal("access", x.business_id, x.access_token), refresh_token: await seal("refresh", x.business_id, x.refresh_token) }).eq("business_id", x.business_id).eq("access_token", x.access_token);
+  }
+}
+// The row with its tokens opened; saved_refresh is the stored (encrypted) value, used to spot a change by another request.
 async function acct(businessId: string) {
-  return (await admin.from("shop_canva_accounts").select("*").eq("business_id", businessId).maybeSingle()).data;
+  const get = async () => (await admin.from("shop_canva_accounts").select("*").eq("business_id", businessId).maybeSingle()).data;
+  let a: any = await get();
+  if (a && !isSealed(a.access_token)) { await sealOld(); a = await get(); }
+  if (!a) return null;
+  try {
+    return { ...a, saved_refresh: a.refresh_token, access_token: await unseal("access", businessId, a.access_token), refresh_token: await unseal("refresh", businessId, a.refresh_token) };
+  } catch { console.log("canva tokens could not be opened"); return null; }
 }
 // A usable access token; refresh tokens work once (using one twice cancels the connection), so only one request
 // may renew it, and the new pair is saved right away. force = Canva refused the token we have.
@@ -68,7 +105,7 @@ const GONE = "Canva needs to be connected again.";
 async function tok(a: any, force = false): Promise<string> {
   if (!force && a.expires_at && new Date(a.expires_at).getTime() - Date.now() > 5 * 60e3) return a.access_token as string;
   if (!a.refresh_token) throw new CErr(GONE, 409);
-  const mine = (await admin.from("shop_canva_accounts").update({ updated_at: new Date().toISOString() }).eq("business_id", a.business_id).eq("refresh_token", a.refresh_token).eq("updated_at", a.updated_at).select("business_id")).data;
+  const mine = (await admin.from("shop_canva_accounts").update({ updated_at: new Date().toISOString() }).eq("business_id", a.business_id).eq("refresh_token", a.saved_refresh).eq("updated_at", a.updated_at).select("business_id")).data;
   if (!mine?.length) {
     await new Promise((r) => setTimeout(r, 2500));
     const n = await acct(a.business_id);
@@ -81,12 +118,13 @@ async function tok(a: any, force = false): Promise<string> {
   catch (e) {
     // Only a clear refusal ends the connection; a hiccup on the way doesn't.
     if (!(e instanceof CErr) || e.status !== 410) throw new CErr("Canva is temporarily unavailable. Please try again.", 502);
-    await admin.from("shop_canva_accounts").delete().eq("business_id", a.business_id).eq("refresh_token", a.refresh_token);
+    await admin.from("shop_canva_accounts").delete().eq("business_id", a.business_id).eq("refresh_token", a.saved_refresh);
     throw new CErr(GONE, 409);
   }
   const n = { access_token: j.access_token, refresh_token: j.refresh_token || null, expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() };
-  await admin.from("shop_canva_accounts").update(n).eq("business_id", a.business_id);
-  Object.assign(a, n);
+  const saved = { ...n, access_token: await seal("access", a.business_id, n.access_token), refresh_token: await seal("refresh", a.business_id, n.refresh_token) };
+  await admin.from("shop_canva_accounts").update(saved).eq("business_id", a.business_id);
+  Object.assign(a, n, { saved_refresh: saved.refresh_token });
   return a.access_token as string;
 }
 async function canva(path: string, a: any, init: { method?: string; body?: unknown } = {}, again = true): Promise<any> {
@@ -134,7 +172,7 @@ Deno.serve(async (req) => {
       await admin.from("shop_canva_states").delete().eq("state", state);
       if (!s || Date.now() - new Date(s.created_at).getTime() > 3600e3) return go(false);
       const j = await tokenCall({ grant_type: "authorization_code", code, code_verifier: s.verifier, redirect_uri: REDIRECT });
-      await admin.from("shop_canva_accounts").upsert({ business_id: s.business_id, access_token: j.access_token, refresh_token: j.refresh_token || null, expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "business_id" });
+      await admin.from("shop_canva_accounts").upsert({ business_id: s.business_id, access_token: await seal("access", s.business_id, j.access_token), refresh_token: await seal("refresh", s.business_id, j.refresh_token), expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "business_id" });
       return go(true);
     } catch { return go(false); }
   }
