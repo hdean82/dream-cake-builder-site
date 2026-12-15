@@ -1299,7 +1299,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-site.js?v=m97" defer></script>
-<script src="assets/dcb-canva.js?v=3" defer></script>
+<script src="assets/dcb-canva.js?v=4" defer></script>
 
 <script>
 {
@@ -3415,7 +3415,7 @@ const cvStatus=()=>CV.state==="ready"?(CV.connected?"Connected":"Not Connected")
 const cvPics=o=>kitOf(o).files.map((f,i)=>({f,i})).filter(x=>x.f.canva||/^Edible Image - .*\.png$/.test(x.f.name||""));
 // The order's own Edible Image card (Cake tab). Only the artist and staff see it.
 function canvaCard(d){if(!(CLOUD.state==="on"&&CLOUD.shopId))return "";if(CV.state==="ready"&&!CV.connected&&!CV.offered)return "";const k=kitOf(d),n=cvPics(d).length;
- return `<div class="card cvcard" data-fold="canva" data-fopen="${n||k.canva?1:0}" data-fsum="${esc(n?n+" picture"+(n===1?"":"s"):k.canva?"Design started":"Design it in Canva")}"><h3 class="hico"><span class="hic">${CV_IC}</span>Edible image</h3><p class="hint" style="margin:0">Design it in Canva, then pull the finished picture back here. Only you and your staff see it.</p>${canvaBlock(d,k)}</div>`}
+ return `<div class="card cvcard" data-fold="canva" data-fopen="${n||k.canva?1:0}" data-fsum="${esc(n?n+" picture"+(n===1?"":"s"):k.canva?"Design started":"Design it in Canva")}"><h3 class="hico"><span class="hic">${CV_IC}</span>Edible image</h3><p class="hint" style="margin:0">Design it in Canva, then pull the finished picture back here. Only you and your staff see it. <small style="white-space:nowrap">POWERED BY CANVA</small></p>${canvaBlock(d,k)}</div>`}
 function canvaBlock(d,k){
  if(CV.state===null)setTimeout(canvaLoad,0);
  let body="";

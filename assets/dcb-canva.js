@@ -69,7 +69,7 @@
   const css = document.createElement('style');
   css.textContent = `.cvdlg{border:0;border-radius:12px;padding:0;width:min(560px,calc(100vw - 24px));max-height:min(86vh,760px);background:#fff;color:#3b1530;box-shadow:0 18px 50px -18px #4b103d66;font:400 14px/1.45 Montserrat,system-ui,sans-serif}
 .cvdlg::backdrop{background:#2a142677}.cvdlg .cvh{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #f1e2ea;position:sticky;top:0;background:#fff;z-index:1}
-.cvdlg h2{margin:0;font:500 18px/1.25 Fraunces,Georgia,serif;flex:1}.cvdlg .cvb{padding:14px 16px 18px}.cvdlg p{margin:0 0 10px;color:#7d5a6e;font-size:13px}
+.cvdlg h2{margin:0;font:500 18px/1.25 Fraunces,Georgia,serif;flex:1}.cvdlg h2 small{display:block;margin-top:3px;font:500 10px/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.06em;color:#7d5a6e}.cvdlg .cvb{padding:14px 16px 18px}.cvdlg p{margin:0 0 10px;color:#7d5a6e;font-size:13px}
 .cvdlg button{font:500 13.5px/1.2 Montserrat,system-ui,sans-serif;border:1px solid #efd9e5;background:#fff;color:#3b1530;border-radius:8px;min-height:36px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center}
 .cvdlg button.pk{background:#c12c7e;border-color:#c12c7e;color:#fff}.cvdlg button:disabled{opacity:.55;cursor:default}.cvdlg button:focus-visible,.cvdlg input:focus-visible{outline:2px solid #c12c7e;outline-offset:2px}
 .cvdlg .cvx{border:0;min-width:36px;justify-content:center;font-size:16px}.cvdlg .cvr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -92,7 +92,7 @@
 
   function paint() {
     const x = CUR, o = mem()[page + '|' + x.key], first = !ST.connected;
-    D.innerHTML = `<div class="cvh"><h2>${esc(x.s[0])}</h2><button type="button" class="cvx" data-c="x" aria-label="Close">✕</button></div><div class="cvb">` + (first
+    D.innerHTML = `<div class="cvh"><h2>${esc(x.s[0])}<small>POWERED BY CANVA</small></h2><button type="button" class="cvx" data-c="x" aria-label="Close">✕</button></div><div class="cvb">` + (first
       ? (ST.owner ? `<p>Connect your Canva account once. Then you can design pictures right from Dream Cake Builder.</p><div class="cvr"><button type="button" class="pk" data-c="connect">${IC}Connect Canva</button></div>` : '<p>Ask the shop owner to connect Canva in Business Settings.</p>')
       : (o ? `<p>You started a design for this spot on ${esc(new Date(o.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}. When it's finished in Canva, come back and tap Use This Design.</p><div class="cvr"><button type="button" class="pk" data-c="use">Use This Design</button><button type="button" data-c="open">${IC}Open in Canva</button><button type="button" data-c="fresh">Start Over</button></div>`
         : `<p>Opens a blank design in Canva at a good size for this spot (${x.s[1]} × ${x.s[2]}).</p><div class="cvr"><button type="button" class="pk" data-c="new">${IC}Start a New Design</button></div>`)
