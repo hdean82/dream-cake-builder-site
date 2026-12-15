@@ -4672,7 +4672,8 @@ const CANCEL_REASONS=["Customer changed plans","Event cancelled or postponed","D
 const tdy=()=>todayISO();
 const inYear=d=>{const x=new Date(d+"T00:00");x.setFullYear(x.getFullYear()+1);return isoD(x)};
 const fdShort=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
-function creditMatch(c,o){if(o.customerId&&c.customerId)return c.customerId===o.customerId;const e=(o.email||"").trim().toLowerCase();if(e&&c.email)return c.email===e;return !!o.customer&&(c.name||"").trim().toLowerCase()===o.customer.trim().toLowerCase()}
+function creditMatch(c,o){if(o.customerId&&c.customerId){if(c.customerId===o.customerId)return true;if(S.customers.some(x=>x.id===c.customerId))return false} // a deleted customer who comes back is matched by email
+ const e=(o.email||"").trim().toLowerCase();if(e&&c.email)return c.email===e;return !!o.customer&&(c.name||"").trim().toLowerCase()===o.customer.trim().toLowerCase()}
 function creditsFor(o,all){S.credits=S.credits||[];const t=tdy();return S.credits.filter(c=>creditMatch(c,o)&&(all||((+c.amount-(+c.used||0))>0.004&&c.expires>=t))).sort((a,b)=>a.expires.localeCompare(b.expires))}
 const creditBal=o=>Math.round(creditsFor(o).reduce((a,c)=>a+(+c.amount-(+c.used||0)),0)*100)/100;
 function addCredit(o,amt,why,only){S.credits=S.credits||[];amt=Math.round(amt*100)/100;const c={id:"cr"+uid(),customerId:o.customerId||null,name:o.customer||"",email:(o.email||"").trim().toLowerCase(),amount:amt,used:0,at:tdy(),expires:inYear(tdy()),fromNo:o.no||"",why:why||""};S.credits.push(c);
@@ -5502,6 +5503,8 @@ function go(r){const same=route===r;if(r!=="items")MI=null;route=r;editType=null
 
 const goNow=go;go=function(r){if(DIRTY&&r!==route&&SAVE_PAGES.has(route)){askLeave(()=>goNow(r));return}if(r!==route&&ordDirty()){askOrder(()=>goNow(r));return}if(route==="new-order"&&r!==route){odStash();OD_BASE=null}goNow(r)};
 /* ---------- events ---------- */
+// A double tap on Delete or Mark Paid: the list has already moved up, so the second tap would hit the next row. Ignore it.
+let TAP2=null;document.addEventListener("click",e=>{if(!e.isTrusted)return;const b=e.target.closest&&e.target.closest("[data-a]"),k=b&&/(Del|Paid)$/.test(b.dataset.a)?b.dataset.a:"",n=Date.now(),w=TAP2;TAP2=k?{k,n,x:e.clientX,y:e.clientY}:null;if(k&&w&&w.k===k&&n-w.n<600&&Math.abs(w.x-e.clientX)<24&&Math.abs(w.y-e.clientY)<24){e.stopImmediatePropagation();e.preventDefault()}},true);
 document.addEventListener("click",e=>{
  if(e.target.id==="modal"){closeM();return}
  const b=e.target.closest("[data-a]");if(!b||b.tagName==="FORM")return;
@@ -5761,7 +5764,7 @@ document.addEventListener("click",e=>{
   case"incDel":snap();S.otherIncome=S.otherIncome.filter(x=>x.id!==b.dataset.id);save();render();toast("Income deleted",true);break;
   case"billAdd":{const amt=+$("b-amt").value;if(!(amt>0)){toast("Enter an amount above $0");$("b-amt").focus();break}S.bills.push({id:uid(),vendor:$("b-ven").value.trim(),amount:Math.round(amt*100)/100,due:$("b-due").value||isoD(new Date()),category:$("b-cat").value,note:$("b-note").value.trim(),repeat:$("b-rep").checked});save();render();toast("Bill added");break}
   case"billDel":snap();S.bills=S.bills.filter(x=>x.id!==b.dataset.id);save();render();toast("Bill deleted",true);break;
-  case"billPaid":{const x=S.bills.find(y=>y.id===b.dataset.id);if(!x)break;const t=isoD(new Date());S.expenses.push({id:uid(),date:t,category:x.category,amount:x.amount,note:x.note||"Bill",supplier:x.vendor,billId:x.id});x.paid=true;x.paidOn=t;if(x.repeat)S.bills.push({...x,id:uid(),paid:false,paidOn:null,day:x.day||+x.due.slice(8),due:billNext(x)});save();render();toast(x.repeat?"Paid. Next month's bill is added":"Paid and added to expenses");break}
+  case"billPaid":{const x=S.bills.find(y=>y.id===b.dataset.id);if(!x||x.paid)break;snap();const t=isoD(new Date());S.expenses.push({id:uid(),date:t,category:x.category,amount:x.amount,note:x.note||"Bill",supplier:x.vendor,billId:x.id});x.paid=true;x.paidOn=t;if(x.repeat)S.bills.push({...x,id:uid(),paid:false,paidOn:null,day:x.day||+x.due.slice(8),due:billNext(x)});save();render();toast(x.repeat?"Paid. Next month's bill is added":"Paid and added to expenses",true);break}
   case"expEdit":EXP_EDIT=b.dataset.id;render();setTimeout(()=>$("ee-amt")?.focus(),50);break;
   case"bkShare":{(async()=>{try{const d=booksShareData(),lbl=`${d.period.label||"Books"} · ${d.period.a>"0001"?dShort(d.period.a)+" to "+dShort(d.period.b):"All Time"}`;b.disabled=true;
    const tok=await api("/rest/v1/rpc/shop_books_share",{method:"POST",body:{p_data:d,p_label:lbl,p_days:30}});if(!tok||!/^[0-9a-f-]{36}$/i.test(String(tok)))throw new Error("Couldn't make the link");
