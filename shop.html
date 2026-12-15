@@ -2899,7 +2899,7 @@ function colContrast(a,b){const L=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,(
 const BLK={video:["🎬","Video","A YouTube or Vimeo video, or a link to one on Instagram, TikTok or Facebook"],offer:["🎁","Special Offer","A deal or seasonal special with a photo and a button"],count:["⏳","Countdown","Counts down to a date, like the last day for holiday orders"],steps:["📝","How Ordering Works","Simple numbered steps for new customers"],team:["👩‍🍳","Meet the Team","Photos and names of the people who bake"],social:["📸","Follow Along","Your latest gallery photos with your social media buttons"],text:["✍️","Text and Photo","Your own heading, words and a photo"]};
 const BLK_GO=[["","No Button"],["order","Request a Cake"],["gallery","Gallery"],["flavors","Flavors"],["menu","Menu"],["dates","Open Dates"],["contact","Contact"]];
 let BLK_OPEN="";
-const blkLabel=b=>`${BLK[b.k]?BLK[b.k][0]+" "+BLK[b.k][1]:"Section"}${b.t?": "+b.t:""}`;
+const blkLabel=b=>`${BLK[b.k]?BLK[b.k][0]+" "+BLK[b.k][1]:"Section"}${b.t&&!(BLK[b.k]&&b.t===BLK[b.k][1])?": "+b.t:""}`;
 function blkNew(k){const d=new Date();d.setDate(d.getDate()+14);const iso=d.toLocaleDateString("en-CA");
  const base={id:"x"+Math.random().toString(36).slice(2,9).replace(/[^a-z0-9]/g,"a"),k,on:true,t:"",b:"",url:"",go:"",btn:"",date:"",until:"",img:"",items:[]};
  if(k==="video")base.t="Watch Us Bake";
