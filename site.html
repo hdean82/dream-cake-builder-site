@@ -206,7 +206,7 @@ html.st-classic .pagehead .wrap{align-items:center}
 /* Flavors and menu */
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 .mi{border:1px solid var(--line);border-radius:var(--rs);overflow:hidden;background:var(--card);display:flex;flex-direction:column}
-.mi .miimg{background:var(--band)}.mi .miimg img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.mi .miimg{background:var(--band)}.mi .miimg{display:flex;justify-content:center}.miimg img{width:100%;height:auto;max-height:560px;object-fit:contain;display:block}
 .mi .mib{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .mi .from{font-weight:600;color:var(--accent)}
 .mis{list-style:none;margin:0;padding:0;font-size:15px}
