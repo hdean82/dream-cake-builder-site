@@ -55,7 +55,8 @@
     if (!s.refresh_token) { write(null); return null; }
     refreshing = refreshing || call('token?grant_type=refresh_token', { body: { refresh_token: s.refresh_token } })
       .then(d => { write(d); return read(); })
-      .catch(() => { write(null); return null; })
+      // Only sign out when the sign-in is truly no good. A weak signal or a sleeping phone keeps the session for the next try.
+      .catch(e => { if (e && (e.status === 400 || e.status === 401 || e.status === 403)) { write(null); return null; } return s; })
       .finally(() => { refreshing = null; });
     return refreshing;
   }
@@ -173,7 +174,8 @@
   // Sign out when idle (protects shared iPads at the counter). Minutes are set per device on Account Settings; 0 = never.
   (function idleGuard() {
     const K = 'dcb-idle-min', L = 'dcb-last-act';
-    const mins = () => { const v = localStorage.getItem(K); return v === null ? 60 : +v || 0; };
+    // Default is Never (Dec 15, owner was tired of signing in again). Shared counter iPads can still pick a time on Account Settings.
+    const mins = () => { const v = localStorage.getItem(K); return v === null ? 0 : +v || 0; };
     const touch = () => { try { localStorage.setItem(L, String(Date.now())); } catch { /* ignore */ } };
     let t = 0, warn = null;
     const hideWarn = () => { if (warn) { warn.remove(); warn = null; } };
