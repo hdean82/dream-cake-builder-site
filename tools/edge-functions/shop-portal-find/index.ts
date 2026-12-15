@@ -15,7 +15,8 @@ const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "
 
 function cors(req: Request) {
   const o = req.headers.get("origin") || "";
-  return { "Access-Control-Allow-Origin": SITES.has(o) ? o : "https://www.dreamcakebuilder.com", "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
+  // Artists' own website addresses call this too (My Orders page). The answer never says anything, so any https page may ask.
+  return { "Access-Control-Allow-Origin": SITES.has(o) || /^https:\/\/[a-z0-9.-]{4,253}$/i.test(o) ? o : "https://www.dreamcakebuilder.com", "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 }
 const reply = (req: Request, body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 const SAME = { ok: true };
