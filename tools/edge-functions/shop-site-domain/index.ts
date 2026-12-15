@@ -67,13 +67,13 @@ Deno.serve(async (req) => {
       const rows = (await admin.from("shop_site_domains").select("*").neq("status", "active").gte("updated_at", since).order("updated_at").limit(25)).data || [];
       let active = 0;
       for (const row of rows) {
-        const nudge = Date.parse(row.updated_at) < stale; // ask Cloudflare to try again at most every 30 minutes
+        const nudge = Date.parse(row.updated_at) < stale && new Date().getMinutes() < 5; // after 30 minutes, ask Cloudflare to try again about once an hour
         if (nudge) await cf("/" + encodeURIComponent(row.domain), "PATCH").catch(() => null);
         const r = await cf("/" + encodeURIComponent(row.domain)).catch(() => null);
         if (!r || !r.ok || !r.j?.result) continue;
         const st = state(r.j.result.status);
         if (st === "active") active++;
-        if (st !== row.status || nudge) {
+        if (st !== row.status) {
           const note = st === "problem" ? String(r.j.result.verification_data?.error_message || r.j.result.validation_data?.error_message || "").slice(0, 200) : "";
           await admin.from("shop_site_domains").update({ status: st, note, updated_at: new Date().toISOString() }).eq("business_id", row.business_id).eq("domain", row.domain);
         }
