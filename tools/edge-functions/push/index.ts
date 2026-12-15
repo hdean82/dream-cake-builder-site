@@ -123,10 +123,13 @@ async function onEvent(ev: string, id: string) {
     return notifyBusiness(x.business_id, "paid", { title: "Payment Received", body: short(`${money(x.amount_cents / 100)} paid online${x.what ? " · " + x.what : ""}${tip}`), url: "/shop#money", tag: "paid-" + id }, `ev:paid:${id}`);
   }
   if (ev === "quote") {
-    const r = await admin.from("shop_quote_links").select("business_id,status,responder_name,client_message,responded_at").eq("token", id).maybeSingle();
+    const r = await admin.from("shop_quote_links").select("business_id,status,responder_name,client_message,responded_at,messages").eq("token", id).maybeSingle();
     const x = r.data;
     if (!x || !x.responded_at || Date.now() - new Date(x.responded_at).getTime() > 15 * 60000) return 0;
     const who = x.responder_name || "Your customer";
+    // An approved quote can still get a question: say so, instead of "approved" again.
+    const last = Array.isArray(x.messages) ? x.messages[x.messages.length - 1] : null;
+    if (last?.act === "message" && Math.abs(Date.parse(last.at) - Date.parse(x.responded_at)) < 1000) x.status = "message";
     const title = x.status === "approved" ? "Quote Approved" : x.status === "declined" ? "Quote Declined" : "Message On A Quote";
     const body = x.status === "approved" ? `${who} approved the quote` : x.status === "declined" ? `${who} declined the quote` : `${who}: ${x.client_message || ""}`;
     return notifyBusiness(x.business_id, "quote", { title, body: short(body), url: "/shop#orders", tag: "quote-" + id }, `ev:quote:${id}:${new Date(x.responded_at).getTime()}`);

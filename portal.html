@@ -27,7 +27,7 @@ h1.hi{font-family:Fraunces,Georgia,serif;font-size:24px;margin:18px 2px 2px}
 .pdoc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
 .pdtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .pdtop b{font-size:16px}.pdtop small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#f4eef2;color:#79536e}
+.pdtop>div{min-width:0}.chip{flex:none;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#f4eef2;color:#79536e}
 .chip.ok{background:#e3f5e8;color:#22703c}.chip.due{background:#fde3f0;color:#9a1b5f}.chip.off{background:#fde2df;color:#b3261e}
 .pmoney{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0;font-size:13.5px;color:var(--muted)}.pmoney b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -49,12 +49,17 @@ const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr_
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=v=>+String(v??'').replace(/[^0-9.-]/g,'')||0;
+const num=v=>+String(v??'').replace(/−/g,'-').replace(/[^0-9.-]/g,'')||0;
+const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+// Card payments the artist's app hasn't picked up yet already count here. Nothing left can't go below zero.
+const settle=d=>{const on=(+d.online||0)/100,b=Math.max(0,num(d.bal)-on);if(on){d.paid=usd(num(d.paid)+on);d.dep=usd(Math.max(0,num(d.dep)-on));if(d.status==='sent')d.status='approved'}if(on||num(d.bal)<0)d.bal=usd(b);return d};
 const token=new URLSearchParams(location.search).get('t')||'';
 const msg=(h,p)=>{$('app').innerHTML=`<div class="empty" style="margin-top:30px"><b style="display:block;font-size:18px;color:var(--ink);margin-bottom:4px">${esc(h)}</b>${esc(p)}</div>`};
 const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
+const gone=d=>d.kind!=='invoice'&&d.status==='sent'&&d.date&&d.date<new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10); // never answered and the date has passed
 function chip(d){
  if(d.cancelled)return['Cancelled','off'];
+ if(gone(d))return['Date Passed',''];
  const bal=num(d.bal),tot=num(d.total);
  if(d.status==='declined')return['Declined',''];
  if(d.kind!=='invoice'&&d.status!=='approved')return['Waiting on You','due'];
@@ -66,11 +71,11 @@ function chip(d){
 function draw(P){
  const acc=/^#[0-9a-f]{6}$/i.test(P.accent||'')?P.accent:'#c12c7e';document.documentElement.style.setProperty('--acc',acc);
  const today=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
- const docs=(P.docs||[]),up=docs.filter(d=>!d.date||d.date>=today),past=docs.filter(d=>d.date&&d.date<today);
+ const docs=(P.docs||[]).map(settle),up=docs.filter(d=>!d.date||d.date>=today),past=docs.filter(d=>d.date&&d.date<today);
  const card=d=>{const[c,k]=chip(d),bal=num(d.bal),open='quote.html?t='+encodeURIComponent(d.token);
   return `<div class="pdoc"><div class="pdtop"><div><b>${esc(d.title||(d.kind==='invoice'?'Invoice':'Quote'))}${d.no?' #'+esc(d.no):''}</b><small>${esc([d.event,fmt(d.date),d.item].filter(Boolean).join(' · '))}</small></div><span class="chip ${k}">${esc(c)}</span></div>
-  ${num(d.total)?`<div class="pmoney"><span>Total <b>${esc(d.total)}</b></span>${num(d.paid)?`<span>Paid <b>${esc(d.paid)}</b></span>`:''}${bal>0.005?`<span>Left <b>${esc(d.bal)}</b></span>`:''}</div>`:''}
-  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">📄 ${d.cancelled||d.status==='declined'?'View':d.kind!=='invoice'&&d.status!=='approved'?'View & Answer':bal>0.005?'View & Pay':'View'}</a></div></div>`};
+  ${num(d.total)?`<div class="pmoney"><span>Total <b>${esc(d.total)}</b></span>${num(d.paid)?`<span>Paid <b>${esc(d.paid)}</b></span>`:''}${bal>0.005&&!d.cancelled&&d.status!=='declined'&&!gone(d)?`<span>Left <b>${esc(d.bal)}</b></span>`:''}</div>`:''}
+  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">📄 ${d.cancelled||d.status==='declined'||gone(d)?'View':d.kind!=='invoice'&&d.status!=='approved'?'View & Answer':bal>0.005?'View & Pay':'View'}</a></div></div>`};
  const contact=[P.phone&&`<a href="tel:${esc(P.phone.replace(/[^0-9+]/g,''))}">📞 Call</a>`,P.phone&&`<a href="sms:${esc(P.phone.replace(/[^0-9+]/g,''))}">💬 Text</a>`,P.email&&`<a href="mailto:${esc(P.email)}">✉ Email</a>`,P.slug&&`<a href="o/${encodeURIComponent(P.slug)}">🎂 Order Another Cake</a>`].filter(Boolean).join('');
  document.title=(P.biz?P.biz+' · ':'')+'Your Cake Orders';
  $('app').innerHTML=`<div class="phead">${P.logo?`<img src="${esc(P.logo)}" alt="">`:''}<div><b>${esc(P.biz||'Your Cake Artist')}</b><span>Your quotes, invoices and payments</span></div></div>

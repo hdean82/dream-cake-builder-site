@@ -134,6 +134,7 @@ const app=$('app');
 const token=(new URLSearchParams(location.search).get('t')||'').trim();
 let Q=null,urls={};
 const rpc=async(fn,body)=>{const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j};
+const shut=()=>Q.doc.kind==='quote'&&(Q.expired||Q.status==='declined'); // an expired or declined quote can't be paid
 const safeColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#c12c7e';
 const safeLink=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 
@@ -142,7 +143,12 @@ const TRACK={Confirmed:1,Baking:2,Ready:3,Completed:4};
 let RVQ=null;function fillRv(){const el=document.getElementById('rvq');if(!el)return;const paint=()=>{const R=(RVQ&&RVQ.reviews||[]).filter(x=>+x.rating>=1);if(!R.length)return;const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.find(x=>+x.rating>=4&&x.body);
  el.innerHTML=`<span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}${top?`<span class="q">“${esc(String(top.body).length>110?String(top.body).slice(0,107).trim()+'…':top.body)}” ${esc(top.name||'')}</span>`:''}`;el.hidden=false};
  if(RVQ)return paint();rpc('shop_reviews_public',{p_slug:Q.doc.slug}).then(j=>{RVQ=j||{reviews:[]};paint()}).catch(()=>{})}
-function draw(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
+function draw(){const back=keepForm();drawDoc();back()}
+// The page redraws when photos load or a question is sent: keep ticks, add-ons and the signature already drawn.
+function keepForm(){const on=[...document.querySelectorAll('#ans input[type=checkbox]')].map(x=>[x.id||x.dataset.n,x.checked]),pad=$('sigPad'),sig=pad&&SIG.has?pad:null;
+ return()=>{on.forEach(([k,v])=>{const x=[...document.querySelectorAll('#ans input[type=checkbox]')].find(y=>(y.id||y.dataset.n)===k);if(x)x.checked=v});
+  if(sig&&$('sigPad')){sigInit();const c=$('sigPad'),x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(sig,0,0,c.width,c.height);x.restore();SIG.has=true}}}
+function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
  document.title=`${d.title||'Quote'} #${d.no} · ${d.biz}`;
  const when=Q.responded_at?new Date(Q.responded_at).toLocaleDateString(undefined,{month:'long',day:'numeric'}):'';
  app.innerHTML=`
@@ -165,7 +171,7 @@ function draw(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
   <div id="schedBox"></div><div id="payBox" class="noprint"></div>
   ${(d.images||[]).slice(d.design?1:0).length?`<span class="lbl">${d.design?'More Photos':'Inspiration'}</span><div class="dpics">${d.images.slice(d.design?1:0).map(p=>urls[p]?`<img src="${esc(urls[p])}" alt="Cake design" loading="lazy">`:'').join('')}</div>${d.design?'':`<p class="note vdisc"><b>Inspired By, Not Copied.</b> Your cake is handmade, so it will be styled after these photos but won't be an exact twin. Colors, piping and tiny details can differ a little. That's the handmade magic, and every artist has their own hand.</p>`}`:''}
   ${d.notes?`<span class="lbl">Inquiry Notes</span><p class="pre">${esc(d.notes)}</p>`:''}
-  ${(()=>{const sec=[],pay=safeLink(d.payLink)&&!d.cancelled?`<p class="noprint" style="margin:8px 0 0"><a class="btn primary paybtn" href="${esc(safeLink(d.payLink))}" target="_blank" rel="noopener noreferrer">Pay Online</a></p>`:'';
+  ${(()=>{const sec=[],pay=safeLink(d.payLink)&&!d.cancelled&&!shut()&&!/^\s*([-−]|\$0(\.0+)?\s*$)/.test(d.bal||'')?`<p class="noprint" style="margin:8px 0 0"><a class="btn primary paybtn" href="${esc(safeLink(d.payLink))}" target="_blank" rel="noopener noreferrer">Pay Online</a></p>`:'';
    if(d.payNote||pay)sec.push(`<section class="dsec" id="howPay"><h4>How to pay</h4>${d.payNote?`<div class="rich">${richHtml(d.payNote)}</div>`:''}${pay}</section>`);
    if(d.footer)sec.push(`<section class="dsec dthanks"><div class="rich">${richHtml(d.footer)}</div></section>`);
    (Array.isArray(d.policies)?d.policies:d.cancelPolicy?[{t:'Cancellation policy',h:d.cancelPolicy}]:[]).forEach(p=>{if(p&&p.h)sec.push(`<details class="dsec dfold"><summary>${esc(p.t||'Policy')}</summary><div class="rich">${richHtml(p.h)}</div></details>`)});
@@ -200,14 +206,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(act==='approve'&&$('a-terms')&&!$('a-terms').checked){out.textContent='Please tick the box to confirm you read the terms.';return}
  if(act==='approve'&&$('sigPad')&&!SIG.has){out.textContent='Please sign in the box to approve.';$('sigPad').scrollIntoView({block:'center',behavior:'smooth'});return}
  if(act==='decline'&&!confirm('Decline this quote?'))return;
- document.querySelectorAll('[data-act]').forEach(x=>x.disabled=true);b.textContent='Sending…';
+ const was=b.textContent;document.querySelectorAll('[data-act]').forEach(x=>x.disabled=true);b.textContent='Sending…';
  try{const st=await rpc('shop_quote_respond',{p_token:token,p_action:act,p_name:name,p_message:((act==='decline'||!adl)?m:['Add-ons requested: '+adl,m].filter(Boolean).join('\n\n'))||null});
   fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'quote',token}),keepalive:true}).catch(()=>{});
   if(act==='approve'&&SIG.has){try{await rpc('shop_quote_sign',{p_token:token,p_signature:sigData()});Q.signed=true}catch(e){console.warn('signature',e)}}
-  Q.status=st;Q.responder_name=name;Q.responded_at=new Date().toISOString();draw();payDraw();
+  Q.status=st;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
   if(act==='message'){const o=$('a-out');if(o){o.style.color='#0f5f5b';o.textContent='Message sent. Thank you!'}}
   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})
- }catch(err){document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent={approve:'Approve Quote',decline:'Decline',message:'Send Message'}[act];out.textContent=err.message||'Something went wrong. Please try again.'}});
+ }catch(err){document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=err.message||'Something went wrong. Please try again.'}});
 
 
 // Add the pickup or delivery to the client's own calendar (an .ics file every calendar app opens).
@@ -224,7 +230,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-ics]'))return;
 const SIG={has:false,ctx:null};
 function sigInit(){const c=$('sigPad');if(!c||c.dataset.on)return;c.dataset.on=1;const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
  const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#2b1424';SIG.ctx=x;SIG.has=false;let d=false,lx=0,ly=0;
- const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*(c.width/dpr)/b.width,(e.clientY-b.top)*(c.height/dpr)/b.height]};
  c.addEventListener('pointerdown',e=>{d=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fill();SIG.has=true});
  c.addEventListener('pointermove',e=>{if(!d)return;const[a,b]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b});
  const up=()=>d=false;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
@@ -234,7 +240,7 @@ new MutationObserver(()=>sigInit()).observe(document.body,{childList:true,subtre
 
 // Pay by card straight to the cake artist (Stripe), when they've switched it on.
 let PAY=null,PAID=null;
-const fm=c=>'$'+(c/100).toFixed(2);
+const fm=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let PAYFN='shop-pay';
 async function payCall(body,fn){const r=await fetch(`${SB}/functions/v1/${fn||PAYFN}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Payments are unavailable right now.');return j}
 let TIP={pct:0,custom:''},TIPPED=0;
@@ -247,7 +253,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(
 document.addEventListener('input',e=>{if(e.target.id!=='tipAmt')return;TIP.custom=e.target.value;const t=tipCents();$('tipSum').innerHTML=`Balance ${esc(fm(PAY.balance))}${t?` + tip ${esc(fm(t))} = <b>${esc(fm(PAY.balance+t))}</b>`:''}`;if($('payBal'))$('payBal').textContent=`Pay balance ${fm(PAY.balance+t)}`});
 function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Array.isArray(d.sched)?d.sched:[];
  if(sc.length<2||d.cancelled){box.innerHTML='';return}
- const cents=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
+ const cents=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
  {const tot=cents(d.total),got=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0);if(tot>0&&got>=tot-1){box.innerHTML=`<div class="paidfull"><b>✓ Paid in Full</b><span>Thank you! Nothing more is due on this order.</span></div>`;return}}
  let left=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0),first=true;
  const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -259,16 +265,16 @@ function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Arr
   return `<div class="srow ${cls}"><span class="sl"><b>${esc(x.label)}</b><small>${esc(when)}${got>0&&got<amt?` · ${esc(fm(got))} paid`:''}</small></span><span class="sa">${esc(fm(amt))}</span><span class="stag ${cls}">${tag==='Paid'?'✓ ':''}${tag}</span></div>`}).join('');
  box.innerHTML=`<span class="lbl" style="margin-top:14px">Payment Schedule</span><div class="sched">${rows}</div>`}
 function payDraw(){schedDraw();const box=$('payBox');if(!box)return;const d=Q.doc;let h='';
- const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cents=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
+ const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cents=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
  if(online>0&&$('paidRow')){$('paidRow').hidden=false;$('paidAmt').textContent='−'+fm(online);const left=Math.max(0,cents(d.bal)-online);$('balAmt').textContent=fm(left);if(!left){if($('howPay'))$('howPay').hidden=true;document.querySelectorAll('.depnote').forEach(x=>x.textContent=' Your date is booked.')}
   if(!PAID)h+=`<div class="paydone"><b>${left?'Payment received.':'Paid in full, thank you!'}</b> ${esc(fm(online))} paid online to ${esc(d.biz)}.</div>`}
  if(PAID)h+=`<div class="paydone"><b>Payment received, thank you!</b> ${esc(fm(PAID))}${TIPPED?` plus your ${esc(fm(TIPPED))} tip`:''} went to ${esc(d.biz)}. Keep this page for your records.</div>`;
- if(PAY&&PAY.enabled&&!d.cancelled){const isQ=d.kind==='quote',needApprove=isQ&&Q.status!=='approved';
+ if(PAY&&PAY.enabled&&!d.cancelled&&!shut()){const isQ=d.kind==='quote',needApprove=isQ&&Q.status!=='approved';
   h+=`<div class="paybox"><b>Pay Online</b><p class="note" style="margin:2px 0 10px">Secure card payment. It goes straight to ${esc(d.biz)}.</p>${needApprove?`<p class="note" style="margin:0 0 8px">Paying approves this quote and books your date.</p>`:''}
   ${PAY.tips&&!PAY.deposit&&PAY.balance?tipHtml():''}<div class="payrow">${PAY.deposit?`<button class="btn primary" type="button" data-pay="deposit">Pay deposit ${esc(fm(PAY.deposit))}</button>`:''}${PAY.balance?`<button class="btn${PAY.deposit?'':' primary'}" type="button" data-pay="balance" id="payBal">Pay ${(PAY.deposit||d.full)?'in full':'balance'} ${esc(fm(PAY.balance+(PAY.deposit?0:tipCents())))}</button>`:''}</div><p class="note" id="payMsg" role="status" style="margin:8px 0 0"></p></div>`}
- {const pp=(d.paypal||'').replace(/[^A-Za-z0-9]/g,''),online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cn=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0,left=Math.max(0,cn(d.bal)-online),dep=Math.max(0,Math.min(left,cn(d.dep)-online));
-  if(pp&&left>0&&!d.cancelled){const amt=c=>(c/100).toFixed(2);h+=`<div class="paybox ppbox"><b>Pay with PayPal</b><p class="note" style="margin:2px 0 10px">Opens PayPal with the amount filled in. ${esc(d.biz)} will mark it paid once it arrives.</p><div class="payrow">${dep>0&&dep<left?`<a class="btn" href="https://www.paypal.com/paypalme/${pp}/${amt(dep)}USD" target="_blank" rel="noopener">PayPal Deposit ${esc(fm(dep))}</a>`:''}<a class="btn${dep>0&&dep<left?'':' primary'}" href="https://www.paypal.com/paypalme/${pp}/${amt(left)}USD" target="_blank" rel="noopener">PayPal ${dep>0&&dep<left?'in Full ':''}${esc(fm(left))}</a></div></div>`}}
- box.innerHTML=h;document.querySelectorAll('.payjump').forEach(x=>{x.hidden=!(PAY&&PAY.enabled&&(PAY.deposit||PAY.balance)&&!d.cancelled);const bt=x.querySelector('button');if(bt)bt.textContent=PAY&&PAY.deposit?'Pay your deposit now':'Pay now'})}
+ {const pp=(d.paypal||'').replace(/[^A-Za-z0-9]/g,''),online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cn=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0,left=Math.max(0,cn(d.bal)-online),dep=Math.max(0,Math.min(left,cn(d.dep)-online));
+  if(pp&&left>0&&!d.cancelled&&!shut()){const amt=c=>(c/100).toFixed(2);h+=`<div class="paybox ppbox"><b>Pay with PayPal</b><p class="note" style="margin:2px 0 10px">Opens PayPal with the amount filled in. ${esc(d.biz)} will mark it paid once it arrives.</p><div class="payrow">${dep>0&&dep<left?`<a class="btn" href="https://www.paypal.com/paypalme/${pp}/${amt(dep)}USD" target="_blank" rel="noopener">PayPal Deposit ${esc(fm(dep))}</a>`:''}<a class="btn${dep>0&&dep<left?'':' primary'}" href="https://www.paypal.com/paypalme/${pp}/${amt(left)}USD" target="_blank" rel="noopener">PayPal ${dep>0&&dep<left?'in Full ':''}${esc(fm(left))}</a></div></div>`}}
+ box.innerHTML=h;document.querySelectorAll('.payjump').forEach(x=>{x.hidden=!(PAY&&PAY.enabled&&(PAY.deposit||PAY.balance)&&!d.cancelled&&!shut());const bt=x.querySelector('button');if(bt)bt.textContent=PAY&&PAY.deposit?'Pay your deposit now':'Pay now'})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-payjump]')){const pb=$('payBox');if(pb)pb.scrollIntoView({behavior:'smooth',block:'center'})}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;const m=$('payMsg');document.querySelectorAll('[data-pay]').forEach(x=>x.disabled=true);b.textContent='Opening secure checkout…';
  try{const tip=b.dataset.pay==='balance'?tipCents():0;const j=await payCall({action:'checkout',token,what:b.dataset.pay,...(tip?{tip}:{})});if(!/^https:\/\/(checkout\.stripe\.com|([a-z0-9-]+\.)*(square\.link|squareup\.com|squareupsandbox\.com|square\.site))\//.test(j.url||''))throw new Error('Payments are unavailable right now.');location.href=j.url}
