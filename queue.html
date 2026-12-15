@@ -125,7 +125,8 @@ function guessLane(t){t=String(t||'');let best='any',bi=1e9;for(const [k,re] of 
  const hits=GUESS.filter(([,re])=>re.test(t)).map(x=>x[0]);if(hits.length>1&&/\bstudio\b/i.test(t))return 'studio';return best}
 function showGuess(){const g=$('n-guess');if(!g)return;const t=($('n-text')||{}).value||'';g.textContent=NEW.lane==='auto'&&t.trim()?'→ '+((LANES.find(l=>l[0]===guessLane(t))||[])[1]||'Anything'):''}
 function drawThumbs(){const t=$('n-thumbs');if(t)t.innerHTML=NEW.files.map((f,i)=>`<div class="t"><img src="${esc(f.url)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('')}
-async function load(){try{[ITEMS,SET]=await Promise.all([req('/rest/v1/dev_queue?select=*&status=neq.cancelled&order=sort.asc&limit=300'),req('/rest/v1/dev_queue_settings?select=*&id=eq.1').then(a=>a[0])]);draw()}catch(e){$('board').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+// Open tasks load on their own, so a long Done list can never push new ones off the board
+async function load(){try{const [open,done,set]=await Promise.all([req('/rest/v1/dev_queue?select=*&status=in.(queued,working,needs_you)&order=sort.asc&limit=1000'),req('/rest/v1/dev_queue?select=*&status=eq.done&order=done_at.desc.nullslast&limit=1000'),req('/rest/v1/dev_queue_settings?select=*&id=eq.1').then(a=>a[0])]);ITEMS=[...open,...done];SET=set;draw()}catch(e){$('board').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 const words=()=>Q.toLowerCase().split(/\s+/).filter(Boolean);
 function hit(x){const w=words();if(!w.length)return true;const t=[x.title,x.body,x.result,x.question,x.answer].join(' ').toLowerCase();return w.every(k=>t.includes(k))}
 function sorted(st){const pr={high:0,normal:1,low:2};let L=ITEMS.filter(x=>x.status===st&&hit(x));if(st==='done'){L.sort((a,b)=>(b.done_at||'').localeCompare(a.done_at||''));return Q.trim()?L:L.slice(0,30)}return L.sort((a,b)=>(pr[a.priority]-pr[b.priority])||(a.sort-b.sort))}
