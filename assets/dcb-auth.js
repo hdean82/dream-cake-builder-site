@@ -167,7 +167,7 @@
       headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s ? s.access_token : KEY) },
       body: JSON.stringify(body), signal: AbortSignal.timeout(15000)
     });
-    if (!res.ok) throw new Error('request failed');
+    if (!res.ok) { const e = new Error('request failed'); e.status = res.status; e.detail = String(((await res.json().catch(() => null)) || {}).message || ''); throw e; }
     return res.json();
   }
 

@@ -54,7 +54,7 @@ if(window.SF_OPEN){
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb',A=window.DCBAuth;
 const $=id=>document.getElementById(id),app=$('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+(Math.round((+n||0)*100)/100).toFixed(2);
+const money=n=>'$'+(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const isoD=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const T=()=>isoD(new Date());
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -88,8 +88,14 @@ async function start(){
  if(ST.me.plan_ok===false){app.innerHTML=`<h1>Staff Logins Are Paused</h1><div class="card"><p><b>${esc(ST.me.business)}</b>'s plan doesn't include staff logins right now. Staff logins come with the Bakery plan. Ask the owner to check their plan, then refresh this page.</p></div>`;return}
  await load();setInterval(()=>{if(!document.hidden&&!Object.keys(ST.cart).length&&!document.activeElement.matches('input'))load()},30000);
 }
-async function load(){try{const r=await A.rpc('shop_staff_view',{p_business:ST.biz});ST.view=r.view||{};ST.pending=r.pending||[]}catch(e){app.innerHTML=`<div class="card err">Couldn't load your bakery. Check your connection, then refresh.</div>`;return}draw()}
-async function act(kind,payload){ST.pending.push({id:'local'+uid(),kind,payload});draw();try{await A.rpc('shop_staff_act',{p_business:ST.biz,p_kind:kind,p_payload:payload})}catch{toast('That didn’t save. Check your connection and try again.');ST.pending=ST.pending.filter(x=>x.payload!==payload);draw()}}
+async function load(){try{const r=await A.rpc('shop_staff_view',{p_business:ST.biz});ST.view=r.view||{};ST.pending=r.pending||[];ST.ok=true;ST.off=false}catch(e){
+ const m=String(e&&(e.detail||e.message)||'');
+ if(/not staff|bakery plan/i.test(m)){ST.ok=false;const x=document.getElementById('sfMini');if(x)x.remove();app.innerHTML=`<h1>Your Staff Login Is Off</h1><div class="card"><p style="margin:0">The bakery owner turned off this login, or their plan changed. Ask them, then refresh this page.</p></div>`;return}
+ if(ST.ok){if(!ST.off)toast('No connection right now. Still showing the last update.');ST.off=true;return}
+ app.innerHTML=`<div class="card err">Couldn't load your bakery. Check your connection, then refresh.</div>`;return}draw()}
+async function act(kind,payload){ST.pending.push({id:'local'+uid(),kind,payload});draw();try{await A.rpc('shop_staff_act',{p_business:ST.biz,p_kind:kind,p_payload:payload})}catch{ST.pending=ST.pending.filter(x=>x.payload!==payload);
+ // A sale that didn't save goes back in the cart, with the same id, so nothing has to be rung up twice.
+ if(kind==='sale'&&!Object.keys(ST.cart).length){(payload.lines||[]).forEach(l=>{ST.cart[l.id]=l.qty});ST.retry=payload.id;toast('That sale didn’t save, so it’s back in the cart. Check your connection and try again.')}else toast('That didn’t save. Check your connection and try again.');draw()}}
 
 // ---------- counter state = what the owner's app published + changes not merged yet
 function dayState(d){const base=JSON.parse(JSON.stringify(((ST.view.counter||{}).days||{})[d]||{}));base.stock=base.stock||{};base.waste=base.waste||{};base.sales=base.sales||[];
@@ -141,8 +147,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  const items=((ST.view.counter||{}).items)||[];
  if(b.dataset.add){const it=items.find(x=>x.id===b.dataset.add);const st=dayState(T()),l=left(st,it.id),n=ST.cart[it.id]||0;if(l!=null&&n>=l){toast(`No more ${it.name} in the case`);return}ST.cart[it.id]=n+1;draw();return}
  if(b.dataset.q){const[id,d]=b.dataset.q.split('|');ST.cart[id]=Math.max(0,(ST.cart[id]||0)+(+d));if(!ST.cart[id])delete ST.cart[id];draw();return}
- if(b.hasAttribute('data-clear')){ST.cart={};draw();return}
- if(b.dataset.pay){const lines=Object.entries(ST.cart).map(([id,q])=>{const it=items.find(x=>x.id===id);return it?{id,name:it.name,qty:q,price:+it.price||0}:null}).filter(Boolean);if(!lines.length)return;const total=Math.round(lines.reduce((a,l)=>a+l.qty*l.price,0)*100)/100;ST.cart={};act('sale',{id:uid(),d:T(),at:new Date().toISOString(),lines,total,pay:b.dataset.pay});toast(`Sale saved · ${money(total)}`);return}
+ if(b.hasAttribute('data-clear')){ST.cart={};ST.retry='';draw();return}
+ if(b.dataset.pay){const lines=Object.entries(ST.cart).map(([id,q])=>{const it=items.find(x=>x.id===id);return it?{id,name:it.name,qty:q,price:+it.price||0}:null}).filter(Boolean);if(!lines.length)return;const total=Math.round(lines.reduce((a,l)=>a+l.qty*l.price,0)*100)/100;ST.cart={};const id=ST.retry||uid();ST.retry='';act('sale',{id,d:T(),at:new Date().toISOString(),lines,total,pay:b.dataset.pay});toast(`Sale saved · ${money(total)}`);return}
  if(b.dataset.undo){if(!confirm('Undo this sale? Its items go back in the case.'))return;act('undo',{id:b.dataset.undo,d:T()});return}
  if(b.hasAttribute('data-start')){act('start',{d:T()});return}
 });
