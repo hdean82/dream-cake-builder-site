@@ -489,7 +489,9 @@ function pkDays(){const sl=F().slots;if(!sl||!Array.isArray(sl.days)||handoff()!
 function pkDayText(){const d=pkDays();if(!d)return'';const on=DAYN.filter((_,i)=>d[i]);return on.length?(on.length>1?on.slice(0,-1).join(', ')+' and '+on.at(-1):on[0]):''}
 function calInit(){const inp=$('f-date');if(!inp||$('cal'))return;inp.classList.add('calhid');inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');
  inp.insertAdjacentHTML('afterend','<div class="cal" id="cal" tabindex="-1"></div>');calM=(inp.value||leadMin()).slice(0,7);calDraw();
- inp.addEventListener('input',()=>{if(inp.value)calM=inp.value.slice(0,7);calDraw()})}
+ inp.addEventListener('input',()=>{if(inp.value)calM=inp.value.slice(0,7);calDraw()});
+ // &date=YYYY-MM-DD (from a website's Open Dates calendar) picks that date when it can be ordered.
+ const wd=((typeof params!=='undefined'&&params.get('date'))||'').match(/^\d{4}-\d{2}-\d{2}$/);if(wd&&!inp.value&&wd[0]>=leadMin()&&!isFull(wd[0])){inp.value=wd[0];inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}
 function calDraw(){const box=$('cal'),inp=$('f-date');if(!box||!inp)return;const[y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),min=leadMin(),sel=inp.value,now=new Date(),thisM=now.getFullYear()+'-'+p2(now.getMonth()+1);
  let h=`<div class="calh"><button type="button" data-cm="-1" aria-label="Previous month"${calM<=thisM?' disabled':''}>‹</button><b>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div><div class="calg">${['S','M','T','W','T','F','S'].map(d=>`<span class="cdow" aria-hidden="true">${d}</span>`).join('')}`;
  for(let i=0;i<first.getDay();i++)h+='<span></span>';

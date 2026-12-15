@@ -214,6 +214,19 @@ html.st-classic .pagehead .wrap{align-items:center}
 .about{white-space:pre-line;color:var(--muted);font-size:18px}
 .aboutteaser{display:flex;flex-direction:column;gap:14px;align-items:flex-start;max-width:760px}
 .aboutteaser p{font-size:19px;color:var(--ink);font-family:var(--hfont);line-height:1.45}
+.annbar{background:var(--accent);color:var(--btnink);font-size:14px;text-align:center;padding:9px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.annbar a{color:var(--btnink);font-weight:700}
+.annpop{position:fixed;inset:0;z-index:80;background:rgba(30,20,24,.5);display:flex;align-items:center;justify-content:center;padding:20px}.annbox{background:var(--bg);border-radius:var(--rs);padding:26px 24px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.plan{display:grid;gap:14px}@media(min-width:760px){.plan{grid-template-columns:repeat(3,1fr)}}
+.plancard{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);text-decoration:none;color:var(--ink)}.plancard b{font-family:var(--hfont);font-size:21px}.plancard span{color:var(--muted);font-size:15px}.plancard em{font-style:normal;font-weight:600;color:var(--accent);margin-top:auto}
+.cals{display:grid;gap:22px}@media(min-width:900px){.cals{grid-template-columns:repeat(3,1fr)}}
+.calm h3{margin-bottom:10px}.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calg .dow{font-size:12px;text-align:center;color:var(--muted);font-weight:600}
+.cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:min(var(--r),6px);font-size:14.5px;text-decoration:none;color:var(--ink)}
+.cd.open{background:var(--card);border:1px solid var(--accent);font-weight:600}.cd.open:hover{background:var(--accent);color:var(--btnink)}
+.cd.full{background:var(--band2);color:var(--muted);text-decoration:line-through}.cd.soon{color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.calkey{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px}.calkey i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}.calkey .k.open{border:1px solid var(--accent);background:var(--card)}.calkey .k.full{background:var(--band2)}.calkey .k.soon{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.calc{display:flex;flex-direction:column;gap:6px;max-width:320px;margin-bottom:18px}.calc label{font-weight:600}.calc input{font:400 20px var(--font);padding:12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink)}
+.servmsg{margin-bottom:10px;font-size:17px}.servlist{display:flex;flex-direction:column;gap:8px}.servrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card)}.servrow span{display:flex;flex-direction:column}.servrow small{color:var(--muted)}.servrow em{font-style:normal;font-weight:700;color:var(--accent);white-space:nowrap}.servrow.best{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.soc{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px}.soc a{font-weight:600}
 .gtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .gtabs button,.sheet .gbtn,.sheet select{font:500 14px var(--font);padding:9px 14px;min-height:42px;border:1px solid var(--line);border-radius:min(var(--r),6px);background:var(--card);color:var(--ink);cursor:pointer}
 .gtabs button[aria-selected=true],.sheet .gbtn[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--btnink)}
@@ -348,6 +361,14 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const mailOk=email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email);
  const pages=Array.isArray(C.pages)?C.pages.filter(g=>g&&g.t&&g.b):[];
  FD=C.fdesc&&typeof C.fdesc==='object'?C.fdesc:{};
+ // Open Dates, How Much Cake, announcement and social links (Orders > Your Website).
+ const today=new Date(),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),todayS=ymd(today);
+ const fullDates=new Set((F&&F.full_dates)||[]),minD=(()=>{const d=new Date();d.setDate(d.getDate()+(+form.minDays||0));return ymd(d)})(),slots=form.slots&&Array.isArray(form.slots.days)?form.slots.days:null;
+ const dayState=ds=>ds<minD?'soon':fullDates.has(ds)?'full':slots&&!(slots[new Date(ds+'T12:00').getDay()]||{}).from?'closed':'open';
+ const serv=!hide('servings')&&Array.isArray(C.serv)?C.serv.filter(x=>x&&x.n&&+x.s>0):[];
+ const ann=C.ann&&C.ann.t&&(!C.ann.until||C.ann.until>=todayS)?C.ann:null;
+ const SOC=[['ig','Instagram'],['fb','Facebook'],['tt','TikTok'],['pin','Pinterest'],['yt','YouTube']].filter(([k])=>C.social&&/^https:\/\//.test(C.social[k]||''));
+ const socHtml=()=>SOC.map(([k,l])=>`<li><a href="${esc(C.social[k])}" target="_blank" rel="noopener">${l}</a></li>`).join('');
  const plist=C.prices===true&&Array.isArray(C.pricelist)?C.pricelist.filter(g=>g&&g.t&&Array.isArray(g.rows)&&g.rows.length):[];
  // Review screenshots: customer messages saved as pictures (Orders > Your Website > Review Screenshots).
  const shots=!hide('reviews')&&Array.isArray(C.shots)?C.shots.filter(x=>typeof x==='string').slice(0,40):[];
@@ -355,7 +376,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const hasGal=lib||items.length>0;
 
  // Which page: ?v=gallery|flavors|about|reviews|faq|info|order, ?page=N for an extra page, ?p=old-name from the artist's last website.
- const VIEWS={gallery:hasGal,flavors:menu.length||flav.length||plist.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm,guides:!hide('guides')};
+ const VIEWS={gallery:hasGal,flavors:menu.length||flav.length||plist.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm,guides:!hide('guides'),dates:S.accepting&&!hide('dates'),servings:serv.length>0};
  let v=String(QP.get('v')||'').toLowerCase(),cat0=String(QP.get('cat')||'').slice(0,80),pgN=Math.trunc(+QP.get('page')||0);
  const oldP=sl(QP.get('p')).slice(0,60);
  if(oldP){const pi=pages.findIndex(g=>sl(g.t)===oldP);
@@ -369,16 +390,19 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
 
  const orderHref=showForm?href({v:'order'}):reqUrl;
  const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">Request a Cake</span><span class="sm">Order</span></a>`:'';
- const links=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':plist.length?'Flavors & Prices':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['guides','Cake Guides',VIEWS.guides],['info',showContact?'Contact':'Policies',VIEWS.info]]
-  .filter(x=>x[2]).map(([k,t])=>`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
+ const LINKS=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':plist.length?'Flavors & Prices':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['guides','Cake Guides',VIEWS.guides],['dates','Open Dates',VIEWS.dates,1],['servings','How Much Cake',VIEWS.servings,1],['info',showContact?'Contact':'Policies',VIEWS.info]]
+  .filter(x=>x[2]);
+ const linkHtml=L=>L.map(([k,t])=>`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
   .concat(pages.map((g,i)=>g.menu!==false?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'')).join('');
+ const links=linkHtml(LINKS.filter(x=>!x[3])),allLinks=linkHtml(LINKS);
  const menuIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
- const head=`${C.tagline?`<div class="ann">${esc(C.tagline)}</div>`:''}<header class="top"><div class="wrap"><button type="button" class="mbtn" id="mOpen" aria-expanded="false" aria-controls="drawer">${menuIco}Menu</button><a class="brand" href="${href()}">${logo?`<img src="${logo}" alt="">`:''}<span>${esc(name)}</span></a><nav aria-label="Pages">${links}</nav>${cta}</div></header>
- <div class="drawer" id="drawer"><div class="shade" data-close="1"></div><div class="panel" role="dialog" aria-label="Menu"><button type="button" class="mbtn x" data-close="1">Close</button>${links}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div></div>`;
+ const annGo=ann&&ann.go&&VIEWS[ann.go]?href({v:ann.go}):'';
+ const head=`${ann?`<div class="annbar" role="status"><span>${esc(ann.t)}</span>${annGo?`<a href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'} →</a>`:''}</div>`:''}${C.tagline?`<div class="ann">${esc(C.tagline)}</div>`:''}<header class="top"><div class="wrap"><button type="button" class="mbtn" id="mOpen" aria-expanded="false" aria-controls="drawer">${menuIco}Menu</button><a class="brand" href="${href()}">${logo?`<img src="${logo}" alt="">`:''}<span>${esc(name)}</span></a><nav aria-label="Pages">${links}</nav>${cta}</div></header>
+ <div class="drawer" id="drawer"><div class="shade" data-close="1"></div><div class="panel" role="dialog" aria-label="Menu"><button type="button" class="mbtn x" data-close="1">Close</button>${allLinks}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div></div>`;
  const foot=`<footer class="foot"><div class="wrap"><div class="cols">
   <div><h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">Request a Cake</a></p>`:''}</div>
-  <div><h3>Explore</h3><ul>${links.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
-  <div><h3>Say Hello</h3><ul>${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pols.length?`<li><a href="${href({v:'info'})}">Policies</a></li>`:''}</ul></div>
+  <div><h3>Explore</h3><ul>${allLinks.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
+  <div><h3>Say Hello</h3><ul>${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pols.length?`<li><a href="${href({v:'info'})}">Policies</a></li>`:''}${socHtml()}</ul></div>
  </div><div class="fine"><span>© ${new Date().getFullYear()} ${esc(name)}</span>${F&&F.brand===false?'':`<a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></div></footer>`;
  const ctaBand=S.accepting?`<section class="ctaband"><div class="wrap"><p class="eyebrow">Let’s Make Something Sweet</p><h2>Ready for Your Dream Cake?</h2><p class="muted">Share your celebration details and get a personal quote.</p><a class="btn" href="${orderHref}">Request a Cake</a></div></section>`:'';
  const pageHead=(eb,t,line)=>`<section class="pagehead"><div class="wrap"><p class="eyebrow">${esc(eb)}</p><h1>${esc(t)}</h1>${line?`<p class="muted">${esc(line)}</p>`:''}</div></section>`;
@@ -399,13 +423,17 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else if(v==='flavors'){document.title=`${menu.length?'Menu & Flavors':'Flavors'} · ${name}`;
   body=`${pageHead('The Sweet Stuff',menu.length?'Menu & Flavors':plist.length?'Flavors & Prices':'Flavors & Fillings','')}<section class="sec"><div class="wrap">${flavHtml()}${plist.length?`<div style="margin-top:${menu.length||flav.length?'40px':'0'}">${priceHtml()}</div>`:''}${pages.length?`<div class="btns" style="margin-top:28px">${pages.map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>${ctaBand}`}
  else if(v==='about'){document.title=`About · ${name}`;
-  body=`${pageHead('About','Meet the Artist','')}<section class="sec"><div class="wrap${aboutImg?'':' narrow'}"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<p class="about">${esc(about)}</p></div></div></section>${ctaBand}`}
+  body=`${pageHead('About','Meet the Artist','')}<section class="sec"><div class="wrap${aboutImg?'':' narrow'}"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<div><p class="about">${esc(about)}</p>${SOC.length?`<ul class="soc">${socHtml()}</ul>`:''}</div></div></div></section>${ctaBand}`}
  else if(v==='reviews'){document.title=`Reviews · ${name}`;
   body=`${pageHead('Reviews','Kind Words',shots.length?'Real messages from happy customers. Tap one to read it bigger.':'')}<section class="sec"><div class="wrap">${revs.length?revHtml(revs.slice(0,30)):''}${shots.length?`${revs.length?'<h2 style="margin:40px 0 18px">Straight From Customers</h2>':''}${shotHtml(shots)}`:''}</div></section>${ctaBand}`}
  else if(v==='faq'){document.title=`Questions · ${name}`;
   body=`${pageHead('FAQ','Questions & Answers','')}<section class="sec"><div class="wrap narrow">${faqHtml(faq)}</div></section>${ctaBand}`}
  else if(v==='info'){document.title=`${showContact?'Contact':'Policies'} · ${name}`;
   body=`${pageHead('Good to Know',showContact&&pols.length?'Contact & Policies':showContact?'Contact':'Policies','')}<section class="sec"><div class="wrap"><div class="info"><div>${pols.length?`<h2 style="margin-bottom:10px">Policies</h2>${pols.map(p=>`<details class="pol"><summary>${esc(p.t)}</summary><div class="rich">${richHtml(p.h)}</div></details>`).join('')}`:''}</div>${showContact?`<div class="contactcard"><h3>Say Hello</h3>${mailOk?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:''}${phone?`<a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a>`:''}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div>`:''}</div></div></section>`}
+ else if(v==='dates'){document.title=`Open Dates · ${name}`;
+  body=`${pageHead('Plan Ahead','Open Dates','Tap an open date to start your order with that date picked.')}<section class="sec"><div class="wrap"><div class="cals" id="cals"></div><div class="calkey"><span><i class="k open"></i>Open</span><span><i class="k full"></i>Booked (Join the Waitlist)</span><span><i class="k soon"></i>Too Soon or Closed</span></div><p class="muted" style="font-size:14.5px;margin-top:10px">Dates fill up fast. Booked dates can still join the waitlist on the order form.${+form.minDays?` Orders need at least ${+form.minDays} days’ notice.`:''}</p></div></section>${ctaBand}`}
+ else if(v==='servings'){document.title=`How Much Cake · ${name}`;
+  body=`${pageHead('Plan Your Cake','How Much Cake Do I Need?','Type how many guests you’re expecting to see the sizes that fit.')}<section class="sec"><div class="wrap narrow"><div class="calc"><label for="guests">Number of Guests</label><input type="number" id="guests" min="1" max="2000" inputmode="numeric" placeholder="Like 40"></div><div id="servOut"></div><p class="muted" style="font-size:14px;margin-top:14px">Servings are about 1½″ × 2″ party pieces, so the numbers are a guide. Your final size gets confirmed with your quote.</p></div></section>${ctaBand}`}
  else if(v==='guides'){document.title=`Cake Guides · ${name}`;
   body=`${pageHead('The Cake Know-How Club','Cake Guides','How to cut your cake into party pieces, and what holds a tiered cake up. Tap through the steps.')}<section class="sec"><div class="wrap narrow"><div class="gtabs" role="tablist"><button type="button" data-guide="cutting" role="tab">How to Cut Your Cake</button><button type="button" data-guide="supports" role="tab">Tiered Cake Supports</button></div><div class="sheet" id="guide"></div></div></section>${ctaBand}`}
  else if(v==='order'){document.title=`Request a Cake · ${name}`;
@@ -419,8 +447,10 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const H_flavors=`${VIEWS.flavors?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">The Sweet Stuff</p><h2>${teaseFlav?'From the Menu':'Flavors & Fillings'}</h2></div><a class="link" href="${href({v:'flavors'})}">${teaseFlav?'See the Full Menu':'See All Flavors'}</a></div>${teaseFlav?`<div class="menu">${teaseFlav.map(m=>{const ps=(m.sizes||[]).map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<a class="mi" style="text-decoration:none;color:inherit" href="${href({v:'flavors'})}">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length?`<span class="from">From ${money(Math.min(...ps))}</span>`:''}</div></a>`}).join('')}</div>`:`<div class="flavs">${flav.slice(0,2).map(g=>flavGroup(g,8)).join('')}</div>`}${pages.length?`<div class="btns" style="margin-top:22px">${pages.slice(0,3).map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>`:''}`;
   const H_reviews=`${revs.length||shots.length?`<section class="sec band"><div class="wrap"><div class="head"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div>${revs.length>3||shots.length>4||(revs.length&&shots.length)?`<a class="link" href="${href({v:'reviews'})}">Read More</a>`:''}</div>${revs.length?revHtml(revs.slice(0,3)):shotHtml(shots.slice(0,4))}</div></section>`:''}`;
   const H_faq=`${faq.length?`<section class="sec"><div class="wrap narrow"><div class="head"><div><p class="eyebrow">FAQ</p><h2>Good Questions</h2></div>${faq.length>5?`<a class="link" href="${href({v:'faq'})}">All ${faq.length} Questions</a>`:''}</div>${faqHtml(faq.slice(0,5).map(f=>({...f,g:''})))}</div></section>`:''}`;
-  const ORD=[...(Array.isArray(C.order)?C.order:[]),...'gallery about flavors reviews faq'.split(' ')].filter((k,i,a)=>a.indexOf(k)===i&&['gallery','about','flavors','reviews','faq'].includes(k));
-  const HS={gallery:H_gallery,about:H_about,flavors:H_flavors,reviews:H_reviews,faq:H_faq};
+  const nextOpen=[];for(let d=new Date(minD+'T12:00'),i=0;i<120&&nextOpen.length<3;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(dayState(ds)==='open')nextOpen.push(ds)}
+  const H_plan=VIEWS.dates||VIEWS.servings?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Plan Your Cake</p><h2>Ready When You Are</h2></div></div><div class="plan">${VIEWS.dates?`<a class="plancard" href="${href({v:'dates'})}"><b>Open Dates</b><span>${nextOpen.length?`Next open: ${nextOpen.map(d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})).join(', ')}`:'See which dates are open'}</span><em>See the Calendar →</em></a>`:''}${VIEWS.servings?`<a class="plancard" href="${href({v:'servings'})}"><b>How Much Cake Do I Need?</b><span>Tell us your guest count and see the sizes that fit.</span><em>Find My Size →</em></a>`:''}${VIEWS.guides?`<a class="plancard" href="${href({v:'guides'})}"><b>Cake Guides</b><span>How to cut your cake, and what holds a tiered cake up.</span><em>Open the Guides →</em></a>`:''}</div></div></section>`:'';
+  const ORD=[...(Array.isArray(C.order)?C.order:[]),...'gallery plan about flavors reviews faq'.split(' ')].filter((k,i,a)=>a.indexOf(k)===i&&['gallery','plan','about','flavors','reviews','faq'].includes(k));
+  const HS={gallery:H_gallery,plan:H_plan,about:H_about,flavors:H_flavors,reviews:H_reviews,faq:H_faq};
   body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?'<p class="eyebrow">Custom Cakes & Sweet Treats</p>':''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
 ${ORD.map(k=>HS[k]).join('\n')}
   ${ctaBand}`}
@@ -431,6 +461,14 @@ ${ORD.map(k=>HS[k]).join('\n')}
  const dr=$('drawer'),mo=$('mOpen');
  mo.addEventListener('click',()=>{dr.classList.add('on');mo.setAttribute('aria-expanded','true');const a=dr.querySelector('.panel a');if(a)a.focus()});
  dr.addEventListener('click',e=>{if(e.target.closest('[data-close]')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false');mo.focus()}});
+ // Visitor counts for the artist (Orders > Your Website > Visitors). Nothing personal is sent; previews (?tpl=) are not counted.
+ const tplPreview=!!QP.get('tpl');
+ function hit(keys){if(tplPreview)return;try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
+ {const k=[],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit')}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k)}
+ // Announcement pop-up: once per visitor for each announcement.
+ if(ann&&ann.pop&&!tplPreview){const ak='dcbann:'+slug+':'+ann.t.length+':'+ann.t.slice(0,20);let seen=false;try{seen=!!localStorage.getItem(ak);localStorage.setItem(ak,'1')}catch{}
+  if(!seen){const m=document.createElement('div');m.className='annpop';m.innerHTML=`<div class="annbox" role="dialog" aria-label="Announcement"><p class="eyebrow">${esc(name)}</p><h2>${esc(ann.t)}</h2><div class="btns">${annGo?`<a class="btn" href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'}</a>`:''}<button type="button" class="btn ghost" data-annx>Close</button></div></div>`;document.body.appendChild(m);
+   m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-annx]'))m.remove()})}}
 
  // Cake Guides: step-by-step pictures for cutting a cake and for the supports inside a tiered cake (from the owner's old site, any artist's name).
  if(v==='guides'){const G0={kind:String(QP.get('guide')||'')==='supports'?'supports':'cutting',step:0,shape:'round',small:false},who0=String(name),who=esc(name);
@@ -461,7 +499,18 @@ ${ORD.map(k=>HS[k]).join('\n')}
   box.addEventListener('change',e=>{if(e.target.id==='gShape'){G0.shape=e.target.value;paint()}});
   tabs.forEach(b=>b.addEventListener('click',()=>{G0.kind=b.dataset.guide;G0.step=0;paint();try{history.replaceState(null,'',href({v:'guides',guide:G0.kind==='supports'?'supports':''}))}catch{}}));
   paint()}
- if(v==='order'){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';$('formBox').appendChild(sc)}
+ // Open Dates: three months of the artist's calendar; open days start the order form on that date.
+ if(v==='dates'){const box=$('cals');let h='';for(let k=0;k<3;k++){const f=new Date(today.getFullYear(),today.getMonth()+k,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
+   h+=`<div class="calm"><h3>${f.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><div class="calg">${['S','M','T','W','T','F','S'].map(d=>`<span class="dow">${d}</span>`).join('')}${'<span></span>'.repeat(f.getDay())}`;
+   for(let d=1;d<=n;d++){const ds=ymd(new Date(f.getFullYear(),f.getMonth(),d)),st=dayState(ds),lab=new Date(ds+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    h+=st==='open'||st==='full'?`<a class="cd ${st}" href="${href({v:'order',date:ds})}" aria-label="${esc(lab)}, ${st==='open'?'open':'booked, join the waitlist'}">${d}</a>`:`<span class="cd soon" aria-label="${esc(lab)}, not available">${d}</span>`}
+   h+='</div></div>'}box.innerHTML=h}
+ // How Much Cake: the artist's own sizes and tier combos that serve at least that many guests.
+ if(v==='servings'){const out=$('servOut'),inp=$('guests'),L=serv.slice().sort((a,b)=>a.s-b.s);
+  const draw=()=>{const g=Math.trunc(+inp.value||0);if(!g){out.innerHTML=`<div class="servlist">${L.map(x=>`<div class="servrow"><span><b>${esc(x.n)}</b><small>Serves about ${x.s}</small></span>${+x.p?`<em>From ${money(x.p)}</em>`:''}</div>`).join('')}</div>`;return}
+   const fit=L.filter(x=>x.s>=g),best=fit.slice(0,3);out.innerHTML=best.length?`<p class="servmsg">For <b>${g}</b> guests, these sizes fit:</p><div class="servlist">${best.map((x,i)=>`<div class="servrow${i?'':' best'}"><span><b>${esc(x.n)}</b><small>Serves about ${x.s}${i?'':' · Best fit'}</small></span>${+x.p?`<em>From ${money(x.p)}</em>`:''}</div>`).join('')}</div>${S.accepting?`<a class="btn" style="margin-top:16px" href="${orderHref}">Request a Cake for ${g} Guests</a>`:''}`:`<p class="servmsg">That’s a big party! Ask about a larger cake or extra sheet cakes when you request your cake.</p>${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}`};
+  inp.addEventListener('input',draw);draw()}
+ if(v==='order'){const sc=document.createElement('script');sc.src=HOME+'/embed.js';if(HOME)sc.crossOrigin='anonymous';sc.async=true;sc.dataset.shop=slug;sc.dataset.type='full';{const qd=(QP.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/);if(qd)sc.dataset.date=qd[0]}$('formBox').appendChild(sc)}
 
  // Photos are private files, shown through day-long signed links.
  const urls={},sign=ps=>{const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL})}).catch(()=>{})};
@@ -503,6 +552,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  const lb=$('lb');
  async function show(i){const L=shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open];if(!urls[x.path])await sign([x.path]);
   $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||'Cake';$('lbCap').innerHTML=`${esc(x.title||'Custom Cake')}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;
+  if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
   const o=$('lbO');o.hidden=!S.accepting;o.href=`${reqUrl}&like=${encodeURIComponent(x.title||'this cake')}${urls[x.thumb||x.path]?`&img=${encodeURIComponent(urls[x.thumb||x.path])}`:''}`;
   $('lbP').hidden=$('lbN').hidden=L.length<2;lb.classList.add('on');$('lbX').focus()}
  async function showOne(p,title){if(!urls[p])await sign([p]);$('lbImg').src=urls[p]||'';$('lbCap').textContent=title||'';$('lbP').hidden=$('lbN').hidden=true;$('lbO').hidden=true;open=-1;lb.classList.add('on');$('lbX').focus()}
@@ -512,6 +562,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
   const z=e.target.closest('[data-i]');if(z){show(+z.dataset.i);return}
   const one=e.target.closest('[data-one]');if(one){showOne(one.dataset.one,'');return}
   const h=e.target.closest('[data-hero]');if(h){const x=heroPics.find(p=>p.path===h.dataset.hero);showOne(h.dataset.hero,x&&x.title);return}
+  if(e.target.id==='lbO')hit(['like']);
   if(e.target.id==='lbP'){show(open-1);return}if(e.target.id==='lbN'){if(lib&&open===LB.list.length-1&&LB.list.length<LB.found){await libLoad(false)}show(open+1);return}
   if(e.target.id==='lb'||e.target.id==='lbX')close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();if(dr.classList.contains('on')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false')}}

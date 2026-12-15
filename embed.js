@@ -6,8 +6,9 @@
   var shop = (me.getAttribute("data-shop") || "").replace(/[^a-z0-9-]/gi, "").toLowerCase(); if (!shop) return;
   var form = (me.getAttribute("data-form") || "").replace(/[^a-z0-9-]/gi, "").toLowerCase();
   var type = me.getAttribute("data-type") || "full";
+  var date = (me.getAttribute("data-date") || "").match(/^\d{4}-\d{2}-\d{2}$/);
   var base = me.src.replace(/\/embed\.js.*$/, "");
-  var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + "&embed=1";
+  var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + (date ? "&date=" + date[0] : "") + "&embed=1";
   var SB = "https://gcorvodfcxhumesttwvj.supabase.co", KEY = "sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb";
   function frame(minH) { var f = document.createElement("iframe"); f.src = src; f.title = "Cake order form"; f.setAttribute("loading", "lazy"); f.style.cssText = "width:100%;min-height:" + minH + ";border:0;display:block"; return f; }
   function listen(f, box) {
