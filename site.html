@@ -339,6 +339,8 @@ html.ap-frame .aimg img,html.ap-frame .oimg img,html.ap-stack .aimg img,html.ap-
 html.ap-frame .aimg::after,html.ap-frame .oimg::after{content:"";position:absolute;inset:16px -16px -16px 16px;border:2px solid var(--accent);border-radius:var(--rs);z-index:0}
 html.ap-stack .aimg::before,html.ap-stack .oimg::before{content:"";position:absolute;inset:0;background:var(--band2);border-radius:var(--rs);transform:rotate(5deg) translate(10px,6px);z-index:0}
 html[class*=" hp-"] .mosaic{overflow:visible}html.hp-circle.hr-mosaic .mosaic button{aspect-ratio:auto!important}html.hp-polaroid .mosaic button:nth-child(2){transform:rotate(2deg)}html.hp-polaroid .mosaic button:nth-child(3){transform:rotate(-1deg)}html.hp-frame .mosaic,html.hp-stack .mosaic{padding:0 18px 18px 0}html.ap-frame .aimg,html.ap-stack .aimg,html.ap-frame .oimg,html.ap-stack .oimg{margin:0 18px 18px 0;width:calc(100% - 18px)}html.ap-polaroid .aimg,html.ap-polaroid .oimg{margin:8px}
+/* Long About text beside a photo (Dec 15): the photo sits at the top and stays in view while the words scroll past. */
+@media (min-width:760px){.aboutwrap.longtx{align-items:start}.aboutwrap.longtx>.aimg{position:sticky;top:96px}}
 </style>
 </head>
 <body>
@@ -601,6 +603,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
 
  const signup=!hide('signup')&&v!=='order'?`<section class="signup"><div class="wrap"><div><p class="eyebrow">Get First Dibs</p><h2>Be the First to Know</h2><p class="muted">Holiday dates, pre-orders and new treats, straight to your inbox.</p></div><form id="suF" novalidate><input id="suN" type="text" autocomplete="given-name" placeholder="First Name" maxlength="60" aria-label="First Name"><input id="suE" type="email" autocomplete="email" placeholder="Email" maxlength="200" aria-label="Email" required><button class="btn" type="submit">Sign Me Up</button><p id="suM" role="status" aria-live="polite"></p></form></div></section>`:'';
  app.innerHTML=`${head}<main id="top">${body}</main>${signup}${foot}`;
+ {const fitAbout=()=>document.querySelectorAll('.aboutwrap.hasimg').forEach(w=>{const im=w.querySelector('.aimg'),tx=im&&im.nextElementSibling;if(im&&tx)w.classList.toggle('longtx',tx.offsetHeight>im.offsetHeight*1.15)});fitAbout();addEventListener('load',fitAbout);addEventListener('resize',fitAbout);document.querySelectorAll('.aboutwrap .aimg img').forEach(i=>i.addEventListener('load',fitAbout))}
  {const cds=[...document.querySelectorAll('[data-cd]')];if(cds.length){const tick=()=>cds.forEach(el=>{const end=new Date(el.dataset.cd+'T23:59:59').getTime(),ms=Math.max(0,end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),b=el.querySelectorAll('b');if(b.length===3){b[0].textContent=d;b[1].textContent=h;b[2].textContent=m}});tick();setInterval(tick,30000)}}
  {const f=$('suF');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const em=$('suE').value.trim(),m=$('suM');if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){m.textContent='Type a valid email.';$('suE').focus();return}
   const ok=await rpc('shop_site_signup',{p_slug:slug,p_email:em,p_first:$('suN').value.trim()});m.textContent=ok?'You’re on the list! Thank you.':'Something went wrong. Please try again.';if(ok){f.reset();hit(['v:signup'])}})}
