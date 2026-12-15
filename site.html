@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co" crossorigin>
+<link rel="preconnect" href="https://www.dreamcakebuilder.com">
+<script>/* Order page: start fetching the order form while the website itself loads. */(function(){try{var q=new URLSearchParams(location.search);if(q.get("v")!=="order")return;var H=/(^|\.)dreamcakebuilder\.com$/.test(location.hostname)?"":"https://www.dreamcakebuilder.com",a=function(r,h,x){var l=document.createElement("link");l.rel=r;l.href=h;if(x)l.as=x;if(x&&H)l.crossOrigin="anonymous";document.head.appendChild(l)};a("preload",H+"/embed.js","script");a("prefetch",H+"/request.html")}catch(e){}})()</script>
 <link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +70,7 @@ a{color:var(--accent)}
 .narrow{max-width:780px}
 .eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .muted{color:var(--muted)}
+#formBox:has(iframe) #fbWait{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--font);text-decoration:none;padding:13px 22px;min-height:46px;border-radius:var(--rs);border:1.5px solid var(--accent);background:var(--accent);color:var(--btnink);cursor:pointer;text-align:center}
 html.bs-outline .btn,.btn.ghost{background:transparent;color:var(--accent)}
 html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border-color:transparent}
@@ -459,7 +462,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else if(v==='guides'){document.title=`Cake Guides · ${name}`;
   body=`${pageHead('The Cake Know-How Club','Cake Guides','How to cut your cake into party pieces, and what holds a tiered cake up. Tap through the steps.')}<section class="sec"><div class="wrap narrow"><div class="gtabs" role="tablist"><button type="button" data-guide="cutting" role="tab">How to Cut Your Cake</button><button type="button" data-guide="supports" role="tab">Tiered Cake Supports</button></div><div class="sheet" id="guide"></div></div></section>${ctaBand}`}
  else if(v==='order'){document.title=`Request a Cake · ${name}`;
-  body=`${pageHead('Order Request','Request a Cake','Share your celebration details, and you’ll get a personal quote once the date is checked.')}<section class="sec"><div class="wrap narrow"><div id="formBox"></div><p class="muted" style="font-size:15px;margin-top:14px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.${VIEWS.orders?` Already ordered? <a href="${href({v:'orders'})}">See My Orders</a>.`:''}</p></div></section>`}
+  body=`${pageHead('Order Request','Request a Cake','Share your celebration details, and you’ll get a personal quote once the date is checked.')}<section class="sec"><div class="wrap narrow"><div id="formBox"><p class="muted" id="fbWait" style="font-size:15px;padding:30px 0;text-align:center">Loading the order form…</p></div><p class="muted" style="font-size:15px;margin-top:14px">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.${VIEWS.orders?` Already ordered? <a href="${href({v:'orders'})}">See My Orders</a>.`:''}</p></div></section>`}
  else{document.title=`${name} · Custom Cakes`;
   const btns=`<div class="btns">${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`;
   const teaseFlav=menu.length?menu.slice(0,3):null,aboutShort=about.length>320?about.slice(0,about.lastIndexOf(' ',300)).trim()+'…':about;
