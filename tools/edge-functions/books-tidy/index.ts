@@ -23,6 +23,20 @@ const isDate = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.te
 const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const usd = (v: unknown) => "$" + (Math.round(num(v) * 100) / 100).toFixed(2);
 
+// Facts the code decides, not the model. A duplicate is the same date, amount and description; rent, insurance, fees and software are never ingredients.
+const NOT_FOOD = /\brent(al)?\b|\blease\b|insur|\b(stripe|paypal|square)\b.*\bfee|\bfees?\b|utilit|electric|internet|wireless|verizon|at&t|t-mobile|software|subscription|\bcanva\b|adobe|\bgym\b/i;
+// hist: "Vendor -> Category" lines from the artist's own books. A vendor they filed themselves keeps their category.
+export function settle(out: any[], rows: any[], cats: string[], hist: string[] = []) {
+  const first = new Map<string, number>(), dup = new Set<number>();
+  for (const r of [...rows].sort((a, b) => a.i - b.i)) { const k = `${r.date}|${r.amount}|${r.text.toLowerCase().replace(/\s+/g, " ")}`; if (!r.date || !r.text) continue; if (first.has(k)) dup.add(r.i); else first.set(k, r.i); }
+  const other = cats.find((c) => /^other$/i.test(c)) || cats.find((c) => /other|misc|general/i.test(c)) || "", txt = new Map(rows.map((r: any) => [r.i, r.text]));
+  for (const x of out) {
+    if (dup.has(x.i)) x.leaveOut = x.leaveOut || "duplicate in this file"; else if (x.leaveOut === "duplicate in this file") { x.leaveOut = ""; x.unsure = true; }
+    const own = hist.some((h) => { const [w, c] = h.split(" -> "); return c === x.category && w.length > 2 && (txt.get(x.i) || "").toLowerCase().includes(w.toLowerCase()); });
+    if (other && !own && /ingredient/i.test(x.category) && NOT_FOOD.test(txt.get(x.i) || "")) { const rent = /\brent(al)?\b|\blease\b/i.test(txt.get(x.i) || "") && cats.find((c) => /\brent\b|lease/i.test(c)); x.category = rent || other; x.unsure = !rent; }
+  }
+}
+
 const MAX_ROWS = 120;
 const TOOL = { name: "tidy", description: "Give your result for every row.", input_schema: { type: "object", properties: { rows: { type: "array", items: { type: "object", properties: { i: { type: "integer", description: "The row number exactly as given." }, category: { type: "string", description: "One category copied exactly from CATEGORIES." }, vendor: { type: "string", description: "The short, clean business name a person would recognise (Walmart, Hobby Lobby, Shell), Title Case, no store numbers, cities or codes. Empty if you cannot tell." }, leave_out: { type: "string", enum: ["", "transfer", "card payment", "refund", "looks personal", "duplicate in this file", "cash withdrawal"], description: "Empty to keep the row. Otherwise why it should not be added as a business expense." }, unsure: { type: "boolean", description: "True when the category is a guess the artist should look at." } }, required: ["i", "category", "vendor", "leave_out"] } } }, required: ["rows"] } };
 
@@ -101,6 +115,7 @@ Deno.serve(async (req) => {
     const got = Array.isArray(tu?.input?.rows) ? tu.input.rows : [];
     const okI = new Set(rows.map((x: any) => x.i)), done = new Set<number>(), OUT = new Set(["transfer", "card payment", "refund", "looks personal", "duplicate in this file", "cash withdrawal"]);
     const out = got.filter((x: any) => x && okI.has(Math.floor(num(x.i))) && !done.has(Math.floor(num(x.i))) && done.add(Math.floor(num(x.i)))).map((x: any) => ({ i: Math.floor(num(x.i)), category: cats.includes(String(x.category)) ? String(x.category) : "", vendor: noNums(clean(String(x.vendor || ""), 40)), leaveOut: OUT.has(String(x.leave_out)) ? String(x.leave_out) : "", unsure: !!x.unsure }));
+    settle(out, rows, cats, [...seen.values()]);
     if (!out.length) return reply(502, { error: "Piper couldn't tidy that list just now. Try again." });
     return reply(200, { ok: true, rows: out, sent: rows.length, remaining: limit - used - 1 });
   } catch (e) {
