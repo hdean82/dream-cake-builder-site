@@ -124,6 +124,8 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   $('choice').innerHTML=c.mustFull?`<p class="muted small">This order is paid in full to book your date.</p>`:`<label class="opt"><input type="radio" name="pay" value="full"${st.pay==='full'?' checked':''}><span><b>Pay in Full</b></span><span class="r">${money(c.total)}</span></label><label class="opt"><input type="radio" name="pay" value="deposit"${st.pay==='deposit'?' checked':''}><span><b>Pay ${esc(I.depositPct)}% Deposit</b><span class="muted small">Holds your date. Balance of ${money(c.total-c.dep)} due before pickup.</span></span><span class="r">${money(c.dep)}</span></label>`;
   $('go').textContent=`Continue to Secure Payment · ${money(c.due)}`}
  draw();
+ // Start the bot check as soon as the page shows (like the order form), so it is ready by the time they tap Send.
+ if(REQ){let n=0;const t=setInterval(()=>{if(window.DCBGuard&&$('cfReq')){clearInterval(t);DCBGuard.mount($('cfReq'),'request')}else if(++n>40)clearInterval(t)},300)}
  app.addEventListener('change',e=>{const t=e.target;if(t.name==='pdate')$('date').value=t.value;if(t.name==='size'){st.size=+t.value;draw()}if(t.name==='pay'){st.pay=t.value;draw()}if(t.id==='qty'){st.qty=Math.max(1,Math.min(24,Math.trunc(+t.value)||1));t.value=st.qty;draw()}});
  const fail=(m,el)=>{const e=$('err');e.textContent=m;e.hidden=false;if(el)el.focus()};
  $('go').addEventListener('click',async()=>{const b=$('go'),v=id=>$(id).value.trim();$('err').hidden=true;
