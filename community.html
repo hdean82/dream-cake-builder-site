@@ -205,8 +205,8 @@ function draw(){const f=$('list');if(!f)return;const short=ST.view==='home'&&!ST
   :`<div class="empty">${ST.q||ST.kind&&ST.view!=='home'?'Nothing matches. Try other words or a different filter.':ST.view==='mine'?'You have not posted yet.':'No posts here yet. Start the first one!'}<p style="margin:12px 0 0">${NEWB}</p></div>`}
 
 // ---------- New post
-let NP=null;
-function openNew(){NP={kind:'photo',topic:ST.view==='board'?ST.topic:(ST.view==='thread'&&CUR?CUR.topic:'show'),title:'',body:'',imgs:[],design:null,designName:'',busy:false,team:false};drawNew()}
+let NP=null,NPD=null; // NPD: a post you were writing, kept if the box closes by accident
+function openNew(){if(NPD){NP=NPD;NPD=null;NP.busy=false;drawNew();toast('Your draft is back');return}NP={kind:'photo',topic:ST.view==='board'?ST.topic:(ST.view==='thread'&&CUR?CUR.topic:'show'),title:'',body:'',imgs:[],design:null,designName:'',busy:false,team:false};drawNew()}
 function drawNew(){const d=$('dlg');
  d.innerHTML=`<div class="dh"><div><h2>New Post</h2><p class="vmeta" style="margin:2px 0 0">Your first post is checked by our team before it goes live.</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
  <div class="db"><div class="seg" style="margin-bottom:12px">${[['photo','📷 Photo Post'],['thread','💬 Discussion']].map(([k,l])=>`<button type="button" data-nk="${k}" class="${NP.kind===k?'on':''}">${l}</button>`).join('')}</div>
@@ -217,7 +217,7 @@ function drawNew(){const d=$('dlg');
  <div class="fld"><span>Studio design (optional)</span>${NP.design?`<div class="dz"><div style="flex:1;min-width:0"><label class="fld" style="margin:0 0 4px"><span>Name Other Artists See</span><input id="n-dname" maxlength="120" value="${esc(NP.designName)}"></label><span>Other artists can open a copy and remix it. Customer details and prices are left out.</span></div><button type="button" class="btn" data-a="nodesign">Remove</button></div>`:`<div><button type="button" class="btn" data-a="pickdesign">Attach a Saved Design</button></div>`}<div id="dpick"></div></div>
 ${ST.admin?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 0"><input type="checkbox" id="n-team"${NP.team?' checked':''}> Post as Dream Cake Builder Team <span class="note" style="color:var(--muted)">(pinned for 30 days)</span></label>`:''}
  <p class="msg" id="n-msg" role="status"></p></div>
- <div class="df"><button class="btn" data-a="close">Cancel</button><button class="btn primary" data-a="post"${NP.busy?' disabled':''}>${NP.busy?'Posting…':'Post'}</button></div>`;
+ <div class="df">${NP.title||NP.body||NP.imgs.length?'<button class="btn" data-a="dropnew">Start Over</button>':''}<button class="btn" data-a="close">Close</button><button class="btn primary" data-a="post"${NP.busy?' disabled':''}>${NP.busy?'Posting…':'Post'}</button></div>`;
  $('modal').classList.add('on')}
 function keepNew(){if(!NP||!$('n-title'))return;NP.title=$('n-title').value;NP.body=$('n-body').value;NP.topic=$('n-topic').value;if($('n-dname'))NP.designName=$('n-dname').value.trim();if($('n-team'))NP.team=$('n-team').checked}
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('photo')),'image/jpeg',.84)};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
@@ -232,7 +232,7 @@ async function submitNew(){keepNew();const m=$('n-msg');m.className='msg bad';
  NP.busy=true;drawNew();const s=await sess();const paths=[];
  try{for(const x of NP.imgs){const path=`${s.user.id}/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SB}/storage/v1/object/community/${path}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'image/jpeg','x-upsert':'false'},body:x.blob});if(!r.ok)throw new Error("A photo couldn't upload. Try a smaller one.");paths.push(path)}
   const out=await rpc('community_post_save',{p_id:null,p_kind:NP.kind,p_topic:NP.topic,p_title:NP.title,p_body:NP.body,p_images:paths,p_design:NP.design,p_design_name:NP.designName||null,p_as_team:!!NP.team});
-  closeM();toast(out.status==='live'?'Posted!':'Thanks! Your post shows once our team checks it.');if(out.status!=='live')ping();if(out.id&&out.status==='live')location.hash='#p='+out.id;else route()}
+  NP=null;NPD=null;closeM();toast(out.status==='live'?'Posted!':'Thanks! Your post shows once our team checks it.');if(out.status!=='live')ping();if(out.id&&out.status==='live')location.hash='#p='+out.id;else route()}
  catch(e){NP.busy=false;drawNew();const mm=$('n-msg');mm.className='msg bad';mm.textContent=e.message}}
 
 // ---------- Read a thread
@@ -263,7 +263,7 @@ async function openReview(){$('dlg').innerHTML='<div class="db"><p class="vmeta"
   <h3 style="margin:14px 0 8px;font-size:16px">Reports · ${reps.length}</h3>${reps.map(r=>`<div class="rv"><div class="t"><b>${esc(r.comment?'Comment: “'+r.comment+'”':(r.title||'A post'))}</b><span>${esc(r.reason||'No reason given')} · reported by ${esc(r.reporter)} · ${esc(ago(r.created_at))}</span></div><span>${r.post_id?`<button class="btn" data-open="${esc(r.post_id)}">Open</button> `:''}<button class="btn" data-mod="hide" ${r.comment_id?`data-c="${esc(r.comment_id)}"`:`data-p="${esc(r.post_id)}"`}>Hide</button> <button class="btn" data-mod="dismiss" ${r.comment_id?`data-c="${esc(r.comment_id)}"`:`data-p="${esc(r.post_id)}"`}>Keep</button></span></div>`).join('')||'<p class="vmeta">No open reports.</p>'}</div>`}
  catch(e){$('dlg').innerHTML=`<div class="db"><p>${esc(e.message)}</p></div>`}}
 
-function closeM(){$('modal').classList.remove('on');NP=null;if(location.hash==='#review')history.replaceState(null,'',location.pathname)}
+function closeM(){if(NP&&$('n-title')){keepNew();if(NP.title.trim()||NP.body.trim()||NP.imgs.length||NP.design){NPD=NP;toast('Draft kept. Tap + New Post to keep writing')}}$('modal').classList.remove('on');NP=null;if(location.hash==='#review')history.replaceState(null,'',location.pathname)}
 async function report(postId,commentId){const why=prompt('What is wrong with it? (spam, rude, off-topic…)');if(why===null)return;try{await rpc('community_report',{p_post:postId||null,p_comment:commentId||null,p_reason:why.slice(0,500)});ping();toast('Thanks. Our team will take a look.')}catch(e){toast(e.message)}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-open]');if(!b)return;
@@ -276,7 +276,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(b.dataset.repc){report(null,b.dataset.repc);return}
  if(b.dataset.mod){try{await rpc('community_moderate',{p_post:b.dataset.p||null,p_comment:b.dataset.c||null,p_action:b.dataset.mod});toast({approve:'Approved',hide:'Hidden',dismiss:'Kept'}[b.dataset.mod]);openReview();if(ST.view!=='thread')route()}catch(err){toast(err.message)}return}
  const a=b.dataset.a;if(!a)return;
- if(a==='new')openNew();else if(a==='close')closeM();else if(a==='more')load(false);else if(a==='review')openReview();
+ if(a==='new')openNew();else if(a==='dropnew'){if(confirm('Delete what you wrote?')){NP=null;NPD=null;openNew()}}else if(a==='close')closeM();else if(a==='more')load(false);else if(a==='review')openReview();
  else if(a==='pickdesign')pickDesign();else if(a==='nodesign'){keepNew();NP.design=null;NP.designName='';drawNew()}else if(a==='post')submitNew();
  else if(a==='remix')remix();else if(a==='report')report(CUR.id,null);
  else if(a==='like'){try{const on=!CUR.liked;CUR.likes=await rpc('community_like',{p_post:CUR.id,p_on:on});CUR.liked=on;drawPost()}catch(err){toast(err.message)}}

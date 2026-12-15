@@ -61,6 +61,7 @@ async function send(to: string, subject: string, html: string, text: string, key
 }
 
 const money = (n: number) => "$" + (Math.round(n * 100) / 100).toFixed(2);
+const cents = (n: number) => Math.round(+((+n || 0) * 100).toFixed(6)) / 100; // whole cents, the same as the Orders app
 function withTax(o: any, taxes: any[]) {
   let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
   for (const it of o.items || []) {
@@ -69,32 +70,44 @@ function withTax(o: any, taxes: any[]) {
     total += sub + sub * rate / 100;
   }
   const paid = (o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0);
-  return { total, paid, bal: total - paid };
+  total = cents(total);
+  return { total, paid: cents(paid), bal: cents(total - paid) };
 }
 
 const customSched = (o: any) => o && o.plan === "c" && Array.isArray(o.sched) && o.sched.length > 0;
 function schedRows(o: any, total: number) {
-  let fixed = 0;
+  let fixed = 0, rn = 0, room = total;
   const L = o.sched as any[];
   const amts = L.map((x) => { if (x.kind === "rest") return null; const a = x.kind === "pct" ? Math.round(total * (+x.value || 0)) / 100 : (+x.value || 0); fixed += a; return a; });
-  const restN = amts.filter((a) => a == null).length, rest = Math.max(0, total - fixed);
-  return L.map((x, i) => ({ id: String(x.id || i), amt: amts[i] == null ? Math.round(rest / Math.max(1, restN) * 100) / 100 : amts[i] as number, due: String(x.due || ""), remind: x.remind !== false }));
+  const restN = amts.filter((a) => a == null).length, rest = Math.max(0, cents(total - fixed)), each = Math.floor(rest / Math.max(1, restN) * 100 + 1e-6) / 100;
+  // Same rules as schedCustom in shop.html: never more than the total, and the last "rest" row takes the spare cent.
+  return L.map((x, i) => {
+    let amt = amts[i] == null ? (++rn === restN ? cents(rest - each * (restN - 1)) : each) : cents(amts[i] as number);
+    amt = cents(Math.min(amt, Math.max(0, room))); room = cents(room - amt);
+    return { id: String(x.id || i), amt, due: String(x.due || ""), remind: x.remind !== false };
+  });
 }
 
 // ---------- Automatic emails to customers (only when the artist switches them on)
 function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
 function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+// "Mary Ann" stays whole when the customer's profile has the first name on its own.
+function firstName(o: any, d: any) {
+  const full = String(o.customer || "").trim(), c = (Array.isArray(d.customers) ? d.customers : []).find((x: any) => x && o.customerId && x.id === o.customerId);
+  const f = String(c?.first || "").trim();
+  return f && full.toLowerCase().startsWith(f.toLowerCase()) ? f : full.split(/\s+/)[0];
+}
 function vars(o: any, d: any, link: string) {
   const st = d.settings || {}, t = withTax(o, d.taxes || []);
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
-  const dep = o.payFull ? t.total : o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
+  const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
   const addr = (o.handoff === "Collected" && o.pickupAlt && String(o.pickupAddr || "").trim()) || st.address || "";
   const pickup = !addr ? "" : (!st.pickupPaidOnly || paidUp ? String(addr) : "Address shared once your invoice is paid");
   return {
-    CUSTOMER_FIRST_NAME: String(o.customer || "").trim().split(/\s+/)[0] || "there", CUSTOMER_NAME: o.customer || "",
+    CUSTOMER_FIRST_NAME: firstName(o, d) || "there", CUSTOMER_NAME: o.customer || "",
     ORDER_NUMBER: String(o.no || ""), EVENT_DATE: fmtDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
     QUOTE_EXPIRY: fmtDate(addDaysIso(issued, +o.expiryDays || 0)), QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
@@ -127,7 +140,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * (it.taxRate != null ? +it.taxRate || 0 : rate(it.tax)) / 100, 0);
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
-  const dep = o.payFull ? t.total : o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100;
+  const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
   const opts = (x: any) => Object.values(x || {}).filter(Boolean).join(" \u00b7 ");
   // Priced options (filling etc.) become their own rows under the cake; the cake row shows the base price. Mirrors docRows in shop.html.
   const types: any[] = Array.isArray(d.types) ? d.types : [];
@@ -269,6 +282,10 @@ async function linksFor(businessId: string) {
   Object.defineProperty(m, "_status", { value: Object.fromEntries((r.data || []).map((x: any) => [x.order_ref, { status: x.status, sent: String(x.created_at || "").slice(0, 10) }])), enumerable: false });
   return m;
 }
+async function sentLately(businessId: string, ref: string, tpl: string) {
+  const r = await admin.from("shop_auto_sent").select("sent_at").eq("business_id", businessId).eq("order_ref", ref).eq("template", tpl).gt("sent_at", new Date(Date.now() - 14 * 864e5).toISOString()).limit(1);
+  return !!(r.data && r.data.length);
+}
 async function autoForBusiness(businessId: string, d: any, day: string, replyTo: string) {
   const st = d.settings || {};
   if (!st.autoSend) return 0;
@@ -280,7 +297,13 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   for (const o of orders) {
     if (!o?.id || !o.email || o.status === "Cancelled" || o.imported) continue;
     const v = vars(o, d, links[o.id] || "");
-    const go = (tpl: string) => skipped(d, o, tpl) ? Promise.resolve(false) : autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card, o);
+    // Reminders are remembered for this event date, so a moved order is reminded again. A reminder sent in the last 2 weeks under the old, date-less key still counts.
+    const DATED = ["remind", "remindDel", "payrem", "followup"];
+    const go = async (tpl: string) => {
+      if (skipped(d, o, tpl)) return false;
+      if (!DATED.includes(tpl)) return autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card, o);
+      return await sentLately(businessId, o.id, tpl) ? false : autoSend(businessId, d, `${o.id}@${o.date}`, tpl, o.email, v, replyTo, o.card, o);
+    };
     if (o.kind === "Order" && o.date) {
       const t = withTax(o, d.taxes || []);
       if (o.date === remindOn && o.status !== "Completed") {
@@ -299,7 +322,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
       let paid = t.paid;
       for (const r of schedRows(o, t.total)) {
         const done = paid >= r.amt - 0.005; paid = Math.max(0, paid - r.amt);
-        if (!done && r.remind && r.due && r.due <= payOn && r.due >= day) n += +(await autoSend(businessId, d, `${o.id}~${r.id}`, "payrem", o.email, v, replyTo, o.card, o));
+        if (!done && r.remind && r.due && r.due <= payOn && r.due >= day && !(await sentLately(businessId, `${o.id}~${r.id}`, "payrem"))) n += +(await autoSend(businessId, d, `${o.id}~${r.id}@${r.due}`, "payrem", o.email, v, replyTo, o.card, o));
       }
     }
     const ls = (links as any)._status?.[o.id];
@@ -329,7 +352,7 @@ async function digest() {
       try { const who0 = await recipient(row.business_id); sent += await autoForBusiness(row.business_id, d, day, who0?.to || ""); } catch (_e) { /* keep going */ }
     }
     const orders: any[] = Array.isArray(d.orders) ? d.orders : [];
-    const live = orders.filter((o) => o.kind === "Order" && !["Cancelled", "Completed"].includes(o.status) && o.date && !o.imported);
+    const live = orders.filter((o) => o.kind === "Order" && !["Cancelled", "Completed"].includes(o.status) && o.date); // the artist's own email counts imported orders too
     const parts: string[] = [], texts: string[] = [];
     if (st.payRem) {
       const due = live.map((o) => ({ o, t: withTax(o, d.taxes || []) })).filter((x) => x.t.bal > 0.005 && x.o.date <= plus(3))

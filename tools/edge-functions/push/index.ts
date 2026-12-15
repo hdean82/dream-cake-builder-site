@@ -154,7 +154,7 @@ function withTax(o: any, taxes: any[]) {
     total += sub + sub * rate / 100;
   }
   const paid = (o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0);
-  return { total, paid, bal: total - paid };
+  return { total, paid, bal: Math.round((total - paid) * 100) / 100 };
 }
 async function reminders() {
   const bs = await admin.from("shop_businesses").select("id,timezone");
