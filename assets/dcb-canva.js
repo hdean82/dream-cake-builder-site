@@ -16,7 +16,7 @@
     logoIn: ['Business Logo', 1000, 1000, 1], 'n-files': ['Community Photo', 1200, 1200]
   };
   const SITE = { heroImg: ['Website Main Photo', 1920, 1280], aboutImg: ['About Photo', 1200, 1200], logoImg: ['Website Logo', 900, 300, 1], iconImg: ['Website Icon', 512, 512, 1] };
-  const FORM = { logo: ['Order Form Logo', 800, 800, 1], cover: ['Order Form Cover', 1600, 600], bg: ['Order Form Background', 1920, 1280] };
+  const FORM = { logo: ['Order Form Logo', 800, 800, 1], cover: ['Order Form Cover', 1600, 600], bgImg: ['Order Form Background', 1920, 1280] };
   // Real photos only: receipts, customer message screenshots, the cake photo Piper reads and custom piece requests.
   const SKIP = '[data-rcread],#x-rc,#ee-rc,#shotIn,#aiPhoto,.pcdrop input,[class*=pph-] input';
 
@@ -43,7 +43,7 @@
     const se = await DCBAuth.session(); if (!se) throw new Error('Sign in first');
     const r = await fetch(FN, { method: 'POST', headers: { Authorization: 'Bearer ' + se.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(110000) });
     if (raw && r.ok) return r.blob();
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Canva is unavailable right now'); return j;
+    const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status === 409 && /connected again/.test(j.error || '') && ST) { ST.connected = false; if (CUR && D && D.open) setTimeout(() => { if (CUR) { paint(); say('Canva needs to be connected again.'); } }, 0); } throw new Error(j.error || 'Canva is unavailable right now'); } return j;
   }
   // Remembered designs, one per upload spot, so the artist can come back later on this device.
   const MK = 'dcb-canva-open', mem = () => { try { return JSON.parse(localStorage.getItem(MK) || '{}'); } catch { return {}; } };

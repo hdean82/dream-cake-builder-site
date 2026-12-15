@@ -27,7 +27,7 @@ const basic = () => "Basic " + btoa(env("CANVA_CLIENT_ID") + ":" + env("CANVA_CL
 async function tokenCall(body: Record<string, string>) {
   const r = await fetch(API + "/oauth/token", { method: "POST", headers: { Authorization: basic(), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body), signal: AbortSignal.timeout(15000) });
   const j: any = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) throw new CErr("Canva didn't finish connecting. Please try again.", 502);
+  if (!r.ok || !j.access_token) { console.log("canva token refused", r.status, j.error || j.code || ""); throw new CErr("Canva didn't finish connecting. Please try again.", r.status === 400 || r.status === 401 ? 410 : 502); }
   return j;
 }
 // Until Canva releases the app (secret CANVA_RELEASED = 1), only our own accounts can connect, so nobody else is offered it.
@@ -49,7 +49,7 @@ async function thumb(url: string) {
     return `data:${type};base64,${btoa(t)}`;
   } catch { return ""; }
 }
-async function exportUrls(id: string, token: string, format: Record<string, unknown>) {
+async function exportUrls(id: string, token: any, format: Record<string, unknown>) {
   const job = (await canva("/exports", token, { method: "POST", body: { design_id: id, format } })).job;
   for (let i = 0; i < 24 && job?.id; i++) {
     await new Promise((r) => setTimeout(r, i < 3 ? 1000 : 2000));
@@ -62,21 +62,40 @@ async function exportUrls(id: string, token: string, format: Record<string, unkn
 async function acct(businessId: string) {
   return (await admin.from("shop_canva_accounts").select("*").eq("business_id", businessId).maybeSingle()).data;
 }
-// A usable access token; refresh tokens work once, so the new pair is saved right away.
-async function tok(a: any) {
-  if (a.expires_at && new Date(a.expires_at).getTime() - Date.now() > 5 * 60e3) return a.access_token as string;
-  if (!a.refresh_token) throw new CErr("Canva needs to be connected again.", 409);
+// A usable access token; refresh tokens work once (using one twice cancels the connection), so only one request
+// may renew it, and the new pair is saved right away. force = Canva refused the token we have.
+const GONE = "Canva needs to be connected again.";
+async function tok(a: any, force = false): Promise<string> {
+  if (!force && a.expires_at && new Date(a.expires_at).getTime() - Date.now() > 5 * 60e3) return a.access_token as string;
+  if (!a.refresh_token) throw new CErr(GONE, 409);
+  const mine = (await admin.from("shop_canva_accounts").update({ updated_at: new Date().toISOString() }).eq("business_id", a.business_id).eq("refresh_token", a.refresh_token).eq("updated_at", a.updated_at).select("business_id")).data;
+  if (!mine?.length) {
+    await new Promise((r) => setTimeout(r, 2500));
+    const n = await acct(a.business_id);
+    if (!n) throw new CErr(GONE, 409);
+    if (n.access_token === a.access_token) throw new CErr("Canva is busy. Wait a moment and try again.", 429);
+    Object.assign(a, n); return a.access_token as string;
+  }
   let j: any;
   try { j = await tokenCall({ grant_type: "refresh_token", refresh_token: a.refresh_token }); }
-  catch { await admin.from("shop_canva_accounts").delete().eq("business_id", a.business_id); throw new CErr("Canva needs to be connected again.", 409); }
-  await admin.from("shop_canva_accounts").update({ access_token: j.access_token, refresh_token: j.refresh_token || null, expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() }).eq("business_id", a.business_id);
-  return j.access_token as string;
+  catch (e) {
+    // Only a clear refusal ends the connection; a hiccup on the way doesn't.
+    if (!(e instanceof CErr) || e.status !== 410) throw new CErr("Canva is temporarily unavailable. Please try again.", 502);
+    await admin.from("shop_canva_accounts").delete().eq("business_id", a.business_id).eq("refresh_token", a.refresh_token);
+    throw new CErr(GONE, 409);
+  }
+  const n = { access_token: j.access_token, refresh_token: j.refresh_token || null, expires_at: new Date(Date.now() + (+j.expires_in || 14400) * 1000).toISOString(), updated_at: new Date().toISOString() };
+  await admin.from("shop_canva_accounts").update(n).eq("business_id", a.business_id);
+  Object.assign(a, n);
+  return a.access_token as string;
 }
-async function canva(path: string, token: string, init: { method?: string; body?: unknown } = {}) {
+async function canva(path: string, a: any, init: { method?: string; body?: unknown } = {}, again = true): Promise<any> {
+  const token = await tok(a);
   const r = await fetch(API + path, { method: init.method || "GET", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: init.body ? JSON.stringify(init.body) : undefined, signal: AbortSignal.timeout(20000) });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok) {
-    if (r.status === 401) throw new CErr("Canva needs to be connected again.", 409);
+    console.log("canva refused", r.status, path.split("?")[0].replace(/[A-Za-z0-9_-]{9,}/g, "id"), j?.code || "");
+    if (r.status === 401) { if (!again) throw new CErr(GONE, 409); await tok(a, true); return canva(path, a, init, false); }
     if (r.status === 404) throw new CErr("That design isn't in the connected Canva account anymore.", 404);
     if (r.status === 429) throw new CErr("Canva is busy. Wait a minute and try again.", 429);
     throw new CErr(j?.message || "Canva couldn't finish that. Please try again.", 502);
@@ -148,7 +167,7 @@ Deno.serve(async (req) => {
       return reply({ ok: true });
     }
     if (!a) throw new CErr("Canva isn't connected yet. Ask the shop owner to connect it.", 409);
-    const t = await tok(a);
+    const t = a;
 
     if (p.action === "create") {
       const w = Math.round(Number(p.w)), h = Math.round(Number(p.h));
