@@ -205,6 +205,9 @@ html.st-classic .pagehead .wrap{align-items:center}
 .flav{background:var(--card);border:1px solid var(--line);border-radius:var(--rs);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 20px}
 .checks li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15.5px}.checks small{color:var(--accent);font-weight:600}
+.checks.wide{grid-template-columns:1fr}.checks li.hasd{display:flex;flex-direction:column;gap:1px}.checks li.hasd span:first-child{font-weight:600}.checks .fd{color:var(--muted);font-size:14.5px}
+.prices{list-style:none;margin:0;padding:0}.prices li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px}.prices b{color:var(--accent);white-space:nowrap}
+.pgbody .flavs .flav{color:var(--ink)}
 .prem{margin-top:12px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 
 /* About, reviews, questions, policies */
@@ -307,14 +310,18 @@ function look(L,P,O){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.t
  if(L.btnStyle==='outline'||L.btnStyle==='soft')R.classList.add('bs-'+L.btnStyle)}
 
 // Page text: ## heading, - list item (words before a colon in bold), blank line = new paragraph. Everything is escaped first.
-const md=t=>{const out=[];let list=null,para=[];const flush=()=>{if(para.length){out.push(`<p>${para.join('<br>')}</p>`);para=[]}if(list){out.push(`<ul class="pgul">${list.join('')}</ul>`);list=null}};
- String(t).split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x){flush();return}if(/^#{2,3}\s+/.test(x)){flush();out.push(`<h2>${esc(x.replace(/^#+\s+/,''))}</h2>`);return}
+const md=(t,hook)=>{const out=[];let list=null,para=[];const flush=()=>{if(para.length){out.push(`<p>${para.join('<br>')}</p>`);para=[]}if(list){out.push(`<ul class="pgul">${list.join('')}</ul>`);list=null}};
+ String(t).split(/\r?\n/).forEach(l=>{const x=l.trim();if(!x){flush();return}
+  // [[flavors]], [[flavors: Cake Flavors]] or [[prices]] on its own line: the artist's live lists from Dream.
+  const tk=/^\[\[(flavors|prices)(?::\s*(.+?))?\]\]$/i.exec(x);if(tk&&hook){flush();out.push(hook(tk[1].toLowerCase(),tk[2]||''));return}if(/^#{2,3}\s+/.test(x)){flush();out.push(`<h2>${esc(x.replace(/^#+\s+/,''))}</h2>`);return}
   if(/^[-•*]\s+/.test(x)){if(para.length){out.push(`<p>${para.join('<br>')}</p>`);para=[]}list=list||[];const y=x.replace(/^[-•*]\s+/,''),k=y.indexOf(': ');list.push(`<li>${k>0&&k<60?`<b>${esc(y.slice(0,k))}</b>: ${esc(y.slice(k+2))}`:esc(y)}</li>`);return}
   if(list){out.push(`<ul class="pgul">${list.join('')}</ul>`);list=null}para.push(esc(x))});flush();return out.join('')};
 // A flavor list: plain choices first, then priced ones under Premium with their extra cost.
+let FD={};
+const fli=(i,extra)=>FD[i]?`<li class="hasd"><span>${esc(i)}${extra||''}</span><span class="fd">${esc(FD[i])}</span></li>`:`<li>${esc(i)}${extra||''}</li>`;
 const flavGroup=(g,max)=>{const P=g.p&&typeof g.p==='object'?g.p:{},pl=g.items.filter(i=>!(+P[i]>0)),pm=g.items.filter(i=>+P[i]>0),m=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
  const same=pm.length&&pm.every(i=>+P[i]===+P[pm[0]]);
- return `<div class="flav"><h3>${esc(g.t)}</h3>${pl.length?`<ul class="checks">${pl.slice(0,max||99).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}${pm.length&&!(max&&pl.length>=max)?`<p class="prem">Premium${same?` · ${m(P[pm[0]])} extra${g.u==='tier'?' per tier':g.u==='dozen'?' per dozen':''}`:''}</p><ul class="checks">${pm.slice(0,max?Math.max(2,max-pl.length):99).map(i=>`<li>${esc(i)}${same?'':` <small>+${m(P[i])}</small>`}</li>`).join('')}</ul>`:''}</div>`};
+ return `<div class="flav"><h3>${esc(g.t)}</h3>${pl.length?`<ul class="checks${!max&&g.items.some(i=>FD[i])?' wide':''}">${pl.slice(0,max||99).map(i=>max?`<li>${esc(i)}</li>`:fli(i)).join('')}</ul>`:''}${pm.length&&!(max&&pl.length>=max)?`<p class="prem">Premium${same?` · ${m(P[pm[0]])} extra${g.u==='tier'?' per tier':g.u==='dozen'?' per dozen':''}`:''}</p><ul class="checks${!max&&g.items.some(i=>FD[i])?' wide':''}">${pm.slice(0,max?Math.max(2,max-pl.length):99).map(i=>max?`<li>${esc(i)}${same?'':` <small>+${m(P[i])}</small>`}</li>`:fli(i,same?'':` <small>+${m(P[i])}</small>`)).join('')}</ul>`:''}</div>`};
 const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 
 (async()=>{
@@ -340,13 +347,15 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
  const mailOk=email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email);
  const pages=Array.isArray(C.pages)?C.pages.filter(g=>g&&g.t&&g.b):[];
+ FD=C.fdesc&&typeof C.fdesc==='object'?C.fdesc:{};
+ const plist=C.prices===true&&Array.isArray(C.pricelist)?C.pricelist.filter(g=>g&&g.t&&Array.isArray(g.rows)&&g.rows.length):[];
  // Review screenshots: customer messages saved as pictures (Orders > Your Website > Review Screenshots).
  const shots=!hide('reviews')&&Array.isArray(C.shots)?C.shots.filter(x=>typeof x==='string').slice(0,40):[];
  const shotHtml=list=>`<div class="shots">${list.map(p=>`<button type="button" data-one="${esc(p)}" aria-label="Read this message larger"><img data-cover="${esc(p)}" alt="A message from a happy customer" loading="lazy" style="visibility:hidden"></button>`).join('')}</div>`;
  const hasGal=lib||items.length>0;
 
  // Which page: ?v=gallery|flavors|about|reviews|faq|info|order, ?page=N for an extra page, ?p=old-name from the artist's last website.
- const VIEWS={gallery:hasGal,flavors:menu.length||flav.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm,guides:!hide('guides')};
+ const VIEWS={gallery:hasGal,flavors:menu.length||flav.length||plist.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||showContact,order:showForm,guides:!hide('guides')};
  let v=String(QP.get('v')||'').toLowerCase(),cat0=String(QP.get('cat')||'').slice(0,80),pgN=Math.trunc(+QP.get('page')||0);
  const oldP=sl(QP.get('p')).slice(0,60);
  if(oldP){const pi=pages.findIndex(g=>sl(g.t)===oldP);
@@ -360,7 +369,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
 
  const orderHref=showForm?href({v:'order'}):reqUrl;
  const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">Request a Cake</span><span class="sm">Order</span></a>`:'';
- const links=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['guides','Cake Guides',VIEWS.guides],['info',showContact?'Contact':'Policies',VIEWS.info]]
+ const links=[['',`Home`,true],['gallery','Gallery',VIEWS.gallery],['flavors',menu.length?'Menu & Flavors':plist.length?'Flavors & Prices':'Flavors',VIEWS.flavors],['about','About',VIEWS.about],['reviews','Reviews',VIEWS.reviews],['faq','FAQ',VIEWS.faq],['guides','Cake Guides',VIEWS.guides],['info',showContact?'Contact':'Policies',VIEWS.info]]
   .filter(x=>x[2]).map(([k,t])=>`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
   .concat(pages.map((g,i)=>g.menu!==false?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'')).join('');
  const menuIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -377,17 +386,18 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  // Pieces
  const flavHtml=()=>`${menu.length?`<div class="menu">${menu.map(m=>{const zs=(m.sizes||[]).filter(z=>z&&(z.n||+z.p)),ps=zs.map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<article class="mi">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="${esc(m.name)}" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length&&zs.length!==1?`<span class="from">From ${money(Math.min(...ps))}</span>`:ps.length?`<span class="from">${money(ps[0])}${zs[0].s?` · Serves ${esc(zs[0].s)}`:''}</span>`:''}${m.desc?`<p class="muted" style="font-size:15px">${esc(m.desc)}</p>`:''}${zs.length>1?`<ul class="mis">${zs.map(z=>`<li><span>${esc(z.n||'Standard')}${z.s?` <small>Serves ${esc(z.s)}</small>`:''}</span>${+z.p?`<b>${money(z.p)}</b>`:''}</li>`).join('')}</ul>`:''}${S.accepting?`<a class="btn ghost" href="${C.checkout===true?ordUrl:reqUrl}&menu=${encodeURIComponent(m.id||'')}">Order This</a>`:''}</div></article>`}).join('')}</div>`:''}
   ${flav.length?`<div class="flavs"${menu.length?' style="margin-top:34px"':''}>${flav.map(g=>flavGroup(g)).join('')}</div>`:''}`;
+ const priceHtml=()=>plist.length?`<div class="plist"><div class="head" style="margin-bottom:14px"><div><p class="eyebrow">Starting Prices</p><h2>Where Prices Start</h2></div></div><div class="flavs">${plist.map(g=>`<div class="flav"><h3>${esc(g.t)}</h3><ul class="prices">${g.rows.map(r=>`<li><span>${esc(r.n)}</span><b>${money(r.p)}${g.u==='dozen'?' / dozen':''}</b></li>`).join('')}</ul></div>`).join('')}</div><p class="muted" style="font-size:14.5px;margin-top:12px">These are starting prices for a simple design. Your final price depends on your design, flavors and extras, and comes in your personal quote.</p></div>`:'';
  const faqHtml=list=>{const gs=[...new Set(list.map(f=>f.g||''))];return gs.map(g=>`<div class="faqgrp">${g&&gs.length>1?`<h3>${esc(g)}</h3>`:''}<div>${list.filter(f=>(f.g||'')===g).map(f=>`<details class="pol"><summary>${esc(f.q)}</summary><div class="ans">${esc(f.a)}</div></details>`).join('')}</div></div>`).join('')};
  const revHtml=list=>`<div class="revs">${list.map(r=>`<article class="rev"><div class="stars" aria-label="${+r.rating||0} out of 5 stars">${'★'.repeat(+r.rating||0)}${'☆'.repeat(5-(+r.rating||0))}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="muted" style="font-size:14px">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}</div></article>`).join('')}</div>`;
  const galTools=`${lib?`<div class="tools"><input type="search" id="gq" class="gq" placeholder="Search, like unicorn or wedding" aria-label="Search the gallery" maxlength="60"><div class="filters" id="filters" hidden></div></div>`:`<div class="tools"><div class="filters" id="filters" hidden></div></div>`}<div class="grid" id="grid"></div><p class="count" id="count"></p><button type="button" class="btn ghost more" id="more" hidden>Show More</button>`;
 
  let body='';
  if(pg){document.title=`${pg.t} · ${name}`;
-  body=`${pageHead(name,pg.t,'')}<section class="sec"><div class="wrap narrow"><div class="pgbody">${md(pg.b)}</div>${S.accepting?`<div class="btns" style="margin-top:28px"><a class="btn" href="${orderHref}">Request a Cake</a>${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`:''}</div></section>`}
+  body=`${pageHead(name,pg.t,'')}<section class="sec"><div class="wrap narrow"><div class="pgbody">${md(pg.b,(k,n)=>{if(k==='prices')return priceHtml();const L=n?flav.filter(g=>sl(g.t)===sl(n)||sl(g.t).endsWith(sl(n))):flav;return L.length?`<div class="flavs" style="margin:8px 0">${L.map(g=>flavGroup(g)).join('')}</div>`:''})}</div>${S.accepting?`<div class="btns" style="margin-top:28px"><a class="btn" href="${orderHref}">Request a Cake</a>${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`:''}</div></section>`}
  else if(v==='gallery'){document.title=`Gallery · ${name}`;
   body=`${pageHead('Gallery',lib?'Our Cakes & Treats':'Recent Work',lib?`${G.total.toLocaleString()} cakes and treats. Pick a category or search.`:(PF&&PF.intro)||'')}<section class="sec"><div class="wrap">${galTools}</div></section>${ctaBand}`}
  else if(v==='flavors'){document.title=`${menu.length?'Menu & Flavors':'Flavors'} · ${name}`;
-  body=`${pageHead('The Sweet Stuff',menu.length?'Menu & Flavors':'Flavors & Fillings','')}<section class="sec"><div class="wrap">${flavHtml()}${pages.length?`<div class="btns" style="margin-top:28px">${pages.map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>${ctaBand}`}
+  body=`${pageHead('The Sweet Stuff',menu.length?'Menu & Flavors':plist.length?'Flavors & Prices':'Flavors & Fillings','')}<section class="sec"><div class="wrap">${flavHtml()}${plist.length?`<div style="margin-top:${menu.length||flav.length?'40px':'0'}">${priceHtml()}</div>`:''}${pages.length?`<div class="btns" style="margin-top:28px">${pages.map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>${ctaBand}`}
  else if(v==='about'){document.title=`About · ${name}`;
   body=`${pageHead('About','Meet the Artist','')}<section class="sec"><div class="wrap${aboutImg?'':' narrow'}"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<p class="about">${esc(about)}</p></div></div></section>${ctaBand}`}
  else if(v==='reviews'){document.title=`Reviews · ${name}`;
