@@ -351,6 +351,15 @@ html[class*=" hp-"] .mosaic{overflow:visible}html.hp-circle.hr-mosaic .mosaic bu
 .sheet svg [fill="#51cdd0"]{fill:var(--band2)}.sheet svg [fill="#ffcb4d"]{fill:color-mix(in srgb,var(--accent) 16%,var(--bg))}.sheet svg [stroke="#ffcb4d"]{stroke:color-mix(in srgb,var(--accent) 40%,#f4c95d)}
 .sheet svg [fill="#b986e9"]{fill:var(--accent)}.sheet svg [fill="#d9f7f4"],.sheet svg [fill="#d9ffff"],.sheet svg [fill="#e3ffff"]{fill:color-mix(in srgb,var(--band) 50%,#fff)}.sheet svg [stroke="#775780"]{stroke:color-mix(in srgb,var(--ink) 55%,var(--bg))}.sheet svg [fill="#775780"]{fill:color-mix(in srgb,var(--ink) 70%,var(--bg))}
 .gtabs{display:flex;flex-wrap:wrap}
+/* Logo on the home page and in the footer; top banner look (Dec 15) */
+.herologo{display:block;height:auto;max-height:120px;max-width:min(260px,70%);object-fit:contain;margin:0 0 14px}html.hr-center .herologo,html.hr-text .herologo{margin-left:auto;margin-right:auto}
+.footlogo{display:block;height:64px;width:auto;max-width:200px;object-fit:contain;margin:0 0 10px}
+.annbar{background:var(--barbg,var(--accent));color:var(--barfg,var(--btnink))}.annbar a{color:var(--barfg,var(--btnink))}
+.ann{background:var(--barbg2,inherit)}
+html.bar-sm .annbar{font-size:12.5px;padding:6px 14px}html.bar-lg .annbar{font-size:16.5px;padding:13px 18px;font-weight:600}
+html.bar-hfont .annbar .annt{font-family:var(--hfont);font-size:1.12em;letter-spacing:.01em}
+html.bar-move .annbar{flex-wrap:nowrap;overflow:hidden;justify-content:flex-start}html.bar-move .annbar .annt{flex:1;overflow:hidden;white-space:nowrap}html.bar-move .annbar .annt span{display:inline-block;padding-left:100%;animation:barmove 22s linear infinite}
+@keyframes barmove{to{transform:translateX(-100%)}}@media (prefers-reduced-motion:reduce){html.bar-move .annbar .annt span{animation:none;padding-left:0}}
 </style>
 </head>
 <body>
@@ -478,6 +487,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const dayState=ds=>ds<minD?'soon':fullDates.has(ds)?'full':slots&&!(slots[new Date(ds+'T12:00').getDay()]||{}).from?'closed':'open';
  const serv=!hide('servings')&&Array.isArray(C.serv)?C.serv.filter(x=>x&&x.n&&+x.s>0):[];
  const ann=C.ann&&C.ann.t&&(!C.ann.until||C.ann.until>=todayS)?C.ann:null;
+ // Top banner look (Dec 15): the artist's own colors, size and an optional slow scroll.
+ {const B=C.bar&&typeof C.bar==='object'?C.bar:{},hx=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',R=document.documentElement;if(hx(B.bg))R.style.setProperty('--barbg',B.bg);if(hx(B.fg))R.style.setProperty('--barfg',B.fg);if(['sm','lg'].includes(B.size))R.classList.add('bar-'+B.size);if(B.move)R.classList.add('bar-move');if(B.font==='head')R.classList.add('bar-hfont')}
  const SOC=[['ig','Instagram'],['fb','Facebook'],['tt','TikTok'],['pin','Pinterest'],['yt','YouTube']].filter(([k])=>C.social&&/^https:\/\//.test(C.social[k]||''));
  // Social links as words, logo icons, or both (Your Website → Words → Social Links → Show As; Dec 15).
   const SIC={ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
@@ -526,10 +537,10 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const links=linkHtml(LINKS.filter(x=>!x[3])),allLinks=linkHtml(LINKS);
  const menuIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
  const annGo=ann&&ann.go&&(VIEWS[ann.go]||(ann.go==='flavors'&&fpI>=0))?(ann.go==='flavors'?fvHref:href({v:ann.go})):'';
- const head=`${ann?`<div class="annbar" role="status"><span>${esc(ann.t)}</span>${annGo?`<a href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'} →</a>`:''}</div>`:''}${C.tagline&&!ann?`<div class="ann">${esc(C.tagline)}</div>`:''}<header class="top"><div class="wrap"><button type="button" class="mbtn" id="mOpen" aria-expanded="false" aria-controls="drawer">${menuIco}Menu</button><a class="brand${LOGO&&C.logoName===false?' logoonly':''}" href="${href()}"${LOGO&&C.logoName===false?` aria-label="${esc(name)}"`:''}>${LOGO?`<img class="hlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:logo?`<img src="${logo}" alt="">`:''}${LOGO&&C.logoName===false?'':`<span>${esc(name)}</span>`}</a><nav aria-label="Pages">${links}</nav>${cta}</div></header>
+ const head=`${ann?`<div class="annbar" role="status"><span class="annt"><span>${esc(ann.t)}</span></span>${annGo?`<a href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'} →</a>`:''}</div>`:''}${C.tagline&&!ann?`<div class="ann">${esc(C.tagline)}</div>`:''}<header class="top"><div class="wrap"><button type="button" class="mbtn" id="mOpen" aria-expanded="false" aria-controls="drawer">${menuIco}Menu</button><a class="brand${LOGO&&C.logoName===false?' logoonly':''}" href="${href()}"${LOGO&&C.logoName===false?` aria-label="${esc(name)}"`:''}>${LOGO?`<img class="hlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:logo?`<img src="${logo}" alt="">`:''}${LOGO&&C.logoName===false?'':`<span>${esc(name)}</span>`}</a><nav aria-label="Pages">${links}</nav>${cta}</div></header>
  <div class="drawer" id="drawer"><div class="shade" data-close="1"></div><div class="panel" role="dialog" aria-label="Menu"><button type="button" class="mbtn x" data-close="1">Close</button>${allLinks}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div></div>`;
  const foot=`<footer class="foot"><div class="wrap"><div class="cols">
-  <div><h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">Request a Cake</a></p>`:''}</div>
+  <div>${LOGO&&C.logoFoot?`<img class="footlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">Request a Cake</a></p>`:''}</div>
   <div><h3>Explore</h3><ul>${allLinks.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
   <div><h3>Say Hello</h3><ul>${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pols.length?`<li><a href="${href({v:'info'})}">Policies</a></li>`:''}${socHtml()}</ul></div>
  </div><div class="fine"><span>© ${new Date().getFullYear()} ${esc(name)}</span>${F&&F.brand===false?'':`<a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></div></footer>`;
@@ -608,7 +619,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
    return ''};
   const ORD=[...(Array.isArray(C.order)?C.order:[]),...'gallery plan about flavors reviews faq'.split(' '),...BL.map(b=>b.id)].filter((k,i,a)=>a.indexOf(k)===i&&(['gallery','plan','about','flavors','reviews','faq'].includes(k)||BL.some(b=>b.id===k)));
   const HS={gallery:H_gallery,plan:H_plan,about:H_about,flavors:H_flavors,reviews:H_reviews,faq:H_faq};BL.forEach(b=>{HS[b.id]=BH(b)});
-  body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?'<p class="eyebrow">Custom Cakes & Sweet Treats</p>':''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
+  body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?'<p class="eyebrow">Custom Cakes & Sweet Treats</p>':''}${LOGO&&C.logoHero?`<img class="herologo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':'<p class="muted">Not taking new requests right now.</p>'}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
 ${preOn?`<section class="sec band preband"><div class="wrap"><div class="head"><div><p class="eyebrow">Pre-Order Now · Order by ${new Date(PREC.by+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</p><h2>${esc(PREC.t)}</h2>${PREC.note?`<p class="muted">${esc(PREC.note)}</p>`:''}</div><a class="link" href="${href({v:'preorder'})}">${preLeft!=null&&preLeft<=10&&preLeft>0?`Only ${preLeft} Left`:'See the Pre-Order'}</a></div><div class="menu">${preItems.slice(0,3).map(preCard).join('')}</div></div></section>`:''}
 ${ORD.map(k=>HS[k]).join('\n')}
   ${ctaBand}`}
