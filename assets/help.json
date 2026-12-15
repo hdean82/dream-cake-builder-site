@@ -20,15 +20,15 @@
   {
    "id": "home-screen",
    "q": "How Do I Put Orders On My Phone's Home Screen?",
-   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Studio Settings under Business, in Add to Your Phone's Home Screen.",
+   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Business Settings under Business, in Add to Your Phone's Home Screen.",
    "cat": "start"
   },
   {
    "id": "notifications",
    "q": "How Do I Turn On Notifications?",
-   "a": "Open Studio Settings, go to Emails, and open Phone & Computer Notifications. Tap Turn On Notifications on the device you want alerts on, then choose which ones you want. On iPhone and iPad, add the app to your Home Screen first and turn notifications on from the cake icon, because iPhone only allows notifications for apps on the Home Screen. Everyone on your team picks their own.",
+   "a": "Open Business Settings, go to Emails, and open Phone & Computer Notifications. Tap Turn On Notifications on the device you want alerts on, then choose which ones you want. On iPhone and iPad, add the app to your Home Screen first and turn notifications on from the cake icon, because iPhone only allows notifications for apps on the Home Screen. Everyone on your team picks their own.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "start"
@@ -58,7 +58,7 @@
   {
    "id": "data",
    "q": "Where Is My Data Saved, And Can I Back It Up?",
-   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Studio Settings under Your Data and keep it somewhere safe.",
+   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Business Settings under Your Data and keep it somewhere safe.",
    "cat": "start"
   },
   {
@@ -346,7 +346,7 @@
   {
    "id": "quote-invoice",
    "q": "How Do I Send A Quote Or An Invoice?",
-   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Studio Settings under Quotes & invoices.",
+   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Business Settings under Quotes & invoices.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -391,9 +391,9 @@
   {
    "id": "order-terms",
    "q": "Can I Add My Terms And Policies To Quotes?",
-   "a": "Yes. In Studio Settings, add your policies and terms and turn on Show Order Terms. They show at the end of each quote and invoice as a tap-to-open section, and customers tick a box saying they read them before approving.",
+   "a": "Yes. In Business Settings, add your policies and terms and turn on Show Order Terms. They show at the end of each quote and invoice as a tap-to-open section, and customers tick a box saying they read them before approving.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "orders"
@@ -432,15 +432,15 @@
   {
    "id": "remind-next-year",
    "q": "What Is Remind Me Next Year?",
-   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Studio Settings under Emails, or for one customer on their profile.",
+   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Business Settings under Emails, or for one customer on their profile.",
    "cat": "orders"
   },
   {
    "id": "payments",
    "q": "How Do My Customers Pay Online?",
-   "a": "Connect Stripe or Square in Studio Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you.",
+   "a": "Connect Stripe or Square in Business Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "money",
@@ -486,9 +486,9 @@
   {
    "id": "sales-tax",
    "q": "How Do I Charge Sales Tax?",
-   "a": "In Studio Settings, add your tax rate with a name, like Texas 8.25%, and pick it as the default rate for new items. Each quote and invoice then shows the tax. Piper cannot tell you what rate applies to you, so check your state and local rules.",
+   "a": "In Business Settings, add your tax rate with a name, like Texas 8.25%, and pick it as the default rate for new items. Each quote and invoice then shows the tax. Piper cannot tell you what rate applies to you, so check your state and local rules.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "money"
@@ -562,7 +562,7 @@
   {
    "id": "auto-emails",
    "q": "Does It Send Reminder Emails For Me?",
-   "a": "It can. In Studio Settings under Emails, turn on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
+   "a": "It can. In Business Settings under Emails, turn on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
    "go": {
     "label": "Open Email Templates",
     "href": "/shop#emails"
@@ -572,9 +572,9 @@
   {
    "id": "emails",
    "q": "Can Emails Come From My Own Email Address?",
-   "a": "Yes. In Studio Settings, open Emails, then Send From Your Own Email, and follow the setup guide. Until that's set up, customer emails send from Dream Cake Builder with your business name, and replies come to your own email.",
+   "a": "Yes. In Business Settings, open Emails, then Send From Your Own Email, and follow the setup guide. Until that's set up, customer emails send from Dream Cake Builder with your business name, and replies come to your own email.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "customers"
@@ -632,7 +632,7 @@
   {
    "id": "your-website",
    "q": "Can I Make a Website for My Cake Business Here?",
-   "a": "Yes. Open Your Website in Orders (under Grow). It has seven tabs, each for one part of your website. Setup: turn on Show Publicly, copy your link, connect your own web address (like www.yourbakery.com; Dream checks it every few minutes and switches it on by itself) and untick any page you don't want (About, Gallery, Menu, Flavors, Reviews, Order Form, FAQ, Cake Guides, Policies, Contact). Look: pick one of 10 templates (Boutique, Classic, Editorial, Soft, Modern, Whimsy, Rustic, Minimal, Luxe or Pastel; See All 10 Templates shows each one with your own cakes), how the top of your home page is arranged, your main photo, a heading font and a text font, and the order of the sections on your home page. Words: your tagline, welcome message, and Meet the Artist story with your photo. Photos: your Website Gallery (up to 1,000 photos in categories on the Business plan; Get More Space adds 1,000 for $5 a month) and up to 40 review screenshots of sweet messages from customers. Flavors & Prices: a short description for each flavor and filling, Show My Starting Prices (your size prices and tier combos, like 4\"+6\" $185, marked as starting prices) and card checkout for Menu Items, paid straight to your Stripe account. Questions: your FAQ, sorted into groups. Extra Pages: up to 8 pages of your own, like a Flavor Shop; put [[flavors]] or [[prices]] on its own line to show your live lists. Your website is several small pages: Home, Gallery, Flavors, About, Reviews, FAQ, Cake Guides (how to cut a cake and how tiered cake supports work, with your business name), Contact and Request a Cake. It is made from what you already have, so a change in one place shows on your website within a couple of minutes: flavor lists, premium prices and tier combos from Build Your Own, Menu Items from Menu Box, the order form and your email and phone from Order Form, policies from Studio Settings and written reviews from Portfolio & Reviews. Each tab ends with buttons to those places. Paid Menu Item orders land in Order Requests with a Make Order button.",
+   "a": "Yes. Open Your Website in Orders (under Grow). It has seven tabs, each for one part of your website. Setup: turn on Show Publicly, copy your link, connect your own web address (like www.yourbakery.com; Dream checks it every few minutes and switches it on by itself) and untick any page you don't want (About, Gallery, Menu, Flavors, Reviews, Order Form, FAQ, Cake Guides, Policies, Contact). Look: pick one of 10 templates (Boutique, Classic, Editorial, Soft, Modern, Whimsy, Rustic, Minimal, Luxe or Pastel; See All 10 Templates shows each one with your own cakes), how the top of your home page is arranged, your main photo, a heading font and a text font, and the order of the sections on your home page. Words: your tagline, welcome message, and Meet the Artist story with your photo. Photos: your Website Gallery (up to 1,000 photos in categories on the Business plan; Get More Space adds 1,000 for $5 a month) and up to 40 review screenshots of sweet messages from customers. Flavors & Prices: a short description for each flavor and filling, Show My Starting Prices (your size prices and tier combos, like 4\"+6\" $185, marked as starting prices) and card checkout for Menu Items, paid straight to your Stripe account. Questions: your FAQ, sorted into groups. Extra Pages: up to 8 pages of your own, like a Flavor Shop; put [[flavors]] or [[prices]] on its own line to show your live lists. Your website is several small pages: Home, Gallery, Flavors, About, Reviews, FAQ, Cake Guides (how to cut a cake and how tiered cake supports work, with your business name), Contact and Request a Cake. It is made from what you already have, so a change in one place shows on your website within a couple of minutes: flavor lists, premium prices and tier combos from Build Your Own, Menu Items from Menu Box, the order form and your email and phone from Order Form, policies from Business Settings and written reviews from Portfolio & Reviews. Each tab ends with buttons to those places. Paid Menu Item orders land in Order Requests with a Make Order button.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -652,7 +652,7 @@
   {
    "id": "bake-sheet",
    "q": "What Is The Bake Sheet?",
-   "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Studio Settings.",
+   "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Business Settings.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
@@ -662,9 +662,9 @@
   {
    "id": "calendar",
    "q": "Can I See My Orders On My Phone's Calendar?",
-   "a": "Yes. In Studio Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there.",
+   "a": "Yes. In Business Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "kitchen"
@@ -790,9 +790,9 @@
   {
    "id": "address-private",
    "q": "Can I Hide My Pickup Address Until They Pay?",
-   "a": "Yes. In Studio Settings, turn on Only Show It Once the Invoice Is Paid for your pickup address. Until an order is paid in full, quotes, invoices and emails say the address is shared once the invoice is paid.",
+   "a": "Yes. In Business Settings, turn on Only Show It Once the Invoice Is Paid for your pickup address. Until an order is paid in full, quotes, invoices and emails say the address is shared once the invoice is paid.",
    "go": {
-    "label": "Open Studio Settings",
+    "label": "Open Business Settings",
     "href": "/shop#preferences"
    },
    "cat": "setup"

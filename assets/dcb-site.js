@@ -579,7 +579,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     ['Grow', [['shop.html#website', 'Your Website'], ['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
     ['Business', [['shop.html#money', 'Money']]],
     ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
-    ['Settings', [['shop.html#preferences', 'Studio Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
+    ['Settings', [['shop.html#preferences', 'Business Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
     ['Help', [['shop.html#help', 'Help & Guides'], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
@@ -760,6 +760,6 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=69'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=70'; s.defer = true; document.head.appendChild(s);
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=1';s.defer=true;document.head.appendChild(s)})();

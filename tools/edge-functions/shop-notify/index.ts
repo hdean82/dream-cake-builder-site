@@ -35,7 +35,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 // Alerts to artists use Dream Cake Builder's own email look.
 function shell(title: string, inner: string, button?: [string, string]) {
   return dcbMail({ pre: title, title, body: inner, button, help: false,
-    foot: "Dream Cake Builder · Turn these emails off in Orders → Studio Settings → Notifications" });
+    foot: "Dream Cake Builder · Turn these emails off in Orders → Business Settings → Notifications" });
 }
 
 async function recipient(businessId: string) {

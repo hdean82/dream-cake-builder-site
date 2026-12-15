@@ -449,7 +449,7 @@
     },
     {
      "t": "Deposit or Pay in Full",
-     "x": "Under How They Pay, choose Deposit + Balance [1] or Pay in Full [2] for each order. To take cards online, connect Stripe or Square in Studio Settings under Payments; customers then pay from their quote or invoice link and it shows on the order by itself.",
+     "x": "Under How They Pay, choose Deposit + Balance [1] or Pay in Full [2] for each order. To take cards online, connect Stripe or Square in Business Settings under Payments; customers then pay from their quote or invoice link and it shows on the order by itself.",
      "img": "assets/guides/quote-11.webp?v=5",
      "r": 0.974,
      "m": [

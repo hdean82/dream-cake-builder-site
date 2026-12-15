@@ -17,7 +17,7 @@ async function urgent(): Promise<Issue[]> {
   if (!(await tryTwice(async () => { const r = await fetch(SITE + "/", { signal: AbortSignal.timeout(15000) }); return r.ok && (await r.text()).length > 1000; })))
     out.push({ key: "u:site", title: "The website isn't loading", detail: "dreamcakebuilder.com didn't open, twice in a row.", fix: "Check Cloudflare Pages for a failed deploy, or whether the domain expired." });
   if (!(await tryTwice(async () => { const r = await fetch(`${SB}/functions/v1/shop-pay`, { method: "POST", headers: { "Content-Type": "application/json", Origin: SITE }, body: JSON.stringify({ action: "options", token: TEST_QUOTE }), signal: AbortSignal.timeout(15000) }); return r.ok; })))
-    out.push({ key: "u:pay", title: "Card payments aren't working", detail: "The payment system didn't answer, twice in a row. Customers may not be able to pay.", fix: "Check Stripe and Square in Studio Settings → Payments, or ask Claude to look." });
+    out.push({ key: "u:pay", title: "Card payments aren't working", detail: "The payment system didn't answer, twice in a row. Customers may not be able to pay.", fix: "Check Stripe and Square in Business Settings → Payments, or ask Claude to look." });
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) out.push({ key: "u:mailkey", title: "Emails can't send", detail: "The email key is missing.", fix: "Add RESEND_API_KEY in Supabase → Edge Functions → Secrets." });
   else if (!(await tryTwice(async () => { const r = await fetch("https://api.resend.com/domains", { headers: { Authorization: "Bearer " + key }, signal: AbortSignal.timeout(10000) }); return r.status !== 401 && r.status !== 403; })))
