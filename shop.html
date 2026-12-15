@@ -5927,7 +5927,7 @@ document.addEventListener("click",e=>{
   case"nwSend":{newsGo("send");break}
   case"wsvReload":{WSV.state="idle";render();break}
   case"custCredit":{const c=(S.customers||[]).find(x=>x.id===editCust);if(!c)break;const d1=inYear(tdy());
-   $("dialog").innerHTML=`<div class="dhead"><div><h2>Add Store Credit</h2><p class="hint">For ${esc(fullName(c)||"this customer")}. It comes off their next quote or invoice automatically, and they see it on their order link.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
+   $("dialog").innerHTML=`<div class="dhead"><div><h2>Add Store Credit</h2><p class="hint">For ${esc(fullName(c)||"this customer")}. It shows on their next quote or invoice, where you tap Use to take it off the total.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
    <div class="dbody"><div class="grid2"><div class="field"><label for="crAmt">Amount</label><input type="number" id="crAmt" min="0.01" step="0.01" inputmode="decimal" placeholder="25.00"></div><div class="field"><label for="crExp">Good Until</label><input type="date" id="crExp" value="${d1}"></div></div>
    <div class="field"><label for="crWhy">Reason <span class="note">(only you see this)</span></label><input type="text" id="crWhy" maxlength="120" placeholder="Like: sorry the delivery was late, loyalty thank-you, prize"></div></div>
    <div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="custCreditSave">Add Credit</button></div>`;$("modal").classList.add("on");setTimeout(()=>{const x=$("crAmt");if(x)x.focus()},50);break}
