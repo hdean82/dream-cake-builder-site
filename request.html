@@ -181,7 +181,11 @@ let info=null,pics=[],busy=false,lastPv='',PVIMG={};
 const PREVIEW=params.get('preview')==='1',EMBED=params.get('embed')==='1'||PREVIEW&&false;
 if(params.get('embed')==='1')document.documentElement.classList.add('embed');
 
-const rpc=(fn,body)=>fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+// Demo order form (shop=demo): Sugar & Bloom Cakery from the demo website. Nothing is sent; Send shows what the artist would get.
+const DEMO=(new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase()==='demo';
+const demoRes=v=>({ok:true,json:async()=>v,clone(){return demoRes(v)}});
+const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json').then(r=>r.json());if(fn==='shop_form_info2')return demoRes(d.shop_form_info2);if(fn==='shop_reviews_public')return demoRes({reviews:[]});return demoRes(null)};
+const rpc=(fn,body)=>DEMO?demoRpc(fn):fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res({blob:b,url:URL.createObjectURL(b)}):rej(),'image/jpeg',.82)};img.src=r.result};r.readAsDataURL(file)})}
 
@@ -352,6 +356,16 @@ document.addEventListener('submit',async e=>{
  if($('f-date').value&&$('f-date').value<leadMin()){m.className='msg';m.textContent=`Please pick a date at least ${+F().minDays} day${+F().minDays===1?'':'s'} from today.`;$('f-date').focus();return}
  const ans=answers(),miss=ans.find(a=>a.required&&!a.a);if(miss){m.className='msg';m.textContent=`Please answer: ${miss.id==='f_time'?timeLabel():miss.q}`;return}
  busy=true;btn.disabled=true;btn.textContent='Sending…';
+ if(DEMO){const val=id=>($(id)&&$(id).value||'').trim(),ev=(info.event_types||[]).find(e=>e.id===val('f-event')),dt=val('f-date'),A=ans.filter(a=>a.a);
+  const row=(k,v)=>v?`<div class="dmr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:'';
+  app.innerHTML=`<div class="done demo-done"><div class="big">That's it! 🎉</div><p class="muted">On a real website, ${esc(first||'your customer')}'s request goes straight to the cake artist. Nothing was sent, because this is a demo. Here's what the artist sees in Dream Cake Builder:</p>
+   <div class="dminbox"><div class="dmh"><span class="dmdot"></span><b>New Cake Request</b><small>just now</small></div>
+   ${row('From',[first,last].filter(Boolean).join(' '))}${row('Event',ev&&ev.name)}${row('Date',dt?new Date(dt+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'')}${row('Servings',val('f-serv'))}${A.map(a=>row(a.id==='f_time'?'Time':(info.questions||[]).find(q=>q.id===a.id)?.q||a.id,a.a)).join('')}${pics.length?row('Inspiration Photos',pics.length+' photo'+(pics.length===1?'':'s')):''}${details?`<p class="dmd">“${esc(details.slice(0,300))}”</p>`:''}
+   <div class="dmbtns"><span class="dmb">Make a Quote</span><span class="dmb ghost">Reply</span></div></div>
+   <p class="muted" style="font-size:14px">One tap turns it into a quote. Your customer approves and pays online, and the order lands on your calendar.</p>
+   <p><a class="btn primary" href="https://www.dreamcakebuilder.com/pricing.html" target="_top">Start My Free Trial</a></p></div>`;
+  if(!document.getElementById('demoCss')){const st=document.createElement('style');st.id='demoCss';st.textContent='.demo-done{text-align:center}.dminbox{text-align:left;margin:16px auto;max-width:440px;border:1px solid #ead7df;border-radius:12px;background:#fff;padding:12px 14px;box-shadow:0 4px 18px rgba(60,20,40,.08)}.dmh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dmh small{margin-left:auto;color:#8a6a80}.dmdot{width:8px;height:8px;border-radius:50%;background:#e44a92}.dmr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #f3e6ec;font-size:14px}.dmr span{color:#8a6a80}.dmr b{text-align:right}.dmd{font-size:14px;margin:8px 0 0;color:#4a3b40;font-style:italic}.dmbtns{display:flex;gap:6px;margin-top:10px}.dmb{flex:1;text-align:center;padding:8px;border-radius:8px;background:#c12c7e;color:#fff;font-weight:600;font-size:13.5px}.dmb.ghost{background:#fff;color:#c12c7e;border:1px solid #e3cfd8}';document.head.appendChild(st)}
+  busy=false;STEP=1;sizeUp();return}
  try{
   const paths=[];
   for(const p of pics){const path=`${info.shop_id}/requests/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/shop-files/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:p.blob,signal:AbortSignal.timeout(30000)});if(r.ok)paths.push(path)}
