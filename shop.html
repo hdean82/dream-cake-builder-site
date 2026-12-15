@@ -2561,7 +2561,7 @@ function rfAct(a,b){const F=rfCfg(),i=+b.dataset.i,j=+b.dataset.j;
  case"rfBioDel":F.bioLinks.splice(i,1);save();rfPaint();return true;
  case"rfEmbedKind":rfEmbedKind=b.dataset.v;rfPaint();return true;
  case"rfEmbedCopy2":{const c=rfEmbedCode(rfEmbedKind);try{navigator.clipboard.writeText(c).then(()=>toast("Website code copied"),()=>prompt("Copy this code",c))}catch{prompt("Copy this code",c)}return true}
- case"rfSocial":{const k=b.dataset.v,biz=S.settings.biz&&S.settings.biz!=="My cake shop"?S.settings.biz:"";SOC={kind:k,url:rfShort()||rfLink(),biz,title:"Order Your Dream Cake",kicker:"Now Taking Orders"};
+ case"rfSocial":{const k=b.dataset.v,biz=S.settings.biz&&S.settings.biz!=="My cake shop"?S.settings.biz:"";SOC={kind:k,url:b.dataset.u||rfShort()||rfLink(),biz,title:b.dataset.t||"Order Your Dream Cake",kicker:b.dataset.k||"Now Taking Orders"};
    $("dialog").innerHTML=`<div class="dhead"><div><h2>${k==="story"?"Instagram Story":"Instagram Post"}</h2><p class="hint">Download it and share. Your link and a QR code are on it.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
    <div class="dbody"><canvas id="socCv" class="igcv" style="max-width:${k==="story"?220:280}px" aria-label="Social media image"></canvas><div class="field" style="margin-top:12px"><label for="socK">Small Line on Top</label><input type="text" id="socK" maxlength="30" value="${esc(SOC.kicker)}"></div><div class="field"><label for="socT">Big Words</label><input type="text" id="socT" maxlength="50" value="${esc(SOC.title)}"></div></div>
    <div class="dfoot"><button class="btn primary" data-a="socPng">Download Image</button></div>`;$("modal").classList.add("on");socDraw();$("socT").addEventListener("input",e=>{SOC.title=e.target.value;socDraw()});$("socK").addEventListener("input",e=>{SOC.kicker=e.target.value;socDraw()});return true}
@@ -2745,10 +2745,26 @@ async function newsGo(action){const W=siteCfg();if(!NEWS.subject.trim()||!NEWS.b
  catch(e){NEWS.msg=e.message||"Couldn't send. Try again."}NEWS.busy=false;if(route==="website")render()}
 const wsFrom=(list)=>`<div class="wsfrom"><span class="note">Also on your website, changed elsewhere:</span>${list.map(([r,t,why])=>`<button type="button" class="btn sm" data-a="go" data-r="${r}">${t} →</button><span class="note">${why}</span>`).join("")}</div>`;
 const wsTick=(id,on,title,hint)=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:400"><input type="checkbox" id="${id}"${on?" checked":""} style="margin-top:3px"> <span>${title}<small class="note" style="display:block;margin-top:2px">${hint}</small></span></label>`;
+/* Website Checklist + Share Your Website (Setup tab). */
+function siteUrl(){const d=WSD.data,slug=(RQ.biz||{}).slug;return d&&d.status==="active"?"https://"+d.domain:slug?`https://www.dreamcakebuilder.com/s/${slug}`:""}
+function siteShareHtml(){const W=siteCfg(),u=siteUrl();if(!W.on||!u)return "";
+ return `<div class="card"><h3>Share Your Website</h3><p class="hint" style="margin:0 0 8px">Put your link where customers look: your Instagram bio, Facebook page, Google and a sign at pickup.</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="rqCopy" data-v="${esc(u)}">🔗 Copy Link</button><button class="btn sm" data-a="qrOpen" data-v="${esc(u)}" data-t="Scan to see my cakes">🔳 QR Code &amp; Sign</button><button class="btn sm" data-a="rfSocial" data-v="story" data-u="${esc(u)}" data-t="See My Cakes" data-k="Visit My Website">📱 Story Image</button><button class="btn sm" data-a="rfSocial" data-v="post" data-u="${esc(u)}" data-t="See My Cakes" data-k="Visit My Website">🖼️ Post Image</button></div></div>`}
+function siteCheckHtml(){const W=siteCfg(),d=WSD.data,soc=W.social||{},sd=W.shareDone||{};
+ const L=[["on","Switch Your Website On",W.on,"setup"],["intro","Write a Welcome Message",!!String(W.intro||"").trim(),"words"],["about","Tell Your Story in Meet the Artist",!!String(W.about||"").trim(),"words"],
+  ["hero","Pick a Main Photo",!!W.heroImg,"look"],["gal","Add Gallery Photos",GAL.state==="idle"?null:(GAL.sum.total||0)>0,"photos"],["fdesc","Describe Your Flavors",Object.keys(W.fdesc||{}).length>0,"flavors"],
+  ["faq","Answer Common Questions",(W.faq||[]).length>0,"faq"],["social","Add Your Social Links",Object.values(soc).some(v=>String(v||"").trim()),"words"],
+  ["domain","Use Your Own Web Address (Optional)",!!(d&&d.status==="active"),"setup"],["ig","Put Your Link in Your Instagram Bio",!!sd.ig,"",1],["google","Add Your Link to Google",!!sd.google,"",1]];
+ const done=L.filter(x=>x[2]===true).length;
+ return `<details class="card" data-keep="wsck"${OPEN.has("wsck")||done<L.length-1?" open":""}><summary style="cursor:pointer"><h3 style="display:inline">Website Checklist</h3> <span class="note">${done} of ${L.length} Done</span></summary>
+  <div style="height:6px;border-radius:3px;background:var(--line);margin:8px 0"><div style="height:100%;width:${Math.round(done/L.length*100)}%;border-radius:3px;background:var(--rose,#c12c7e)"></div></div>
+  ${L.map(([k,t,ok,tab,tick])=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px">${tick?`<label style="display:flex;gap:8px;align-items:center;flex:1;margin:0"><input type="checkbox" data-wsdone="${k}"${ok?" checked":""}> ${t}</label>`:`<span style="flex:1">${ok===true?"✅":ok===null?"▫️":"⬜"} ${t}</span>${ok===true||tab==="setup"?"":`<button type="button" class="btn sm" data-a="wsTab" data-v="${tab}">${ok===null?"Check":"Do It"}</button>`}`}</div>`).join("")}</details>`}
 function siteSetupHtml(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`https://www.dreamcakebuilder.com/s/${slug}`:"";
  return `<div class="card"><div class="cardhead"><div><h3>Show Your Website</h3><p class="hint" style="margin:0">${W.on?(link?"Live for everyone to see.":"Pick your order form link name under Requests to get a website link."):"Off. Nobody can see it until you switch it on."}</p></div><label class="toggle" style="margin:0;padding:6px 10px"><span class="d" style="font-size:12.5px">Show Publicly</span><span class="sw2"><input type="checkbox" id="wsOn"${W.on?" checked":""}><i></i></span></label></div>
   ${link&&W.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="note" style="overflow-wrap:anywhere">${esc(link)}</span><button class="btn sm" data-a="rqCopy" data-v="${esc(link)}">Copy Link</button><a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">Open</a></div>`:""}
   ${CLOUD.state!=="on"?`<p class="note" style="margin:6px 0 0">Sign in so your website can go online.</p>`:""}</div>
+ ${siteCheckHtml()}
+ ${siteShareHtml()}
  ${W.on?`<div class="card">${wsdHtml()}</div>`:""}
  <div class="card"><h3>Pages on Your Website</h3><p class="hint" style="margin:0 0 8px">Tick the pages you want. An unticked page is gone from your website and its menu.</p>${(()=>{const fp=W.pages.findIndex(g=>g&&g.menu!==false&&/^\s*\[\[flavors\]\]\s*$/im.test(g.b||""));
   const row=(k,l,note)=>`<label class="wspg"><input type="checkbox" data-wsh="${k}"${W.hide[k]?"":" checked"}><span><b>${l}</b>${note?`<small class="note">${note}</small>`:""}</span></label>`;
@@ -5997,6 +6013,7 @@ document.addEventListener("input",e=>{
  if(el.dataset.wpred!=null){const W=siteCfg();W.pre=Object.assign({dates:[],items:[]},W.pre||{});const d=[...(W.pre.dates||[])];d[+el.dataset.wpred]=el.value;W.pre.dates=[...new Set(d.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(0,6);save();if(el.value&&+el.dataset.wpred===d.length-1)setTimeout(render,0);return}
  if(el.dataset.wprei){const W=siteCfg();W.pre=Object.assign({dates:[],items:[]},W.pre||{});const s2=new Set(W.pre.items||[]);el.checked?s2.add(el.dataset.wprei):s2.delete(el.dataset.wprei);W.pre.items=[...s2].slice(0,12);save();return}
  if(el.dataset.nw){NEWS[el.dataset.nw]=el.value;return}
+ if(el.dataset.wsdone){const W=siteCfg();W.shareDone=Object.assign({},W.shareDone||{},{[el.dataset.wsdone]:el.checked});save();render();return}
  if(el.dataset.wsmail!=null){siteCfg().mailAddr=el.value.slice(0,200);save();return}
  if(el.dataset.wsa){const W=siteCfg();W.ann=Object.assign({},W.ann||{},{[el.dataset.wsa]:el.value});save();return}
  if(el.id==="wsAnnP"){const W=siteCfg();W.ann=Object.assign({},W.ann||{},{pop:el.checked});save();return}
