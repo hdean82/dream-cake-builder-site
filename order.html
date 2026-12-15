@@ -55,7 +55,7 @@ const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json
 const $=id=>document.getElementById(id),app=$('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=new URLSearchParams(location.search);
-const slug=(P.get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,''),menuId=(P.get('menu')||'').slice(0,80),doneId=P.get('done')||'',paidSes=P.get('paid')||'';
+const slug=(P.get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,''),menuId=(P.get('menu')||'').slice(0,80),doneId=P.get('done')||'',paidSes=P.get('paid')||'',isPre=P.get('pre')==='1';
 const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
 async function pay(body){const r=await fetch(`${SB}/functions/v1/shop-menu-order`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Checkout is unavailable right now. Please try again.');return j}
 const money=c=>'$'+(c/100).toFixed(2);
@@ -82,18 +82,22 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   if(s&&s.ok)return app.innerHTML=`<div class="msg"><p class="eyebrow">${esc(name)}</p><h1>Thank You${s.first?', '+esc(s.first):''}!</h1><p>Your order is in and your date is held.</p><div class="box" style="text-align:left;width:100%"><div class="sum"><div><span>${esc(s.qty)} × ${esc(s.item)}</span></div><div><span>Pickup</span><span>${esc(nice(s.date))}</span></div><div><span>Paid Today</span><span>${money(s.paid)}</span></div>${s.balance>0?`<div class="tot"><span>Balance Due Later</span><span>${money(s.balance)}</span></div>`:''}</div></div><p class="muted small">${esc(name)} will email you to confirm pickup details${s.balance>0?' and how to pay the balance':''}.</p>${back}</div>`;
   return msg('We’re Still Confirming Your Payment','If you finished paying, your order is safe and '+name+' will be told within a few minutes. You don’t need to pay again.',back)}
 
- let I=null;try{I=await pay({action:'info',slug})}catch(e){}
+ let I=null;try{I=await pay({action:'info',slug,...(isPre?{pre:true}:{})})}catch(e){}
  const M=(form.menu||[]).find(m=>m&&String(m.id)===menuId),sizes=M?(M.sizes||[]).filter(z=>z&&(z.n||+z.p)):[];
+ // Holiday pre-order: its own pickup dates, paid in full, until it closes or sells out.
+ const PR=isPre&&I&&I.pre?I.pre:null;
+ if(isPre&&(!PR||!M||!PR.items.includes(menuId)||!sizes.some(z=>+z.p>0)))return msg('This Pre-Order Is Closed','Pre-orders for this item are closed or sold out. You can still send a custom cake request.',`<a class="btn" href="${formUrl}" style="max-width:320px">Request a Cake</a>${back}`);
+ if(PR&&PR.left===0)return msg('Sold Out','This pre-order is sold out. Thank you for the love!',back);
  if(!I||!I.enabled||!M||!sizes.some(z=>+z.p>0)){location.replace(formUrl);return}
  const st={size:Math.max(0,sizes.findIndex(z=>+z.p>0)),qty:1,pay:'full'};
  const full=new Set(I.fullDates||[]);
  const calc=()=>{const unit=Math.round((+sizes[st.size].p||0)*100),sub=unit*st.qty,tax=Math.round(sub*(+I.tax.rate||0)/100),total=sub+tax,mustFull=I.depositPct>=100||(I.fullUnder>0&&total<Math.round(I.fullUnder*100)),dep=Math.round(total*I.depositPct/100);return{unit,sub,tax,total,mustFull,dep,due:st.pay==='deposit'&&!mustFull?dep:total}};
- app.innerHTML=`<div><p class="eyebrow">${esc(name)}</p><h1>Order ${esc(M.name)}</h1></div>
+ app.innerHTML=`<div><p class="eyebrow">${PR?`Pre-Order · ${esc(PR.t)}`:esc(name)}</p><h1>${PR?'Pre-Order':'Order'} ${esc(M.name)}</h1>${PR?`<p class="muted">Order by ${esc(nice(PR.by))}.${PR.left!=null?` Only ${PR.left} left.`:''}${PR.note?' '+esc(PR.note):''}</p>`:''}</div>
  <div class="box"><div class="item"><span id="pic"></span><div><h2>${esc(M.name)}</h2>${M.desc?`<p class="muted small">${esc(M.desc)}</p>`:''}</div></div>
   ${sizes.length>1?`<div role="radiogroup" aria-label="Size" style="display:flex;flex-direction:column;gap:8px">${sizes.map((z,i)=>+z.p>0?`<label class="opt"><input type="radio" name="size" value="${i}"${i===st.size?' checked':''}><span><b>${esc(z.n||'Standard')}</b>${z.s?`<span class="muted small">Serves ${esc(z.s)}</span>`:''}</span><span class="r">${money(Math.round(+z.p*100))}</span></label>`:'').join('')}</div>`:''}
   <label class="f" style="max-width:140px">Quantity<input type="number" id="qty" min="1" max="24" step="1" value="1" inputmode="numeric"></label></div>
  <div class="box"><h2>Pickup</h2>
-  <label class="f">Pickup Date<input type="date" id="date" min="${esc(I.minDate)}" max="${esc(I.maxDate)}" required></label>
+  ${PR?`<div role="radiogroup" aria-label="Pickup date" style="display:flex;flex-direction:column;gap:8px">${PR.dates.map((d,i)=>`<label class="opt"><input type="radio" name="pdate" value="${esc(d)}"${i===0?' checked':''}><span><b>${esc(nice(d))}</b></span></label>`).join('')}</div><input type="hidden" id="date" value="${esc(PR.dates[0]||'')}">`:`<label class="f">Pickup Date<input type="date" id="date" min="${esc(I.minDate)}" max="${esc(I.maxDate)}" required></label>`}
   <p class="muted small">Pickup only for online orders. Need delivery or something custom? <a href="${formUrl}">Use the order form</a>.</p></div>
  <div class="box"><h2>Your Details</h2>
   <div class="two"><label class="f">First Name<input type="text" id="first" autocomplete="given-name" maxlength="60" required></label><label class="f">Last Name<input type="text" id="last" autocomplete="family-name" maxlength="60" required></label></div>
@@ -112,16 +116,16 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   $('choice').innerHTML=c.mustFull?`<p class="muted small">This order is paid in full to book your date.</p>`:`<label class="opt"><input type="radio" name="pay" value="full"${st.pay==='full'?' checked':''}><span><b>Pay in Full</b></span><span class="r">${money(c.total)}</span></label><label class="opt"><input type="radio" name="pay" value="deposit"${st.pay==='deposit'?' checked':''}><span><b>Pay ${esc(I.depositPct)}% Deposit</b><span class="muted small">Holds your date. Balance of ${money(c.total-c.dep)} due before pickup.</span></span><span class="r">${money(c.dep)}</span></label>`;
   $('go').textContent=`Continue to Secure Payment · ${money(c.due)}`}
  draw();
- app.addEventListener('change',e=>{const t=e.target;if(t.name==='size'){st.size=+t.value;draw()}if(t.name==='pay'){st.pay=t.value;draw()}if(t.id==='qty'){st.qty=Math.max(1,Math.min(24,Math.trunc(+t.value)||1));t.value=st.qty;draw()}});
+ app.addEventListener('change',e=>{const t=e.target;if(t.name==='pdate')$('date').value=t.value;if(t.name==='size'){st.size=+t.value;draw()}if(t.name==='pay'){st.pay=t.value;draw()}if(t.id==='qty'){st.qty=Math.max(1,Math.min(24,Math.trunc(+t.value)||1));t.value=st.qty;draw()}});
  const fail=(m,el)=>{const e=$('err');e.textContent=m;e.hidden=false;if(el)el.focus()};
  $('go').addEventListener('click',async()=>{const b=$('go'),v=id=>$(id).value.trim();$('err').hidden=true;
-  const date=v('date');if(!date)return fail('Pick your pickup date.',$('date'));if(date<I.minDate)return fail(`The earliest pickup date is ${nice(I.minDate)}.`,$('date'));if(full.has(date))return fail('That date is fully booked. Please pick another date.',$('date'));
+  const date=v('date');if(!date)return fail('Pick your pickup date.',$('date'));if(PR&&!PR.dates.includes(date))return fail('Pick one of the pickup dates.');if(!PR&&date<I.minDate)return fail(`The earliest pickup date is ${nice(I.minDate)}.`,$('date'));if(full.has(date))return fail('That date is fully booked. Please pick another date.',$('date'));
   if(!v('first'))return fail('Add your first name.',$('first'));if(!v('last'))return fail('Add your last name.',$('last'));
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')))return fail('Add a valid email address.',$('email'));
   if(v('phone').replace(/\D/g,'').length<7)return fail('Add a phone number.',$('phone'));
   if(!$('agree').checked)return fail('Please tick the box to agree to the policies.',$('agree'));
   const label=b.textContent;b.disabled=true;b.textContent='Opening Secure Checkout…';
-  try{const j=await pay({action:'start',slug,menu:menuId,size:st.size,qty:st.qty,date,first:v('first'),last:v('last'),email:v('email'),phone:v('phone'),notes:v('notes'),pay:st.pay});
+  try{const j=await pay({action:'start',slug,menu:menuId,...(PR?{pre:true}:{}),size:st.size,qty:st.qty,date,first:v('first'),last:v('last'),email:v('email'),phone:v('phone'),notes:v('notes'),pay:st.pay});
    if(!/^https:\/\/checkout\.stripe\.com\//.test(j.url||''))throw new Error('Checkout is unavailable right now. Please try again.');location.href=j.url}
   catch(e){b.disabled=false;b.textContent=label;fail(e.message)}});
 })();

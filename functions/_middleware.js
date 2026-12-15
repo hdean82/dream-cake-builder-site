@@ -89,10 +89,20 @@ async function artistSite(host, url, request, env, next) {
   if (shop === undefined) return plain('This website is taking a moment. Please try again shortly.', 503);
   if (!shop || !/^[a-z0-9-]{2,60}$/.test(shop.slug || '')) return plain('This web address is not connected to a website yet.', 404);
   if (path === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nSitemap: https://${host}/sitemap.xml\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
-  if (path === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${host}/</loc></url></urlset>\n`, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+  // Every page of the artist's website for Google: built-in pages that are switched on, plus their extra pages.
+  if (path === '/sitemap.xml') {
+    let site = {};
+    try { const r = await fetch(SB + '/rest/v1/rpc/shop_site', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: shop.slug }), signal: AbortSignal.timeout(4000) }); const j = r.ok ? await r.json() : null; site = (j && j.site) || {}; } catch {}
+    const hid = new Set(Array.isArray(site.hide) ? site.hide : []), urls = ['/'];
+    const views = [['gallery', 'gallery'], ['flavors', 'flavors'], ['about', 'about'], ['reviews', 'reviews'], ['faq', 'faq'], ['guides', 'guides'], ['dates', 'dates'], ['servings', 'servings'], ['info', 'policies']];
+    for (const [v, k] of views) if (!hid.has(k)) urls.push('/?v=' + v);
+    (Array.isArray(site.pages) ? site.pages : []).slice(0, 8).forEach((g, i) => { if (g && g.menu !== false) urls.push('/?page=' + (i + 1)); });
+    const xml = urls.map((u) => `<url><loc>https://${host}${u.replace(/&/g, '&amp;')}</loc></url>`).join('');
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${xml}</urlset>\n`, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+  }
   // Old page addresses (like /faq.html or /party-cakes.html from the artist's last website) land on the matching part of this one.
   if (path !== '/') { const m = /^\/([a-z0-9-]{1,60})(?:\.html?)?\/?$/i.exec(path); return go(m && m[1].toLowerCase() !== 'index' ? '/?p=' + m[1].toLowerCase() : '/', null, 301); }
-  const sv = url.searchParams.get('v') || '', pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : /^(gallery|flavors|about|reviews|faq|info|order|guides|dates|servings|orders)$/.test(sv) ? '?v=' + sv : '';
+  const sv = url.searchParams.get('v') || '', pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : /^(gallery|flavors|about|reviews|faq|info|order|guides|dates|servings|orders|preorder|gifts)$/.test(sv) ? '?v=' + sv : '';
   const res = await env.ASSETS.fetch(new Request(new URL('/site', url), { headers: { Accept: 'text/html' } }));
   if (!res.ok) return plain('This website is taking a moment. Please try again shortly.', 503);
   const name = String(shop.business || 'Custom Cakes').slice(0, 80), title = `${name} · Custom Cakes`;

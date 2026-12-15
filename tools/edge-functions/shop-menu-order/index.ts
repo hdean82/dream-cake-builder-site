@@ -39,17 +39,30 @@ async function shopState(slugIn: unknown) {
   const acct: any = (await admin.from("shop_payment_accounts").select("*").eq("business_id", b.id).maybeSingle()).data;
   let live = false, keyOk = true;
   try { live = stripeClient().live; } catch { keyOk = false; }
-  const on = site.on === true && site.checkout === true && plan.data === true && !!b.accepting_requests && keyOk && !!acct && !!acct.enabled && !!acct.charges_enabled && acct.livemode === live;
+  const base = site.on === true && plan.data === true && !!b.accepting_requests && keyOk && !!acct && !!acct.enabled && !!acct.charges_enabled && acct.livemode === live;
+  const on = base && site.checkout === true;
+  // Holiday pre-order (Orders > Your Website > Pre-Orders & Gift Cards): its own pickup dates and items, paid in full, open until its order-by date.
+  const pr: any = site.pre && typeof site.pre === "object" ? site.pre : null;
   const snap: any = (await admin.from("shop_snapshots").select("settings:data->settings,taxes:data->taxes").eq("business_id", b.id).maybeSingle()).data || {};
   const st = snap.settings || {}, taxes = Array.isArray(snap.taxes) ? snap.taxes : [];
   const tx = taxes.find((t: any) => t && t.id === st.defaultTax);
   const rate = Math.max(0, Math.min(25, Number(tx?.rate) || 0));
   const dp = st.payFull ? 100 : Math.max(0, Math.min(100, Number(st.depositPct) || 0));
   const today = todayIn(b.timezone);
-  return { b, on, acct, live, menu: Array.isArray(form.menu) ? form.menu : [],
+  const preOn = !!(base && pr && pr.on === true && pr.k && /^\d{4}-\d{2}-\d{2}$/.test(pr.by || "") && today <= pr.by && Array.isArray(pr.dates) && pr.dates.some((d: string) => d >= today) && Array.isArray(pr.items) && pr.items.length);
+  return { b, on, acct, live, pre: preOn ? pr : null, today, menu: Array.isArray(form.menu) ? form.menu : [],
     tax: { name: rate ? clean(tx?.name, 40) : "", rate }, depositPct: dp > 0 ? dp : 100, fullUnder: Math.max(0, Number(st.fullUnder) || 0),
     minDate: addDays(today, Math.max(0, Math.min(365, parseInt(form.minDays, 10) || 0))), maxDate: addDays(today, 400),
     fullDates: (Array.isArray(info.full_dates) ? info.full_dates : []).filter((d: unknown) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) as string[] };
+}
+
+// Pre-orders taken so far: paid ones, plus checkouts started in the last hour (so the last spots are not oversold).
+async function preSold(bid: string, k: string) {
+  const hour = new Date(Date.now() - 3600e3).toISOString();
+  const [a, c] = await Promise.all([
+    admin.from("shop_menu_orders").select("id", { count: "exact", head: true }).eq("business_id", bid).eq("pre_key", k).eq("status", "paid"),
+    admin.from("shop_menu_orders").select("id", { count: "exact", head: true }).eq("business_id", bid).eq("pre_key", k).eq("status", "pending").gt("created_at", hour)]);
+  return (a.count || 0) + (c.count || 0);
 }
 
 // Checks one pending order with Stripe and, when it is paid, records it once and tells the artist and the customer.
@@ -103,11 +116,18 @@ Deno.serve(async (req) => {
     if (!SITES.has(origin)) return reply({ error: "Origin not allowed." }, 403);
     if (p.action === "info") {
       const s = await shopState(p.slug);
+      if (p.pre) {
+        if (!s.pre) return reply({ enabled: false, pre: null });
+        const sold = await preSold(s.b.id, s.pre.k), cap = Math.max(0, Number(s.pre.cap) || 0);
+        return reply({ enabled: true, business: s.b.name, depositPct: 100, fullUnder: 0, tax: s.tax, pre: { t: s.pre.t, note: s.pre.note || "", by: s.pre.by, dates: (s.pre.dates as string[]).filter((d) => d >= s.today).sort(), items: s.pre.items, left: cap ? Math.max(0, cap - sold) : null } });
+      }
       return reply({ enabled: s.on, business: s.b.name, depositPct: s.depositPct, fullUnder: s.fullUnder, tax: s.tax, minDate: s.minDate, maxDate: s.maxDate, fullDates: s.fullDates.filter((d) => d >= s.minDate).slice(0, 400) });
     }
     if (p.action === "start") {
       const s = await shopState(p.slug);
-      if (!s.on) throw new PayError("Online checkout isn't available for this shop right now. Please use the order form.", 409);
+      const isPre = !!p.pre;
+      if (isPre ? !s.pre : !s.on) throw new PayError(isPre ? "This pre-order is closed." : "Online checkout isn't available for this shop right now. Please use the order form.", 409);
+      if (isPre && !(s.pre.items as string[]).includes(String(p.menu || ""))) throw new PayError("That item isn't part of this pre-order.", 409);
       const item: any = s.menu.find((m: any) => m && String(m.id) === String(p.menu || ""));
       if (!item || !item.name) throw new PayError("That menu item isn't available anymore.", 409);
       const sizes = (Array.isArray(item.sizes) ? item.sizes : []).filter((z: any) => z && (z.n || +z.p));
@@ -118,15 +138,21 @@ Deno.serve(async (req) => {
       if (!(qty >= 1 && qty <= 24)) throw new PayError("Choose a quantity from 1 to 24.");
       const date = String(p.date || "");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date + "T12:00:00Z"))) throw new PayError("Pick your pickup date.");
-      if (date < s.minDate) throw new PayError(`Please pick a date on or after ${s.minDate}.`);
-      if (date > s.maxDate) throw new PayError("That date is too far ahead to order online.");
-      if (s.fullDates.includes(date)) throw new PayError("That date is fully booked. Please pick another date.");
+      if (isPre) {
+        if (!(s.pre.dates as string[]).includes(date) || date < s.today) throw new PayError("Pick one of the pre-order pickup dates.");
+        const cap = Math.max(0, Number(s.pre.cap) || 0);
+        if (cap && (await preSold(s.b.id, s.pre.k)) >= cap) throw new PayError("Sorry, this pre-order just sold out.", 409);
+      } else {
+        if (date < s.minDate) throw new PayError(`Please pick a date on or after ${s.minDate}.`);
+        if (date > s.maxDate) throw new PayError("That date is too far ahead to order online.");
+        if (s.fullDates.includes(date)) throw new PayError("That date is fully booked. Please pick another date.");
+      }
       const first = clean(p.first, 60), last = clean(p.last, 60), email = clean(p.email, 160).toLowerCase(), phone = clean(p.phone, 40), notes = clean(p.notes, 600);
       if (!first || !last) throw new PayError("Add your first and last name.");
       if (!/^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/.test(email)) throw new PayError("Add a valid email address.");
       if (phone.replace(/\D/g, "").length < 7) throw new PayError("Add a phone number we can reach you at.");
       const sub = unit * qty, tax = Math.round(sub * s.tax.rate / 100), total = sub + tax;
-      const mustFull = s.depositPct >= 100 || (s.fullUnder > 0 && total < Math.round(s.fullUnder * 100));
+      const mustFull = isPre || s.depositPct >= 100 || (s.fullUnder > 0 && total < Math.round(s.fullUnder * 100));
       const due = p.pay === "deposit" && !mustFull ? Math.round(total * s.depositPct / 100) : total;
       if (due < 50 || total > 2500000) throw new PayError("This order can't be paid online. Please use the order form.", 409);
       const hour = new Date(Date.now() - 3600e3).toISOString();
@@ -137,8 +163,9 @@ Deno.serve(async (req) => {
       const label = clean(item.name, 80) + (z.n ? " · " + clean(z.n, 40) : "");
       const ins = await admin.from("shop_menu_orders").insert({
         business_id: s.b.id, order_ref: "mo-" + crypto.randomUUID(), menu_id: String(item.id).slice(0, 80), item_name: clean(item.name, 80), size_name: clean(z.n, 40),
-        unit_cents: unit, qty, event_date: date, first_name: first, last_name: last, email, phone, notes,
+        unit_cents: unit, qty, event_date: date, first_name: first, last_name: last, email, phone,
         sub_cents: sub, tax_cents: tax, tax_name: s.tax.name, tax_rate: s.tax.rate, total_cents: total, pay: due === total ? "full" : "deposit", due_cents: due, livemode: s.live,
+        pre_key: isPre ? String(s.pre.k).slice(0, 20) : null, notes: (isPre ? `PRE-ORDER: ${clean(s.pre.t, 80)}. ` : "") + notes,
       }).select("id").single();
       if (ins.error || !ins.data) throw new PayError("We couldn't start your order. Please try again.", 502);
       const id = ins.data.id as string, biz = clean(s.b.name || "Your cake artist", 120);
@@ -149,7 +176,7 @@ Deno.serve(async (req) => {
         mode: "payment", customer_email: email,
         line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: due, product_data: { name, description: `${biz} · Pickup ${date}${due < total ? ` · Balance ${usd(total - due)} due later` : ""}`.slice(0, 240) } } }],
         success_url: `${origin}/order.html?shop=${s.b.slug}&done=${id}&paid={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}/order.html?shop=${s.b.slug}&menu=${encodeURIComponent(String(item.id))}`,
+        cancel_url: `${origin}/order.html?shop=${s.b.slug}&menu=${encodeURIComponent(String(item.id))}${isPre ? "&pre=1" : ""}`,
         metadata: meta, payment_intent_data: { metadata: meta, description: name },
         expires_at: Math.floor(Date.now() / 1000) + 3600,
       }, { stripeAccount: s.acct.account_id, idempotencyKey: `dcb-menu-${id}` });
