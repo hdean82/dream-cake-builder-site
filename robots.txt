@@ -5,5 +5,6 @@ Disallow: /quote
 Disallow: /calendar
 Disallow: /account.html
 Disallow: /leave-list.html
+Disallow: /unsubscribe
 
 Sitemap: https://www.dreamcakebuilder.com/sitemap.xml

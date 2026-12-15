@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Unsubscribe</title>
+<link rel="icon" href="lilac/assets/favicon.svg">
+<style>
+/* Opened from an artist's email to her own customers (site-news), so it stays plain and has no site menu. */
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#fffaf9;color:#33262a;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+.box{max-width:420px;background:#fff;border:1px solid #eadfdc;border-radius:12px;padding:22px 20px}
+h1{font:600 24px/1.25 Georgia,serif;margin:0 0 8px}p{margin:0 0 14px;color:#5c4a50}
+button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#a8256b;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+#m{margin:12px 0 0;min-height:1.4em}
+</style>
+</head>
+<body>
+<main class="box"><h1 id="h">Stop These Emails?</h1><p id="p">You'll be taken off this cake artist's email list. Emails about orders you've placed will still come.</p><button type="button" id="b">Yes, Unsubscribe Me</button><p id="m" role="status" aria-live="polite"></p></main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},u=new URLSearchParams(location.search).get('u')||'';
+  if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(u)){$('h').textContent='Link Not Found';$('p').textContent="This unsubscribe link isn't complete. Open it again from the email, or reply to the email and ask to be taken off the list.";$('b').hidden=true;return}
+  $('b').onclick=function(){
+    $('b').disabled=true;$('m').textContent='One moment…';
+    fetch('https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/site-news?u='+encodeURIComponent(u),{method:'POST'}).then(function(r){if(!r.ok)throw 0;
+      $('h').textContent="You're Unsubscribed";$('p').textContent="You won't get these emails anymore. Sorry to see you go!";$('b').hidden=true;$('m').textContent=''})
+    .catch(function(){$('b').disabled=false;$('m').textContent="That didn't go through. Please try again."})};
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,8 @@
 //                      {action:"send", subject, body, button, address}  -> sends to everyone still subscribed
 //  Server only (x-cron-secret, from the shop_site_signup database function): {action:"welcome", id} -> the thank-you email
 //                      to a brand-new sign-up, if the artist hasn't switched it off (Your Website > Visitors). Sent once.
-//  Anyone:             GET or POST ?u=<token>                          -> unsubscribes that one person (one-click, from the email)
+//  Anyone:             POST ?u=<token>  -> unsubscribes that one person (unsubscribe.html, or the mail app's own button)
+//                      GET ?u=<token>   -> opens unsubscribe.html. Opening a link never unsubscribes: mail scanners open every link.
 // Rules: every email carries the artist's mailing address and a one-click unsubscribe link (CAN-SPAM). At most one send a day
 // and 8 a month per shop, up to 2,000 people. Deployed as "site-news", verify_jwt off (the function checks the user itself).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
@@ -17,11 +18,7 @@ const admin = createClient(env("SUPABASE_URL"), keyFrom("SUPABASE_SECRET_KEYS", 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007f]/g, "").trim().slice(0, n);
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const UNSUB = env("SUPABASE_URL") + "/functions/v1/site-news?u=";
-
-function page(title: string, text: string) {
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font:17px system-ui,sans-serif;color:#33262a;background:#fffaf9;text-align:center;padding:20px"><div><h1 style="font-size:24px">${esc(title)}</h1><p>${esc(text)}</p></div></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
-}
+const UNSUB = env("SUPABASE_URL") + "/functions/v1/site-news?u=", UNSUB_PAGE = SITE + "/unsubscribe?u=";
 
 // The artist's email: their name and color, their words (plain text, kept as paragraphs), one button, then the required footer.
 function mailHtml(o: { biz: string; accent: string; subject: string; body: string; button?: [string, string]; first: string; unsub: string; address: string; site: string }) {
@@ -45,9 +42,12 @@ Deno.serve(async (req) => {
   // One-click unsubscribe (from the email link or the mail app's own Unsubscribe button).
   const tok = url.searchParams.get("u");
   if (tok !== null) {
-    if (!UUID.test(tok)) return page("Link Not Found", "This unsubscribe link isn't complete.");
-    await admin.from("shop_site_signups").update({ unsubscribed_at: new Date().toISOString() }).eq("token", tok).is("unsubscribed_at", null);
-    return req.method === "POST" ? new Response("ok") : page("You're Unsubscribed", "You won't get these emails anymore. Sorry to see you go!");
+    if (req.method === "GET" || req.method === "HEAD") return new Response(null, { status: 302, headers: { Location: UNSUB_PAGE + encodeURIComponent(tok), "Cache-Control": "no-store" } });
+    const o = req.headers.get("origin") || "", H: Record<string, string> = { "Cache-Control": "no-store", Vary: "Origin", ...(ORIGINS.has(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type" } : {}) };
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
+    if (req.method !== "POST" || !UUID.test(tok)) return new Response("bad", { status: 400, headers: H });
+    const { error } = await admin.from("shop_site_signups").update({ unsubscribed_at: new Date().toISOString() }).eq("token", tok).is("unsubscribed_at", null);
+    return error ? new Response("try again", { status: 503, headers: H }) : new Response("ok", { headers: H });
   }
   const origin = req.headers.get("origin");
   // Welcome email for a brand-new sign-up (our own database calls this right after the sign-up is saved).
@@ -75,8 +75,8 @@ Deno.serve(async (req) => {
       const unsub = UNSUB + su.token, first = clean(su.first_name, 40), address = clean(W.mailAddr, 200);
       const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: `${biz.replace(/[<>"]/g, "")} <hello@dreamcakebuilder.com>`, to: [su.email], subject, ...(b.email ? { reply_to: clean(b.email, 200) } : {}),
-          html: mailHtml({ biz, accent, subject, body, button: ["Visit My Website", site], first, unsub, address, site }),
-          text: `${first ? `Hi ${first},\n\n` : ""}${body}\n\nVisit my website: ${site}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${unsub}${address ? "\n" + address : ""}`,
+          html: mailHtml({ biz, accent, subject, body, button: ["Visit My Website", site], first, unsub: UNSUB_PAGE + su.token, address, site }),
+          text: `${first ? `Hi ${first},\n\n` : ""}${body}\n\nVisit my website: ${site}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${UNSUB_PAGE + su.token}${address ? "\n" + address : ""}`,
           headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }, tags: [{ name: "kind", value: "site-welcome" }] }) });
       return new Response(r.ok ? "sent" : "fail");
     } catch (e) { console.error("site-news welcome", String((e as any)?.message || e)); return new Response("err", { status: 500 }); }
@@ -111,20 +111,29 @@ Deno.serve(async (req) => {
     const BTN: Record<string, [string, string]> = { order: ["Request a Cake", go("order")], preorder: ["Pre-Order Now", go("preorder")], gifts: ["Buy a Gift Card", go("gifts")], dates: ["See Open Dates", go("dates")], site: ["Visit My Website", site] };
     const button = BTN[String(p.button || "")];
     const replyTo = clean(b.email || u.user.email, 200);
-    const send = async (batch: any[]) => {
-      const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", signal: AbortSignal.timeout(30000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(batch) });
-      return r.ok;
+    // Returns how many Resend took. One bad address never blocks the other 99, and a failed batch is tried twice (the key stops doubles).
+    const send = async (batch: any[], idem: string) => {
+      for (let t = 0; t < 2; t++) {
+        try {
+          const r = await fetch("https://api.resend.com/emails/batch", { method: "POST", signal: AbortSignal.timeout(30000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "x-batch-validation": "permissive", "Idempotency-Key": idem }, body: JSON.stringify(batch) });
+          if (r.ok) { const j: any = await r.json().catch(() => null); return Array.isArray(j?.data) ? j.data.length : batch.length; }
+          console.error("site-news batch", r.status);
+          if (r.status < 500 && r.status !== 429) return 0;
+        } catch (e) { console.error("site-news batch", String((e as any)?.message || e)); }
+        await new Promise((ok) => setTimeout(ok, 1500));
+      }
+      return 0;
     };
     const one = (to: string, first: string, token: string) => {
-      const unsub = token ? UNSUB + token : SITE;
+      const unsub = token ? UNSUB + token : SITE, link = token ? UNSUB_PAGE + token : SITE;
       return { from: `${biz.replace(/[<>"]/g, "")} <hello@dreamcakebuilder.com>`, to: [to], subject, ...(replyTo ? { reply_to: replyTo } : {}),
-        html: mailHtml({ biz, accent, subject, body, button, first, unsub, address, site }),
-        text: `${first ? `Hi ${first},\n\n` : ""}${body}${button ? `\n\n${button[0]}: ${button[1]}` : ""}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${unsub}\n${address}`,
+        html: mailHtml({ biz, accent, subject, body, button, first, unsub: link, address, site }),
+        text: `${first ? `Hi ${first},\n\n` : ""}${body}${button ? `\n\n${button[0]}: ${button[1]}` : ""}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${link}\n${address}`,
         headers: token ? { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {},
         tags: [{ name: "kind", value: "site-news" }] };
     };
     if (p.action === "test") {
-      const ok = await send([one(clean(u.user.email, 200), "", "")]);
+      const ok = await send([one(clean(u.user.email, 200), "", "")], "site-news-test/" + crypto.randomUUID());
       return ok ? reply(200, { ok: true, to: u.user.email }) : reply(502, { error: "Couldn't send the test. Try again." });
     }
     if (p.action !== "send") return reply(400, { error: "Unknown action." });
@@ -134,15 +143,25 @@ Deno.serve(async (req) => {
       admin.from("shop_site_news").select("id", { count: "exact", head: true }).eq("business_id", b.id).gt("created_at", month)]);
     if ((day.count || 0) >= 1) return reply(429, { error: "You can email your list once a day. Try again tomorrow." });
     if ((mon.count || 0) >= 8) return reply(429, { error: "You've sent 8 emails to your list this month. That's the most for now." });
-    const list = (await admin.from("shop_site_signups").select("email,first_name,token").eq("business_id", b.id).is("unsubscribed_at", null).limit(2000)).data || [];
+    // The database hands back 1,000 rows at most, so read the list in two pages.
+    const list: any[] = [];
+    for (let f = 0; f < 2000; f += 1000) {
+      const q = await admin.from("shop_site_signups").select("email,first_name,token").eq("business_id", b.id).is("unsubscribed_at", null).order("created_at").order("id").range(f, f + 999);
+      if (q.error) throw q.error;
+      list.push(...(q.data || []));
+      if ((q.data || []).length < 1000) break;
+    }
     if (!list.length) return reply(400, { error: "Nobody is on your list yet." });
     const row = (await admin.from("shop_site_news").insert({ business_id: b.id, subject, sent_count: 0 }).select("id").single()).data;
+    if (!row) return reply(500, { error: "Couldn't send just now. Please try again." });
     let sent = 0;
     for (let i = 0; i < list.length; i += 100) {
       const chunk = list.slice(i, i + 100);
-      if (await send(chunk.map((x: any) => one(x.email, clean(x.first_name, 40), x.token)))) sent += chunk.length;
+      sent += await send(chunk.map((x: any) => one(x.email, clean(x.first_name, 40), x.token)), `site-news/${row.id}/${i}`);
     }
-    if (row) await admin.from("shop_site_news").update({ sent_count: sent }).eq("id", row.id);
+    // Nothing went out: don't use up today's send.
+    if (!sent) { await admin.from("shop_site_news").delete().eq("id", row.id); return reply(502, { error: "Your email didn't go out, so nobody got it. Please try again in a few minutes." }); }
+    await admin.from("shop_site_news").update({ sent_count: sent }).eq("id", row.id);
     return reply(200, { ok: true, sent, total: list.length });
   } catch (e) {
     console.error("site-news", String((e as any)?.message || e));
