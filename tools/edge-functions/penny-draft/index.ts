@@ -45,6 +45,19 @@ const paidTotal = (o: any) => (Array.isArray(o?.payments) ? o.payments : []).red
 const weekOf = (k: string) => { const d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); const out: string[] = []; for (let i = 0; i < 7; i++) { const x = new Date(d); x.setUTCDate(d.getUTCDate() + i); out.push(x.toISOString().slice(0, 10)); } return out; };
 const hoff = (h: unknown) => ({ Collected: "pickup", Delivered: "delivery", Shipped: "shipping" } as any)[String(h)] || "not set";
 
+// The model can pair a date with the wrong weekday. The calendar decides: "Friday, December 19" becomes "Saturday, December 19" when it is one.
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export function fixDays(text: string, now: string): string {
+  const t0 = Date.parse(now + "T12:00:00Z"), y0 = Number(now.slice(0, 4));
+  return text.replace(new RegExp(`\\b(${DAYS.join("|")})(,?\\s+(?:the\\s+)?)(${MONTHS.join("|")})(\\s+)(\\d{1,2})(?!\\d)((?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?)`, "g"), (all, _d, gap, mo, sp, dd, tail, yr) => {
+    const at = (y: number) => Date.UTC(y, MONTHS.indexOf(mo), Number(dd), 12);
+    // no year written: the one that lands from two months ago to ten months ahead
+    const y = yr ? Number(yr) : [y0 - 1, y0, y0 + 1].find((v) => at(v) > t0 - 61 * 864e5 && at(v) <= t0 + 305 * 864e5) ?? y0;
+    const d = new Date(at(y)); if (d.getUTCMonth() !== MONTHS.indexOf(mo)) return all;
+    return DAYS[d.getUTCDay()] + gap + mo + sp + dd + tail;
+  });
+}
+
 const TOOLS = [
   { name: "email_history", description: "What this shop has already emailed this customer: each email's kind, subject, date and whether it sent. Use it to avoid repeating yourself and to set the tone (a first note, a gentle second nudge, a thank-you after a payment).", input_schema: { type: "object", properties: {} } },
   { name: "customer_history", description: "This customer's other quotes and orders with this artist (dates, items, status). Use it to tell a first-time customer from a returning one. No names or contact details.", input_schema: { type: "object", properties: {} } },
@@ -158,9 +171,9 @@ Deno.serve(async (req) => {
       messages.push({ role: "user", content: results });
     }
     console.log("penny-draft usage", MODEL, "lookups", lookups, "in", tin, "out", tout);
-    const text = clean(out?.body, 4000).replace(/^subject:.*\n+/i, "");
+    const text = fixDays(clean(out?.body, 4000).replace(/^subject:.*\n+/i, ""), today());
     if (!text) return reply(502, { error: "Penny couldn't write that one. Try again." });
-    return reply(200, { body: text, why: clean(out?.why, 180), lookups, remaining: limit - used - 1 });
+    return reply(200, { body: text, why: fixDays(clean(out?.why, 180), today()), lookups, remaining: limit - used - 1 });
   } catch (e) {
     console.error("penny-draft", String((e as any)?.message || e));
     return reply(500, { error: "Penny couldn't write just now. Please try again." });
