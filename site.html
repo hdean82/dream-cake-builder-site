@@ -651,7 +651,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
  const HM=[['','Template’s Choice'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Full Photo'],['center','Centered Words'],['mosaic','Photo Collage'],['text','Words Only']];
  const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','DM Serif Display','Great Vibes','Pacifico','Fredoka','Quicksand','Jost','Inter','Nunito','Poppins','Montserrat'];
  const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('');
- const bar=document.createElement('div');bar.className='demobar';bar.innerHTML='<span class="t">✨ <b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><button type="button" id="demoTry">🎨 Try It</button><a class="go" href="https://www.dreamcakebuilder.com/pricing.html">Make Mine Free →</a>';
+ const bar=document.createElement('div');bar.className='demobar';bar.innerHTML='<span class="t">✨ <b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><button type="button" id="demoTry">🎨 Try It</button><a class="go" href="https://www.dreamcakebuilder.com/pricing.html">Start Free Trial →</a>';
  const pn=document.createElement('div');pn.className='demopanel';pn.hidden=true;pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in.</p>
   <label for="dTpl">Template</label><select id="dTpl">${opt(Object.entries(TN),DS.tpl||'boutique')}</select>
   <label for="dHero">Top of the Home Page</label><select id="dHero">${opt(HM,DS.hero)}</select>
@@ -663,7 +663,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
  pn.addEventListener('change',go);
  bar.querySelector('#demoTry').onclick=()=>{pn.hidden=!pn.hidden};pn.querySelector('#dClose').onclick=()=>{pn.hidden=true;try{sessionStorage.removeItem('dcb-demo-open')}catch{}};
  pn.querySelector('#dReset').onclick=()=>{try{sessionStorage.removeItem('dcb-demo')}catch{}const u=new URL(location.href);['tpl','hero','hf','bf'].forEach(k=>u.searchParams.delete(k));location.replace(u.href)};
- try{if(sessionStorage.getItem('dcb-demo-open'))pn.hidden=false}catch{}
+ try{if(sessionStorage.getItem('dcb-demo-open')){pn.hidden=false;sessionStorage.removeItem('dcb-demo-open')}}catch{}
 }
 }
 </script>
