@@ -18,4 +18,29 @@ for d, dirs, files in os.walk(root):
         for m in rx.finditer(s): hits.append((rel, s.count('\n', 0, m.start()) + 1, s[max(0, m.start()-40):m.end()+40].replace('\n', ' ')))
 for h in hits: print('%s:%s  %s' % h)
 print('FOUND %d' % len(hits) if hits else 'OK: no other baking app named anywhere')
-sys.exit(1 if hits else 0)
+if hits: sys.exit(1)
+
+# --- Also stop a publish when a merge clash was left in a file, or a page's own script can't run (Dec 15: a clash went live for a moment). ---
+def _pages_ok():
+    import re, subprocess, pathlib, tempfile, shutil
+    root = pathlib.Path(__file__).resolve().parent.parent
+    bad = []
+    files = [f for f in root.rglob('*') if f.is_file() and '.git' not in f.parts and f.suffix in ('.html', '.js', '.ts', '.css', '.json', '.md', '.py')]
+    for f in files:
+        s = f.read_text(encoding='utf8', errors='ignore')
+        if re.search(r'^(<{7} |>{7} )', s, re.M): bad.append(f'{f.relative_to(root)}: merge clash markers')
+    if shutil.which('node'):
+        with tempfile.TemporaryDirectory() as d:
+            for f in [x for x in files if x.parent == root and x.suffix == '.html']:
+                for i, m in enumerate(re.finditer(r'<script(?![^>]*\bsrc=)([^>]*)>(.*?)</script>', f.read_text(encoding='utf8'), re.S)):
+                    if re.search(r'type="(?!module|text/javascript)', m.group(1)): continue
+                    q = pathlib.Path(d) / (f'{f.stem}{i}.' + ('mjs' if 'module' in m.group(1) else 'cjs')); q.write_text(m.group(2), encoding='utf8')
+                    r = subprocess.run(['node', '--check', str(q)], capture_output=True, text=True)
+                    if r.returncode: bad.append(f'{f.name}: script {i + 1} will not run: ' + next((l for l in r.stderr.splitlines() if 'Error' in l), 'syntax error'))
+    return bad
+
+if __name__ == '__main__':
+    _b = _pages_ok()
+    if _b:
+        print('DO NOT PUBLISH:', *_b, sep='\n  '); raise SystemExit(1)
+    print('OK: no clashes, every page script runs')
