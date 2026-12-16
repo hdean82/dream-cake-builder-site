@@ -29,6 +29,7 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
 @media(max-width:899px){.pph-btn.st,.pph-btn.st.up{bottom:74px}.pph-btn.st img{width:54px;height:54px}}
 .pph-hi{position:absolute;left:calc(100% + 6px);bottom:18px;white-space:nowrap;background:#fff;border:1px solid #eed3e3;border-radius:12px 12px 12px 2px;padding:7px 10px;font:600 14px/1 Fraunces,Georgia,serif;color:#4b103d;box-shadow:0 8px 18px -10px #4b103d77;pointer-events:none;animation:pphhi 7s ease forwards}
 .pph-btn:not(.st) .pph-hi{left:0;bottom:calc(100% + 8px)}
+@media(max-width:820px){.pph-btn.st .pph-hi{white-space:normal;width:max-content;max-width:calc(100vw - 160px);line-height:1.25;text-align:left;bottom:8px}}
 @media(max-width:820px){.pph-btn:not(.st) .pph-hi{left:auto;right:0;bottom:calc(100% + 8px);border-radius:12px 12px 2px 12px}}
 @keyframes pphhi{0%{opacity:0;transform:translateY(6px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
 .pph-back[hidden]{display:none!important}

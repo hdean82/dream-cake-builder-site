@@ -1383,7 +1383,7 @@ const TPL=[
 const AUTO_ON={nudge:false,autoinv:true,ack:false,expired:true,remind:true,remindDel:true,payrem:true,paythanks:true,followup:false};
 
 function defaults(){
- const cakeGroups=[g("Sizes",['4"','6"','8"','10"','12"','14"','9x13"','Half Sheet','Custom Carved']),g("Shapes",["Round","Square","Heart","Pillow","Petal","Hexagon","Oval","Giant Cupcake"]),g("Flavors",["Vanilla","Chocolate","Strawberry","Lemon","Red Velvet","Old-Fashioned Butter","Funfetti","Marble"]),g("Fillings",["Vanilla Buttercream","Chocolate Ganache","Strawberry Compote","Lemon Curd","Cream Cheese","Cookies & Cream"]),g("Coverings",["Vanilla Buttercream","Chocolate Buttercream","Chocolate Ganache","White Chocolate Ganache","Fondant","Naked","Semi-Naked"])];
+ const cakeGroups=[g("Sizes",['4"','6"','8"','10"','12"','14"','9x13"','Half Sheet','Custom Carved']),g("Shapes",["Round","Square","Sheet","Heart","Pillow","Petal","Hexagon","Oval","Giant Cupcake"]),g("Flavors",["Vanilla","Chocolate","Strawberry","Lemon","Red Velvet","Old-Fashioned Butter","Funfetti","Marble"]),g("Fillings",["Vanilla Buttercream","Chocolate Ganache","Strawberry Compote","Lemon Curd","Cream Cheese","Cookies & Cream"]),g("Coverings",["Vanilla Buttercream","Chocolate Buttercream","Chocolate Ganache","White Chocolate Ganache","Fondant","Naked","Semi-Naked"])];
  const pt=(name,e,on,groups,tiers=false)=>({id:uid(),name,e,on,tiers,groups});
  return{
   settings:{biz:"My cake shop",email:"",phone:"",address:"",nextNo:1001,defType:"Quote",expiry:7,depositPct:50,defaultTax:"none",terms:"A non-refundable deposit reserves your date. Changes can be made up to 7 days before your event.",footer:"Thank you for choosing us for your celebration!",labor:0,margin:0,unit:"Miles",copyMe:false,report:false,payRem:false},
@@ -1528,12 +1528,12 @@ function openDiscount(i){const it=i!=null?draft.items[i]:null,d=it?it.discount:{
  <div class="dbody"><div class="field"><label for="ds-label">Name on the invoice</label><input type="text" id="ds-label" list="ds-presets" maxlength="60" value="${esc(d.label||"")}" placeholder="e.g. Friends & family"><datalist id="ds-presets">${presets.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></div>
   <div class="grid2"><div class="field"><label for="ds-kind">Type</label><select id="ds-kind"><option value="%"${d.kind==="%"?" selected":""}>Percent off (%)</option><option value="$"${d.kind==="$"?" selected":""}>Amount off ($)</option></select></div><div class="field"><label for="ds-val">Amount</label><input type="number" id="ds-val" min="0" step="0.01" value="${esc(d.value)}" placeholder="10"></div></div></div>
  <div class="dfoot">${it?`<button class="btn danger" data-a="dscDel">Remove</button>`:`<button class="btn" data-a="closeM">Cancel</button>`}<button class="btn primary" data-a="dscSave">${it?"Save":"Add Discount"}</button></div>`;$("modal").classList.add("on");setTimeout(()=>{const f=$("ds-label");if(f)f.focus()},50)}
-const SIZE_RX=/^\s*\d+(\.\d+)?\s*(["”″]|in\b|inch)/i,SHAPE_RX=/^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
+const SIZE_RX=/^\s*\d+(\.\d+)?\s*([x×]\s*\d+(\.\d+)?\s*)?(["”″]|in\b|inch)|^\s*(quarter|half|full)\s+sheet\b/i,SHAPE_RX=/^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
 const tierSize=tr=>Object.values((tr&&tr.opts)||{}).find(v=>SIZE_RX.test(String(v||"")))||"";
 // Tier details, top tier first, without the size and shape already in the title.
 function tierLines(it,priced){const one=it.tiers.length===1,shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));
  return it.tiers.map((tr,i)=>({tr,i})).reverse().map(({tr,i})=>{const sz=tierSize(tr),rest=Object.entries(tr.opts||{}).filter(([,v])=>v&&v!==sz&&v!==shape).map(([g,v])=>optTag(it,g,v,priced));const bits=[...rest,tr.notes&&`“${tr.notes}”`].filter(Boolean).join(" · ");return one?bits:{sz,i,bits}}).filter(Boolean).reduce((L,x)=>{if(one){L.push(x);return L}const g=L.find(y=>y.bits===x.bits);g?g.t.push(x):L.push({bits:x.bits,t:[x]});return L},[]).map((g,_,L)=>one?g:`${g.t.every(x=>x.sz)?g.t.map(x=>x.sz).join("+")+(g.t.length>1?" Tiers":" Tier"):L.length===1?(g.t.length===2?"Both Tiers":"All Tiers"):g.t.map(x=>"Tier "+(x.i+1)).join(", ")}${g.bits?": "+g.bits:""}`)}
-function itemTitle(it){if(it.discount)return it.discount.label||"Discount";if(it.tiers&&it.tiers.length){const sizes=it.tiers.map(tierSize);const shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));const noun=String(it.typeName||"Cake").replace(/s$/,"");
+function itemTitle(it){if(it.discount)return it.discount.label||"Discount";if(it.tiers&&it.tiers.length){const sizes=it.tiers.map(tierSize);let shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));if(shape&&/sheet/i.test(shape)&&/sheet/i.test(sizes[0]||""))shape="";const noun=String(it.typeName||"Cake").replace(/s$/,"");
   const n=it.tiers.length,sh=shape&&it.tiers.every(tr=>Object.values(tr.opts||{}).includes(shape))?shape:"";if(n>1)return `${n}-Tier ${sh?sh+" ":""}${sh&&new RegExp("\\b"+sh+"\\b","i").test(noun)?noun.replace(new RegExp("\\s*"+sh+"\\s*","i")," ").trim():noun}`.replace(/\s+/g," ").trim();
   if(sizes.every(Boolean))return `${sizes.slice().reverse().join("+")} ${shape?shape+" ":""}${shape&&new RegExp("\\b"+shape+"\\b","i").test(noun)?noun.replace(new RegExp("\\s*"+shape+"\\s*","i")," ").trim():noun}`.replace(/\s+/g," ").trim()}
  if(it.tiers){const first=it.tiers[0]?.opts||{};return `${it.tiers.length}-Tier ${Object.values(first)[1]||""} ${it.typeName.replace(/s$/,"")}`.replace(/\s+/g," ").trim().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase())}return it.dozen?`${it.typeName} (Per Dozen)`:it.typeName}
@@ -3917,7 +3917,7 @@ function sideToday(){const today=isoD(new Date()),wk=addDays(today,7);const week
  <div class="card white"><h3>Quick Start</h3><div style="display:grid;gap:6px"><button class="btn wide" data-a="newOrder">+ New Order</button><button class="btn wide" data-a="go" data-r="bake">Bake Sheet</button><button class="btn wide" data-a="go" data-r="requests">Order Requests</button></div></div>`}
 
 /* ---------- Servings planner ---------- */
-const inchOf=label=>{const m=String(label).match(/(\d+(?:\.\d+)?)\s*(?:"|”|in\b|inch)/i);return m?+m[1]:null};
+const inchOf=label=>{if(/\d\s*["”]?\s*[x×]\s*\d/i.test(String(label)))return null;const m=String(label).match(/(\d+(?:\.\d+)?)\s*(?:"|”|in\b|inch)/i);return m?+m[1]:null};
 // Named apart from servingsFor (the Servings Guide below): two functions with one name broke the planner (Dec 14).
 function planServings(inches,shape,style){const sq=/square/i.test(shape||""),w=style==="wedding",std=w?2:3,per=+S.settings.servingBasis[style]||std;
  if(per===std)return servingsFor(sq?"square":"round",inches,4,w?"w":"p");return Math.floor((sq?inches*inches:Math.PI*(inches/2)**2)/per)} // your own slice size from Business Settings
@@ -7519,9 +7519,14 @@ function studioFlavors(it,tiers,was){const t=it&&ptype(it.typeId);if(!t||!it.tie
 function fillStudioSizes(it,tiers,force){const t=it&&ptype(it.typeId);if(!t||!t.tiers||!tiers||!tiers.length)return false;const sizeG=t.groups.find(x=>/size/i.test(x.name)),shapeG=t.groups.find(x=>/shape/i.test(x.name));if(!sizeG)return false;
  const base=()=>tierDefaults(t);const old=Array.isArray(it.tiers)?it.tiers:[];let changed=!Array.isArray(it.tiers)||old.length!==tiers.length;
  it.tiers=tiers.slice(0,8).map((x,k)=>{const tr=old[k]?clone(old[k]):{opts:base(),notes:""};tr.opts=tr.opts||{};
-  if(force||!tr.opts[sizeG.name]){const best=sizeG.items.map(l=>({l,in:inchOf(l)})).filter(o=>o.in).sort((a,b)=>Math.abs(a.in-x.d)-Math.abs(b.in-x.d))[0];
+  const sheet=/^sheet/i.test(x.shape),sw=sheet?Math.round(x.d*.69):0;
+  if(sheet){if(force||!tr.opts[sizeG.name]){const nm=x.d===13?/quarter|1\/4/i:x.d===18?/half|1\/2/i:x.d===26?/full/i:null,dims=new RegExp("(^|\\D)("+sw+"\\D{1,5}"+x.d+"|"+x.d+"\\D{1,5}"+sw+")(\\D|$)");const hit=sizeG.items.find(l=>dims.test(l))||(nm&&sizeG.items.find(l=>nm.test(l)));
+    tr.opts[sizeG.name]=hit||"";changed=true;if(!hit&&!/Studio size/.test(tr.notes||""))tr.notes=[`Studio size: ${sw}×${x.d}"`,tr.notes].filter(Boolean).join(". ");else if(hit)tr.notes=String(tr.notes||"").replace(/^Studio size: [^.]*(\. )?/,"")}}
+  else if(force||!tr.opts[sizeG.name]){const best=sizeG.items.map(l=>({l,in:inchOf(l)})).filter(o=>o.in).sort((a,b)=>Math.abs(a.in-x.d)-Math.abs(b.in-x.d))[0];
    if(best&&Math.abs(best.in-x.d)<0.6){if(tr.opts[sizeG.name]!==best.l){tr.opts[sizeG.name]=best.l;changed=true}}else if(x.d&&!/Studio size/.test(tr.notes||"")){tr.notes=[`Studio size: ${x.d}"`,tr.notes].filter(Boolean).join(". ");changed=true}}
-  if(shapeG&&(force||!tr.opts[shapeG.name])){const sh=shapeG.items.find(v=>v.toLowerCase().startsWith(x.shape.toLowerCase().slice(0,4)));if(sh&&tr.opts[shapeG.name]!==sh){tr.opts[shapeG.name]=sh;changed=true}}
+  if(shapeG&&(force||!tr.opts[shapeG.name])){const sh=shapeG.items.find(v=>v.toLowerCase().startsWith(x.shape.toLowerCase().slice(0,4)));if(sh&&tr.opts[shapeG.name]!==sh){tr.opts[shapeG.name]=sh;changed=true}
+   // A shape the artist's list doesn't have is written down, not quietly left as Round.
+   else if(!sh&&tr.opts[shapeG.name]){tr.opts[shapeG.name]="";const nt=`Shape: ${x.shape[0].toUpperCase()+x.shape.slice(1)}`;if(!String(tr.notes||"").includes(nt))tr.notes=[tr.notes,nt].filter(Boolean).join(". ");changed=true}}
   return tr});delete it.opts;return changed}
 let STUDIO_IN=null;const STUDIO_AT=Date.now();
 function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;let h=null;try{h=JSON.parse(localStorage.getItem("dcs-shop-handoff"))}catch{}try{localStorage.removeItem("dcs-shop-handoff");history.replaceState(null,"",location.pathname+"#new-order")}catch{}
