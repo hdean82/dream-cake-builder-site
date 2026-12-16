@@ -439,6 +439,22 @@ html[class*=" hp-"] .mosaic{overflow:visible}html.hp-circle.hr-mosaic .mosaic bu
 .sheet svg [fill="#51cdd0"]{fill:var(--band2)}.sheet svg [fill="#ffcb4d"]{fill:color-mix(in srgb,var(--accent) 16%,var(--bg))}.sheet svg [stroke="#ffcb4d"]{stroke:color-mix(in srgb,var(--accent) 40%,#f4c95d)}
 .sheet svg [fill="#b986e9"]{fill:var(--accent)}.sheet svg [fill="#d9f7f4"],.sheet svg [fill="#d9ffff"],.sheet svg [fill="#e3ffff"]{fill:color-mix(in srgb,var(--band) 50%,#fff)}.sheet svg [stroke="#775780"]{stroke:color-mix(in srgb,var(--ink) 55%,var(--bg))}.sheet svg [fill="#775780"]{fill:color-mix(in srgb,var(--ink) 70%,var(--bg))}
 .gtabs{display:flex;flex-wrap:wrap}
+/* Dec 16, owner: guides were generic. Guide picker cards and a calm numbered article. */
+.gtabs{display:grid!important;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}@media(min-width:760px){.gtabs{grid-template-columns:repeat(5,1fr)}}
+.gtabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:92px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:min(var(--r),6px);cursor:pointer;font-family:var(--font)}
+.gtabs button i{font:600 12px var(--font);font-style:normal;letter-spacing:.14em;color:var(--actx)}.gtabs button b{font:600 15px/1.25 var(--font)}.gtabs button small{font:400 12.5px var(--font);color:var(--muted)}
+.gtabs button[aria-selected=true]{background:var(--card);border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}.gtabs button[aria-selected=true] i,.gtabs button[aria-selected=true] b,.gtabs button[aria-selected=true] small{color:var(--ink)}
+.sheet{gap:18px;padding:26px 22px}
+.sheet .gh h2{margin:0 0 6px}.sheet .gintro{color:var(--muted);margin:0 0 10px;font-size:16px}
+.sheet .gmeta{display:flex;flex-wrap:wrap;gap:6px;margin:0}.sheet .gmeta span{font:600 11.5px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--actx);border:1px solid var(--line);border-radius:5px;padding:4px 8px}
+.sheet .gl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sheet .gi{display:grid;grid-template-columns:40px 1fr;gap:4px 14px;padding:20px 0;border-top:1px solid var(--line)}
+.sheet .gn{grid-row:1/span 2;width:34px;height:34px;border:1px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 15px var(--font);color:var(--actx)}
+.sheet .gb{grid-column:2}.sheet .gb h3{margin:0 0 6px;font-size:20px;line-height:1.25}.sheet .gcap{margin:0 0 2px;font:600 11.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--actx)}.sheet .gb .gcopy{margin:0}
+.sheet .gfig{grid-column:2;margin:10px 0 0;background:var(--band);border-radius:var(--rs);padding:6px;max-width:420px}.sheet .gfig svg{max-height:230px}
+.sheet .gfact{grid-column:2;margin-top:10px;display:flex;align-items:baseline;gap:10px;border-left:3px solid var(--accent);background:var(--band);padding:10px 14px;border-radius:0 var(--rs) var(--rs) 0}.sheet .gfact span{font:600 11px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--actx)}.sheet .gfact b{font:600 16px var(--font)}
+@media(min-width:760px){.sheet .gi{grid-template-columns:40px 1fr 300px;align-items:center}.sheet .gn{grid-row:1}.sheet .gb{grid-column:2}.sheet .gfig,.sheet .gfact{grid-column:3;margin:0;max-width:none}.sheet .gfact{flex-direction:column;gap:4px;padding:16px}}
+@media print{.sheet .gi{break-inside:avoid;padding:10px 0;grid-template-columns:30px 1fr 150px}.sheet .gfig{max-width:150px}.sheet .gh h2{font-size:22px}}
 /* Logo on the home page and in the footer; top banner look (Dec 15) */
 .herologo{display:block;height:auto;max-height:120px;max-width:min(260px,70%);object-fit:contain;margin:0 0 14px}html.hr-center .herologo,html.hr-text .herologo{margin-left:auto;margin-right:auto}
 .footlogo{display:block;height:64px;width:auto;max-width:200px;object-fit:contain;margin:0 0 10px}
@@ -703,7 +719,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else if(v==='servings'){document.title=`${nm('servings','How Much Cake')} · ${name}`;
   body=`${pageHead('Plan Your Cake','How Much Cake Do I Need?','Type how many guests you’re expecting to see the sizes that fit.')}<section class="sec"><div class="wrap narrow"><div class="calc"><label for="guests">Number of Guests</label><input type="number" id="guests" min="1" max="2000" inputmode="numeric" placeholder="Like 40"></div><div id="servOut"></div><p class="muted" style="font-size:14px;margin-top:14px">Servings are about 1½″ × 2″ party pieces, so the numbers are a guide. Your final size gets confirmed with your quote.</p></div></section>${ctaBand}`}
  else if(v==='guides'){document.title=`${nm('guides','Cake Guides')} · ${name}`;
-  body=`${pageHead('The Cake Know-How Club',nm('guides','Cake Guides'),'How to cut, carry and store your cake, and what holds a tiered cake up. Tap through the steps.')}<section class="sec"><div class="wrap narrow"><div class="gtabs" role="tablist">${[['cutting','How to Cut Your Cake'],['sheet','Cutting a Sheet Cake'],['supports','Tiered Cake Supports'],['travel','Getting It Home'],['storing','Storing Your Cake']].map(([k,l])=>`<button type="button" data-guide="${k}" role="tab">${l}</button>`).join('')}</div><div class="sheet" id="guide"></div></div></section>${ctaBand}`}
+  body=`${pageHead('The Cake Know-How Club',nm('guides','Cake Guides'),'How to cut, carry and store your cake, and what holds a tiered cake up. Pick a guide below.')}<section class="sec"><div class="wrap narrow"><div class="gtabs" role="tablist">${[['cutting','How to Cut Your Cake','Round, square or heart'],['sheet','Cutting a Sheet Cake','Strips, then squares'],['supports','Tiered Cake Supports','What to remove'],['travel','Getting It Home','Safe, cool, level'],['storing','Storing Your Cake','Fridge and freezer']].map(([k,l,d],i)=>`<button type="button" data-guide="${k}" role="tab"><i>${i+1}</i><b>${l}</b><small>${d}</small></button>`).join('')}</div><div class="sheet" id="guide"></div></div></section>${ctaBand}`}
  else if(v==='order'){document.title=`Request a Cake · ${name}`;
   // Order page layouts (Dec 15, owner): form only, wide, with ordering info beside it, with cake photos beside it, or in a card.
   const OL=['wide','info','photos','card'].includes(C.ordLay)?C.ordLay:'',oPics=(lib?G.items||[]:items).filter(x=>!x.blur).slice(0,4);
@@ -836,7 +852,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
     <p class="gcount">Step ${st+1} of 3 · ${caps[st]}</p><h3>${esc(head)}</h3><p class="gcopy">${esc(copy)}</p><p class="gnote">${esc(note)}</p>
     <div class="btns"><button type="button" class="btn gnext" id="gNext">${st===2?'↻ Play It Again':'Next Step →'}</button><button type="button" class="btn ghost gnext" data-gprint>Print This Guide</button></div>
     <p class="gfoot">${who} · General tips. ${who} will confirm anything special about your cake.</p>`};
-  const paint=()=>{if(XS[G0.kind])return paintX();const sup=G0.kind==='supports',caps=sup?safeSteps:cutSteps,st=G0.step;tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.guide===G0.kind)));
+  const paintOne=()=>{if(XS[G0.kind])return paintX();const sup=G0.kind==='supports',caps=sup?safeSteps:cutSteps,st=G0.step;tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.guide===G0.kind)));
    const outline=G0.shape==='square'?'M100 55H340V285H100Z':G0.shape==='heart'?'M220 290C100 210 65 135 110 80C140 40 190 48 220 92C252 45 300 42 332 80C380 138 335 215 220 290Z':'M220 50A120 120 0 1 1 219.99 50Z';
    let a='',head='',copy='',note='';
    if(!sup){a='<defs><clipPath id="cake"><path d="'+outline+'"/></clipPath></defs><ellipse cx="220" cy="294" rx="160" ry="18" fill="#442348" opacity=".12"/><path d="'+outline+'" fill="#ffb4d3" stroke="#442348" stroke-width="4"/><path d="'+outline+'" fill="none" stroke="#fff8ef" stroke-width="13" stroke-dasharray="1 19" stroke-linecap="round"/>';
@@ -857,9 +873,18 @@ ${ORD.map(k=>HS[k]).join('\n')}
     <p class="gcount">Step ${st+1} of 3 · ${caps[st]}</p><h3>${esc(head)}</h3><p class="gcopy">${esc(copy)}</p><p class="gnote">${esc(note)}</p>
     <div class="btns"><button type="button" class="btn gnext" id="gNext">${st===2?'↻ Play It Again':'Next Step →'}</button><button type="button" class="btn ghost gnext" data-gprint>Print This Guide</button></div>
     <p class="gfoot">${who} · Examples only. ${who} will confirm your cake’s portions and supports.</p>`};
-  // Print all three steps, then put the page back.
-  const printAll=()=>{const s0=G0.step,P=[];for(let i=0;i<3;i++){G0.step=i;paint();P.push(box.innerHTML)}box.innerHTML=P.map(h=>`<div class="gpage">${h}</div>`).join('');addEventListener('afterprint',()=>{G0.step=s0;paint()},{once:true});print()};
-  box.addEventListener('click',e=>{if(e.target.closest('[data-gprint]')){printAll();return}const s=e.target.closest('[data-gstep]');if(s){G0.step=+s.dataset.gstep;paint();return}if(e.target.id==='gNext'){G0.step=(G0.step+1)%3;paint();return}if(e.target.id==='gPortion'){G0.small=!G0.small;paint()}});
+  // Dec 16, owner: guides were generic. One calm article per guide: every step on the page, numbered, with a small diagram or a quick fact.
+  const FACT={travel:['Flat Surface','Cool Air, No Sun','Two Hands, Level'],storing:['Out No More Than 2 Hours','Airtight, Cut Side Covered','Freezes About a Month']};
+  const INTRO={cutting:'Even pieces, every time. Three steps from a clear counter to a plate full of party slices.',sheet:'Clean strips first, then squares. Works for a 9×13, quarter or half sheet.',supports:'What is hiding inside a tiered cake, and what has to come out before anyone eats a slice.',travel:'From the pickup counter to your table without a single slide, melt or wobble.',storing:'How long a cake keeps, where it lives, and how to save the leftovers.'};
+  const paint=()=>{const keep=G0.step,steps=[];let tools='',title='',foot='';tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.guide===G0.kind)));
+   for(let i=0;i<3;i++){G0.step=i;paintOne();const t=document.createElement('div');t.innerHTML=box.innerHTML;if(!i){title=(t.querySelector('h2')||{}).textContent||'';tools=(t.querySelector('.gtools')||{outerHTML:''}).outerHTML;foot=(t.querySelector('.gfoot')||{innerHTML:''}).innerHTML}
+    steps.push({cap:(t.querySelector('.gsteps button:nth-child('+(i+1)+')')||{textContent:''}).textContent.replace(/^\d+\s*·\s*/,''),head:(t.querySelector('h3')||{textContent:''}).textContent,copy:(t.querySelector('.gcopy')||{textContent:''}).textContent,note:(t.querySelector('.gnote')||{textContent:''}).textContent,svg:(t.querySelector('svg')||{outerHTML:''}).outerHTML})}
+   G0.step=keep;const fx=FACT[G0.kind],note=steps[2].note;
+   box.innerHTML=`<header class="gh"><h2>${esc(title)}</h2><p class="gintro">${esc(INTRO[G0.kind]||'')}</p><p class="gmeta"><span>3 Steps</span><span>About 1 Minute</span><span>Printable</span></p></header>${tools}
+    <ol class="gl">${steps.map((p,i)=>`<li class="gi"><span class="gn" aria-hidden="true">${i+1}</span><div class="gb"><p class="gcap">${esc(p.cap)}</p><h3>${esc(p.head)}</h3><p class="gcopy">${esc(p.copy)}</p></div>${fx?`<div class="gfact"><span>Remember</span><b>${esc(fx[i])}</b></div>`:`<figure class="gfig">${p.svg}</figure>`}</li>`).join('')}</ol>
+    <p class="gnote">${esc(note)}</p><div class="btns"><button type="button" class="btn ghost gnext" data-gprint>Print This Guide</button></div><p class="gfoot">${foot}</p>`};
+  const printAll=()=>print();
+  box.addEventListener('click',e=>{if(e.target.closest('[data-gprint]')){printAll();return}if(e.target.id==='gPortion'){G0.small=!G0.small;paint()}});
   box.addEventListener('change',e=>{if(e.target.id==='gShape'){G0.shape=e.target.value;paint()}if(e.target.id==='gSheet'){G0.sheet=e.target.value;paint()}});
   tabs.forEach(b=>b.addEventListener('click',()=>{G0.kind=b.dataset.guide;G0.step=0;paint();try{history.replaceState(null,'',href({v:'guides',guide:G0.kind==='cutting'?'':G0.kind}))}catch{}}));
   paint()}
