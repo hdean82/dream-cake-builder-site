@@ -31,8 +31,9 @@ async function tokenCall(body: Record<string, string>) {
   return j;
 }
 // Until Canva releases the app (secret CANVA_RELEASED = 1), only our own accounts can connect, so nobody else is offered it.
+const OURS = ["hello@dreamcakebuilder.com", "hello+canvareview@dreamcakebuilder.com"]; // the Test Client, and the shop Canva's reviewer signs in to
 async function offered(user: any) {
-  if (env("CANVA_RELEASED") === "1" || user.email === "hello@dreamcakebuilder.com") return true;
+  if (env("CANVA_RELEASED") === "1" || OURS.includes(String(user.email || "").toLowerCase())) return true;
   return !!(await admin.from("site_admins").select("user_id").eq("user_id", user.id).maybeSingle()).data;
 }
 const CANVA_FILE = /^https:\/\/([a-z0-9-]+\.)*(canva\.com|canva-user-content\.com|canva\.cn|amazonaws\.com)\//;
