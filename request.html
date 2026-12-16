@@ -200,7 +200,7 @@ const F=()=>{const f=(info&&info.form)||{};const d={phone:{on:true,req:false},da
  let secs=Array.isArray(f.secs)?f.secs:[];if(!Array.isArray(info.questions))info.questions=[];const qs=info.questions;if(ff.theme.on&&!qs.some(q=>q.id==='f_theme'))qs.push({id:'f_theme',q:'Theme',type:'text',sec:'_cake',required:!!ff.theme.req});if(!f.v){secs=qs.length?[{id:'_old',title:'',mode:'always'}]:[];qs.forEach(q=>q.sec=q.sec||'_old')}
  return{...f,f:ff,secs}};
 // Before You Order box: the artist's note and policies, shown above the form.
-function bfoTx(t){const L=String(t||'').replace(/\*\*/g,'').split(/\n/);let o='',ul=false;L.forEach(l=>{const b=/^\s*[-•*]\s+/.test(l);if(b&&!ul){o+='<ul>';ul=true}if(!b&&ul){o+='</ul>';ul=false}o+=b?'<li>'+esc(l.replace(/^\s*[-•*]\s+/,''))+'</li>':esc(l)+'\n'});if(ul)o+='</ul>';return o.trim()}
+function bfoTx(t){const L=String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\*\*/g,'').split(/\n/).filter((l,i,A)=>l.trim()||(i>0&&A[i-1].trim()));let o='',ul=false;L.forEach(l=>{const b=/^\s*[-•*·]\s*/.test(l)&&l.trim().length>1;if(b&&!ul){o+='<ul>';ul=true}if(!b&&ul){o+='</ul>';ul=false}o+=b?'<li>'+esc(l.replace(/^\s*[-•*·]\s*/,''))+'</li>':esc(l)+'\n'});if(ul)o+='</ul>';return o.trim()}
 // Policies show below the form unless the artist picked "Above the Form" (Dec 15, owner). The note stays on top.
 function bfoHtml(b,where){if(!b)return '';const below=b.pos!=='top',note=String(b.note||'').trim(),pols=(b.pols||[]);
  const showNote=where==='top'&&note,showPols=below?where==='end':where==='top';
