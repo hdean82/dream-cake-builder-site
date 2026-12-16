@@ -40,7 +40,7 @@
     const text = (t, o = {}) => { const s = o.s || 10.5, lh = s * 1.42, x = o.x || M; font(s, o.b, o.c); pdf.splitTextToSize(clean(t), (o.w || IN - (x - M))).forEach(l => { need(lh); font(s, o.b, o.c); pdf.text(l, x, y + s); y += lh; }); };
     const rule = () => { need(14); pdf.setDrawColor('#ecdbe5'); pdf.setLineWidth(.7); pdf.line(M, y + 6, R, y + 6); y += 14; };
     const head = t => { need(44); y += 10; text(t, { s: 12.5, b: 1, c: hex }); y += 2; };
-    const rich = h => lines(h).forEach(l => { if (!l.t) { y += 6; return; } if (l.li) { need(15); font(10.5); pdf.text(l.li, M + 4, y + 10.5); text(l.t, { x: M + 20, b: l.b }); } else text(l.t, { b: l.b }); });
+    const rich = h => lines(h).forEach(l => { if (!l.t) { y += 6; return; } if (l.b) need(46); /* a heading stays with its text */ if (l.li) { need(15); font(10.5); pdf.text(l.li, M + 4, y + 10.5); text(l.t, { x: M + 20, b: l.b }); } else text(l.t, { b: l.b }); });
     const pair = (k, v, b) => { if (!v) return; need(16); font(10.5, b); pdf.text(clean(k), R - 190, y + 10.5); pdf.text(clean(v), R, y + 10.5, { align: 'right' }); y += 16; };
     if (/^data:image\/(png|jpeg|webp);base64,/.test(d.logo || '')) { try { const p = pdf.getImageProperties(d.logo), k = Math.min(150 / p.width, 46 / p.height); pdf.addImage(d.logo, M, y, p.width * k, p.height * k); y += p.height * k + 8; } catch (e) { /* the copy still works without the logo */ } }
     const top = y; text(d.biz || '', { s: 16, b: 1, w: IN - 180 }); text(d.contact || '', { s: 9.5, c: '#6b5566', w: IN - 180 });
