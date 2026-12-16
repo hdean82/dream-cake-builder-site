@@ -468,6 +468,23 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
   </div>
  </section>
 
+<!-- The 29-second video (Dec 16): made by tools/social/sitevid. Loaded whole, then played, because the host does not send videos in pieces and iPhones need that. -->
+<section class="onevid" aria-labelledby="ovT">
+<style>.onevid{padding:40px 0 10px}.onevid h2{text-align:center;max-width:none;margin:0 auto 6px}.onevid .lede{text-align:center;margin:0 auto 18px}.ovf{position:relative;max-width:960px;aspect-ratio:16/9;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid #f0cfe0;background:#fbe9f3}.ovf img,.ovf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.ovf video{opacity:0;transition:opacity .3s}.ovf.on video{opacity:1}.ovc{min-height:40px;margin-top:8px;text-align:center}.ovc button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #f0cfe0;background:#fff;color:#4a0f3c;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}@media(max-width:699px){.onevid{padding:30px 0 6px}.ovf{max-width:420px;aspect-ratio:4/5}}</style>
+<div class="wrap"><h2 id="ovT">From a Big Mess to One Sweet Place</h2><p class="lede">29 seconds. No spreadsheets were harmed.</p>
+<div class="ovf" id="ovf"><picture><source media="(max-width:699px)" srcset="assets/home/one-place-phone.webp"><img src="assets/home/one-place-wide.webp" width="1600" height="900" loading="lazy" alt="A short video: spreadsheets, sticky notes and texts turn into one list, 3D cakes, signed quotes, kinder payment emails, pricing, receipts and a website, all in Dream Cake Builder."></picture><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div><div class="ovc"><button type="button" id="ovb" hidden>❚❚ Pause</button></div></div>
+<script>(function(){var f=document.getElementById('ovf'),v=f.querySelector('video'),b=document.getElementById('ovb'),c=navigator.connection||{},calm=matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData,mine=calm,got=0,seen=0;
+function lab(){b.textContent=v.paused?'▶ Play':'❚❚ Pause'}
+function go(){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){b.hidden=false;lab()})}
+function load(){if(got)return;got=1;fetch('assets/home/one-place-'+(matchMedia('(max-width:699px)').matches?'phone':'wide')+'.mp4').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(x){v.src=URL.createObjectURL(new Blob([x],{type:'video/mp4'}));if(seen&&!mine)go();else if(!calm)v.load()}).catch(function(){got=0;b.hidden=true})}
+v.addEventListener('playing',function(){f.classList.add('on');b.hidden=false;lab()});v.addEventListener('pause',lab);
+b.addEventListener('click',function(){if(!v.src){mine=false;seen=1;load();return}if(v.paused){mine=false;go()}else{mine=true;v.pause()}});
+if(calm){b.hidden=false;b.textContent='▶ Play';return}
+if(!('IntersectionObserver'in window))return;
+new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){o.disconnect();load()}},{rootMargin:'500px 0px'}).observe(f);
+new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(!v.src)return;if(seen&&!mine)go();else if(!seen&&!v.paused)v.pause()},{threshold:.35}).observe(f)})()</script>
+</section>
+
 <section class="every" id="everything" aria-labelledby="evT">
   <div class="wrap">
    <p class="evkick">Everything in One Place</p>

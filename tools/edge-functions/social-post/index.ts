@@ -56,7 +56,7 @@ async function igPublish(row: any): Promise<string> {
     return String((await gcall(`/${IG()}/media_publish`, { creation_id: String(c.id) })).id);
   }
   const p: Record<string, string> = {};
-  if (row.video_url) { p.media_type = row.kind === "story" ? "STORIES" : "REELS"; p.video_url = row.video_url; if (row.kind !== "story") p.share_to_feed = "true"; }
+  if (row.video_url) { p.media_type = row.kind === "story" ? "STORIES" : "REELS"; p.video_url = row.video_url; if (row.kind !== "story") { p.share_to_feed = "true"; if (row.image_url) p.cover_url = row.image_url; } }
   else if (row.kind === "story") { p.media_type = "STORIES"; p.image_url = row.image_url; }
   else p.image_url = row.image_url;
   if (row.kind !== "story" && row.caption) p.caption = row.caption;
@@ -67,8 +67,26 @@ async function igPublish(row: any): Promise<string> {
 }
 
 const fcall = async (path: string, params: Record<string, string>) => gcall(path, params, "POST", await pageToken());
+// A video Story on Facebook: start, hand over the file's address, wait, then publish. It must never go through /videos, which puts it in the feed.
+async function fbVideoStory(url: string): Promise<string> {
+  const tok = await pageToken(), s = await fcall(`/${FB()}/video_stories`, { upload_phase: "start" });
+  const u = await fetch(s.upload_url, { method: "POST", headers: { Authorization: `OAuth ${tok}`, file_url: url }, signal: AbortSignal.timeout(60000) });
+  const j: any = await u.json().catch(() => ({}));
+  if (!u.ok || !j.success) throw new Error("story upload: " + (j?.debug_info?.message || j?.error?.message || u.status));
+  for (let i = 0; i < 15; i++) { // the upload has to finish before it can be published
+    const v = await gcall(`/${s.video_id}`, { fields: "status" }, "GET", tok), st = v.status || {};
+    if (st.video_status === "error" || st.uploading_phase?.status === "error" || st.processing_phase?.status === "error") throw new Error("Facebook could not process the story video");
+    if (st.uploading_phase?.status === "complete" || st.video_status === "ready") break;
+    await sleep(3000);
+  }
+  return String(s.video_id);
+}
 async function fbPublish(row: any): Promise<string> {
-  if (row.video_url) {
+  if (row.video_url && row.kind === "story") {
+    let vid = "";
+    try { vid = await fbVideoStory(row.video_url); } catch (e) { if (!row.image_url) throw e; } // nothing is public yet, so the still Story can take its place
+    if (vid) { const f = await fcall(`/${FB()}/video_stories`, { upload_phase: "finish", video_id: vid }); return String(f.post_id || vid); }
+  } else if (row.video_url) {
     const j = await fcall(`/${FB()}/videos`, { file_url: row.video_url, description: row.caption || "" });
     return String(j.id);
   }
