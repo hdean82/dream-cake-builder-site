@@ -694,7 +694,7 @@
   {
    "id": "social-carousel",
    "q": "How Do I Show My Instagram, TikTok or Facebook Posts on My Website?",
-   "a": "Open Your Website in Orders, tap Edit My Website, and under Add a Section pick Social Media Carousel. Type your Instagram, TikTok or Facebook username and tick Show My Newest Posts. Your newest posts then show on your home page by themselves, so there is nothing to update. You can also pick certain posts: in the app tap Share, then Copy Link, paste it in and tap Add Post (up to 12, and YouTube and Pinterest work too). Use the arrows to move the section up or down, then tap Save to My Website. Instagram and TikTok accounts need to be public, and Facebook needs to be a Page, not a personal profile.",
+   "a": "Open Your Website in Orders, tap Edit My Website, and under Add a Section pick Social Media Carousel. Type your Instagram, TikTok or Facebook username and tick Show My Newest Posts. Your newest posts then show on your home page by themselves, so there is nothing to update. You can also pick certain posts: in the app tap Share, then Copy Link, paste it in and tap Add Post (up to 12, and YouTube and Pinterest work too). Layout lets you show them as a Carousel, a Grid or One Big Post at a Time. Use the arrows to move the section up or down, then tap Save to My Website. Instagram and TikTok accounts need to be public, and Facebook needs to be a Page, not a personal profile.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
