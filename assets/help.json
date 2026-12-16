@@ -1009,7 +1009,7 @@
   {
    "id": "tastings",
    "q": "Can Customers Book a Tasting or Consultation?",
-   "a": "Yes. Open Tastings in the menu, pick what customers can book (Cake Tasting, Design Consultation or both) with the length, fee and a note, set the days and hours you're free, then tap Turn On Booking. Copy your booking link from the side and share it. Customers pick an open time on that page, and blocked days on your Calendar stay closed. New bookings show on Tastings and on Today, where you can Confirm, Cancel, mark them Done or Start a Quote with their details filled in. The fee is shown to the customer but not charged online, so collect it at the tasting.",
+   "a": "Yes. Open Tastings in the menu, pick what customers can book (Cake Tasting, Design Consultation or both) with the length, fee and a note, set the days and hours you're free, then tap Turn On Booking. Copy your booking link from the side and share it. Customers pick an open time on that page, and blocked days on your Calendar stay closed. New bookings show on Tastings and on Today, where you can Confirm, Cancel, mark them Done or Start a Quote with their details filled in. The fee is shown to the customer but not charged online, so collect it at the tasting. Under How It Works you can offer a Take-Home Box (Pickup) instead of a visit, or let the customer choose; pickup bookings are marked Take-Home Box Pickup in your list.",
    "go": {
     "label": "Open Tastings",
     "href": "/shop#tastings"

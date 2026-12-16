@@ -57,7 +57,7 @@ const dFmt=(k,o)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',Object.ass
 const mn=t=>{const[h,m]=String(t).split(':');return(+h)*60+(+m||0)};
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const t12=m=>{const h=Math.floor(m/60),x=m%60;return((h+11)%12+1)+(x?':'+String(x).padStart(2,'0'):'')+' '+(h<12?'AM':'PM')};
-let I=null,S={kind:'',day:'',at:'',show:12,busy:false,err:'',done:null};
+let I=null,S={kind:'',how:'visit',day:'',at:'',show:12,busy:false,err:'',done:null};
 
 function slots(day){const k=I.kinds[S.kind];if(!k)return[];const dc=(I.days||{})[String(dow(day))];if(!dc||!dc.on||!dc.f||!dc.t)return[];
  if((I.off||[]).includes(day))return[];const f=mn(dc.f),t=mn(dc.t),out=[],now=day===I.today?mn(I.now):-1;
@@ -72,20 +72,21 @@ function look(L){if(!L)return;const r=document.documentElement.style,ok=c=>/^#[0
  if(L.corner==='square')r.setProperty('--r','2px')}
 
 function draw(){
- if(S.done){const x=S.done,k=I.kinds[S.kind]||{};app.innerHTML=`<h1>You're Booked!</h1><p class="lead">${esc(I.business)} has your ${esc(x.name||'appointment')} on <b>${esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(x.at)))}</b>.</p>
+ if(S.done){const x=S.done,k=I.kinds[S.kind]||{};app.innerHTML=`<h1>You're Booked!</h1><p class="lead">${esc(I.business)} has your ${esc(x.name||'appointment')}${x.how==='pickup'?' (take-home box)':''} ${x.how==='pickup'?'ready for pickup':'on'} <b>${esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(x.at)))}</b>.</p>
   <div class="box" style="margin-top:14px">${+x.fee?`<p style="margin:0 0 8px">Fee: <b>${money(x.fee)}</b></p>`:''}${k.note?`<p style="margin:0 0 8px;white-space:pre-wrap">${esc(k.note)}</p>`:''}<p style="margin:0">They'll be in touch at your email if anything needs to change.</p></div>
   <p style="margin:14px 0 0"><button class="btn out" id="ics">Add to My Calendar</button></p>${brand()}`;
   $('ics').onclick=()=>{const st=x.day.replace(/-/g,'')+'T'+x.at.replace(':','')+'00',en=x.day.replace(/-/g,'')+'T'+hm(mn(x.at)+(+x.mins||30)).replace(':','')+'00';
    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dream Cake Builder//Booking//EN','BEGIN:VEVENT','UID:'+x.id+'@dreamcakebuilder.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+(x.name||'Appointment').replace(/[,;\n]/g,' ')+' with '+String(I.business).replace(/[,;\n]/g,' '),'END:VEVENT','END:VCALENDAR'].join('\r\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='appointment.ics';a.click()};return}
  const ks=Object.entries(I.kinds).sort((a,b)=>a[0]===b[0]?0:a[0]==='t'?-1:1);if(!S.kind&&ks.length===1)S.kind=ks[0][0];
- const k=I.kinds[S.kind],days=S.kind?openDays():[],ts=S.day?slots(S.day):[];
+ const k=I.kinds[S.kind],days=S.kind?openDays():[],ts=S.day?slots(S.day):[];const hw=!k?'visit':k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit',pk=hw==='pickup';
  if(S.day&&!days.includes(S.day)){S.day='';S.at=''}
  let h=`<h1>Book With ${esc(I.business)}</h1><p class="lead">Pick a time that works for you. It takes about a minute.</p>`;
  h+=`<h2>What Would You Like?</h2><div class="kinds">${ks.map(([id,x])=>`<button type="button" class="kind${S.kind===id?' on':''}" data-k="${id}"><b>${esc(x.name||(id==='c'?'Consultation':'Tasting'))}</b><span>${x.mins} minutes${+x.fee?' · '+money(x.fee):' · Free'}</span>${x.note?`<span style="margin-top:4px;white-space:pre-wrap">${esc(x.note)}</span>`:''}</button>`).join('')}</div>`;
- if(k){h+=`<h2>Pick a Day</h2>`;h+=days.length?`<div class="grid">${days.slice(0,S.show).map(d=>`<button type="button" class="pick${S.day===d?' on':''}" data-d="${d}">${esc(dFmt(d,{weekday:'short'}))}<small>${esc(dFmt(d,{month:'short',day:'numeric'}))}</small></button>`).join('')}</div>${days.length>S.show?`<button type="button" class="more" id="more">Show More Days</button>`:''}`:`<p class="empty">No open times right now. Please check back soon.</p>`}
- if(S.day){h+=`<h2>Pick a Time</h2><div class="grid">${ts.map(t=>`<button type="button" class="pick${S.at===hm(t)?' on':''}" data-t="${hm(t)}">${esc(t12(t))}</button>`).join('')}</div>`}
- if(S.at){h+=`<h2>Your Details</h2><form class="box" id="f" novalidate><p class="sum">${esc(k.name||'Appointment')} · ${esc(dFmt(S.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(S.at)))}</p>
+ if(k&&k.how==='both'){h+=`<h2>How Would You Like It?</h2><div class="kinds"><button type="button" class="kind${S.how==='visit'?' on':''}" data-h="visit"><b>Visit the Shop</b><span>Taste it in person</span></button><button type="button" class="kind${S.how==='pickup'?' on':''}" data-h="pickup"><b>Take-Home Box</b><span>Pick it up and taste at home</span></button></div>`}
+ if(k){h+=`<h2>${pk?'Pick a Pickup Day':'Pick a Day'}</h2>`;h+=days.length?`<div class="grid">${days.slice(0,S.show).map(d=>`<button type="button" class="pick${S.day===d?' on':''}" data-d="${d}">${esc(dFmt(d,{weekday:'short'}))}<small>${esc(dFmt(d,{month:'short',day:'numeric'}))}</small></button>`).join('')}</div>${days.length>S.show?`<button type="button" class="more" id="more">Show More Days</button>`:''}`:`<p class="empty">No open times right now. Please check back soon.</p>`}
+ if(S.day){h+=`<h2>${pk?'Pick a Pickup Time':'Pick a Time'}</h2><div class="grid">${ts.map(t=>`<button type="button" class="pick${S.at===hm(t)?' on':''}" data-t="${hm(t)}">${esc(t12(t))}</button>`).join('')}</div>`}
+ if(S.at){h+=`<h2>Your Details</h2><form class="box" id="f" novalidate><p class="sum">${esc(k.name||'Appointment')}${pk?' (Take-Home Box Pickup)':''} · ${esc(dFmt(S.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(S.at)))}</p>
   <div class="two"><label class="field">First Name<input id="fn" autocomplete="given-name" maxlength="60" required></label><label class="field">Last Name<input id="ln" autocomplete="family-name" maxlength="60" required></label></div>
   <label class="field">Email<input id="em" type="email" autocomplete="email" maxlength="120" required></label>
   <label class="field">Phone (Optional)<input id="ph" type="tel" autocomplete="tel" maxlength="30"></label>
@@ -95,6 +96,7 @@ function draw(){
  const keep=S.at&&$('fn')?['fn','ln','em','ph','nt'].reduce((o,i)=>(o[i]=$(i).value,o),{}):null;
  app.innerHTML=h;if(keep)Object.entries(keep).forEach(([i,v])=>{if($(i))$(i).value=v});
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.kind=b.dataset.k;S.day='';S.at='';S.err='';draw()});
+ app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.how=b.dataset.h;S.err='';draw()});
  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.day=b.dataset.d;S.at='';S.err='';draw()});
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.at=b.dataset.t;S.err='';draw();const f=$('f');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})});
  if($('more'))$('more').onclick=()=>{S.show+=12;draw()};
@@ -102,9 +104,10 @@ function draw(){
   if(!v('fn')||!v('ln')){S.err='Please add your first and last name.';return draw()}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('em'))){S.err='Please check your email address.';return draw()}
   S.busy=true;S.err='';draw();
-  try{S.done=await rpc('shop_book',{p_slug:slug,p:{kind:S.kind,day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:v('nt')}});S.busy=false;draw();scrollTo(0,0)}
+  try{S.done=await rpc('shop_book',{p_slug:slug,p:{kind:S.kind,how:hw0(),day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:v('nt')}});S.busy=false;draw();scrollTo(0,0)}
   catch(err){S.busy=false;S.err=err.message;try{I=await rpc('shop_book_info',{p_slug:slug})||I}catch{}draw()}};
 }
+const hw0=()=>{const k=I.kinds[S.kind]||{};return k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit'};
 const brand=()=>`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
 (async()=>{if(!slug){app.innerHTML='<p class="empty">This booking link is missing its shop name.</p>';return}
  try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
