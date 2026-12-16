@@ -209,7 +209,7 @@
   {
    "id": "studio-tiers",
    "q": "How Do I Add, Remove Or Resize Tiers?",
-   "a": "In the Studio, open the Tiers tab. Use the plus and minus next to Tiers to add or remove one, or Add Tier on Top and Duplicate Tier. Select a tier in the list, or tap it on the cake, to change its size and shape.",
+   "a": "In the Studio, open the Tiers tab. Use the plus and minus next to Tiers to add or remove one, or Add Tier on Top and Duplicate Tier. Select a tier in the list, or tap it on the cake, to change its size and shape. Shapes are round, square, sheet, hexagon, heart, petal and oval.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -241,7 +241,7 @@
   {
    "id": "studio-decor",
    "q": "How Do I Add Decorations Or A Topper?",
-   "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. Tap it on the cake to move, turn or resize it. For your own topper, use Custom Topper or Charm: upload a PNG with a transparent background and enter its real size.",
+   "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. To move one, tap it on the cake first, then drag it. The edit bar also turns, resizes, copies, groups and deletes it. For your own topper, use Custom Topper or Charm: upload a PNG with a transparent background and enter its real size.",
    "go": {
     "label": "Open the Decor Tab",
     "tab": "decor"
@@ -252,7 +252,7 @@
   {
    "id": "studio-message",
    "q": "How Do I Put Writing Or A Picture On The Cake?",
-   "a": "Open the Images tab. Piped Message adds script lettering to the front of a tier, with a choice of lettering styles and which tier it sits on. Pictures on the Cake prints a photo or design onto a tier, and Name Plaque keeps long names readable.",
+   "a": "Open the Images tab. Piped Message adds piped lettering on the front of a tier or on top of the cake: choose On the Front or On Top, then the lettering style and color. Tap Add a Line for a second line. Pictures on the Cake prints a photo or design onto a tier, and Name Plaque keeps long names readable.",
    "go": {
     "label": "Open the Images Tab",
     "tab": "msg"
@@ -357,7 +357,7 @@
   {
    "id": "design-update",
    "q": "I Changed A Design After I Sent It. What Now?",
-   "a": "Change the design in the Studio and press Send For Review again. That updates the same link, so your customer does not need a new one, and they are asked to approve again.",
+   "a": "Change the design in the Studio, tap Send at the top, then Review Link to send it again. That updates the same link, so your customer does not need a new one, and they are asked to approve again.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
@@ -1346,6 +1346,86 @@
    },
    "guide": "movein",
    "cat": "start"
+  },
+  {
+   "id": "studio-sheet",
+   "q": "Can I Make A Sheet Cake In The Studio?",
+   "a": "Yes. In the Tiers tab, open Shape and choose Sheet. Under Size pick Quarter 9×13, 11×16, Half 12×18 or Full 18×26. It gets a rectangular board, and you can put writing on top from the Images tab. A sheet can also be the bottom tier with round tiers stacked on it. For a head start, open Themes and tap Sheet Cakes.",
+   "go": {
+    "label": "Open the Tiers Tab",
+    "tab": "tiers"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-themes",
+   "q": "Where Are The Ready-Made Cake Designs?",
+   "a": "Tap Themes at the top of the Studio (on a phone it is in the menu button). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. Undo takes you back to the cake you had.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-template",
+   "q": "How Do I Reuse A Cake For A New Customer?",
+   "a": "Open your Cake Box in the Studio, find the cake and choose Use as Template. You get a copy with the same design and flavors. The last customer's name, contact details, date, allergies and notes are left out, and the original cake stays as it was.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-code",
+   "q": "Can I Send A Cake Design To Another Artist?",
+   "a": "Yes. In the Studio open your Cake Box and tap the button that copies this design's code, then send the code in a message. They paste it into their own Cake Box to open the cake. Customer details are never part of the code. Your own uploaded pictures and 3D toppers may not come along.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-backup",
+   "q": "What Does A Studio Backup Save?",
+   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Business Settings under Your Data.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "cutting-guide",
+   "q": "Is There A Cutting Guide I Can Print For The Venue?",
+   "a": "Yes. In the Studio tap Summary, then How to Cut This Cake. Every tier gets a picture, the steps and how many slices it makes, for round, square and sheet tiers. Tap Print to print it or save it as a PDF. Party or wedding slices follow the choice in the Summary.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "order-sheet",
+   "q": "How Do I Print A Cake For My Kitchen?",
+   "a": "In the Studio tap Summary, then Order Sheet. The PDF lists each tier from the top down with size, frosting, colors, decorations, flavors and fillings, plus allergies in red, estimated batter and frosting, writing and notes. When a design is sent to an order, the same details are in that order's production notes.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-to-order",
+   "q": "How Do I Put My Studio Design On An Order?",
+   "a": "In the Studio tap Send, then Send to Quote. Start a new quote with it, or pick a quote or order the customer already has. The picture, sizes, shapes and kitchen notes go with it, and the suggested price is a starting point you can change. If you change the cake later, send it again to update the same order.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
   }
  ]
 }
