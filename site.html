@@ -262,7 +262,13 @@ html.st-classic .pagehead .wrap{align-items:center}
 .sheet .gcount{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--actx);text-transform:uppercase}
 .sheet .gnote{background:var(--band);border:1px solid var(--line);border-radius:var(--rs);padding:12px 14px;font-size:15px}
 .sheet .gcopy{color:var(--muted)}
-.sheet .gfoot{font-size:12.5px;color:var(--muted)}.gpage{break-inside:avoid}.gpage+.gpage{margin-top:18px}.gpage+.gpage h2,.gpage:not(:last-child) .gfoot,.gpage:not(:last-child) .gnote{display:none}@media print{.gpage .stage{max-width:300px}}
+.sheet .gfoot{font-size:12.5px;color:var(--muted)}.gpage{break-inside:avoid}.gpage+.gpage{margin-top:18px}.gpage+.gpage h2,.gpage:not(:last-child) .gfoot,.gpage:not(:last-child) .gnote{display:none}@media print{.annbar{display:none!important}
+ /* Dec 15, owner: printed guides were one big step per half page. Now picture beside words, all steps on one page. */
+ .gpage{display:grid;grid-template-columns:150px 1fr;column-gap:22px;align-items:start;break-inside:avoid;page-break-inside:avoid;padding:10px 0;border-bottom:1px solid #eee}
+ .gpage>*{grid-column:2}.gpage>h2{grid-column:1/-1;font-size:22px;margin:0 0 8px}.gpage+.gpage>h2,.gpage .btns,.gpage .gfoot{display:none!important}
+ .gpage .stage{grid-column:1;grid-row:2/span 5;max-width:150px!important;margin:0}.gpage .stage svg{width:100%;height:auto}
+ .gpage h3{margin:2px 0 4px;font-size:16px}.gpage .gcount{margin:0}.gpage .gcopy,.gpage .gnote{margin:0 0 4px;font-size:12.5px}
+ .gpage:last-of-type .gfoot{display:block!important;grid-column:1/-1}}
 @media print{.top,.ann,.foot,.ctaband,.signup,.gtabs,.pagehead,.gsteps,.gtools,.gnext{display:none!important}.sheet{border:0}}
 .shots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media (min-width:700px){.shots{grid-template-columns:repeat(4,1fr);gap:16px}}
 .shots button{border:1px solid var(--line);padding:0;background:var(--card);border-radius:var(--rs);overflow:hidden;cursor:zoom-in}.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
@@ -839,7 +845,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
 .demoform{padding:28px 22px;border:1px dashed var(--line,#e3cfd8);border-radius:var(--rs,8px);text-align:center;background:var(--card,#fff)}.demoform h3{font-family:var(--hfont);font-size:26px;margin:4px 0 8px}.demoform p{max-width:520px;margin:0 auto 16px}
 @media(max-width:600px){.demobar{flex-wrap:nowrap;gap:6px;padding:6px 6px 6px 10px;bottom:8px;font-size:12px}.demobar span.t b{display:block}.demobar span.t span{display:none}.demobar a,.demobar button{padding:7px 9px;font-size:12px;white-space:nowrap}}`;document.head.appendChild(st);
  const TN={boutique:'Boutique (Blush & Gold)',classic:'Classic',editorial:'Editorial (Big Photo)',soft:'Soft (Tinted Bands)',modern:'Modern (Bold & Bright)',whimsy:'Whimsy (Sprinkles)',rustic:'Rustic (Warm & Cozy)',minimal:'Minimal (Clean & Quiet)',luxe:'Luxe (Black & Gold)',pastel:'Pastel (Candy Colors)'};
- const HM=[['','Template’s Choice'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Full Photo'],['center','Centered Words'],['mosaic','Photo Collage'],['text','Words Only']];
+ const HM=[['','Template Default'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Full Photo'],['center','Centered Words'],['mosaic','Photo Collage'],['text','Words Only']];
  const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','DM Serif Display','Great Vibes','Pacifico','Fredoka','Quicksand','Jost','Inter','Nunito','Poppins','Montserrat'];
  const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('');
  const bar=document.createElement('div');bar.className='demobar';bar.innerHTML='<span class="t">✨ <b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><button type="button" id="demoTry">🎨 Try It</button><a class="go" href="https://www.dreamcakebuilder.com/beta#apply">Join the Beta →</a>';
@@ -848,12 +854,12 @@ if(typeof DEMO!=='undefined'&&DEMO){
   <label for="dColor">Main Color</label><div style="display:flex;gap:6px;flex-wrap:wrap">${['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#c0392b','#1d1d1f'].map(c=>`<button type="button" data-dc="${c}" aria-label="${c?'Color '+c:'Template color'}" style="width:30px;height:30px;padding:0;border-radius:6px;cursor:pointer;border:2px solid ${(DS.color||'')===c?'#2e1a26':'#e3cfd8'};background:${c||'linear-gradient(135deg,#fff 45%,#e3cfd8 45%)'}"></button>`).join('')}</div>
   <label for="dTpl">Template</label><select id="dTpl">${opt(Object.entries(TN),DS.tpl||'boutique')}</select>
   <label for="dHero">Top of the Home Page</label><select id="dHero">${opt(HM,DS.hero)}</select>
-  <label for="dHf">Heading Font</label><select id="dHf">${opt(FN.map(f=>[f,f||'Template’s Choice']),DS.hf)}</select>
-  <label for="dBf">Text Font</label><select id="dBf">${opt(FN.map(f=>[f,f||'Template’s Choice']),DS.bf)}</select>
-   <label for="dHead">Header</label><select id="dHead">${opt([['','Template’s Choice'],['center','Name Centered, Menu Below'],['bold','Colored Header Bar'],['menu','Menu Button Only']],DS.head)}</select>
-   <label for="dGal">Gallery Photos</label><select id="dGal">${opt([['','Template’s Choice'],['square','Square Tiles'],['natural','Natural Shapes'],['large','Big Photos'],['tight','Photo Wall']],DS.gal)}</select>
-   <label for="dHph">Home Page Photo Style</label><select id="dHph">${opt([['','Template’s Choice'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.hph)}</select>
-   <label for="dAph">About Photo Style</label><select id="dAph">${opt([['','Template’s Choice'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.aph)}</select>
+  <label for="dHf">Heading Font</label><select id="dHf">${opt(FN.map(f=>[f,f||'Template Default']),DS.hf)}</select>
+  <label for="dBf">Text Font</label><select id="dBf">${opt(FN.map(f=>[f,f||'Template Default']),DS.bf)}</select>
+   <label for="dHead">Header</label><select id="dHead">${opt([['','Template Default'],['center','Name Centered, Menu Below'],['bold','Colored Header Bar'],['menu','Menu Button Only']],DS.head)}</select>
+   <label for="dGal">Gallery Photos</label><select id="dGal">${opt([['','Template Default'],['square','Square Tiles'],['natural','Natural Shapes'],['large','Big Photos'],['tight','Photo Wall']],DS.gal)}</select>
+   <label for="dHph">Home Page Photo Style</label><select id="dHph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.hph)}</select>
+   <label for="dAph">About Photo Style</label><select id="dAph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.aph)}</select>
    <label for="dPat">Background Pattern</label><select id="dPat">${opt([['','None'],['dots','Polka Dots'],['sprinkles','Sprinkles'],['stripes','Stripes'],['gingham','Gingham'],['hearts','Hearts']],DS.pat)}</select>
   <div class="row"><button type="button" id="dReset">Start Over</button><button type="button" id="dClose">Close</button></div>`;
  document.body.append(bar,pn);
