@@ -16,9 +16,12 @@
 .pair.wipe:has(input:focus-visible){outline:3px solid #c12c7e;outline-offset:3px}
 .cmphint{text-align:center;font-size:13.5px;color:#79536e;margin:10px 0 0}
 /* Home redesign preview: quick links under the top line (square-ish, not pills) */
-.hfeat{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-width:560px}
-.hfeat a{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border:1px solid #f1dbe7;border-radius:8px;background:#fff;color:var(--rose-ink);text-decoration:none;font-size:14px}
-.hfeat a b{font-weight:500}
+.hfeat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px;max-width:620px}
+@media(min-width:700px){.hfeat{grid-template-columns:repeat(3,1fr)}}
+.hfeat a{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:11px 12px;border:1px solid #f1dbe7;border-radius:8px;background:#fff;color:var(--rose-ink);text-decoration:none;min-height:60px}
+.hfeat a svg{grid-row:1/span 2;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.hfeat a b{font-weight:600;font-size:14px;line-height:1.2}
+.hfeat a small{font-size:12px;line-height:1.25;color:#8a6a7c}
 .hfeat a:hover{border-color:#e58fb9;background:#fff6fa}
 .evkick{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c12c7e}
 .evc{scroll-margin-top:80px;display:flex;flex-direction:column}
@@ -453,7 +456,7 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <a class="soon bsoon" href="beta#apply"><i></i>We Need Beta Artists · <b>Join Us</b></a>
     <h1>Your whole cake business in one sweet place.</h1>
     <p class="lede">Design cakes in 3D, get approvals and deposits, run every order, keep your books and build your own website. Made for cake artists, on any phone.</p>
-    <nav class="hfeat" aria-label="What it does"><a href="#ev-design"><b>3D Design</b></a><a href="#ev-orders"><b>Orders &amp; Payments</b></a><a href="#ev-menu"><b>Menu &amp; Recipes</b></a><a href="#ev-money"><b>Bakery Books</b></a><a href="#ev-web"><b>Your Website</b></a><a href="#ev-help"><b>AI Helpers</b></a></nav>
+    <nav class="hfeat" aria-label="What it does"><a href="#ev-design"><svg viewBox="0 0 24 24"><path d="M5 20h14M7 20v-5h10v5M9 15v-4h6v4M11 11V8h2v3M12 8V5"/></svg><b>3D Design</b><small>Show them the cake</small></a><a href="#ev-orders"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Orders &amp; Payments</b><small>Quotes and deposits</small></a><a href="#ev-menu"><svg viewBox="0 0 24 24"><path d="M6 4v7a2 2 0 0 0 2 2v7M10 4v7M8 4v7M16 20V4c-2 1-3 4-3 8h3"/></svg><b>Menu &amp; Recipes</b><small>Prices and costs</small></a><a href="#ev-money"><svg viewBox="0 0 24 24"><path d="M5 5h11a3 3 0 0 1 3 3v11H8a3 3 0 0 1-3-3zM9 9h6M9 13h4"/></svg><b>Bakery Books</b><small>Money in and out</small></a><a href="#ev-web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.500 0 17M12 3.5c-2.5 2.5-2.5 14.500 0 17"/></svg><b>Your Website</b><small>Gallery and order form</small></a><a href="#ev-help"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H11l-4 4v-4H5z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><b>AI Helpers</b><small>Piper and friends</small></a></nav>
     <div class="hcta"><a class="btn primary" href="beta#apply">★ Become a Beta Artist</a><a class="btn" href="studio.html">Try the Studio Free</a></div>
     <p class="alt">The Studio runs in your web browser on any phone or computer, with a free 15-minute preview and nothing to download. Not ready to join? <a href="#launch-list" data-open-news>Get launch news by email</a>.</p>
    </div>
