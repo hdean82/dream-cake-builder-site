@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}.startp{margin:8px 0 0;font-size:15px;color:var(--ink,#3b2a33)}.startp b{color:var(--accent,#c2185b)}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Request a Cake · Dream Cake Builder</title>
 <meta name="description" content="Tell us about your celebration and request a custom cake.">
@@ -240,7 +241,7 @@ function form(){
   return `<div class="rsec" data-sec="${esc(s.id)}" data-mode="${esc(s.mode)}"${s.mode==='delivery'&&handoff()!=='Delivery'?' hidden':''}>${s.title?`<h2 class="sh">${esc(s.title)}</h2>`:''}${tp}${list.map(qField).join('')}</div>`};
  const picks=c.secs.filter(s=>s.mode==='pick'),other=c.secs.filter(s=>s.mode!=='pick');
  app.innerHTML=`${cover}${head}${flogo}${(()=>{const W=k=>!WEB()?true:LK[k]===undefined?LK.heading!==false:LK[k]!==false,sL=c.eyebrowOn!==false&&W('label'),sH=W('heading')&&c.headingOn!==false,sI=W('intro')&&c.introOn!==false;return `<div class="rtop"${!sL&&!sH&&!sI&&!c.instr?' hidden':''} style="text-align:${c.align==='center'?'center':'left'}">${sL?`<span class="eyebrow">${esc(c.eyebrow||'Cake Request')}</span>`:''}${sH?`<h1>${esc(c.title||`Order a cake from ${info.business}`)}</h1>`:''}
- ${sI?`<p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>`:''}${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}</div>`})()}
+ ${sI?`<p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>`:''}${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}${c.startp&&+c.startp.n>0?`<p class="startp">${esc(String(c.startp.t||'').trim()||'Custom cakes start at')} <b>$${(+c.startp.n).toLocaleString('en-US',{minimumFractionDigits:+c.startp.n%1?2:0,maximumFractionDigits:2})}</b></p>`:''}</div>`})()}
  ${bfoHtml(c.bfo,'top')}
  <form id="rf" novalidate>
   <h2 class="sh" data-sh="details">${esc(TW('details','Your Details'))}</h2>
