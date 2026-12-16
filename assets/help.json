@@ -794,16 +794,16 @@
    "cat": "kitchen"
   },
   {
-  "id": "what-to-charge",
-  "q": "What Should I Charge For A Cake?",
-  "a": "Open Baker's Tools and use What Should I Charge? at the top. Piper asks five quick questions: the tier sizes and slice size (so she can count servings), what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see a price per serving, the cost per serving, the true cost and a suggested price for the whole cake. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
-  "go": {
+   "id": "what-to-charge",
+   "q": "What Should I Charge For A Cake?",
+   "a": "Open Baker's Tools and use What Should I Charge? at the top. Piper asks five quick questions: the tier sizes and slice size (so she can count servings), what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see a price per serving, the cost per serving, the true cost and a suggested price for the whole cake. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
+   "go": {
     "label": "Open Baker's Tools",
     "href": "/shop#tools"
+   },
+   "cat": "money"
   },
-  "cat": "money"
-},
-{
+  {
    "id": "bakers-tools",
    "q": "Are There Calculators For Servings And Pan Sizes?",
    "a": "Yes, in Baker's Tools. It has a servings calculator by tier size, a serving chart you can show clients, a pan size converter that scales a recipe from one pan to another by volume, a volume-to-weight converter for common ingredients, a quick price estimate for phone calls, and an overheads and pricing calculator. Everything updates as you type.",
@@ -820,6 +820,26 @@
    "go": {
     "label": "Open Baker's Tools",
     "href": "/shop#tools"
+   },
+   "cat": "kitchen"
+  },
+  {
+   "id": "rentals",
+   "q": "How Do I Keep Track of Cake Stands and Other Rentals?",
+   "a": "Open the order and go to the Kitchen tab. In Rentals & Returns, type the item (like Cake Stand or Pillars), the date it's due back and any deposit, then tap Add. It saves right away. Tap Returned when it comes back. Rentals due back within 3 days, or overdue, show on Today. The deposit is only tracked there; it isn't added to the order total.",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   },
+   "cat": "kitchen"
+  },
+  {
+   "id": "time-tracker",
+   "q": "Can I Time How Long a Cake Takes Me?",
+   "a": "Yes. Open the order, go to the Kitchen tab and tap Start Timer in Time on This Cake. Tap Stop Timer when you take a break; the time adds up. You can also add hours by hand. Once a few cakes are timed, What Should I Charge? in Baker's Tools offers your real average hours.",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
    },
    "cat": "kitchen"
   },
@@ -906,6 +926,16 @@
    "cat": "setup"
   },
   {
+   "id": "starting-price",
+   "q": "Can I Show a Starting Price on My Order Form?",
+   "a": "Yes, and it's off until you turn it on. Go to Order Form, then Fields, open Top of the Form and then Starting Price. Tick Show a Starting Price on My Form, type the price and, if you like, your own words before it (like Wedding cakes start at). Customers see one short line under your heading.",
+   "go": {
+    "label": "Open Order Form",
+    "href": "/shop#reqform"
+   },
+   "cat": "setup"
+  },
+  {
    "id": "piper-write",
    "q": "Can Penny (Piper's Friend) Write My Customer Emails?",
    "a": "Yes. Open an order, tap Email to open the message, and use Write It With Penny at the top (Penny is Piper's writing friend, part of our AI helper). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Penny only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send. Before she writes, Penny checks which emails you already sent that customer and whether they have ordered before, so a second reminder reads like a gentle follow-up instead of a copy of the first. A short note under her box says what she noticed. She never sends anything herself.",
@@ -962,6 +992,16 @@
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "tastings",
+   "q": "Can Customers Book a Tasting or Consultation?",
+   "a": "Yes. Open Tastings in the menu, pick what customers can book (Cake Tasting, Design Consultation or both) with the length, fee and a note, set the days and hours you're free, then tap Turn On Booking. Copy your booking link from the side and share it. Customers pick an open time on that page, and blocked days on your Calendar stay closed. New bookings show on Tastings and on Today, where you can Confirm, Cancel, mark them Done or Start a Quote with their details filled in. The fee is shown to the customer but not charged online, so collect it at the tasting.",
+   "go": {
+    "label": "Open Tastings",
+    "href": "/shop#tastings"
    },
    "cat": "orders"
   },
