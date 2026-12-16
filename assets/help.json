@@ -786,7 +786,7 @@
   {
   "id": "what-to-charge",
   "q": "What Should I Charge For A Cake?",
-  "a": "Open Baker's Tools and use What Should I Charge? at the top. Piper asks four quick questions: what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see the true cost and a suggested price. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
+  "a": "Open Baker's Tools and use What Should I Charge? at the top. Piper asks five quick questions: the tier sizes and slice size (so she can count servings), what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see a price per serving, the cost per serving, the true cost and a suggested price for the whole cake. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
   "go": {
     "label": "Open Baker's Tools",
     "href": "/shop#tools"
