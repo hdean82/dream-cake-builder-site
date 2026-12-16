@@ -113,14 +113,6 @@ body.hp{background-color:#fffaf9}
 .hp main>section:not(.hero):not(.final){padding-bottom:calc(var(--pad) + 44px)}
 @media(max-width:700px){.hp main>section:not(.hero){border-radius:32px 32px 0 0;margin-top:-30px}}
 /* hero: a peek at the Studio */
-.bpop .top img{display:block!important;width:124px!important;height:124px!important;margin:0 auto!important}
-/* The big mascot (Dec 16): drag to spin, tap for a reaction. assets/dcb-mascot.js swaps the picture for the live 3D model. */
-.bigm{position:relative;z-index:3;width:270px;aspect-ratio:1;justify-self:center;order:-6;margin:-18px 0 -6px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:-6px;border-radius:24px}.bigm.grab{cursor:grabbing}
-.bigm::before{content:"";position:absolute;left:30%;right:30%;bottom:5%;height:6%;border-radius:50%;background:#4b103d;opacity:.16;filter:blur(7px)}
-.bigm img{position:absolute;left:10.5%;top:13.5%;width:79%;height:79%;pointer-events:none}.bigm canvas{position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;opacity:0}.bigm[data-live] canvas{opacity:1}.bigm[data-live] img{opacity:0}
-.bm-say{position:absolute;left:50%;bottom:90%;transform:translateX(-50%) translateY(6px) scale(.96);width:max-content;max-width:250px;background:#fff;color:#4b103d;border:1px solid #f0c4da;border-radius:12px;padding:9px 13px;font:600 15px/1.3 Fraunces,Georgia,serif;text-align:center;box-shadow:0 14px 28px -18px #4b103d88;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:4}.bm-say.on{opacity:1;transform:translateX(-50%)}.bm-say::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff;border:solid #f0c4da;border-width:0 1px 1px 0;transform:rotate(45deg)}
-.bm-hint{position:absolute;left:50%;bottom:-7%;transform:translateX(-50%);white-space:nowrap;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#9a1b5f;background:#fffffff0;border:1px solid #f0c4da;border-radius:8px;padding:6px 10px;transition:opacity .3s;pointer-events:none}.bm-hint.off{opacity:0}
-@media(min-width:900px){.bigm{grid-column:2;grid-row:1;align-self:end;justify-self:start;order:0;width:clamp(300px,29vw,400px);margin:0 0 -70px -70px}.hero .wrap>div:first-child{grid-column:1;grid-row:1}.hshot{grid-column:2;grid-row:1;margin-top:-70px!important}}
 .hshot{margin:0;position:relative}
 .hshot picture{display:block;border-radius:22px;overflow:hidden;border:1px solid #f0d6e2;background:#f5eef1;box-shadow:0 34px 70px -36px #4b103d77}
 .hshot img{width:100%;height:auto;display:block}
@@ -473,7 +465,6 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
      <span class="hcap" id="hcap">Design Cakes in 3D</span>
      <span class="hdots" id="hdots"><i></i><i></i><i></i><i></i><i></i></span>
     </div></figure>
-   <div class="bigm" id="dcMascot" role="button" tabindex="0" aria-label="The Dream Cake Builder mascot, a smiling two-tier cake. Press to make her hop."><img src="assets/app/mascot-640.webp" alt="" width="640" height="640"><span class="bm-say" role="status"></span><span class="bm-hint">Spin Me, Tap Me</span></div>
   </div>
  </section>
 
@@ -787,7 +778,7 @@ artistNav();
  new IntersectionObserver(([x])=>{past=!x.isIntersecting;u()}).observe(h);new IntersectionObserver(([x])=>{atEnd=x.isIntersecting;u()}).observe(f)})();
 // "Open This Cake" loads the Blush Lambeth into the Studio
 </script>
-<script src="assets/dcb-site.js?v=m105" defer></script>
+<script src="assets/dcb-site.js?v=m106" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=65">
 </body>
 </html>

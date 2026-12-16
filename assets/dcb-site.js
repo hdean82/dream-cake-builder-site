@@ -783,4 +783,4 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   };
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
-;(function(){const s=document.createElement('script');s.src='/assets/dcb-mascot.js?v=1';s.defer=true;document.head.appendChild(s)})();
+;(function(){const s=document.createElement('script');s.src='/assets/dcb-mascot.js?v=2';s.defer=true;document.head.appendChild(s)})();
