@@ -15,7 +15,7 @@ const G = "https://graph.facebook.com/v21.0";
 type Acct = { tok: string; fb: string; ig: string };
 const env = (k: string) => Deno.env.get(k) || "";
 const MAIN = (): Acct => ({ tok: env("META_PAGE_TOKEN"), fb: env("FB_PAGE_ID"), ig: env("IG_USER_ID") });
-const SMS = (): Acct => ({ tok: env("SMS_META_TOKEN") || env("META_PAGE_TOKEN"), fb: env("SMS_FB_PAGE_ID"), ig: env("SMS_IG_USER_ID") });
+const SMS = (): Acct => ({ tok: env("SMS_META_TOKEN") || env("META_PAGE_TOKEN"), fb: env("SMS_FB_PAGE_ID") || "330737020395796", ig: env("SMS_IG_USER_ID") || "17841401310903388" }); // Sprinkle Me Silly Cakery and @sprinklemesillycakes (public IDs, not secrets)
 const als = new AsyncLocalStorage<Acct>(); // which account the current call posts to, so two runs never mix accounts
 const cur = () => als.getStore() || MAIN();
 const TOKEN = () => cur().tok, FB = () => cur().fb, IG = () => cur().ig;
