@@ -589,3 +589,6 @@ html:not(.c-pill) .tpopt{border-radius:6px!important}
 #main .hlpadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#main .hlpadd select{font-size:13px;padding:5px 8px;border:1px solid var(--line,#ead6e1);border-radius:8px;background:#fff;max-width:220px}
 
 #main .rowi .mv.mvw{width:auto!important;padding:3px 7px;font-size:12px;display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
+
+/* 3D friends (owner, Dec 16): they bob gently wherever they appear */
+img[src*="friends/3d/"]{object-fit:contain;transform-origin:50% 100%;animation:f3b 3.6s ease-in-out infinite}@keyframes f3b{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-4%) rotate(1.2deg)}}@media(prefers-reduced-motion:reduce){img[src*="friends/3d/"]{animation:none}}
