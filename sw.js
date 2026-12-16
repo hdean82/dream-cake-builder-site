@@ -7,6 +7,39 @@ const V = 'dcb-app-v3';
 // '/offline' without .html: the site redirects /offline.html, and browsers refuse to show a redirected page when offline.
 const SHELL = ['/offline', '/assets/app/icon-192.png', '/assets/app/icon-512.png', '/assets/app/apple-touch-icon.png'];
 
+// The Orders app itself is kept on the device, so it opens with no signal and shows the orders already saved there.
+// Only the app's page, styles and scripts are kept: never orders, customers or anything from Supabase.
+const APP = 'dcb-shop-v1';
+const isShop = p => /^\/shop(\.html)?\/?$/i.test(p);
+const later = ms => new Promise(r => setTimeout(() => r(null), ms));
+// Network first. If it fails, or a weak signal leaves it hanging, the kept copy opens instead and the new one is saved for next time.
+async function shopPage(req, e) {
+  const c = await caches.open(APP), hit = await c.match('/shop');
+  const net = fetch(req).then(res => {
+    if (res.ok && !res.redirected && /text\/html/.test(res.headers.get('content-type') || '')) e.waitUntil(c.put('/shop', res.clone()).catch(() => {}));
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  if (!hit) return net.catch(() => caches.match('/offline'));
+  const res = await Promise.race([net.catch(() => null), later(8000)]);
+  return res && res.status < 500 ? res : hit;
+}
+async function shopFile(req, e) {
+  const c = await caches.open(APP);
+  const net = fetch(req).then(res => {
+    if (res.ok && res.status === 200 && +(res.headers.get('content-length') || 0) < 700000) {
+      const copy = res.clone(), path = new URL(req.url).pathname;
+      // Older versions of the same file are let go.
+      e.waitUntil(c.keys().then(ks => Promise.all(ks.filter(k => new URL(k.url).pathname === path && k.url !== req.url).map(k => c.delete(k)))).then(() => c.put(req, copy)).catch(() => {}));
+    }
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  const hit = await c.match(req) || null;
+  if (hit) { const res = await Promise.race([net.catch(() => null), later(5000)]); return res && res.status < 500 ? res : hit; }
+  return net.catch(async err => { const old = await c.match(req, { ignoreSearch: true }); if (old) return old; throw err; });
+}
+
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -25,10 +58,17 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   if (/^\/(team|functions|api)\b/i.test(url.pathname)) return;
 
-  // Pages: network first, fall back to the offline page.
+  // Pages: network first, fall back to the offline page (Orders falls back to itself).
   if (req.mode === 'navigate') {
+    if (isShop(url.pathname)) { e.respondWith(shopPage(req, e)); return; }
     e.respondWith(fetch(req).catch(() => caches.match('/offline')));
     return;
+  }
+
+  // Styles, scripts and little pictures the Orders page asks for.
+  if (['script', 'style', 'font', 'image'].includes(req.destination) && /^\/(assets|lilac)\//.test(url.pathname) && !url.pathname.startsWith('/assets/app/')) {
+    let from = ''; try { from = new URL(req.referrer).pathname; } catch (x) {}
+    if (isShop(from) || /\.css$/.test(from)) { e.respondWith(shopFile(req, e)); return; }
   }
 
   // Small app icons: cache first. Everything else (3D models, textures, scripts) goes straight to the network.

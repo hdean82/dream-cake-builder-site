@@ -190,7 +190,11 @@ if(params.get('embed')==='1')document.documentElement.classList.add('embed');
 const DEMO=(new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase()==='demo';
 const demoRes=v=>({ok:true,json:async()=>v,clone(){return demoRes(v)}});
 const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());if(fn==='shop_form_info2')return demoRes(d.shop_form_info2);if(fn==='shop_reviews_public')return demoRes({reviews:[]});return demoRes(null)};
-const rpc=(fn,body)=>DEMO?demoRpc(fn):fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+const rpc=(fn,body,ms)=>DEMO?demoRpc(fn):fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms||15000)});
+// Photos on a weak signal: each one gets three tries, and one that made it is never sent again.
+async function sendPics(say){let bad=0;for(let i=0;i<pics.length;i++){const p=pics[i];if(p.path)continue;say(i+1,pics.length);
+ for(let k=0;k<3&&!p.path;k++){if(k)await new Promise(r=>setTimeout(r,k*1500));const path=`${info.shop_id}/requests/${crypto.randomUUID()}.jpg`;try{const r=await fetch(`${SUPABASE_URL}/storage/v1/object/shop-files/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:p.blob,signal:AbortSignal.timeout(90000)});if(r.ok)p.path=path}catch(e){}}
+ if(!p.path)bad++}return bad}
 
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{const k=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res({blob:b,url:URL.createObjectURL(b)}):rej(),'image/jpeg',.82)};img.src=r.result};r.readAsDataURL(file)})}
 
@@ -283,13 +287,13 @@ function draftKey(el){return el.id?'#'+el.id:el.name?'@'+el.name+'='+el.value:''
 function draftSave(){if(PREVIEW)return;const f=$('rf');if(!f)return;const o={};let any=false;
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
- try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o})):localStorage.removeItem(DKEY())}catch{}}
+ try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length})):localStorage.removeItem(DKEY())}catch{}}
 function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
  if(d&&d.o&&Date.now()-d.t<30*864e5){const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
   const pt=$('q-f_ptime');if(pt){ptUpdate();put(pt);ptChipsDraw()}
-  if(Object.keys(d.o).length>1){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time. <button type="button" class="linkish" id="draftClear">Start over</button>';f.prepend(n);
+  if(Object.keys(d.o).length>1){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time.'+(d.n?' Please add your photo'+(d.n===1?'':'s')+' again.':'')+' <button type="button" class="linkish" id="draftClear">Start over</button>';f.prepend(n);
    $('draftClear').onclick=()=>{try{localStorage.removeItem(DKEY())}catch{};form()}}}
  let tm;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)});f.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)})}
 const t12s=t=>{const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
@@ -357,8 +361,9 @@ document.addEventListener('click',e=>{if(e.target.id!=='waitBtn')return;WAIT=tru
 document.addEventListener('input',e=>{if(e.target.id==='f-date'){dateNote();ptUpdate()}});document.addEventListener('change',e=>{if(e.target.id==='f-date')ptUpdate()});
 function drawPics(){const box=$('pics');if(!box)return;sizeUp();box.innerHTML=pics.map((p,i)=>`<div class="pic"><img src="${p.url}" alt="Inspiration photo ${i+1}"><button type="button" data-del="${i}" aria-label="Remove photo">✕</button></div>`).join('')+(pics.length<8?`<label class="pic add"><input type="file" id="picIn" accept="image/*" multiple hidden>+ Add photos</label>`:'')}
 
-document.addEventListener('change',async e=>{if(e.target.id!=='picIn')return;const files=[...e.target.files].slice(0,8-pics.length);for(const f of files){if(!f.type.startsWith('image/'))continue;try{pics.push(await shrink(f))}catch{}}drawPics()});
-document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){pics.splice(+d.dataset.del,1);drawPics()}});
+document.addEventListener('change',async e=>{if(e.target.id!=='picIn')return;const all=[...e.target.files],files=all.slice(0,8-pics.length);let no=0;for(const f of files){if(f.type&&!f.type.startsWith('image/')){no++;continue}try{pics.push(await shrink(f))}catch{no++}}drawPics();draftSave();
+ const say=[no?`${no===1?'One photo':no+' photos'} couldn't be opened. Try a screenshot of ${no===1?'it':'them'} instead.`:'',all.length>files.length?'You can add up to 8 photos.':''].filter(Boolean).join(' ');if(say&&$('pics')){const p=document.createElement('p');p.className='fine picsay';p.textContent=say;document.querySelectorAll('.picsay').forEach(x=>x.remove());$('pics').after(p);sizeUp()}});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){pics.splice(+d.dataset.del,1);drawPics();draftSave()}});
 document.addEventListener('submit',async e=>{
  if(e.target.id!=='rf')return;e.preventDefault();if(busy)return;
  const m=$('rmsg'),btn=e.target.querySelector('button[type=submit]');m.className='';m.textContent='';
@@ -383,10 +388,13 @@ document.addEventListener('submit',async e=>{
   if(!document.getElementById('demoCss')){const st=document.createElement('style');st.id='demoCss';st.textContent='.demo-done{text-align:center}.dminbox{text-align:left;margin:16px auto;max-width:440px;border:1px solid #ead7df;border-radius:12px;background:#fff;padding:12px 14px;box-shadow:0 4px 18px rgba(60,20,40,.08)}.dmh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dmh small{margin-left:auto;color:#8a6a80}.dmdot{width:8px;height:8px;border-radius:50%;background:#e44a92}.dmr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #f3e6ec;font-size:14px}.dmr span{color:#8a6a80}.dmr b{text-align:right}.dmd{font-size:14px;margin:8px 0 0;color:#4a3b40;font-style:italic}.dmbtns{display:flex;gap:6px;margin-top:10px}.dmb{flex:1;text-align:center;padding:8px;border-radius:8px;background:#c12c7e;color:#fff;font-weight:600;font-size:13.5px}.dmb.ghost{background:#fff;color:#c12c7e;border:1px solid #e3cfd8}';document.head.appendChild(st)}
   busy=false;STEP=1;sizeUp();return}
  try{
-  const paths=[];
-  for(const p of pics){const path=`${info.shop_id}/requests/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/shop-files/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:p.blob,signal:AbortSignal.timeout(30000)});if(r.ok)paths.push(path)}
+  const bad=e.target.dataset.skip?0:await sendPics((a,b)=>{btn.textContent=b>1?`Sending Photo ${a} of ${b}…`:'Sending Your Photo…'});
+  if(bad){m.className='msg';m.innerHTML=`${bad===1?'One photo':bad+' photos'} didn't go through. Everything you typed is still here. Tap Send to try again, or <button type="button" class="linkish" id="skipPics">send it without ${bad===1?'that photo':'them'}</button>.`;btn.disabled=false;btn.textContent='Send My Request';$('skipPics').onclick=()=>{e.target.dataset.skip='1';m.className='';m.textContent='';e.target.requestSubmit()};return}
+  delete e.target.dataset.skip;const paths=pics.map(p=>p.path).filter(Boolean);btn.textContent='Sending…';
   let pass=null;try{pass=window.DCBGuard?await DCBGuard.pass('request'):null}catch(ge){throw ge}
-  const r=await rpc('shop_submit_request',{p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:(details||'(No details given)')+($('f-bfo')&&$('f-bfo').checked?'\n\n✓ Read and agreed to '+((F().bfo||{}).t||'Before You Order')+'.':''),p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a})).concat([{id:'_first',a:first.slice(0,60)},{id:'_last',a:last.slice(0,60)}]).concat(info.form_name?[{id:'f_form',a:String(info.form_name).slice(0,60)}]:[])});
+  const body={p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:(details||'(No details given)')+($('f-bfo')&&$('f-bfo').checked?'\n\n✓ Read and agreed to '+((F().bfo||{}).t||'Before You Order')+'.':''),p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a})).concat([{id:'_first',a:first.slice(0,60)},{id:'_last',a:last.slice(0,60)}]).concat(info.form_name?[{id:'f_form',a:String(info.form_name).slice(0,60)}]:[])};
+  // The shop keeps one copy if the same request arrives twice, so trying again after a weak signal is safe.
+  const r=await rpc('shop_submit_request',body,45000);
   if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.message||'send failed')}
   try{const rid=await r.clone().json();if(typeof rid==='string'){fetch(`${SUPABASE_URL}/functions/v1/shop-request-copy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid}),keepalive:true}).catch(()=>{})}if(typeof rid==='string')fetch(`${SUPABASE_URL}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}catch{}
   try{localStorage.removeItem(DKEY())}catch{}
@@ -398,7 +406,7 @@ document.addEventListener('submit',async e=>{
   setTimeout(()=>{const d=app.querySelector('.done');try{(d||app).scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}sizeUp()},120);
   setTimeout(confetti,500);
   if(go)setTimeout(()=>{try{window.top.location.href=go}catch(e){location.href=go}},2500);
- }catch(err){m.className='msg';m.textContent=/robot/i.test(err.message||'')?err.message:/fully booked/i.test(err.message)?'That date is fully booked. Please pick another date.':/too many/i.test(err.message)?'You have sent a few requests already. Please wait a little and try again.':/not taking/i.test(err.message)?'This shop is not taking requests right now.':'We couldn’t send your request. Please check your connection and try again.';btn.disabled=false;btn.textContent='Send My Request'}
+ }catch(err){m.className='msg';m.textContent=/robot/i.test(err.message||'')?err.message:/fully booked/i.test(err.message)?'That date is fully booked. Please pick another date.':/too many/i.test(err.message)?'You have sent a few requests already. Please wait a little and try again.':/not taking/i.test(err.message)?'This shop is not taking requests right now.':navigator.onLine===false?'You’re offline. Everything you typed is kept here, so tap Send again when you have signal.':'We couldn’t send your request. Please check your connection and try again. Everything you typed is still here.';btn.disabled=false;btn.textContent='Send My Request'}
  finally{busy=false}
 });
 
