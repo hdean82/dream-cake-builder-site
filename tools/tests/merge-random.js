@@ -1,0 +1,21 @@
+const fs=require('fs');const src=fs.readFileSync(__dirname+'/../../shop.html','utf8'),a=src.indexOf('/* ---------- Two devices, one shop'),z=src.indexOf('let BASE=null;',a);eval(src.slice(a,z)+';Object.assign(globalThis,{merge3,mgSame,mgNumbers,mgDiff,mgUndo})');
+const A=require('assert'),C=x=>JSON.parse(JSON.stringify(x));let sd=1;const R=n=>{sd=(sd*16807)%2147483647;return sd%n};
+const shuf=o=>Array.isArray(o)?o.map(shuf):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).sort(()=>R(2)-.5).map(([k,v])=>[k,shuf(v)])):o; // the server reorders keys
+// plain cases
+const base={settings:{biz:'A',phone:'1',nextNo:3,daysOff:['d1','d2']},orders:[{id:'a',no:1,customer:'Ann',notes:'n',payments:[],log:[{at:'1',text:'x'}],items:[{id:'i',price:'10',tiers:[{s:8}]}]},{id:'b',no:2,customer:'Bea',payments:[{id:'p',amount:5}],log:[]}],customers:[{id:'c',first:'Ann'}]};
+let l=C(base),r=C(base);l.orders[0].notes='new note';l.orders[0].payments.push({id:'p1',amount:50});r.orders[0].time='10:00';r.orders[0].payments.push({id:'p2',amount:20});r.orders[0].log.push({at:'3',text:'r'});l.orders[0].log.push({at:'2',text:'l'});
+l.orders.push({id:'L',no:3,customer:'Lee'});l.settings.nextNo=4;r.orders.push({id:'R',no:3,customer:'Ray'});r.settings.nextNo=4;l.settings.daysOff=['d2','d3'];r.settings.daysOff=['d1','d2','d4'];r.orders.splice(1,1);r.settings.phone='2';l.settings.biz='B';
+let m=merge3(base,l,shuf(r));const mv=mgNumbers(base,m,r);
+A.equal(m.orders.find(o=>o.id==='a').notes,'new note');A.equal(m.orders.find(o=>o.id==='a').time,'10:00');A.deepEqual(m.orders.find(o=>o.id==='a').payments.map(p=>p.id).sort(),['p1','p2']);A.equal(m.orders.find(o=>o.id==='a').log.length,3);A.ok(!m.orders.find(o=>o.id==='b'));
+A.deepEqual([m.orders.find(o=>o.id==='R').no,m.orders.find(o=>o.id==='L').no,m.settings.nextNo],[3,4,5]);A.equal(mv.length,1);A.deepEqual(m.settings.daysOff.sort(),['d2','d3','d4']);A.deepEqual([m.settings.biz,m.settings.phone],['B','2']);
+// deleted there, changed here: keep the work
+l=C(base);r=C(base);r.orders.splice(0,1);l.orders[0].notes='z';A.ok(merge3(base,l,r).orders.find(o=>o.id==='a'));
+// random: every one-sided change survives, untouched things stay, both orders of merging agree on records
+for(let t=0;t<20000;t++){const N=1+R(6),b={settings:{},orders:[],menu:[]};for(let i=0;i<5;i++)b.settings['s'+i]=R(9);for(let i=0;i<N;i++)b.orders.push({id:'o'+i,no:i+1,f0:R(9),f1:R(9),f2:{x:R(9),y:R(9)},payments:R(2)?[{id:'q'+i,amount:1}]:[]});b.settings.nextNo=N+1;
+ const l=C(b),r=C(b),exp={};for(const [d,w] of [[l,'l'],[r,'r']])for(let z=0;z<R(5);z++){const q=R(6),o=d.orders[R(d.orders.length||1)];if(q===0&&o){const i=b.orders.findIndex(x=>x.id===o.id);const f=w==='l'?'f0':'f1';if(i>=0){o[f]=100+R(99);exp[o.id+f]=o[f]}}else if(q===1&&o&&o.f2&&w==='l'){o.f2.x=200+R(9);if(o.id[0]==='o')exp[o.id+'x']=o.f2.x}else if(q===2&&o&&o.f2&&w==='r'){o.f2.y=300+R(9);if(o.id[0]==='o')exp[o.id+'y']=o.f2.y}else if(q===3&&o){const p={id:w+t+'-'+z,amount:R(50)};o.payments.push(p);exp['pay'+o.id+p.id]=1}else if(q===4){d.orders.push({id:w+t+z,no:d.settings.nextNo++,payments:[]});exp['new'+w+t+z]=1}else{const k='s'+(w==='l'?R(2):2+R(2));d.settings[k]=500+R(99);exp['S'+k]=d.settings[k]}}
+ const m=merge3(b,l,shuf(r)),mv=mgNumbers(b,m,r),O=id=>m.orders.find(o=>o.id===id);
+ for(const k in exp){let x;if(x=/^(o\d+)(f\d)$/.exec(k))A.equal(O(x[1])[x[2]],exp[k]);else if(x=/^(o\d+)([xy])$/.exec(k))A.equal(O(x[1]).f2[x[2]],exp[k]);else if(x=/^new(.*)$/.exec(k))A.ok(O(x[1]));else if(x=/^S(.*)$/.exec(k))A.equal(m.settings[x[1]],exp[k]);else if(x=/^pay(o\d+)([lr].*)$/.exec(k))A.ok(O(x[1]).payments.some(p=>p.id===x[2]))}
+ A.equal(new Set(m.orders.map(o=>o.no)).size,m.orders.length,'numbers unique');A.ok(m.settings.nextNo>Math.max(...m.orders.map(o=>o.no)));
+ A.ok(mgSame(merge3(b,l,b),l)&&mgSame(merge3(b,b,r),r));const back=mgUndo(l,C(mgDiff(b,l)));A.ok(mgSame(back,b),'undo');}
+// speed
+const big={orders:Array.from({length:1500},(_,i)=>({id:'o'+i,no:i,notes:'y'.repeat(2000),items:[{id:'i',tiers:[{a:1},{a:2}]}],log:Array.from({length:8},(_,k)=>({at:k,text:'t'}))})),settings:{}};const x=C(big),y=shuf(C(big));x.orders[5].notes='q';y.orders[9].notes='z';let t0=Date.now();merge3(big,x,y);console.log('1500 orders merge',Date.now()-t0,'ms; diff',(()=>{t0=Date.now();mgDiff(big,x);return Date.now()-t0})(),'ms. ALL OK');

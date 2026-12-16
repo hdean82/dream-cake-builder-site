@@ -1996,8 +1996,8 @@ function sideOrders(){const up=S.orders.filter(o=>o.kind==="Order"&&!["Completed
 
 /* ---------- Requests (signed in, from Supabase) ---------- */
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',SBKEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
-async function api(path,{method="GET",body,prefer}={}){const se=window.DCBAuth&&await DCBAuth.session();if(!se)throw Object.assign(new Error("signin"),{code:"signin"});
- const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
+async function api(path,{method="GET",body,prefer,ms}={}){const se=window.DCBAuth&&await DCBAuth.session();if(!se)throw Object.assign(new Error("signin"),{code:"signin"});
+ const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(ms||15000)});
  const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch{}
  if(!r.ok){const e=new Error((data&&(data.message||data.msg))||"request failed");e.code=data&&data.code;e.status=r.status;throw e}return data}
 let RQ={state:"idle",biz:null,list:[],events:[],pics:{},filter:"new",err:"",sort:"event"};
@@ -3823,26 +3823,24 @@ async function signNow(){const paths=[...PIC.pending];if(!paths.length)return;
   document.querySelectorAll("img[data-sb]").forEach(img=>{const h=PIC.signed[img.dataset.sb];if(h)img.src=h.url})}catch{setTimeout(()=>paths.forEach(p=>PIC.pending.delete(p)),30000)}}
 const imgTag=(x,alt)=>`<img src="${esc(picSrc(x))}"${String(x).startsWith("sb:")?` data-sb="${esc(x.slice(3))}"`:""} alt="${esc(alt||"")}">`;
 async function dataToBlob(u){return (await fetch(u)).blob()}
-async function uploadPending(){if(!CLOUD.shopId)return;
- for(const o of [...S.orders,draft]){const kp=o&&o.kit&&o.kit.pics;if(!kp)continue;for(let i=0;i<kp.length;i++){const x=kp[i];if(!String(x).startsWith("data:"))continue;const path=`${CLOUD.shopId}/kit/${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
-  try{const se=await DCBAuth.session();const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(x),signal:AbortSignal.timeout(30000)});
-   if(r.ok){kp[i]="sb:"+path;PIC.signed[path]={url:x,exp:Date.now()+50*60e3}}}catch{}}}for(const o of [...S.orders,draft]){if(!o||!o.images)continue;for(let i=0;i<o.images.length;i++){const x=o.images[i];if(!String(x).startsWith("data:"))continue;
-  const path=`${CLOUD.shopId}/orders/${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
-  try{const se=await DCBAuth.session();const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(x),signal:AbortSignal.timeout(30000)});
-   if(r.ok){o.images[i]="sb:"+path;PIC.signed[path]={url:x,exp:Date.now()+50*60e3}}}catch{}}}
- for(const it of (S.portfolio&&S.portfolio.items)||[]){if(!String(it.src).startsWith("data:"))continue;const path=`${CLOUD.shopId}/portfolio/${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
-  try{const se=await DCBAuth.session();const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(it.src),signal:AbortSignal.timeout(30000)});
-   if(r.ok){PIC.signed[path]={url:it.src,exp:Date.now()+50*60e3};const old=it.src;it.src="sb:"+path;(S.packages||[]).forEach(p=>{if(p.img===old)p.img=it.src})}}catch{}}
- for(const pk of S.packages||[]){if(!String(pk.img||"").startsWith("data:"))continue;const path=`${CLOUD.shopId}/portfolio/pkg-${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
-  try{const se=await DCBAuth.session();const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(pk.img),signal:AbortSignal.timeout(30000)});
-   if(r.ok){PIC.signed[path]={url:pk.img,exp:Date.now()+50*60e3};pk.img="sb:"+path}}catch{}}
- for(const m of S.menu||[]){for(let i=0;i<(m.images||[]).length;i++){const x=m.images[i];if(!String(x).startsWith("data:"))continue;const path=`${CLOUD.shopId}/portfolio/menu-${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
-  try{const se=await DCBAuth.session();const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(x),signal:AbortSignal.timeout(30000)});
-   if(r.ok){PIC.signed[path]={url:x,exp:Date.now()+50*60e3};m.images[i]="sb:"+path}}catch{}}}
- for(const e of S.expenses||[]){if(!String(e.receipt||"").startsWith("data:"))continue;const path=`${CLOUD.shopId}/receipts/${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
-  try{const se=await DCBAuth.session();const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(e.receipt),signal:AbortSignal.timeout(30000)});
-   if(r.ok){PIC.signed[path]={url:e.receipt,exp:Date.now()+50*60e3};e.receipt="sb:"+path}}catch{}}
- try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+// Photos go up after the orders are saved, so a slow photo never holds up an order. One run at a time, and a picture used twice is sent once.
+let UPF=null;const UPMAP=new Map();
+const picsWaiting=()=>{let n=0;const c=L=>(L||[]).forEach(x=>{if(String(x).startsWith("data:"))n++});(S.orders||[]).forEach(o=>{c(o.images);if(o.kit)c(o.kit.pics)});((S.portfolio&&S.portfolio.items)||[]).forEach(x=>c([x.src]));(S.packages||[]).forEach(p=>c([p.img]));(S.menu||[]).forEach(m=>c(m.images));(S.expenses||[]).forEach(e=>c([e.receipt]));return n};
+function uploadPending(){return UPF||(UPF=uploadAll().finally(()=>{UPF=null}))}
+async function putPic(x,folder){const had=UPMAP.get(x);if(had)return had;const path=`${CLOUD.shopId}/${folder}${(crypto.randomUUID?crypto.randomUUID():uid()+uid())}.jpg`;
+ try{const se=await DCBAuth.session();if(!se)return"";const r=await fetch(`${SB}/storage/v1/object/shop-files/${path}`,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+se.access_token,"Content-Type":"image/jpeg","x-upsert":"false"},body:await dataToBlob(x),signal:AbortSignal.timeout(120000)});
+  if(r.ok){PIC.signed[path]={url:x,exp:Date.now()+50*60e3};UPMAP.set(x,"sb:"+path);return"sb:"+path}}catch{}return""}
+let PICT=0,PICFAIL=0;
+async function photosAfter(){if(!CLOUD.shopId||CLOUD.state!=="on")return;const n=picsWaiting();if(!n)return;const up=uploadPending();cloudChip();await up;const left=picsWaiting();clearTimeout(PICT);
+ if(left<n){PICFAIL=0;persist();if(route==="new-order"||route==="portfolio")try{signPics()}catch{}}if(left&&left>=n){PICFAIL++;PICT=setTimeout(photosAfter,Math.min(300e3,20e3*PICFAIL))}cloudChip()}
+async function uploadAll(){if(!CLOUD.shopId)return;const isD=x=>String(x||"").startsWith("data:");
+ const list=async(L,f)=>{for(const x of (L||[]).filter(isD)){const p=await putPic(x,f);const k=p?L.indexOf(x):-1;if(k>=0)L[k]=p}},one=async(o,k,f)=>{const x=o&&o[k];if(!isD(x))return;const p=await putPic(x,f);if(p&&o[k]===x)o[k]=p;return p&&x};
+ for(const o of [...S.orders,draft]){if(!o)continue;if(o.kit)await list(o.kit.pics,"kit/");await list(o.images,"orders/")}
+ for(const it of (S.portfolio&&S.portfolio.items)||[]){const old=await one(it,"src","portfolio/");if(old)(S.packages||[]).forEach(p=>{if(p.img===old)p.img=it.src})}
+ for(const p of S.packages||[])await one(p,"img","portfolio/pkg-");
+ for(const m of S.menu||[])await list(m.images,"portfolio/menu-");
+ for(const e of S.expenses||[])await one(e,"receipt","receipts/");
+ localWrite()}
 
 /* ---------- Saving to your account (Supabase cloud copy) ---------- */
 const META_KEY=KEY+":cloud";
@@ -3855,53 +3853,117 @@ function rfFormsPublic(){const out={};if(!rfAddon())return out;const keep=RFI;tr
 function publicInfo(){if(S.siteDraft)siteMetaSync();const P=S.portfolio||{},keepI=RFI;RFI=-1;let RP;try{RP=rfPublic()}finally{RFI=keepI}return{forms:rfFormsPublic(),full_dates:fullDates(),review_url:/^https:\/\/\S{8,290}$/.test(S.settings.reviewUrl||"")?S.settings.reviewUrl:"",questions:RP.questions,form:RP.form,
  site:(()=>{const W=S.site||{};return{on:!!W.on,checkout:!!W.checkout,tagline:siteClean(W.tagline),intro:siteClean(W.intro),about:siteClean(W.about),style:W.style||"classic",font:W.font||"",hfont:W.hfont||"",hero:W.hero||"",heroImg:W.heroImg||"",aboutImg:W.aboutImg||"",iconImg:W.iconImg||"",logoImg:W.logoImg||"",logoName:W.logoName!==false,socShow:["icons","both"].includes(W.socShow)?W.socShow:"",names:W.names||{},logoHero:!!W.logoHero,logoFoot:!!W.logoFoot,bar:W.bar||{},lay:W.lay||{},col:W.col||{},blocks:(W.blocks||[]).filter(b=>b&&b.on!==false).slice(0,8).map(b=>({id:b.id,k:b.k,t:siteClean(b.t||""),b:siteClean(b.b||""),url:blkUrl(b.url),go:b.go||"",btn:b.btn||"",date:b.date||"",until:b.until||"",img:b.img||"",items:(b.items||[]).slice(0,6).map(x=>({n:x.n||"",r:x.r||"",img:x.img||""}))})),area:W.area||"",shots:(W.shots||[]).slice(0,40),prices:!!W.prices,pricelist:W.prices?sitePrices():[],fdesc:siteDescs(),serv:siteServ(),ann:siteAnn(),social:W.social||{},pre:W.pre&&W.pre.t?{on:!!W.pre.on,id:W.pre.id||"",t:String(W.pre.t).slice(0,80),note:String(W.pre.note||"").slice(0,300),by:W.pre.by||"",dates:(W.pre.dates||[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0,6),items:(W.pre.items||[]).slice(0,12),cap:Math.max(0,Math.trunc(+W.pre.cap||0)),menu:preMenu(W.pre.items||[])}:{},order:(W.order||[]).slice(0,24),flavors:siteFlavors(),faq:(W.faq||[]).map(f=>f&&({...f,q:siteClean(f.q),a:siteClean(f.a)})).filter(f=>f&&String(f.q||"").trim()&&String(f.a||"").trim()).slice(0,80).map(f=>({g:String(f.g||"").trim().slice(0,40),q:String(f.q).trim().slice(0,200),a:String(f.a).trim().slice(0,1500)})),pages:(W.pages||[]).map(g=>g&&({...g,b:siteClean(g.b)})).filter(g=>g&&String(g.t||"").trim()&&String(g.b||"").trim()).slice(0,8).map(g=>({t:String(g.t).trim().slice(0,60),b:String(g.b).trim().slice(0,8000),menu:g.menu!==false})),hide:Object.keys(W.hide||{}).filter(k=>W.hide[k])}})(),
  portfolio_on:!!P.on,portfolio_intro:P.intro||"",portfolio:(P.items||[]).filter(x=>String(x.src).startsWith("sb:")).map(x=>({path:x.src.slice(3),title:x.title||"",note:x.note||"",event:x.event||"",servings:x.servings||null}))}}
-function forCloud(){const d=clone(S);(d.orders||[]).forEach(o=>{o.images=(o.images||[]).filter(x=>String(x).startsWith("sb:"));if(o.kit&&o.kit.pics)o.kit.pics=o.kit.pics.filter(x=>String(x).startsWith("sb:"))});if(d.portfolio)d.portfolio.items=(d.portfolio.items||[]).filter(x=>String(x.src).startsWith("sb:"));(d.packages||[]).forEach(p=>{if(String(p.img||"").startsWith("data:"))p.img=""});(d.menu||[]).forEach(m=>{m.images=(m.images||[]).filter(x=>!String(x).startsWith("data:"))});if((S.tpls||[]).some(t=>t.careCard)){const a=isoD(new Date()),z=new Date();z.setDate(z.getDate()+30);const zz=isoD(z);(d.orders||[]).forEach((o,i)=>{const so=S.orders[i];if(so&&so.kind==="Order"&&so.date&&so.date>=a&&so.date<=zz&&so.status!=="Cancelled"){try{o.card=cardData(so)}catch(e){}}})}d.public=publicInfo();d.staffView=staffView();delete d.__local;return d}
+function forCloud(){const d=clone(S);(d.orders||[]).forEach(o=>{o.images=(o.images||[]).filter(x=>String(x).startsWith("sb:"));if(o.kit&&o.kit.pics)o.kit.pics=o.kit.pics.filter(x=>String(x).startsWith("sb:"))});if(d.portfolio)d.portfolio.items=(d.portfolio.items||[]).filter(x=>String(x.src).startsWith("sb:"));(d.packages||[]).forEach(p=>{if(String(p.img||"").startsWith("data:"))p.img=""});(d.menu||[]).forEach(m=>{m.images=(m.images||[]).filter(x=>!String(x).startsWith("data:"))});(d.expenses||[]).forEach(e=>{if(String(e.receipt||"").startsWith("data:"))e.receipt=""});if((S.tpls||[]).some(t=>t.careCard)){const a=isoD(new Date()),z=new Date();z.setDate(z.getDate()+30);const zz=isoD(z);(d.orders||[]).forEach((o,i)=>{const so=S.orders[i];if(so&&so.kind==="Order"&&so.date&&so.date>=a&&so.date<=zz&&so.status!=="Cancelled"){try{o.card=cardData(so)}catch(e){}}})}d.public=publicInfo();d.staffView=staffView();delete d.__local;return d}
 function mergeCloud(data){const localImgs={};(S.orders||[]).forEach(o=>{if((o.images||[]).length)localImgs[o.id]=o.images});
- GOT.pay.clear();GOT.staff.clear();undoDrop();S=data;fillCore();tcFix();S.customers=S.customers||[];S.menu=Array.isArray(S.menu)?S.menu:[];S.recipes=S.recipes||[];S.ingredients=S.ingredients||[];S.expenses=S.expenses||[];S.trips=S.trips||[];
+ GOT.pay.clear();GOT.staff.clear();undoDrop();S=data;mgFill();BASE=mgClean(S);
  (S.orders||[]).forEach(o=>{const loc=(localImgs[o.id]||[]).filter(x=>String(x).startsWith("data:"));if(loc.length)o.images=[...(o.images||[]),...loc].slice(0,8)});
  // If the account's copy does not fit on this device, keep no copy here at all. An old or empty copy marked "up to date" would be saved over the account next time (Dec 15).
  LOCAL_FAIL=!localWrite();if(LOCAL_FAIL)try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch{}}
+/* ---------- Two devices, one shop ----------
+   When the phone and the iPad both changed something, their changes are combined record by record and field by field.
+   base = the copy both started from, mine = this device, theirs = the account. A change on only one side always wins; if both changed the same box, this device wins. */
+const MG_NONE=undefined,mgObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v),mgIds=L=>L.length>0&&L.every(x=>mgObj(x)&&x.id!=null&&x.id!=="");
+// Lists that only ever grow (payments, history): keep what both sides added. Any other list without ids (like tiers) is taken whole.
+const MG_ADD=new Set(["payments","log","emails","tips","dates","credits"]);
+function mgSame(a,b){if(a===b)return true;if(a==null&&b==null)return true;if(typeof a!==typeof b||a==null||b==null||typeof a!=="object")return false;const A=Array.isArray(a);if(A!==Array.isArray(b))return false;
+ if(A){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!mgSame(a[i],b[i]))return false;return true}
+ for(const k in a)if(!mgSame(a[k],b[k]))return false;for(const k in b)if(!(k in a)&&b[k]!=null)return false;return true}
+const mgKey=v=>mgObj(v)?JSON.stringify(Object.keys(v).sort().map(k=>[k,v[k]])):JSON.stringify(v);
+function merge3(b,l,r,key){if(mgSame(l,r))return l;if(mgSame(l,b))return r;if(mgSame(r,b))return l;
+ if(key==="nextNo")return Math.max(+l||0,+r||0);
+ if(Array.isArray(l)&&Array.isArray(r)){const B=Array.isArray(b)?b:[];
+  if((!l.length||mgIds(l))&&(!r.length||mgIds(r))&&(!B.length||mgIds(B)))return mgList(B,l,r);
+  const prim=[...l,...r,...B].every(x=>x===null||typeof x!=="object");
+  if(prim||MG_ADD.has(key)){const kb=new Set(B.map(mgKey)),kr=new Set(r.map(mgKey)),kl=new Set(l.map(mgKey));const out=[...l.filter(x=>kr.has(mgKey(x))||!kb.has(mgKey(x))),...r.filter(x=>!kl.has(mgKey(x))&&!kb.has(mgKey(x)))];return key==="log"?out.sort((x,y)=>String(x.at||"").localeCompare(String(y.at||""))):out}
+  return l}
+ if(mgObj(l)&&mgObj(r)){const B=mgObj(b)?b:{},o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(B[k],l[k],r[k],k);if(v!==undefined)o[k]=v}return o}
+ return l===undefined?r:l}
+function mgList(b,l,r){const M=L=>new Map(L.map(x=>[x.id,x])),B=M(b),R=M(r),Lm=M(l),ids=L=>L.map(x=>x.id).join("|"),first=ids(l)===ids(b)&&ids(r)!==ids(b)?r:l,out=[],done=new Set();
+ const put=id=>{if(done.has(id))return;done.add(id);const x=Lm.get(id),y=R.get(id),z=B.get(id);
+  if(x&&y)out.push(merge3(z,x,y));else if(x){if(!z||!mgSame(x,z))out.push(x)}else if(y){if(!z||!mgSame(y,z))out.push(y)}};
+ first.forEach(x=>put(x.id));(first===l?r:l).forEach(x=>put(x.id));return out}
+// Both devices used the same new order number while apart: the one made here moves to the next free number.
+function mgNumbers(base,d,theirs){const inR=new Set(((theirs||{}).orders||[]).map(o=>o.id)),used=new Map();let mx=Math.max(0,(+((d.settings||{}).nextNo)||1)-1);const moved=[];
+ (d.orders||[]).forEach(o=>{mx=Math.max(mx,+o.no||0);if(inR.has(o.id))used.set(String(o.no),o.id)});
+ (d.orders||[]).forEach(o=>{if(o.no==null||inR.has(o.id))return;const k=String(o.no);if(used.has(k)&&used.get(k)!==o.id){mx++;moved.push([o.no,mx,o]);o.no=mx}used.set(String(o.no),o.id)});
+ if(d.settings&&(+d.settings.nextNo||0)<=mx)d.settings.nextNo=mx+1;return moved}
+// What was here before the changes that have not reached the account yet, kept small so it survives a refresh with no signal.
+function mgDiff(base,now){const out={list:{},key:{}};for(const k of new Set([...Object.keys(base),...Object.keys(now)])){const b=base[k],n=now[k];if(mgSame(b,n))continue;
+  if(Array.isArray(b)&&Array.isArray(n)&&(!b.length||mgIds(b))&&(!n.length||mgIds(n))){const B=new Map(b.map(x=>[x.id,x])),N=new Map(n.map(x=>[x.id,x])),d={was:[],add:[]};b.forEach(x=>{if(!N.has(x.id)||!mgSame(x,N.get(x.id)))d.was.push(x)});n.forEach(x=>{if(!B.has(x.id))d.add.push(x.id)});out.list[k]=d}
+  else out.key[k]=b===undefined?null:{v:b}}return out}
+function mgUndo(now,d){const o=JSON.parse(JSON.stringify(now));for(const k in d.key){if(d.key[k])o[k]=d.key[k].v;else delete o[k]}
+ for(const k in d.list){const add=new Set(d.list[k].add),W=new Map(d.list[k].was.map(x=>[x.id,x]));o[k]=(o[k]||[]).filter(x=>!add.has(x.id)).map(x=>W.has(x.id)?W.get(x.id):x);const have=new Set(o[k].map(x=>x.id));W.forEach((x,id)=>{if(!have.has(id))o[k].push(x)})}return o}
+let BASE=null;const BASE_KEY=KEY+":base";
+const mgClean=d=>{const o=clone(d);delete o.public;delete o.staffView;delete o.__local;(o.orders||[]).forEach(x=>{if(x){delete x.card;delete x._wait}});return o};
+function mgFill(){fillCore();tcFix();S.customers=S.customers||[];S.menu=Array.isArray(S.menu)?S.menu:[];["recipes","ingredients","expenses","trips"].forEach(k=>{S[k]=S[k]||[]})}
+// The account's copy, tidied the same way this device tidies its own, so the two can be compared.
+function mgNorm(data){const keep=S;try{S=clone(data);mgFill();return mgClean(S)}finally{S=keep}}
+// Remember what things looked like before the changes that still have to reach the account.
+let baseT=0;function baseKeep(now){clearTimeout(baseT);const go=()=>{try{if(!BASE)return;const me=readMeta();if(!me.dirty){localStorage.removeItem(BASE_KEY);return}localStorage.setItem(BASE_KEY,JSON.stringify({rev:me.rev==null?null:me.rev,d:mgDiff(BASE,mgClean(S))}))}catch{try{localStorage.removeItem(BASE_KEY)}catch{}}};if(now)go();else baseT=setTimeout(go,700)}
+function baseInit(){const me=readMeta();BASE=null;try{if(!me.dirty){if(me.rev!=null||(!S.orders.length&&!S.customers.length))BASE=mgClean(S);return}const b=JSON.parse(localStorage.getItem(BASE_KEY)||"null");if(b&&b.d&&b.rev===(me.rev==null?null:me.rev))BASE=mgUndo(mgClean(S),b.d)}catch{BASE=null}}
+window.addEventListener("pagehide",()=>{if(baseT)baseKeep(true)});
+const cloudTyping=()=>{const a=document.activeElement;return DIRTY||$("modal").classList.contains("on")||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+// An order open on this screen keeps what was typed and picks up what changed elsewhere.
+function draftAfter(old){const h=STUDIO_IN;if(h&&route==="new-order"&&draft&&draft.studio&&draft.studio.at===h.at&&Date.now()-STUDIO_AT<20000){draftFresh();return}
+ if(!draft||!draft.id)return;const o=S.orders.find(x=>x.id===draft.id),was=(old.orders||[]).find(x=>x.id===draft.id);if(!o)return;const same=!was||mgSame(was,draft);draft=same?clone(o):clone(merge3(was,draft,o));if(same)OD_BASE=null}
+// Combine the account's newer copy with this device's changes. Returns false when there is nothing to compare with (then the artist picks a copy).
+function cloudCombine(snap,msg){if(!BASE||!snap||!snap.data)return false;const old=S,theirs=mgNorm(snap.data),m=merge3(BASE,mgClean(S),theirs),moved=mgNumbers(BASE,m,theirs);
+ undoDrop();S=m;mgFill();moved.forEach(([a,z,o])=>logEv(o,`Number changed from ${a} to ${z}, because another device used #${a} first`));BASE=clone(theirs); // its own copy: S now holds pieces of "theirs", and editing those must not change the "before" picture
+ CLOUD.rev=+snap.revision||0;
+ const left=!mgSame(mgClean(S),theirs);CLOUD.dirty=left;LOCAL_FAIL=!localWrite();if(LOCAL_FAIL)try{localStorage.removeItem(KEY)}catch{}writeMeta({rev:CLOUD.rev,dirty:left});baseKeep(true);draftAfter(old);
+ if(!cloudTyping())try{render()}catch{}else MG_DRAW=true;if(moved.length)toast(moved.length===1?`Order #${moved[0][0]} is now #${moved[0][1]}, because your other device used that number`:`${moved.length} orders got new numbers, because your other device used theirs`);else if(msg)toast(msg);return true}
+// Someone was typing when the changes came in: redraw once they leave the box.
+let MG_DRAW=false;document.addEventListener("focusout",()=>setTimeout(()=>{if(MG_DRAW&&!cloudTyping()){MG_DRAW=false;try{render()}catch{}}},350));
+// While the app is open, quietly look for changes from another device.
+let PULLING=false;async function cloudPull(){if(PULLING||CLOUD.state!=="on"||CLOUD.busy||CLOUD.dirty||!CLOUD.linked||!BASE||document.hidden||cloudTyping())return;PULLING=true;
+ try{const r=await api(`/rest/v1/shop_snapshots?select=revision&business_id=eq.${CLOUD.shopId}`);if(r&&r[0]&&+r[0].revision>CLOUD.rev){const snap=await cloudLatest();if(!CLOUD.busy&&!CLOUD.dirty&&!cloudTyping()&&+snap.revision>CLOUD.rev)cloudCombine(snap,"Updated with changes from your other device")}}catch{}finally{PULLING=false}}
+setInterval(cloudPull,60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(cloudPull,400)});
+window.addEventListener("online",()=>{if(CLOUD.state==="error"){CLOUD.fails=0;CLOUD.lastTry=0;cloudPush()}else{PICFAIL=0;photosAfter();cloudPull()}cloudChip()});window.addEventListener("offline",()=>cloudChip());
 function cloudChip(){const m=$("main");if(!m)return;let html="";const st=CLOUD.state;
  if(st==="off")html=`<span class="cc">Saved on this device</span><a href="account.html?next=${encodeURIComponent("shop.html#"+route)}">Sign in to save to your account</a>`;
  else if(st==="connecting")html=`<span class="cc">Connecting to your account…</span>`;
  else if(st==="noaccess")html=`<span class="cc">Saved on this device</span><span class="note">Saving online comes with artist access</span>`;
  else if(st==="conflict")html=`<span class="cc warn">Another device saved newer changes</span><button class="linkbtn" data-a="cloudTake">Load them</button><button class="linkbtn" data-a="cloudKeep">Keep mine</button>`;
- else if(st==="error")html=`<span class="cc warn">Not saved to your account yet</span><button class="linkbtn" data-a="cloudRetry">Try again</button>`;
- else html=`<span class="cc ok">${CLOUD.busy||CLOUD.dirty?"Saving…":"✓ Saved to your account"}</span>`;
+ else if(st==="error")html=navigator.onLine===false?`<span class="cc warn">No signal. Your work is safe on this device and saves to your account when you're back</span>`:`<span class="cc warn">Not saved to your account yet</span><button class="linkbtn" data-a="cloudRetry">Try again</button>`;
+ else html=`<span class="cc ok">${CLOUD.busy||CLOUD.dirty?"Saving…":(()=>{const n=UPF?picsWaiting():0;return n?`✓ Saved · Sending ${n} Photo${n===1?"":"s"}…`:"✓ Saved to your account"})()}</span>`;
  let el=$("cloudChip");if(!el){el=document.createElement("div");el.id="cloudChip";el.className="cloudchip"}el.innerHTML=html;el.classList.toggle("allok",st==="on"&&!CLOUD.busy&&!CLOUD.dirty);m.prepend(el)}
-function schedulePush(){if(CLOUD.state!=="on"&&CLOUD.state!=="error")return;CLOUD.dirty=true;CLOUD.n=(CLOUD.n||0)+1;const me=readMeta();me.dirty=true;writeMeta(me);clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,1200);cloudChip()}
+// A change made while still connecting counts too: it is marked, and goes up once the account answers.
+function schedulePush(){if(!["on","error","connecting"].includes(CLOUD.state))return;CLOUD.dirty=true;CLOUD.n=(CLOUD.n||0)+1;const me=readMeta();me.dirty=true;if(CLOUD.linked)me.rev=CLOUD.rev;writeMeta(me);baseKeep();if(CLOUD.state==="connecting")return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,1200);cloudChip()}
 async function cloudPush(){if(CLOUD.busy){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,800);return}
  // Safety brake: never send the order book more than once every 4 seconds, and after a failed save wait longer each time (up to 5 minutes).
  {const now=Date.now(),gap=CLOUD.fails?Math.min(300e3,15e3*2**(CLOUD.fails-1)):4e3,wait=(CLOUD.lastTry||0)+gap-now;if(wait>0){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,wait);return}CLOUD.lastTry=now}
- if(CLOUD.state==="conflict"||CLOUD.state==="noaccess"||CLOUD.state==="off")return;
+ if(CLOUD.state==="conflict"||CLOUD.state==="noaccess"||CLOUD.state==="off"||CLOUD.state==="connecting")return;
+ // The app opened with no signal, so it has not met the account yet. Do that first.
+ if(!CLOUD.linked){await cloudConnect();return}
  CLOUD.busy=true;cloudChip();
- try{await uploadPending()}catch{}
  const sentN=CLOUD.n||0; // changes made while this save is on its way still need their own save
- try{const r=await api("/rest/v1/rpc/shop_save_snapshot_v2",{method:"POST",body:{p_data:forCloud(),p_revision:CLOUD.rev}});
-  CLOUD.rev=r.revision;CLOUD.dirty=(CLOUD.n||0)!==sentN;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:CLOUD.dirty,at:CLOUD.last.toISOString()});if(!CLOUD.dirty)gotSaved();if(LOCAL_FAIL){if(localWrite())LOCAL_FAIL=false;else{try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch(e){}}}}
- catch(e){CLOUD.fails=(CLOUD.fails||0)+1;if(e.code==="40001"||/conflict/i.test(e.message))CLOUD.state="conflict";else if(e.code==="42501")CLOUD.state="noaccess";else if(e.code==="signin")CLOUD.state="off";else{CLOUD.state="error";if(e.code==="23514"&&!CLOUD.bigSaid){CLOUD.bigSaid=true;toast("Your order book is bigger than we can save right now. Please email support@dreamcakebuilder.com so we can make room")}}}
+ try{const sent=forCloud(),r=await api("/rest/v1/rpc/shop_save_snapshot_v2",{method:"POST",body:{p_data:sent,p_revision:CLOUD.rev},ms:90000});
+  BASE=mgClean(sent);CLOUD.tries=0;CLOUD.rev=r.revision;CLOUD.dirty=(CLOUD.n||0)!==sentN;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:CLOUD.dirty||picsWaiting()>0,at:CLOUD.last.toISOString()});baseKeep(true);if(!CLOUD.dirty)gotSaved();setTimeout(photosAfter,50);if(LOCAL_FAIL){if(localWrite())LOCAL_FAIL=false;else{try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch(e){}}}}
+ catch(e){CLOUD.fails=(CLOUD.fails||0)+1;if(e.code==="40001"||/conflict/i.test(e.message)){CLOUD.state="conflict";CLOUD.tries=(CLOUD.tries||0)+1;
+   if(BASE&&CLOUD.tries<8)try{const snap=await cloudLatest();if(cloudCombine(snap,CLOUD.tries===1?"Combined with changes from your other device":"")){CLOUD.state="on";CLOUD.fails=0;CLOUD.lastTry=0;if(CLOUD.dirty){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,300+Math.random()*900*CLOUD.tries)}}}catch{CLOUD.state="error";clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,15e3)}}else if(e.code==="42501")CLOUD.state="noaccess";else if(e.code==="signin")CLOUD.state="off";else{CLOUD.state="error";if(e.code==="23514"&&!CLOUD.bigSaid){CLOUD.bigSaid=true;toast("Your order book is bigger than we can save right now. Please email support@dreamcakebuilder.com so we can make room")}}}
  finally{CLOUD.busy=false;cloudChip()}}
-async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();if(!se){CLOUD.state="off";cloudChip();return}
+async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();if(!se){CLOUD.state="off";cloudChip();return}if(!CLOUD.linked&&!BASE)baseInit();
  CLOUD.state="connecting";if(!S.orders.length&&!S.customers.length)render();cloudChip();
  try{const biz=await api("/rest/v1/rpc/shop_ensure_business",{method:"POST",body:{}});CLOUD.shopId=biz&&biz.id;CLOUD.bizName=biz&&biz.name;CLOUD.email=biz&&biz.email||"";CLOUD.slug=biz&&biz.slug||"";
-  const snap=await api("/rest/v1/rpc/shop_load_snapshot",{method:"POST",body:{}});let meta=readMeta();
+  const snap=await api("/rest/v1/rpc/shop_load_snapshot",{method:"POST",body:{},ms:60000});let meta=readMeta();
   const cloudRev=snap?+snap.revision||0:0,hasCloud=cloudRev>0&&snap.data&&snap.data.settings;
   // This device's saved orders belong to whichever account last synced them. Never hand them to a different account:
   // set them aside (kept on this device) and start this account from its own copy, or empty.
   {const uid=(se.user&&se.user.id)||(()=>{try{return JSON.parse(atob(se.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub}catch{return""}})();
    const other=uid&&((meta.user&&meta.user!==uid)||(!meta.user&&meta.rev!=null&&!hasCloud));
-   if(other){try{localStorage.setItem(KEY+":other:"+(meta.user||"earlier"),JSON.stringify(S))}catch{}S=defaults();meta={};try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.removeItem(META_KEY)}catch{}}
+   if(other){try{localStorage.setItem(KEY+":other:"+(meta.user||"earlier"),JSON.stringify(S))}catch{}S=defaults();meta={};BASE=mgClean(S);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.removeItem(META_KEY);localStorage.removeItem(BASE_KEY)}catch{}}
    CLOUD.uid=uid}
-  CLOUD.rev=cloudRev;
+  CLOUD.rev=cloudRev;CLOUD.linked=true;const went=()=>{if(CLOUD.dirty){CLOUD.lastTry=0;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,200)}};CLOUD.dirty=!!meta.dirty;
   if(!hasCloud){CLOUD.state="on";await cloudPush();toast("Your orders are now saved to your account");}
   // This device says it is up to date but holds no orders while the account has some: the account is right.
-  else if(!(S.orders||[]).length&&(snap.data.orders||[]).length>=5){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render()}
-  else if(meta.rev===cloudRev){CLOUD.state="on";if(meta.dirty)await cloudPush();}
-  else if(meta.rev==null&&!(S.orders||[]).length&&!(S.customers||[]).length){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render();toast("Loaded your orders from your account")}
-  else if(!meta.dirty&&meta.rev!=null){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render();toast("Updated with changes from your other device")}
+  else if(!(S.orders||[]).length&&(snap.data.orders||[]).length>=5){mergeCloud(snap.data);CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});baseKeep(true);draftAfter({});render()}
+  else if(meta.rev===cloudRev){BASE=mgNorm(snap.data);CLOUD.state="on";if(meta.dirty)went();}
+  else if(meta.rev==null&&!(S.orders||[]).length&&!(S.customers||[]).length){mergeCloud(snap.data);CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftAfter({});render();toast("Loaded your orders from your account")}
+  else if(BASE&&cloudCombine(snap,"Updated with changes from your other device")){CLOUD.state="on";went()}
+  else if(!meta.dirty&&meta.rev!=null){const old=S;mergeCloud(snap.data);CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftAfter(old);render();toast("Updated with changes from your other device")}
   else{CLOUD.latest=snap;CLOUD.state="conflict";chooseCopy(snap)}
   setTimeout(planLoad,0);
- }catch(e){CLOUD.state=e.code==="42501"||/artist access/i.test(e.message)?"noaccess":e.code==="signin"?"off":"error"}
+ }catch(e){if(typeof e.code!=="string"&&!e.status&&!CLOUD.linked){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(()=>{if(CLOUD.state==="error")cloudConnect()},20e3)}CLOUD.state=e.code==="42501"||/artist access/i.test(e.message)?"noaccess":e.code==="signin"?"off":"error"}
  if(CLOUD.state==="on"&&CLOUD.bizName&&(!S.settings.biz||S.settings.biz==="My cake shop")&&CLOUD.bizName!=="My cake shop"){S.settings.biz=CLOUD.bizName;persist();try{render()}catch{}}
  if(BOOT_WAIT)try{render()}catch{}
  cloudChip();if(CLOUD.state==="on"){try{side()}catch{}setTimeout(()=>syncApprovals(true),500)}}
@@ -3910,7 +3972,7 @@ function chooseCopy(snap){const d=snap.data||{},when=snap.updated_at?new Date(sn
  <div class="dbody"><div class="rows" style="margin-top:12px"><button class="rowi" data-a="cloudTake"><span class="bd"><span class="t">Use my account's copy</span><br><span class="d">Saved ${esc(when)} · ${(d.orders||[]).length} orders · ${(d.customers||[]).length} customers</span></span></button>
  <button class="rowi" data-a="cloudKeep"><span class="bd"><span class="t">Use this device's copy</span><br><span class="d">${S.orders.length} orders · ${S.customers.length} customers. Orders and customers that are only in your account are kept too.</span></span></button></div>
  <p class="note" style="margin-top:10px">Not sure? Copy a backup first from Business Settings. Either way, photos stay on the device they were added on.</p></div>`;$("modal").classList.add("on")}
-async function cloudLatest(){const snap=await api("/rest/v1/rpc/shop_load_snapshot",{method:"POST",body:{}});CLOUD.latest=snap;return snap}
+async function cloudLatest(){const snap=await api("/rest/v1/rpc/shop_load_snapshot",{method:"POST",body:{},ms:60000});CLOUD.latest=snap;return snap}
 
 /* ---------- Money: income, expenses, mileage ---------- */
 let monTab="overview",monCur=new Date();monCur.setDate(1);
@@ -6120,7 +6182,7 @@ document.addEventListener("click",e=>{
    {const cd=snap&&snap.data||{},add=(k)=>{const have=new Set((S[k]||[]).map(x=>x&&x.id));const miss=(Array.isArray(cd[k])?cd[k]:[]).filter(x=>x&&x.id&&!have.has(x.id));if(miss.length){S[k]=[...(S[k]||[]),...miss]}return miss.length};
     const no=add("orders"),nc=add("customers");if(no||nc){const mx=Math.max(0,...(S.orders||[]).map(o=>+o.no||0));if((+S.settings.nextNo||0)<=mx)S.settings.nextNo=mx+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}try{render()}catch{}toast(`Kept ${no} order${no===1?"":"s"} and ${nc} customer${nc===1?"":"s"} that were only in your account`)}}
    CLOUD.rev=+snap.revision||0;CLOUD.state="on";CLOUD.fails=0;CLOUD.lastTry=0;closeM();await cloudPush();toast(CLOUD.state==="on"?"Saved this device's copy to your account":"Couldn't save. Try again")}catch{toast("Couldn't reach your account. Check your connection")}})();break;
-  case"cloudRetry":CLOUD.state="on";CLOUD.fails=0;CLOUD.lastTry=0;cloudPush();break;
+  case"cloudRetry":CLOUD.fails=0;CLOUD.lastTry=0;if(CLOUD.linked){CLOUD.state="on";cloudPush()}else cloudConnect();break;
   case"rqReload":RQ.state="idle";render();break;
   case"rqFilter":RQ.filter=b.dataset.v;render();break;
   case"rqCopy":(navigator.clipboard?navigator.clipboard.writeText(b.dataset.v):Promise.reject()).then(()=>toast("Link copied"),()=>toast(b.dataset.v));break;
