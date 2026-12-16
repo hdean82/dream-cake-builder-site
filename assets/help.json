@@ -654,7 +654,7 @@
   {
    "id": "import-customers",
    "q": "Can I Bring In My Existing Customers?",
-   "a": "Yes. In Orders, open Customers and choose Import Customers, then pick a CSV file from your old software or a spreadsheet. The same window also brings in past orders, supplies and recipes: tap the one you want at the top.",
+   "a": "Yes. In Orders, open Customers and choose Import Customers, then pick a CSV file from your old software or a spreadsheet. The same window also brings in supplies and recipes: tap the one you want at the top. For past orders, open Orders and choose Import Past Orders. If your old software gives you an order list, the items and the payments as separate files, choose them all together: they are matched up by order number, with the sales tax, delivery, payment dates and payment methods kept. Expired quotes stay quotes, and no emails are sent.",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
