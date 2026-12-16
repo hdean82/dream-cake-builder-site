@@ -170,7 +170,7 @@ html.st-classic .pagehead .wrap{align-items:center}
 
 /* Gallery */
 .tools{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
-.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
 @media (min-width:700px){.filters{flex-wrap:wrap;overflow:visible}}
 .fbtn{flex:none;font:500 14px var(--font);padding:8px 13px;min-height:40px;border:1px solid var(--line);border-radius:min(var(--r),6px);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
 .fbtn small{opacity:.6;font-weight:400;margin-left:3px}
@@ -416,7 +416,7 @@ html[class*=" hp-"] .mosaic{overflow:visible}html.hp-circle.hr-mosaic .mosaic bu
 /* Long About text beside a photo (Dec 15, owner): the words wrap around the photo. */
 @media (min-width:760px){.aboutwrap.longtx{display:block}.aboutwrap.longtx::after{content:"";display:table;clear:both}.aboutwrap.longtx>.aimg{float:left;width:380px;max-width:42%;margin:4px 44px 22px 0}html.ap-frame .aboutwrap.longtx>.aimg,html.ap-stack .aboutwrap.longtx>.aimg{margin:4px 62px 40px 0}}
 /* Gallery categories (Dec 15, owner: "not organized"): an even grid of same-size buttons on larger screens, one swipeable row on phones. */
-.filters{display:flex;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px;padding-bottom:6px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}.filters::-webkit-scrollbar{display:none}
+.filters{display:flex;flex-wrap:wrap!important;overflow-x:visible!important;gap:8px;padding-bottom:6px}.filters::-webkit-scrollbar{display:none}
 @media (min-width:700px){.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));overflow:visible!important;-webkit-mask:none;mask:none;padding:0}.filters .fbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%}.filters .fbtn small{margin-left:auto;font-variant-numeric:tabular-nums}}
 /* Cake Guide drawings take the website's own colors (Dec 15, owner: guides looked generic). */
 .sheet svg [fill="#ffb4d3"]{fill:color-mix(in srgb,var(--accent) 28%,#fff)}.sheet svg [stroke="#442348"]{stroke:var(--ink)}.sheet svg [fill="#442348"]{fill:var(--ink)}
