@@ -179,7 +179,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(a==='sched')await patch(id,{status:'scheduled'});else if(a==='hold')await patch(id,{status:'draft'});
  else if(a==='rm'){if(confirm('Remove this from the queue?'))await patch(id,{status:'cancelled'})}
  else if(a==='when'){const x=ITEMS.find(i=>i.id===id);const v=prompt('New time, Central (YYYY-MM-DDTHH:MM)',isoToCt(x.post_at));if(v&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)){const g=x.group_key;const iso=ctToIso(v);await req('/rest/v1/social_posts?'+(g?'group_key=eq.'+g+'&':'id=eq.'+id+'&')+'status=in.(draft,scheduled,failed)',{method:'PATCH',body:{post_at:iso,...(x.status==='failed'?{status:'scheduled',error:null}:{})},prefer:'return=minimal'});await load()}}
- }catch(err){toast(err.message)}});
+ }catch(err){toast(err.message);if(b.disabled){b.disabled=false;if(a==='check')$('cn-t').textContent='Could not reach the posting system. Try again in a minute.'}}});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 setInterval(()=>{if(!document.hidden&&$('list')&&!$('modal').classList.contains('on'))load()},60000);

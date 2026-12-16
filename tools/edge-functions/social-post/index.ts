@@ -115,7 +115,18 @@ async function claim(id?: string) {
   return data || [];
 }
 
+const ORIGINS = new Set(["https://www.dreamcakebuilder.com", "https://dreamcakebuilder.com"]);
+// The Social Queue page calls this from the browser, so our own site gets the CORS headers (nobody else does).
 Deno.serve(async (req) => {
+  const o = req.headers.get("origin") || "";
+  const H: Record<string, string> = ORIGINS.has(o) ? { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", Vary: "Origin" } : {};
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
+  const res = await handle(req);
+  for (const k in H) res.headers.set(k, H[k]);
+  return res;
+});
+
+async function handle(req: Request): Promise<Response> {
   if (req.method !== "POST") return new Response("Use POST", { status: 405 });
   const body: any = await req.json().catch(() => ({}));
   const action = body.action || "run";
@@ -154,4 +165,4 @@ Deno.serve(async (req) => {
   const out = [];
   for (const r of rows) out.push(await postRow(r));
   return json({ ok: true, ran: out.length, results: out });
-});
+}
