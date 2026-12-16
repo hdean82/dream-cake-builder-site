@@ -130,7 +130,7 @@ function draw(){const n=k=>ITEMS.filter(x=>x.status===k||(k==='scheduled'&&x.sta
  $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${TAB===k?'on':''}">${l} ${n(k)}</button>`).join('');
  let L=ITEMS.filter(x=>x.status===TAB||(TAB==='scheduled'&&x.status==='posting'));if(TAB==='posted')L=L.slice().reverse();
  $('list').innerHTML=L.map(row).join('')||'<p class="empty">Nothing here.</p>'}
-function row(x){const r=x.results||{},pl=(x.platforms||[]).map(p=>`<span class="tag ${r[p]&&r[p].id?'ok':(x.status==='failed'?'bad':'')}">${p==='instagram'?'Instagram':'Facebook'}${r[p]&&r[p].id?' ✓':''}</span>`).join(' ');
+function row(x){const r=x.results||{},pl=(x.platforms||[]).map(p=>`<span class="tag ${r[p]&&r[p].id?'ok':(x.status==='failed'?'bad':'')}">${({instagram:'Instagram',facebook:'Facebook',sms_instagram:'SMS Instagram',sms_facebook:'SMS Facebook'})[p]||p}${r[p]&&r[p].id?' ✓':''}</span>`).join(' ');
  const b=[`<button class="btn sm" data-a="see" data-id="${x.id}">View</button>`];if(['scheduled','draft','failed'].includes(x.status))b.push(`<button class="btn sm primary" data-a="now" data-id="${x.id}">Post Now</button>`);
  if(x.status==='draft')b.push(`<button class="btn sm" data-a="sched" data-id="${x.id}">Schedule</button>`);
  if(x.status==='scheduled')b.push(`<button class="btn sm" data-a="hold" data-id="${x.id}">Make Draft</button>`);
@@ -151,7 +151,7 @@ function openNew(){$('dlg').innerHTML=`<div class="dh"><div><h2>New Post</h2><p 
  <div class="two"><div class="fld"><span>Or Paste Picture Addresses</span><textarea id="n-fu" rows="2" placeholder="One on each line" style="min-height:60px"></textarea></div>
  <div class="fld"><span>Story Image (1080x1920)</span><input type="file" id="n-s" accept="image/*"><input id="n-su" placeholder="Or paste an image address"></div></div>
  <div class="fld"><span>When (Central Time)</span><input type="datetime-local" id="n-when" value="${isoToCt(new Date(Date.now()+3600e3).toISOString())}"></div>
- <div class="chk"><label><input type="checkbox" id="p-ig" checked> Instagram</label><label><input type="checkbox" id="p-fb" checked> Facebook</label></div></div>
+ <div class="chk"><label><input type="checkbox" id="p-ig" checked> Instagram</label><label><input type="checkbox" id="p-fb" checked> Facebook</label><label><input type="checkbox" id="p-sms" checked> Also Post to Sprinkle Me Silly</label></div></div>
  <div class="df"><button class="btn" data-a="close">Cancel</button><button class="btn" data-a="savedraft">Save As Draft</button><button class="btn primary" data-a="savenew">Schedule</button></div>`;PICS=[];$('n-f').onchange=e=>{PICS.push(...e.target.files);if(PICS.length>10){PICS=PICS.slice(0,10);toast('A carousel holds 10 pictures')}e.target.value='';drawPics()};$('modal').classList.add('on')}
 // The pictures picked so far, in the order people will swipe them.
 let PICS=[];
@@ -159,8 +159,8 @@ function drawPics(){document.querySelectorAll('#n-cs img').forEach(i=>URL.revoke
 // Instagram only takes JPEG pictures, so anything else is changed to one first.
 async function jpg(file){if(file.type==='image/jpeg'&&file.size<7e6)return file;const im=await createImageBitmap(file),k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));return new File([b],'picture.jpg',{type:'image/jpeg'})}
 function openSee(id){const x=ITEMS.find(i=>i.id===id);if(!x)return;const L=(x.image_urls||[]).length>1?x.image_urls:[x.image_url];$('dlg').innerHTML=`<div class="dh"><div><h2>${esc(x.title||'Post')}</h2></div><button class="x" data-a="close">✕</button></div><div class="db"><div class="sv">${L.map((u,i)=>`<img src="${esc(u)}" alt="Picture ${i+1}">`).join('')}</div><p style="white-space:pre-wrap;font-size:14px">${esc(x.caption)}</p></div><div class="df"><button class="btn" data-a="close">Close</button></div>`;$('modal').classList.add('on')}
-async function saveNew(status,btn){const cap=$('n-cap').value.trim(),title=$('n-title').value.trim()||cap.slice(0,50);const pl=[$('p-ig').checked&&'instagram',$('p-fb').checked&&'facebook'].filter(Boolean);
- if(!pl.length){toast('Pick Instagram or Facebook');return}if(!$('n-when').value){toast('Pick a time');return}
+async function saveNew(status,btn){const cap=$('n-cap').value.trim(),title=$('n-title').value.trim()||cap.slice(0,50);const sm=$('p-sms').checked,pl=[$('p-ig').checked&&'instagram',$('p-fb').checked&&'facebook',sm&&$('p-ig').checked&&'sms_instagram',sm&&$('p-fb').checked&&'sms_facebook'].filter(Boolean);
+ if(!$('p-ig').checked&&!$('p-fb').checked){toast('Pick Instagram or Facebook');return}if(!$('n-when').value){toast('Pick a time');return}
  btn.disabled=true;btn.textContent='Saving…';
  try{const typed=$('n-fu').value.split(/\s+/).filter(Boolean);if(typed.some(u=>!/^https:\/\//.test(u)))throw new Error('Picture addresses start with https://');if(PICS.length+typed.length>10)throw new Error('A carousel holds 10 pictures');
   const fs=[];for(const f of PICS)fs.push(await up(await jpg(f)));fs.push(...typed);const fi=fs[0]||'',si=$('n-s').files[0]?await up(await jpg($('n-s').files[0])):$('n-su').value.trim();
@@ -174,7 +174,7 @@ const patch=async(id,b)=>{await req('/rest/v1/social_posts?id=eq.'+id,{method:'P
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){TAB=b.dataset.tab;draw();return}const a=b.dataset.a;if(!a)return;const id=b.dataset.id;
  try{if(a==='new')openNew();else if(a==='pl'||a==='pr'||a==='px'){const i=+b.dataset.i;if(a==='px')PICS.splice(i,1);else{const j=a==='pl'?i-1:i+1;[PICS[i],PICS[j]]=[PICS[j],PICS[i]]}drawPics()}else if(a==='see')openSee(id);else if(a==='close')close();else if(a==='savenew')saveNew('scheduled',b);else if(a==='savedraft')saveNew('draft',b);
  else if(a==='check'){b.disabled=true;$('cn-t').textContent='Checking…';const r=await fn({action:'check'});b.disabled=false;
-  $('cn-t').innerHTML=r.ok?`✓ Connected: Facebook “${esc(r.facebook)}”, Instagram @${esc(r.instagram)}`:(r.missing?`Not set up yet. Missing: ${esc(r.missing.join(', '))}`:`Problem: ${esc(r.error||'unknown')}`)}
+  $('cn-t').innerHTML=r.ok?`✓ Connected: Facebook “${esc(r.facebook)}”, Instagram @${esc(r.instagram)}. Sprinkle Me Silly: ${r.sms&&r.sms.facebook?`✓ Facebook “${esc(r.sms.facebook)}”, Instagram @${esc(r.sms.instagram)}`:r.sms&&r.sms.error?`Problem: ${esc(r.sms.error)}`:`Not connected yet${r.sms&&r.sms.missing?' (missing: '+esc(r.sms.missing.join(', '))+')':''}. Its posts wait quietly.`}`:(r.missing?`Not set up yet. Missing: ${esc(r.missing.join(', '))}`:`Problem: ${esc(r.error||'unknown')}`)}
  else if(a==='now'){if(!confirm('Post this to the selected platforms right now?'))return;b.disabled=true;b.textContent='Posting…';const r=await fn({action:'now',id});toast(r.ok?(r.results[0].status==='posted'?'Posted':'Some failed: see Needs Attention'):(r.error||'Could not post'));await load()}
  else if(a==='sched')await patch(id,{status:'scheduled'});else if(a==='hold')await patch(id,{status:'draft'});
  else if(a==='rm'){if(confirm('Remove this from the queue?'))await patch(id,{status:'cancelled'})}

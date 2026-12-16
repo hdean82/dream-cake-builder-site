@@ -3,24 +3,33 @@
 //  - POST {action:"now", id} with the owner's sign-in: posts one item right away.
 //  - POST {action:"check"} with the owner's sign-in: confirms the Meta connection (shows names only).
 // Secrets (Supabase > Edge Functions > Secrets, pasted by the owner): META_PAGE_TOKEN, FB_PAGE_ID, IG_USER_ID.
+// Sprinkle Me Silly (optional, same posts): SMS_FB_PAGE_ID, SMS_IG_USER_ID, and SMS_META_TOKEN (only if it needs its own key; otherwise META_PAGE_TOKEN is used).
+// A row lists "instagram" and "facebook" for Dream Cake Builder, and "sms_instagram" and "sms_facebook" for Sprinkle Me Silly. Until Sprinkle Me Silly is connected, its entries are skipped without any error.
 // Nothing posts twice: a row is claimed before posting, and each platform's result is saved the moment it succeeds.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const SBU = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(SBU, SRK, { auth: { persistSession: false } });
 const G = "https://graph.facebook.com/v21.0";
-const TOKEN = () => Deno.env.get("META_PAGE_TOKEN") || "", FB = () => Deno.env.get("FB_PAGE_ID") || "", IG = () => Deno.env.get("IG_USER_ID") || "";
+type Acct = { tok: string; fb: string; ig: string };
+const env = (k: string) => Deno.env.get(k) || "";
+const MAIN = (): Acct => ({ tok: env("META_PAGE_TOKEN"), fb: env("FB_PAGE_ID"), ig: env("IG_USER_ID") });
+const SMS = (): Acct => ({ tok: env("SMS_META_TOKEN") || env("META_PAGE_TOKEN"), fb: env("SMS_FB_PAGE_ID"), ig: env("SMS_IG_USER_ID") });
+const als = new AsyncLocalStorage<Acct>(); // which account the current call posts to, so two runs never mix accounts
+const cur = () => als.getStore() || MAIN();
+const TOKEN = () => cur().tok, FB = () => cur().fb, IG = () => cur().ig;
 const MAX_LATE_MS = 2 * 3600e3; // never post something more than 2 hours late
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // META_PAGE_TOKEN may be a system user token: Facebook Page posts need the Page's own token, so swap it once per start.
-let pageTok = "";
+const pageToks: Record<string, string> = {};
 async function pageToken(): Promise<string> {
-  if (pageTok) return pageTok;
+  if (pageToks[FB()]) return pageToks[FB()];
   const r = await fetch(`${G}/${FB()}?${new URLSearchParams({ fields: "access_token", access_token: TOKEN() })}`, { signal: AbortSignal.timeout(30000) });
   const j: any = await r.json().catch(() => ({}));
-  if (j?.access_token) return (pageTok = j.access_token);
+  if (j?.access_token) return (pageToks[FB()] = j.access_token);
   return TOKEN(); // already a Page token
 }
 
@@ -108,16 +117,19 @@ async function fbPublish(row: any): Promise<string> {
 async function postRow(row: any) {
   const results: Record<string, any> = { ...(row.results || {}) };
   const errs: string[] = [];
-  for (const pl of row.platforms as string[]) {
-    if (results[pl]?.id) continue; // already posted there: never twice
+  const pls = row.platforms as string[];
+  const ready = (pl: string) => !pl.startsWith("sms_") || (() => { const a = SMS(); return !!a.tok && !!(pl === "sms_facebook" ? a.fb : a.ig); })(); // Sprinkle Me Silly not connected yet: skip quietly
+  for (const pl of pls) {
+    if (results[pl]?.id || !ready(pl)) continue; // already posted there: never twice
     try {
-      const id = pl === "instagram" ? await igPublish(row) : pl === "facebook" ? await fbPublish(row) : "";
+      const base = pl.replace(/^sms_/, ""), acct = pl.startsWith("sms_") ? SMS() : MAIN();
+      const id = await als.run(acct, async () => base === "instagram" ? await igPublish(row) : base === "facebook" ? await fbPublish(row) : "");
       if (!id) throw new Error("Unknown platform " + pl);
       results[pl] = { id, at: new Date().toISOString() };
       await admin.from("social_posts").update({ results }).eq("id", row.id); // save immediately
     } catch (e) { errs.push(`${pl}: ${(e as Error).message}`); }
   }
-  const done = (row.platforms as string[]).every((pl) => results[pl]?.id);
+  const done = pls.filter(ready).every((pl) => results[pl]?.id);
   await admin.from("social_posts").update({
     results, status: done ? "posted" : "failed", error: errs.join(" | ") || null, posted_at: done ? new Date().toISOString() : null,
   }).eq("id", row.id);
@@ -165,7 +177,15 @@ async function handle(req: Request): Promise<Response> {
     try {
       const f = await gcall(`/${FB()}`, { fields: "name" }, "GET");
       const i = await gcall(`/${IG()}`, { fields: "username" }, "GET");
-      return json({ ok: true, facebook: f.name, instagram: i.username });
+      const out: any = { ok: true, facebook: f.name, instagram: i.username };
+      const sm = SMS();
+      if (sm.tok && sm.fb && sm.ig) {
+        try {
+          const sf = await als.run(sm, () => gcall(`/${FB()}`, { fields: "name" }, "GET")), si = await als.run(sm, () => gcall(`/${IG()}`, { fields: "username" }, "GET"));
+          out.sms = { facebook: sf.name, instagram: si.username };
+        } catch (e) { out.sms = { error: (e as Error).message }; }
+      } else out.sms = { missing: [!sm.fb && "SMS_FB_PAGE_ID", !sm.ig && "SMS_IG_USER_ID"].filter(Boolean) };
+      return json(out);
     } catch (e) { return json({ ok: false, error: (e as Error).message }); }
   }
 
