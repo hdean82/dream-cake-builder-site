@@ -634,7 +634,7 @@
   {
    "id": "text-customer",
    "q": "Can I text a customer? How do I send a text message to a client?",
-   "a": "Yes, from your own phone. Open the order and start any message (for example Send Quote, or a reminder) as you would an email. When the order has a phone number, the message window has a Text button next to Email App: tap it and your phone's Messages app opens with the customer's number and the message already filled in, so you just tap send. On a delivery, the route card also has Call and Text \"On My Way\" buttons. Dream Cake Builder doesn't send texts by itself, and replies come back to your phone, not into Messages.",
+   "a": "Yes, from your own phone, and it's free. Open the order, tap More, then Text Customer (or tap Text at the top of their customer page). Pick a message: Customer Page Link, Quote or Invoice Ready, Payment Due, Pickup or Delivery Reminder, or Write My Own. Change any words you like, then tap Open Messages. Your phone's Messages app opens with their number and the message filled in, so you just tap send. On a computer that can't text, use Copy. On a delivery, the route card also has Call and Text \"On My Way\" buttons. Dream Cake Builder doesn't send texts by itself, and replies come back to your phone, not into Messages.",
    "go": {
     "label": "Open Orders",
     "href": "/shop#orders"
