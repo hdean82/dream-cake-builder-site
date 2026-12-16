@@ -6821,7 +6821,7 @@ document.addEventListener("input",e=>{
  if(el.dataset.wsl){const W=siteCfg();W.lay=W.lay||{};if(el.value)W.lay[el.dataset.wsl]=el.value;else delete W.lay[el.dataset.wsl];save();return}
  if(el.dataset.wsb){const [id,k]=el.dataset.wsb.split(":"),x=(siteCfg().blocks||[]).find(y=>y.id===id);if(x){if((k==="date"||k==="until")&&el.value&&el.value<"2020")return;x[k]=el.value;save();if(k==="go"&&el.tagName==="SELECT")render()}return}
  if(el.dataset.wsbi){const [id,i,k]=el.dataset.wsbi.split(":"),x=(siteCfg().blocks||[]).find(y=>y.id===id);if(x&&x.items&&x.items[+i]){x.items[+i][k]=el.value;save()}return}
- if(el.dataset.ws){siteCfg()[el.dataset.ws]=el.value;save();return}
+ if(el.dataset.ws){siteCfg()[el.dataset.ws]=el.value;save();if(el.dataset.ws==="hero"&&el.tagName==="SELECT")render();return}
  if(el.id==="preOn"){const W=siteCfg(),P0=W.pre||{};W.pre=Object.assign({dates:[],items:[]},P0,{on:el.checked});if(!W.pre.id)W.pre.id="p"+uid()+uid().slice(0,4);if(el.checked&&(!W.pre.t||!W.pre.by||!(W.pre.dates||[]).length||!(W.pre.items||[]).length))toast("Add a name, order-by date, pickup date and items so it can show",false);save();return}
  if(el.dataset.wpre){if(el.dataset.wpre==="by"&&el.value&&el.value<"2020")return;const P=preCfg();P[el.dataset.wpre]=el.dataset.wpre==="cap"?Math.max(0,Math.trunc(+el.value||0)):el.value;save();if(el.dataset.wpre==="by")setTimeout(render,0);return}
  if(el.dataset.wpred!=null){if(el.value&&el.value<"2020")return; // still typing the year
