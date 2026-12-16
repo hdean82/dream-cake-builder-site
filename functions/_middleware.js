@@ -51,6 +51,16 @@ async function shopPreview(slug, kind) {
     return { title: `Order a cake from ${name}`, desc, img };
   } catch { return null; }
 }
+// An artist renamed their link: send the old one (printed cards, QR codes, Instagram bios) to the new name.
+async function movedTo(slug, url) {
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/shop_slug_now', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(2500) });
+    const n = r.ok ? await r.json() : null;
+    if (typeof n !== 'string' || !/^[a-z0-9-]{3,60}$/.test(n) || n === slug) return null;
+    const u = new URL(url); u.searchParams.set('shop', n);
+    return new Response(null, { status: 302, headers: { Location: u.pathname + u.search, 'Cache-Control': 'no-store' } });
+  } catch { return null; }
+}
 // The picture shown when an artist's website link is shared (Facebook, Instagram, texts): their main photo,
 // else their About photo, else their newest gallery photo. Photos are private files, so we sign one and pass the bytes on.
 async function shareImg(slug, icon) {
@@ -243,15 +253,17 @@ export async function onRequest({ request, next, env }) {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(slug)) {
       const [res, p] = await Promise.all([next(), shopPreview(slug, 'site')]);
+      if (!p) { const m = await movedTo(slug, url); if (m) return m; }
       if (p) p.img = `${url.origin}/share-img?shop=${slug}`;
       return withPreview(res, p, url.href);
     }
   }
-  const pv = path.match(/^\/(request|review|portfolio)(\.html)?\/?$/i);
+  const pv = path.match(/^\/(request|review|portfolio|links|order)(\.html)?\/?$/i);
   if (pv && request.method === 'GET') {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(slug)) {
       const [res, p] = await Promise.all([next(), shopPreview(slug, pv[1].toLowerCase())]);
+      if (!p) { const m = await movedTo(slug, url); if (m) return m; }
       return withPreview(res, p, url.href);
     }
   }

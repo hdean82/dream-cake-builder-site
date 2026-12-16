@@ -2723,7 +2723,7 @@ const siteNorm=o=>{o=Object.assign({on:false,tagline:"",intro:"",about:"",style:
 const siteClone=o=>JSON.parse(JSON.stringify(o||{}));
 function siteMetaSync(){if(!S.siteDraft||!S.site)return;SITE_META.forEach(k=>{if(k in S.siteDraft)S.site[k]=siteClone({v:S.siteDraft[k]}).v})}
 function siteCfg(){S.site=siteNorm(S.site);if(!S.siteDraft)S.siteDraft=siteClone(S.site);S.siteDraft=siteNorm(S.siteDraft);siteMetaSync();return S.siteDraft}
-function siteDirty(){siteCfg();const strip=o=>{const c=siteClone(o);SITE_META.forEach(k=>delete c[k]);return JSON.stringify(c)};return strip(S.siteDraft)!==strip(S.site)}
+function siteDirty(){siteCfg();const strip=o=>{const c=siteClone(o);SITE_META.forEach(k=>delete c[k]);const p=c.pre;if(p&&!p.on&&!p.t&&!p.note&&!p.by&&!+p.cap&&!(p.dates||[]).length&&!(p.items||[]).length)delete c.pre;return JSON.stringify(c)};return strip(S.siteDraft)!==strip(S.site)}
 // Show or hide "Unsaved Changes" right away while the artist types (the page itself doesn't redraw on every key).
 ["input","change","click"].forEach(ev=>document.addEventListener(ev,()=>{if(route!=="website")return;setTimeout(()=>{const el=document.querySelector(".wssave");if(el&&el.classList.contains("dirty")!==siteDirty()){const t=document.createElement("div");t.innerHTML=siteSaveBar();el.replaceWith(t.firstElementChild)}},0)}));
 function siteSaveBar(){const d=siteDirty(),H=S.siteHist||[];

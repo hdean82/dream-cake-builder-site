@@ -134,7 +134,11 @@ html.hr-full .hero .btn.ghost{color:#fff;border-color:#fff}
 html.hr-full .mosaic{position:absolute;inset:0;aspect-ratio:auto;display:block;z-index:0}
 html.hr-full .mosaic button{display:block;width:100%;height:100%;border-radius:0;cursor:default}
 html.hr-full .mosaic button:not(:first-child){display:none}
-html.hr-full .mosaic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,12,16,.78),rgba(20,12,16,.25) 60%,rgba(20,12,16,.1))}
+html.hr-full .mosaic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,12,16,.45),rgba(20,12,16,.12) 60%,rgba(20,12,16,.06))}
+/* White words over a white cake: the shade grows with the words, so a long welcome stays readable on any photo. */
+html.hr-full .hero{overflow:hidden}html.hr-full .hero .txt::before{content:"";position:absolute;inset:-150px -100vw -120px;z-index:-1;background:linear-gradient(to bottom,transparent,rgba(20,12,16,.26) 75px,rgba(20,12,16,.6) 150px,rgba(20,12,16,.76))}
+/* One or two photos fill the space made for three. */
+html body .mosaic.n1{grid-template-columns:1fr!important;grid-template-rows:1fr!important}html body .mosaic.n2{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr!important}.mosaic.n2 button:first-child{grid-row:auto}html.hr-center .mosaic.n1{aspect-ratio:3/2;width:min(100%,680px);margin:0 auto}html.hr-center .mosaic.n2{aspect-ratio:2/1.15}
 .aboutwrap{display:grid;gap:26px;align-items:center}
 .aboutwrap .aimg{border-radius:var(--rs);overflow:hidden;background:var(--band2);aspect-ratio:4/5;max-width:420px;width:100%}
 .aboutwrap .aimg img{width:100%;height:100%;object-fit:cover}
@@ -311,7 +315,7 @@ html.ga-natural .grid{display:block;columns:2;column-gap:10px}html.ga-natural .g
 html.ga-large .grid{grid-template-columns:1fr}@media (min-width:700px){html.ga-large .grid{grid-template-columns:repeat(2,1fr)}}@media (min-width:1100px){html.ga-large .grid{grid-template-columns:repeat(3,1fr)}}
 html.ga-tight .grid{gap:3px!important}html.ga-tight .cake{gap:0}html.ga-tight .cake figcaption{display:none}html.ga-tight .cake button{border-radius:0}
 /* More top looks (Dec 15, owner) */
-html.hr-fullscreen .hero{min-height:100svh}
+html.hr-fullscreen .hero{min-height:calc(100svh - var(--toph,102px))}
 html.hr-slide .mosaic button{position:absolute;inset:0;display:block!important;opacity:0;transition:opacity 1.2s ease}html.hr-slide .mosaic button.on{opacity:1}html.hr-slide .mosaic::after{z-index:1}
 html.hr-video .mosaic .herovid{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none;z-index:0}html.hr-video .mosaic::after{z-index:1}
 html.hr-split .hero{padding:0;background:var(--accent);color:var(--btnink)}html.hr-split .hero .wrap{max-width:none;padding:0;display:grid;grid-template-columns:1fr;gap:0}
@@ -349,12 +353,12 @@ html.hr-circle .mosaic{order:-1;display:block;width:min(64vw,270px);aspect-ratio
 html.hr-card .hero{padding-top:0}html.hr-card .hero .wrap{max-width:none;padding:0;gap:0}
 html.hr-card .mosaic{order:-1;display:block;width:100%;height:min(62svh,560px);border-radius:0!important;overflow:hidden}
 html.hr-card .hero .txt{position:relative;z-index:2;background:var(--card,#fff);box-sizing:border-box;width:calc(100% - 32px);margin:-64px auto 0;padding:26px 20px 28px;border-radius:var(--rs,14px);box-shadow:0 10px 30px rgba(40,20,30,.12);max-width:640px}
-@media(min-width:800px){html.hr-card .hero .txt{margin:-110px auto 0;padding:36px 44px}html.hr-card .mosaic{height:min(70vh,640px)}}
+@media(min-width:800px){html.hr-card .hero .txt{margin:-110px auto 0;padding:36px 44px}html.hr-card .mosaic{height:min(58vh,600px)}}
 /* Photo Strip: three cakes side by side, edge to edge, words below */
 html.hr-strip .hero{padding-top:0}html.hr-strip .hero .wrap{max-width:none;padding:0}
 html.hr-strip .mosaic{order:-1;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:1fr!important;gap:3px!important;aspect-ratio:auto!important;height:min(44svh,420px);width:100%;border-radius:0!important}
 html.hr-strip .mosaic button{border-radius:0!important;grid-row:auto!important}html.hr-strip .hero .txt{padding:6px 22px 0;max-width:720px}
-@media(min-width:800px){html.hr-strip .mosaic{height:min(62vh,560px)}}
+@media(min-width:800px){html.hr-strip .mosaic{height:min(50vh,520px)}}
 /* Photo with Centered Box: big photo, words in a soft box in the middle */
 html.hr-boxed .hero{position:relative;padding:0;min-height:min(86svh,760px);display:flex;align-items:center;background:#2a2024}
 html.hr-boxed .hero .wrap{position:static;width:100%;padding:40px 16px}
@@ -579,7 +583,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const about=!hide('about')?String(C.about||'').trim():'',flav=!hide('flavors')&&Array.isArray(C.flavors)?C.flavors.filter(g=>g&&g.t&&Array.isArray(g.items)&&g.items.length):[];
  const faq=!hide('faq')&&Array.isArray(C.faq)?C.faq.filter(f=>f&&f.q&&f.a):[],faqG=[...new Set(faq.map(f=>f.g||''))];
  const menu=!hide('menu')&&Array.isArray(form.menu)?form.menu.filter(m=>m&&m.name).slice(0,24):[],money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
- const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=String(form.phone||'').trim(),showContact=!hide('contact')&&(email||phone);
+ const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=(p=>{const d=p.replace(/\D/g,'');return /^[\d\s().+-]+$/.test(p)&&(d.length===10||d.length===11&&d[0]==='1')?`(${d.slice(-10,-7)}) ${d.slice(-7,-4)}-${d.slice(-4)}`:p})(String(form.phone||'').trim()),showContact=!hide('contact')&&(email||phone);
  const mailOk=email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email);
  const pages=Array.isArray(C.pages)?C.pages.filter(g=>g&&g.t&&g.b):[];
  FD=C.fdesc&&typeof C.fdesc==='object'?C.fdesc:{};
@@ -644,7 +648,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const foot=`<footer class="foot"><div class="wrap"><div class="cols">
   <div>${LOGO&&C.logoFoot?`<img class="footlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">Request a Cake</a></p>`:''}</div>
   <div><h3>Explore</h3><ul>${allLinks.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
-  <div><h3>Say Hello</h3><ul>${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pols.length?`<li><a href="${href({v:'info'})}">Policies</a></li>`:''}${socHtml()}</ul></div>
+  ${(h=>h.trim()?`<div><h3>Say Hello</h3><ul>${h}</ul></div>`:'')(`${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pols.length?`<li><a href="${href({v:'info'})}">Policies</a></li>`:''}${socHtml()}`)}
  </div><div class="fine"><span>© ${new Date().getFullYear()} ${esc(name)}</span>${F&&F.brand===false?'':`<a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></div></footer>`;
  const ctaBand=S.accepting?`<section class="ctaband"><div class="wrap"><p class="eyebrow">Let’s Make Something Sweet</p><h2>Ready for Your Dream Cake?</h2><p class="muted">Share your celebration details and get a personal quote.</p><a class="btn" href="${orderHref}">Request a Cake</a></div></section>`:'';
  const pageHead=(eb,t,line)=>`<section class="pagehead"><div class="wrap"><p class="eyebrow">${esc(eb)}</p><h1>${esc(t)}</h1>${line?`<p class="muted">${esc(line)}</p>`:''}</div></section>`;
@@ -701,10 +705,10 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
    :hasGal?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2></div><a class="link" href="${href({v:'gallery'})}">See the Gallery</a></div><div class="grid" id="grid"></div></div></section>`:''}`;
   const H_about=`${about?`<section class="sec band"><div class="wrap"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<div class="aboutteaser"><p class="eyebrow">Meet the Artist</p><p>${aboutShort}</p>${aboutPl.length>320?`<a class="link" href="${href({v:'about'})}">Read My Story</a>`:''}</div></div></div></section>`:''}`;
   const mnHref=href({v:'menu'});
- const H_flavors=`${VIEWS.flavors||teaseFlav?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">The Sweet Stuff</p><h2>${teaseFlav?'From the Menu':'Flavors & Fillings'}</h2></div><a class="link" href="${teaseFlav?mnHref:fvHref}">${teaseFlav?'See the Full Menu':'See All Flavors'}</a></div>${teaseFlav?`<div class="menu">${teaseFlav.map(m=>{const ps=(m.sizes||[]).map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<a class="mi" style="text-decoration:none;color:inherit" href="${mnHref}">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length?`<span class="from">From ${money(Math.min(...ps))}</span>`:''}</div></a>`}).join('')}</div>`:`<div class="flavs">${flav.slice(0,2).map(g=>flavGroup(g,8)).join('')}</div>`}${pages.length?`<div class="btns" style="margin-top:22px">${pages.slice(0,3).map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>`:''}`;
+ const H_flavors=`${VIEWS.flavors||teaseFlav?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">The Sweet Stuff</p><h2>${teaseFlav?'From the Menu':'Flavors & Fillings'}</h2></div><a class="link" href="${teaseFlav?mnHref:fvHref}">${teaseFlav?'See the Full Menu':'See All Flavors'}</a></div>${teaseFlav?`<div class="menu">${teaseFlav.map(m=>{const ps=(m.sizes||[]).map(z=>+z.p||0).filter(Boolean),im=(m.img||[])[0];return `<a class="mi" style="text-decoration:none;color:inherit" href="${mnHref}">${im?`<div class="miimg"><img data-mimg="${esc(im)}" alt="" loading="lazy" style="visibility:hidden"></div>`:''}<div class="mib"><h3>${esc(m.name)}</h3>${ps.length?`<span class="from">${ps.length>1?'From ':''}${money(Math.min(...ps))}</span>`:''}</div></a>`}).join('')}</div>`:`<div class="flavs">${flav.slice(0,2).map(g=>flavGroup(g,8)).join('')}</div>`}${pages.length?`<div class="btns" style="margin-top:22px">${pages.slice(0,3).map((g,i)=>`<a class="btn ghost" href="${href({page:i+1})}">${esc(g.t)}</a>`).join('')}</div>`:''}</div></section>`:''}`;
   const H_reviews=`${revs.length||shots.length?`<section class="sec band"><div class="wrap"><div class="head"><div><p class="eyebrow">Reviews</p><h2>Kind Words</h2></div>${revs.length>3||shots.length>4||(revs.length&&shots.length)?`<a class="link" href="${href({v:'reviews'})}">Read More</a>`:''}</div>${revs.length?revHtml(revs.slice(0,3)):shotHtml(shots.slice(0,4))}</div></section>`:''}`;
   const H_faq=`${faq.length?`<section class="sec"><div class="wrap narrow"><div class="head"><div><p class="eyebrow">FAQ</p><h2>Good Questions</h2></div>${faq.length>5?`<a class="link" href="${href({v:'faq'})}">All ${faq.length} Questions</a>`:''}</div>${faqHtml(faq.slice(0,5).map(f=>({...f,g:''})))}</div></section>`:''}`;
-  const nextOpen=[];for(let d=new Date(minD+'T12:00'),i=0;i<120&&nextOpen.length<3;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(dayState(ds)==='open')nextOpen.push(ds)}
+  const nextOpen=[];for(let d=new Date(minD+'T12:00'),i=0;i<120&&nextOpen.length<3;i++,d.setDate(d.getDate()+1)){const ds=ymd(d);if(ds>todayS&&dayState(ds)==='open')nextOpen.push(ds)}
   // The heading fits what is in the section (Dec 15, owner: "Plan Your Cake" read wrong above a lone Gift Cards card).
   const planOnlyGifts=VIEWS.gifts&&!VIEWS.dates&&!VIEWS.servings&&!VIEWS.guides;
   const H_plan=VIEWS.dates||VIEWS.servings||VIEWS.gifts?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">${planOnlyGifts?'Gift Cards':'Plan Your Cake'}</p><h2>${planOnlyGifts?'Give the Gift of Cake':VIEWS.dates||VIEWS.servings?'Ready When You Are':'Good to Know'}</h2></div></div><div class="plan">${VIEWS.dates?`<a class="plancard" href="${href({v:'dates'})}"><b>Open Dates</b><span>${nextOpen.length?`Next open: ${nextOpen.map(d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})).join(', ')}`:'See which dates are open'}</span><em>See the Calendar →</em></a>`:''}${VIEWS.servings?`<a class="plancard" href="${href({v:'servings'})}"><b>How Much Cake Do I Need?</b><span>Tell us your guest count and see the sizes that fit.</span><em>Find My Size →</em></a>`:''}${VIEWS.gifts?`<a class="plancard" href="${href({v:'gifts'})}"><b>${planOnlyGifts?'Send a Gift Card':'Gift Cards'}</b><span>${planOnlyGifts?'Perfect for birthdays, thank-yous and anyone with a sweet tooth. Sent by email.':'Give the gift of cake, sent by email.'}</span><em>Buy a Gift Card →</em></a>`:''}${VIEWS.guides?`<a class="plancard" href="${href({v:'guides'})}"><b>Cake Guides</b><span>How to cut your cake, and what holds a tiered cake up.</span><em>Open the Guides →</em></a>`:''}</div></div></section>`:'';
@@ -882,11 +886,13 @@ ${ORD.map(k=>HS[k]).join('\n')}
  if(lib&&LB.cat&&grid&&!homeGrid){draw();libLoad(true);const fb=[...document.querySelectorAll('#filters .fbtn')].find(b=>b.dataset.f===LB.cat);if(fb)fb.scrollIntoView({block:'nearest',inline:'center'})}
 
  // Home page photos: three for the welcome, from the gallery.
- const coverSet=new Set(covers),heroPics=[...(heroImg?[{path:heroImg,title:name}]:[]),...(lib?G.items||[]:items).filter(x=>!x.blur&&!coverSet.has(x.thumb||x.path))].slice(0,heroMode==='slide'?6:3),mosaic=$('mosaic');
+ const coverSet=new Set(covers),hp0=(lib?G.items||[]:items).filter(x=>!x.blur),seenP=x=>coverSet.has(x.thumb||x.path),heroPics=[...(heroImg?[{path:heroImg,title:name}]:[]),...hp0.filter(x=>!seenP(x)),...hp0.filter(seenP)].filter((x,i,a)=>a.findIndex(y=>y.path===x.path)===i).slice(0,heroMode==='slide'?6:3),mosaic=$('mosaic');
+ {const he=document.querySelector('.hero');if(he&&heroMode==='fullscreen')document.documentElement.style.setProperty('--toph',Math.round(he.getBoundingClientRect().top+scrollY)+'px')}
  const firstList=grid&&!(lib&&LB.cat)?shownList():[];
  sign([...firstList.map(x=>x.thumb||x.path),...heroPics.map(x=>x.path),...mimgs,...covers]).then(()=>{
   if(grid&&!(lib&&LB.cat))draw();fill();
   if(mosaic)mosaic.innerHTML=heroPics.filter(x=>urls[x.path]).map(x=>`<button type="button" data-hero="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger"><img src="${esc(urls[x.path])}" alt="${esc((x.title||'Cake')+' by '+name)}"></button>`).join('');
+  if(mosaic){const k=mosaic.children.length;if(k===1||k===2)mosaic.classList.add('n'+k)}
   // Big-photo tops: trim plain white edges baked into a photo, so the cake fills the space instead of showing white bars.
   if(mosaic&&/^(split|full|fullscreen|slide|video|arch|circle|card|strip|boxed)$/.test(heroMode))mosaic.querySelectorAll('img').forEach(im=>{const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const W=t.naturalWidth,H=t.naturalHeight,k=Math.min(1,200/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
     const bl=(i)=>Math.min(d[i],d[i+1],d[i+2])>218&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<18,col=X=>{let n=0;for(let y=0;y<h;y++)if(!bl((y*w+X)*4))n++;return n/h<.12},row=Y=>{let n=0;for(let X=0;X<w;X++)if(!bl((Y*w+X)*4))n++;return n/w<.12};
