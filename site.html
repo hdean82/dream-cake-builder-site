@@ -327,6 +327,40 @@ html.hr-full .mosaic img,html.hr-split .mosaic img{width:100%!important;height:1
 html.hr-split .hero .eyebrow{color:var(--btnink)!important;opacity:.85}
 html.hr-full .mosaic button,html.hr-split .mosaic button{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}html.hr-full .mosaic img,html.hr-split .mosaic img{max-width:none!important;max-height:none!important;display:block}
 html.hr-full .hero .btn:not(.ghost){background:#fff!important;color:#2a2024!important;border-color:#fff!important}html.hr-full .hero .eyebrow{color:#fff!important;opacity:.9}
+/* Five more top looks (Dec 15, owner asked for more options) */
+html.hr-arch .mosaic,html.hr-card .mosaic,html.hr-strip .mosaic,html.hr-circle .mosaic,html.hr-boxed .mosaic{padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;transform:none!important}
+html.hr-arch .mosaic button,html.hr-card .mosaic button,html.hr-strip .mosaic button,html.hr-circle .mosaic button,html.hr-boxed .mosaic button{transform:none!important;border:0!important;box-shadow:none!important;padding:0!important;background:none!important;clip-path:none!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
+html.hr-arch .mosaic button::before,html.hr-arch .mosaic button::after,html.hr-card .mosaic button::before,html.hr-card .mosaic button::after,html.hr-strip .mosaic button::before,html.hr-strip .mosaic button::after,html.hr-circle .mosaic button::before,html.hr-circle .mosaic button::after,html.hr-boxed .mosaic button::before,html.hr-boxed .mosaic button::after,html.hr-arch .mosaic::before,html.hr-arch .mosaic::after,html.hr-card .mosaic::before,html.hr-card .mosaic::after,html.hr-strip .mosaic::before,html.hr-strip .mosaic::after,html.hr-circle .mosaic::before,html.hr-circle .mosaic::after{display:none!important}
+html.hr-arch .mosaic img,html.hr-card .mosaic img,html.hr-strip .mosaic img,html.hr-circle .mosaic img,html.hr-boxed .mosaic img{width:100%!important;height:100%!important;object-fit:cover!important;transform:none!important;clip-path:none!important;aspect-ratio:auto!important;max-width:none!important;display:block;object-position:50% 35%}
+html.hr-arch .hero .wrap,html.hr-circle .hero .wrap,html.hr-card .hero .wrap,html.hr-strip .hero .wrap,html.hr-boxed .hero .wrap{grid-template-columns:1fr;text-align:center}
+html.hr-arch .hero .txt,html.hr-circle .hero .txt,html.hr-card .hero .txt,html.hr-strip .hero .txt,html.hr-boxed .hero .txt{align-items:center;margin:0 auto;display:flex;flex-direction:column}
+html.hr-arch .hero .lead,html.hr-circle .hero .lead,html.hr-card .hero .lead,html.hr-strip .hero .lead,html.hr-boxed .hero .lead{margin-left:auto;margin-right:auto}
+html.hr-arch .hero .btns,html.hr-circle .hero .btns,html.hr-card .hero .btns,html.hr-strip .hero .btns,html.hr-boxed .hero .btns{justify-content:center}
+html.hr-arch .mosaic,html.hr-circle .mosaic,html.hr-card .mosaic,html.hr-strip .mosaic,html.hr-boxed .mosaic{overflow:hidden!important;aspect-ratio:auto}
+html.hr-arch .mosaic button,html.hr-arch .mosaic img{border-radius:999px 999px 14px 14px!important}html.hr-circle .mosaic button,html.hr-circle .mosaic img{border-radius:50%!important}
+/* Arch Window: name on top, cake in a tall arch */
+html.hr-arch .mosaic{display:block;width:min(78%,380px);aspect-ratio:3/4!important;margin:0 auto!important;border-radius:999px 999px 14px 14px!important;overflow:hidden;outline:1px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:8px}
+html.hr-arch .mosaic button:not(:first-child),html.hr-circle .mosaic button:not(:first-child),html.hr-card .mosaic button:not(:first-child),html.hr-boxed .mosaic button:not(:first-child){display:none!important}
+@media(min-width:800px){html.hr-arch .hero .wrap{grid-template-columns:1.1fr 1fr;text-align:left}html.hr-arch .hero .txt{align-items:flex-start;margin:0}html.hr-arch .hero .lead{margin-left:0}html.hr-arch .hero .btns{justify-content:flex-start}}
+/* Circle Photo: round cake photo above the words */
+html.hr-circle .mosaic{order:-1;display:block;width:min(64vw,270px);aspect-ratio:1!important;margin:0 auto!important;border-radius:50%!important;overflow:hidden;outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:6px}
+@media(min-width:800px){html.hr-circle .mosaic{width:330px}}
+/* Photo with Card: photo on top, words in a card that overlaps it */
+html.hr-card .hero{padding-top:0}html.hr-card .hero .wrap{max-width:none;padding:0;gap:0}
+html.hr-card .mosaic{order:-1;display:block;width:100%;height:min(62svh,560px);border-radius:0!important;overflow:hidden}
+html.hr-card .hero .txt{position:relative;z-index:2;background:var(--card,#fff);box-sizing:border-box;width:calc(100% - 32px);margin:-64px auto 0;padding:26px 20px 28px;border-radius:var(--rs,14px);box-shadow:0 10px 30px rgba(40,20,30,.12);max-width:640px}
+@media(min-width:800px){html.hr-card .hero .txt{margin:-110px auto 0;padding:36px 44px}html.hr-card .mosaic{height:min(70vh,640px)}}
+/* Photo Strip: three cakes side by side, edge to edge, words below */
+html.hr-strip .hero{padding-top:0}html.hr-strip .hero .wrap{max-width:none;padding:0}
+html.hr-strip .mosaic{order:-1;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:1fr!important;gap:3px!important;aspect-ratio:auto!important;height:min(44svh,420px);width:100%;border-radius:0!important}
+html.hr-strip .mosaic button{border-radius:0!important;grid-row:auto!important}html.hr-strip .hero .txt{padding:6px 22px 0;max-width:720px}
+@media(min-width:800px){html.hr-strip .mosaic{height:min(62vh,560px)}}
+/* Photo with Centered Box: big photo, words in a soft box in the middle */
+html.hr-boxed .hero{position:relative;padding:0;min-height:min(86svh,760px);display:flex;align-items:center;background:#2a2024}
+html.hr-boxed .hero .wrap{position:static;width:100%;padding:40px 16px}
+html.hr-boxed .mosaic{position:absolute!important;inset:0;display:block;border-radius:0!important;z-index:0;height:100%!important;width:100%!important;max-height:none!important}html.hr-boxed .mosaic button{position:absolute;inset:0}
+html.hr-boxed .hero .txt{position:relative;z-index:2;background:color-mix(in srgb,var(--card,#fff) 90%,transparent);padding:28px 22px 30px;border-radius:var(--rs,14px);max-width:600px;box-shadow:0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(4px)}
+@media(min-width:800px){html.hr-boxed .hero .txt{padding:40px 48px}}
 /* More gallery looks (Dec 15, owner) */
 html.ga-carousel .grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;scrollbar-width:thin}html.ga-carousel .grid .cake{flex:0 0 82%;scroll-snap-align:start}html.ga-carousel .cake img{aspect-ratio:4/5}
 @media(min-width:700px){html.ga-carousel .grid .cake{flex-basis:44%}}@media(min-width:1100px){html.ga-carousel .grid .cake{flex-basis:31%}}
@@ -526,7 +560,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const fix=(sel,b)=>{const k=best(b),c=mx(b,W,lm(b)<.3?.08:.5);return `${sel}{--ink:${st(k)};--muted:${cn(mx(b,k,.78),b)<4?st(k):`color-mix(in srgb,${st(k)} 78%,transparent)`};--line:color-mix(in srgb,${st(k)} 18%,transparent);--card:${st(c)};--bg:${st(c)};--actx:${st(word(A,k,[b,c]))};color:${st(k)}}`};
   const sx=document.createElement('style');sx.textContent=(bad1?fix('html:not(.st-minimal) .sec.band,.signup,html:not(.st-minimal) .pagehead,html.st-soft .hero,html.st-boutique .hero,html.st-luxe .hero,html.st-rustic .hero',b1):'')+(bad2?fix('html:not(.st-modern):not(.st-minimal) .ctaband,html:not(.st-modern):not(.st-minimal) .ann',b2):'');if(sx.textContent)document.head.appendChild(sx);pr.remove()}
  const HX={fullscreen:'full',slide:'full',video:'full'};
- const heroMode=['mosaic','right','left','full','center','text','fullscreen','slide','split','video'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
+ const heroMode=['mosaic','right','left','full','center','text','fullscreen','slide','split','video','arch','circle','card','strip','boxed'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
  document.documentElement.classList.add('hr-'+heroMode);if(HX[heroMode])document.documentElement.classList.add('hr-'+HX[heroMode]);
  const LOGO=/^[0-9a-f-]{36}\/portfolio\/site-logo-[0-9a-z-]+\.png$/.test(C.logoImg||'')?C.logoImg:'',heroImg=String(C.heroImg||''),aboutImg=String(C.aboutImg||'');
  const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
@@ -841,7 +875,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
   if(grid&&!(lib&&LB.cat))draw();fill();
   if(mosaic)mosaic.innerHTML=heroPics.filter(x=>urls[x.path]).map(x=>`<button type="button" data-hero="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger"><img src="${esc(urls[x.path])}" alt="${esc((x.title||'Cake')+' by '+name)}"></button>`).join('');
   // Big-photo tops: trim plain white edges baked into a photo, so the cake fills the space instead of showing white bars.
-  if(mosaic&&/^(split|full|fullscreen|slide|video)$/.test(heroMode))mosaic.querySelectorAll('img').forEach(im=>{const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const W=t.naturalWidth,H=t.naturalHeight,k=Math.min(1,200/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+  if(mosaic&&/^(split|full|fullscreen|slide|video|arch|circle|card|strip|boxed)$/.test(heroMode))mosaic.querySelectorAll('img').forEach(im=>{const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const W=t.naturalWidth,H=t.naturalHeight,k=Math.min(1,200/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
     const bl=(i)=>Math.min(d[i],d[i+1],d[i+2])>218&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<18,col=X=>{let n=0;for(let y=0;y<h;y++)if(!bl((y*w+X)*4))n++;return n/h<.12},row=Y=>{let n=0;for(let X=0;X<w;X++)if(!bl((Y*w+X)*4))n++;return n/w<.12};
     let L=0,R=w-1,T=0,B=h-1;while(L<w/3&&col(L))L++;while(R>w*2/3&&col(R))R--;while(T<h/3&&row(T))T++;while(B>h*2/3&&row(B))B--;
     if(L<3&&w-1-R<3&&T<3&&h-1-B<3)return;L=Math.min(w-1,L+1);R=Math.max(L+1,R-1);T=Math.min(h-1,T+1);B=Math.max(T+1,B-1);const sx=L/k,sy=T/k,sw=(R-L+1)/k,sh=(B-T+1)/k,o=document.createElement('canvas');o.width=Math.round(sw);o.height=Math.round(sh);o.getContext('2d').drawImage(t,sx,sy,sw,sh,0,0,o.width,o.height);im.src=o.toDataURL('image/jpeg',.9)}catch{}};t.src=im.src});
