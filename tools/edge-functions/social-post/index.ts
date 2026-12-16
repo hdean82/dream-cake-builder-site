@@ -172,6 +172,12 @@ async function handle(req: Request): Promise<Response> {
   }
   if (!isCron && !isOwner) return json({ error: "No" }, 401);
 
+  if (action === "accounts") { // lists the Pages (and their Instagram accounts) this key can use: names and IDs only
+    try {
+      const r = await gcall("/me/assigned_pages", { fields: "id,name,instagram_business_account{id,username}", limit: "50" }, "GET");
+      return json({ ok: true, pages: (r.data || []).map((x: any) => ({ id: x.id, name: x.name, ig: x.instagram_business_account || null })) });
+    } catch (e) { return json({ ok: false, error: (e as Error).message }); }
+  }
   if (action === "check") {
     if (!TOKEN() || !FB() || !IG()) return json({ ok: false, missing: [!TOKEN() && "META_PAGE_TOKEN", !FB() && "FB_PAGE_ID", !IG() && "IG_USER_ID"].filter(Boolean) });
     try {
