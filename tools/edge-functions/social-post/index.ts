@@ -14,8 +14,18 @@ const MAX_LATE_MS = 2 * 3600e3; // never post something more than 2 hours late
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function gcall(path: string, params: Record<string, string>, method = "POST") {
-  const body = new URLSearchParams({ ...params, access_token: TOKEN() });
+// META_PAGE_TOKEN may be a system user token: Facebook Page posts need the Page's own token, so swap it once per start.
+let pageTok = "";
+async function pageToken(): Promise<string> {
+  if (pageTok) return pageTok;
+  const r = await fetch(`${G}/${FB()}?${new URLSearchParams({ fields: "access_token", access_token: TOKEN() })}`, { signal: AbortSignal.timeout(30000) });
+  const j: any = await r.json().catch(() => ({}));
+  if (j?.access_token) return (pageTok = j.access_token);
+  return TOKEN(); // already a Page token
+}
+
+async function gcall(path: string, params: Record<string, string>, method = "POST", token = TOKEN()) {
+  const body = new URLSearchParams({ ...params, access_token: token });
   const r = await fetch(method === "GET" ? `${G}${path}?${body}` : `${G}${path}`, { method, body: method === "GET" ? undefined : body, signal: AbortSignal.timeout(60000) });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error(`${path}: ${j?.error?.message || r.status}`);
@@ -56,23 +66,24 @@ async function igPublish(row: any): Promise<string> {
   return String(pub.id);
 }
 
+const fcall = async (path: string, params: Record<string, string>) => gcall(path, params, "POST", await pageToken());
 async function fbPublish(row: any): Promise<string> {
   if (row.video_url) {
-    const j = await gcall(`/${FB()}/videos`, { file_url: row.video_url, description: row.caption || "" });
+    const j = await fcall(`/${FB()}/videos`, { file_url: row.video_url, description: row.caption || "" });
     return String(j.id);
   }
   if (row.kind === "story") {
-    const ph = await gcall(`/${FB()}/photos`, { url: row.image_url, published: "false" });
-    const st = await gcall(`/${FB()}/photo_stories`, { photo_id: String(ph.id) });
+    const ph = await fcall(`/${FB()}/photos`, { url: row.image_url, published: "false" });
+    const st = await fcall(`/${FB()}/photo_stories`, { photo_id: String(ph.id) });
     return String(st.post_id || st.id || ph.id);
   }
   const many = pics(row);
   if (many.length) { // several pictures in one post: load each one unseen, then post them together
     const p: Record<string, string> = { message: row.caption || "" };
-    for (let i = 0; i < many.length; i++) p[`attached_media[${i}]`] = JSON.stringify({ media_fbid: String((await gcall(`/${FB()}/photos`, { url: many[i], published: "false" })).id) });
-    return String((await gcall(`/${FB()}/feed`, p)).id);
+    for (let i = 0; i < many.length; i++) p[`attached_media[${i}]`] = JSON.stringify({ media_fbid: String((await fcall(`/${FB()}/photos`, { url: many[i], published: "false" })).id) });
+    return String((await fcall(`/${FB()}/feed`, p)).id);
   }
-  const j = await gcall(`/${FB()}/photos`, { url: row.image_url, caption: row.caption || "", published: "true" });
+  const j = await fcall(`/${FB()}/photos`, { url: row.image_url, caption: row.caption || "", published: "true" });
   return String(j.post_id || j.id);
 }
 
