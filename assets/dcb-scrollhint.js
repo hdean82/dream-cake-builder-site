@@ -28,6 +28,7 @@
     if(!seen.has(el)){seen.add(el);el.addEventListener("scroll",()=>upd(el),{passive:true})}
     upd(el);
   }
+  function wrap(el){el.querySelectorAll(":scope>.shx").forEach(x=>x.remove());el.style.flexWrap="wrap";el.style.overflowX="visible";el.style.rowGap=el.style.rowGap||"4px";el.classList.add("shwrap")}
   function scan(){
     const all=document.querySelectorAll("body *");
     for(const el of all){
@@ -36,6 +37,9 @@
       const cs=getComputedStyle(el);if(!/(auto|scroll)/.test(cs.overflowX))continue;
       if(el.clientHeight>180||!/flex|grid|block/.test(cs.display)||skip(el))continue;
       if(cs.display.includes("grid")&&cs.gridAutoFlow.indexOf("column")<0)continue;
+      // Dec 15, owner: no sideways-scrolling rows of tabs, filters or buttons anywhere. Those rows wrap onto more lines instead.
+      // Photo strips and carousels (rows with pictures) still scroll.
+      if(cs.display.includes("flex")&&!el.hasAttribute("data-keepscroll")&&!el.querySelector(":scope>* img,:scope>img,:scope>* video,:scope>* canvas,:scope>figure")){wrap(el);continue}
       attach(el);
     }
   }
