@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "items": [
   {
    "id": "sign-in",
@@ -330,6 +330,16 @@
    "q": "The Studio Shows A Message Instead Of The 3D Cake",
    "a": "The Studio draws cakes in 3D, which needs your browser's graphics support (WebGL). Try the latest Chrome, Edge, Safari or Firefox, make sure hardware acceleration is on in your browser settings, and reload the page. If you see a message instead of the cake, tell us your device and browser through the contact form so we can look into it.",
    "cat": "studio"
+  },
+  {
+   "id": "contracts",
+   "q": "How Do I Add a Contract to an Order?",
+   "a": "Open the order, tap Edit, go to Payments and pick one under Contract for This Order: Standard Order, Wedding Cake, or Delivery and Setup. The names, dates, total, deposit and balance due date fill in by themselves, and you can add extra terms for that order. Save, then send the customer link. Your customer reads it, signs on their phone and gets a signed copy to download, and online payment opens after they sign. Your own signed copies are on the order under Customer Link, then Signed Copy. Each one is locked when it is signed. Change the wording in Business Settings under Policies, then Contract Templates. If you change the total, deposit, date, delivery address or wording after they sign, they are asked to sign again. The templates are starter wording, not legal advice, so have a local attorney look them over.",
+   "go": {
+    "label": "Open Business Settings",
+    "href": "/shop#preferences"
+   },
+   "cat": "orders"
   },
   {
    "id": "studio-approve",
