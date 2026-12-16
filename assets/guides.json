@@ -595,15 +595,49 @@
     },
     {
      "t": "Import in This Order",
-     "x": "First Customers, then your Menu, then Recipes and Supplies, and Past Orders last. Orders attach to customers and use your menu and tax, so they land best when those are already here."
+     "x": "First Customers, then your Menu, then Recipes and Supplies, and Past Orders last. Orders attach to customers and use your menu and tax, so they land best when those are already here. Pick the kind of list [1], then tap Choose File [2].",
+     "img": "assets/guides/movein-1.webp?v=1",
+     "r": 1.432,
+     "m": [
+      [
+       3.8,
+       15.4,
+       92.3,
+       18
+      ],
+      [
+       36.1,
+       74.9,
+       27.8,
+       6.9
+      ]
+     ]
     },
     {
      "t": "Check the Columns",
-     "x": "After you choose a file, Dream Cake Builder matches each detail to a column and shows an example beside it. Fix any that look wrong with the dropdown, or choose Not in My File. Then tap Import."
+     "x": "After you choose a file, Dream Cake Builder matches each detail to a column and shows an example beside it. Fix any that look wrong with the dropdown, or choose Not in My File. Then tap Import. Each detail has its own box [1]. Then tap Import [2].",
+     "img": "assets/guides/movein-2.webp?v=1",
+     "r": 2.24,
+     "m": [
+      [
+       3.8,
+       32.1,
+       91.3,
+       4.6
+      ],
+      [
+       38.4,
+       93.9,
+       57.7,
+       4.9
+      ]
+     ]
     },
     {
      "t": "Read the Report",
-     "x": "When it finishes you see what came in and a list called Take a Look at These. Those are rows we were unsure about, such as a date we couldn't read. We leave a blank and keep the original words in the notes, never a guessed date. If it isn't right, tap Undo Import and try again."
+     "x": "When it finishes you see what came in and a list called Take a Look at These. Those are rows we were unsure about, such as a date we couldn't read. We leave a blank and keep the original words in the notes, never a guessed date. If it isn't right, tap Undo Import and try again.",
+     "img": "assets/guides/movein-3.webp?v=1",
+     "r": 0.514
     },
     {
      "t": "Check a Few Orders",
