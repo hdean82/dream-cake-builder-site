@@ -470,7 +470,7 @@
   {
    "id": "payments",
    "q": "How Do My Customers Pay Online?",
-   "a": "Connect Stripe or Square in Business Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you.",
+   "a": "Connect Stripe or Square in Business Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"

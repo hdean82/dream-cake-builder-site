@@ -68,6 +68,13 @@ async function linkState(token: string) {
   const ok = !!(acct && acct.enabled && acct.location_id && acct.livemode === LIVE);
   return { q, d, acct, since, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, ok, isQuote };
 }
+// Online payment opens after the customer signs (owner, Dec 16): quotes are approved by signing, and so is any contract.
+// If the check itself fails, no checkout is opened.
+async function mustBeSigned(token: string) {
+  const r = await admin.rpc("shop_quote_must_sign", { p_token: token });
+  if (r.error) throw new PayError("Payments are temporarily unavailable. Please try again.", 503);
+  if (r.data !== false) throw new PayError("Please sign to approve first, then you can pay. Refresh this page if you don't see where to sign.", 409);
+}
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const usd = (c: number) => "$" + (c / 100).toFixed(2);
 async function notifyPaid(businessId: string, token: string, what: string, amount: number, tip: number, ref: string) {
@@ -139,6 +146,7 @@ Deno.serve(async (req) => {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
       const what = p.what === "deposit" ? "deposit" : "balance";
       const s = await linkState(p.token);
+      await mustBeSigned(p.token);
       const amount = what === "deposit" ? s.dep : s.bal;
       if (!s.ok || amount < MIN) throw new PayError("There's nothing to pay online on this link right now.", 409);
       let tip = 0;
