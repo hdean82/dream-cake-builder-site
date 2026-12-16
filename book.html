@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Tasting</title>
+<meta name="description" content="Book a cake tasting or consultation.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Customer page: the artist's own look, no Dream menu and no Piper. */
+:root{--accent:#c2185b;--ink:#3b2a33;--bg:#fff8fb;--line:#ecd6e1;--muted:#7a6670;--font:Inter,system-ui,sans-serif;--hfont:Fraunces,Georgia,serif;--r:10px}
+*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 var(--font);color:var(--ink);background:var(--bg)}
+.wrap{max-width:640px;margin:0 auto;padding:22px 16px 40px}
+h1{font:600 26px/1.2 var(--hfont);margin:0 0 4px}h2{font:600 17px/1.3 var(--hfont);margin:22px 0 8px}
+.lead{margin:0;color:var(--muted)}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kinds{display:grid;gap:8px}
+.kind{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer}
+.kind b{display:block;font-size:16px}.kind span{display:block;font-size:13.5px;color:var(--muted)}
+.kind.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.pick{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 6px;cursor:pointer;text-align:center;line-height:1.25}
+.pick small{display:block;font-size:12px;color:var(--muted)}
+.pick.on{background:var(--accent);border-color:var(--accent);color:#fff}.pick.on small{color:#fff}
+.more{margin-top:8px;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:4px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:13.5px;font-weight:500}
+input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;width:100%}
+textarea{min-height:80px;resize:vertical}
+.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 18px;background:var(--accent);color:#fff;cursor:pointer;width:100%}
+.btn.out{background:#fff;color:var(--accent);border:1px solid var(--accent);width:auto}
+.btn[disabled]{opacity:.6;cursor:default}
+.err{color:#b3261e;font-size:14px;margin:8px 0 0}
+.sum{font-size:14px;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,#fff)}
+.empty{color:var(--muted)}
+.brand{margin:26px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}.brand a{color:inherit}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="empty">Loading…</p></main>
+<script>
+(function(){
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+const slug=(new URLSearchParams(location.search).get('shop')||'').trim().slice(0,60);
+const $=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(+n).toLocaleString('en-US',{minimumFractionDigits:+n%1?2:0,maximumFractionDigits:2});
+const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Something went wrong. Please try again.');return j};
+// Dates are plain YYYY-MM-DD strings in the shop's own day, so the visitor's time zone never moves them.
+const dAdd=(k,n)=>{const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dow=k=>new Date(k+'T12:00:00Z').getUTCDay();
+const dFmt=(k,o)=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',Object.assign({timeZone:'UTC'},o));
+const mn=t=>{const[h,m]=String(t).split(':');return(+h)*60+(+m||0)};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const t12=m=>{const h=Math.floor(m/60),x=m%60;return((h+11)%12+1)+(x?':'+String(x).padStart(2,'0'):'')+' '+(h<12?'AM':'PM')};
+let I=null,S={kind:'',day:'',at:'',show:12,busy:false,err:'',done:null};
+
+function slots(day){const k=I.kinds[S.kind];if(!k)return[];const dc=(I.days||{})[String(dow(day))];if(!dc||!dc.on||!dc.f||!dc.t)return[];
+ if((I.off||[]).includes(day))return[];const f=mn(dc.f),t=mn(dc.t),out=[],now=day===I.today?mn(I.now):-1;
+ const taken=(I.taken||[]).filter(x=>x.day===day).map(x=>[mn(x.at),mn(x.at)+(+x.mins||30)]);
+ for(let s=f;s+k.mins<=t;s+=k.mins){if(s<=now)continue;if(taken.some(([a,b])=>s<b&&a<s+k.mins))continue;out.push(s)}return out}
+function openDays(){const out=[];for(let i=I.lead;i<=I.ahead;i++){const d=dAdd(I.today,i);if(slots(d).length)out.push(d)}return out}
+
+function look(L){if(!L)return;const r=document.documentElement.style,ok=c=>/^#[0-9a-f]{3,8}$/i.test(c||'');
+ if(ok(L.accent))r.setProperty('--accent',L.accent);if(ok(L.ink))r.setProperty('--ink',L.ink);if(ok(L.bg))r.setProperty('--bg',L.bg);
+ const fam=[L.font,L.hfont].filter(x=>/^[A-Za-z0-9 ]{2,40}$/.test(x||''));if(fam.length){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+encodeURIComponent(f)+':wght@400;600').join('&')+'&display=swap';document.head.appendChild(l)}
+ if(/^[A-Za-z0-9 ]{2,40}$/.test(L.font||''))r.setProperty('--font',`"${L.font}",system-ui,sans-serif`);if(/^[A-Za-z0-9 ]{2,40}$/.test(L.hfont||''))r.setProperty('--hfont',`"${L.hfont}",Georgia,serif`);
+ if(L.corner==='square')r.setProperty('--r','2px')}
+
+function draw(){
+ if(S.done){const x=S.done,k=I.kinds[S.kind]||{};app.innerHTML=`<h1>You're Booked!</h1><p class="lead">${esc(I.business)} has your ${esc(x.name||'appointment')} on <b>${esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(x.at)))}</b>.</p>
+  <div class="box" style="margin-top:14px">${+x.fee?`<p style="margin:0 0 8px">Fee: <b>${money(x.fee)}</b></p>`:''}${k.note?`<p style="margin:0 0 8px;white-space:pre-wrap">${esc(k.note)}</p>`:''}<p style="margin:0">They'll be in touch at your email if anything needs to change.</p></div>
+  <p style="margin:14px 0 0"><button class="btn out" id="ics">Add to My Calendar</button></p>${brand()}`;
+  $('ics').onclick=()=>{const st=x.day.replace(/-/g,'')+'T'+x.at.replace(':','')+'00',en=x.day.replace(/-/g,'')+'T'+hm(mn(x.at)+(+x.mins||30)).replace(':','')+'00';
+   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dream Cake Builder//Booking//EN','BEGIN:VEVENT','UID:'+x.id+'@dreamcakebuilder.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+(x.name||'Appointment').replace(/[,;\n]/g,' ')+' with '+String(I.business).replace(/[,;\n]/g,' '),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='appointment.ics';a.click()};return}
+ const ks=Object.entries(I.kinds).sort((a,b)=>a[0]===b[0]?0:a[0]==='t'?-1:1);if(!S.kind&&ks.length===1)S.kind=ks[0][0];
+ const k=I.kinds[S.kind],days=S.kind?openDays():[],ts=S.day?slots(S.day):[];
+ if(S.day&&!days.includes(S.day)){S.day='';S.at=''}
+ let h=`<h1>Book With ${esc(I.business)}</h1><p class="lead">Pick a time that works for you. It takes about a minute.</p>`;
+ h+=`<h2>What Would You Like?</h2><div class="kinds">${ks.map(([id,x])=>`<button type="button" class="kind${S.kind===id?' on':''}" data-k="${id}"><b>${esc(x.name||(id==='c'?'Consultation':'Tasting'))}</b><span>${x.mins} minutes${+x.fee?' · '+money(x.fee):' · Free'}</span>${x.note?`<span style="margin-top:4px;white-space:pre-wrap">${esc(x.note)}</span>`:''}</button>`).join('')}</div>`;
+ if(k){h+=`<h2>Pick a Day</h2>`;h+=days.length?`<div class="grid">${days.slice(0,S.show).map(d=>`<button type="button" class="pick${S.day===d?' on':''}" data-d="${d}">${esc(dFmt(d,{weekday:'short'}))}<small>${esc(dFmt(d,{month:'short',day:'numeric'}))}</small></button>`).join('')}</div>${days.length>S.show?`<button type="button" class="more" id="more">Show More Days</button>`:''}`:`<p class="empty">No open times right now. Please check back soon.</p>`}
+ if(S.day){h+=`<h2>Pick a Time</h2><div class="grid">${ts.map(t=>`<button type="button" class="pick${S.at===hm(t)?' on':''}" data-t="${hm(t)}">${esc(t12(t))}</button>`).join('')}</div>`}
+ if(S.at){h+=`<h2>Your Details</h2><form class="box" id="f" novalidate><p class="sum">${esc(k.name||'Appointment')} · ${esc(dFmt(S.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(S.at)))}</p>
+  <div class="two"><label class="field">First Name<input id="fn" autocomplete="given-name" maxlength="60" required></label><label class="field">Last Name<input id="ln" autocomplete="family-name" maxlength="60" required></label></div>
+  <label class="field">Email<input id="em" type="email" autocomplete="email" maxlength="120" required></label>
+  <label class="field">Phone (Optional)<input id="ph" type="tel" autocomplete="tel" maxlength="30"></label>
+  <label class="field">Anything We Should Know? (Optional)<textarea id="nt" maxlength="1000" placeholder="Your event date, guest count, flavors you'd like to try, allergies…"></textarea></label>
+  <button class="btn" id="go"${S.busy?' disabled':''}>${S.busy?'Booking…':'Book It'}</button>${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}</form>`}
+ h+=brand();
+ const keep=S.at&&$('fn')?['fn','ln','em','ph','nt'].reduce((o,i)=>(o[i]=$(i).value,o),{}):null;
+ app.innerHTML=h;if(keep)Object.entries(keep).forEach(([i,v])=>{if($(i))$(i).value=v});
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.kind=b.dataset.k;S.day='';S.at='';S.err='';draw()});
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.day=b.dataset.d;S.at='';S.err='';draw()});
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.at=b.dataset.t;S.err='';draw();const f=$('f');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})});
+ if($('more'))$('more').onclick=()=>{S.show+=12;draw()};
+ if($('f'))$('f').onsubmit=async e=>{e.preventDefault();if(S.busy)return;const v=i=>$(i).value.trim();
+  if(!v('fn')||!v('ln')){S.err='Please add your first and last name.';return draw()}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('em'))){S.err='Please check your email address.';return draw()}
+  S.busy=true;S.err='';draw();
+  try{S.done=await rpc('shop_book',{p_slug:slug,p:{kind:S.kind,day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:v('nt')}});S.busy=false;draw();scrollTo(0,0)}
+  catch(err){S.busy=false;S.err=err.message;try{I=await rpc('shop_book_info',{p_slug:slug})||I}catch{}draw()}};
+}
+const brand=()=>`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
+(async()=>{if(!slug){app.innerHTML='<p class="empty">This booking link is missing its shop name.</p>';return}
+ try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+ if(!I){app.innerHTML='<h1>Booking Is Closed</h1><p class="lead">This shop isn\'t taking tasting or consultation bookings online right now.</p>'+brand();return}
+ document.title='Book With '+I.business;look(I.look);draw()})();
+})();
+</script>
+</body>
+</html>

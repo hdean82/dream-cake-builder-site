@@ -309,7 +309,7 @@
 
 // Owner and team devices: a "Private" menu with every locked page, so they're one tap away from anywhere on the site.
 (() => {
-  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Beta Board'], ['queue', 'Work Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
+  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Beta Board'], ['queue', 'Work Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
   function add() {
     if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
@@ -575,7 +575,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const MENU = [
     ['', [['studio.html', 'Open the Studio']]],
     ['Today', [['shop.html#today', 'Today'], ['shop.html#new-order', 'New Order'], ['shop.html#requests', 'Inbox']]],
-    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
+    ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
     ['Grow', [['shop.html#website', 'Your Website'], ['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
     ['Business', [['shop.html#money', 'Money']]],
     ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],

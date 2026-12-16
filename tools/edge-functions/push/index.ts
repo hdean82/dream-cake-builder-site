@@ -5,7 +5,7 @@
 //  POST {action:"status", endpoint}            signed in: is this device saved, plus the person's choices
 //  POST {action:"prefs", prefs}                signed in: save which notifications they want
 //  POST {action:"test"}                        signed in: send a test notification to their devices
-//  POST {action:"event", event, id}            database triggers (x-cron-secret): request | message | paid | quote | design
+//  POST {action:"event", event, id}            database triggers (x-cron-secret): request | message | paid | quote | design | booking (uses the request choice)
 //  POST {action:"reminders"}                   hourly schedule (x-cron-secret): morning heads-up at 8 AM in each business's time zone
 // Keys are made once on first use and kept in public.push_keys (service role only).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
@@ -107,6 +107,13 @@ async function onEvent(ev: string, id: string) {
     if (!x || Date.now() - new Date(x.created_at).getTime() > 15 * 60000) return 0;
     const bits = [x.event_date ? new Date(x.event_date + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "", x.servings ? `${x.servings} servings` : ""].filter(Boolean).join(" · ");
     return notifyBusiness(x.business_id, "request", { title: "New Cake Request", body: short(`${x.name || "Someone"}${bits ? " · " + bits : ""}`), url: "/shop#requests", tag: "request-" + id }, `ev:request:${id}`);
+  }
+  if (ev === "booking") {
+    const r = await admin.from("shop_bookings").select("business_id,kind,day,at,first_name,created_at").eq("id", id).maybeSingle();
+    const x = r.data;
+    if (!x || Date.now() - new Date(x.created_at).getTime() > 15 * 60000) return 0;
+    const when = new Date(x.day + "T" + String(x.at).slice(0, 5)).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    return notifyBusiness(x.business_id, "request", { title: x.kind === "c" ? "New Consultation Booked" : "New Tasting Booked", body: short(`${x.first_name || "Someone"} · ${when}`), url: "/shop#tastings", tag: "booking-" + id }, `ev:booking:${id}`);
   }
   if (ev === "message") {
     const r = await admin.from("shop_request_messages").select("request_id,business_id,sender,body,created_at").eq("id", id).maybeSingle();
@@ -223,7 +230,7 @@ Deno.serve(async (req) => {
         return out(200, { ok: true, res });
       }
       const ev = clean(b.event, 12), id = clean(b.id, 64);
-      if (!["request", "message", "paid", "quote", "design"].includes(ev) || !UUID.test(id)) return out(400, { ok: false });
+      if (!["request", "message", "paid", "quote", "design", "booking"].includes(ev) || !UUID.test(id)) return out(400, { ok: false });
       return out(200, { ok: true, sent: await onEvent(ev, id) });
     }
 
