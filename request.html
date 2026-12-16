@@ -50,6 +50,11 @@ textarea{min-height:120px;resize:vertical}
 .done .big{font-family:Fraunces,Georgia,serif;font-size:28px;color:var(--teal);margin-bottom:6px}
 .sh{font:600 13px Inter,system-ui,sans-serif;color:var(--rose-ink);margin:22px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .rtop .lead{margin-bottom:6px}.instr{color:var(--muted);font-size:14.5px;margin:0 0 6px}
+/* Before You Order (Dec 15) */
+.bfo{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--rose,#c12c7e) 4%,#fff)}.bfo h2{font-family:Fraunces,Georgia,serif;font-size:19px;margin:0 0 6px}.bfo .bfon{font-size:14.5px;margin:0 0 8px;white-space:pre-line}
+.bfo details{border-top:1px solid var(--line);padding:8px 0}.bfo summary{cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}.bfo summary::-webkit-details-marker{display:none}.bfo summary::after{content:"+";font-weight:400;color:var(--muted)}.bfo details[open] summary::after{content:"–"}
+.bfo .bfob{font-size:14px;color:var(--muted);margin:6px 0 2px;white-space:pre-line}.bfo .bfob ul{margin:4px 0;padding-left:18px;white-space:normal}
+.bfoagree{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:12px 0 4px;cursor:pointer}.bfoagree input{margin-top:3px;width:17px;height:17px;flex:none}
 .rfhead{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.rfhead img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:#fff}.rfhead div{display:flex;flex-direction:column}.rfhead b{font-family:Fraunces,Georgia,serif;font-size:18px}.rfhead span{font-size:13px;color:var(--muted)}
 .picks{display:grid;gap:8px}.pick{border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s}.pick.on{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
 .pickhead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-weight:500}.pickhead input{width:18px;height:18px;accent-color:var(--rose)}.pickhead span{flex:1}.pickhead em{font-style:normal;color:var(--rose-ink);font-weight:600}
@@ -194,6 +199,10 @@ function closed(title,text){app.innerHTML=`<div class="done"><div class="big">${
 const F=()=>{const f=(info&&info.form)||{};const d={phone:{on:true,req:false},date:{on:true,req:false},event:{on:true,req:false},servings:{on:true,req:false},budget:{on:false,req:false},handoff:{on:false,req:false},theme:{on:true,req:false},details:{on:true,req:true},photos:{on:true,req:false}};const ff={};for(const k in d)ff[k]=Object.assign({},d[k],(f.f||{})[k]||{});
  let secs=Array.isArray(f.secs)?f.secs:[];if(!Array.isArray(info.questions))info.questions=[];const qs=info.questions;if(ff.theme.on&&!qs.some(q=>q.id==='f_theme'))qs.push({id:'f_theme',q:'Theme',type:'text',sec:'_cake',required:!!ff.theme.req});if(!f.v){secs=qs.length?[{id:'_old',title:'',mode:'always'}]:[];qs.forEach(q=>q.sec=q.sec||'_old')}
  return{...f,f:ff,secs}};
+// Before You Order box: the artist's note and policies, shown above the form.
+function bfoTx(t){const L=String(t||'').replace(/\*\*/g,'').split(/\n/);let o='',ul=false;L.forEach(l=>{const b=/^\s*[-•*]\s+/.test(l);if(b&&!ul){o+='<ul>';ul=true}if(!b&&ul){o+='</ul>';ul=false}o+=b?'<li>'+esc(l.replace(/^\s*[-•*]\s+/,''))+'</li>':esc(l)+'\n'});if(ul)o+='</ul>';return o.trim()}
+function bfoHtml(b){if(!b||(!String(b.note||'').trim()&&!(b.pols||[]).length))return '';
+ return `<section class="bfo" aria-label="${esc(b.t||'Before You Order')}"><h2>${esc(b.t||'Before You Order')}</h2>${String(b.note||'').trim()?`<p class="bfon">${esc(b.note.trim())}</p>`:''}${(b.pols||[]).map(p=>`<details${b.open?' open':''}><summary>${esc(p.t)}</summary><div class="bfob">${bfoTx(p.h)}</div></details>`).join('')}</section>`}
 const req=on=>on?' <span class="req">*</span>':'';
 let picked=new Set();
 const WEB=()=>EMBED||!!(info&&info.pvEmbed);
@@ -224,6 +233,7 @@ function form(){
  const picks=c.secs.filter(s=>s.mode==='pick'),other=c.secs.filter(s=>s.mode!=='pick');
  app.innerHTML=`${cover}${head}${flogo}${(()=>{const W=k=>!WEB()?true:LK[k]===undefined?LK.heading!==false:LK[k]!==false,sL=c.eyebrowOn!==false&&W('label'),sH=W('heading')&&c.headingOn!==false,sI=W('intro')&&c.introOn!==false;return `<div class="rtop"${!sL&&!sH&&!sI&&!c.instr?' hidden':''} style="text-align:${c.align==='center'?'center':'left'}">${sL?`<span class="eyebrow">${esc(c.eyebrow||'Cake Request')}</span>`:''}${sH?`<h1>${esc(c.title||`Order a cake from ${info.business}`)}</h1>`:''}
  ${sI?`<p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>`:''}${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}</div>`})()}
+ ${bfoHtml(c.bfo)}
  <form id="rf" novalidate>
   <h2 class="sh" data-sh="details">${esc(TW('details','Your Details'))}</h2>
   <div class="grid2"><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
@@ -250,6 +260,7 @@ function form(){
   <div class="field"><label for="f-details">${esc(LB('details',TW('about','Tell Us About Your Cake')))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea>${HB('details','Flavors, colors, tiers, any writing on the cake and allergies')}</div>
   ${f.photos.on?`<div class="field"><span class="lbl">${esc(LB('photos',TW('photos','Inspiration Photos')))} (up to 8)${req(f.photos.req)}</span>${HB('photos')}<div class="pics" id="pics"></div></div>`:''}
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
+   ${c.bfo&&c.bfo.agree&&(String(c.bfo.note||'').trim()||(c.bfo.pols||[]).length)?`<label class="bfoagree"><input type="checkbox" id="f-bfo"> I've read ${esc(c.bfo.t||'Before You Order')} above</label>`:''}
   ${c.note?`<div class="prenote">${esc(c.note)}</div>`:''}
   <div id="rmsg" role="status" aria-live="polite"></div>
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
@@ -350,6 +361,7 @@ document.addEventListener('submit',async e=>{
  const first=$('f-first').value.trim(),last=$('f-last').value.trim(),name=[first,last].filter(Boolean).join(' '),email=$('f-email').value.trim(),details=(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+$('f-details').value.trim();
  if($('f-web').value)return;
  const cf=F().f;if(!first||!last||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg';m.textContent='Please add your first name, last name and a valid email.';(!first?$('f-first'):!last?$('f-last'):$('f-email')).focus();return}
+ {const ba=$('f-bfo');if(ba&&!ba.checked){m.className='msg';m.textContent='Please read '+((F().bfo||{}).t||'Before You Order')+' and tick the box above the Send button.';ba.focus();return}}
  const need=[[$('f-phone')&&(!F().phoneOpt||$('f-phone').value.trim())&&$('f-phone').value.replace(/\D/g,'').length<7,'your phone number'],[!dzip().ok,'a delivery ZIP code we deliver to, or choose Pickup'],[!WAIT&&!$('f-date').value,'the event date'],[slotPick()&&$('q-f_ptime')&&!$('q-f_ptime').value,'a pickup time'],[$('f-event')&&!$('f-event').value,'the occasion'],[cf.servings.on&&cf.servings.req&&$('f-serv')&&!$('f-serv').value,'how many servings'],[cf.details.req&&!$('f-details').value.trim(),'what you would like'],[cf.photos.on&&cf.photos.req&&!pics.length,'at least one inspiration photo']].find(x=>x[0]);
  if(need){m.className='msg';m.textContent=`Please add ${need[1]}.`;return}
  if(isFull($('f-date').value)&&!WAIT){m.className='msg';m.innerHTML='That date is fully booked. Pick another date, or <button type="button" class="linkish" id="waitBtn">join the waitlist for it</button>.';$('f-date').focus();return}
@@ -370,7 +382,7 @@ document.addEventListener('submit',async e=>{
   const paths=[];
   for(const p of pics){const path=`${info.shop_id}/requests/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SUPABASE_URL}/storage/v1/object/shop-files/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:p.blob,signal:AbortSignal.timeout(30000)});if(r.ok)paths.push(path)}
   let pass=null;try{pass=window.DCBGuard?await DCBGuard.pass('request'):null}catch(ge){throw ge}
-  const r=await rpc('shop_submit_request',{p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:details||'(No details given)',p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a})).concat([{id:'_first',a:first.slice(0,60)},{id:'_last',a:last.slice(0,60)}]).concat(info.form_name?[{id:'f_form',a:String(info.form_name).slice(0,60)}]:[])});
+  const r=await rpc('shop_submit_request',{p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&$('f-serv').value?+$('f-serv').value:null,p_details:(details||'(No details given)')+($('f-bfo')&&$('f-bfo').checked?'\n\n✓ Read and agreed to '+((F().bfo||{}).t||'Before You Order')+'.':''),p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a})).concat([{id:'_first',a:first.slice(0,60)},{id:'_last',a:last.slice(0,60)}]).concat(info.form_name?[{id:'f_form',a:String(info.form_name).slice(0,60)}]:[])});
   if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.message||'send failed')}
   try{const rid=await r.clone().json();if(typeof rid==='string'){fetch(`${SUPABASE_URL}/functions/v1/shop-request-copy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid}),keepalive:true}).catch(()=>{})}if(typeof rid==='string')fetch(`${SUPABASE_URL}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}catch{}
   try{localStorage.removeItem(DKEY())}catch{}
