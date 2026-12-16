@@ -54,7 +54,7 @@ textarea{min-height:120px;resize:vertical}
 .bfo{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:color-mix(in srgb,var(--rose,#c12c7e) 4%,#fff)}.bfo h2{font-family:Fraunces,Georgia,serif;font-size:19px;margin:0 0 6px}.bfo .bfon{font-size:14.5px;margin:0 0 8px;white-space:pre-line}
 .bfo details{border-top:1px solid var(--line);padding:8px 0}.bfo summary{cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}.bfo summary::-webkit-details-marker{display:none}.bfo summary::after{content:"+";font-weight:400;color:var(--muted)}.bfo details[open] summary::after{content:"–"}
 .bfo .bfob{font-size:14px;color:var(--muted);margin:6px 0 2px;white-space:pre-line}.bfo .bfob ul{margin:4px 0;padding-left:18px;white-space:normal}
-.bfoagree{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:12px 0 4px;cursor:pointer}.bfoagree input{margin-top:3px;width:17px;height:17px;flex:none}
+.bfoend{margin:18px 0 0}.bfoagree{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;margin:12px 0 4px;cursor:pointer}.bfoagree input{margin-top:3px;width:17px;height:17px;flex:none}
 .rfhead{display:flex;align-items:center;gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.rfhead img{width:56px;height:56px;object-fit:contain;border-radius:12px;background:#fff}.rfhead div{display:flex;flex-direction:column}.rfhead b{font-family:Fraunces,Georgia,serif;font-size:18px}.rfhead span{font-size:13px;color:var(--muted)}
 .picks{display:grid;gap:8px}.pick{border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .15s}.pick.on{border-color:var(--rose);box-shadow:0 0 0 3px var(--rose-soft)}
 .pickhead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-weight:500}.pickhead input{width:18px;height:18px;accent-color:var(--rose)}.pickhead span{flex:1}.pickhead em{font-style:normal;color:var(--rose-ink);font-weight:600}
@@ -201,8 +201,12 @@ const F=()=>{const f=(info&&info.form)||{};const d={phone:{on:true,req:false},da
  return{...f,f:ff,secs}};
 // Before You Order box: the artist's note and policies, shown above the form.
 function bfoTx(t){const L=String(t||'').replace(/\*\*/g,'').split(/\n/);let o='',ul=false;L.forEach(l=>{const b=/^\s*[-•*]\s+/.test(l);if(b&&!ul){o+='<ul>';ul=true}if(!b&&ul){o+='</ul>';ul=false}o+=b?'<li>'+esc(l.replace(/^\s*[-•*]\s+/,''))+'</li>':esc(l)+'\n'});if(ul)o+='</ul>';return o.trim()}
-function bfoHtml(b){if(!b||(!String(b.note||'').trim()&&!(b.pols||[]).length))return '';
- return `<section class="bfo" aria-label="${esc(b.t||'Before You Order')}"><h2>${esc(b.t||'Before You Order')}</h2>${String(b.note||'').trim()?`<p class="bfon">${esc(b.note.trim())}</p>`:''}${(b.pols||[]).map(p=>`<details${b.open?' open':''}><summary>${esc(p.t)}</summary><div class="bfob">${bfoTx(p.h)}</div></details>`).join('')}</section>`}
+// Policies show below the form unless the artist picked "Above the Form" (Dec 15, owner). The note stays on top.
+function bfoHtml(b,where){if(!b)return '';const below=b.pos!=='top',note=String(b.note||'').trim(),pols=(b.pols||[]);
+ const showNote=where==='top'&&note,showPols=below?where==='end':where==='top';
+ if(!showNote&&!(showPols&&pols.length))return '';
+ const head=where==='end'?(b.pt||'Policies'):(b.t||'Before You Order');
+ return `<section class="bfo${where==='end'?' bfoend':''}" aria-label="${esc(head)}"><h2>${esc(head)}</h2>${showNote?`<p class="bfon">${esc(note)}</p>`:''}${(showPols?pols:[]).map(p=>`<details${b.open?' open':''}><summary>${esc(p.t)}</summary><div class="bfob">${bfoTx(p.h)}</div></details>`).join('')}</section>`}
 const req=on=>on?' <span class="req">*</span>':'';
 let picked=new Set();
 const WEB=()=>EMBED||!!(info&&info.pvEmbed);
@@ -233,7 +237,7 @@ function form(){
  const picks=c.secs.filter(s=>s.mode==='pick'),other=c.secs.filter(s=>s.mode!=='pick');
  app.innerHTML=`${cover}${head}${flogo}${(()=>{const W=k=>!WEB()?true:LK[k]===undefined?LK.heading!==false:LK[k]!==false,sL=c.eyebrowOn!==false&&W('label'),sH=W('heading')&&c.headingOn!==false,sI=W('intro')&&c.introOn!==false;return `<div class="rtop"${!sL&&!sH&&!sI&&!c.instr?' hidden':''} style="text-align:${c.align==='center'?'center':'left'}">${sL?`<span class="eyebrow">${esc(c.eyebrow||'Cake Request')}</span>`:''}${sH?`<h1>${esc(c.title||`Order a cake from ${info.business}`)}</h1>`:''}
  ${sI?`<p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>`:''}${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}</div>`})()}
- ${bfoHtml(c.bfo)}
+ ${bfoHtml(c.bfo,'top')}
  <form id="rf" novalidate>
   <h2 class="sh" data-sh="details">${esc(TW('details','Your Details'))}</h2>
   <div class="grid2"><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
@@ -260,12 +264,12 @@ function form(){
   <div class="field"><label for="f-details">${esc(LB('details',TW('about','Tell Us About Your Cake')))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea>${HB('details','Flavors, colors, tiers, any writing on the cake and allergies')}</div>
   ${f.photos.on?`<div class="field"><span class="lbl">${esc(LB('photos',TW('photos','Inspiration Photos')))} (up to 8)${req(f.photos.req)}</span>${HB('photos')}<div class="pics" id="pics"></div></div>`:''}
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
-   ${c.bfo&&c.bfo.agree&&(String(c.bfo.note||'').trim()||(c.bfo.pols||[]).length)?`<label class="bfoagree"><input type="checkbox" id="f-bfo"> I've read ${esc(c.bfo.t||'Before You Order')} above</label>`:''}
+   ${c.bfo&&c.bfo.agree&&(String(c.bfo.note||'').trim()||(c.bfo.pols||[]).length)?`<label class="bfoagree"><input type="checkbox" id="f-bfo"> I've read ${c.bfo.pos!=='top'&&(c.bfo.pols||[]).length?'the policies below':esc(c.bfo.t||'Before You Order')+' above'}</label>`:''}
   ${c.note?`<div class="prenote">${esc(c.note)}</div>`:''}
   <div id="rmsg" role="status" aria-live="polite"></div>
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
- </form>${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener" title="Sprinkled With Love by Dream Cake Builder" aria-label="Sprinkled With Love by Dream Cake Builder"><img src="/assets/app/icon-192.png" alt="" width="16" height="16" loading="lazy"><span>Sprinkled With Love by <b>Dream Cake Builder</b></span></a></p>`:''}`;
+ </form>${bfoHtml(c.bfo,'end')}${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener" title="Sprinkled With Love by Dream Cake Builder" aria-label="Sprinkled With Love by Dream Cake Builder"><img src="/assets/app/icon-192.png" alt="" width="16" height="16" loading="lazy"><span>Sprinkled With Love by <b>Dream Cake Builder</b></span></a></p>`:''}`;
  drawPics();sizeUp();draftInit();pkgImgs();formUpgrade();
 }
 // Package photos come from the artist's portfolio; signed links let the customer's browser load them.
@@ -361,7 +365,7 @@ document.addEventListener('submit',async e=>{
  const first=$('f-first').value.trim(),last=$('f-last').value.trim(),name=[first,last].filter(Boolean).join(' '),email=$('f-email').value.trim(),details=(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+$('f-details').value.trim();
  if($('f-web').value)return;
  const cf=F().f;if(!first||!last||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg';m.textContent='Please add your first name, last name and a valid email.';(!first?$('f-first'):!last?$('f-last'):$('f-email')).focus();return}
- {const ba=$('f-bfo');if(ba&&!ba.checked){m.className='msg';m.textContent='Please read '+((F().bfo||{}).t||'Before You Order')+' and tick the box above the Send button.';ba.focus();return}}
+ {const ba=$('f-bfo');if(ba&&!ba.checked){m.className='msg';m.textContent='Please read '+((F().bfo||{}).pos!=='top'&&((F().bfo||{}).pols||[]).length?'the policies below the form':((F().bfo||{}).t||'Before You Order'))+' and tick the box above the Send button.';ba.focus();return}}
  const need=[[$('f-phone')&&(!F().phoneOpt||$('f-phone').value.trim())&&$('f-phone').value.replace(/\D/g,'').length<7,'your phone number'],[!dzip().ok,'a delivery ZIP code we deliver to, or choose Pickup'],[!WAIT&&!$('f-date').value,'the event date'],[slotPick()&&$('q-f_ptime')&&!$('q-f_ptime').value,'a pickup time'],[$('f-event')&&!$('f-event').value,'the occasion'],[cf.servings.on&&cf.servings.req&&$('f-serv')&&!$('f-serv').value,'how many servings'],[cf.details.req&&!$('f-details').value.trim(),'what you would like'],[cf.photos.on&&cf.photos.req&&!pics.length,'at least one inspiration photo']].find(x=>x[0]);
  if(need){m.className='msg';m.textContent=`Please add ${need[1]}.`;return}
  if(isFull($('f-date').value)&&!WAIT){m.className='msg';m.innerHTML='That date is fully booked. Pick another date, or <button type="button" class="linkish" id="waitBtn">join the waitlist for it</button>.';$('f-date').focus();return}
