@@ -124,7 +124,7 @@ body:has(.modal.on) .pph-greet{display:none}
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g46').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g49').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -306,8 +306,8 @@ body:has(.modal.on) .pph-greet{display:none}
     try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Sweet Little Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
     // Phones: Piper sits in the page header beside the menu instead of floating over the page (owner, Dec 12: floating she blocked buttons and moved while scrolling).
     const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const phone = matchMedia('(max-width:820px)').matches; const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
-      // The menu button stays first on the left (owner, Dec 14); Piper sits on the right of the Orders bar.
-      if (phone && host && host.parentNode) { if (host.id === 'abMenu') { if (b.parentNode !== host.parentNode) host.parentNode.appendChild(b); } else if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
+      // The menu button is last, on the right (owner, Dec 16); Piper sits just before it.
+      if (phone && host && host.parentNode) { if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
       else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); }
       // Computers (owner, Dec 15: the floating button covered the side menu): Piper sits in the top bar, next to the bell.
       const top = !phone && !b.classList.contains('st') && document.querySelector('.site-head .site-nav');

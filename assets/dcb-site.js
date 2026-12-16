@@ -1,7 +1,9 @@
 /* Dream Cake Builder — shared site script: menu, image fallback, waitlist form */
 {
   // team devices (unlocked at /team?key=…) also see the Orders links
-  if (/(?:^|; )dcb_team(?:_ui)?=/.test(document.cookie)) document.documentElement.classList.add('team');
+  // Only while signed in (owner, Dec 16): the cookie lasts a year, so on its own it kept Orders and Private links on signed-out devices.
+  const teamOn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); if (s && s.access_token && /(?:^|; )dcb_team(?:_ui)?=/.test(document.cookie)) document.documentElement.classList.add('team'); } catch (e) {} };
+  teamOn(); window.addEventListener('dcb-auth', teamOn);
 
   // close the phone menu after choosing a link or tapping outside
   // (works for the site menu and the Studio's logo menu)
@@ -736,10 +738,10 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 .dcb-mx [data-mhide],.dcb-mx .mpbeta[data-mhide]{display:none!important}
 @media(max-width:900px){
 details.menu[open]::before{content:"";position:fixed;inset:0;z-index:89;background:#2a0f2447;animation:dcb-scrim .2s ease-out}
-details.menu .menu-panel.dcb-mx{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;width:min(300px,84vw)!important;max-height:none!important;height:100%!important;padding:18px 12px calc(24px + env(safe-area-inset-bottom))!important;border:0!important;border-right:1px solid #eed3e3!important;border-radius:0 18px 18px 0!important;box-shadow:0 10px 40px #4b103d33!important;z-index:90!important;animation:dcb-drawer .26s cubic-bezier(.2,0,0,1)!important}
+details.menu .menu-panel.dcb-mx{position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;width:min(300px,84vw)!important;max-height:none!important;height:100%!important;padding:18px 12px calc(24px + env(safe-area-inset-bottom))!important;border:0!important;border-left:1px solid #eed3e3!important;border-radius:18px 0 0 18px!important;box-shadow:0 10px 40px #4b103d33!important;z-index:90!important;animation:dcb-drawer .26s cubic-bezier(.2,0,0,1)!important}
 details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
 }
-@keyframes dcb-drawer{from{transform:translateX(-105%)}to{transform:none}}
+@keyframes dcb-drawer{from{transform:translateX(105%)}to{transform:none}}
 @keyframes dcb-scrim{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){details.menu .menu-panel.dcb-mx,details.menu[open]::before{animation:none!important}}`;
       document.head.appendChild(c);
@@ -760,6 +762,24 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=84'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=85'; s.defer = true; document.head.appendChild(s);
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=2';s.defer=true;document.head.appendChild(s)})();
+
+// A way back (owner, Dec 16): pages opened from a link on an order form say Back to the Order Form, and a signed-in artist looking at an order form gets Back to Orders.
+;(function () {
+  const q = new URLSearchParams(location.search), from = q.get('from') || '', page = location.pathname.replace(/\.html$/, '').split('/').pop();
+  let href = '', label = '';
+  if (page === 'request') {
+    if (q.get('embed') === '1' || q.get('kiosk') === '1' || q.get('preview') === '1' || window.top !== window || q.get('shop') === 'demo') return;
+    let on = false; try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); on = !!(s && s.access_token && /(?:^|; )dcb_(?:team|beta)_ui=/.test(document.cookie)); } catch (e) {}
+    if (!on) return; href = '/shop.html#reqform'; label = 'Back to Orders';
+  } else if (/^[a-z0-9-]{1,60}(\/[a-z0-9-]{1,30})?$/.test(from) && /^(|index|privacy|terms)$/.test(page)) { href = '/o/' + from; label = 'Back to the Order Form'; }
+  if (!href) return;
+  const add = () => {
+    const d = document.createElement('div'); d.className = 'dcb-backbar';
+    d.innerHTML = '<style>.dcb-backbar{background:#fffaf5;border-bottom:1px solid #eed3e3;padding:6px 12px}.dcb-backbar a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:#9a1b5f;font:600 14px/1.2 Inter,system-ui,sans-serif;text-decoration:none}.dcb-backbar a:hover{text-decoration:underline}@media print{.dcb-backbar{display:none}}</style><a href="' + href + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>' + label + '</a>';
+    document.body.prepend(d);
+  };
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+})();

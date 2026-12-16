@@ -19,7 +19,7 @@
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=menuleft1">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=menuright1">
 <style>
 .rvs{margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line,#eed3e3)}.rvsum{margin:0;font-size:14px}.rvs .st{color:#e0a100;letter-spacing:1px}.rvs blockquote{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--ink,#4b103d)}.rvs cite{display:block;font-style:normal;font-size:12.5px;color:var(--muted,#79536e);margin-top:2px}
 .draftnote{margin:0 0 10px;font-size:13px}
@@ -170,7 +170,7 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
 
 <script src="assets/dcb-guard.js?v=2" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfReq');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'request')});</script>
-<script src="assets/dcb-site.js?v=m101" defer></script>
+<script src="assets/dcb-site.js?v=m102" defer></script>
 <script>
 {
 const SUPABASE_URL='https://gcorvodfcxhumesttwvj.supabase.co';
@@ -347,7 +347,8 @@ function answers(){const c=F(),out=(info.questions||[]).map(q=>{let v='';if(!sho
  const pk=out.find(a=>a.id==='f_pick');if(pk)pk.a=c.secs.filter(s=>s.mode==='pick'&&picked.has(s.id)).map(s=>s.title+(s.price?` (${s.price})`:'')).join(', ');return out}
 function mnuSet(k,j){const c=F()||{},h=$('q-f_menu');document.querySelectorAll('.mnus .pkgc').forEach(l=>{const r=l.querySelector('input');l.classList.toggle('on',r.checked);const sz=l.querySelector('.mnsz');if(sz)sz.hidden=!r.checked});if(!h)return;if(k==null){h.value='';return}const m=(c.menu||[])[k];if(!m){h.value='';return}const z=(m.sizes||[])[j]||null;h.value=m.name+(z&&z.n?' · '+z.n:'');document.querySelectorAll(`.mnus [data-mz^="${k}:"]`).forEach(b=>b.classList.toggle('on',b.dataset.mz===k+':'+j));sizeUp()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(!b)return;e.preventDefault();const[k,j]=b.dataset.mz.split(':').map(Number);mnuSet(k,j)});
-function sizeUp(){if(EMBED&&parent!==window)requestAnimationFrame(()=>{const w=document.querySelector('.req-wrap')||document.getElementById('app'),h=w?Math.ceil(w.getBoundingClientRect().bottom+scrollY+24):document.documentElement.scrollHeight;parent.postMessage({type:'dcb-form-height',h},'*')});if(PREVIEW&&parent!==window)requestAnimationFrame(()=>{const w=document.querySelector('.req-wrap')||document.getElementById('app');if(!w)return;const h=Math.ceil(w.getBoundingClientRect().bottom+scrollY+12);try{parent.postMessage({type:'dcb-pv-height',h},location.origin)}catch(e){}})}
+function backLinks(){const k=slug.replace(/[^a-z0-9-]/g,''),f=(params.get('form')||'').replace(/[^a-z0-9-]/g,'').slice(0,30);if(!k||k==='demo')return;document.querySelectorAll('.brandline a,.site-foot a,#app a[href^="index.html"]').forEach(a=>{const h=a.getAttribute('href');if(!h||/[?#]|^mailto/.test(h))return;a.setAttribute('href',h+'?from='+k+(f?'/'+f:''))})}
+function sizeUp(){backLinks();if(EMBED&&parent!==window)requestAnimationFrame(()=>{const w=document.querySelector('.req-wrap')||document.getElementById('app'),h=w?Math.ceil(w.getBoundingClientRect().bottom+scrollY+24):document.documentElement.scrollHeight;parent.postMessage({type:'dcb-form-height',h},'*')});if(PREVIEW&&parent!==window)requestAnimationFrame(()=>{const w=document.querySelector('.req-wrap')||document.getElementById('app');if(!w)return;const h=Math.ceil(w.getBoundingClientRect().bottom+scrollY+12);try{parent.postMessage({type:'dcb-pv-height',h},location.origin)}catch(e){}})}
 if(PREVIEW&&window.ResizeObserver)new ResizeObserver(()=>sizeUp()).observe(document.documentElement);
 // A link from the artist's website menu (…&menu=<id>) arrives with that menu item already picked.
 const wantMenu=(params.get('menu')||'').slice(0,80);
