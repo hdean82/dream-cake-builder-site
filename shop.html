@@ -61,7 +61,7 @@
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=menuright1">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=mascot1">
 <style>
 /* VOICE: the back office of Dream Cake Studio, calm and practical
    IDEA: a bakery order book with tabbed sections
@@ -502,7 +502,7 @@ h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-
 #appbar{display:none}
 @media (max-width:900px){
  .site-head{display:none!important} #main .cloudchip.allok{display:none} #appbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:2px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;background:rgba(255,250,245,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
- #appbar h2{margin:0 auto 0 6px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} #appbar{border-bottom:1px solid #f3d3e3} #appbar .abmascot{width:30px;height:30px;border-radius:8px;flex:none;margin-left:4px} #appbar .dcb-bell{margin:0 2px} #appbar .dcb-bell>button{width:40px;height:40px}
+ #appbar h2{margin:0 auto 0 6px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} #appbar{border-bottom:1px solid #f3d3e3} #appbar .abmascot{width:46px;height:46px;flex:none} #appbar .dcb-bell{margin:0 2px} #appbar .dcb-bell>button{width:40px;height:40px}
  .abtn{width:42px;height:42px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:11px;color:var(--ink);cursor:pointer}
  .abtn:hover,.abtn:active{background:var(--rose-soft)}
  .abtn[hidden]{display:none}
@@ -1308,7 +1308,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 </header>
 <div id="appbar" role="toolbar" aria-label="Section">
  <button class="abtn" id="abBack" type="button" aria-label="Back" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
- <img class="abmascot" src="assets/app/icon-192.png" alt="" width="30" height="30">
+ <img class="abmascot" src="lilac/assets/favicon.svg" alt="" width="46" height="46">
  <a class="abbrand" href="index.html" aria-label="Dream Cake Builder home"><b>Dream <span>Cake</span> Builder</b><small>See It Before You Bake It.</small></a>
  <h2 id="abTitle" class="sr-only"></h2>
  <button class="abmsg" id="abMsg" type="button" data-a="go" data-r="messages" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span></span></button>
@@ -1325,7 +1325,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-site.js?v=m103" defer></script>
+<script src="assets/dcb-site.js?v=m104" defer></script>
 <script src="assets/dcb-signed.js?v=2" defer></script>
 <script src="assets/dcb-canva.js?v=4" defer></script>
 
@@ -7595,6 +7595,6 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=64">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=65">
 </body>
 </html>

@@ -440,7 +440,8 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 @media(max-width:480px){
  .site-head .head-in{gap:8px!important;padding:0 12px!important}
  .site-head .brand{min-width:0;flex:1 1 auto;overflow:hidden}
- .site-head .brand img{width:30px!important;height:30px!important}
+ .site-head .brand img{width:46px!important;height:46px!important}
+ .site-head .brand{gap:5px!important}
  .site-head .brand .bt{min-width:0;overflow:hidden}
  .site-head .brand .bn{font-size:15.5px!important}
  .site-head .dcb-bell>button,.site-head .menu summary{width:36px!important;height:36px!important}

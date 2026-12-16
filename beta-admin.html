@@ -19,7 +19,7 @@
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=menuright1">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=mascot1">
 <style>
 h1,h2,h3,label,.btn,summary{text-transform:none}
 .bwrap{max-width:1040px;margin:0 auto;padding:28px 20px 72px}
@@ -247,7 +247,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();stories();if(location.hash==='#stories')showTab('stories');if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
-<script src="assets/dcb-site.js?v=m103" defer></script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=64">
+<script src="assets/dcb-site.js?v=m104" defer></script>
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=65">
 </body>
 </html>

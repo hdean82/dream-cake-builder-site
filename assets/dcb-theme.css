@@ -46,7 +46,7 @@ p{margin:0}
 .site-head{border-bottom:1px solid #f3d3e3}
 .head-in{max-width:var(--max);margin:0 auto;height:56px;padding:0 16px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-family:Fraunces,Georgia,serif;font-weight:600;font-size:19px;white-space:nowrap}
-.brand img{width:34px;height:34px;border-radius:9px;object-fit:contain}
+.brand img{width:52px;height:52px;object-fit:contain} /* bigger mascot (owner, Dec 16) */
 .brand .bt{display:flex;flex-direction:column;gap:1px;line-height:1.05}
 .brand .bn{color:var(--ink);white-space:nowrap}
 .brand .bn span{color:var(--rose)}
