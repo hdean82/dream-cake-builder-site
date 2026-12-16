@@ -659,7 +659,8 @@
     "label": "Open Customers",
     "href": "/shop#customers"
    },
-   "cat": "customers"
+   "cat": "customers",
+   "guide": "movein-customers"
   },
   {
    "id": "import-recipes",
@@ -1334,6 +1335,17 @@
     "href": "/shop#website"
    },
    "cat": "website"
+  },
+  {
+   "id": "moving-in",
+   "q": "How Do I Move In From Another App?",
+   "a": "You can bring your customers, past orders with their payments, menu, recipes and supplies from a CSV or Excel file. Export each list from your old app, then import in this order: Customers, Menu, Recipes and Supplies, then Past Orders. After each import you get a report, and Undo Import takes it back. Photos don't come across, and no emails are sent. If a file looks different, email support@dreamcakebuilder.com and we'll help.",
+   "go": {
+    "label": "Open Customers",
+    "href": "/shop#customers"
+   },
+   "guide": "movein",
+   "cat": "start"
   }
  ]
 }

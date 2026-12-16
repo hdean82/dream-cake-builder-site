@@ -573,6 +573,142 @@
      ]
     }
    ]
+  },
+  {
+   "id": "movein",
+   "title": "Moving In From Another App",
+   "short": "Bring your customers, orders, menu and recipes with you.",
+   "mins": 6,
+   "cat": "setup",
+   "go": {
+    "label": "Open Customers",
+    "href": "/shop#customers"
+   },
+   "steps": [
+    {
+     "t": "What Comes Across",
+     "x": "Customers, past orders with their payments, your menu, recipes and supplies all move in from a file. Photos and design pictures stay behind: add them to an order on its Cake tab. Nothing is emailed to anyone when you import."
+    },
+    {
+     "t": "Export From Your Old App",
+     "x": "In the app you use now, open each list (Customers, Orders or Invoices, Products, Recipes, Supplies) and look for Export, Download or Save as CSV. Excel files (.xlsx) work too. From Google Sheets, use File, then Download. Some apps give an order list, its items and its payments as separate files: export all of them."
+    },
+    {
+     "t": "Import in This Order",
+     "x": "First Customers, then your Menu, then Recipes and Supplies, and Past Orders last. Orders attach to customers and use your menu and tax, so they land best when those are already here."
+    },
+    {
+     "t": "Check the Columns",
+     "x": "After you choose a file, Dream Cake Builder matches each detail to a column and shows an example beside it. Fix any that look wrong with the dropdown, or choose Not in My File. Then tap Import."
+    },
+    {
+     "t": "Read the Report",
+     "x": "When it finishes you see what came in and a list called Take a Look at These. Those are rows we were unsure about, such as a date we couldn't read. We leave a blank and keep the original words in the notes, never a guessed date. If it isn't right, tap Undo Import and try again."
+    },
+    {
+     "t": "Check a Few Orders",
+     "x": "Open three or four orders you know well and compare the total, the payments and the event date with your old app. Imported order history is read-only until you open an order to change it."
+    },
+    {
+     "t": "Stuck? We'll Help",
+     "x": "If a file looks different or something didn't come across, email support@dreamcakebuilder.com with the file and we'll help you move it over. Ask Piper, our AI helper, for quick answers any time."
+    }
+   ]
+  },
+  {
+   "id": "movein-customers",
+   "title": "Bring In Your Customers",
+   "short": "Import a customer list so nobody has to be retyped.",
+   "mins": 2,
+   "cat": "setup",
+   "go": {
+    "label": "Open Customers",
+    "href": "/shop#customers"
+   },
+   "steps": [
+    {
+     "t": "Open Import Customers",
+     "x": "In Orders, open Customers and choose Import Customers. You can also choose Import From a Spreadsheet if your list has no customers yet."
+    },
+    {
+     "t": "Choose Your File",
+     "x": "Pick the CSV or Excel file from your old app. We read the first and last names, email, phone, company and address, and a Full Name column is split for you."
+    },
+    {
+     "t": "Check the Columns",
+     "x": "Make sure Email and Phone come from the right columns. Leave Fill In Details for Customers Already Here ticked to add missing phone numbers or addresses to people you already have. Nothing you typed is replaced."
+    },
+    {
+     "t": "Import and Review",
+     "x": "Tap Import. People with the same email or name are matched, never doubled. Read Take a Look at These for anything we skipped, and use Undo Import if the file was wrong."
+    }
+   ]
+  },
+  {
+   "id": "movein-orders",
+   "title": "Bring In Past Orders and Payments",
+   "short": "Keep your order history, totals and payments.",
+   "mins": 4,
+   "cat": "setup",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   },
+   "steps": [
+    {
+     "t": "Bring Your Customers First",
+     "x": "Import customers before orders so each order lands on the right customer. Customers who aren't here yet are added for you."
+    },
+    {
+     "t": "Open Import Past Orders",
+     "x": "In Orders, choose Import Past Orders. If your old app gave you an order list, an items file and a payments file, choose them all at once. We match them up by order number and name."
+    },
+    {
+     "t": "Check the Columns",
+     "x": "Check the order number, dates, customer and total. Dates like 3/4/2026 are read carefully, and a date we can't read stays blank with your original in the notes."
+    },
+    {
+     "t": "Import",
+     "x": "Tap Import. Tax, delivery, discounts and payment dates and methods are kept, and an invoice is rebuilt only when it adds up to your total. An expired quote stays a quote and a declined one becomes Cancelled. No emails are sent."
+    },
+    {
+     "t": "Take a Look at These",
+     "x": "Each line in the report says what we weren't sure of. Open the order, fix it and Save. A cancelled order that was refunded needs its refund recorded on its Payments tab."
+    },
+    {
+     "t": "Undo if Needed",
+     "x": "Undo Import takes out only what that import added. You can fix the file and import again."
+    }
+   ]
+  },
+  {
+   "id": "movein-menu",
+   "title": "Bring In Menu, Recipes and Supplies",
+   "short": "Import prices, recipes and ingredients from a spreadsheet.",
+   "mins": 4,
+   "cat": "setup",
+   "go": {
+    "label": "Open Recipe Box",
+    "href": "/shop#recipes"
+   },
+   "steps": [
+    {
+     "t": "Menu Items",
+     "x": "In Menu Items, choose Import From a Spreadsheet. Use one row per item, or one row per size with the item name repeated. New items start off your order form, so open one to turn it on."
+    },
+    {
+     "t": "Recipes",
+     "x": "In Recipe Box, tap Import Recipes. Use one row per ingredient with the recipe name repeated on each row. Amounts like 1 1/2 and ½ are fine. Ingredients you don't have yet are added."
+    },
+    {
+     "t": "Supplies and Ingredients",
+     "x": "In the same window, tap Supplies & Ingredients at the top. We read the package size, unit and package price so costs work out."
+    },
+    {
+     "t": "Check Costs",
+     "x": "Open a recipe and look at its cost. If a unit looks off, change the unit on the ingredient and the cost updates."
+    }
+   ]
   }
  ]
 }
