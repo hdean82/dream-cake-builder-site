@@ -1462,7 +1462,7 @@ function calPeek(o){const t=totals(o),e=evt(o.eventId),doc=o.kind==="Quote"?"Quo
  $("modal").classList.add("on")}
 function itemCard(it,i){let body="";
  if(it.tiers&&it.tiers.length>1){const n=it.tiers.length,shape=Object.values((it.tiers[0]||{}).opts||{}).find(v=>SHAPE_RX.test(String(v||"")));
-  body=`<div class="itiers">${it.tiers.map((tr,k)=>({tr,k})).reverse().map(({tr,k})=>{const sz=tierSize(tr),bd=TF_BADGE[(n-1-k)%TF_BADGE.length],rest=Object.values(tr.opts||{}).filter(v=>v&&v!==sz&&v!==shape);return `<div class="itr"><span class="tfb" style="background:${bd[0]};color:${bd[1]}">${esc(sz||(k+1))}</span><span>${rest.length?rest.map(v=>esc(v)).join(" · "):'<i class="nset">Flavors not picked yet</i>'}</span></div>`}).join("")}</div>`}
+  body=`<div class="itiers">${it.tiers.map((tr,k)=>({tr,k})).reverse().map(({tr,k})=>{const sz=tierSize(tr),bd=TF_BADGE[(n-1-k)%TF_BADGE.length],rest=Object.values(tr.opts||{}).filter(v=>v&&v!==sz&&v!==shape);return `<div class="itr"><span class="tfb" style="background:${bd[0]};color:${bd[1]}">${esc(sz||tierName(k,n).replace(/ Tier$| From Bottom$/,""))}</span><span>${rest.length?rest.map(v=>esc(v)).join(" · "):'<i class="nset">Flavors not picked yet</i>'}</span></div>`}).join("")}</div>`}
  else{const l=itemLines(it);if(l.length)body=`<p class="ilines">${l.map(esc).join("<br>")}</p>`}
  return `<div class="item ic2"><div class="top"><b>${esc(itemTitle(it))}${+it.qty>1?` <span class="iq">× ${esc(it.qty)}</span>`:""}</b><span class="price">${money(itemSub(it)+itemTax(it))}</span></div>${body}<div class="iacts"><button type="button" data-a="editItem" data-i="${i}">${IC_ED}Edit</button>${it.discount||it.rush?"":`<button type="button" data-a="dupItem" data-i="${i}">${IC_DUP}Duplicate</button>`}<button type="button" class="rm" data-a="delItem" data-i="${i}">${IC_DEL}Remove</button></div></div>`}
 function optTag(it,g,v,on){if(!on||!v)return v;const t=ptype(it.typeId),sg=sizeGrp(t),gr=t&&t.groups.find(x=>x.name===g),p=gr&&gr.prices?+gr.prices[v]:0;return p>0&&!(sg&&sg.name===g)?`${v} (+${money(p)})`:v}
@@ -3884,8 +3884,8 @@ async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();i
   CLOUD.rev=cloudRev;
   if(!hasCloud){CLOUD.state="on";await cloudPush();toast("Your orders are now saved to your account");}
   else if(meta.rev===cloudRev){CLOUD.state="on";if(meta.dirty)await cloudPush();}
-  else if(meta.rev==null&&!(S.orders||[]).length&&!(S.customers||[]).length){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draft=blankOrder();render();toast("Loaded your orders from your account")}
-  else if(!meta.dirty&&meta.rev!=null){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draft=blankOrder();render();toast("Updated with changes from your other device")}
+  else if(meta.rev==null&&!(S.orders||[]).length&&!(S.customers||[]).length){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render();toast("Loaded your orders from your account")}
+  else if(!meta.dirty&&meta.rev!=null){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render();toast("Updated with changes from your other device")}
   else{CLOUD.latest=snap;CLOUD.state="conflict";chooseCopy(snap)}
   setTimeout(planLoad,0);
  }catch(e){CLOUD.state=e.code==="42501"||/artist access/i.test(e.message)?"noaccess":e.code==="signin"?"off":"error"}
@@ -4978,7 +4978,7 @@ function docData(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==
 async function shareOrder(o,quiet){if(CLOUD.state!=="on")throw new Error("Sign in to share a link");if(!o.id)throw new Error("Save the order first");
  try{await uploadPending()}catch{}
  {const saved=S.orders.find(x=>x.id===o.id);if(saved&&saved!==o&&(saved.images||[]).length===(o.images||[]).length)o.images=saved.images.slice()}
- const tok=await api("/rest/v1/rpc/shop_quote_share",{method:"POST",body:{p_order_ref:o.id,p_doc:docData(o),p_expires:o.kind==="Quote"?addDays(o.issued||isoD(new Date()),+o.expiryDays||0):null}});
+ const tok=await api("/rest/v1/rpc/shop_quote_share",{method:"POST",body:{p_order_ref:o.id,p_doc:docData(o),p_expires:o.kind==="Quote"?qEnd(o)||null:null}});
  const first=!(o.share&&o.share.token);o.share=Object.assign(o.share||{},{token:tok,at:new Date().toISOString()});
  const k=S.orders.findIndex(x=>x.id===o.id);if(k>=0){S.orders[k].share=clone(o.share);save()}if(first&&!quiet)logEv(o,"Customer link created");if(o.kind==="Quote"&&o.approval&&o.approval.status)syncApprovals(true);return shareUrl(tok)}
 let APPR={at:0};
@@ -6097,7 +6097,7 @@ document.addEventListener("click",e=>{
   case"noteReply":{planLoad();const a=draft.approval||{},msg=String(a.msg||"").trim(),o=draft;openCompose("reply").then(()=>{C.subject=`About your ${o.kind==="Quote"?"quote":"order"} #${o.no}`;C.body=`Hi ${firstOf(o,"there")},\n\nThank you for your note! You asked:\n“${msg}”\n\n`+(S.settings.emailFooter?"\n\n"+footTxt():"");renderCompose()}).catch(()=>{});break}
   case"ordTabGo":ordTab=b.dataset.v;ORD_PICKED=true;go("orders");break;
   case"ordTab":ordTab=b.dataset.v;ORD_PICKED=true;render();break;
-  case"cloudTake":(async()=>{try{const snap=CLOUD.latest&&CLOUD.state==="conflict"&&CLOUD.latest.revision>=CLOUD.rev?CLOUD.latest:await cloudLatest();mergeCloud(snap.data);CLOUD.rev=+snap.revision;CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:CLOUD.rev,dirty:false});closeM();draft=blankOrder();render();toast("Loaded your account's copy")}catch{toast("Couldn't load it. Check your connection")}})();break;
+  case"cloudTake":(async()=>{try{const snap=CLOUD.latest&&CLOUD.state==="conflict"&&CLOUD.latest.revision>=CLOUD.rev?CLOUD.latest:await cloudLatest();mergeCloud(snap.data);CLOUD.rev=+snap.revision;CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:CLOUD.rev,dirty:false});closeM();draftFresh();render();toast("Loaded your account's copy")}catch{toast("Couldn't load it. Check your connection")}})();break;
   case"cloudKeep":(async()=>{try{const snap=await cloudLatest();
    // Never drop work: orders and customers that only exist in the account's copy are carried over before this device's copy is saved (Dec 11: a paid order was lost to an older copy).
    {const cd=snap&&snap.data||{},add=(k)=>{const have=new Set((S[k]||[]).map(x=>x&&x.id));const miss=(Array.isArray(cd[k])?cd[k]:[]).filter(x=>x&&x.id&&!have.has(x.id));if(miss.length){S[k]=[...(S[k]||[]),...miss]}return miss.length};
@@ -7077,7 +7077,15 @@ function studioNonEdible(st,summary){const out=[];
  return [...new Set(out)].join(", ")}
 /* ---------- From the Studio: a design becomes a quote ---------- */
 /* Studio tier sizes onto the quote (Dec 11, owner: "Cake sizes don't get carried over from studio to invoice"). Studio and Orders both keep tiers[0] as the bottom. */
-function studioTiersOf(code){try{const j=JSON.parse(decodeURIComponent(escape(atob(String(code||"").replace(/^DCS1:/,"")))));if(!j||j.cakeType==="number"||!Array.isArray(j.tiers)||!j.tiers.length)return null;return j.tiers.map(t=>({d:+t.d||0,shape:String(t.shape||"round")}))}catch{return null}}
+function studioTiersOf(code){try{const j=JSON.parse(decodeURIComponent(escape(atob(String(code||"").replace(/^DCS1:/,"")))));if(!j||j.cakeType==="number"||!Array.isArray(j.tiers)||!j.tiers.length)return null;const ot=(j.order&&j.order.tiers)||[];return j.tiers.map((t,i)=>({d:+t.d||0,shape:String(t.shape||"round"),flavor:String((ot[i]||{}).flavor||"").trim().slice(0,60),filling:String((ot[i]||{}).filling||"").trim().slice(0,60)}))}catch{return null}}
+// The saved cake's own number, so two cakes with the same name are never mixed up.
+function studioSid(st){if(!st)return"";if(st.sid)return st.sid;try{return JSON.parse(decodeURIComponent(escape(atob(String(st.code||"").replace(/^DCS1:/,""))))).sid||""}catch{return""}}
+// The order line that is this design: the one it came in on, or else the first tiered cake.
+const studioItem=o=>{const L=(o&&o.items)||[],st=(o&&o.studio)||{};return L.find(x=>x.id===st.item)||L.find(x=>x.tiers&&x.tiers.length)||L.find(x=>!x.discount&&!x.rush)||null};
+// Flavor and filling from the Studio: a match on the artist's own list is picked, anything else is written in the tier's note. `was` = the version already on the order, so a flavor changed here by hand stays.
+function studioFlavors(it,tiers,was){const t=it&&ptype(it.typeId);if(!t||!it.tiers||!tiers)return;const low=v=>String(v).toLowerCase().replace(/ (bean|cake|buttercream|jam|preserves)$/,"").trim();
+ [["flavor",/flavou?r/i],["filling",/filling/i]].forEach(([k,rx])=>{const g=t.groups.find(x=>!x.hidden&&rx.test(x.name));it.tiers.forEach((tr,i)=>{const v=(tiers[i]||{})[k];if(!v||(was&&was[i]&&was[i][k]===v))return;const L=(g&&g.items)||[],hit=L.find(x=>x.toLowerCase()===v.toLowerCase())||L.find(x=>low(x)===low(v)),lab=k==="flavor"?"Flavor":"Filling",keep=String(tr.notes||"").split(/\. (?=(?:Flavor|Filling|Studio size): )/).filter(x=>x&&!x.startsWith(lab+": "));
+  if(g)tr.opts[g.name]=hit||"";if(!hit)keep.push(lab+": "+v);tr.notes=keep.join(". ")})})}
 function fillStudioSizes(it,tiers,force){const t=it&&ptype(it.typeId);if(!t||!t.tiers||!tiers||!tiers.length)return false;const sizeG=t.groups.find(x=>/size/i.test(x.name)),shapeG=t.groups.find(x=>/shape/i.test(x.name));if(!sizeG)return false;
  const base=()=>tierDefaults(t);const old=Array.isArray(it.tiers)?it.tiers:[];let changed=!Array.isArray(it.tiers)||old.length!==tiers.length;
  it.tiers=tiers.slice(0,8).map((x,k)=>{const tr=old[k]?clone(old[k]):{opts:base(),notes:""};tr.opts=tr.opts||{};
@@ -7085,28 +7093,34 @@ function fillStudioSizes(it,tiers,force){const t=it&&ptype(it.typeId);if(!t||!t.
    if(best&&Math.abs(best.in-x.d)<0.6){if(tr.opts[sizeG.name]!==best.l){tr.opts[sizeG.name]=best.l;changed=true}}else if(x.d&&!/Studio size/.test(tr.notes||"")){tr.notes=[`Studio size: ${x.d}"`,tr.notes].filter(Boolean).join(". ");changed=true}}
   if(shapeG&&(force||!tr.opts[shapeG.name])){const sh=shapeG.items.find(v=>v.toLowerCase().startsWith(x.shape.toLowerCase().slice(0,4)));if(sh&&tr.opts[shapeG.name]!==sh){tr.opts[shapeG.name]=sh;changed=true}}
   return tr});delete it.opts;return changed}
+let STUDIO_IN=null;const STUDIO_AT=Date.now();
 function takeStudioHandoff(){if(!/[?&]from=studio/.test(location.search))return;let h=null;try{h=JSON.parse(localStorage.getItem("dcs-shop-handoff"))}catch{}try{localStorage.removeItem("dcs-shop-handoff");history.replaceState(null,"",location.pathname+"#new-order")}catch{}
- if(!h||!h.name)return;
+ if(!h||!h.name)return;STUDIO_IN=h;studioIn(h)}
+// Opening Orders can bring in newer changes from another device, which starts the page over. The design that just arrived is put back on top.
+function draftFresh(){const h=STUDIO_IN,had=h&&route==="new-order"&&draft&&draft.studio&&draft.studio.at===h.at&&(h.update?draft.id===h.update&&ORD_EDIT_ID===draft.id:!draft.id);
+ if(!had){draft=blankOrder();return}if(h.update||Date.now()-STUDIO_AT<20000){draft=blankOrder();studioIn(h)}}
+function studioIn(h){
  // Update the Quote: the Studio sends a new version of a design that is already on a quote.
  if(h.update){const o=S.orders.find(x=>x.id===h.update);if(o){draft=clone(o);const old=draft.studio||{},oldImg=(draft.images||[])[0];
-   draft.studio={...old,name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at};draft.imagesOnDoc=true;
+   const it=studioItem(draft),oldNE=studioNonEdible(old);draft.studio={...old,name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at,sid:h.sid||studioSid(h),item:it?it.id:old.item};draft.imagesOnDoc=true;
    if(h.img){const imgs=(draft.images||[]).slice();if(old.name&&imgs.length)imgs[0]=h.img;else imgs.unshift(h.img);draft.images=imgs.slice(0,8)}
-   if(h.summary)draft.prodNotes=h.summary;
-   const it=(draft.items||[])[0];if(it)fillStudioSizes(it,studioTiersOf(h.code),true);if(it){it.notes=/^untitled/i.test(h.name||"")?"":String(h.name||"");if(h.usePrice&&h.price)it.price=String(h.price)}
+   if(h.summary){const L=String(draft.prodNotes||"").split("\n\n"),k=L.findIndex(x=>/^Cake design for review: /.test(x));if(k>=0)L[k]=h.summary;else L.unshift(h.summary);draft.prodNotes=L.filter(Boolean).join("\n\n")}
+   if(it){fillStudioSizes(it,studioTiersOf(h.code),true);studioFlavors(it,studioTiersOf(h.code),studioTiersOf(old.code));if(!String(it.notes||"").trim()||it.notes===old.name)it.notes=/^untitled/i.test(h.name||"")?"":String(h.name||"");if(h.usePrice&&h.price)it.price=String(h.price)}
+   {const ne=studioNonEdible(draft.studio,h.summary);if(!draft.nonEdible||draft.nonEdible===oldNE)draft.nonEdible=ne||""}
    logEv(draft,`Design updated to version ${h.rev||"new"}${old.rev?` (was ${old.rev})`:""}${h.usePrice&&h.price?` and the price to $${(+h.price).toFixed(2)}`:""}`);
-   route="new-order";setTimeout(()=>toast(`Design updated to version ${h.rev||"new"}. Save, then send the quote so ${draft.customer||"the customer"} can approve it`),300);return}
+   ORD_EDIT_ID=o.id;LAST_R=route="new-order";OD_BASE={id:o.id,sig:odSig(o)};setTimeout(()=>toast(`Design updated to version ${h.rev||"new"}. Tap Save Changes${o.kind==="Quote"?`, then send the quote so ${draft.customer||"the customer"} can approve it`:o.share&&o.share.token&&!o.share.off?`, and ${draft.customer||"the customer"} can approve it on their link`:""}`),300);return}
   setTimeout(()=>toast("That quote was not found here, so this starts a new one"),300)}
  const cake=S.types.find(t=>/cake/i.test(t.name)&&t.tiers)||S.types[0];
  draft=blankOrder();Object.assign(draft,{kind:"Quote",status:"Inquiry",customer:h.client||"",date:h.date||"",
-  notes:[h.allergens?`Allergies: ${h.allergens}`:"",...(h.flavors||[])].filter(Boolean).join("\n"),prodNotes:h.summary||"",
-  images:h.img?[h.img]:[],imagesOnDoc:true,studio:{name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at},
+  notes:[h.allergens?`Allergies: ${h.allergens}`:"",...(cake&&cake.tiers&&studioTiersOf(h.code)?[]:h.flavors||[])].filter(Boolean).join("\n"),allergens:h.allergens?allergyWords([h.allergens]):[],prodNotes:h.summary||"",
+  images:h.img?[h.img]:[],imagesOnDoc:true,studio:{name:h.name,rev:h.rev,code:h.code,servings:h.servings,at:h.at,sid:h.sid||studioSid(h)},
   items:[{id:uid(),typeId:cake?.id,typeName:cake?.name||"Cakes",qty:1,price:h.price?String(h.price):"",cost:"",tax:S.settings.defaultTax,notes:/^untitled/i.test(h.name||"")?"":String(h.name||""),opts:{}}]});
- fillStudioSizes(draft.items[0],studioTiersOf(h.code),true);
- const c=h.client&&S.customers.find(x=>x.name.toLowerCase()===h.client.trim().toLowerCase());if(c)Object.assign(draft,{customerId:c.id,phone:c.phone||"",email:c.email||""});
+ draft.studio.item=draft.items[0].id;fillStudioSizes(draft.items[0],studioTiersOf(h.code),true);studioFlavors(draft.items[0],studioTiersOf(h.code));
+ const c=h.client&&S.customers.find(x=>lc(fullName(x))===lc(h.client.trim()));if(c)Object.assign(draft,{customerId:c.id,phone:c.phone||"",email:c.email||""});
  {const lk=Object.entries(S.rqDesigns||{}).find(([,L])=>L&&L.snap&&String(L.name).trim().toLowerCase()===String(h.name).trim().toLowerCase());
-  if(lk){const [rid,L]=lk,sn=L.snap,keep={studio:draft.studio,images:draft.images,imagesOnDoc:true,items:draft.items,prodNotes:draft.prodNotes,notes:draft.notes};const le=S.events.find(e=>sn.event_name&&e.name.toLowerCase()===sn.event_name.toLowerCase());
+  if(lk){const [rid,L]=lk,sn=L.snap,keep={allergens:draft.allergens||[],studio:draft.studio,images:draft.images,imagesOnDoc:true,items:draft.items,prodNotes:draft.prodNotes,notes:draft.notes};const le=S.events.find(e=>sn.event_name&&e.name.toLowerCase()===sn.event_name.toLowerCase());
    try{if(typeof RQ!=="undefined"&&RQ.events&&!RQ.events.some(e=>e.id===sn.event_type_id)&&sn.event_type_id)RQ.events.push({id:sn.event_type_id,name:sn.event_name})}catch{}
-   draftFromRequest(sn,le);draft.studio=keep.studio;draft.images=[...keep.images,...draft.images].slice(0,8);draft.imagesOnDoc=true;draft.items=[...keep.items,...draft.items.filter(it=>it.tiers)].slice(0,30);
+   draftFromRequest(sn,le);draft.studio=keep.studio;draft.allergens=[...new Set([...(draft.allergens||[]),...keep.allergens])];draft.images=[...keep.images,...draft.images].slice(0,8);draft.imagesOnDoc=true;draft.items=[...keep.items,...draft.items.filter(it=>it.tiers)].slice(0,30);
    if(keep.notes)draft.notes=[draft.notes,keep.notes].filter(Boolean).join("\n\n");draft.prodNotes=[keep.prodNotes,draft.prodNotes].filter(Boolean).join("\n\n");
    logEv(draft,`Started from ${sn.name}'s request`);try{rqPatch(rid,{status:"converted"}).catch(()=>{})}catch{}setTimeout(()=>toast(`Linked to ${sn.name}'s request, so their details are filled in`),900)}}
  {const ne=studioNonEdible(draft.studio,h.summary);if(ne)draft.nonEdible=ne}logEv(draft,`Started from the Studio design “${h.name}” (${h.rev})`);route="new-order";setTimeout(()=>toast(`“${h.name}” is ready to quote. Check the price, then save`),300)}
