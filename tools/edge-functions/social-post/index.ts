@@ -22,19 +22,36 @@ async function gcall(path: string, params: Record<string, string>, method = "POS
   return j;
 }
 
+// A carousel is a feed post with 2 to 10 pictures in image_urls (image_url is the first one).
+const pics = (row: any): string[] => row.kind === "feed" && !row.video_url && Array.isArray(row.image_urls) && row.image_urls.length > 1 ? row.image_urls.slice(0, 10) : [];
+
+async function igReady(id: string) { // wait until Instagram has processed the media
+  for (let i = 0; i < 30; i++) {
+    const s = await gcall(`/${id}`, { fields: "status_code" }, "GET");
+    if (s.status_code === "FINISHED") return;
+    if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error("Instagram could not process the media (" + s.status_code + ")");
+    await sleep(4000);
+  }
+  throw new Error("Instagram took too long to process the media");
+}
+
 async function igPublish(row: any): Promise<string> {
+  const many = pics(row);
+  if (many.length) {
+    const kids: string[] = [];
+    for (const u of many) kids.push(String((await gcall(`/${IG()}/media`, { image_url: u, is_carousel_item: "true" })).id));
+    for (const k of kids) await igReady(k);
+    const c = await gcall(`/${IG()}/media`, { media_type: "CAROUSEL", children: kids.join(","), ...(row.caption ? { caption: row.caption } : {}) });
+    await igReady(String(c.id));
+    return String((await gcall(`/${IG()}/media_publish`, { creation_id: String(c.id) })).id);
+  }
   const p: Record<string, string> = {};
   if (row.video_url) { p.media_type = row.kind === "story" ? "STORIES" : "REELS"; p.video_url = row.video_url; if (row.kind !== "story") p.share_to_feed = "true"; }
   else if (row.kind === "story") { p.media_type = "STORIES"; p.image_url = row.image_url; }
   else p.image_url = row.image_url;
   if (row.kind !== "story" && row.caption) p.caption = row.caption;
   const c = await gcall(`/${IG()}/media`, p);
-  for (let i = 0; i < 30; i++) { // wait until Instagram has processed the media
-    const s = await gcall(`/${c.id}`, { fields: "status_code" }, "GET");
-    if (s.status_code === "FINISHED") break;
-    if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error("Instagram could not process the media (" + s.status_code + ")");
-    await sleep(4000);
-  }
+  await igReady(String(c.id));
   const pub = await gcall(`/${IG()}/media_publish`, { creation_id: c.id });
   return String(pub.id);
 }
@@ -48,6 +65,12 @@ async function fbPublish(row: any): Promise<string> {
     const ph = await gcall(`/${FB()}/photos`, { url: row.image_url, published: "false" });
     const st = await gcall(`/${FB()}/photo_stories`, { photo_id: String(ph.id) });
     return String(st.post_id || st.id || ph.id);
+  }
+  const many = pics(row);
+  if (many.length) { // several pictures in one post: load each one unseen, then post them together
+    const p: Record<string, string> = { message: row.caption || "" };
+    for (let i = 0; i < many.length; i++) p[`attached_media[${i}]`] = JSON.stringify({ media_fbid: String((await gcall(`/${FB()}/photos`, { url: many[i], published: "false" })).id) });
+    return String((await gcall(`/${FB()}/feed`, p)).id);
   }
   const j = await gcall(`/${FB()}/photos`, { url: row.image_url, caption: row.caption || "", published: "true" });
   return String(j.post_id || j.id);

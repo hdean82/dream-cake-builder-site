@@ -3,7 +3,7 @@
    Safe by design: it only touches same-origin GET requests, never caches data from
    Supabase, sign-in, or team pages, and always tries the network first for pages so
    a new deploy shows up right away. It also shows push notifications and opens the right page when one is tapped. */
-const V = 'dcb-app-v3';
+const V = 'dcb-app-v4';
 // '/offline' without .html: the site redirects /offline.html, and browsers refuse to show a redirected page when offline.
 const SHELL = ['/offline', '/assets/app/icon-192.png', '/assets/app/icon-512.png', '/assets/app/apple-touch-icon.png'];
 
