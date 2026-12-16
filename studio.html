@@ -6457,7 +6457,8 @@ function aiToTheme(j,req){AI_CUSTOM=0;
  const tiers=(Array.isArray(j.tiers)?j.tiers:[]).slice(0,4).map((t,i)=>{
   const o={d:AI_NUM(t.d,4,16,8),h:AI_NUM(t.h,3,7,4.2)};if(t.art&&+t.art.w>.03&&+t.art.h>.03)o._art=1;
   const col=AI_HEX(t.color);if(col)o.color=col;
-  if(SHAPES[t.shape])o.shape=t.shape;
+  if(SHAPES[String(t.shape||'').split(' ')[0]])o.shape=String(t.shape).split(' ')[0];
+  if(o.shape==='sheet'){const w=+t.d||13;o.d=[9,13,16,18,26].reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a,13);if(w<8)o.d=13;o.h=Math.min(o.h,4)}
   if(TEXTURES[t.texture])o.texture=t.texture;
   if(!t.print&&/vertical.{0,20}stripe|stripe.{0,20}vertical/i.test(String((j.look||[])[i]||''))){t.print='stripesV'}if((!t.print||t.print==='none'||t.print==='dots')&&/chocolate.?chips?\b|looks? like a (giant |big )?cookie|cookie[- ](colou?red|dough|tier)/i.test(String((j.look||[])[i]||''))&&!/dirt|crumb|soil|mud/i.test(String((j.look||[])[i]||''))){t.print='cookie';t.printColor=null}if(t.print==='cookie'&&/dirt|crumb|soil|mud/i.test(String((j.look||[])[i]||''))&&!/chocolate.?chips?\b/i.test(String((j.look||[])[i]||''))){t.print=null}if(t.print==='cookie'&&Array.isArray(t.decor))t.decor=t.decor.filter(x=>x&&x.type!=='spheres');const PR=t.print||(t.texture==='stripesV'||t.texture==='stripesH'?t.texture:null);if(PR&&PRINTS[PR]&&PR!=='none'){o.print=PR;const pc0=AI_HEX(t.printColor)||AI_HEX(t.pipe);o.printColor=PR==='cookie'?(AI_HEX(t.printColor)||'#4a2a17'):(pc0||'#f3a6c0');const pcs=(Array.isArray(t.stripeColors)?t.stripeColors:[]).map(AI_HEX).filter(Boolean).slice(0,4);if(pcs.length>1){o.printColors=pcs;o.printColor=pcs[0]}}
   if(FINISHES[t.finish])o.finish=t.finish;
@@ -6488,6 +6489,7 @@ function aiToTheme(j,req){AI_CUSTOM=0;
  if(!tiers.length)throw new Error('empty');
  for(let i=1;i<tiers.length;i++)if(tiers[i].d>=tiers[i-1].d)tiers[i].d=Math.max(4,tiers[i-1].d-2);
  const d={tiers,board:BOARDS[j.board]?j.board:'white',boardColor:AI_HEX(j.boardColor)||'#fbf7f1',topper:'none',message:{text:String(j.message||'').slice(0,40),tier:Math.max(0,Math.min(tiers.length-1,Math.round(+j.messageTier)||0)),color:AI_HEX(j.messageColor)||'#c25d7d'}};
+ if(tiers.length===1&&tiers[0].shape==='sheet'){d.boardShape='square';d.message.place='top'}
  return{name:String(j.name||'Piper Draft').slice(0,60),d};
 }
 function aiParse(text){const a=text.indexOf('{'),b=text.lastIndexOf('}');if(a<0||b<a)throw new Error('The reply had no design in it');let t=text.slice(a,b+1);try{return JSON.parse(t)}catch(e){return JSON.parse(t.replace(/,\s*([}\]])/g,'$1').replace(/[\u201c\u201d]/g,'"'))}}
@@ -6573,7 +6575,7 @@ function aiPhotoCard(p){const c=el('<div class="aicard" style="position:relative
 function aiOpts(){const lab=(k,v)=>k+'='+String(v||k).replace(/\s+/g,' ').slice(0,26);
  const dec=Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden).map(([k,v])=>k+'('+(v.layouts||[]).join('/')+')'+(v.nameText?'[words]':'')).join(', ');
  const mods=Object.entries(DECOR).filter(([k,v])=>v.model&&!v.hidden&&!(typeof deadModel==='function'&&deadModel(k))&&!/ pack$/i.test(v.label||'')).map(([k,v])=>k+' = '+String(v.label||k).replace(' (3D)','').slice(0,26)+(v.nameText?' [words]':'')).join(', ');
- return{stencils:AI_STEN.map(k=>k+' = '+STENCILS[k]).join(', '),laces:Object.entries(LACE_STYLES).map(([k,v])=>k+' = '+v.label).join(', '),profiles:'half = dome or half ball (top or only tier), pillow = soft bulging sides, bucket = pot or popcorn bucket, roundSack = gathered sack or bag',textures:Object.entries(TEXTURES).map(([k,v])=>lab(k,v)).join('; '),finishes:Object.keys(FINISHES).join(', '),borders:Object.keys(BORDERS).join(', '),sides:Object.keys(SIDES).join(', '),shapes:Object.keys(SHAPES).join(', '),boards:Object.keys(BOARDS).join(', '),decor:dec,models:mods}}
+ return{stencils:AI_STEN.map(k=>k+' = '+STENCILS[k]).join(', '),laces:Object.entries(LACE_STYLES).map(([k,v])=>k+' = '+v.label).join(', '),profiles:'half = dome or half ball (top or only tier), pillow = soft bulging sides, bucket = pot or popcorn bucket, roundSack = gathered sack or bag',textures:Object.entries(TEXTURES).map(([k,v])=>lab(k,v)).join('; '),finishes:Object.keys(FINISHES).join(', '),borders:Object.keys(BORDERS).join(', '),sides:Object.keys(SIDES).join(', '),shapes:Object.keys(SHAPES).map(k=>k==='sheet'?'sheet (a rectangular sheet cake; d is its long side in inches: 13 quarter or 9x13, 18 half, 26 full)':k).join(', '),boards:Object.keys(BOARDS).join(', '),decor:dec,models:mods}}
 function aiFinish(b){
  // Cheeks belong on the face: flat circles on the wall of the tier that carries the face art, one each side, never balls on a ledge.
  {const TT=b.d.tiers;TT.forEach((t,ti)=>{const ch=(t.decor||[]).filter(x=>x.recipe&&x.layout!=='band'&&x.where!=='board'&&/cheek|blush/i.test(x.recipe.name||''));if(!ch.length)return;const tg=t._art?ti:(TT[ti+1]&&TT[ti+1]._art)?ti+1:(ti>0&&TT[ti-1]._art)?ti-1:-1;if(tg<0)return;const R=JSON.parse(JSON.stringify(ch[0].recipe));let W=0;R.parts.forEach(p=>{W=Math.max(W,(Math.abs(p.x||0)+(p.w||0)/2)*2)});if(W>1.25){const k=1.25/W;R.parts.forEach(p=>{for(const f of['w','h','d','x','y','z'])p[f]=+(p[f]*k).toFixed(3);if(p.pts)p.pts=p.pts.map(a=>a.map(v=>+(v*k).toFixed(3)))})}
