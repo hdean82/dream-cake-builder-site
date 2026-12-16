@@ -534,7 +534,7 @@
     },
     {
      "t": "Preview It",
-     "x": "Preview [1] shows the form as customers see it, on a phone or a computer. Heading, Sections and Branding set the wording, steps and colors.",
+     "x": "Preview [1] shows the form as customers see it, on a phone or a computer. The Questions tab sets the steps, and the Look tab sets the wording, photos and colors.",
      "img": "assets/guides/form-3.webp?v=6",
      "r": 0.974,
      "m": [

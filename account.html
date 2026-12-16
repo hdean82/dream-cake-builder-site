@@ -165,7 +165,7 @@ function codeScreen(fac){
 }
 
 document.addEventListener('click',async e=>{
- const m=e.target.closest('[data-mode]');if(m){mode=m.dataset.mode;signedOut();$('a-email').focus();return}
+ const m=e.target.closest('[data-mode]');if(m){const typed=($('a-email')||{}).value||'';mode=m.dataset.mode;signedOut();$('a-email').value=typed;$(typed&&mode==='password'?'a-pass':'a-email').focus();return}
  const mm=(t,ok)=>{const x=$('mfaMsg');if(x){x.className='msg'+(ok?' ok':'');x.textContent=t;x.hidden=!t}};
  if(e.target.closest('[data-copykey]')){const k=e.target.closest('[data-copykey]');try{await navigator.clipboard.writeText(k.dataset.copykey);k.textContent='Copied'}catch(_){const r=document.createRange();r.selectNodeContents(k.parentElement.querySelector('.mfakey')||k);getSelection().removeAllRanges();getSelection().addRange(r);k.textContent='Key Selected: Copy It'}setTimeout(()=>k.textContent='Copy Setup Key',2500);return}
  if(e.target.closest('[data-mfa-on]')){const b=e.target.closest('[data-mfa-on]');b.disabled=true;mm('');try{const f=await A.mfaEnroll();$('mfaSetup').innerHTML=(()=>{const phone=matchMedia('(pointer:coarse)').matches&&innerWidth<1100,key=esc(f.totp.secret);

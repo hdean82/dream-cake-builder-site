@@ -131,7 +131,7 @@ details.helper[open] summary{margin-bottom:10px}
   <div>
    <div class="box">
     <h2>1. Your Tiers</h2>
-    <p class="sub">Round tiers, about 4" tall. Servings follow the Wilton chart.</p>
+    <p class="sub">Round tiers, about 4" tall. Servings use the same chart as Dream Cake Builder.</p>
     <div class="seg2" role="group" aria-label="Serving Size"><button type="button" data-st="wedding" class="on">Wedding Servings (1"×2")</button><button type="button" data-st="party">Party Servings (1.5"×2")</button></div>
     <div id="tiers"></div>
     <button type="button" class="addt" id="addT">＋ Add a Tier on Top</button>
@@ -171,8 +171,8 @@ details.helper[open] summary{margin-bottom:10px}
 </main>
 <script>
 (()=>{
-const CH={6:{wedding:12,party:12},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
-const $=id=>document.getElementById(id),num=id=>Math.max(0,parseFloat($(id).value)||0),money=n=>"$"+(Math.round(n*100)/100).toFixed(2);
+const CH={4:{wedding:8,party:4},6:{wedding:12,party:8},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
+const $=id=>document.getElementById(id),num=id=>Math.max(0,parseFloat($(id).value)||0),money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 let style="wedding",tiers=[10,8,6];// bottom first
 function drawTiers(){const n=tiers.length;$("tiers").innerHTML=tiers.map((sz,i)=>({sz,i})).reverse().map(({sz,i})=>{const nm=n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":"Middle Tier";return `<div class="tier"><b>${nm}</b><select data-i="${i}" aria-label="${nm} size">${Object.keys(CH).map(k=>`<option value="${k}"${+k===sz?" selected":""}>${k}" Round</option>`).join("")}</select><span class="sv">${CH[sz][style]} servings</span>${n>1?`<button type="button" data-rm="${i}" aria-label="Remove ${nm}">Remove</button>`:"<span></span>"}</div>`}).join("");$("addT").hidden=n>=5}
 function calc(){const sv=tiers.reduce((a,s)=>a+CH[s][style],0),base=num("base"),prem=num("prem"),fin=num("fin"),deco=num("deco"),dlv=num("dlv"),minp=num("minp");
@@ -187,7 +187,7 @@ function calc(){const sv=tiers.reduce((a,s)=>a+CH[s][style],0),base=num("base"),
 function helper(){const ing=num("hIng"),h=num("hHrs"),r=num("hRate"),o=num("hOver"),p=num("hProf"),sv=tiers.reduce((a,s)=>a+CH[s][style],0);
  if(!(ing||h*r)||!sv){$("hOut").textContent="";$("hUse").hidden=true;return}
  const cost=(ing+h*r)*(1+o/100),price=cost*(1+p/100),per=Math.ceil(price/sv*4)/4;
- $("hOut").textContent=`This cake costs about ${money(cost)} all in. With ${p}% profit that's ${money(price)}, or ${money(per)} per serving (rounded up).`;$("hUse").hidden=false;$("hUse").dataset.v=per.toFixed(2)}
+ $("hOut").textContent=`This cake costs about ${money(cost)} all in. Adding ${p}% for profit makes it ${money(price)}, or ${money(per)} per serving (rounded up).`;$("hUse").hidden=false;$("hUse").dataset.v=per.toFixed(2)}
 document.addEventListener("input",e=>{if(e.target.closest(".helper"))helper();calc()});
 document.addEventListener("change",e=>{const s=e.target.closest("select[data-i]");if(s){tiers[+s.dataset.i]=+s.value;drawTiers();helper();calc()}});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;

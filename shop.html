@@ -1911,7 +1911,7 @@ let CALF={q:"",ev:""};
 function calJump(yy,mm){calCur=new Date(yy??calCur.getFullYear(),mm??calCur.getMonth(),1);render()}
 function calFilter(q,ev){if(q!=null)CALF.q=q;if(ev!=null)CALF.ev=ev;const t=CALF.q.trim().toLowerCase(),on=!!(t||CALF.ev);
  document.querySelectorAll(".cgrid .cday").forEach(c=>{let hit=0;c.querySelectorAll(".cchip").forEach(ch=>{const ok=(!t||ch.dataset.q.includes(t))&&(!CALF.ev||ch.dataset.ev===CALF.ev);ch.classList.toggle("dim",on&&!ok);if(ok)hit++});c.classList.toggle("hit",on&&hit>0);c.classList.toggle("miss",on&&!hit)});let n=0;document.querySelectorAll(".cmrow").forEach(r=>{const ok=(!t||r.dataset.q.includes(t))&&(!CALF.ev||r.dataset.ev===CALF.ev);r.hidden=!ok;if(ok)n++});const nn=document.querySelector(".cmnone");if(nn)nn.hidden=!on||n>0}
-const OFF_KINDS=[["holiday","Holiday","#e0892e"],["personal","Personal","#7c5cc4"],["booked","Booked","#c12c7e"],["other","Other","#8a7a80"]];
+const OFF_KINDS=[["holiday","Holiday","#b3640c"],["personal","Personal","#7c5cc4"],["booked","Booked","#c12c7e"],["other","Other","#8a7a80"]];
 const offInfo=k=>{const I=S.settings.offInfo||{};const x=I[k]||{};const kind=OFF_KINDS.find(o=>o[0]===x.kind)||OFF_KINDS[3];return{kind,note:x.note||""}};
 let calBlockKind="holiday",calEdit=""; // calEdit: the blocked day being changed. It stays blocked until Save Changes.
 function offRanges(list){const s=[...list].sort(),out=[];for(const k of s){const g=out[out.length-1];if(g){const n=new Date(g[g.length-1]+"T00:00");n.setDate(n.getDate()+1);if(isoD(n)===k&&offInfo(k).kind[0]===offInfo(g[0]).kind[0]){g.push(k);continue}}out.push([k])}return out}
