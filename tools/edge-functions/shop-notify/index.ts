@@ -92,6 +92,10 @@ function schedRows(o: any, total: number) {
 function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
 const prettyDay = (iso: string) => new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
+// Tiers are stored bottom first (same names as tierName in shop.html).
+function tierName(i: number, n: number) { return n === 1 ? "Cake" : i === n - 1 ? "Top Tier" : i === 0 ? "Bottom Tier" : n === 3 ? "Middle Tier" : `Tier ${i + 1} From Bottom`; }
+// A quote never runs past the event itself (same rule as qEnd in shop.html).
+function quoteEnd(o: any, issued: string) { const e = addDaysIso(issued, +o.expiryDays || 0); return o.date && o.date >= issued && o.date < e ? o.date : e; }
 function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 // "Mary Ann" stays whole when the customer's profile has the first name on its own.
 function firstName(o: any, d: any) {
@@ -111,7 +115,7 @@ function vars(o: any, d: any, link: string) {
     CUSTOMER_FIRST_NAME: firstName(o, d) || "there", CUSTOMER_NAME: o.customer || "",
     ORDER_NUMBER: String(o.no || ""), EVENT_DATE: fmtDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
-    QUOTE_EXPIRY: fmtDate(addDaysIso(issued, +o.expiryDays || 0)), QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
+    QUOTE_EXPIRY: +o.expiryDays > 0 ? fmtDate(quoteEnd(o, issued)) : "we hear from you", QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
     BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
     REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) + (/\s/.test(firstName(o, d)) ? "&first=" + encodeURIComponent(firstName(o, d)) : "") : ""}` : "",
   } as Record<string, string>;
@@ -163,7 +167,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
       const gr = groups.find((x: any) => x.name === g), p = gr && gr.prices ? +gr.prices[val as string] : 0;
       if (p > 0) out.push({ name: g.replace(/(?<!s)s$/i, "") + " - " + val + (tag ? ` (${tag})` : ""), price: p });
     });
-    if (it.tiers) it.tiers.forEach((tr: any, i: number) => add(tr.opts, it.tiers.length > 1 ? ((sg && tr.opts?.[sg.name]) || "Tier " + (i + 1)) : ""));
+    if (it.tiers) it.tiers.forEach((tr: any, i: number) => add(tr.opts, it.tiers.length > 1 ? ((sg && tr.opts?.[sg.name]) || tierName(i, it.tiers.length)) : ""));
     else add(it.opts, "");
     return out;
   };
@@ -176,7 +180,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     const out: string[] = [];
     ts.map((tr: any, i: number) => ({ tr, i })).reverse().forEach(({ tr, i }) => {
       const sz = sg ? tr.opts?.[sg.name] : "";
-      out.push(sz ? `${sz} Tier` : `Tier ${ts.length - i}`);
+      out.push(sz ? `${sz} Tier` : tierName(i, ts.length));
       Object.entries(tr.opts || {}).forEach(([g, v]) => { if (!v || v === sz) return; out.push(`${String(g).replace(/([a-z])s$/, "$1")}: ${v}`); });
       if (tr.notes) out.push(`Note: ${tr.notes}`);
     });
@@ -340,7 +344,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         !(+o.expiryDays > 0 && addDaysIso(o.issued, +o.expiryDays) < day)) n += +(await go("nudge"));
     // Only a quote the customer was sent and has not answered can "expire". The link knows about an answer before the saved order does.
     if (o.kind === "Quote" && o.issued && +o.expiryDays > 0 && ls && ls.status === "sent" && !(o.approval && o.approval.status)) {
-      if (addDaysIso(o.issued, +o.expiryDays) === yest) n += +(await go("expired"));
+      if (quoteEnd(o, o.issued) === yest && (!o.date || o.date > day)) n += +(await go("expired"));
     }
   }
   return n;
