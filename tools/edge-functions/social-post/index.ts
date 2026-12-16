@@ -178,6 +178,21 @@ async function handle(req: Request): Promise<Response> {
       return json({ ok: true, pages: (r.data || []).map((x: any) => ({ id: x.id, name: x.name, ig: x.instagram_business_account || null })) });
     } catch (e) { return json({ ok: false, error: (e as Error).message }); }
   }
+  if (action === "profiles") { // read-only look at the four profiles (text and links only)
+    const out: any = {};
+    for (const [nm, a] of [["dcb", MAIN()], ["sms", SMS()]] as [string, Acct][]) {
+      out[nm] = {};
+      await als.run(a, async () => {
+        for (const f of ["name,about,description,website,category,fan_count,followers_count,link,phone,emails,single_line_address,hours,cover{source},picture{url}", "name,about,description,website,category,fan_count,link", "name,about,fan_count"]) {
+          try { out[nm].facebook = await gcall(`/${FB()}`, { fields: f }, "GET", await pageToken()); break; } catch (e) { out[nm].facebook = { error: (e as Error).message }; }
+        }
+        for (const f of ["username,name,biography,website,followers_count,follows_count,media_count,profile_picture_url", "username,name,biography,website,media_count"]) {
+          try { out[nm].instagram = await gcall(`/${IG()}`, { fields: f }, "GET"); break; } catch (e) { out[nm].instagram = { error: (e as Error).message }; }
+        }
+      });
+    }
+    return json({ ok: true, ...out });
+  }
   if (action === "check") {
     if (!TOKEN() || !FB() || !IG()) return json({ ok: false, missing: [!TOKEN() && "META_PAGE_TOKEN", !FB() && "FB_PAGE_ID", !IG() && "IG_USER_ID"].filter(Boolean) });
     try {
