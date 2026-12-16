@@ -1545,7 +1545,10 @@ function render(){ordReopen();if(route==="reqform")rfKeep();document.documentEle
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("#main .lead");if(l&&!e.target.closest("a,button"))l.classList.toggle("open")});
 function tabHints(){return;document.querySelectorAll("#main .tabseg").forEach(t=>{let w=t.parentElement;if(!w.classList.contains("tabwrap")){w=document.createElement("div");w.className="tabwrap";t.parentNode.insertBefore(w,t);w.appendChild(t);const cur=t.querySelector(".on");if(cur&&cur.offsetLeft+cur.offsetWidth>t.clientWidth)t.scrollLeft=cur.offsetLeft-16;t.addEventListener("scroll",()=>w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4),{passive:true})}w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4)})}
 window.addEventListener("resize",()=>{try{tabHints()}catch(e){}});
-function renderView(){({today:vToday,calendar:vCalendar,requests:vRequests,reqform:vReqForm,bake:vBake,production:vProduction,vouchers:vVouchers,money:vMoney,customers:vCustomers,recipes:vRecipes,"new-order":vOrder,orders:vOrders,products:vProducts,packages:vPackages,combos:vCombos,messages:vMessages,events:vEvents,emails:vEmails,preferences:vPrefs,branding:vBranding,portfolio:vPortfolio,website:vWebsite,tools:vTools,help:vHelp,lists:vLists,items:vItems,counter:vCounter}[route]||vOrder)();menuTabsAdd()}
+// Signed in with nothing on this device yet (a new phone, or an order book too big to keep here): say it is loading instead of flashing an empty shop.
+let BOOT_WAIT=false;
+function renderView(){BOOT_WAIT=CLOUD.state==="connecting"&&!S.orders.length&&!S.customers.length&&!["new-order","help"].includes(route);if(BOOT_WAIT){$("main").innerHTML=`<div class="wrap"><div class="card"><h3>Loading Your Orders…</h3><p class="hint" style="margin:0">Getting your orders and customers from your account.</p></div></div>`;return}
+ ({today:vToday,calendar:vCalendar,requests:vRequests,reqform:vReqForm,bake:vBake,production:vProduction,vouchers:vVouchers,money:vMoney,customers:vCustomers,recipes:vRecipes,"new-order":vOrder,orders:vOrders,products:vProducts,packages:vPackages,combos:vCombos,messages:vMessages,events:vEvents,emails:vEmails,preferences:vPrefs,branding:vBranding,portfolio:vPortfolio,website:vWebsite,tools:vTools,help:vHelp,lists:vLists,items:vItems,counter:vCounter}[route]||vOrder)();menuTabsAdd()}
 
 /* ---------- New order ---------- */
 // A note the customer sent with their answer, shown on every tab of the order until the artist taps Got It (Dec 14: "can the top tier be chocolate instead?" was easy to miss).
@@ -1910,13 +1913,13 @@ function vCalendar(){
 }
 function calMonthList(y,m){const key=y+"-"+String(m+1).padStart(2,"0"),list=S.orders.filter(o=>o.date&&o.date.slice(0,7)===key).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))),mn=new Date(y,m,1).toLocaleDateString(undefined,{month:"long"});
  const live=list.filter(o=>o.kind==="Order"&&o.status!=="Cancelled"),nq=list.filter(isOpenQuote).length,sum=live.reduce((a,o)=>a+totals(o).total,0);
- return `<div class="card white cmonth"><div class="cmhead"><h3>${esc(mn)} Orders</h3><span class="cmsum">${list.length?`${live.length} ${live.length===1?"Order":"Orders"} · ${money(sum)}${nq?` · ${nq} Open ${nq===1?"Quote":"Quotes"}`:""}`:""}</span></div>${list.length?`<div class="cmlist">${list.map(o=>{const e=evt(o.eventId),d=new Date(o.date+"T00:00"),t=totals(o),its=(o.items||[]).filter(i=>!i.discount&&!i.rush).map(itemTitle).filter(Boolean),st=waitDep(o)?"Waiting on Deposit":o.kind==="Quote"||o.type==="Quote"?"Quote":(o.status||"");
-  return `<button type="button" class="cmrow${["Completed","Cancelled"].includes(o.status)?" done":""}" data-a="openOrder" data-id="${esc(o.id)}" data-ev="${esc(o.eventId||"")}" data-q="${esc([o.customer,o.no,o.email,e&&e.name].filter(Boolean).join(" ").toLowerCase())}"><span class="cmd"><b>${d.getDate()}</b><i>${esc(d.toLocaleDateString(undefined,{weekday:"short"}))}</i></span><span class="cmb"><span class="cmn"><i class="dot" style="background:${esc(e?.color||"#c12c7e")}"></i>${esc(o.customer||"No Name")}${o.no?` <em>#${esc(o.no)}</em>`:""}</span><span class="cms">${esc([o.time?t12(o.time):"",({Collected:"Pickup",Delivered:"Delivery"})[o.handoff]||o.handoff||"",its.slice(0,2).join(", ")+(its.length>2?` +${its.length-2}`:"")].filter(Boolean).join(" · "))}</span></span><span class="cmr"><b>${money(t.total)}</b><i>${esc(st)}${t.bal>0.005&&t.paid>0&&o.status!=="Cancelled"?` · ${money(t.bal)} Owed`:""}</i></span></button>`}).join("")}</div><p class="hint cmnone" hidden>No orders match your search this month.</p>`:`<p class="hint" style="margin:6px 0 0">Nothing booked in ${esc(mn)} yet.</p>`}</div>`}
+ return `<div class="card white cmonth"><div class="cmhead"><h3>${esc(mn)} Orders</h3><span class="cmsum">${list.length?`${live.length} ${live.length===1?"Order":"Orders"} · ${money(sum)}${nq?` · ${nq} Open ${nq===1?"Quote":"Quotes"}`:""}`:""}</span></div>${list.length?`<div class="cmlist">${(()=>{const row=o=>{const e=evt(o.eventId),d=new Date(o.date+"T00:00"),t=totals(o),its=(o.items||[]).filter(i=>!i.discount&&!i.rush).map(itemTitle).filter(Boolean),st=waitDep(o)?"Waiting on Deposit":o.kind==="Quote"||o.type==="Quote"?"Quote":(o.status||"");
+  return `<button type="button" class="cmrow${["Completed","Cancelled"].includes(o.status)?" done":""}" data-a="openOrder" data-id="${esc(o.id)}" data-ev="${esc(o.eventId||"")}" data-q="${esc([o.customer,o.no,o.email,e&&e.name].filter(Boolean).join(" ").toLowerCase())}"><span class="cmd"><b>${d.getDate()}</b><i>${esc(d.toLocaleDateString(undefined,{weekday:"short"}))}</i></span><span class="cmb"><span class="cmn"><i class="dot" style="background:${esc(e?.color||"#c12c7e")}"></i>${esc(o.customer||"No Name")}${o.no?` <em>#${esc(o.no)}</em>`:""}</span><span class="cms">${esc([o.time?t12(o.time):"",({Collected:"Pickup",Delivered:"Delivery"})[o.handoff]||o.handoff||"",its.slice(0,2).join(", ")+(its.length>2?` +${its.length-2}`:"")].filter(Boolean).join(" · "))}</span></span><span class="cmr"><b>${money(t.total)}</b><i>${esc(st)}${t.bal>0.005&&t.paid>0&&o.status!=="Cancelled"?` · ${money(t.bal)} Owed`:""}</i></span></button>`},t0=todayISO(),old=key===t0.slice(0,7)?list.filter(o=>o.date<t0):[],fold=old.length>4&&list.length>old.length;return fold?`<details class="cdmore cmold" data-keep="cmold"><summary>Earlier This Month (${old.length})</summary>${old.map(row).join("")}</details>${list.filter(o=>o.date>=t0).map(row).join("")}`:list.map(row).join("")})()}</div><p class="hint cmnone" hidden>No orders match your search this month.</p>`:`<p class="hint" style="margin:6px 0 0">Nothing booked in ${esc(mn)} yet.</p>`}</div>`}
 let CALF={q:"",ev:""};
 const dayLive=l=>l.filter(o=>o.status!=="Cancelled").length; // cancelled cakes stay on the calendar, but are not counted
 function calJump(yy,mm){calCur=new Date(yy??calCur.getFullYear(),mm??calCur.getMonth(),1);render()}
 function calFilter(q,ev){if(q!=null)CALF.q=q;if(ev!=null)CALF.ev=ev;const t=CALF.q.trim().toLowerCase(),on=!!(t||CALF.ev);
- document.querySelectorAll(".cgrid .cday").forEach(c=>{let hit=0;c.querySelectorAll(".cchip").forEach(ch=>{const ok=(!t||ch.dataset.q.includes(t))&&(!CALF.ev||ch.dataset.ev===CALF.ev);ch.classList.toggle("dim",on&&!ok);if(ok)hit++});c.classList.toggle("hit",on&&hit>0);c.classList.toggle("miss",on&&!hit)});let n=0;document.querySelectorAll(".cmrow").forEach(r=>{const ok=(!t||r.dataset.q.includes(t))&&(!CALF.ev||r.dataset.ev===CALF.ev);r.hidden=!ok;if(ok)n++});const nn=document.querySelector(".cmnone");if(nn)nn.hidden=!on||n>0}
+ document.querySelectorAll(".cgrid .cday").forEach(c=>{let hit=0;c.querySelectorAll(".cchip").forEach(ch=>{const ok=(!t||ch.dataset.q.includes(t))&&(!CALF.ev||ch.dataset.ev===CALF.ev);ch.classList.toggle("dim",on&&!ok);if(ok)hit++});c.classList.toggle("hit",on&&hit>0);c.classList.toggle("miss",on&&!hit)});if(on){const z=document.querySelector(".cmold");if(z)z.open=true}let n=0;document.querySelectorAll(".cmrow").forEach(r=>{const ok=(!t||r.dataset.q.includes(t))&&(!CALF.ev||r.dataset.ev===CALF.ev);r.hidden=!ok;if(ok)n++});const nn=document.querySelector(".cmnone");if(nn)nn.hidden=!on||n>0}
 const OFF_KINDS=[["holiday","Holiday","#b3640c"],["personal","Personal","#7c5cc4"],["booked","Booked","#c12c7e"],["other","Other","#8a7a80"]];
 const offInfo=k=>{const I=S.settings.offInfo||{};const x=I[k]||{};const kind=OFF_KINDS.find(o=>o[0]===x.kind)||OFF_KINDS[3];return{kind,note:x.note||""}};
 let calBlockKind="holiday",calEdit=""; // calEdit: the blocked day being changed. It stays blocked until Save Changes.
@@ -3753,7 +3756,7 @@ function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(t
  ${card(`Order Prep Due ${tasks.length?`<span class="pill">${tasks.length}</span>`:""}`,tasks.length?`<div class="tlist">${tasks.slice(0,4).map(t=>taskRow(t)).join("")}</div>${tasks.length>4?`<details class="cdmore" data-keep="todayprep"><summary>Show All Prep Steps <span class="note">${tasks.length-4} more</span></summary><div class="tlist">${tasks.slice(4).map(t=>taskRow(t)).join("")}</div></details>`:""}`:"","Nothing due today. Nice work!")}
  ${monthCard()}${firstQuoteCard()}${setupCard()}
  <div class="grid2" style="gap:0 12px">${card("Quotes expiring soon",expiring.length?`<div class="rows">${expiring.map(o=>orow(o,money(totals(o).total))).join("")}</div>`:"","No quotes about to expire.")}
- ${card(`Payments due${late?` <span class="pill late">${late} overdue</span>`:""}`,dues.length?`<div class="rows">${dues.map(x=>`<div class="hrow">${orow(x.o,`${money(x.amt)}<br><span class="note${x.late?" lateTx":""}">${esc(x.label)} · ${x.late?"Overdue":x.due===today?"Today":esc(new Date(x.due+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}</span>`)}<div class="hacts"><button class="btn sm" data-a="payRemind" data-id="${esc(x.o.id)}">Send Reminder</button></div></div>`).join("")}</div>`:"","Everyone's paid up for this week.")}</div>
+ ${card(`Payments due${late?` <span class="pill late">${late} overdue</span>`:""}`,dues.length?(()=>{const pr=x=>`<div class="hrow">${orow(x.o,`${money(x.amt)}<br><span class="note${x.late?" lateTx":""}">${esc(x.label)} · ${x.late?"Overdue":x.due===today?"Today":esc(new Date(x.due+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}</span>`)}<div class="hacts"><button class="btn sm" data-a="payRemind" data-id="${esc(x.o.id)}">Send Reminder</button></div></div>`,top=dues.slice(0,5),more=dues.slice(5);return `<div class="rows">${top.map(pr).join("")}</div>${more.length?`<details class="cdmore" data-keep="todaydue"><summary>Show All Payments <span class="note">${more.length} more</span></summary><div class="rows">${more.map(pr).join("")}</div></details>`:""}`})():"","Everyone's paid up for this week.")}</div>
  <details class="todaymore" data-keep="todaymore"${OPEN.has("todaymore")?" open":""}><summary class="note">More · Reminders, Follow-Ups, Stock And Messages</summary>
  ${yearlyCard()}
  ${a2hsTip()}
@@ -3845,7 +3848,7 @@ async function uploadPending(){if(!CLOUD.shopId)return;
 const META_KEY=KEY+":cloud";
 const CLOUD={state:"off",rev:0,dirty:false,timer:null,busy:false,last:null,latest:null};
 const readMeta=()=>{try{return JSON.parse(localStorage.getItem(META_KEY))||{}}catch{return{}}};
-const writeMeta=m=>{try{if(CLOUD.uid&&!m.user)m={...m,user:CLOUD.uid};localStorage.setItem(META_KEY,JSON.stringify(m))}catch{}};
+const writeMeta=m=>{try{if(LOCAL_FAIL&&!m.dirty){localStorage.removeItem(META_KEY);return}if(CLOUD.uid&&!m.user)m={...m,user:CLOUD.uid};localStorage.setItem(META_KEY,JSON.stringify(m))}catch{}};
 /* ---------- What customers see: full dates, form questions, portfolio ---------- */
 function fullDates(){const out=new Set((S.settings.daysOff||[]).filter(Boolean));const t=new Date();for(let i=0;i<400;i++){const d=new Date(t);d.setDate(t.getDate()+i);const k=isoD(d);const c=capacity(k);if(c.dayFull||c.weekFull)out.add(k)}return[...out].filter(k=>k>=isoD(t)).sort()}
 function rfFormsPublic(){const out={};if(!rfAddon())return out;const keep=RFI;try{(S.reqForms||[]).slice(0,5).forEach((x,i)=>{if(!x||!x.key)return;RFI=i;const P=rfPublic();out[x.key]={name:x.name||"Form",form:P.form,questions:P.questions}})}finally{RFI=keep}return out}
@@ -3856,7 +3859,8 @@ function forCloud(){const d=clone(S);(d.orders||[]).forEach(o=>{o.images=(o.imag
 function mergeCloud(data){const localImgs={};(S.orders||[]).forEach(o=>{if((o.images||[]).length)localImgs[o.id]=o.images});
  GOT.pay.clear();GOT.staff.clear();undoDrop();S=data;fillCore();tcFix();S.customers=S.customers||[];S.menu=Array.isArray(S.menu)?S.menu:[];S.recipes=S.recipes||[];S.ingredients=S.ingredients||[];S.expenses=S.expenses||[];S.trips=S.trips||[];
  (S.orders||[]).forEach(o=>{const loc=(localImgs[o.id]||[]).filter(x=>String(x).startsWith("data:"));if(loc.length)o.images=[...(o.images||[]),...loc].slice(0,8)});
- try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+ // If the account's copy does not fit on this device, keep no copy here at all. An old or empty copy marked "up to date" would be saved over the account next time (Dec 15).
+ LOCAL_FAIL=!localWrite();if(LOCAL_FAIL)try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch{}}
 function cloudChip(){const m=$("main");if(!m)return;let html="";const st=CLOUD.state;
  if(st==="off")html=`<span class="cc">Saved on this device</span><a href="account.html?next=${encodeURIComponent("shop.html#"+route)}">Sign in to save to your account</a>`;
  else if(st==="connecting")html=`<span class="cc">Connecting to your account…</span>`;
@@ -3875,10 +3879,10 @@ async function cloudPush(){if(CLOUD.busy){clearTimeout(CLOUD.timer);CLOUD.timer=
  const sentN=CLOUD.n||0; // changes made while this save is on its way still need their own save
  try{const r=await api("/rest/v1/rpc/shop_save_snapshot_v2",{method:"POST",body:{p_data:forCloud(),p_revision:CLOUD.rev}});
   CLOUD.rev=r.revision;CLOUD.dirty=(CLOUD.n||0)!==sentN;CLOUD.state="on";CLOUD.fails=0;CLOUD.last=new Date();writeMeta({rev:CLOUD.rev,dirty:CLOUD.dirty,at:CLOUD.last.toISOString()});if(!CLOUD.dirty)gotSaved();if(LOCAL_FAIL){if(localWrite())LOCAL_FAIL=false;else{try{localStorage.removeItem(KEY);localStorage.removeItem(META_KEY)}catch(e){}}}}
- catch(e){CLOUD.fails=(CLOUD.fails||0)+1;if(e.code==="40001"||/conflict/i.test(e.message))CLOUD.state="conflict";else if(e.code==="42501")CLOUD.state="noaccess";else if(e.code==="signin")CLOUD.state="off";else CLOUD.state="error"}
+ catch(e){CLOUD.fails=(CLOUD.fails||0)+1;if(e.code==="40001"||/conflict/i.test(e.message))CLOUD.state="conflict";else if(e.code==="42501")CLOUD.state="noaccess";else if(e.code==="signin")CLOUD.state="off";else{CLOUD.state="error";if(e.code==="23514"&&!CLOUD.bigSaid){CLOUD.bigSaid=true;toast("Your order book is bigger than we can save right now. Please email support@dreamcakebuilder.com so we can make room")}}}
  finally{CLOUD.busy=false;cloudChip()}}
 async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();if(!se){CLOUD.state="off";cloudChip();return}
- CLOUD.state="connecting";cloudChip();
+ CLOUD.state="connecting";if(!S.orders.length&&!S.customers.length)render();cloudChip();
  try{const biz=await api("/rest/v1/rpc/shop_ensure_business",{method:"POST",body:{}});CLOUD.shopId=biz&&biz.id;CLOUD.bizName=biz&&biz.name;CLOUD.email=biz&&biz.email||"";CLOUD.slug=biz&&biz.slug||"";
   const snap=await api("/rest/v1/rpc/shop_load_snapshot",{method:"POST",body:{}});let meta=readMeta();
   const cloudRev=snap?+snap.revision||0:0,hasCloud=cloudRev>0&&snap.data&&snap.data.settings;
@@ -3890,6 +3894,8 @@ async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();i
    CLOUD.uid=uid}
   CLOUD.rev=cloudRev;
   if(!hasCloud){CLOUD.state="on";await cloudPush();toast("Your orders are now saved to your account");}
+  // This device says it is up to date but holds no orders while the account has some: the account is right.
+  else if(!(S.orders||[]).length&&(snap.data.orders||[]).length>=5){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render()}
   else if(meta.rev===cloudRev){CLOUD.state="on";if(meta.dirty)await cloudPush();}
   else if(meta.rev==null&&!(S.orders||[]).length&&!(S.customers||[]).length){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render();toast("Loaded your orders from your account")}
   else if(!meta.dirty&&meta.rev!=null){mergeCloud(snap.data);CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});draftFresh();render();toast("Updated with changes from your other device")}
@@ -3897,6 +3903,7 @@ async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();i
   setTimeout(planLoad,0);
  }catch(e){CLOUD.state=e.code==="42501"||/artist access/i.test(e.message)?"noaccess":e.code==="signin"?"off":"error"}
  if(CLOUD.state==="on"&&CLOUD.bizName&&(!S.settings.biz||S.settings.biz==="My cake shop")&&CLOUD.bizName!=="My cake shop"){S.settings.biz=CLOUD.bizName;persist();try{render()}catch{}}
+ if(BOOT_WAIT)try{render()}catch{}
  cloudChip();if(CLOUD.state==="on"){try{side()}catch{}setTimeout(()=>syncApprovals(true),500)}}
 function chooseCopy(snap){const d=snap.data||{},when=snap.updated_at?new Date(snap.updated_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"earlier";
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Which copy should we keep?</h2><p class="hint">This device and your account both have saved orders.</p></div></div>
@@ -4872,7 +4879,7 @@ function askOrder(next){$("dialog").innerHTML=`<div class="dhead"><div><h2>Save 
 window.addEventListener("pagehide",()=>{if(route==="new-order")odStash()});
 // Orders open in two tabs without an account: pick up what the other tab just saved instead of writing over it.
 window.addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue||!["off","noaccess"].includes(CLOUD.state)||DIRTY)return;try{const d=JSON.parse(e.newValue);if(!d||!d.settings||!Array.isArray(d.orders))return;undoDrop();S=d;fillCore();tcFix();["customers","recipes","ingredients","expenses","trips","vouchers","menu","bills"].forEach(k=>{S[k]=S[k]||[]});const a=document.activeElement;if(route!=="new-order"&&!$("modal").classList.contains("on")&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}catch(err){}});
-window.addEventListener("beforeunload",e=>{if(DIRTY||ordDirty()){e.preventDefault();e.returnValue=""}});
+window.addEventListener("beforeunload",e=>{if(DIRTY||ordDirty()||(LOCAL_FAIL&&CLOUD.dirty)){e.preventDefault();e.returnValue=""}});
 
 function parseCsv(t){const rows=[];let row=[],cell="",q=false;t=t.replace(/^﻿/,"");for(let i=0;i<t.length;i++){const c=t[i];
   if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
