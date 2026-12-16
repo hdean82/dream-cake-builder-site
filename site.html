@@ -310,6 +310,31 @@ html.ga-square .cake img{aspect-ratio:1}
 html.ga-natural .grid{display:block;columns:2;column-gap:10px}html.ga-natural .grid .cake{break-inside:avoid;margin:0 0 12px}html.ga-natural .cake img{aspect-ratio:auto}@media (min-width:700px){html.ga-natural .grid{columns:3;column-gap:16px}}@media (min-width:1000px){html.ga-natural .grid{columns:4}}
 html.ga-large .grid{grid-template-columns:1fr}@media (min-width:700px){html.ga-large .grid{grid-template-columns:repeat(2,1fr)}}@media (min-width:1100px){html.ga-large .grid{grid-template-columns:repeat(3,1fr)}}
 html.ga-tight .grid{gap:3px!important}html.ga-tight .cake{gap:0}html.ga-tight .cake figcaption{display:none}html.ga-tight .cake button{border-radius:0}
+/* More top looks (Dec 15, owner) */
+html.hr-fullscreen .hero{min-height:100svh}
+html.hr-slide .mosaic button{position:absolute;inset:0;display:block!important;opacity:0;transition:opacity 1.2s ease}html.hr-slide .mosaic button.on{opacity:1}html.hr-slide .mosaic::after{z-index:1}
+html.hr-video .mosaic .herovid{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);transform:translate(-50%,-50%);border:0;pointer-events:none;z-index:0}html.hr-video .mosaic::after{z-index:1}
+html.hr-split .hero{padding:0;background:var(--accent);color:var(--btnink)}html.hr-split .hero .wrap{max-width:none;padding:0;display:grid;grid-template-columns:1fr;gap:0}
+html.hr-split .hero .txt{padding:44px 24px 48px;align-self:center}html.hr-split .hero .lead,html.hr-split .hero .eyebrow,html.hr-split .hero h1,html.hr-split .hero .muted{color:var(--btnink)}
+html.hr-split .hero .btn{background:var(--btnink);color:var(--accent);border-color:var(--btnink)}html.hr-split .hero .btn.ghost{background:transparent;color:var(--btnink)}
+html.hr-split .mosaic{order:-1;display:block;aspect-ratio:4/3;padding:0!important;border-radius:0;width:100%}html.hr-split .mosaic button{display:block;width:100%;height:100%;border-radius:0!important;transform:none!important}html.hr-split .mosaic button:not(:first-child){display:none}html.hr-split .mosaic img{width:100%;height:100%;object-fit:cover}html.hr-split .mosaic button::after,html.hr-split .mosaic::before,html.hr-split .mosaic::after{display:none}
+@media(min-width:800px){html.hr-split .hero .wrap{grid-template-columns:1fr 1fr;min-height:min(82vh,720px)}html.hr-split .mosaic{order:0;aspect-ratio:auto;height:100%}html.hr-split .hero .txt{padding:60px max(32px,6vw)}}
+/* Big-photo tops ignore the small photo styles (arch, stack, frame…) so the photo fills edge to edge. */
+html.hr-full .mosaic,html.hr-split .mosaic{padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;transform:none!important}
+html.hr-full .mosaic button,html.hr-split .mosaic button{transform:none!important;border:0!important;box-shadow:none!important;padding:0!important;background:none!important;clip-path:none!important;border-radius:0!important}
+html.hr-full .mosaic button::before,html.hr-full .mosaic button::after,html.hr-split .mosaic button::before,html.hr-split .mosaic button::after,html.hr-split .mosaic::before,html.hr-full .mosaic::before{display:none!important}
+html.hr-full .mosaic img,html.hr-split .mosaic img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important;transform:none!important;clip-path:none!important;aspect-ratio:auto!important}
+html.hr-split .hero .eyebrow{color:var(--btnink)!important;opacity:.85}
+html.hr-full .mosaic button,html.hr-split .mosaic button{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}html.hr-full .mosaic img,html.hr-split .mosaic img{max-width:none!important;max-height:none!important;display:block}
+html.hr-full .hero .btn:not(.ghost){background:#fff!important;color:#2a2024!important;border-color:#fff!important}html.hr-full .hero .eyebrow{color:#fff!important;opacity:.9}
+/* More gallery looks (Dec 15, owner) */
+html.ga-carousel .grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px;scrollbar-width:thin}html.ga-carousel .grid .cake{flex:0 0 82%;scroll-snap-align:start}html.ga-carousel .cake img{aspect-ratio:4/5}
+@media(min-width:700px){html.ga-carousel .grid .cake{flex-basis:44%}}@media(min-width:1100px){html.ga-carousel .grid .cake{flex-basis:31%}}
+.carnav{display:none}html.ga-carousel .carnav{display:flex;justify-content:center;gap:10px;margin-top:12px}
+html.ga-featured .grid{grid-template-columns:repeat(2,1fr)!important}html.ga-featured .grid .cake:first-child{grid-column:1/-1}html.ga-featured .cake img{aspect-ratio:1}html.ga-featured .grid .cake:first-child img{aspect-ratio:4/3}
+@media(min-width:700px){html.ga-featured .grid{grid-template-columns:repeat(4,1fr)!important}html.ga-featured .grid .cake:first-child{grid-column:span 2;grid-row:span 2}html.ga-featured .grid .cake:first-child img{aspect-ratio:auto;height:100%}html.ga-featured .grid .cake:first-child button{height:100%}}
+html.ga-film .grid{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}html.ga-film .grid .cake{gap:0}html.ga-film .grid .cake:not(:first-child) figcaption{display:none}html.ga-film .cake img{aspect-ratio:1}
+html.ga-film .grid .cake:first-child{grid-column:1/-1;margin-bottom:6px}html.ga-film .grid .cake:first-child img{aspect-ratio:4/3}@media(min-width:700px){html.ga-film .grid{grid-template-columns:repeat(8,1fr)!important}html.ga-film .grid .cake:first-child img{aspect-ratio:16/9;object-fit:contain;background:var(--band2)}}
 html[class*=" pa-"] .sec.band,html[class*=" pa-"] .ctaband,html[class*=" pa-"] .pagehead{position:relative;isolation:isolate}
 html[class*=" pa-"] .sec.band::before,html[class*=" pa-"] .ctaband::before,html[class*=" pa-"] .pagehead::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--accent);opacity:.11;-webkit-mask:var(--pat) repeat;mask:var(--pat) repeat}
 html.pa-dots{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='7' cy='7' r='3'/%3E%3Ccircle cx='21' cy='21' r='3'/%3E%3C/svg%3E")}
@@ -476,7 +501,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   if(hx(COL.bg)){R.style.setProperty('--bg',COL.bg);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=COL.bg}
   if(hx(COL.band)){R.style.setProperty('--band',COL.band);R.style.setProperty('--band2',`color-mix(in srgb,${COL.band} 75%,var(--accent))`)}
   if(hx(COL.accent)){const n=parseInt(COL.accent.slice(1),16),lum=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;R.style.setProperty('--btnink',lum>0.62?'#2a1f22':'#fff')}
-  const PS=['arch','circle','blob','polaroid','frame','stack'],ok={head:['center','bold','menu'],gal:['square','natural','large','tight'],btn:['solid','outline','soft'],corner:['square','soft','round'],pat:['dots','sprinkles','stripes','gingham','hearts'],hph:PS,aph:PS};
+  const PS=['arch','circle','blob','polaroid','frame','stack'],ok={head:['center','bold','menu'],gal:['square','natural','large','tight','carousel','featured','film'],btn:['solid','outline','soft'],corner:['square','soft','round'],pat:['dots','sprinkles','stripes','gingham','hearts'],hph:PS,aph:PS};
   Object.keys(ok).forEach(k=>{const v=LAY[k];if(ok[k].includes(v))R.classList.add(k.slice(0,2)+'-'+v)});
   if(LAY.btn&&ok.btn.includes(LAY.btn)){R.classList.remove('bs-outline','bs-soft');if(LAY.btn!=='solid')R.classList.add('bs-'+LAY.btn)}
   if(LAY.corner==='square'){R.style.setProperty('--r','0px');R.style.setProperty('--rs','0px')}else if(LAY.corner==='soft'){R.style.setProperty('--r','8px');R.style.setProperty('--rs','6px')}else if(LAY.corner==='round'){R.style.setProperty('--r','20px');R.style.setProperty('--rs','14px')}}
@@ -500,8 +525,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   set('--inkacc',word(A,W,[rc('--inkbg')]));
   const fix=(sel,b)=>{const k=best(b),c=mx(b,W,lm(b)<.3?.08:.5);return `${sel}{--ink:${st(k)};--muted:${cn(mx(b,k,.78),b)<4?st(k):`color-mix(in srgb,${st(k)} 78%,transparent)`};--line:color-mix(in srgb,${st(k)} 18%,transparent);--card:${st(c)};--bg:${st(c)};--actx:${st(word(A,k,[b,c]))};color:${st(k)}}`};
   const sx=document.createElement('style');sx.textContent=(bad1?fix('html:not(.st-minimal) .sec.band,.signup,html:not(.st-minimal) .pagehead,html.st-soft .hero,html.st-boutique .hero,html.st-luxe .hero,html.st-rustic .hero',b1):'')+(bad2?fix('html:not(.st-modern):not(.st-minimal) .ctaband,html:not(.st-modern):not(.st-minimal) .ann',b2):'');if(sx.textContent)document.head.appendChild(sx);pr.remove()}
- const heroMode=['mosaic','right','left','full','center','text'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
- document.documentElement.classList.add('hr-'+heroMode);
+ const HX={fullscreen:'full',slide:'full',video:'full'};
+ const heroMode=['mosaic','right','left','full','center','text','fullscreen','slide','split','video'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
+ document.documentElement.classList.add('hr-'+heroMode);if(HX[heroMode])document.documentElement.classList.add('hr-'+HX[heroMode]);
  const LOGO=/^[0-9a-f-]{36}\/portfolio\/site-logo-[0-9a-z-]+\.png$/.test(C.logoImg||'')?C.logoImg:'',heroImg=String(C.heroImg||''),aboutImg=String(C.aboutImg||'');
  const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
  // Big gallery (table shop_gallery, paged with categories) when the artist has one; otherwise the up-to-60 portfolio photos.
@@ -786,7 +812,12 @@ ${ORD.map(k=>HS[k]).join('\n')}
   document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('figure.cake.veil');if(f){e.preventDefault();e.stopImmediatePropagation();f.classList.remove('veil');const st=f.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t;const b=f.querySelector('button[data-i]');const x=b&&shownList()[+b.dataset.i];if(x)SEEN.add(x.path)}},true);
   const card=(x,i)=>{const k=x.thumb||x.path,u=urls[k]||'';const meta=lib?(LB.cat?'':x.cat):[x.event,x.servings?x.servings+' servings':''].filter(Boolean).join(' · ');
   const vl=x.blur&&!SEEN.has(x.path);return `<figure class="cake${vl?' veil':''}"><button type="button" data-i="${i}" aria-label="${vl?'Show this grown-up celebration cake':`View ${esc(x.title||'cake')} larger`}">${x.blur?'<span class="veilnote"><small>For Grown-Up Celebrations</small><i></i><b>Tap to View</b></span>':''}${u?`<img src="${esc(u)}" alt="${esc((x.title||'Cake')+' by '+name)}" loading="lazy">`:'<img alt="" style="visibility:hidden">'}</button>${homeGrid?'':`<figcaption><strong${x.blur?` data-t="${esc(x.title||'Custom Cake')}"`:''}>${vl?'A Grown-Up Celebration Cake':esc(x.title||'Custom Cake')}</strong>${meta?`<span class="muted">${esc(meta)}</span>`:''}</figcaption>`}</figure>`};
- const draw=()=>{if(!grid)return;const L=homeGrid?shownList().slice(0,8):shownList();
+ // Filmstrip: tap a small photo to make it the big one. Carousel: Back and Next under the row.
+ document.addEventListener('click',e=>{const R=document.documentElement;
+  if(R.classList.contains('ga-film')){const b=e.target.closest&&e.target.closest('#grid figure.cake:not(:first-child) button');if(b&&!b.closest('.veil')){e.preventDefault();e.stopImmediatePropagation();const f=b.closest('figure');f.parentElement.prepend(f);f.scrollIntoView({block:'nearest',behavior:'smooth'});return}}
+  const a=e.target.closest&&e.target.closest('[data-car]');if(a){const g=$('grid');if(g)g.scrollBy({left:(a.dataset.car==='n'?1:-1)*g.clientWidth*.85,behavior:'smooth'})}},true);
+ const carBtns=()=>{if(!grid||!document.documentElement.classList.contains('ga-carousel')||grid.parentElement.querySelector('.carnav'))return;const n=document.createElement('div');n.className='carnav';n.innerHTML='<button type="button" class="btn ghost" data-car="p" aria-label="Previous photos">‹ Back</button><button type="button" class="btn ghost" data-car="n" aria-label="More photos">Next ›</button>';grid.after(n)};
+ const draw=()=>{if(!grid)return;carBtns();const L=homeGrid?shownList().slice(0,8):shownList();
   grid.innerHTML=L.length?L.map(card).join(''):`<p class="muted">No cakes match that. Try another word or category.</p>`;
   if(homeGrid)return;
   if(lib){$('more').hidden=LB.list.length>=LB.found;$('count').textContent=LB.found?`Showing ${LB.list.length.toLocaleString()} of ${LB.found.toLocaleString()}`:''}
@@ -804,11 +835,19 @@ ${ORD.map(k=>HS[k]).join('\n')}
  if(lib&&LB.cat&&grid&&!homeGrid){draw();libLoad(true);const fb=[...document.querySelectorAll('#filters .fbtn')].find(b=>b.dataset.f===LB.cat);if(fb)fb.scrollIntoView({block:'nearest',inline:'center'})}
 
  // Home page photos: three for the welcome, from the gallery.
- const coverSet=new Set(covers),heroPics=[...(heroImg?[{path:heroImg,title:name}]:[]),...(lib?G.items||[]:items).filter(x=>!x.blur&&!coverSet.has(x.thumb||x.path))].slice(0,3),mosaic=$('mosaic');
+ const coverSet=new Set(covers),heroPics=[...(heroImg?[{path:heroImg,title:name}]:[]),...(lib?G.items||[]:items).filter(x=>!x.blur&&!coverSet.has(x.thumb||x.path))].slice(0,heroMode==='slide'?6:3),mosaic=$('mosaic');
  const firstList=grid&&!(lib&&LB.cat)?shownList():[];
  sign([...firstList.map(x=>x.thumb||x.path),...heroPics.map(x=>x.path),...mimgs,...covers]).then(()=>{
   if(grid&&!(lib&&LB.cat))draw();fill();
-  if(mosaic)mosaic.innerHTML=heroPics.filter(x=>urls[x.path]).map(x=>`<button type="button" data-hero="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger"><img src="${esc(urls[x.path])}" alt="${esc((x.title||'Cake')+' by '+name)}"></button>`).join('')});
+  if(mosaic)mosaic.innerHTML=heroPics.filter(x=>urls[x.path]).map(x=>`<button type="button" data-hero="${esc(x.path)}" aria-label="View ${esc(x.title||'cake')} larger"><img src="${esc(urls[x.path])}" alt="${esc((x.title||'Cake')+' by '+name)}"></button>`).join('');
+  // Photo Slideshow: fade from one cake to the next (stays still for people who turn off motion).
+  if(mosaic&&heroMode==='slide'){const B=[...mosaic.children];if(B[0])B[0].classList.add('on');if(B.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let k=0;setInterval(()=>{B[k].classList.remove('on');k=(k+1)%B.length;B[k].classList.add('on')},4500)}}
+  // Video Background: the artist's YouTube or Vimeo link plays muted behind the words. The first photo shows until it loads.
+  if(mosaic&&heroMode==='video'){const u=String(C.heroVid||'');let src='',m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+   if(m)src=`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&mute=1&loop=1&playlist=${m[1]}&controls=0&playsinline=1&modestbranding=1&rel=0`;
+   else if((m=u.match(/vimeo\.com\/(?:.*\/)?(\d{6,12})/)))src=`https://player.vimeo.com/video/${m[1]}?background=1&autoplay=1&muted=1&loop=1`;
+   if(src&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const f=document.createElement('iframe');f.className='herovid';f.src=src;f.title='Background video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');f.setAttribute('tabindex','-1');f.setAttribute('aria-hidden','true');mosaic.appendChild(f)}}
+ });
 
  // Larger photo with Back and Next
  const lb=$('lb');
@@ -857,7 +896,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
   <label for="dHf">Heading Font</label><select id="dHf">${opt(FN.map(f=>[f,f||'Template Default']),DS.hf)}</select>
   <label for="dBf">Text Font</label><select id="dBf">${opt(FN.map(f=>[f,f||'Template Default']),DS.bf)}</select>
    <label for="dHead">Header</label><select id="dHead">${opt([['','Template Default'],['center','Name Centered, Menu Below'],['bold','Colored Header Bar'],['menu','Menu Button Only']],DS.head)}</select>
-   <label for="dGal">Gallery Photos</label><select id="dGal">${opt([['','Template Default'],['square','Square Tiles'],['natural','Natural Shapes'],['large','Big Photos'],['tight','Photo Wall']],DS.gal)}</select>
+   <label for="dGal">Gallery Photos</label><select id="dGal">${opt([['','Template Default'],['square','Square Tiles'],['natural','Masonry Wall'],['large','Big Photos'],['tight','Photo Wall'],['carousel','Carousel'],['featured','Featured + Grid'],['film','Filmstrip']],DS.gal)}</select>
    <label for="dHph">Home Page Photo Style</label><select id="dHph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.hph)}</select>
    <label for="dAph">About Photo Style</label><select id="dAph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.aph)}</select>
    <label for="dPat">Background Pattern</label><select id="dPat">${opt([['','None'],['dots','Polka Dots'],['sprinkles','Sprinkles'],['stripes','Stripes'],['gingham','Gingham'],['hearts','Hearts']],DS.pat)}</select>
