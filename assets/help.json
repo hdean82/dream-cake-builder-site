@@ -192,7 +192,7 @@
   {
    "id": "studio-start",
    "q": "How Do I Start A Cake In The Studio?",
-   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost & Pipe for finishes, borders and side designs, Effects, Decor for decorations and toppers, Images, and Scene. Undo brings back your last step.",
+   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost & Pipe for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
@@ -220,7 +220,7 @@
   {
    "id": "studio-frost",
    "q": "How Do I Change The Frosting, Borders Or Drip?",
-   "a": "Open the Frost & Pipe tab. Surface Texture Options are grouped by the tool a decorator would use, and drips are in there too. Borders, swags and bows can go on the whole tier or only part of it.",
+   "a": "Open the Frost & Pipe tab. Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
    "go": {
     "label": "Open Frost & Pipe",
     "tab": "frost"
@@ -252,10 +252,10 @@
   {
    "id": "studio-message",
    "q": "How Do I Put Writing Or A Picture On The Cake?",
-   "a": "Open the Images tab. Piped Message adds piped lettering on the front of a tier or on top of the cake: choose On the Front or On Top, then the lettering style and color. Tap Add a Line for a second line. Pictures on the Cake prints a photo or design onto a tier, and Name Plaque keeps long names readable.",
+   "a": "For words, open the Writing tab. Piped Message adds piped lettering on the front of a tier or on top of the cake: choose On the Front or On Top, then the lettering style and color. A long message is piped on two or three lines so it stays readable, or tap Add a Line to choose the lines yourself. Name Plaque is there too. For a photo or design, open the Images tab and use Pictures on the Cake.",
    "go": {
-    "label": "Open the Images Tab",
-    "tab": "msg"
+    "label": "Open the Writing Tab",
+    "tab": "write"
    },
    "cat": "studio"
   },
@@ -1350,7 +1350,7 @@
   {
    "id": "studio-sheet",
    "q": "Can I Make A Sheet Cake In The Studio?",
-   "a": "Yes. In the Tiers tab, open Shape and choose Sheet. Under Size pick Quarter 9×13, 11×16, Half 12×18 or Full 18×26. It gets a rectangular board, and you can put writing on top from the Images tab. A sheet can also be the bottom tier with round tiers stacked on it. For a head start, open Themes and tap Sheet Cakes.",
+   "a": "Yes. In the Tiers tab, open Shape and choose Sheet. Under Size pick Quarter 9×13, 11×16, Half 12×18 or Full 18×26. It gets a rectangular board, and you can put writing on top from the Writing tab. A sheet can also be the bottom tier with round tiers stacked on it. For a head start, open Themes and tap Sheet Cakes.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -1360,7 +1360,7 @@
   {
    "id": "studio-themes",
    "q": "Where Are The Ready-Made Cake Designs?",
-   "a": "Tap Themes at the top of the Studio (on a phone it is in the menu button). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. Undo takes you back to the cake you had.",
+   "a": "Tap Themes at the top of the Studio (on a phone it is in the menu button). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. If your current cake has changes you haven't saved, the Studio asks to save it first.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"

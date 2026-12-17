@@ -56,7 +56,7 @@ def _guards():
             if 'image/jpeg' in m.group(1): bad.append(f'{f.name}: a photo is saved as JPEG without a white background, so see-through pictures turn black')
     # Round 49 and the two-device merge: the math and merge tests.
     if shutil.which('node'):
-        for n in ('books.js', 'merge-random.js', 'allergy.js', 'social.js'):
+        for n in ('books.js', 'merge-random.js', 'allergy.js', 'social.js','studio-find.js'):
             try: r = subprocess.run(['node', str(root / 'tools/tests' / n)], capture_output=True, text=True, timeout=90)
             except subprocess.TimeoutExpired: bad.append(f'{n}: took too long'); continue
             if r.returncode: bad.append(f'{n}: ' + next((l.strip() for l in r.stderr.splitlines() if 'Error' in l), 'failed'))
@@ -66,4 +66,4 @@ if __name__ == '__main__':
     _b = _pages_ok() + _guards()
     if _b:
         print('DO NOT PUBLISH:', *_b, sep='\n  '); raise SystemExit(1)
-    print('OK: no clashes, every page script runs, books, merge, allergy and link tests pass')
+    print('OK: no clashes, every page script runs, books, merge, allergy, link and Studio search tests pass')

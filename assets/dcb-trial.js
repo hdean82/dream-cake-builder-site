@@ -35,7 +35,7 @@
     if (!chip) { chip = document.createElement('div'); chip.className = 'dcb-pv'; chip.setAttribute('role', 'status'); document.body.appendChild(chip); }
     const m = mins();
     chip.classList.toggle('low', m <= 3);
-    chip.innerHTML = `<span class="t" title="Free preview time left">⏱ ${m} min</span><a href="index.html#launch-list">Join</a>`;
+    chip.innerHTML = `<span class="t" title="Free preview time left">⏱ ${m} min</span><a href="beta#apply">Join</a>`;
   }
   function lock() {
     if (locked) return; locked = true;
@@ -43,8 +43,8 @@
     const x = document.createElement('div');
     x.className = 'dcb-pvx';
     x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd">
-<h2 id="pvT">That's your free 15 minutes!</h2><p>Thanks for trying Dream Cake Studio. We're opening it to cake artists soon.</p><p>Apply to be a Beta Artist to keep designing now, or get launch news to hear the moment it opens.</p>
-<div class="acts"><a class="p" href="beta#apply">★ Apply to Be a Beta Artist</a><a href="index.html#launch-list">Get Launch News</a></div>
+<h2 id="pvT">That's your free 15 minutes!</h2><p>Thanks for trying Dream Cake Studio. Want to keep going? Use everything free for 14 days, no card needed.</p>
+<div class="acts"><a class="p" href="beta#apply">★ Start 14 Days Free</a><a href="pricing.html">See Plans</a></div>
 <p class="small">Already a member? <a href="account.html?next=${encodeURIComponent('/studio.html')}">Sign in</a></p></div></div>`;
     document.body.appendChild(x);
     [...document.body.children].forEach(el => { if (el !== x) el.setAttribute('inert', ''); });
