@@ -6446,6 +6446,7 @@ if(window.DCS_REVIEW)(async()=>{const tok=window.DCS_REVIEW;const H={apikey:CB.k
  const main=document.querySelector('main');const bar=el('<div class="reviewbar" id="reviewBar" role="region" aria-label="Your cake design"><div class="rb-t"><b>Loading your cake…</b></div></div>');main.appendChild(bar);
  const fit=()=>document.documentElement.style.setProperty('--rbh',bar.offsetHeight+'px');
  let R0;try{R0=await rpc('shop_design_view',{p_token:tok})}catch{R0=undefined}
+ if(R0===undefined){bar.innerHTML='<div class="rb-t"><b>Your Cake Didn’t Load</b><span>Your link is fine. Check your connection and try again.</span></div><div class="rb-acts"><button type="button" class="btn primary" onclick="location.reload()">Try Again</button></div>';fit();return}
  if(!R0){bar.innerHTML='<div class="rb-t"><b>This link isn’t active</b><span>Please ask your cake artist for a new link.</span></div>';fit();return}
  for(const [k,v] of Object.entries(R0.design._imgs||{}))if(/^data:image\//.test(v))ED.set(k,{ready:false,src:v});
  const d=R0.design;delete d._imgs;await reviewModels(tok,d);const base=defaultDesign();selectItem(null);commit(x=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,base,d,{scene:{...base.scene,...d.scene},message:{...base.message,...d.message}})});sel=0;pendingFrame=true;
@@ -6464,7 +6465,7 @@ if(window.DCS_REVIEW)(async()=>{const tok=window.DCS_REVIEW;const H={apikey:CB.k
   if(!rvF){out.textContent='Please type your first name.';return}if(!rvL){out.textContent='Please type your last name.';return}if(action==='changes'&&!msg){out.textContent='Please tell us what to change.';return}
   const btn=f.querySelector('button');btn.disabled=true;btn.textContent='Sending…';
   try{const st=await rpc('shop_design_respond',{p_token:tok,p_action:action,p_name:name,p_message:msg||null,p_seen:R0.rev||null});fetch(CB.url+'/functions/v1/shop-notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'design',token:tok}),keepalive:true}).catch(()=>{});
-   R0.status=st;R0.responder_name=name;draw()}catch(err){btn.disabled=false;btn.textContent=action==='approve'?'Approve Design':'Send Changes';if(/just updated/.test(err.message)){btn.hidden=true;out.innerHTML=rvEsc(err.message)+' <button type="button" class="btn" onclick="location.reload()">Show the New Design</button>';fit()}else out.textContent=err.message}});
+   R0.status=st;R0.responder_name=name;draw()}catch(err){btn.disabled=false;btn.textContent=action==='approve'?'Approve Design':'Send Changes';if(/just updated/.test(err.message)){btn.hidden=true;out.innerHTML=rvEsc(err.message)+' <button type="button" class="btn" onclick="location.reload()">Show the New Design</button>';fit()}else out.textContent=/failed to fetch|networkerror|load failed|timed? ?out|aborted/i.test(err.message||'')?'That didn’t go through. Check your connection and tap again. Nothing you typed was lost.':err.message}});
 })();
 
 // ---------------------------------------------------------------- Orders link: a design becomes a quote

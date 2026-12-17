@@ -147,7 +147,14 @@ const shut=()=>signFirst()||Q.doc.kind==='quote'&&(Q.expired||Q.status==='declin
 const safeColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#c12c7e';
 const safeLink=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 
-function msg(t,x){app.innerHTML=`<div class="empty"><div class="big">${esc(t)}</div><p>${esc(x)}</p></div>`}
+function msg(t,x,again){app.innerHTML=`<div class="empty"><div class="big">${esc(t)}</div><p>${esc(x)}</p>${again?'<button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':''}</div>`}
+// What they typed stays on this phone until it's sent, so switching apps or a reload never loses it.
+const MK='dcb-qmsg:'+token;
+function msgKeep(v){try{v&&v.trim()?localStorage.setItem(MK,JSON.stringify({t:Date.now(),m:v.slice(0,2000)})):localStorage.removeItem(MK)}catch{}}
+function msgBack(){const el=$('a-msg');if(!el||el.value)return;try{const j=JSON.parse(localStorage.getItem(MK)||'null');if(j&&Date.now()-j.t<14*864e5)el.value=j.m||''}catch{}}
+document.addEventListener('input',e=>{if(e.target.id==='a-msg')msgKeep(e.target.value)});
+// Back after a while on a tab left open: load the latest version, unless they were in the middle of something.
+let AWAY=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){AWAY=Date.now();return}if(AWAY&&Date.now()-AWAY>6e5&&Q&&!SIG.has&&!document.querySelector('#ans input[type=checkbox]:checked'))location.reload()});
 const TRACK={Confirmed:1,Baking:2,Ready:3,Completed:4};
 let RVQ=null;function fillRv(){const el=document.getElementById('rvq');if(!el)return;const paint=()=>{const R=(RVQ&&RVQ.reviews||[]).filter(x=>+x.rating>=1);if(!R.length)return;const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.find(x=>+x.rating>=4&&x.body);
  el.innerHTML=`<span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}${top?`<span class="q">“${esc(String(top.body).length>110?String(top.body).slice(0,107).trim()+'…':top.body)}” ${esc(top.name||'')}</span>`:''}`;el.hidden=false};
@@ -200,7 +207,7 @@ function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.s
  ${d.cancelled?answerBox(true)
   :over&&!needSign()&&owesNone(d)?`<div class="state ok"><b>Thank you, ${esc(d.first||'friend')}!</b> We hope everyone loved the cake.${/^https?:\/\/[^\s"'<>]+\/review(\.html)?\?shop=/.test(d.review||'')?`<br><a class="btn sm primary" style="margin-top:8px" href="${esc(d.review)}">★ Leave a Review</a>`:''}</div>${answerBox(true)}`
   :st==='approved'&&!needSign()?`<div class="state ok"><b>You approved this ${isQ?'quote':'order'}${Q.responder_name?' as '+esc(Q.responder_name):''}${when?' on '+esc(when):''}.</b>${Q.signed?' <span class="signed">✍️ Signed online.</span>':''}${isQ?` ${esc(d.biz)} will see your answer in their orders.`:''}<span class="depnote">${d.dep&&isQ?` Your deposit of <b>${esc(d.dep)}</b> books your date.`:''}</span>${Q.asked?`<p class="asked"><b>You asked to add:</b> ${esc(Q.asked)}. ${esc(d.biz)} will update your total and send it back for a quick OK.</p>`:''}<br><span class="payjump" hidden><button type="button" class="btn sm primary" data-payjump="1">Pay your deposit now</button> </span>${d.iso&&!over?`<button type="button" class="btn sm calbtn" data-ics="1">📅 Add to my calendar</button>`:''}</div>${answerBox(true)}`
-  :st==='declined'?`<div class="state no"><b>You declined this ${isQ?'quote':'order'}${when?' on '+esc(when):''}.</b> Changed your mind? Send ${esc(d.biz)} a message below.</div>${answerBox(true)}`
+  :st==='declined'?`<div class="state no"><b>You declined this ${isQ?'quote':'order'}${when?' on '+esc(when):''}.</b> ${isQ?`Changed your mind? Ask ${esc(d.biz)} to open it again.<br><button type="button" class="btn sm primary" style="margin-top:8px" data-mind="1">I Changed My Mind</button>`:`Changed your mind? Send ${esc(d.biz)} a message below.`}</div>${answerBox(true)}`
   :Q.expired?`<div class="state no"><b>This quote has expired.</b> Send ${esc(d.biz)} a message below to ask for a new one.</div>${answerBox(true)}`
   :answerBox(false)}
  <p class="noprint docbtns">${Q.has_copy?'<button class="btn sm" type="button" data-copy="1">✍️ Download Signed Copy</button> ':''}${!isQ&&!d.cancelled&&!over&&d.iso&&st!=='approved'?`<button type="button" class="btn sm calbtn" data-ics="1">📅 Add to my calendar</button> `:''}<button class="btn sm" type="button" onclick="print()">📄 Save as PDF or Print</button></p><p class="note noprint" id="copyMsg" role="status" style="text-align:center;margin:6px 0 0"></p>`;
@@ -232,13 +239,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   // Approving and signing save together, or not at all.
   const st=signing?(await rpc('shop_quote_approve',{p_token:token,p_name:name,p_message:note,p_seen:seen,p_words:Q.words||'',p_signature:sigData()})).status:await rpc('shop_quote_respond',{p_token:token,p_action:act,p_name:name,p_message:note,p_seen:seen});
   fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'quote',token}),keepalive:true}).catch(()=>{});
-  if(signing){Q.signed=Q.has_copy=true;Q.needs_contract=false}
+  msgKeep('');if(signing){Q.signed=Q.has_copy=true;Q.needs_contract=false}
   Q.status=st;if(act==='approve'){Q.new_design=Q.again=false;Q.terms={total:Q.doc.total,date:Q.doc.date};Q.asked=adl||null}Q.last_msg=act==='message'?{at:new Date().toISOString(),msg:m.slice(0,300)}:null;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
   if(act==='message'){const o=$('a-out');if(o){o.style.color='#0f5f5b';o.textContent='Message sent. Thank you!'}}
   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})
  }catch(err){if(/just updated/.test(err.message||'')){try{const n=await rpc('shop_quote_view',{p_token:token});if(n){Q=n;SIG.has=false;['a-design','a-terms'].forEach(k=>{if($(k))$(k).checked=false});draw();payInit();$('a-first').value=fn;$('a-last').value=ln;$('a-msg').value=m;$('a-out').textContent=err.message;window.scrollTo({top:0,behavior:'smooth'});const b0=document.createElement('div');b0.className='state no noprint';b0.innerHTML='<b>This quote was just updated.</b> Please look it over, then approve again.';if(!document.querySelector('.state.upd'))app.prepend(b0);return}}catch{}}document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=netMsg(err)}});
 
 
+document.addEventListener('click',e=>{if(!e.target.closest('[data-mind]'))return;const t=$('a-msg');if(!t.value.trim()){t.value=`I changed my mind and would like to go ahead with this quote${Q.doc.date?' for '+Q.doc.date:''}. Is my date still open?`;msgKeep(t.value)}$('ans').scrollIntoView({behavior:'smooth',block:'center'});t.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-toans]');if(b)(b.dataset.toans==='p'&&document.querySelector('.proof')||needSign()&&$('contract')||$('ans')).scrollIntoView({behavior:'smooth',block:'start'})});
 // Add the pickup or delivery to the client's own calendar (an .ics file every calendar app opens).
 document.addEventListener('click',e=>{if(!e.target.closest('[data-ics]'))return;const d=Q.doc;if(!d.iso)return;const p=x=>String(x).padStart(2,'0');
@@ -256,14 +264,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
  b.disabled=false;b.textContent=was});
 
 // Signature pad: drawn with a finger or mouse, saved as a small PNG when the quote is approved.
-const SIG={has:false,ctx:null};
+const SIG={has:false,ctx:null,len:0}; // a stray dot from scrolling isn't a signature: it counts once there's a real line
 function sigInit(){const c=$('sigPad');if(!c||c.dataset.on)return;c.dataset.on=1;const r=c.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
- const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#2b1424';SIG.ctx=x;SIG.has=false;let d=false,lx=0,ly=0;
+ const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#2b1424';SIG.ctx=x;SIG.has=false;SIG.len=0;let d=false,lx=0,ly=0;
  const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*(c.width/dpr)/b.width,(e.clientY-b.top)*(c.height/dpr)/b.height]};
- c.addEventListener('pointerdown',e=>{d=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fill();SIG.has=true});
- c.addEventListener('pointermove',e=>{if(!d)return;const[a,b]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b});
+ c.addEventListener('pointerdown',e=>{d=true;c.setPointerCapture(e.pointerId);[lx,ly]=pt(e);x.beginPath();x.arc(lx,ly,1.1,0,7);x.fill()});
+ c.addEventListener('pointermove',e=>{if(!d)return;const[a,b]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();SIG.len+=Math.hypot(a-lx,b-ly);if(SIG.len>=40)SIG.has=true;lx=a;ly=b});
  const up=()=>d=false;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
- $('sigClear').onclick=()=>{x.clearRect(0,0,c.width,c.height);SIG.has=false}}
+ $('sigClear').onclick=()=>{x.clearRect(0,0,c.width,c.height);SIG.has=false;SIG.len=0}}
 function sigData(){const c=$('sigPad'),o=document.createElement('canvas');const w=Math.min(600,c.width),h=Math.round(c.height*w/c.width);o.width=w;o.height=h;o.getContext('2d').drawImage(c,0,0,w,h);return o.toDataURL('image/png')}
 new MutationObserver(()=>sigInit()).observe(document.body,{childList:true,subtree:true});
 
@@ -319,11 +327,12 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
  try{Q=await rpc('shop_quote_view',{p_token:token});
   if(!Q)return msg('This link is no longer active','Please contact your cake artist for a new link.');
-  draw();payInit();
+  draw();msgBack();payInit();
   const paths=(Q.doc.images||[]).slice(0,8);
-  if(paths.length){const r=await fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths})});
-   if(r.ok){(await r.json()).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL});const keep=[$('a-first')&&$('a-first').value,$('a-last')&&$('a-last').value,$('a-msg')&&$('a-msg').value];draw();payDraw();if(keep[0]!=null&&$('a-first')){$('a-first').value=keep[0];$('a-last').value=keep[1];$('a-msg').value=keep[2]}}}
- }catch{msg('We couldn’t load this page','Please check your connection and try again.')}
+  // Photos that don't load never take the quote away.
+  if(paths.length)try{const r=await fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths})});
+   if(r.ok){(await r.json()).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=SB+'/storage/v1'+x.signedURL});const keep=[$('a-first')&&$('a-first').value,$('a-last')&&$('a-last').value,$('a-msg')&&$('a-msg').value];draw();payDraw();if(keep[0]!=null&&$('a-first')){$('a-first').value=keep[0];$('a-last').value=keep[1];$('a-msg').value=keep[2]}}}catch{}
+ }catch{msg('We couldn’t load this page','Please check your connection and try again.',1)}
 })();
 }
 </script>

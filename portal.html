@@ -54,7 +54,7 @@ const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFracti
 // Card payments the artist's app hasn't picked up yet already count here. Nothing left can't go below zero.
 const settle=d=>{const on=(+d.online||0)/100,b=Math.max(0,num(d.bal)-on);if(on){d.paid=usd(num(d.paid)+on);d.dep=usd(Math.max(0,num(d.dep)-on));if(d.status==='sent')d.status='approved'}if(on||num(d.bal)<0)d.bal=usd(b);return d};
 const token=new URLSearchParams(location.search).get('t')||'';
-const msg=(h,p)=>{$('app').innerHTML=`<div class="empty" style="margin-top:30px"><b style="display:block;font-size:18px;color:var(--ink);margin-bottom:4px">${esc(h)}</b>${esc(p)}</div>`};
+const msg=(h,p,again)=>{$('app').innerHTML=`<div class="empty" style="margin-top:30px"><b style="display:block;font-size:18px;color:var(--ink);margin-bottom:4px">${esc(h)}</b>${esc(p)}${again?'<br><button type="button" class="btn primary" style="margin-top:10px" onclick="location.reload()">Try Again</button>':''}</div>`};
 const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
 const gone=d=>d.kind!=='invoice'&&d.status==='sent'&&d.date&&d.date<new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10); // never answered and the date has passed
 function chip(d){
@@ -86,6 +86,8 @@ function draw(P){
  ${past.length?`<h2 style="font-size:15px;margin:16px 2px 8px;color:var(--muted)">Past Orders</h2>${past.map(card).join('')}`:''}
  ${contact?`<div class="pfoot">${contact}</div>`:''}`;
 }
+// Back after a while: show the latest.
+let AWAY=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)AWAY=Date.now();else if(AWAY&&Date.now()-AWAY>6e5)location.reload()});
 (async()=>{
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
  try{const r=await fetch(`${SB}/rest/v1/rpc/shop_portal_view`,{method:'POST',headers:H,body:JSON.stringify({p_token:token}),signal:AbortSignal.timeout(15000)});
@@ -93,7 +95,7 @@ function draw(P){
   if(!r.ok)throw 0;
   if(!P)return msg('This link is no longer active','Please contact your cake artist for a new link.');
   draw(P);
- }catch{msg('We couldn’t load this page','Please check your connection and try again.')}
+ }catch{msg('We couldn’t load this page','Please check your connection and try again.',1)}
 })();
 }
 </script>

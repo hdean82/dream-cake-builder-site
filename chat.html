@@ -60,6 +60,9 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb',H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t=(new URLSearchParams(location.search).get('t')||'').trim(),app=$('app');let D=null,busy=false,draft='';
+// A half-written reply stays on this phone until it's sent.
+const CK='dcb-chat:'+t;try{const j=JSON.parse(localStorage.getItem(CK)||'null');if(j&&Date.now()-j.t<14*864e5)draft=j.m||''}catch{}
+document.addEventListener('input',e=>{if(e.target.id==='reply')try{e.target.value.trim()?localStorage.setItem(CK,JSON.stringify({t:Date.now(),m:e.target.value.slice(0,4000)})):localStorage.removeItem(CK)}catch{}});
 const rpc=(fn,body)=>fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
 const when=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const thread=()=>{const m=D.messages||[];return m.length?m.map(x=>`<div class="msg ${x.from==='customer'?'customer':'artist'}">${esc(x.body)}<small>${x.from==='customer'?'You':esc(D.business)} · ${esc(when(x.at))}</small></div>`).join(''):'<p class="empty">No messages yet.</p>'};
@@ -73,12 +76,12 @@ function draw(){const old=document.querySelector('.thread');if(old&&$('reply')){
  <div class="row"><button class="btn primary" type="submit">Send</button><span class="st" id="st" role="status"></span></div></form>`;
  $('reply').value=draft;}
 async function load(first){try{const r=await rpc('shop_chat_thread',{p_token:t});if(!r.ok)throw 0;const j=await r.json();if(!j){app.innerHTML='<h1>Conversation not found</h1><p class="muted">Check the link in your email, or contact your cake artist directly.</p>';return}
- const changed=!D||JSON.stringify(j.messages)!==JSON.stringify(D.messages);D=j;if(changed)draw();if(first)document.title=`Chat with ${j.business} · Dream Cake Builder`}catch{if(first)app.innerHTML='<h1>We couldn’t load this conversation</h1><p class="muted">Please check your connection and try again.</p>'}}
+ const changed=!D||JSON.stringify(j.messages)!==JSON.stringify(D.messages);D=j;if(changed)draw();if(first)document.title=`Chat with ${j.business} · Dream Cake Builder`}catch{if(first)app.innerHTML='<h1>We couldn’t load this conversation</h1><p class="muted">Please check your connection and try again.</p><button type="button" class="btn primary" onclick="location.reload()">Try Again</button>'}}
 document.addEventListener('submit',async e=>{if(e.target.id!=='rf')return;e.preventDefault();if(busy)return;const v=$('reply').value.trim(),st=$('st'),b=e.target.querySelector('button');if(!v){st.className='st bad';st.textContent='Write a message first.';return}
  busy=true;b.disabled=true;st.className='st';st.textContent='Sending…';
  try{const r=await rpc('shop_chat_reply',{p_token:t,p_body:v});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j&&j.message||'');
   fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'reply',id:j}),keepalive:true}).catch(()=>{});
-  draft='';$('reply').value='';await load();const s2=$('st');if(s2){s2.textContent='Sent!'}}
+  draft='';$('reply').value='';try{localStorage.removeItem(CK)}catch{}await load();const s2=$('st');if(s2){s2.textContent='Sent!'}}
  catch(err){st.className='st bad';st.textContent=/too many/i.test(err.message)?'You’ve sent a lot of messages. Please wait a little and try again.':'Your message didn’t send. Please try again.'}
  finally{busy=false;const b2=document.querySelector('#rf button');if(b2)b2.disabled=false}});
 if(!/^[0-9a-f-]{36}$/i.test(t))app.innerHTML='<h1>Conversation not found</h1><p class="muted">Check the link in your email, or contact your cake artist directly.</p>';
