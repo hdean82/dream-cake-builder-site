@@ -6,7 +6,7 @@ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function key(src){var m=/friends\/3d\/(piper|dot|rosie|penny)_(still|big)\.webp/.exec(src||'');return m&&m[1]}
 function add(img){
   if(seen.has(img))return; var k=key(img.getAttribute('src')); if(!k)return;
-  var h=img.getBoundingClientRect().height; if(!img.complete||h<56)return; seen.add(img);
+  var h=img.getBoundingClientRect().height; if(!img.complete||h<44)return; seen.add(img);
   var p=img.parentNode; if(!p||p.querySelector&&p.querySelector(':scope>.ffx-wrap[data-for="'+k+'"]'))return;
   if(getComputedStyle(p).position==='static')p.style.position='relative';
   var ar=img.naturalWidth/img.naturalHeight||0.6, bw=img.offsetWidth, bh=img.offsetHeight, cw=Math.min(bw,bh*ar), ch=cw/ar;
