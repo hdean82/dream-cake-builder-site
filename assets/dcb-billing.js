@@ -59,8 +59,8 @@
     // To try a test checkout as the Test Client, open /pricing?billtest=1.
 
     const open = P.live || (P.open !== false && new URLSearchParams(location.search).get('billtest') === '1');
-    if (!open && P.days > 0 && !has) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> You can pick a plan here soon. Nothing is charged until you do.`; document.querySelector('.plans').before(n); }
-    if (!open && !(P.days > 0) && !has && mine && mine.free_trial_ended && !mine.grant) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = '<span><b>Your 14 days free have ended.</b> Your cakes, orders and customers are saved. You can pick a plan here soon. Questions? <a href="contact.html">Contact us</a>.</span>'; document.querySelector('.plans').before(n); }
+    if (!open && P.days > 0 && !has) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> Everything is on, and nothing is charged until you pick a plan.`; document.querySelector('.plans').before(n); }
+    if (!open && !(P.days > 0) && !has && mine && mine.free_trial_ended && !mine.grant) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = '<span><b>Your 14 days free have ended.</b> Your cakes, orders and customers are saved. <a href="contact.html">Send us a message</a> to keep going.</span>'; document.querySelector('.plans').before(n); }
     const draw = () => {
       const y = yearly();
       cards.forEach(c => {
@@ -77,7 +77,10 @@
         // Signed in but never had the free days: the button still starts them.
         const fresh = !has && mine && mine.tier === 0 && !mine.grant && !mine.free_trial_ended && !mine.plan;
         if (!open && fresh) { btn.textContent = 'Start Free Trial'; btn.href = 'beta#apply'; btn.removeAttribute('role'); delete btn.dataset.go; }
-        else if (!open && !cur) { btn.textContent = 'Opening Soon'; btn.setAttribute('aria-disabled', 'true'); btn.tabIndex = -1; delete btn.dataset.go; } else btn.removeAttribute('aria-disabled');
+        else if (!open && !cur) { // never a dead button: free days running go to the Studio, ended ones to a message (owner, Dec 17)
+          const [tx, to] = has ? ['See My Plan', 'account.html#billingPanel'] : mine && mine.grant || P.days > 0 ? ['Go to My Studio', 'studio.html'] : ['Message Us to Keep Going', 'contact.html'];
+          btn.textContent = tx; btn.href = to; btn.removeAttribute('role'); delete btn.dataset.go;
+        }
         if (note && (has || mine && mine.free_trial_ended)) note.textContent = note.textContent.replace(/^After your 14 days free, (.)/, (m, a) => a.toUpperCase());
         if (note && plan === 'bakery' && !y) note.textContent = 'Billed monthly, per location';
       });
