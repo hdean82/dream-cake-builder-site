@@ -50,9 +50,13 @@ def _guards():
                 bad.append(f'{f.name}: a tab row is set to flex-wrap:nowrap ({m.group(1).strip()[-60:]}), so tabs would run off a phone screen')
     if '"flex-wrap","wrap","important"' not in (root / 'assets/dcb-scrollhint.js').read_text(encoding='utf8'):
         bad.append('dcb-scrollhint.js: wrapping must be set as important, or a stylesheet can undo it')
+    # Round 50: a see-through picture saved as JPEG turns black unless the canvas is painted white first.
+    for f in list(root.glob('*.html')):
+        for m in re.finditer(r"c\.getContext\(['\"]2d['\"]\)\.drawImage\((?:img|im),0,0,c\.width,c\.height\)(.{0,160})", f.read_text(encoding='utf8'), re.S):
+            if 'image/jpeg' in m.group(1): bad.append(f'{f.name}: a photo is saved as JPEG without a white background, so see-through pictures turn black')
     # Round 49 and the two-device merge: the math and merge tests.
     if shutil.which('node'):
-        for n in ('books.js', 'merge-random.js'):
+        for n in ('books.js', 'merge-random.js', 'allergy.js'):
             try: r = subprocess.run(['node', str(root / 'tools/tests' / n)], capture_output=True, text=True, timeout=90)
             except subprocess.TimeoutExpired: bad.append(f'{n}: took too long'); continue
             if r.returncode: bad.append(f'{n}: ' + next((l.strip() for l in r.stderr.splitlines() if 'Error' in l), 'failed'))
@@ -62,4 +66,4 @@ if __name__ == '__main__':
     _b = _pages_ok() + _guards()
     if _b:
         print('DO NOT PUBLISH:', *_b, sep='\n  '); raise SystemExit(1)
-    print('OK: no clashes, every page script runs, books and merge tests pass')
+    print('OK: no clashes, every page script runs, books, merge and allergy tests pass')
