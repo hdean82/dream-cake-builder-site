@@ -258,11 +258,11 @@ body:has(.modal.on) .pph-greet{display:none}
       if (inStudio && (document.querySelector('.tour') || !(localStorage.getItem('dcs-tour') || /(^|; )dcs_tour=1/.test(document.cookie)))) return;
       if (back && !back.hidden) return;
       // Never on top of something they are already doing (a setup box, a form). Try again in a little while.
-      const a = document.activeElement; if (document.querySelector('.modal.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { setTimeout(greet, 20000); return; }
+      const a = document.activeElement; const busy = /^\/shop/.test(location.pathname) && !/^#?(today|help)?$/.test(location.hash); /* a new artist is often on their first quote by now */ if (busy || document.querySelector('.modal.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { setTimeout(greet, 20000); return; }
       localStorage.setItem(k, '1');
       const g = document.createElement('div'); g.className = 'pph-greet'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'A hello from Piper');
       g.innerHTML = `<div class="gh"><img src="${FACE}" alt=""><div><b>Hi, I'm Piper!</b><span>Your AI Helper</span></div></div><p>I'm a piping bag full of answers. Ask me how-tos on any page, and in the Studio I can turn a cake photo into a 3D head start. Want a quick look around?</p><div class="gb"><button type="button" class="pri" data-g="tour">Take the 60-Second Tour</button>${inStudio ? '<button type="button" data-g="photo">Start From a Photo</button>' : '<button type="button" data-g="studio">Start a Cake</button>'}<button type="button" class="txt" data-g="no">Not Now</button></div>`;
-      document.body.appendChild(g); document.querySelectorAll('.pph-hi').forEach(x => x.remove());
+      window.addEventListener('hashchange', () => g.remove(), { once: true }); document.body.appendChild(g); document.querySelectorAll('.pph-hi').forEach(x => x.remove());
       g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.g; g.remove();
         if (a === 'tour') { open(); tour(0); } else if (a === 'studio') location.href = '/studio'; else if (a === 'photo') { const t = document.querySelector('.tab[data-tab="tiers"]'); if (t) t.click(); const u = document.getElementById('aiBtn') || document.querySelector('.aicard .btn.primary'); if (u) u.click(); } });
     } catch (e) {}

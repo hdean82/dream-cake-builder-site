@@ -13,7 +13,7 @@
   const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d==="r"?"M9 6l6 6-6 6":"M15 6l-6 6 6 6"}"/></svg>`;
   const bgOf=el=>{for(let e=el;e&&e!==document.documentElement;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=="rgba(0, 0, 0, 0)"&&c!=="transparent")return c}return "#fff"};
   const ownArrows=el=>{const p=el.parentElement;return !!(p&&[...p.children].some(c=>c!==el&&/(^|\s|-)(mtarr|arr|arrow|scrl|hscroll-btn)(\s|$|-)/i.test(c.className||"")))};
-  const skip=el=>ownArrows(el)||el.closest("textarea,pre,table,code,.ProseMirror,[data-noshx],svg,canvas")||/^(TABLE|TBODY|TR|PRE|TEXTAREA|SELECT)$/.test(el.tagName);
+  const skip=el=>el.closest("textarea,pre,table,code,.ProseMirror,[data-noshx],svg,canvas")||/^(TABLE|TBODY|TR|PRE|TEXTAREA|SELECT)$/.test(el.tagName);
   const seen=new WeakSet();
   function upd(el){const l=el.querySelector(":scope>.shx.l"),r=el.querySelector(":scope>.shx.r");if(!l||!r)return;
     const max=el.scrollWidth-el.clientWidth;const more=max>6;
@@ -28,7 +28,7 @@
     if(!seen.has(el)){seen.add(el);el.addEventListener("scroll",()=>upd(el),{passive:true})}
     upd(el);
   }
-  function wrap(el){el.querySelectorAll(":scope>.shx").forEach(x=>x.remove());el.style.flexWrap="wrap";el.style.overflowX="visible";el.style.rowGap=el.style.rowGap||"4px";el.classList.add("shwrap")}
+  function wrap(el){el.querySelectorAll(":scope>.shx").forEach(x=>x.remove());el.style.setProperty("flex-wrap","wrap","important");el.style.setProperty("overflow-x","visible","important");el.style.rowGap=el.style.rowGap||"4px";el.classList.add("shwrap")}
   function scan(){
     const all=document.querySelectorAll("body *");
     for(const el of all){
@@ -40,7 +40,7 @@
       // Dec 15, owner: no sideways-scrolling rows of tabs, filters or buttons anywhere. Those rows wrap onto more lines instead.
       // Photo strips and carousels (rows with pictures) still scroll.
       if(cs.display.includes("flex")&&!el.hasAttribute("data-keepscroll")&&!el.querySelector(":scope>* img,:scope>img,:scope>* video,:scope>* canvas,:scope>figure")){wrap(el);continue}
-      attach(el);
+      if(!ownArrows(el))attach(el);
     }
   }
   let t=null;const later=()=>{clearTimeout(t);t=setTimeout(scan,120)};
