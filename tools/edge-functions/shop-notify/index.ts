@@ -452,6 +452,29 @@ async function signCode(token: string) {
 
 // ---------- Confirm Your Details ----------
 // What the customer is asked to check, straight from the saved order. The app compares the same four things (cfNow in shop.html), so a later change shows as out of date.
+// What the customer ordered, item by item, with sizes (top tier first), flavors, fillings and notes (Dec 17: "Cakes, Cake Pops" was too vague).
+const CF_SIZE = /^\s*\d+(\.\d+)?\s*([x×]\s*\d+(\.\d+)?\s*)?(["”″]|in\b|inch)|^\s*(quarter|half|full)\s+sheet\b/i, CF_SHAPE = /^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
+function cfItems(o: any) {
+  const rank = (g: string) => /flavou?r/i.test(g) ? 0 : /filling/i.test(g) ? 1 : /frost|icing|butter/i.test(g) ? 2 : 3;
+  const vals = (x: any) => Object.values((x && x.opts) || {}).map((v: any) => String(v || "").trim()).filter(Boolean);
+  // Flavor, then filling, then frosting, each with its name ("Flavor: Lemon"), since saved options come back in any order.
+  const tags = (x: any, skip: string[] = []) => Object.entries((x && x.opts) || {}).map(([g, v]: any) => [String(g), String(v || "").trim()]).filter(([g, v]) => v && !skip.includes(v) && !/^(sizes?|shapes?)$/i.test(g))
+    .sort((p, q) => rank(p[0]) - rank(q[0])).map(([g, v]) => `${g.replace(/^cake\s+/i, "").replace(/s$/i, "")}: ${v}`);
+  const note = (x: any) => { const n = String((x && x.notes) || "").trim(); return n && !/^untitled cake( · \d+ servings)?$/i.test(n) ? n : ""; };
+  return (o.items || []).filter((i: any) => i && !i.discount && !i.rush && !(+i.price < 0) && !/^(discount|rush)\b/i.test(String(i.title || i.typeName || ""))).slice(0, 8).map((i: any) => {
+    const name = String(i.title || i.typeName || "Cake").trim(), qty = +i.qty || 1;
+    if (Array.isArray(i.tiers) && i.tiers.length) {
+      const T = i.tiers, sizes = T.map((tr: any) => vals(tr).find((v) => CF_SIZE.test(v)) || ""), shape = vals(T[0]).find((v) => CF_SHAPE.test(v)) || "";
+      const noun = name.replace(/s$/, ""), top = sizes.slice().reverse();
+      const t = (T.length > 1 ? `${T.length}-Tier ${shape} ${noun}${top.every(Boolean) ? ` (${top.join("+")})` : ""}` : `${top[0] || ""} ${shape} ${noun}`).replace(/\s+/g, " ").trim();
+      const lines = T.map((tr: any, k: number) => ({ k, b: [...tags(tr, [sizes[k], shape]), note(tr)].filter(Boolean).join(" · ") })).reverse();
+      const same = lines.every((x: any) => x.b === lines[0].b);
+      const d = T.length === 1 || same ? lines[0].b : lines.filter((x: any) => x.b).map((x: any) => `${sizes[x.k] ? sizes[x.k] + " Tier" : "Tier " + (x.k + 1)} — ${x.b}`).join("; ");
+      return { t: (qty > 1 ? qty + " × " : "") + t, d: [d, note(i)].filter(Boolean).join(" · ") };
+    }
+    return { t: (qty > 1 ? qty + " " : "") + name, d: [...tags(i), note(i)].filter(Boolean).join(" · ") };
+  });
+}
 function cfShown(o: any, d: any) {
   const st = d.settings || {}, h = o.handoff || "Collected";
   const place = h === "Collected" ? ((o.pickupAlt && String(o.pickupAddr || "").trim()) || String(st.address || "").trim()) : String(o.address || "").trim();
@@ -476,7 +499,7 @@ async function confirmView(token: string) {
   return {
     biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
     first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: await cfRev(shown),
-    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: (o.items || []).filter((i: any) => !i.discount && !i.rush && !(+i.price < 0)).map((i: any) => String(i.title || i.typeName || "Cake")).filter((x: string) => !/^(discount|rush)\b/i.test(x)).slice(0, 6),
+    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: cfItems(o),
     status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,
     // Nothing the artist typed for herself is shown: only what this customer answered here before.
     contact: { name: row.contact_name, phone: row.contact_phone, notes: row.notes }, change: row.change_note, answered: row.answered_at,
