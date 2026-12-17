@@ -184,7 +184,9 @@ async function reminders() {
     const live = ((d.orders || []) as any[]).filter((o) => o && o.kind === "Order" && !["Cancelled", "Completed"].includes(o.status));
     const t0 = live.filter((o) => o.date === today).length, t1 = live.filter((o) => o.date === add(today, 1)).length;
     const owing = live.filter((o) => o.date && o.date >= today && o.date <= add(today, 7) && withTax(o, d.taxes || []).bal > 0.005).length;
-    const parts = [t0 ? `${t0} ${t0 === 1 ? "order" : "orders"} today` : "", t1 ? `${t1} tomorrow` : "", owing ? `${owing} with a balance due this week` : ""].filter(Boolean);
+    const bk = (await admin.from("shop_bookings").select("day").eq("business_id", b.id).in("status", ["new", "confirmed"]).in("day", [today, add(today, 1)])).data || [];
+    const b0 = bk.filter((x: any) => x.day === today).length, b1 = bk.length - b0, tas = (n: number) => `${n} ${n === 1 ? "tasting" : "tastings"}`;
+    const parts = [t0 ? `${t0} ${t0 === 1 ? "order" : "orders"} today` : "", b0 ? `${tas(b0)} today` : "", t1 ? `${t1} ${t1 === 1 ? "order" : "orders"} tomorrow` : "", b1 ? `${tas(b1)} tomorrow` : "", owing ? `${owing} with a balance due this week` : ""].filter(Boolean);
     const yr = yearlyDue(d, today).filter(nudgeDays);
     if (yr.length) parts.push(yr.length === 1 ? `${yr[0].first}'s ${yr[0].occasion.toLowerCase()} is ${yr[0].days >= 20 ? "4 weeks" : "2 weeks"} away` : `${yr.length} yearly occasions coming up`);
     if (!parts.length) continue;

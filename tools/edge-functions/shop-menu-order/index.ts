@@ -57,6 +57,11 @@ async function shopState(slugIn: unknown) {
     fullDates: (Array.isArray(info.full_dates) ? info.full_dates : []).filter((d: unknown) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) as string[] };
 }
 
+// Days that fill up while the artist's app is closed (Orders only sends its list of full days when it's open). See shop_full_now.
+async function fullNow(bid: string, email = "") {
+  const r = await admin.rpc("shop_full_now", { p_business: bid, p_email: email });
+  return Array.isArray(r.data) ? r.data as string[] : [];
+}
 // Pre-orders taken so far: paid ones, plus checkouts started in the last hour (so the last spots are not oversold).
 async function preSold(bid: string, k: string) {
   const hour = new Date(Date.now() - 3600e3).toISOString();
@@ -134,7 +139,8 @@ Deno.serve(async (req) => {
         const sold = await preSold(s.b.id, s.pre.k), cap = Math.max(0, Number(s.pre.cap) || 0);
         return reply({ enabled: true, business: s.b.name, depositPct: 100, fullUnder: 0, tax: s.tax, pre: { t: s.pre.t, note: s.pre.note || "", by: s.pre.by, dates: (s.pre.dates as string[]).filter((d) => d >= s.today).sort(), items: s.pre.items, menu: Array.isArray(s.pre.menu) ? s.pre.menu : [], left: cap ? Math.max(0, cap - sold) : null } });
       }
-      return reply({ enabled: s.on, business: s.b.name, depositPct: s.depositPct, fullUnder: s.fullUnder, tax: s.tax, minDate: s.minDate, maxDate: s.maxDate, fullDates: s.fullDates.filter((d) => d >= s.minDate).slice(0, 400) });
+      const full = [...new Set([...s.fullDates, ...(s.on ? await fullNow(s.b.id) : [])])].sort();
+      return reply({ enabled: s.on, business: s.b.name, depositPct: s.depositPct, fullUnder: s.fullUnder, tax: s.tax, minDate: s.minDate, maxDate: s.maxDate, fullDates: full.filter((d) => d >= s.minDate).slice(0, 400) });
     }
     if (p.action === "start") {
       const s = await shopState(p.slug);
@@ -164,6 +170,7 @@ Deno.serve(async (req) => {
       if (!first || !last) throw new PayError("Add your first and last name.");
       if (!/^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/.test(email)) throw new PayError("Add a valid email address.");
       if (phone.replace(/\D/g, "").length < 7) throw new PayError("Add a phone number we can reach you at.");
+      if (!isPre && (await fullNow(s.b.id, email)).includes(date)) throw new PayError("That date just filled up. Please pick another date.", 409);
       const sub = unit * qty, tax = Math.round(sub * s.tax.rate / 100), total = sub + tax;
       const mustFull = isPre || s.depositPct >= 100 || (s.fullUnder > 0 && total < Math.round(s.fullUnder * 100));
       const due = p.pay === "deposit" && !mustFull ? Math.round(total * s.depositPct / 100) : total;

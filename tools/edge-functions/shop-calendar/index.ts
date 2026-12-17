@@ -50,8 +50,11 @@ Deno.serve(async (req) => {
     fold("X-WR-CALNAME:" + esc((st.biz || b.data.name || "Cake") + " orders")), "X-PUBLISHED-TTL:PT1H", "REFRESH-INTERVAL;VALUE=DURATION:PT1H"];
   const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 3);
   const from = cutoff.toISOString().slice(0, 10);
+  const todayUtc = new Date().toISOString().slice(0, 10);
   for (const o of Array.isArray(d.orders) ? d.orders : []) {
     if (!o?.id || !o.date || o.date < from || !/^\d{4}-\d{2}-\d{2}$/.test(o.date)) continue;
+    // Quotes the customer said no to, or that ran out, come off the phone calendar.
+    if (o.kind === "Quote" && o.approval?.status !== "approved" && (o.approval?.status === "declined" || (+o.expiryDays > 0 && /^\d{4}-\d{2}-\d{2}$/.test(o.issued || "") && new Date(Date.parse(o.issued + "T12:00:00Z") + (+o.expiryDays + 1) * 864e5).toISOString().slice(0, 10) < todayUtc))) continue;
     const cancelled = o.status === "Cancelled";
     const what = ({ Collected: "Pickup", Delivered: "Delivery", Shipped: "Ship" } as Record<string, string>)[o.handoff] || "Pickup";
     const items = (o.items || []).filter((i: any) => !i.discount && !i.rush).map((i: any) => (i.notes || i.typeName || "Item") + (+i.qty > 1 ? ` × ${i.qty}` : "")).join(", ");
@@ -72,6 +75,17 @@ Deno.serve(async (req) => {
     if (o.address && o.handoff !== "Collected") lines.push(fold(`LOCATION:${esc(o.address)}`));
     if (cancelled) lines.push("STATUS:CANCELLED"); else if (o.kind === "Quote") lines.push("STATUS:TENTATIVE"); else lines.push("STATUS:CONFIRMED");
     lines.push("END:VEVENT");
+  }
+  // Tastings and consultations booked online.
+  const bk = await admin.from("shop_bookings").select("id,kind,day,at,mins,first_name,last_name,phone,note,how,status").eq("business_id", b.data.id).neq("status", "cancelled").gte("day", from).order("day").limit(1000);
+  if (bk.error) return new Response("Try again soon", { status: 503 });
+  for (const x of bk.data || []) {
+    const [h, m] = String(x.at).split(":").map(Number), end = Math.min(1439, h * 60 + m + (+x.mins || 30)), p2 = (n: number) => String(n).padStart(2, "0");
+    const name = st.book?.kinds?.[x.kind]?.name || (x.kind === "c" ? "Consultation" : "Tasting");
+    lines.push("BEGIN:VEVENT", `UID:bk-${x.id}@dreamcakebuilder.com`, `DTSTAMP:${stamp}`, `DTSTART:${ymd(x.day)}T${p2(h)}${p2(m)}00`, `DTEND:${ymd(x.day)}T${p2(Math.floor(end / 60))}${p2(end % 60)}00`,
+      fold(`SUMMARY:${esc(`${name}: ${x.first_name} ${x.last_name}`)}`),
+      fold(`DESCRIPTION:${esc([x.how === "pickup" && "Take-home box pickup", x.status === "new" && "Needs confirming", x.phone && `Phone: ${x.phone}`, x.note].filter(Boolean).join("\n"))}`),
+      x.status === "new" ? "STATUS:TENTATIVE" : "STATUS:CONFIRMED", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
   return new Response(lines.join("\r\n") + "\r\n", {
