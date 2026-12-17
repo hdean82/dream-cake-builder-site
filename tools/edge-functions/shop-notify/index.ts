@@ -419,6 +419,10 @@ async function digest() {
   for (const row of snaps.data || []) {
     const d: any = row.data || {};
     const st = d.settings || {};
+    // Orders is paused when a plan or the free days end, so its scheduled emails rest too (answers to a customer's own yes or payment still go). A failed check never stops them.
+    const own = (await admin.from("shop_businesses").select("owner_id").eq("id", row.business_id).maybeSingle()).data as any;
+    const tier = own ? await admin.rpc("dcb_tier_for", { p_user: own.owner_id }) : null;
+    if (tier && !tier.error && (Number(tier.data) || 0) < 2) continue;
     if (st.autoSend) {
       try { const who0 = await recipient(row.business_id); sent += await autoForBusiness(row.business_id, d, day, who0?.to || ""); } catch (_e) { /* keep going */ }
     }

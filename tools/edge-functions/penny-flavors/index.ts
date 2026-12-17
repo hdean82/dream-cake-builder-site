@@ -51,6 +51,9 @@ Deno.serve(async (req) => {
     const [{ data: isAdmin }, { data: tester }] = await Promise.all([
       admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle(),
       admin.from("beta_testers").select("id").eq("user_id", uid).eq("active", true).maybeSingle()]);
+    // A plan or free days that are still running. A trial that ended keeps its beta_testers row, so never go by that. If the check itself fails, let them through.
+    const tr = await admin.rpc("dcb_tier_for", { p_user: uid });
+    if (!isAdmin && !tr.error && (Number(tr.data) || 0) < 2) return reply(403, { error: "This comes with a plan. Pick one on the Pricing page and it works again." });
     const limit = isAdmin ? 80 : tester ? 25 : 15;
     const mk = monthKey(), pf = (user.app_metadata as any)?.penny_flav, used = pf && pf.m === mk ? Number(pf.n) || 0 : 0;
     if (used >= limit) return reply(429, { error: "Penny has written all her flavor descriptions for this month. You can still type your own." });

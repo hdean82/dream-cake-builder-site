@@ -110,8 +110,12 @@ Deno.serve(async (req) => {
       admin.from("dcb_flags").select("on_").eq("key", "billing_test_access").maybeSingle(),
     ]);
     const live = (subs || []).filter((s: any) => (s.livemode || (testFlag as any)?.on_) && ["active", "trialing", "past_due"].includes(s.status) && s.current_period_end && Date.parse(s.current_period_end) > Date.now());
-    if (!isAdmin && !tester && !live.length) return reply(403, { error: "Dot's closer look comes with a plan that includes Orders." });
-    const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 300 : live.some((s: any) => /business/i.test(s.plan_key)) ? 150 : live.length ? 60 : 0;
+    // The shop owner's plan or free days decide (Studio + Orders and up). A trial that ended keeps its beta_testers row, so never go by that. If the check itself fails, let them through.
+    const ownerOf = (await admin.from("shop_businesses").select("owner_id").eq("id", bizId).maybeSingle()).data as any;
+    const tr = await admin.rpc("dcb_tier_for", { p_user: ownerOf?.owner_id || uid });
+    const tier = tr.error ? 2 : Number(tr.data) || 0;
+    if (!isAdmin && tier < 2) return reply(403, { error: "Dot's closer look comes with a plan that includes Orders." });
+    const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 300 : live.some((s: any) => /business/i.test(s.plan_key)) ? 150 : 60;
     const limit = isAdmin ? 500 : Math.max(planCap, tester ? 100 : 0);
     const mk = monthKey(), dc = (user.app_metadata as any)?.dot_check, used = dc && dc.m === mk ? Number(dc.n) || 0 : 0;
     if (used >= limit) return reply(429, { error: "Dot has used all her closer looks for this month. Her simple checks still work.", remaining: 0 });

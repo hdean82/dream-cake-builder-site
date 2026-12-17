@@ -97,6 +97,8 @@ Deno.serve(async (req) => {
     const p = raw ? JSON.parse(raw) : {};
     const b: any = (await admin.from("shop_businesses").select("id,name,slug,email,public_info").eq("owner_id", u.user.id).maybeSingle()).data;
     if (!b) return reply(403, { error: "Open Orders once while signed in, then try again." });
+    const tr = await admin.rpc("dcb_tier_for", { p_user: u.user.id });
+    if (!tr.error && (Number(tr.data) || 0) < 2) return reply(403, { error: "Emailing your list comes with a plan. Pick one on the Pricing page and it works again." });
     const key = env("RESEND_API_KEY");
     if (!key) return reply(503, { error: "Email isn't set up yet." });
     const subject = clean(p.subject, 120), body = clean(p.body, 4000), address = clean(p.address, 200);
