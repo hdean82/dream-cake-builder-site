@@ -7,6 +7,7 @@
 //  - POST {kind:"ccomment", id}   someone commented on an artist's community post (emails the post's author)
 //  - POST {kind:"community"}      new community reports or first posts waiting for approval (to the site team)
 //  - POST {kind:"confirm-view", token} and {kind:"confirm-answer", token, ...}  the Confirm Your Details page (confirm.html)
+//  - POST {kind:"sign-code", token}  emails the customer a 6-digit code before they sign a contract (quote.html)
 //  - POST {kind:"digest"}         daily run (scheduled): payment heads-up, Monday's week ahead,
 //                                 and automatic customer emails the artist switched on
 // Quote and request alerts can be triggered by anyone, but each answer/request is only
@@ -420,6 +421,25 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   return n;
 }
 
+// ---------- Code before signing a contract ----------
+// The code only ever goes to the email the artist has on the order, and the database keeps the limits and checks it.
+async function signCode(token: string) {
+  const r = (await admin.rpc("shop_sign_code_new", { p_token: token })).data as any;
+  if (!r) return { error: "The code couldn't be sent. Please try again." };
+  if (r.error) return { error: r.error };
+  if (r.skip) return { skip: true };
+  const who = await recipient(r.business_id), st: any = who?.settings || {}, name = String(st.biz || who?.biz.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
+  const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e", first = String(r.first || r.name || "").trim().split(/\s+/)[0] || "there";
+  const text = `Hi ${first},\n\nHere is your code to sign your contract with ${name}${r.no ? ` for order #${r.no}` : ""}:\n\n${r.code}\n\nType it on the page where you were signing. It works for 15 minutes.\n\nIf you weren't signing anything, you can ignore this email. Please don't share the code with anyone.`;
+  const html = customerHtml(text, name, accent, false, null).replace(new RegExp(`>${r.code}<`), `><span style="display:inline-block;font-size:30px;font-weight:700;letter-spacing:8px;padding:6px 0">${r.code}</span><`);
+  const res = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(12000), headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" },
+    body: JSON.stringify({ from: `${name} <hello@dreamcakebuilder.com>`, to: [r.email], subject: `${r.code} is your code to sign`, html, text, ...(EMAIL.test(who?.to || "") ? { reply_to: who!.to } : {}), tags: [{ name: "kind", value: "sign-code" }] }) }).catch(() => null);
+  // A typo in the address is the customer's and artist's to fix. If our email service itself is down, signing still works and the signed copy says the email wasn't checked.
+  if (!res || res.status >= 500 || res.status === 429) { await admin.rpc("shop_sign_code_waive", { p_token: token }); return { skip: true }; }
+  if (!res.ok) return { error: `The code couldn't be sent to the email on this order. Please ask ${name} to check it.` };
+  return { sent: true };
+}
+
 // ---------- Confirm Your Details ----------
 // What the customer is asked to check, straight from the saved order. The app compares the same four things (cfNow in shop.html), so a later change shows as out of date.
 function cfShown(o: any, d: any) {
@@ -554,6 +574,7 @@ Deno.serve(async (req) => {
       if (chk.data !== true) return respond(401, { ok: false });
       return respond(200, { ok: true, sent: await digest() });
     }
+    if (p?.kind === "sign-code" && UUID.test(p.token || "")) { const r: any = await signCode(p.token); return respond(r.error ? 400 : 200, r); }
     if (p?.kind === "confirm-view" && UUID.test(p.token || "")) { const view = await confirmView(p.token); return respond(view ? 200 : 404, view || { error: "This link isn't active anymore." }); }
     if (p?.kind === "confirm-answer" && UUID.test(p.token || "")) { const r: any = await confirmAnswer(p); return respond(r.error ? (r.error === "stale" ? 409 : 400) : 200, r); }
     if (p?.kind === "quote" && UUID.test(p.token || "")) {

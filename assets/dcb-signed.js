@@ -60,7 +60,7 @@
     need(190); y += 14; rule(); text('Signature', { s: 12.5, b: 1, c: hex }); y += 4;
     if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(240 / p.width, 84 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 4; }
     pdf.setDrawColor('#2b1424'); pdf.line(M, y, M + 260, y); y += 4;
-    text(c.name || '', { b: 1 }); text('Signed electronically on ' + when(c.signed_at)); y += 4;
+    text(c.name || '', { b: 1 }); text('Signed electronically on ' + when(c.signed_at) + (c.style ? c.style.startsWith('typed') ? ' · Signature typed by the signer' : ' · Signature drawn by the signer' : '')); const pf = c.proof; if (pf && pf.email) text(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.'); y += 4;
     text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 9, c: '#6b5566' });
     text('Copy ID: ' + String(c.seal || '').slice(0, 16).toUpperCase(), { s: 9, c: '#6b5566' });
     const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); font(8.5, 0, '#8a7583'); pdf.text(clean(`${d.biz || ''} · Signed Copy · #${d.no || ''}`), M, H - 30); pdf.text(`Page ${i} of ${n}`, R, H - 30, { align: 'right' }); }
