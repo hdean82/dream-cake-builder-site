@@ -92,11 +92,12 @@ function draw(){
   <div class="two"><label class="field">First Name<input id="fn" autocomplete="given-name" maxlength="60" required></label><label class="field">Last Name<input id="ln" autocomplete="family-name" maxlength="60" required></label></div>
   <label class="field">Email<input id="em" type="email" autocomplete="email" maxlength="120" required></label>
   <label class="field">Phone (Optional)<input id="ph" type="tel" autocomplete="tel" maxlength="30"></label>
-  <label class="field">Anything We Should Know? (Optional)<textarea id="nt" maxlength="1000" placeholder="Your event date, guest count, flavors you'd like to try, allergies…"></textarea></label>
+  <label class="field">Event Date (Optional)<input id="ev" type="date" min="${esc(I.today)}"></label>
+  <label class="field">Anything We Should Know? (Optional)<textarea id="nt" maxlength="1000" placeholder="Guest count, flavors you'd like to try, allergies…"></textarea></label>
   <button class="btn" id="go"${S.busy?' disabled':''}>${S.busy?'Booking…':'Book It'}</button>${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}</form>`}
  h+=brand();
  // What they typed is kept, even when they go back and pick another day or someone takes their time.
- if($('fn'))['fn','ln','em','ph','nt'].forEach(i=>S.v[i]=$(i).value);
+ if($('fn'))['fn','ln','em','ph','ev','nt'].forEach(i=>S.v[i]=$(i).value);
  app.innerHTML=h;Object.entries(S.v).forEach(([i,v])=>{if($(i))$(i).value=v});
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.kind=b.dataset.k;S.day='';S.at='';S.err='';draw()});
  app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.how=b.dataset.h;S.err='';draw()});
@@ -107,7 +108,7 @@ function draw(){
   if(!v('fn')||!v('ln')){S.err='Please add your first and last name.';return draw()}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('em'))){S.err='Please check your email address.';return draw()}
   S.busy=true;S.err='';draw();
-  try{S.done=await rpc('shop_book',{p_slug:slug,p:{kind:S.kind,how:hw0(),day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:v('nt')}});S.busy=false;draw();scrollTo(0,0)}
+  try{S.done=await rpc('shop_book',{p_slug:slug,p:{kind:S.kind,how:hw0(),day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:[v('ev')&&'Event date: '+new Date(v('ev')+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),v('nt')].filter(Boolean).join('\n')}});S.busy=false;draw();scrollTo(0,0)}
   catch(err){S.busy=false;S.err=err.message;try{I=await rpc('shop_book_info',{p_slug:slug})||I}catch{}draw();const er=app.querySelector('.err');if(er)er.scrollIntoView({block:'center'})}};
 }
 const hw0=()=>{const k=I.kinds[S.kind]||{};return k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit'};
