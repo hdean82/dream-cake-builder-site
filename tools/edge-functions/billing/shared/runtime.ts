@@ -62,6 +62,13 @@ async function syncGallery({stripe,store,admin,customer,live}:any){const priceId
  return qty;}
 const galleryOnly=(s:any,priceId:string)=>!!priceId&&s.items?.data?.length===1&&s.items.data[0].price?.id===priceId;
 
+// One-time AI packs (Dec 17): Stripe Checkout in payment mode with the price from public.ai_packs, so nothing has to be set up in Stripe.
+// Every paid checkout with metadata.dcb_pack is granted once (the database keeps one row per checkout); a full refund switches the pack off.
+async function syncPacks({stripe,store,admin,customer,live}:any){if(!customer)return;const owner=await store.customerOwner(customer,live);if(!owner)return;
+ let list:any;try{list=await stripe.checkout.sessions.list({customer,status:'complete',limit:100,expand:['data.payment_intent.latest_charge']});}catch{list=await stripe.checkout.sessions.list({customer,status:'complete',limit:100});}
+ for(const s of list.data){const pack=s.metadata?.dcb_pack;if(!pack||s.mode!=='payment'||s.payment_status!=='paid'||s.livemode!==live)continue;
+  const r=await admin.rpc('dcb_ai_pack_grant',{p_user:owner,p_live:live,p_session:s.id,p_pack:pack,p_cents:s.amount_total||0,p_refunded:s.payment_intent?.latest_charge?.refunded===true});if(r.error)throw new BillingError('Billing could not be updated. Please try again.',503);}}
+
 // Daily: Founding Artists (first 50) move to the regular price after their first year.
 async function foundingSweep(admin:any){const {live,stripe,store,rpc}=services(admin);const due=await rpc('dcb_founding_due',{p_live:live});const catalog=await store.catalog(live,true);let moved=0;
  for(const d of due||[]){try{const regular=catalog.find((r:any)=>r.plan_key===d.plan&&r.interval==='month'&&!r.founding);if(!regular)continue;const sub=await stripe.subscriptions.retrieve(d.subscription);const item=sub.items.data[0];
@@ -76,7 +83,7 @@ export async function billingAPI(req:Request){const origin=req.headers.get('orig
 try{const authorization=req.headers.get('authorization')||'';if(!authorization.startsWith('Bearer '))throw new BillingError('Sign in to manage your subscription.',401);const {admin,auth}=clients();const {data:{user},error}=await auth.auth.getUser(authorization.slice(7));if(error||!user||!user.email_confirmed_at)throw new BillingError('Sign in with a confirmed account to manage billing.',401);
 const raw=await req.text();if(raw.length>4096)throw new BillingError('Request too large.',413);let input;try{input=JSON.parse(raw);}catch{throw new BillingError('Invalid request.');}const {live,stripe,store,checked,billingCatalog,rpc}=services(admin);
 const canTest=async()=>((await checked(await admin.from('studio_access_grants').select('user_id').eq('user_id',user.id).is('expires_at',null).limit(1)))||[]).length>0;
-if(!live&&['checkout-plan','checkout','change-plan','gallery-checkout','gallery-set','printable-checkout'].includes(input.action)&&!(await canTest()))throw new BillingError('Plans open for checkout soon. Nothing was charged.',503);
+if(!live&&['checkout-plan','checkout','change-plan','gallery-checkout','gallery-set','pack-checkout','printable-checkout'].includes(input.action)&&!(await canTest()))throw new BillingError('Plans open for checkout soon. Nothing was charged.',503);
 // One free trial per artist: if sign-up already started their 14 days, a plan only keeps what is left of them.
 const trialFor=async()=>{const t=await checked(await admin.from('beta_testers').select('trial_ends').eq('user_id',user.id).not('trial_ends','is',null).order('trial_ends',{ascending:false}).limit(1).maybeSingle());
  if(t?.trial_ends)return {trial:false,days:Math.max(0,Math.ceil((Date.parse(t.trial_ends)-Date.now())/86400000))};
@@ -131,6 +138,17 @@ if(input.action==='gallery-checkout'||input.action==='gallery-set'){const priceI
   subscription_data:{metadata:{dcb_addon:'extra_gallery'}},success_url:origin+'/shop.html?gallery=added#website',cancel_url:origin+'/shop.html#website',expires_at:Math.floor(Date.now()/1000)+3600},
   {idempotencyKey:'dcb-gallery-'+live+'-'+user.id+'-'+want+'-'+Math.floor(Date.now()/600000)});
  return reply({url:safeStripeURL(session.url,'checkout')},200,origin);}
+// AI packs: what's for sale, what's left, and buying one. Plans only: the free trial picks a plan first.
+if(input.action==='packs'||input.action==='pack-checkout'){let c=await store.customerFor(user.id,live);if(input.action==='packs'&&c)await syncPacks({stripe,store,admin,customer:c,live});
+ const lim=await rpc('dcb_ai_limits',{p_user:user.id})||{};const can=['plan','free'].includes(lim.kind);const packs=await checked(await admin.from('ai_packs').select('pack,name,cents,toppers,photos,studio').eq('enabled',true).order('sort'));
+ if(input.action==='packs')return reply({live,open:live||await canTest(),can,kind:lim.kind||'none',left:lim.extra||null,packs},200,origin);
+ if(!can)throw new BillingError('Packs are for paid plans. Pick a plan first.',403);
+ const p=packs.find((x:any)=>x.pack===input.pack);if(!p)throw new BillingError('Choose an available pack.');
+ if(!c){const made=await stripe.customers.create({email:user.email||undefined,metadata:{dcb_user:user.id}},{idempotencyKey:'dcb-customer-'+live+'-'+user.id});c=await store.saveCustomer(user.id,live,made.id);}
+ const what=[p.toppers&&p.toppers+' 3D toppers',p.photos&&p.photos+' photo builds',p.studio&&p.studio+' Studio questions'].filter(Boolean).join(', ');
+ const session=await stripe.checkout.sessions.create({mode:'payment',customer:c,line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:p.cents,product_data:{name:p.name,description:what+' with Piper. One-time purchase.'}}}],
+  metadata:{dcb_pack:p.pack},payment_intent_data:{description:'Dream Cake Builder '+p.name,metadata:{dcb_pack:p.pack}},success_url:origin+'/account.html?pack=added#aiPacks',cancel_url:origin+'/account.html?pack=canceled#aiPacks',expires_at:Math.floor(Date.now()/1000)+3600});
+ return reply({url:safeStripeURL(session.url,'checkout')},200,origin);}
 // Until live Stripe is on, only accounts with never-ending access (the owner and the Test Client) can open a test checkout.
 // Everyone else sees Opening Soon, so nobody gets a plan with a test card (Dec 17).
 // What this person would pay for each plan, whether a founding price applies and whether the free trial is still available.
@@ -156,4 +174,4 @@ if(input.action==='portal'){if(!customer)throw new BillingError('There is no bil
 if(input.action==='status'){if(customer)await reconcileCustomer({stripe,store,customer,live});const subscription=await checked(await admin.from('billing_access').select('plan_key,status,current_period_end,cancel_at_period_end,has_paid_access').eq('user_id',user.id).eq('livemode',live).maybeSingle());return reply({live,customer:!!customer,subscription},200,origin);}
 throw new BillingError('Unknown billing action.');
 }catch(error){return reply({error:error instanceof BillingError?error.message:'Billing is temporarily unavailable. Your saved cakes are unchanged.'},error instanceof BillingError?error.status:503,origin);}}
-export async function stripeWebhook(req:Request){if(req.method!=='POST')return reply({error:'Use POST.'},405);try{if(Number(req.headers.get('content-length')||0)>1048576)throw new BillingError('Request too large.',413);const {admin}=clients();const {live,stripe,store}=services(admin);const out:any=await processWebhook({request:req,stripe,store,secret:env('STRIPE_WEBHOOK_SECRET'),live,cryptoProvider:Stripe.createSubtleCryptoProvider()});if(out.customer){try{await syncGallery({stripe,store,admin,customer:out.customer,live});}catch(_e){/* the gallery status call fixes it later */}}delete out.customer;return reply(out);}catch(error){return reply({error:error instanceof BillingError?error.message:'Webhook processing failed. Retry delivery.'},error instanceof BillingError?error.status:503);}}
+export async function stripeWebhook(req:Request){if(req.method!=='POST')return reply({error:'Use POST.'},405);try{if(Number(req.headers.get('content-length')||0)>1048576)throw new BillingError('Request too large.',413);const {admin}=clients();const {live,stripe,store}=services(admin);const out:any=await processWebhook({request:req,stripe,store,secret:env('STRIPE_WEBHOOK_SECRET'),live,cryptoProvider:Stripe.createSubtleCryptoProvider()});if(out.customer){try{await syncGallery({stripe,store,admin,customer:out.customer,live});}catch(_e){/* the gallery status call fixes it later */}try{await syncPacks({stripe,store,admin,customer:out.customer,live});}catch(_e){/* opening the Account page fixes it later */}}delete out.customer;return reply(out);}catch(error){return reply({error:error instanceof BillingError?error.message:'Webhook processing failed. Retry delivery.'},error instanceof BillingError?error.status:503);}}

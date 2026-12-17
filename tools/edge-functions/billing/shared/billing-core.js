@@ -1,6 +1,6 @@
 // Runtime-independent billing rules. All ownership comes from verified auth/database records.
 export class BillingError extends Error { constructor(message,status=400){super(message);this.status=status;} }
-export const BILLING_EVENTS=new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','customer.subscription.paused','customer.subscription.resumed','customer.subscription.trial_will_end','invoice.paid','invoice.payment_failed','invoice.payment_action_required']);
+export const BILLING_EVENTS=new Set(['checkout.session.completed','checkout.session.async_payment_succeeded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','customer.subscription.paused','customer.subscription.resumed','customer.subscription.trial_will_end','invoice.paid','invoice.payment_failed','invoice.payment_action_required','charge.refunded']);
 // Plans: Studio, Studio + Orders, Business, Bakery (per location). The old ones stay readable for history.
 export const PLAN_KEYS=['studio','orders','business','bakery','playground_plus','decorator_pro','printable_decor'];
 export const MAX_LOCATIONS=20;

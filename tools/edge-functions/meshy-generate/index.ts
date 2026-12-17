@@ -100,6 +100,7 @@ Deno.serve(async req => {
     // Allowances live in the database (dcb_ai_limits): plans by month, the free trial as one total.
     const L: any = (await admin.rpc('dcb_ai_limits', {p_user: uid})).data || {};
     const planLimit = Number(L.toppers) || 0, trial = L.kind === 'trial';
+    const extra = Number(L.extra?.toppers) || 0; // toppers left in one-time packs, used after the monthly allowance
     const designLimit = isAdmin ? DESIGN_DAILY_ADMIN : 0;
     const allowed = !!isAdmin || planLimit > 0;
     // 30 days of access to existing toppers after a plan ends
@@ -109,7 +110,7 @@ Deno.serve(async req => {
     const period = isAdmin ? 'day' : trial ? 'trial' : 'month';
     const limit = isAdmin ? DAILY_LIMIT_ADMIN : planLimit;
     const since = isAdmin ? new Date(Date.now() - 864e5).toISOString() : trial ? String(L.since) : monthStart();
-    const usedToday = async () => { const {count} = await admin.from('meshy_generations').select('id', {count: 'exact', head: true}).eq('user_id', uid).eq('kind', 'text').gte('created_at', since).neq('stage', 'failed'); return count || 0; };
+    const usedToday = async () => { const {count} = await admin.from('meshy_generations').select('id', {count: 'exact', head: true}).eq('user_id', uid).eq('kind', 'text').is('pack_id', null).gte('created_at', since).neq('stage', 'failed'); return count || 0; };
     // a design counts once its pictures start; one where every picture failed is not counted
     const designsUsed = async () => { const {data} = await admin.from('meshy_designs').select('images').eq('user_id', uid).gte('created_at', since); return (data || []).filter((d: any) => !(d.images?.length && d.images.every((im: any) => im.status === 'FAILED' || im.status === 'CANCELED'))).length; };
     const sign = async (p: string | null, s = 600) => { if (!p) return null; const {data} = await admin.storage.from(BUCKET).createSignedUrl(p, s); return data?.signedUrl || null; };
@@ -118,7 +119,7 @@ Deno.serve(async req => {
     if (action === 'status') {
       const used = allowed ? await usedToday() : 0;
       const dUsed = allowed ? await designsUsed() : 0;
-      return reply(200, {allowed, admin: !!isAdmin, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}});
+      return reply(200, {allowed, admin: !!isAdmin, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), extra, kind: L.kind || 'none', design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}});
     }
     if (!allowed && !(keep && ['list', 'get', 'rename', 'remove'].includes(action))) return reply(403, {error: keep ? 'AI toppers come with every plan.' : 'Your plan has ended, so your AI toppers are no longer available.'});
     const lookPrompt = (p: string) => `${p}. A single cake topper decoration made of fondant and sugar, centered, whole object visible, no base or stand under it, plain white background, soft studio lighting, product photo`;
@@ -127,15 +128,19 @@ Deno.serve(async req => {
       const prompt = String(body.prompt || '').replace(/\s+/g, ' ').trim();
       if (prompt.length < 3 || prompt.length > 300) return reply(400, {error: 'Describe the topper in 3 to 300 characters.'});
       if (LICENSED.test(prompt)) return reply(400, {error: licensedMsg});
-      if (await usedToday() >= limit) return reply(429, {error: period === 'day' ? `Daily limit reached (${limit} per day).` : trial ? `You've made all ${limit} toppers in your free trial. Pick a plan to make more.` : `You've used all ${limit} AI toppers for this month. More on the 1st.`});
+      const over = await usedToday() >= limit;
+      if (over && !extra) return reply(429, {error: period === 'day' ? `Daily limit reached (${limit} per day).` : trial ? `You've made all ${limit} toppers in your free trial. Pick a plan to make more.` : `You've used all ${limit} toppers for this month. Get a Topper Pack on your Account page, or wait for more on the 1st.`});
       const open = await admin.from('meshy_generations').select('id', {count: 'exact', head: true}).eq('user_id', uid).in('stage', ['preview', 'refining', 'saving']);
       if ((open.count || 0) >= 2) return reply(429, {error: 'Two toppers are already being made. Wait for one to finish.'});
+      let packId: string | null = null;
+      if (over) { packId = (await admin.rpc('dcb_ai_pack_take', {p_user: uid, p_kind: 'toppers'})).data || null; if (!packId) return reply(429, {error: 'Your topper packs are used up. Get another on your Account page.'}); }
+      const giveBack = async () => { if (packId) await admin.rpc('dcb_ai_pack_give', {p_id: packId, p_kind: 'toppers'}); };
       let task: any;
       try { task = await fal(FAL_Q + FAL_IMG, {prompt: lookPrompt(prompt), image_size: 'square_hd', num_images: 1, enable_safety_checker: true}); }
-      catch (e) { if ((e as any)?.status === 402) await creditAlert(admin); return reply((e as any)?.status === 402 ? 402 : 502, {error: friendly(e)}); }
-      if (!task?.response_url) return reply(502, {error: 'AI generation is unavailable right now.'});
-      const {data: g, error} = await admin.from('meshy_generations').insert({user_id: uid, prompt, preview_task_id: 'fal:' + task.response_url, stage: 'preview', progress: 3}).select().single();
-      if (error) throw error;
+      catch (e) { await giveBack(); if ((e as any)?.status === 402) await creditAlert(admin); return reply((e as any)?.status === 402 ? 402 : 502, {error: friendly(e)}); }
+      if (!task?.response_url) { await giveBack(); return reply(502, {error: 'AI generation is unavailable right now.'}); }
+      const {data: g, error} = await admin.from('meshy_generations').insert({user_id: uid, prompt, preview_task_id: 'fal:' + task.response_url, stage: 'preview', progress: 3, pack_id: packId}).select().single();
+      if (error) { await giveBack(); throw error; }
       return reply(200, {generation: await view(g)});
     }
 

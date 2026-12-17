@@ -155,15 +155,17 @@ Deno.serve(async (req) => {
     // Allowances live in the database (dcb_ai_limits): plans by month, the free trial as one total ("trial" instead of a month).
     const lim: any = (await admin.rpc("dcb_ai_limits", { p_user: uid })).data || {};
     const limit = Number(lim.photos) || 0, trial = lim.kind === "trial", allowed = limit > 0;
+    const extra = Number(lim.extra?.photos) || 0; // photo builds left in one-time packs, used after the monthly allowance
     const mk = trial ? "trial" : monthKey();
     const pc = (user.app_metadata as any)?.photo_cake;
-    const used = pc && pc.m === mk ? Number(pc.n) || 0 : 0;
+    const used = pc && pc.m === mk ? Number(pc.n) || 0 : 0, packUsed = pc && pc.m === mk ? Number(pc.p) || 0 : 0;
 
     const action = clean(body.action, 20) || "draft";
-    if (action === "status") return reply(200, { allowed, configured: !!apiKey(), limit, period: trial ? "trial" : "month", remaining: allowed ? Math.max(0, limit - used) : 0 });
+    if (action === "status") return reply(200, { allowed, configured: !!apiKey(), limit, period: trial ? "trial" : "month", remaining: allowed ? Math.max(0, limit - used) : 0, extra, kind: lim.kind || "none" });
     if (!allowed) return reply(403, { error: "Piper comes with every plan." });
     if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
-    if (used >= limit) return reply(429, { error: trial ? `You've used all ${limit} photo builds in your free trial. Pick a plan to build more.` : `You've used all ${limit} photo builds for this month. More on the 1st.` });
+    // A double-check belongs to a build already counted, so it only has its own cap below.
+    if (action !== "check" && used >= limit && !extra) return reply(429, { more: trial ? "plan" : "pack", error: trial ? `You've used all ${limit} photo builds in your free trial. Pick a plan to build more.` : `You've used all ${limit} photo builds for this month. Get a Photo Pack, or wait for more on the 1st.` });
 
     if (action === "check") {
       const a = typeof body.image === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : "";
@@ -171,8 +173,8 @@ Deno.serve(async (req) => {
       const draft = clean(body.draft, 9500);
       if (!a || !b || draft.length < 10) return reply(400, { error: "Missing the photo, the draft picture or the draft list." });
       const checks = pc && pc.m === mk ? Number(pc.c) || 0 : 0;
-      if (checks >= limit * 3) return reply(429, { error: "Piper has used all her double-checks for now." });
-      await admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n: used, c: checks + 1 } } });
+      if (checks >= (limit + packUsed) * 3) return reply(429, { error: "Piper has used all her double-checks for now." });
+      await admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n: used, c: checks + 1, p: packUsed } } });
       let fix: any = null;
       try {
         const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -220,8 +222,10 @@ Deno.serve(async (req) => {
     content.push({ type: "text", text });
 
     // Count it before the call so a stuck retry loop can't run up the bill; give it back if the AI fails.
-    const setUsed = (n: number) => admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n, c: pc && pc.m === mk ? Number(pc.c) || 0 : 0 } } });
-    await setUsed(used + 1);
+    let packId: string | null = null;
+    if (used >= limit) { packId = (await admin.rpc("dcb_ai_pack_take", { p_user: uid, p_kind: "photos" })).data || null; if (!packId) return reply(429, { more: "pack", error: "Your photo packs are used up." }); }
+    const setUsed = (n: number, p = packUsed) => admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n, p, c: pc && pc.m === mk ? Number(pc.c) || 0 : 0 } } });
+    if (packId) await setUsed(used, packUsed + 1); else await setUsed(used + 1);
     let plan: any = null, status = 0;
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -239,6 +243,7 @@ Deno.serve(async (req) => {
     } catch (e) { console.error("cake-from-photo", String((e as any)?.message || e)); }
     if (!plan) {
       await setUsed(used);
+      if (packId) await admin.rpc("dcb_ai_pack_give", { p_id: packId, p_kind: "photos" });
       return reply(status === 429 ? 429 : 502, { error: status === 429 ? "Too many requests right now. Try again in a minute." : "The draft did not come out right. Try again, or add more detail." });
     }
     try { console.log("cake-from-photo plan", JSON.stringify({ action, models: String((o0 as any)?.models || "").length, dino: /dino/.test(String((o0 as any)?.models || "")), look: plan.look, understood: plan.understood, unmatched: plan.unmatched, unmatchedTier: plan.unmatchedTier, custom: (plan.tiers || []).map((t: any) => (t.custom || []).map((c: any) => c && c.name + ':' + ((c.parts || []).length))), tiers: (plan.tiers || []).map((t: any) => ({ d: t.d, texture: t.texture, layouts: (t.decor || []).map((x: any) => x && x.layout), print: t.print, printColor: t.printColor, stripeColors: t.stripeColors, drip: t.drip, dripKind: t.dripKind, color: t.color, pipe: t.pipe, side: t.side, art: t.art, decor: (t.decor || []).map((x: any) => x.type + ":" + x.count) })) }).slice(0, 3000)); } catch { /* logging only */ }

@@ -73,7 +73,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
-<script src="assets/dcb-billing.js?v=9" defer></script>
+<script src="assets/dcb-billing.js?v=10" defer></script>
 <script src="assets/dcb-site.js?v=m113" defer></script>
 <script>
 {
@@ -116,6 +116,7 @@ async function signedIn(s,st){
  <button class="btn wide" data-out style="margin-top:10px">Sign Out</button>`;
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
  <div class="card" id="billingPanel" hidden></div>
+ <div class="card" id="aiPacks" hidden></div>
  <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Business Settings.</p>
   <form id="pfDetails" novalidate><div class="g2"><div class="field"><label for="d-first">First Name</label><input type="text" id="d-first" autocomplete="given-name" maxlength="60" value="${esc(nFirst)}"></div><div class="field"><label for="d-last">Last Name</label><input type="text" id="d-last" autocomplete="family-name" maxlength="60" value="${esc(nLast)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
   <div class="rowbtn"><button class="btn primary" type="submit">Save Details</button></div><p class="msg" data-msg hidden></p></form></div>

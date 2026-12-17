@@ -41,7 +41,10 @@
 .planbox .pn{font:700 20px/1.2 Fraunces,Georgia,serif;color:#4b103d}.planbox .ps{color:#6b4a62;font-size:14px;margin-top:3px}
 .planchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.planchips span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fde3f0;color:#9a1b5f}.planchips span.ok{background:#e3f5e8;color:#22703c}.planchips span.warn{background:#fff2d6;color:#7a5410}
 .planchips span.fbadge{background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a}.planbox .fnote{margin-top:8px;font-size:12.5px;line-height:1.45;color:#6b4a62;background:#fff8ef;border:1px solid #f4dfb8;border-radius:10px;padding:7px 10px;max-width:520px}
-.planbtns{display:flex;flex-wrap:wrap;gap:8px}`;
+.planbtns{display:flex;flex-wrap:wrap;gap:8px}
+.packs{display:grid;gap:8px;margin-top:10px}.pack{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #f0d3e2;border-radius:12px;background:#fff}
+.pack b{display:block;color:#4b103d;font-size:15px}.pack small{display:block;color:#6b4a62;font-size:13px;line-height:1.4;margin-top:1px}.pack .btn{min-height:36px;padding:6px 12px;font-size:13px}.pack .pr{display:flex;align-items:center;gap:10px;flex:none;font-weight:700;color:#4b103d}
+.packleft{margin:8px 0 0;font-size:14px;color:#22703c;font-weight:600}`;
   document.head.appendChild(css);
 
   // ---------- Pricing page
@@ -130,10 +133,32 @@
     try { const r = await api({ action: 'portal' }); location.href = r.url; } catch (err) { toast(err.message, true); b.disabled = false; b.textContent = was; }
   });
 
+  // ---------- Account page: More AI (one-time packs, used after the monthly allowance)
+  const packHas = p => [p.toppers && p.toppers + ' 3D toppers', p.photos && p.photos + ' photo builds', p.studio && p.studio + ' Studio questions'].filter(Boolean).join(', ');
+  async function packs(box) {
+    let P; try { P = await api({ action: 'packs' }); } catch (e) { return; }
+    const q = new URLSearchParams(location.search), trial = P.kind === 'trial';
+    if (!P.can && !trial) return;
+    const open = P.live || (P.open && q.get('billtest') === '1'), left = P.left ? packHas(P.left) : '';
+    box.innerHTML = `<h2>More AI</h2><p class="sub">Used up your monthly toppers or photo builds? Add a pack. You pay once, it's used after your monthly allowance, and it lasts until it's used up while you have a plan.</p>
+      ${left ? `<p class="packleft">Left in your packs: ${esc(left)}</p>` : ''}
+      <div class="packs">${P.packs.map(p => `<div class="pack"><div><b>${esc(p.name)}</b><small>${esc(packHas(p))}</small></div><div class="pr"><span>${money(p.cents)}</span>${trial ? '' : `<button class="btn sm" type="button" ${open ? `data-pack="${esc(p.pack)}"` : 'disabled'}>${open ? 'Buy' : 'Opening Soon'}</button>`}</div></div>`).join('')}</div>
+      ${trial ? '<p class="sub" style="margin-top:10px">You can buy packs after you pick a plan. <a href="pricing.html">Pick a Plan</a></p>' : ''}`;
+    box.hidden = false;
+    if (location.hash === '#aiPacks') box.scrollIntoView({ block: 'start' });
+    if (q.get('pack') === 'added') { toast('Your pack is ready to use.'); } else if (q.get('pack') === 'canceled') toast('Checkout closed. Nothing was charged.');
+    if (q.get('pack')) { q.delete('pack'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-pack]'); if (!b || b.disabled) return;
+    b.disabled = true; const was = b.textContent; b.textContent = 'Opening…';
+    try { const r = await api({ action: 'pack-checkout', pack: b.dataset.pack }); location.href = r.url; } catch (err) { toast(err.message, true); b.disabled = false; b.textContent = was; }
+  });
+
   const start = () => {
     pricing();
     // The Account page draws the panel again after sign-in, so watch for a fresh one.
-    const look = () => { const box = document.getElementById('billingPanel'); if (box && !box.dataset.on) { box.dataset.on = '1'; account(box); } };
+    const look = () => { const box = document.getElementById('billingPanel'); if (box && !box.dataset.on) { box.dataset.on = '1'; account(box); } const pk = document.getElementById('aiPacks'); if (pk && !pk.dataset.on) { pk.dataset.on = '1'; packs(pk); } };
     if (/account(\.html)?$/.test(location.pathname)) { look(); new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

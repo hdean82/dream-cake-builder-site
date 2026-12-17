@@ -153,6 +153,16 @@
    "cat": "piper"
   },
   {
+   "id": "ai-packs",
+   "q": "How do I get more AI toppers or photo builds?",
+   "a": "Open your Account page and go to More AI. There are three one-time packs: Topper Pack (10 3D toppers, $9), Photo Pack (15 photo builds, $7) and Piper Boost (10 3D toppers, 10 photo builds and 50 Studio questions, $15). Your monthly allowance is used first, then your packs. Packs don't expire on the 1st and last until they're used, while you have a plan. They are for paid plans; in the free trial, pick a plan first.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "piper"
+  },
+  {
    "id": "piper-toppers",
    "q": "How Do I Make A 3D Topper With Piper?",
    "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, describe what you want, and she makes a digital 3D topper you can place on your cake design (it is not a physical topper). Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
