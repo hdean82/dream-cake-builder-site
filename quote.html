@@ -68,6 +68,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 .state{border-radius:14px;padding:14px 16px;margin-top:14px;font-size:15px}
 .state.ok{background:#e3f4f2;color:#0f5f5b;border:1px solid #bfe3df}
 .state.upd{background:#fff7e6;color:#7a4d00;border:1px solid #f3dcae;margin:0 0 12px}.chgs{margin:8px 0 2px;display:grid;gap:3px}.chgs>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.chgs span{min-width:44px;font-size:12.5px;opacity:.8}.chgs s{opacity:.65}.updb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.asked{margin:8px 0 0;padding:8px 10px;border:1px solid #bfe3df;border-radius:8px;font-size:13px;background:#fff}.state .btn{margin:6px 4px 0 0}.docbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 0}
 .lastmsg{margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
 .state.no{background:#fdecea;color:#8c1d16;border:1px solid #f3c7c2}
 .msg{color:#8c1d16;font-size:14px;min-height:1em;margin:6px 0 0}
@@ -137,6 +138,8 @@ const app=$('app');
 const token=(new URLSearchParams(location.search).get('t')||'').trim();
 let Q=null,urls={};
 const rpc=async(fn,body)=>{const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j};
+// A dropped connection, in plain words. What they typed, ticked and signed stays on the page.
+const netMsg=e=>{const m=String(e&&e.message||'');return !m||/failed to fetch|networkerror|load failed|timed? ?out|aborted/i.test(m)?'That didn’t go through. Check your connection and tap again. Nothing you typed was lost.':m};
 const needSign=()=>!!Q.needs_contract; // a contract is attached and this version isn't signed yet
 const signFirst=()=>needSign()||Q.doc.kind==='quote'&&Q.status==='sent'&&!Q.expired; // online payment opens after they sign (the payment functions check this too)
 const shut=()=>signFirst()||Q.doc.kind==='quote'&&(Q.expired||Q.status==='declined'); // an expired or declined quote can't be paid
@@ -159,7 +162,9 @@ function changes(){const d=Q.doc,w=Q.terms;if(!w||d.cancelled)return{};return{to
 const chgHtml=()=>{const c=changes(),L=[c.total&&['Total',c.total],c.date&&['Date',c.date]].filter(Boolean);return L.length?`<div class="chgs">${L.map(([k,[a,b]])=>`<div><span>${k}</span><s>${esc(a)}</s> <b>${esc(b)}</b></div>`).join('')}</div>`:''};
 // Paid in full or already handed over counts as a yes to the price.
 const newPrice=()=>Q.status==='sent'&&Q.doc.kind!=='quote'&&TRACK[Q.doc.stage]!==4&&centsOf(Q.doc.bal)>0&&!!changes().total;
-function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
+// Nothing left to pay: cancelled, or the balance is zero.
+const owesNone=d=>!!d.cancelled||d.kind!=='quote'&&centsOf(d.total)>0&&(/^\s*[-−]/.test(d.bal||'')||centsOf(d.bal)===0);
+function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.stage]===4;
  document.title=`${d.title||'Quote'} #${d.no} · ${d.biz}`;
  const when=Q.responded_at?new Date(Q.responded_at).toLocaleDateString(undefined,{month:'long',day:'numeric'}):'';
  const upd=!d.cancelled&&st==='sent'&&!Q.expired&&(isQ?Q.again:(Q.new_design&&d.design)||newPrice()),nd=isQ?d.design:Q.new_design&&d.design;
@@ -178,24 +183,26 @@ function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote';
    ${(d.items||[]).map(it=>{const L=it.lines||[],tb=L.some(l=>TIER_HEAD.test(l));return `<tr${tb?' class="hasdl"':''}><td><b>${esc(it.title)}</b>${tb?'':docLinesHtml(L)}</td><td class="n">${esc(it.qty)}</td><td class="n">${esc(it.price)}</td><td class="n">${esc(it.total)}</td></tr>${tb?`<tr class="dl"><td colspan="4">${docLinesHtml(L)}</td></tr>`:''}`}).join('')}
   </tbody></table>
   <div class="dtot"><div class="kv"><span>Subtotal</span><span>${esc(d.sub)}</span></div>${d.tax?`<div class="kv"><span>Tax</span><span>${esc(d.tax)}</span></div>`:''}${d.fee?`<div class="kv"><span>Delivery</span><span>${esc(d.fee)}</span></div>`:''}
-   <div class="kv tot"><span>Total</span><span>${esc(d.total)}</span></div>${d.paid?`<div class="kv"><span>Paid</span><span>${esc(d.paid)}</span></div>`:''}
-   ${d.full||d.cancelled?'':`<div class="kv"><span>${esc(d.depLabel)}</span><span>${esc(d.dep)}</span></div>`}<div class="kv" id="paidRow" hidden><span>Paid online</span><span id="paidAmt"></span></div><div class="kv tot"><span>Balance due</span><span id="balAmt">${esc(d.bal)}</span></div></div>
+   <div class="kv tot"><span>Total</span><span>${esc(d.total)}</span></div>${(Array.isArray(d.moves)?d.moves:d.paid?[['Paid',d.paid]]:[]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
+   ${d.full||d.cancelled||!isQ&&!centsOf(d.dep)?'':`<div class="kv"><span>${esc(d.depLabel)}</span><span>${esc(d.dep)}</span></div>`}<div class="kv" id="paidRow" hidden><span>Paid online</span><span id="paidAmt"></span></div><div class="kv tot"><span>Balance due</span><span id="balAmt">${esc(d.bal)}</span></div></div>
   <div id="schedBox"></div><div id="payBox" class="noprint"></div>
   ${(d.images||[]).slice(d.design?1:0).length?`<span class="lbl">${d.design?'More Photos':'Inspiration'}</span><div class="dpics">${d.images.slice(d.design?1:0).map(p=>urls[p]?`<img src="${esc(urls[p])}" alt="Cake design" loading="lazy">`:'').join('')}</div>${d.design?'':`<p class="note vdisc"><b>Inspired By, Not Copied.</b> Your cake is handmade, so it will be styled after these photos but won't be an exact twin. Colors, piping and tiny details can differ a little. That's the handmade magic, and every artist has their own hand.</p>`}`:''}
   ${d.notes?`<span class="lbl">Inquiry Notes</span><p class="pre">${esc(d.notes)}</p>`:''}
   ${(()=>{const sec=[],pay=safeLink(d.payLink)&&!d.cancelled&&!shut()&&!/^\s*([-−]|\$0(\.0+)?\s*$)/.test(d.bal||'')?`<p class="noprint" style="margin:8px 0 0"><a class="btn primary paybtn" href="${esc(safeLink(d.payLink))}" target="_blank" rel="noopener noreferrer">Pay Online</a></p>`:'';
-   if(d.payNote||pay)sec.push(`<section class="dsec" id="howPay"><h4>How to pay</h4>${d.payNote?`<div class="rich">${richHtml(d.payNote)}</div>`:''}${pay}</section>`);
+   if((d.payNote||pay)&&!owesNone(d))sec.push(`<section class="dsec" id="howPay"><h4>How to pay</h4>${d.payNote?`<div class="rich">${richHtml(d.payNote)}</div>`:''}${pay}</section>`);
    if(d.footer)sec.push(`<section class="dsec dthanks"><div class="rich">${richHtml(d.footer)}</div></section>`);
    if(d.contract&&d.contract.h)sec.push(`<section class="dsec dcontract" id="contract"><h4>${esc(d.contract.n||'Contract')}</h4><div class="rich">${richHtml(d.contract.h)}</div></section>`);
    (Array.isArray(d.policies)?d.policies:d.cancelPolicy?[{t:'Cancellation policy',h:d.cancelPolicy}]:[]).forEach(p=>{if(p&&p.h)sec.push(`<details class="dsec dfold"><summary>${esc(p.t||'Policy')}</summary><div class="rich">${richHtml(p.h)}</div></details>`)});
    if(d.terms)sec.push(`<details class="dsec dfold"><summary>Full terms &amp; conditions</summary><div class="rich">${richHtml(d.terms)}</div></details>`);
    return sec.length?`<div class="dsecs">${sec.join('')}</div>`:''})()}
  </div>
- ${d.cancelled?'':st==='approved'&&!needSign()?`<div class="state ok"><b>You approved this ${isQ?'quote':'order'}${Q.responder_name?' as '+esc(Q.responder_name):''}${when?' on '+esc(when):''}.</b>${Q.signed?' <span class="signed">✍️ Signed online.</span>':''} ${esc(d.biz)} will see your answer in their orders.<span class="depnote">${d.dep&&isQ?` Your deposit of <b>${esc(d.dep)}</b> books your date.`:''}</span><br><span class="payjump" hidden><button type="button" class="btn sm primary" data-payjump="1">Pay your deposit now</button> </span>${d.iso?`<button type="button" class="btn sm calbtn" data-ics="1">📅 Add to my calendar</button>`:''}</div>${answerBox(true)}`
+ ${d.cancelled?answerBox(true)
+  :over&&!needSign()&&owesNone(d)?`<div class="state ok"><b>Thank you, ${esc(d.first||'friend')}!</b> We hope everyone loved the cake.${/^https?:\/\/[^\s"'<>]+\/review(\.html)?\?shop=/.test(d.review||'')?`<br><a class="btn sm primary" style="margin-top:8px" href="${esc(d.review)}">★ Leave a Review</a>`:''}</div>${answerBox(true)}`
+  :st==='approved'&&!needSign()?`<div class="state ok"><b>You approved this ${isQ?'quote':'order'}${Q.responder_name?' as '+esc(Q.responder_name):''}${when?' on '+esc(when):''}.</b>${Q.signed?' <span class="signed">✍️ Signed online.</span>':''}${isQ?` ${esc(d.biz)} will see your answer in their orders.`:''}<span class="depnote">${d.dep&&isQ?` Your deposit of <b>${esc(d.dep)}</b> books your date.`:''}</span>${Q.asked?`<p class="asked"><b>You asked to add:</b> ${esc(Q.asked)}. ${esc(d.biz)} will update your total and send it back for a quick OK.</p>`:''}<br><span class="payjump" hidden><button type="button" class="btn sm primary" data-payjump="1">Pay your deposit now</button> </span>${d.iso&&!over?`<button type="button" class="btn sm calbtn" data-ics="1">📅 Add to my calendar</button>`:''}</div>${answerBox(true)}`
   :st==='declined'?`<div class="state no"><b>You declined this ${isQ?'quote':'order'}${when?' on '+esc(when):''}.</b> Changed your mind? Send ${esc(d.biz)} a message below.</div>${answerBox(true)}`
   :Q.expired?`<div class="state no"><b>This quote has expired.</b> Send ${esc(d.biz)} a message below to ask for a new one.</div>${answerBox(true)}`
   :answerBox(false)}
- <p class="noprint" style="text-align:center;margin:12px 0 0">${Q.has_copy?'<button class="btn sm" type="button" data-copy="1">✍️ Download Signed Copy</button> ':''}<button class="btn sm" type="button" onclick="print()">📄 Save as PDF or Print</button></p><p class="note noprint" id="copyMsg" role="status" style="text-align:center;margin:6px 0 0"></p>`;
+ <p class="noprint docbtns">${Q.has_copy?'<button class="btn sm" type="button" data-copy="1">✍️ Download Signed Copy</button> ':''}${!isQ&&!d.cancelled&&!over&&d.iso&&st!=='approved'?`<button type="button" class="btn sm calbtn" data-ics="1">📅 Add to my calendar</button> `:''}<button class="btn sm" type="button" onclick="print()">📄 Save as PDF or Print</button></p><p class="note noprint" id="copyMsg" role="status" style="text-align:center;margin:6px 0 0"></p>`;
  fillRv();schedDraw()
 }
 function answerBox(msgOnly){const isQ=Q.doc.kind==='quote',NP=!msgOnly&&newPrice(),DS=!msgOnly&&!isQ&&!!Q.new_design&&!!Q.doc.design,ND=DS||NP,CT=!msgOnly&&needSign(),SG=!msgOnly&&(isQ||CT),OK1=isQ&&Q.status!=='approved',cn=CT&&Q.doc.contract&&Q.doc.contract.n||'contract';
@@ -225,10 +232,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   const st=signing?(await rpc('shop_quote_approve',{p_token:token,p_name:name,p_message:note,p_seen:seen,p_words:Q.words||'',p_signature:sigData()})).status:await rpc('shop_quote_respond',{p_token:token,p_action:act,p_name:name,p_message:note,p_seen:seen});
   fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'quote',token}),keepalive:true}).catch(()=>{});
   if(signing){Q.signed=Q.has_copy=true;Q.needs_contract=false}
-  Q.status=st;if(act==='approve'){Q.new_design=Q.again=false;Q.terms={total:Q.doc.total,date:Q.doc.date}}Q.last_msg=act==='message'?{at:new Date().toISOString(),msg:m.slice(0,300)}:null;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
+  Q.status=st;if(act==='approve'){Q.new_design=Q.again=false;Q.terms={total:Q.doc.total,date:Q.doc.date};Q.asked=adl||null}Q.last_msg=act==='message'?{at:new Date().toISOString(),msg:m.slice(0,300)}:null;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
   if(act==='message'){const o=$('a-out');if(o){o.style.color='#0f5f5b';o.textContent='Message sent. Thank you!'}}
   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})
- }catch(err){if(/just updated/.test(err.message||'')){try{const n=await rpc('shop_quote_view',{p_token:token});if(n){Q=n;SIG.has=false;['a-design','a-terms'].forEach(k=>{if($(k))$(k).checked=false});draw();payInit();$('a-first').value=fn;$('a-last').value=ln;$('a-msg').value=m;$('a-out').textContent=err.message;window.scrollTo({top:0,behavior:'smooth'});const b0=document.createElement('div');b0.className='state no noprint';b0.innerHTML='<b>This quote was just updated.</b> Please look it over, then approve again.';if(!document.querySelector('.state.upd'))app.prepend(b0);return}}catch{}}document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=err.message||'Something went wrong. Please try again.'}});
+ }catch(err){if(/just updated/.test(err.message||'')){try{const n=await rpc('shop_quote_view',{p_token:token});if(n){Q=n;SIG.has=false;['a-design','a-terms'].forEach(k=>{if($(k))$(k).checked=false});draw();payInit();$('a-first').value=fn;$('a-last').value=ln;$('a-msg').value=m;$('a-out').textContent=err.message;window.scrollTo({top:0,behavior:'smooth'});const b0=document.createElement('div');b0.className='state no noprint';b0.innerHTML='<b>This quote was just updated.</b> Please look it over, then approve again.';if(!document.querySelector('.state.upd'))app.prepend(b0);return}}catch{}}document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=netMsg(err)}});
 
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-toans]');if(b)(b.dataset.toans==='p'&&document.querySelector('.proof')||needSign()&&$('contract')||$('ans')).scrollIntoView({behavior:'smooth',block:'start'})});
@@ -239,7 +246,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-ics]'))return;
  else{const n=new Date(d.iso+'T12:00');n.setDate(n.getDate()+1);start=`DTSTART;VALUE=DATE:${dt}`;end=`DTEND;VALUE=DATE:${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}`}
  const what=d.handoff==='Delivered'||d.handoff==='Delivery'?'Cake delivery':'Cake pickup';
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dream Cake Builder//Quote//EN','BEGIN:VEVENT',`UID:${token}@dreamcakebuilder.com`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,start,end,
-  `SUMMARY:${ic(what+' · '+d.biz)}`,`DESCRIPTION:${ic((d.no?'Order #'+d.no+'. ':'')+'Your quote: '+location.href)}`,d.address&&!/shared once/i.test(d.address)?`LOCATION:${ic(d.address)}`:'','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY',`DESCRIPTION:${ic(what)}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  `SUMMARY:${ic(what+' · '+d.biz)}`,`DESCRIPTION:${ic((d.no?'Order #'+d.no+'. ':'')+(d.kind==='quote'?'Your quote: ':'Your order: ')+location.href)}`,d.address&&!/shared once/i.test(d.address)?`LOCATION:${ic(d.address)}`:'','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY',`DESCRIPTION:${ic(what)}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='cake-'+(d.no||'order')+'.ics';document.body.appendChild(a);a.click();a.remove()});
 
 // The locked copy of what they signed, as a PDF.
@@ -300,7 +307,7 @@ function payDraw(){schedDraw();const box=$('payBox');if(!box)return;const d=Q.do
 document.addEventListener('click',e=>{if(e.target.closest('[data-payjump]')){const pb=$('payBox');if(pb)pb.scrollIntoView({behavior:'smooth',block:'center'})}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;const m=$('payMsg');document.querySelectorAll('[data-pay]').forEach(x=>x.disabled=true);b.textContent='Opening secure checkout…';
  try{const tip=b.dataset.pay==='balance'?tipCents():0;const j=await payCall({action:'checkout',token,what:b.dataset.pay,...(tip?{tip}:{})});if(!/^https:\/\/(checkout\.stripe\.com|([a-z0-9-]+\.)*(square\.link|squareup\.com|squareupsandbox\.com|square\.site))\//.test(j.url||''))throw new Error('Payments are unavailable right now.');location.href=j.url}
- catch(err){if(m)m.textContent=err.message;payDraw()}});
+ catch(err){payDraw();const n=$('payMsg')||m;if(n)n.textContent=netMsg(err)}});
 async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.get('paid')||'';
   if(/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid)){const j=await payCall({action:'confirm',token,session:sid}).catch(()=>null);if(j&&j.ok){PAID=j.amount-(j.tip||0);TIPPED=j.tip||0;if(Q&&Q.status==='sent'){Q.status='approved';Q.responded_at=new Date().toISOString();draw()}}try{history.replaceState(null,'',location.pathname+'?t='+token)}catch{}}
   if(u.get('sq')){const j=await payCall({action:'confirm',token},'square-connect').catch(()=>null);if(j&&j.ok){PAID=j.amount-(j.tip||0);TIPPED=j.tip||0;if(Q&&Q.status==='sent'){Q.status='approved';Q.responded_at=new Date().toISOString();draw()}}try{history.replaceState(null,'',location.pathname+'?t='+token)}catch{}}
