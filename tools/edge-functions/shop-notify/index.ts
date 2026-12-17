@@ -89,6 +89,7 @@ function schedRows(o: any, total: number) {
 }
 
 // ---------- Automatic emails to customers (only when the artist switches them on)
+const longDate = (iso: string) => iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "your event date";
 function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
 const prettyDay = (iso: string) => new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
@@ -113,9 +114,9 @@ function vars(o: any, d: any, link: string) {
   const pickup = !addr ? "" : (!st.pickupPaidOnly || paidUp ? String(addr) : "Address shared once your invoice is paid");
   return {
     CUSTOMER_FIRST_NAME: firstName(o, d) || "there", CUSTOMER_NAME: o.customer || "",
-    ORDER_NUMBER: String(o.no || ""), EVENT_DATE: fmtDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
+    ORDER_NUMBER: String(o.no || ""), EVENT_DATE: longDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
-    QUOTE_EXPIRY: +o.expiryDays > 0 ? fmtDate(quoteEnd(o, issued)) : "we hear from you", QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
+    QUOTE_EXPIRY: +o.expiryDays > 0 ? longDate(quoteEnd(o, issued)) : "we hear from you", QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
     BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
     REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) + (/\s/.test(firstName(o, d)) ? "&first=" + encodeURIComponent(firstName(o, d)) : "") : ""}` : "",
   } as Record<string, string>;
@@ -135,9 +136,39 @@ function fillTpl(str: string, v: Record<string, string>) {
 type PayNext = { amt: number; due: string; bal: number; event: string; today: string };
 function payWords(str: string, p: PayNext | null) {
   if (!p || !p.due) return str;
-  const part = p.amt < p.bal - 0.005, when = p.due < p.today ? "was due on " + fmtDate(p.due) : p.due === p.today ? "is due today" : p.event && p.due >= p.event ? "is due before {{EVENT_DATE}}" : "is due by " + fmtDate(p.due);
+  const part = p.amt < p.bal - 0.005, when = p.due < p.today ? "was due on " + longDate(p.due) : p.due === p.today ? "is due today" : p.event && p.due >= p.event ? "is due before {{EVENT_DATE}}" : "is due by " + longDate(p.due);
   return String(str || "").replace(/Your remaining balance of \{\{BALANCE_DUE\}\} is due before \{\{EVENT_DATE\}\}/g, part ? `Your next payment of ${money(p.amt)} ${when}. Your full balance is {{BALANCE_DUE}}` : "Your remaining balance of {{BALANCE_DUE}} " + when)
     .replace(/is due before \{\{EVENT_DATE\}\}/g, when);
+}
+// Wording that has to match where the order is. Keep matching mailFit in shop.html.
+type Fit = { noDep?: boolean; past?: boolean; expired?: boolean; shipped?: boolean; order?: boolean; quote?: boolean; noPay?: boolean };
+function mailFit(str: string, m: Fit) {
+  return String(str || "").split("\n").map((l): string | null => {
+    if (m.noDep) { if (/reserved once the deposit is received/i.test(l)) return null; l = l.replace(/^(\s*)deposit due[^:]*:\s*\{\{DEPOSIT_DUE\}\}/i, "$1Balance due: {{BALANCE_DUE}}"); }
+    if (m.past && /see you (soon|on)\b/i.test(l)) return null;
+    if (m.expired && /held until \{\{QUOTE_EXPIRY\}\}/i.test(l)) return null;
+    if (m.shipped) { if (/^\s*see you soon/i.test(l)) return null; l = l.replace(/pickup address: \{\{PICKUP_ADDRESS\}\}/i, "Shipping to: {{DELIVERY_ADDRESS}}").replace(/balance due at pickup/i, "Balance due before it ships").replace(/ at \{\{PICKUP_TIME\}\}/, ""); }
+    if (m.order) l = l.replace(/along with your quote/i, "along with your invoice");
+    if (m.quote) l = l.replace(/\border #\{\{ORDER_NUMBER\}\}/g, "quote #{{ORDER_NUMBER}}");
+    if (m.noPay) l = l.replace(/you can pay online here:/i, "See your invoice and how to pay here:").replace(/pay online:/i, "Your invoice and how to pay:");
+    return l;
+  }).filter((l) => l !== null).join("\n");
+}
+// Does this shop take payments online (Stripe, Square, PayPal or its own payment link)? Unknown counts as yes, so nothing is reworded by mistake.
+async function paysOnline(businessId: string, st: any) {
+  if (st.doc?.payLink || (st.paypalOn && st.paypalMe)) return true;
+  const [a, b] = await Promise.all([
+    admin.from("shop_payment_accounts").select("enabled,charges_enabled").eq("business_id", businessId),
+    admin.from("shop_square_accounts").select("enabled").eq("business_id", businessId),
+  ]);
+  if (a.error || b.error) return true;
+  return (a.data || []).some((x: any) => x.enabled && x.charges_enabled) || (b.data || []).some((x: any) => x.enabled);
+}
+// The order's side of mailFit, from the same numbers the email shows.
+function fitOf(o: any, tplId: string, v: Record<string, string>): Fit {
+  if (!o) return {};
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), isO = o.kind === "Order" || tplId === "autoinv";
+  return { noDep: isO && (v.DEPOSIT_DUE === "$0.00" || o.status === "Completed" || (!!o.date && o.date <= day)), past: o.status === "Completed" || (!!o.date && o.date < day), shipped: o.handoff === "Shipped", order: isO, quote: !isO };
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
   const acc = brand?.btn || accent;
@@ -145,6 +176,24 @@ function customerHtml(text: string, biz: string, accent: string, logo: boolean, 
 }
 // Emails that carry the order as a PDF (quote or invoice) unless the artist turned it off on the template.
 const PDF_TPL = ["quote", "invoice", "autoinv", "receipt", "paythanks", "payrem", "remind", "remindDel"];
+// The artist's own policies, in the same order as Business Settings (POLICIES in shop.html).
+const POLICIES: [string, string][] = [["payPolicy", "Payment Policy"], ["cancelPolicy", "Cancellation Policy"], ["changePolicy", "Design Changes Policy"], ["respPolicy", "Client Responsibility Policy"], ["pickupPolicy", "Pickup & Delivery Policy"], ["allergyPolicy", "Allergy Policy"]];
+// The cake's name, the same as itemTitle in shop.html: 8" Round Cake, 3-Tier Round Cake.
+const SIZE_RX=/^\s*\d+(\.\d+)?\s*([x×]\s*\d+(\.\d+)?\s*)?(["”″]|in\b|inch)|^\s*(quarter|half|full)\s+sheet\b/i,SHAPE_RX=/^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
+const tierSizeOf = (tr: any) => String(Object.values(tr?.opts || {}).find((v) => SIZE_RX.test(String(v || ""))) || "");
+const shapeOf = (it: any) => String(Object.values(it.tiers?.[0]?.opts || {}).find((v) => SHAPE_RX.test(String(v || ""))) || "");
+function cakeTitle(it: any) {
+  const noun0 = String(it.typeName || it.name || "Cake");
+  if (!it.tiers?.length) return it.dozen ? `${noun0} (Per Dozen)` : noun0;
+  const sizes = it.tiers.map(tierSizeOf), n = it.tiers.length; let shape = shapeOf(it);
+  if (shape && /sheet/i.test(shape) && /sheet/i.test(sizes[0] || "")) shape = "";
+  const noun = noun0.replace(/s$/, ""), sh = shape && it.tiers.every((tr: any) => Object.values(tr.opts || {}).includes(shape)) ? shape : "";
+  const rest = (w: string) => w && new RegExp("\\b" + w + "\\b", "i").test(noun) ? noun.replace(new RegExp("\\s*" + w + "\\s*", "i"), " ").trim() : noun;
+  if (n > 1) return `${n}-Tier ${sh ? sh + " " : ""}${rest(sh)}`.replace(/\s+/g, " ").trim();
+  return (sizes.every(Boolean) ? `${sizes[0]} ${shape ? shape + " " : ""}${rest(shape)}` : `${shape ? shape + " " : ""}${rest(shape)}`).replace(/\s+/g, " ").trim();
+}
+// A flavor or filling that isn't on the artist's list is saved as a note; it reads as a normal line.
+const noteLines = (x: unknown) => String(x || "").split(/\. (?=(?:Flavor|Filling|Shape|Studio size): )/).filter(Boolean).map((l) => /^(Flavor|Filling|Shape|Studio size): /.test(l) ? l : `Note: ${l}`);
 function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const st = d.settings || {}, dc = st.doc || {}, taxes = d.taxes || [], t = withTax(o, taxes);
   const rate = (id: string) => +(taxes.find((x: any) => x.id === id)?.rate || 0);
@@ -154,6 +203,9 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
   const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
   const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
+  // An invoice before the event asks for what is left of the deposit, the same as the email around it.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), left = cents(dep - t.paid);
+  const depNow = left > 0.004 && left < t.bal - 0.004 && o.status !== "Completed" && !(o.date && o.date <= today) ? left : 0;
   const opts = (x: any) => Object.values(x || {}).filter(Boolean).join(" \u00b7 ");
   // Priced options (filling etc.) become their own rows under the cake; the cake row shows the base price. Mirrors docRows in shop.html.
   const types: any[] = [...(Array.isArray(d.types) ? d.types : []), ...(Array.isArray(d.typesGone) ? d.typesGone : [])];
@@ -174,22 +226,23 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   // Tiers read like the quote page: one tier keeps a single line; more tiers get a heading (4" Tier) and labelled lines, top tier first.
   const tierLines = (it: any): string[] => {
     const ts: any[] = it.tiers || [];
-    if (ts.length < 2) return ts.map((tr: any) => [opts(tr.opts), tr.notes && `"${tr.notes}"`].filter(Boolean).join(" \u00b7 ")).filter(Boolean);
+    const sh = shapeOf(it), same = !!sh && ts.every((tr: any) => Object.values(tr.opts || {}).includes(sh));
+    if (ts.length < 2) return ts.flatMap((tr: any) => [Object.values(tr.opts || {}).filter((x) => x && x !== tierSizeOf(tr) && x !== sh).join(" \u00b7 "), ...noteLines(tr.notes)]).filter(Boolean);
     const ty = types.find((x: any) => x.id === it.typeId) || {};
     const sg = (ty.groups || []).find((g: any) => !g.hidden && /size/i.test(g.name));
     const out: string[] = [];
     ts.map((tr: any, i: number) => ({ tr, i })).reverse().forEach(({ tr, i }) => {
       const sz = sg ? tr.opts?.[sg.name] : "";
       out.push(sz ? `${sz} Tier` : tierName(i, ts.length));
-      Object.entries(tr.opts || {}).forEach(([g, v]) => { if (!v || v === sz) return; out.push(`${String(g).replace(/([a-z])s$/, "$1")}: ${v}`); });
-      if (tr.notes) out.push(`Note: ${tr.notes}`);
+      Object.entries(tr.opts || {}).forEach(([g, v]) => { if (!v || v === sz || (same && v === sh)) return; out.push(`${String(g).replace(/([a-z])s$/, "$1")}: ${v}`); });
+      out.push(...noteLines(tr.notes));
     });
     return out;
   };
   const items = (o.items || []).flatMap((it: any) => {
     const qty = +it.qty || 1, pr = +it.price || 0, ex = extrasOf(it), exSum = ex.reduce((a, e) => a + e.price, 0);
     const main = {
-      name: it.discount ? (it.discount.label || "Discount") : it.tiers ? `${it.tiers.length}-Tier ${it.typeName || "Cake"}` : (it.typeName || it.name || "Item"),
+      name: it.discount ? (it.discount.label || "Discount") : cakeTitle(it),
       lines: it.discount ? [] : it.tiers ? tierLines(it) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
       qty, price: pr,
     };
@@ -199,11 +252,11 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   return {
     title: isQ ? (dc.quoteTitle || "Quote") : (dc.invoiceTitle || "Invoice"), no: String(o.no || ""), issued: o.issued || new Date().toISOString().slice(0, 10),
     date: o.date || "", time: o.time ? t12(o.time) : "", customer: o.customer || "", email: o.email || "", phone: o.phone || "", handoff: o.handoff || "",
-    address: o.handoff === "Delivered" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
-    total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? dep : 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
+    address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
+    total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? dep : depNow, depDue: !isQ && depNow > 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
     payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "band",
     notes: [Array.isArray(o.allergens) && o.allergens.length ? "ALLERGY & INTOLERANCE ALERT: " + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", (o.images || []).length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
-    terms: dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [],
+    terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
     photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]),
   };
 }
@@ -253,8 +306,13 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   const claim = await admin.from("shop_auto_sent").insert({ business_id: businessId, order_ref: ref, template: tplId, to_email: to.toLowerCase() });
   if (claim.error) return false; // already sent once
   const name = String(st.biz || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
-  const subject = fillTpl(tpl.subject, v).replace(/[\r\n]+/g, " ").slice(0, 200);
-  const text = fillTpl(payWords(tpl.body, pay), v) + (await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
+  const fit = fitOf(order, tplId, v);
+  if (/pay online/i.test(tpl.body || "")) fit.noPay = !(await paysOnline(businessId, st));
+  const subject = fillTpl(mailFit(tpl.subject, fit), v).replace(/[\r\n]+/g, " ").slice(0, 200);
+  const body = fillTpl(payWords(mailFit(tpl.body, fit), pay), v);
+  // The invoice sent after a yes always carries its own link, so the deposit can be paid from the email.
+  const link = tplId === "autoinv" && v.QUOTE_LINK && !body.includes(v.QUOTE_LINK) ? `\n\nView your invoice here: ${v.QUOTE_LINK}` : "";
+  const text = body + link + (await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
   const isBiz = (await admin.rpc("shop_has_business", { p_business: businessId })).data === true;

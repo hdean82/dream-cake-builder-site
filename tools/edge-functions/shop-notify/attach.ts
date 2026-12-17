@@ -181,7 +181,7 @@ export type DocItem = { name: string; lines?: string[]; qty?: number; price?: nu
 export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
-  balance?: number; deposit?: number; biz?: string; contact?: string; payNote?: string; footer?: string;
+  balance?: number; deposit?: number; depDue?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
   layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[];
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
@@ -192,7 +192,7 @@ export function cleanDoc(d: any): Doc | null {
     title: s(d.title, 30) || "Invoice", no: s(d.no, 20), issued: s(d.issued, 10), date: s(d.date, 10), time: s(d.time, 20),
     customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
     items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
-    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)),
+    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
     layout: ["band", "clean", "elegant"].includes(d.layout) ? d.layout : "band", notes: s(d.notes, 2000),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
@@ -200,7 +200,7 @@ export function cleanDoc(d: any): Doc | null {
   };
 }
 const usd = (n: number) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const mdY = (iso?: string) => iso && /^\d{4}-\d\d-\d\d$/.test(iso) ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "";
+const mdY = (iso?: string) => iso && /^\d{4}-\d\d-\d\d$/.test(iso) ? new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "";
 
 export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string; b64: string } | null = null) {
   const pdf = await PDFDocument.create();
@@ -282,8 +282,8 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
   // Who it's for, and the event.
   const colW = inner / 2 - 10;
   const left: [string, string][] = [["For", doc.customer || ""], ["Email", doc.email || ""], ["Phone", doc.phone || ""]];
-  const dlv = /deliver/i.test(doc.handoff || ""), pick = /collect|pick/i.test(doc.handoff || "");
-  const right: [string, string][] = [[dlv ? "Delivery" : pick ? "Pickup" : "Event Date", [mdY(doc.date), doc.time].filter(Boolean).join(" at ")], [dlv ? "Deliver To" : "Pickup At", doc.address || ""]];
+  const shp = /ship/i.test(doc.handoff || ""), dlv = /deliver/i.test(doc.handoff || ""), pick = /collect|pick/i.test(doc.handoff || "");
+  const right: [string, string][] = [[dlv ? "Delivery" : pick ? "Pickup" : "Event Date", [mdY(doc.date), doc.time].filter(Boolean).join(" at ")], [dlv ? "Deliver To" : shp ? "Ship To" : "Pickup At", doc.address || ""]];
   const col = (rows: [string, string][], x: number) => {
     let yy = y;
     for (const [k, v] of rows) {
@@ -328,7 +328,7 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
   if (doc.fee) rows.push(["Delivery", usd(doc.fee)]);
   rows.push(["Total", usd(doc.total || 0), true]);
   if (doc.paid) rows.push(["Paid", "-" + usd(doc.paid)]);
-  if (doc.deposit && !doc.paid) rows.push(["Deposit to Book", usd(doc.deposit)]);
+  if (doc.deposit && (doc.depDue || !doc.paid)) rows.push([doc.depDue ? "Deposit Due Now" : "Deposit to Book", usd(doc.deposit)]);
   const paidUp = (doc.total || 0) > 0 && (doc.balance || 0) <= 0.005;
   rows.push([paidUp ? "Balance" : "Balance Due", paidUp ? "Paid in Full" : usd(doc.balance || 0), true]);
   need(rows.length * 18 + 20);
