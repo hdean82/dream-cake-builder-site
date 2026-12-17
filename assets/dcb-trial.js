@@ -1,25 +1,13 @@
-/* Dream Cake Studio free preview: visitors get 15 minutes of design time, then the Studio asks them to join.
-   Not limited: signed-in accounts, beta artists, team devices, and client review links (view=1 or ?review=). */
+/* Dream Cake Studio door (Dec 17, 2026): the old 15-minute preview is gone. The Studio is part of the 14 days free.
+   Signed out: asks them to start their 14 days or sign in. Signed in with no plan and no free days left: asks them to pick a plan.
+   Not limited: active artists, team devices, and the customer review and demo views (view=1, ?review=, or inside a frame). */
 (() => {
   const q = new URLSearchParams(location.search);
   if (q.get('view') === '1' || q.has('review') || window.DCS_VIEWER || window.top !== window) return;
   if (/(?:^|; )dcb_team(?:_ui)?=/.test(document.cookie)) return;
-  const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  if (ls('dcb-beta-code')) return;
-  const signedIn = () => { try { const s = JSON.parse(ls('sb-gcorvodfcxhumesttwvj-auth-token') || 'null'); return !!(s && (s.access_token || s.refresh_token)); } catch (e) { return false; } };
-  if (signedIn()) return;
-
-  const LIMIT = 15 * 60, KEY = 'dcb-preview-used', STEP = 5;
-  const read = () => { const v = parseInt(ls(KEY) || '0', 10); const c = (document.cookie.match(/(?:^|; )dcb_pv=(\d+)/) || [])[1]; return Math.max(isFinite(v) ? v : 0, c ? +c : 0); };
-  const write = n => { try { localStorage.setItem(KEY, String(n)); } catch (e) {} document.cookie = 'dcb_pv=' + n + '; max-age=31536000; path=/; SameSite=Lax'; };
-  let used = read(), locked = false, chip = null;
-
+  const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token') || 'null'); return !!(s && (s.access_token || s.refresh_token)); } catch (e) { return false; } };
   const css = document.createElement('style');
-  css.textContent = `.dcb-pv{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #eed3e3;border-radius:999px;padding:4px 4px 4px 10px;font:600 12px/1 Inter,system-ui,sans-serif;color:#4b103d}
-.dcb-pv a{background:#c12c7e;color:#fff;text-decoration:none;border-radius:999px;padding:5px 9px}
-.dcb-pvx h2,.dcb-pvx a{text-transform:none}
-@media(max-width:700px){.dcb-pv{top:calc(66px + env(safe-area-inset-top));bottom:auto;right:8px;font-size:12px;padding:4px 4px 4px 10px}.dcb-pv a{padding:6px 9px}}
-.dcb-pv.low{border-color:#f3a6c8;background:#fff4f9}.dcb-pv .t{white-space:nowrap}
+  css.textContent = `.dcb-pvx h2,.dcb-pvx a{text-transform:none}
 .dcb-pvx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#2b1424b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .dcb-pvx .c{width:min(460px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -30px #000;font:15.5px/1.55 Inter,system-ui,sans-serif;color:#4b103d;text-align:center}
 .dcb-pvx .top{background:#fbe3ee url(assets/home/mascot-bg.png) center/210px auto repeat;padding:26px 20px 16px}.dcb-pvx .top img{width:92px;height:92px}
@@ -28,37 +16,30 @@
 .dcb-pvx .acts a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid #eed3e3;color:#4b103d}
 .dcb-pvx .acts a.p{background:#c12c7e;border-color:#c12c7e;color:#fff}.dcb-pvx .small{font-size:13.5px;margin-top:10px}.dcb-pvx .small a{color:#9a1b5f}`;
   document.head.appendChild(css);
-
-  const mins = () => Math.max(0, Math.ceil((LIMIT - used) / 60));
-  function showChip() {
-    if (locked) return;
-    if (!chip) { chip = document.createElement('div'); chip.className = 'dcb-pv'; chip.setAttribute('role', 'status'); document.body.appendChild(chip); }
-    const m = mins();
-    chip.classList.toggle('low', m <= 3);
-    chip.innerHTML = `<span class="t" title="Free preview time left">⏱ ${m} min</span><a href="beta#apply">Start Free</a>`;
-  }
-  function lock() {
-    if (locked) return; locked = true;
-    if (chip) chip.remove();
-    const x = document.createElement('div');
-    x.className = 'dcb-pvx';
-    x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd">
-<h2 id="pvT">That's your free 15 minutes!</h2><p>Thanks for trying Dream Cake Studio. Want to keep going? Use everything free for 14 days, no card needed.</p>
-<div class="acts"><a class="p" href="beta#apply">★ Start 14 Days Free</a><a href="pricing.html">See Plans</a></div>
-<p class="small">Already a member? <a href="account.html?next=${encodeURIComponent('/studio.html')}">Sign in</a></p></div></div>`;
+  const back = encodeURIComponent('/studio.html' + location.search);
+  const SAY = {
+    out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a>`],
+    none: ['Try Everything Free for 14 Days', 'Your account doesn’t have the Studio yet. Start your 14 days free, no card needed.', '<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="pricing.html">See Plans</a>'],
+    ended: ['Your 14 Days Free Have Ended', 'Your cakes, orders and customers are saved. Pick a plan and everything comes right back.', '<a class="p" href="pricing.html">See Plans</a><a href="contact.html">Contact Us</a>']
+  };
+  function lock(k) {
+    if (document.querySelector('.dcb-pvx')) return;
+    const x = document.createElement('div'); x.className = 'dcb-pvx';
+    x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${SAY[k][0]}</h2><p>${SAY[k][1]}</p><div class="acts">${SAY[k][2]}</div><p class="small"><a href="index.html">Back to Home</a></p></div></div>`;
     document.body.appendChild(x);
-    [...document.body.children].forEach(el => { if (el !== x) el.setAttribute('inert', ''); });
+    const still = () => [...document.body.children].forEach(el => { if (el !== x) el.setAttribute('inert', ''); });
+    still(); new MutationObserver(still).observe(document.body, { childList: true });
     x.querySelector('a').focus();
   }
-  const start = () => {
-    if (used >= LIMIT) { lock(); return; }
-    showChip();
-    setInterval(() => {
-      if (locked || document.visibilityState !== 'visible') return;
-      if (signedIn()) { if (chip) chip.remove(); locked = true; return; }
-      used = Math.max(used, read()) + STEP; write(used);
-      if (used >= LIMIT) lock(); else showChip();
-    }, STEP * 1000);
-  };
+  async function start() {
+    if (!signedIn()) return lock('out');
+    // Only a clear "no access" answer locks it. A slow or failed check never does.
+    try {
+      for (let i = 0; i < 60 && !(window.DCBAuth && DCBAuth.rpc); i++) await new Promise(r => setTimeout(r, 250));
+      if (await DCBAuth.rpc('dcb_plan_tier') !== 0) return;
+      const p = await DCBAuth.rpc('dcb_my_plan');
+      if (p && p.tier === 0) lock(p.free_trial_ended || p.plan ? 'ended' : 'none');
+    } catch (e) {}
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

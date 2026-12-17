@@ -36,7 +36,7 @@
   {
    "id": "studio-preview",
    "q": "Can I Try The Studio Before Joining?",
-   "a": "Yes. Anyone can try the Studio free for 15 minutes in their browser, with nothing to download. To use everything, start your 14 days free. No card is needed.",
+   "a": "Yes. The Studio is included in your 14 days free, along with Orders, your website and Piper. No card is needed, and there is nothing to download. Tap Start Your 14 Days Free to begin.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
