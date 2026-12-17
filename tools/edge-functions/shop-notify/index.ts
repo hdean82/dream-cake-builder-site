@@ -384,11 +384,11 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         n += +(await go(del ? "remindDel" : "remind"));
       }
       // Confirm Your Details: a week before (Settings), and only while there is still time before the reminder goes out.
-      const cfBy = addDaysIso(day, Math.max(1, Math.min(30, +st.confirmDays || 7)));
+      const cfBy = addDaysIso(day, Math.max((+st.remindDays || 3) + 1, Math.min(30, +st.confirmDays || 7)));
       if (o.date <= cfBy && o.date > remindOn && o.status !== "Completed" && o.handoff !== "Shipped" && !skipped(d, o, "confirm") && (d.tpls || []).some((x: any) => x.id === "confirm" && x.on !== false) && !(await sentLately(businessId, o.id, "confirm"))) {
         const had = (await admin.from("shop_confirms").select("token,status,shown,asked_at").eq("business_id", businessId).eq("order_ref", String(o.id)).maybeSingle()).data as any;
         // Already asked by hand in the last two weeks, or already confirmed with the same details: leave them in peace.
-        const fresh = had && (Date.parse(had.asked_at) > Date.now() - 14 * 864e5 || (had.status === "confirmed" && JSON.stringify(had.shown) === JSON.stringify(cfShown(o, d))));
+        const fresh = had && (Date.parse(had.asked_at || "") > Date.now() - 14 * 864e5 || (had.status === "confirmed" && cfKey(had.shown) === cfKey(cfShown(o, d))));
         if (!fresh) {
           const tk = had?.token || (await admin.from("shop_confirms").insert({ business_id: businessId, order_ref: String(o.id) }).select("token").maybeSingle()).data?.token;
           if (tk) { v.CONFIRM_LINK = `${SITE}/confirm.html?t=${tk}`; if (await go("confirm")) { n++; await admin.from("shop_confirms").update({ asked_at: new Date().toISOString() }).eq("token", tk); } v.CONFIRM_LINK = ""; }
@@ -427,6 +427,9 @@ function cfShown(o: any, d: any) {
   const place = h === "Collected" ? ((o.pickupAlt && String(o.pickupAddr || "").trim()) || String(st.address || "").trim()) : String(o.address || "").trim();
   return { date: String(o.date || ""), time: String(o.time || ""), handoff: h, place };
 }
+const cfKey = (x: any) => x ? [x.date, x.time, x.handoff, x.place].map((y) => String(y || "")).join("|") : "";
+// A short fingerprint for the page, so a pickup address the artist keeps private until it is paid never reaches the browser.
+const cfRev = async (x: any) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cfKey(x))))).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
 async function cfLoad(token: string) {
   const row = (await admin.from("shop_confirms").select("*").eq("token", token).maybeSingle()).data as any;
   if (!row) return null;
@@ -439,12 +442,12 @@ async function confirmView(token: string) {
   const c = await cfLoad(token); if (!c) return null;
   const { row, o, d, shown } = c, st = d.settings || {}, today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   if (!row.viewed_at) await admin.from("shop_confirms").update({ viewed_at: new Date().toISOString() }).eq("token", token);
-  const same = row.shown && JSON.stringify(row.shown) === JSON.stringify(shown), v = vars(o, d, "");
+  const same = cfKey(row.shown) === cfKey(shown), v = vars(o, d, "");
   return {
     biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
-    first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: JSON.stringify(shown),
+    first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: await cfRev(shown),
     when: longDate(o.date), time: o.time ? t12(o.time) : "", items: (o.items || []).filter((i: any) => !i.discount && !i.rush).map((i: any) => String(i.title || i.typeName || "Cake")).slice(0, 6),
-    status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : row.status === "confirmed" && !same ? "sent" : row.status,
+    status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,
     // Nothing the artist typed for herself is shown: only what this customer answered here before.
     contact: { name: row.contact_name, phone: row.contact_phone, notes: row.notes }, change: row.change_note, answered: row.answered_at,
   };
@@ -455,7 +458,7 @@ async function confirmAnswer(p: any) {
   const line = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]+/g, " ").trim().slice(0, n), text = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]+/g, " ").trim().slice(0, n);
   if (o.status === "Cancelled" || !o.date || o.date < today) return { error: "This order can't be changed here anymore. Please contact your cake artist." };
   if (row.answers >= 15) return { error: "You've sent a lot of answers here. Please contact your cake artist directly." };
-  if (p.rev !== JSON.stringify(shown)) return { error: "stale" };
+  if (p.rev !== await cfRev(shown)) return { error: "stale" };
   const name = [line(p.first, 40), line(p.last, 40)].filter(Boolean).join(" "), phone = line(p.phone, 30), notes = text(p.notes, 400), change = text(p.change, 500), ok = p.ok === true;
   if (!ok && change.length < 3) return { error: "Tell us what needs to change." };
   if (ok && (!name || phone.replace(/\D/g, "").length < 7)) return { error: "Add a name and phone number for that day." };
