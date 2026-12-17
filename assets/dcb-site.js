@@ -34,18 +34,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!('onpagereveal' in window) && !calm) {
     const root = document.documentElement;
-    root.classList.add('dcb-fade');
-    document.addEventListener('click', e => {
-      const a = e.target.closest('a[href]');
-      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
-      const u = new URL(a.href, location.href);
-      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
-      e.preventDefault();
-      root.classList.add('dcb-leaving');
-      setTimeout(() => { location.href = u.href; }, 170);
-    });
-    addEventListener('pageshow', e => { if (e.persisted) root.classList.remove('dcb-leaving'); });
+    root.classList.add('dcb-fade'); // the old fade-out before leaving a page is gone: it made the background dip (owner, Dec 17)
   }
 
   // inside the Orders app (shop.html#orders → #calendar …) sections switch with the same soft fade
@@ -260,6 +249,7 @@
       try { const j = await call('vote', { id: +b.dataset.v }); const r = list.find(x => x.id === +b.dataset.v); if (r) { r.voted = j.voted; r.votes += j.voted ? 1 : -1; } look(); s.textContent = j.voted ? 'Added your me too. You can close this, or send a new report if yours is different.' : 'Removed your me too.'; s.className = 's good'; window.dispatchEvent(new Event('dcb-beta-sent')); }
       catch (err) { s.textContent = err.message; s.className = 's bad'; b.disabled = false; }
     });
+    if (pre.kind) { f.kind.value = pre.kind; relabel(); }
     (pre.title ? f.what : f.title).focus();
     if (pre.title) setTimeout(look, 300);
     f.addEventListener('submit', async e => {
@@ -760,6 +750,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
   const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=98'; s.defer = true; document.head.appendChild(s);
+  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=1'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
 

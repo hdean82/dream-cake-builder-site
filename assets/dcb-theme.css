@@ -126,12 +126,13 @@ html:not(.team) [data-team]{display:none!important}
 .site-head{view-transition-name:dcb-head}
 .site-foot{view-transition-name:dcb-foot}
 ::view-transition-group(dcb-head){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,0,0,1)}
-::view-transition-old(root){animation:dcb-out .2s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:dcb-in .4s cubic-bezier(0,0,.2,1) .05s both}
+/* The old page stays solid underneath while the new one fades in on top (owner, Dec 17: fading both at once made the background go dim). */
+::view-transition-image-pair(root){isolation:auto}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:dcb-on .24s ease-out both;mix-blend-mode:normal}
+@keyframes dcb-on{from{opacity:0}}
 @keyframes dcb-out{to{opacity:0;transform:translateY(-6px)}}
 @keyframes dcb-in{from{opacity:0;transform:translateY(10px)}}
-html.dcb-fade body>main{animation:dcb-in .4s cubic-bezier(0,0,.2,1) both}
-html.dcb-leaving body>main{opacity:0;transform:translateY(-6px);transition:opacity .17s,transform .17s}
 .site-nav a,.menu-panel a,.btn{transition:background-color .15s,color .15s,border-color .15s,transform .15s}
 .menu[open] .menu-panel{animation:dcb-pop .16s ease-out}
 @keyframes dcb-pop{from{opacity:0;transform:translateY(-4px)}}

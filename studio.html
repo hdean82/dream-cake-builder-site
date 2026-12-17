@@ -353,13 +353,14 @@ html.client .float.bottom{bottom:calc(var(--rbh,150px) + 10px)}
 @view-transition{navigation:auto}
 .app>header{view-transition-name:dcb-head;background:linear-gradient(105deg,#fff6f8,#fff7ef 52%,#f5eefb)}
 ::view-transition-group(dcb-head){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,0,0,1)}
-::view-transition-old(root){animation:dcb-out .2s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:dcb-in .4s cubic-bezier(0,0,.2,1) .05s both}
+/* The old page stays solid underneath while the new one fades in on top (owner, Dec 17: fading both at once made the background go dim). */
+::view-transition-image-pair(root){isolation:auto}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:dcb-on .24s ease-out both;mix-blend-mode:normal}
+@keyframes dcb-on{from{opacity:0}}
 @keyframes dcb-out{to{opacity:0;transform:translateY(-6px)}}
 @keyframes dcb-in{from{opacity:0;transform:translateY(10px)}}
 @keyframes dcb-pop{from{opacity:0;transform:translateY(-4px)}}
-html.dcb-fade .app>:not(header){animation:dcb-in .4s cubic-bezier(0,0,.2,1) both}
-html.dcb-leaving .app>:not(header){opacity:0;transition:opacity .17s}
 .dcb-sitemenu{position:relative;display:flex!important;align-items:center;flex-shrink:0}
 .dcb-sitemenu>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 8px 4px 4px;margin-left:-4px;border-radius:11px;color:var(--ink);transition:background-color .15s}
 .dcb-sitemenu>summary::-webkit-details-marker{display:none}
@@ -709,7 +710,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m119" defer></script>
+<script src="assets/dcb-site.js?v=m120" defer></script>
 <script src="assets/dcb-canva.js?v=4" defer></script>
 <script src="assets/dcb-trial.js?v=4" defer></script>
 <script type="module">

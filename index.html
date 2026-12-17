@@ -67,7 +67,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/home/one-place-wide.webp" type="image/webp" media="(min-width:700px)"><link rel="preload" as="image" href="assets/home/one-place-phone.webp" type="image/webp" media="(max-width:699px)">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=tab2">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=tab3">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co" crossorigin>
 <style>
@@ -330,26 +330,6 @@ body.hp{background-color:#fffaf9}
 body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp .site-foot{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){.row .im img,.mbar,.faq summary::after{transition:none}}
 
-.bpop{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:#2b142455;opacity:0;transition:opacity .3s}
-.bpop.on{opacity:1}
-@media(min-width:700px){.bpop{align-items:center}}
-.bpop .card{position:relative;width:min(440px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -30px #4b103d99;transform:translateY(24px) scale(.98);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
-.bpop.on .card{transform:none}
-.bpop .top{position:relative;background:#fbe3ee url(assets/home/mascot-bg.png) center/210px auto repeat;padding:26px 24px 18px;text-align:center}
-.bpop .top img{width:86px;height:86px;animation:bphop 1.6s ease-in-out infinite}
-@keyframes bphop{50%{transform:translateY(-8px) rotate(-5deg)}}
-.bpop .stamp{position:absolute;right:16px;top:16px;background:#c12c7e;color:#fff;font-weight:700;font-size:12.5px;border-radius:999px;padding:5px 11px;transform:rotate(6deg);box-shadow:0 6px 14px -6px #c12c7e}
-.bpop .bd{padding:18px 24px 22px}
-.bpop h2{font:600 27px/1.12 Fraunces,Georgia,serif;margin:0;max-width:none;text-align:center}
-.bpop p{color:var(--muted);line-height:1.55;margin:10px 0 0;text-align:center;font-size:15.5px}
-.bpop ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px;font-size:14.5px}
-.bpop li{display:flex;gap:9px;align-items:flex-start}.bpop li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z' fill='%23f472b6'/%3E%3Cpath d='M8.2 12.4l2.6 2.6 5-5.2' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.bpop .acts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
-.bpop .acts .btn{min-height:50px;font-weight:600;justify-content:center;display:flex;align-items:center}
-.bpop .later{background:none;border:0;color:var(--muted);font:500 14.5px Inter,system-ui,sans-serif;padding:8px;cursor:pointer}
-.bpop .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffffcc;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:2}
-.bpop .stamp+.x{right:auto;left:10px}
-@media(prefers-reduced-motion:reduce){.bpop,.bpop .card{transition:none}.bpop .top img{animation:none}}
 .after .wrap{display:grid;gap:34px;align-items:center}
 @media(min-width:900px){.after .wrap{grid-template-columns:1fr 1.05fr}}
 .after .lede{max-width:46ch}
@@ -464,13 +444,16 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
     <nav class="hfeat" aria-label="What it does"><a href="#ev-design"><svg viewBox="0 0 24 24"><path d="M5 20h14M7 20v-5h10v5M9 15v-4h6v4M11 11V8h2v3M12 8V5"/></svg><b>3D Design</b><small>Show them the cake</small></a><a href="#ev-orders"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Orders &amp; Payments</b><small>Quotes and deposits</small></a><a href="#ev-menu"><svg viewBox="0 0 24 24"><path d="M6 4v7a2 2 0 0 0 2 2v7M10 4v7M8 4v7M16 20V4c-2 1-3 4-3 8h3"/></svg><b>Menu &amp; Recipes</b><small>Prices and costs</small></a><a href="#ev-money"><svg viewBox="0 0 24 24"><path d="M5 5h11a3 3 0 0 1 3 3v11H8a3 3 0 0 1-3-3zM9 9h6M9 13h4"/></svg><b>Bakery Books</b><small>Money in and out</small></a><a href="#ev-web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.500 0 17M12 3.5c-2.5 2.5-2.5 14.500 0 17"/></svg><b>Your Website</b><small>Gallery and order form</small></a><a href="#ev-help"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H11l-4 4v-4H5z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><b>AI Helpers</b><small>Piper and friends</small></a></nav>
     <div class="hcta"><a class="btn primary" href="beta#apply">★ Start Your 14 Days Free</a><a class="btn" href="pricing.html">See Pricing</a></div>
    </div>
-   <style>main>.hero.hero.hero{padding-top:32px}.hero.hero h1{margin-top:0}@media(max-width:899px){.hero.hero .wrap>div:first-child>.lede{margin-top:-12px}}@media(min-width:900px){main>.hero.hero.hero{padding-top:52px}}@media(min-width:900px){.hero .wrap{align-items:start}.hero h1{font-size:clamp(36px,4.4vw,58px);max-width:15ch}.hshot.hvid{position:sticky;top:88px;margin-top:6px}}@media(min-width:700px) and (max-width:899px){.hshot.hvid{max-width:680px}}/* 900px and up (Dec 17, owner's iPad): headline level with the video's top, buttons level with its bottom, the six links in full-width rows below */@media(min-width:900px){.hero.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto 1fr auto auto;gap:0 clamp(28px,4vw,56px)}.hero.hero .wrap>div:first-child{display:contents}.hero.hero h1{grid-area:1/1;margin-top:-.14em;font-size:clamp(34px,3.9vw,52px)}.hero.hero .wrap .lede{grid-area:2/1;margin:14px 0 0;font-size:clamp(16px,1.4vw,17.5px);line-height:1.5}.hero.hero .hcta{grid-area:3/1;margin-top:18px;align-self:end}.hero.hero .hshot.hvid{grid-area:1/2/4/3;position:relative;top:auto;margin:0;align-self:stretch}.hero.hero .hvid .ovf{width:100%;min-height:100%}.hero.hero .ovc{position:absolute;right:0;top:100%;min-height:0;margin-top:10px}.hero.hero .hfeat{grid-area:4/1/5/3;max-width:none;margin-top:62px}}@media(min-width:900px) and (max-width:1019px){.hero.hero .hcta .btn{min-height:44px;padding:0 14px;font-size:14.5px}}@media(min-width:1180px){.hero.hero .hfeat{grid-template-columns:repeat(6,1fr)}}.hvid .ovf{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid #f0d6e2;background:#fbe9f3;box-shadow:0 34px 70px -36px #4b103d77}.hvid .ovf img,.hvid .ovf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.hvid .ovf video{opacity:0;transition:opacity .3s}.hvid .ovf.on video{opacity:1}.ovc{min-height:40px;margin-top:8px;text-align:center}.ovc button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #f0cfe0;background:#fff;color:#4a0f3c;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}@media(max-width:699px){.hvid .ovf{aspect-ratio:4/5;border-radius:26px}}</style><figure class="hshot hvid"><div class="ovf" id="ovf"><picture><source media="(max-width:699px)" srcset="assets/home/one-place-phone.webp"><img src="assets/home/one-place-wide.webp" width="1600" height="900" fetchpriority="high" alt="A short video: spreadsheets, sticky notes and texts turn into one list, 3D cakes, signed quotes, kinder payment emails, pricing, receipts and a website, all in Dream Cake Builder."></picture><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div><div class="ovc"><button type="button" id="ovb" hidden>❚❚ Pause</button></div></figure><script>(function(){var f=document.getElementById('ovf'),v=f.querySelector('video'),b=document.getElementById('ovb'),c=navigator.connection||{},calm=matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData,mine=calm,got=0,seen=0;
-function lab(){b.textContent=v.paused?'▶ Play':'❚❚ Pause'}
+   <style>main>.hero.hero.hero{padding-top:32px}.hero.hero h1{margin-top:0}@media(max-width:899px){.hero.hero .wrap>div:first-child>.lede{margin-top:-12px}}@media(min-width:900px){main>.hero.hero.hero{padding-top:52px}}@media(min-width:900px){.hero .wrap{align-items:start}.hero h1{font-size:clamp(36px,4.4vw,58px);max-width:15ch}.hshot.hvid{position:sticky;top:88px;margin-top:6px}}@media(min-width:700px) and (max-width:899px){.hshot.hvid{max-width:680px}}/* 900px and up (Dec 17, owner's iPad): headline level with the video's top, buttons level with its bottom, the six links in full-width rows below */@media(min-width:900px){.hero.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto 1fr auto auto;gap:0 clamp(28px,4vw,56px)}.hero.hero .wrap>div:first-child{display:contents}.hero.hero h1{grid-area:1/1;margin-top:-.14em;font-size:clamp(34px,3.9vw,52px)}.hero.hero .wrap .lede{grid-area:2/1;margin:14px 0 0;font-size:clamp(16px,1.4vw,17.5px);line-height:1.5}.hero.hero .hcta{grid-area:3/1;margin-top:18px;align-self:end}.hero.hero .hshot.hvid{grid-area:1/2/4/3;position:relative;top:auto;margin:0;align-self:stretch}.hero.hero .hvid .ovf{width:100%;min-height:100%}.hero.hero .ovc{position:absolute;right:0;top:100%;min-height:0;margin-top:10px}.hero.hero .hfeat{grid-area:4/1/5/3;max-width:none;margin-top:62px}}@media(min-width:900px) and (max-width:1019px){.hero.hero .hcta .btn{min-height:44px;padding:0 14px;font-size:14.5px}}@media(min-width:1180px){.hero.hero .hfeat{grid-template-columns:repeat(6,1fr)}}.hvid .ovf{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid #f0d6e2;background:#fbe9f3;box-shadow:0 34px 70px -36px #4b103d77}.hvid .ovf img,.hvid .ovf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.hvid .ovf video{opacity:0;transition:opacity .3s}.hvid .ovf.on video{opacity:1}.hvid .ovf .ovl{z-index:1}.ovc{min-height:40px;margin-top:8px;text-align:center}.ovc button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #f0cfe0;background:#fff;color:#4a0f3c;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}@media(max-width:699px){.hvid .ovf{aspect-ratio:4/5;border-radius:26px}}</style><figure class="hshot hvid"><div class="ovf" id="ovf"><picture><source media="(max-width:699px)" srcset="assets/home/one-place-phone.webp"><img src="assets/home/one-place-wide.webp" width="1600" height="900" fetchpriority="high" alt="A short video: spreadsheets, sticky notes and texts turn into one list, 3D cakes, signed quotes, kinder payment emails, pricing, receipts and a website, all in Dream Cake Builder."></picture><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div><div class="ovc"><button type="button" id="ovb" hidden>❚❚ Pause</button></div></figure><script>(function(){var f=document.getElementById('ovf'),v=f.querySelector('video'),b=document.getElementById('ovb'),c=navigator.connection||{},calm=matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData,mine=calm,got=0,seen=0,alt=null;
+// iPhones and iPads in Low Power Mode refuse to start any video by themselves. A moving picture is allowed, so it plays instead (owner, Dec 17).
+function moving(){if(alt||mine||calm)return;alt=new Image();alt.alt='';alt.decoding='async';alt.className='ovl';alt.onload=function(){if(!alt||mine)return;f.appendChild(alt);b.hidden=false;lab()};alt.onerror=function(){alt=null};alt.src='assets/home/one-place-'+(matchMedia('(max-width:699px)').matches?'phone':'wide')+'-loop.webp?v=1'}
+function still(){if(alt){alt.remove();alt=null}}
+function lab(){b.textContent=v.paused&&!(alt&&alt.parentNode)?'▶ Play':'❚❚ Pause'}
 var arm=0;function retry(){arm=0;['touchend','pointerup','click','keydown'].forEach(function(n){removeEventListener(n,retry,true)});if(seen&&!mine&&v.paused)go()}
-function go(){v.muted=true;v.setAttribute('autoplay','');var p=v.play();if(p&&p.catch)p.catch(function(){b.hidden=false;lab();if(!arm){arm=1;['touchend','pointerup','click','keydown'].forEach(function(n){addEventListener(n,retry,{capture:true,once:true,passive:true})})}})}
+function go(){if(alt)return;v.muted=true;v.setAttribute('autoplay','');var p=v.play();if(p&&p.catch)p.catch(function(e){b.hidden=false;if(e&&e.name==='NotAllowedError'&&!mine){moving();return}lab();if(!arm){arm=1;['touchend','pointerup','click','keydown'].forEach(function(n){addEventListener(n,retry,{capture:true,once:true,passive:true})})}})}
 function load(){if(got)return;got=1;fetch('assets/home/one-place-'+(matchMedia('(max-width:699px)').matches?'phone':'wide')+'.mp4?v=2').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(x){v.src=URL.createObjectURL(new Blob([x],{type:'video/mp4'}));if(seen&&!mine)go();else if(!calm)v.load()}).catch(function(){got=0;b.hidden=true})}
-v.addEventListener('playing',function(){f.classList.add('on');b.hidden=false;lab()});v.addEventListener('pause',lab);
-b.addEventListener('click',function(){if(!v.src){mine=false;seen=1;load();return}if(v.paused){mine=false;go()}else{mine=true;v.pause()}});
+v.addEventListener('playing',function(){still();f.classList.add('on');b.hidden=false;lab()});v.addEventListener('pause',lab);
+b.addEventListener('click',function(){if(alt&&alt.parentNode){mine=true;still();lab();return}if(!v.src){mine=false;seen=1;load();return}if(v.paused){mine=false;go()}else{mine=true;v.pause()}});
 if(calm){b.hidden=false;b.textContent='▶ Play';return}
 if(!('IntersectionObserver'in window))return;
 new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){o.disconnect();load()}},{rootMargin:'2000px 0px'}).observe(f);
@@ -706,12 +689,6 @@ new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(!v.src
   <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
-<div class="bpop" id="bpop" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="bpopT">
- <div class="top"><span class="stamp">We need you</span><button class="x" type="button" data-bpx aria-label="Close">×</button><img src="lilac/assets/favicon.svg" alt="" width="86" height="86"></div>
- <div class="bd"><h2 id="bpopT">Calling all cake artists!</h2><p>Dream Cake Builder is open. Try all of it free for 14 days, no card needed.</p>
- <ul><li>Design real client cakes in 3D and run your orders</li><li>Your ideas help decide what we build next</li><li>A direct line to the people building it</li></ul>
- <div class="acts"><a class="btn primary" href="beta#apply" data-bpgo>Start Your 14 Days Free</a><button class="later" type="button" data-bpx>Maybe Later</button></div></div>
-</div></div>
 <nav class="mbar" id="mbar" aria-label="Quick actions"><a class="btn" href="pricing.html">See Pricing</a><a class="btn primary" href="beta#apply">★ 14 Days Free</a></nav>
 
 <script>
@@ -795,21 +772,12 @@ artistNav();
   last.after(a);last=a;a.querySelectorAll('.pair.wipe:not(.solo)').forEach(dcbWipe)});
  artistNav()}catch(_){}})();
 
-// Beta Artists: a friendly invite, once, after the visitor has had a look around
-(function(){const d=document.getElementById('bpop');if(!d)return;const K='dcb-beta-pop';let seen=0;try{seen=+localStorage.getItem(K)||0;if(localStorage.getItem('dcb-beta-code'))return}catch(e){}
- if(seen&&Date.now()-seen<14*864e5)return;if(/(?:^|; )dcb_team/.test(document.cookie))return;let shown=false,last=null;
- const close=()=>{d.classList.remove('on');setTimeout(()=>d.hidden=true,300);document.removeEventListener('keydown',key);try{localStorage.setItem(K,Date.now())}catch(e){}if(last)last.focus()};
- const key=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...d.querySelectorAll('a,button')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}};
- const show=()=>{if(shown||document.querySelector('.dcb-bugd,.hcake iframe:hover'))return;shown=true;last=document.activeElement;d.hidden=false;requestAnimationFrame(()=>d.classList.add('on'));d.querySelector('[data-bpgo]').focus({preventScroll:true});document.addEventListener('keydown',key)};
- d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-bpx]'))close();if(e.target.closest('[data-bpgo]'))try{localStorage.setItem(K,Date.now())}catch(x){}});
- setTimeout(show,9000);const r=document.getElementById('real');if(r&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();setTimeout(show,1500)}},{threshold:.5});io.observe(r)}
-})();
 // phone quick bar appears once the hero is off screen
 (function(){const m=document.getElementById('mbar'),h=document.querySelector('.hero'),f=document.getElementById('launch-list');if(!m||!h||!('IntersectionObserver'in window))return;let past=false,atEnd=false;const u=()=>m.classList.toggle('on',past&&!atEnd);
  new IntersectionObserver(([x])=>{past=!x.isIntersecting;u()}).observe(h);new IntersectionObserver(([x])=>{atEnd=x.isIntersecting;u()}).observe(f)})();
 // "Open This Cake" loads the Blush Lambeth into the Studio
 </script>
-<script src="assets/dcb-site.js?v=m119" defer></script>
+<script src="assets/dcb-site.js?v=m120" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=69">
 <script src="assets/friend-fx.js?v=fx2" defer></script></body>
 </html>

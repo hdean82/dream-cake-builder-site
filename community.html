@@ -18,7 +18,7 @@
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=tab2">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=tab3">
 <style>
 .cm{max-width:var(--max);margin:0 auto;padding:52px 16px 40px;min-width:0;width:100%;box-sizing:border-box;overflow-x:clip}@media(min-width:901px){body.dcbnav-on .cm{width:calc(100% - 230px)}}
 .cmgrid{display:block}.cmside{display:none}@media(min-width:1180px){.cm:has(.cmgrid){max-width:1420px}.cmgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}.cmside{display:flex;flex-direction:column;gap:14px;position:sticky;top:76px}}
@@ -57,6 +57,7 @@
 .post h1{font-size:24px;margin:0 0 4px}
 .post .vmeta{margin:0 0 12px}
 .vthumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:0 0 12px}.vthumbs a{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--rose-soft)}.vthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.hrt{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;min-height:32px;margin-top:4px;font:600 13px Inter,system-ui,sans-serif;color:var(--rose-ink);cursor:pointer}.hrt.on{background:var(--rose-soft);border-color:#f0b6d2}
 .replies .cmt{border-radius:0;border:0;border-top:1px solid var(--line);padding:10px 14px;background:#fff}
 .replies .cmt:first-child{border-top:0}
 .replybox{padding:10px 14px;border-top:1px solid var(--line);background:#fffafc}
@@ -143,7 +144,7 @@
 </footer>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-appnav.js?v=4" data-active="community"></script>
-<script src="assets/dcb-site.js?v=m119" defer></script>
+<script src="assets/dcb-site.js?v=m120" defer></script>
 <script src="assets/dcb-canva.js?v=4" defer></script>
 <script>
 (()=>{
@@ -219,7 +220,7 @@ async function load(reset){const f=$('list');if(!f)return;if(reset){ST.posts=[];
  try{const more=await rpc('community_feed',{p_topic:ST.view==='board'?ST.topic:null,p_kind:bd&&ST.kind?ST.kind:null,p_before:reset||!ST.posts.length?null:ST.posts[ST.posts.length-1].created_at,p_q:ST.q.trim()||null,p_mine:ST.view==='mine'});
   ST.posts=ST.posts.concat(more||[]);ST.done=(more||[]).length<30;await sign(ST.posts.map(p=>(p.images||[])[0]));draw()}catch(e){f.innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
 function row(p){const img=(p.images||[])[0],u=img&&URLS[img];
- return `<a class="thr" href="#p=${esc(p.id)}"><span class="tth" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:(p.kind==='photo'?'📷':'💬')}</span><span style="min-width:0"><b>${pinned(p)?'<span class="pin">📌 Pinned</span>':''}<span class="notc">${esc(ptitle(p))}</span></b><span class="d">${ST.view!=='board'?esc(tname(p.topic))+' · ':''}<span class="notc">${p.team?'🎂 ':''}${esc(who(p))}</span> · ${esc(ago(p.created_at))}${p.kind==='photo'&&(p.images||[]).length>1?' · '+p.images.length+' photos':''}${badges(p)}</span></span><span class="tcount"><b>${p.comments}</b> ${p.comments===1?'reply':'replies'}<br>♥ ${p.likes}</span></a>`}
+ return `<a class="thr" href="#p=${esc(p.id)}"><span class="tth" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:(p.kind==='photo'?'📷':'💬')}</span><span style="min-width:0"><b>${pinned(p)?'<span class="pin">📌 Pinned</span>':''}<span class="notc">${esc(ptitle(p))}</span></b><span class="d">${ST.view!=='board'?esc(tname(p.topic))+' · ':''}<span class="notc">${p.team?'🎂 ':''}${esc(who(p))}</span> · ${esc(ago(p.created_at))}${p.kind==='photo'&&(p.images||[]).length>1?' · '+p.images.length+' photos':''}${badges(p)}</span></span><span class="tcount"><b>${p.comments}</b> ${p.comments===1?'reply':'replies'}<br><button type="button" class="hrt${p.liked?' on':''}" data-like="${esc(p.id)}" aria-pressed="${!!p.liked}" aria-label="${p.liked?'Unlike':'Like'} this post"${p.status!=='live'?' disabled':''}>${p.liked?'♥':'♡'} ${p.likes}</button></span></a>`}
 function draw(){const f=$('list');if(!f)return;const short=ST.view==='home'&&!ST.q,list=short?ST.posts.slice(0,10):ST.posts;
  f.innerHTML=list.length?list.map(row).join('')+(!short&&!ST.done?'<div class="more"><button class="btn" data-a="more">Show More</button></div>':'')
   :`<div class="empty">${ST.q||ST.kind&&ST.view!=='home'?'Nothing matches. Try other words or a different filter.':ST.view==='mine'?'You have not posted yet.':'No posts here yet. Start the first one!'}<p style="margin:12px 0 0">${NEWB}</p></div>`}
@@ -292,6 +293,7 @@ function closeM(){if(NP&&NP.id&&$('n-title')){keepNew();if(editSig(NP)!==NP.was)
 async function report(postId,commentId){const why=prompt('What is wrong with it? (spam, rude, off-topic…)');if(why===null)return;try{await rpc('community_report',{p_post:postId||null,p_comment:commentId||null,p_reason:why.slice(0,500)});ping();toast('Thanks. Our team will take a look.')}catch(e){toast(e.message)}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-open]');if(!b)return;
+ if(b.dataset.like){e.preventDefault();e.stopPropagation();const p=ST.posts.find(x=>x.id===b.dataset.like);if(!p||b.disabled)return;const on=!p.liked,pt=()=>{b.classList.toggle('on',p.liked);b.textContent=(p.liked?'♥ ':'♡ ')+p.likes;b.setAttribute('aria-pressed',String(p.liked));b.setAttribute('aria-label',(p.liked?'Unlike':'Like')+' this post')};b.disabled=true;p.liked=on;p.likes=Math.max(0,p.likes+(on?1:-1));pt();try{p.likes=await rpc('community_like',{p_post:p.id,p_on:on})}catch(err){p.liked=!on;p.likes+=on?-1:1;toast(err.message)}b.disabled=false;pt();return}
  if(b.dataset.kind!==undefined&&b.closest('.cmbar')){ST.kind=b.dataset.kind;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));load(true);return}
  if(b.dataset.open){closeM();openPost(b.dataset.open);return}
  if(b.dataset.zoom!==undefined){zoom(+b.dataset.zoom);return}
