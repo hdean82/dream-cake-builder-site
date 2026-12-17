@@ -500,6 +500,8 @@ async function confirmView(token: string) {
     biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
     first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: await cfRev(shown),
     when: longDate(o.date), time: o.time ? t12(o.time) : "", items: cfItems(o),
+    // What the customer already told us (order form answers, arrival instructions, gate code), so the page starts filled in (Dec 17).
+    inst: o.handoff === "Delivered" ? [String(o.dlvNote || "").trim(), String(o.dlvCode || "").trim() ? `Gate or door code: ${String(o.dlvCode).trim()}` : ""].filter(Boolean).join("\n").slice(0, 400) : "",
     status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,
     // Nothing the artist typed for herself is shown: only what this customer answered here before.
     contact: { name: row.contact_name, phone: row.contact_phone, notes: row.notes }, change: row.change_note, answered: row.answered_at,
