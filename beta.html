@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}.welcome .tlist span{color:#ecd3e4!important}
+.bhero[hidden],.bexp[hidden]{display:none!important}.welcome .note a{text-decoration:underline}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Start Your 14 Days Free · Dream Cake Builder</title>
 <link rel="canonical" href="https://www.dreamcakebuilder.com/beta">
@@ -114,7 +116,6 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    <input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
    <label class="pwl" for="pw2">Type it again</label>
    <input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
-   <label class="pwshow"><input type="checkbox" id="pwShow"> Show password</label>
    <p class="note">At least 8 characters.</p>
    <button class="btn primary" type="submit">Create Password and Sign In</button>
    <p class="st" id="pwSt" role="status"></p>
@@ -122,14 +123,11 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  </section>
  <section class="welcome" id="bWelcome" hidden>
   <h2 id="bHi">You're In!</h2>
-  <p>This device is now set up. A <b>Give Feedback</b> button sits in the bottom corner of every page, including the Studio. Use it to tell us what's working well and what isn't: something confusing, broken or missing. Your <b>Feedback Board</b> shows everything that's been reported, so you can add a “me too” instead of writing it again, and follow each report from sent to done.</p>
-  <p style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:10px 14px;margin:14px 0 0"><img src="assets/friends/3d/piper_still.webp?v=3" alt="Piper, our AI helper" width="46" height="55"><span style="flex:1;min-width:0"><b style="display:block">New Here? Let Piper Show You Around.</b><span style="font-size:14px;color:var(--muted)">Piper is our AI helper. Her tour takes about a minute.</span></span><button type="button" class="btn primary sm" onclick="window.PiperHelp&&PiperHelp.tour()">Take the Tour</button></p>
-  <h3 style="margin:16px 0 6px">Your First Week: What to Try</h3>
-  <ol class="tlist"><li><b>Design a cake in the Studio</b><span>Start from a theme or a blank cake. Try tiers, colors, toppers and text.</span></li><li><b>Hand Piper a cake photo</b><span>Piper, the pink piping bag, is our AI helper. Upload a picture on the Tiers tab and she builds a 3D head start. Tell us what she got right and what she missed.</span></li><li><b>Send a design for approval</b><span>Send the link to a client, or to yourself, and tap Approve or Request Changes.</span></li><li><b>Take a cake request</b><span>Share your order form link or put it on your website, then send a test request.</span></li><li><b>Turn it into a quote and an order</b><span>Add the cake, flavors and price, then save it as an order with a deposit.</span></li><li><b>Send the quote or invoice link</b><span>See what your client sees. If you connect Square or Stripe, try a small payment.</span></li><li><b>Run a busy week</b><span>Use the Calendar and Kitchen views to plan baking and pickups.</span></li><li><b>Try every device you use</b><span>Phone, tablet and computer. Tell us where it feels slow or cramped.</span></li><li><b>Tell us what's missing</b><span>Anything you still do on paper or in another app is worth a report.</span></li></ol>
-  <h3 style="margin:16px 0 6px">Five Questions We'd Love Your Opinion On</h3>
-  <ol class="tlist"><li><b>What did you expect to find that wasn't there?</b></li><li><b>Which step felt slow or confusing?</b></li><li><b>What do you still do by hand or in another app?</b></li><li><b>Would your customers understand the quote and design approval screens?</b></li><li><b>What would make you use this for your next order?</b></li></ol>
-  <p class="note">Blunt is helpful. Send answers with the Give Feedback button. You're helping shape what gets built next.</p>
-  <div class="acts"><a class="btn primary" href="beta-board">Open Your Feedback Board</a><a class="btn" href="studio.html">Open the Studio</a><a class="btn" href="shop.html#today">Open Orders</a></div>
+  <p id="bDays">Everything is included: the Studio, Orders, your website and Piper. Your work saves to your account, so you can start on your phone and finish on your computer.</p>
+  <h3 style="margin:16px 0 6px">Start Here</h3>
+  <ol class="tlist"><li><b>Set Up Your Shop</b><span>Your business name, prices and deposit. About 10 minutes, and quotes fill themselves in after that.</span></li><li><b>Design a Cake</b><span>Start from a theme or a blank cake, or hand Piper a cake photo and she builds a 3D head start.</span></li><li><b>Send Your First Quote</b><span>Send it to yourself first. You'll see exactly what your customer sees when they approve and sign.</span></li><li><b>Share Your Order Form</b><span>Put the link in your Instagram bio or on your website, and requests land in Orders.</span></li></ol>
+  <div class="acts"><a class="btn primary" href="shop.html#today">Set Up My Shop</a><a class="btn" href="studio.html">Open the Studio</a><button type="button" class="btn" onclick="window.PiperHelp&&PiperHelp.tour()">Take the Tour</button></div>
+  <p class="note" style="margin-top:14px">Something confusing, broken or missing? The Give Feedback button is on every page, and <a href="beta-board" style="color:inherit">Your Feedback Board</a> shows what happened with each report.</p>
  </section>
  <p class="st bad" id="bErr" hidden></p>
  <section class="bhero">
@@ -175,6 +173,11 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 <script>
 (function(){const FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/beta',q=new URLSearchParams(location.search),code=(q.get('code')||'').trim().toLowerCase();
  const W=document.getElementById('bWelcome'),E=document.getElementById('bErr');
+ // Once someone is in, the sign-up pitch steps aside, and an artist on free days sees how many are left.
+ const inNow=()=>{const on=!W.hidden||!document.getElementById('bSetup').hidden;document.querySelectorAll('.bhero,.bexp').forEach(x=>x.hidden=on);document.documentElement.classList.toggle('bin',on)};
+ new MutationObserver(inNow).observe(W,{attributes:true,attributeFilter:['hidden']});new MutationObserver(inNow).observe(document.getElementById('bSetup'),{attributes:true,attributeFilter:['hidden']});
+ const days=async()=>{try{for(let i=0;i<40&&!(window.DCBAuth&&DCBAuth.rpc);i++)await new Promise(r=>setTimeout(r,150));const m=await DCBAuth.rpc('my_trial');if(m&&m.days>0){const b=document.createElement('b');b.textContent='You have '+m.days+' free day'+(m.days===1?'':'s')+'. ';document.getElementById('bDays').prepend(b)}}catch(e){}};
+ new MutationObserver((_,o)=>{if(!W.hidden){o.disconnect();days()}}).observe(W,{attributes:true,attributeFilter:['hidden']});
  if(code){fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check',code})}).then(r=>r.json()).then(j=>{
    if(j.ok){try{localStorage.setItem('dcb-beta-code',code)}catch(e){}document.getElementById('bHi').textContent=j.name?"You're in, "+j.name+"!":"You're in!";
     if(j.needs_password&&j.email){const P=document.getElementById('bSetup');document.getElementById('bSetupHi').textContent=j.name?"Welcome, "+j.name+"! Create your password":"Create your password";document.getElementById('bSetupEmail').textContent=j.email;P.hidden=false;document.getElementById('apply').hidden=true;window.dispatchEvent(new Event('dcb-beta'));setupPw(code,j.email);return}
@@ -183,7 +186,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  else{try{if(localStorage.getItem('dcb-beta-code')){W.hidden=false;document.getElementById('apply').hidden=true}}catch(e){}}
 
  function setupPw(code,email){const f=document.getElementById('pwForm'),st=document.getElementById('pwSt'),b=f.querySelector('button[type=submit]'),a=document.getElementById('pw1'),c=document.getElementById('pw2');
-  document.getElementById('pwShow').onchange=e=>{a.type=c.type=e.target.checked?'text':'password'};setTimeout(()=>a.focus(),50);
+  setTimeout(()=>a.focus(),50);
   f.addEventListener('submit',async e=>{e.preventDefault();st.className='st';
    if(a.value.length<8){st.textContent='Use at least 8 characters.';st.className='st bad';return a.focus()}
    if(a.value!==c.value){st.textContent="Those two don't match. Type it again.";st.className='st bad';return c.focus()}
@@ -209,7 +212,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 <script src="assets/dcb-auth.js" defer></script>
 <script src="assets/dcb-guard.js?v=2" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfBeta');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'beta')});</script>
-<script src="assets/dcb-site.js?v=m112" defer></script>
+<script src="assets/dcb-site.js?v=m113" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=69">
 <script src="assets/friend-fx.js?v=2" defer></script></body>
 </html>

@@ -57,6 +57,7 @@
 
     const open = P.live || (P.open !== false && new URLSearchParams(location.search).get('billtest') === '1');
     if (!open && P.days > 0 && !has) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> You can pick a plan here soon. Nothing is charged until you do.`; document.querySelector('.plans').before(n); }
+    if (!open && !(P.days > 0) && !has && mine && mine.free_trial_ended && !mine.grant) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = '<span><b>Your 14 days free have ended.</b> Your cakes, orders and customers are saved. You can pick a plan here soon. Questions? <a href="contact.html">Contact us</a>.</span>'; document.querySelector('.plans').before(n); }
     const draw = () => {
       const y = yearly();
       cards.forEach(c => {
@@ -70,7 +71,11 @@
         btn.removeAttribute('href'); btn.setAttribute('role', 'button'); btn.tabIndex = 0;
         btn.textContent = cur ? 'Your Plan' : has ? (RANK[plan] > RANK[mine.plan] ? 'Move Up to ' + NAMES[plan] : 'Switch to ' + NAMES[plan]) : P.trial ? 'Start Free Trial' : 'Choose ' + NAMES[plan];
         btn.dataset.go = cur ? 'account' : has ? 'change' : 'checkout';
-        if (!open && !cur) { btn.textContent = 'Opening Soon'; btn.setAttribute('aria-disabled', 'true'); btn.tabIndex = -1; delete btn.dataset.go; } else btn.removeAttribute('aria-disabled');
+        // Signed in but never had the free days: the button still starts them.
+        const fresh = !has && mine && mine.tier === 0 && !mine.grant && !mine.free_trial_ended && !mine.plan;
+        if (!open && fresh) { btn.textContent = 'Start Free Trial'; btn.href = 'beta#apply'; btn.removeAttribute('role'); delete btn.dataset.go; }
+        else if (!open && !cur) { btn.textContent = 'Opening Soon'; btn.setAttribute('aria-disabled', 'true'); btn.tabIndex = -1; delete btn.dataset.go; } else btn.removeAttribute('aria-disabled');
+        if (note && (has || mine && mine.free_trial_ended)) note.textContent = note.textContent.replace(/^After your 14 days free, (.)/, (m, a) => a.toUpperCase());
         if (note && plan === 'bakery' && !y) note.textContent = 'Billed monthly, per location';
       });
     };

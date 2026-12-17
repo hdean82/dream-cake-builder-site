@@ -257,6 +257,7 @@ body:has(.modal.on) .pph-greet{display:none}
       // In the Studio, let the Studio's own first-visit tour go first; Piper greets on the next page instead.
       if (inStudio && (document.querySelector('.tour') || !(localStorage.getItem('dcs-tour') || /(^|; )dcs_tour=1/.test(document.cookie)))) return;
       if (back && !back.hidden) return;
+      if (document.documentElement.classList.contains('bin')) return; // the welcome page already offers the tour
       // Never on top of something they are already doing (a setup box, a form). Try again in a little while.
       const a = document.activeElement; const busy = /^\/shop/.test(location.pathname) && !/^#?(today|help)?$/.test(location.hash); /* a new artist is often on their first quote by now */ if (busy || document.querySelector('.modal.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { setTimeout(greet, 20000); return; }
       localStorage.setItem(k, '1');
