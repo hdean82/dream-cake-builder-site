@@ -79,23 +79,24 @@ const row = (h: string, pad = "10px 24px 0") => `<tr><td style="padding:${pad};f
 function inviteEmail(name: string, code: string, trial = false) {
   const link = `${SITE}/beta?code=${code}`, f = first(name);
   const tests = `<ol style="margin:6px 0 0;padding-left:22px">${TESTS.map(([a, b]) => `<li style="margin:0 0 6px"><b>${esc(a)}.</b> ${esc(b)}</li>`).join("")}</ol>`;
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 28px/1.15 Georgia,serif">You're in the beta, ${esc(f)}!</h1></td></tr>
-${trial ? row("<b>Your 14 days free start now.</b> No card needed. Use everything, including Studio, Orders and your website. Before day 14 ends you pick a plan, and as a beta artist you keep the founding price for life.") : ""}
-${row("Thank you for helping us shape Dream Cake Builder. You're one of a small group of cake artists getting early access. Use it for real cakes, and tell us anything that's confusing, broken or missing.")}
+  const open = trial
+    ? "<b>Your 14 days free start now.</b> No card needed. Use everything, including the Studio, Orders and your website. We'll email you before day 14 so you can pick a plan. The first 50 artists to pick a plan keep the founding price for life."
+    : "<b>You have free access to everything,</b> including the Studio, Orders and your website. When you pick a plan later, you keep the founding price for life, as long as your account stays active.";
+  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 28px/1.15 Georgia,serif">Welcome, ${esc(f)}!</h1></td></tr>
+${row(open)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Create Your Password")}</td></tr>
 ${row("That button takes you to choose a password for your Dream Cake Builder account (it uses this email address). Once it's set, you're signed in and can open the Studio and Orders right away. Next time, sign in from the Account page with your email and password.")}
-${row(`<b style="color:#4b103d;font-size:17px">What to Expect</b><br>The beta runs for 30 days. After that, we'll look at where things are and decide whether to keep testing or launch. It's still being built, so things will change and sometimes break. Keep your own copy of important order details for now. Most of all, tell us what's working well and what isn't: both help. We read everything, and you'll hear back when a fix is done. As a beta artist, you keep the founding price for as long as your account stays active.`, "18px 24px 0")}
-${row(`<b style="color:#4b103d;font-size:17px">What We'd Love You to Test</b>${tests}`, "16px 24px 0")}
-${row("Open the same link once on each other phone, tablet or computer you use. A <b>Give Feedback</b> button sits in the corner of every page, including the Studio, and your <b>Beta Board</b> shows everything that's been sent and where it stands.")}
+${row(`<b style="color:#4b103d;font-size:17px">Good First Things to Try</b>${tests}`, "16px 24px 0")}
+${row("We're always improving. A <b>Give Feedback</b> button sits in the corner of every page, so tell us what works and what doesn't. We read everything. While you're getting started, keep your own copy of important order details.")}
 <tr><td style="padding:16px 24px 20px;font-size:12px;color:#8a6a80">This link is just for you, so please don't share it. Questions? Reply to this email.</td></tr>`);
-  const text = `You're in the beta, ${f}!\n\n${trial ? "Your 14 days free start now. No card needed. Before day 14 ends you pick a plan, and as a beta artist you keep the founding price for life.\n\n" : ""}Create your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nWHAT TO EXPECT\nThe beta runs for 30 days. After that, we'll look at where things are and decide whether to keep testing or launch. It's still being built, so things will change and sometimes break. Keep your own copy of important order details for now. Most of all, tell us what's working well and what isn't: both help. We read everything, and you'll hear back when a fix is done. As a beta artist, you keep the founding price for as long as your account stays active.\n\nWHAT WE'D LOVE YOU TO TEST\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nOpen the same link once on each other device you use. A "Give Feedback" button sits in the corner of every page, including the Studio, and your Beta Board shows everything that's been sent and where it stands: ${SITE}/beta-board\n\nThis link is just for you, so please don't share it.`;
+  const text = `Welcome, ${f}!\n\n${open.replace(/<[^>]+>/g, "")}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nA Give Feedback button sits in the corner of every page. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
   return { html, text };
 }
 function doneEmail(name: string, id: number, title: string, note: string) {
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">💗 Done, ${esc(first(name))}!</h1></td></tr>
 ${row(`Your report <b>#${id}: ${esc(title)}</b> is completed.`)}${note ? row(`<b>From the team:</b> ${esc(note)}`) : ""}
-<tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See Your Beta Board")}</td></tr>`);
-  return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee your Beta Board: ${SITE}/beta-board` };
+<tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See Your Feedback Board")}</td></tr>`);
+  return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee your Feedback Board: ${SITE}/beta-board` };
 }
 
 
@@ -115,7 +116,7 @@ async function inviteTester(email: string, nameIn: string, appId: number | null,
   if (appId) { await admin.from("beta_applications").update({ status: "invited", user_id: user?.id || null }).eq("id", appId); }
   await log(t!.id, "invited", trial ? "Joined with a 14-day free trial" : "Invited to the beta");
   const m = inviteEmail(t!.name || name, t!.code, trial);
-  const emailed = noSend ? false : await mail([email], trial ? "Your 14 days free start now 🎂" : "You're in the Dream Cake Builder beta 🎂", m.html, m.text, SUPPORT, "beta-invite/" + t!.id + "/" + Date.now());
+  const emailed = noSend ? false : await mail([email], trial ? "Your 14 days free start now 🎂" : "Welcome to Dream Cake Builder 🎂", m.html, m.text, SUPPORT, "beta-invite/" + t!.id + "/" + Date.now());
   return { ok: true, link: `${SITE}/beta?code=${t!.code}`, emailed } as any;
 }
 
@@ -124,8 +125,8 @@ function trialEmail(name: string, kind: "d4" | "d1" | "end") {
   const f = first(name), link = SITE + "/pricing";
   const head = kind === "end" ? `Your free 14 days ended, ${esc(f)}` : kind === "d1" ? `1 day left, ${esc(f)}` : `4 days left, ${esc(f)}`;
   const body = kind === "end"
-    ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them. As a beta artist you keep the founding price for life."
-    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and as a beta artist you keep the founding price for life.`;
+    ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them. The first 50 artists to pick a plan keep the founding price for life."
+    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days. The first 50 artists to pick a plan keep the founding price for life.`;
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">${head}</h1></td></tr>
 ${row(body)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
@@ -228,36 +229,38 @@ Deno.serve(async req => {
     if (!name) return out(400, { ok: false, error: "Add your name." });
     if (!isEmail(email)) return out(400, { ok: false, error: "Check your email address." });
     if (!business) return out(400, { ok: false, error: "Add your business name." });
-    if (!social) return out(400, { ok: false, error: "Add your Instagram or website." });
-    if (!answers.place) return out(400, { ok: false, error: "Add your city and state." });
-    if (!cakes.length) return out(400, { ok: false, error: "Pick at least one kind of cake you make." });
-    if (!answers.volume) return out(400, { ok: false, error: "Pick about how many cakes you make a month." });
-    if (!DEVICES.includes(devices)) return out(400, { ok: false, error: "Pick what you'll use it on." });
-    if (!answers.tech) return out(400, { ok: false, error: "Pick how you feel about apps." });
-    if (!answers.orders.length) return out(400, { ok: false, error: "Pick how you take orders today." });
-    if (!answers.show) return out(400, { ok: false, error: "Pick how you show clients a design today." });
-    if (!answers.wants.length) return out(400, { ok: false, error: "Pick what matters most to you in an app." });
-    if (!answers.time) return out(400, { ok: false, error: "Pick how much time you could give us each week." });
-    if (why.length < 10) return out(400, { ok: false, error: "Tell us a little about why you'd like to try it." });
     const ih = await ipHash(req);
-    if (await recent("beta_applications", ih, 60) >= 3) return out(429, { ok: false, error: "We already have your request. We'll be in touch." });
-    const { data: dup } = await admin.from("beta_applications").select("id").eq("email", email).maybeSingle();
-    if (dup) return out(200, { ok: true });
+    if (await recent("beta_applications", ih, 60) >= 3) return out(429, { ok: false, error: "That's a few sign-ups in a row. Please check your email, or try again in an hour." });
+    // Already signed up (or invited): send their way back in instead of silence, at most once an hour. The page says the same thing either way.
+    const [{ data: dup }, { data: had }] = await Promise.all([admin.from("beta_applications").select("id").eq("email", email).limit(1), admin.from("beta_testers").select("*").eq("email", email).maybeSingle()]);
+    if (dup?.length || had) {
+      if (had?.active) {
+        const { data: again } = await admin.from("beta_activity").select("id").eq("tester_id", had.id).in("kind", ["invited", "resent"]).gte("at", new Date(Date.now() - 3600e3).toISOString()).limit(1);
+        if (!again?.length) {
+          const a = await accountFor(had), link = a?.needs ? `${SITE}/beta?code=${had.code}` : `${SITE}/account`, label = a?.needs ? "Create Your Password" : "Sign In";
+          const line = a?.needs ? "Your account is ready. Choose a password and you're in." : "You already have a Dream Cake Builder account with this email. Sign in, or use Forgot Password on that page.";
+          await log(had.id, "resent", "Asked to sign up again");
+          await mail([email], "Your Dream Cake Builder account", shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">Welcome back, ${esc(first(had.name))}!</h1></td></tr>${row(line)}<tr><td style="padding:16px 24px 22px">${btn(link, label)}</td></tr>`), `${line}\n\n${link}`, SUPPORT);
+        }
+      }
+      return out(200, { ok: true });
+    }
     const { data: r, error } = await admin.from("beta_applications").insert({ name, email, business, social, cakes: cakes.join(", "), devices, why, answers, ip_hash: ih }).select("id").single();
-    if (error) return out(500, { ok: false, error: "Your request couldn't be sent. Please email " + SUPPORT + "." });
+    if (error) return out(500, { ok: false, error: "Your account couldn't be set up. Please email " + SUPPORT + "." });
     const extra = ansText(answers);
-    await mail([SUPPORT], `Beta request: ${name} (${business})`,
-      `<div style="font-family:Helvetica,Arial,sans-serif;color:#4b103d"><h2 style="font:600 20px Georgia,serif">New beta request</h2>${table([["Name", esc(name)], ["Email", esc(email)], ["Business", esc(business)], ["Instagram or website", esc(social)], ["Cakes they make", esc(cakes.join(", "))], ["Uses", esc(devices)], ...extra.map(([k, v]) => [k, esc(v)] as [string, string]), ["Why", esc(why)]])}<p style="color:#8a6a80;font-size:13px">Invite them from ${SITE}/beta-admin. Request #${r.id}.</p></div>`,
-      `New beta request\n\n${name} <${email}>\n${business}\n${social}\nCakes: ${cakes.join(", ")}\nUses: ${devices}\n${extra.map(([k, v]) => k + ": " + v).join("\n")}\nWhy: ${why}\n\nInvite them from ${SITE}/beta-admin`, email, "beta-apply/" + r.id);
+    await mail([SUPPORT], `New artist: ${name} (${business})`,
+      `<div style="font-family:Helvetica,Arial,sans-serif;color:#4b103d"><h2 style="font:600 20px Georgia,serif">New Artist on a Free Trial</h2>${table([["Name", esc(name)], ["Email", esc(email)], ["Business", esc(business)], ...(social ? [["Instagram or website", esc(social)] as [string, string]] : []), ...extra.map(([k, v]) => [k, esc(v)] as [string, string])])}<p style="color:#8a6a80;font-size:13px">Their 14 days started by themselves, so there's nothing to do. See everyone at ${SITE}/beta-admin.</p></div>`,
+      `New artist on a free trial\n\n${name} <${email}>\n${business}${social ? "\n" + social : ""}\n\nTheir 14 days started by themselves. See everyone at ${SITE}/beta-admin`, email, "beta-apply/" + r.id);
     // Open sign-up: everyone who applies gets in at once with 14 days free.
-    await inviteTester(email, name, r.id, true, false);
+    const inv = await inviteTester(email, name, r.id, true, false);
+    if (!inv.ok || !inv.emailed) return out(502, { ok: false, error: "Your account is started, but the email didn't go out. Please email " + SUPPORT + " and we'll send your link." });
     return out(200, { ok: true });
   }
 
   // ---------- tester ----------
   if (["check", "setup", "me", "board", "report", "vote", "track"].includes(action)) {
     const t = await tester(req, b);
-    if (!t) return out(403, { ok: false, error: "This beta link isn't active. Email " + SUPPORT + " and we'll sort it out." });
+    if (!t) return out(403, { ok: false, error: "This link isn't active. Email " + SUPPORT + " and we'll sort it out." });
     if (action === "check") {
       if (!t.last_seen) await log(t.id, "joined", "Opened their beta link for the first time");
       await admin.from("beta_testers").update({ last_seen: new Date().toISOString() }).eq("id", t.id);

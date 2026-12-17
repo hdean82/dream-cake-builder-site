@@ -17,6 +17,8 @@ export function checkoutPayload(customer,price,origin,opts={}){
  const sub={billing_mode:{type:'flexible'}};
  const p={mode:'subscription',customer,line_items:[line],subscription_data:sub,success_url:origin+'/account.html?billing=success#billingPanel',cancel_url:origin+'/pricing.html?billing=canceled',integration_identifier:'dcb_artist_checkout_kvprwqaz',allow_promotion_codes:true};
  if(opts.trial){sub.trial_period_days=14;sub.trial_settings={end_behavior:{missing_payment_method:'cancel'}};p.payment_method_collection='if_required';}
+ // { days } = what is left of the 14 days free they already started: the card is saved now and the first payment comes after them.
+ else if(opts.days>0){sub.trial_period_days=Math.min(14,Math.ceil(opts.days));}
  if(opts.metadata){sub.metadata=opts.metadata;}
  return p;
 }

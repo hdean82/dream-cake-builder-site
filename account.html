@@ -51,11 +51,11 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
    <a href="shop.html#calendar" data-team>Calendar</a>
    <a href="contact.html">Contact</a>
    <a href="account.html" data-acct aria-current="page">Sign In</a>
-   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+   <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct aria-current="page">Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct aria-current="page">Sign In</a><a href="index.html#launch-list">Get Email News</a></div>
   </details>
  </div>
 </header>
@@ -66,15 +66,15 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
  <div class="foot-in">
   <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made for creative cake artists.</span>
-  <nav aria-label="Footer"><a href="studio.html">Studio</a><a href="help.html">Help</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Beta Artists</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <nav aria-label="Footer"><a href="studio.html">Studio</a><a href="help.html">Help</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="beta">Free Trial</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
   <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
 
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
-<script src="assets/dcb-billing.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m111" defer></script>
+<script src="assets/dcb-billing.js?v=6" defer></script>
+<script src="assets/dcb-site.js?v=m112" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -93,7 +93,7 @@ function signedOut(){
   <p id="amsg" class="msg" role="status" aria-live="polite" hidden></p>
  </form>
  <div class="alt">${mode!=='password'?`<button class="linkbtn" data-mode="password">Sign In With a Password</button>`:`<button class="linkbtn" data-mode="code">Email Me a Code Instead</button><button class="linkbtn" data-mode="reset">Forgot Password?</button>`}</div>
- <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">New here? Dream Cake Builder is in early access. <a href="index.html#launch-list">Join the waitlist</a>.</p>`;
+ <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">New here? <a href="beta#apply">Start your 14 days free</a>, no card needed.</p>`;
 }
 function idleCard(){let v;try{v=localStorage.getItem('dcb-idle-min')}catch{}v=v===null||v===undefined?'0':v;const o=[['15','15 Minutes'],['30','30 Minutes'],['60','1 Hour'],['240','4 Hours'],['0','Never']];return `<div class="card" id="idleCard"><h2>Sign Out When Idle</h2><p class="sub">Signs this device out after no taps or typing for a while. Great for a shared iPad at the counter. You get a 1-minute warning first. This setting is just for this device.</p><div class="field" style="max-width:240px"><label for="idle-min">Sign Me Out After</label><select id="idle-min">${o.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></div><p class="msg ok" id="idleMsg" hidden>Saved for this device.</p></div>`}
 document.addEventListener('change',e=>{if(e.target.id!=='idle-min')return;try{localStorage.setItem('dcb-idle-min',e.target.value);localStorage.setItem('dcb-last-act',String(Date.now()))}catch{}const m=document.getElementById('idleMsg');if(m){m.hidden=false;setTimeout(()=>{m.hidden=true},2000)}});
@@ -127,7 +127,7 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}${idleCard()}`;
  document.getElementById('accMore')?.remove();app.after(more);
  try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="staff.html">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
- A.rpc('dcb_my_founding').then(k=>{const w=$('fbWho');if(w&&(k==='beta'||k==='first50'))w.innerHTML=`<span class="fbadge">★ ${k==='beta'?'Founding Beta Artist':'Founding Artist'}</span>`}).catch(()=>{});
+ A.rpc('dcb_my_founding').then(k=>{const w=$('fbWho');if(w&&(k==='beta'||k==='first50'))w.innerHTML=`<span class="fbadge">★ Founding Artist</span>`}).catch(()=>{});
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full access':'Studio Lite'}</b></div><div data-team><span>Orders</span><b>${a&&a.artist_cloud?'Included':'Needs artist access'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }

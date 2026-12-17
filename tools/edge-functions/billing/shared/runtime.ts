@@ -75,6 +75,12 @@ export async function billingAPI(req:Request){const origin=req.headers.get('orig
  if(!origins.has(origin))return reply({error:'Origin not allowed.'},403);if(req.method==='OPTIONS')return reply({},200,origin);if(req.method!=='POST')return reply({error:'Use POST.'},405,origin);
 try{const authorization=req.headers.get('authorization')||'';if(!authorization.startsWith('Bearer '))throw new BillingError('Sign in to manage your subscription.',401);const {admin,auth}=clients();const {data:{user},error}=await auth.auth.getUser(authorization.slice(7));if(error||!user||!user.email_confirmed_at)throw new BillingError('Sign in with a confirmed account to manage billing.',401);
 const raw=await req.text();if(raw.length>4096)throw new BillingError('Request too large.',413);let input;try{input=JSON.parse(raw);}catch{throw new BillingError('Invalid request.');}const {live,stripe,store,checked,billingCatalog,rpc}=services(admin);
+const canTest=async()=>((await checked(await admin.from('studio_access_grants').select('user_id').eq('user_id',user.id).is('expires_at',null).limit(1)))||[]).length>0;
+if(!live&&['checkout-plan','checkout','change-plan','gallery-checkout','gallery-set','printable-checkout'].includes(input.action)&&!(await canTest()))throw new BillingError('Plans open for checkout soon. Nothing was charged.',503);
+// One free trial per artist: if sign-up already started their 14 days, a plan only keeps what is left of them.
+const trialFor=async()=>{const t=await checked(await admin.from('beta_testers').select('trial_ends').eq('user_id',user.id).not('trial_ends','is',null).order('trial_ends',{ascending:false}).limit(1).maybeSingle());
+ if(t?.trial_ends)return {trial:false,days:Math.max(0,Math.ceil((Date.parse(t.trial_ends)-Date.now())/86400000))};
+ return {trial:!(await rpc('dcb_trial_used',{p_user:user.id})),days:0};};
 const printablePriceId=env(live?'DCB_PRINTABLE_LIVE_PRICE_ID':'DCB_PRINTABLE_TEST_PRICE_ID');
 if(input.action==='printable-status'){
  const active=await hasPrintableMembership({stripe,store,user,live,priceId:printablePriceId});
@@ -125,14 +131,16 @@ if(input.action==='gallery-checkout'||input.action==='gallery-set'){const priceI
   subscription_data:{metadata:{dcb_addon:'extra_gallery'}},success_url:origin+'/shop.html?gallery=added#website',cancel_url:origin+'/shop.html#website',expires_at:Math.floor(Date.now()/1000)+3600},
   {idempotencyKey:'dcb-gallery-'+live+'-'+user.id+'-'+want+'-'+Math.floor(Date.now()/600000)});
  return reply({url:safeStripeURL(session.url,'checkout')},200,origin);}
+// Until live Stripe is on, only accounts with never-ending access (the owner and the Test Client) can open a test checkout.
+// Everyone else sees Opening Soon, so nobody gets a plan with a test card (Dec 17).
 // What this person would pay for each plan, whether a founding price applies and whether the free trial is still available.
 if(input.action==='plans'){const catalog=(await store.catalog(live,true)).filter((r:any)=>NEW_PLANS.includes(r.plan_key));const list=await stripe.prices.list({active:true,limit:100});const amt=new Map(list.data.map((p:any)=>[p.id,p.unit_amount]));
- const offer=await rpc('dcb_founding_offer',{p_user:user.id});const trial=!(await rpc('dcb_trial_used',{p_user:user.id}));
+ const offer=await rpc('dcb_founding_offer',{p_user:user.id});const {trial,days}=await trialFor();
  const plans=catalog.filter((r:any)=>amt.has(r.stripe_price_id)).map((r:any)=>({plan:r.plan_key,interval:r.interval,founding:!!r.founding,amount:amt.get(r.stripe_price_id)}));
- return reply({live,offer,trial,plans},200,origin);}
+ return reply({live,open:live||await canTest(),offer,trial,days,plans},200,origin);}
 // New plan: Stripe Checkout (14 days free with no card the first time).
 if(input.action==='checkout-plan'){const plan=String(input.plan||''),interval=String(input.interval||'month');const catalog=await store.catalog(live,true);const offer=await rpc('dcb_founding_offer',{p_user:user.id});const {row,founding}=pickPrice(catalog,plan,interval,offer);
- const trial=!(await rpc('dcb_trial_used',{p_user:user.id}));const opts={trial,perLocation:plan==='bakery',locations:clampLoc(input.locations),metadata:{dcb_plan:plan,dcb_founding:founding?String(offer):''}};
+ const opts={...(await trialFor()),perLocation:plan==='bakery',locations:clampLoc(input.locations),metadata:{dcb_plan:plan,dcb_founding:founding?String(offer):''}};
  return reply(await createCheckout({stripe,store,user,priceId:row.stripe_price_id,live,origin,planKey:plan,blocksSubscription:notPrintable,makePayload:(c:string,p:string,o:string)=>checkoutPayload(c,p,o,opts)}),200,origin);}
 // Legacy: checkout by price id.
 if(input.action==='checkout'){if(typeof input.price!=='string'||!/^price_[a-zA-Z0-9_]+$/.test(input.price))throw new BillingError('Choose an available plan.');return reply(await createCheckout({stripe,store,user,priceId:input.price,live,origin,blocksSubscription:notPrintable}),200,origin);}

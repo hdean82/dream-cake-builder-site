@@ -47,12 +47,14 @@
   // ---------- Pricing page
   async function pricing() {
     const cards = [...document.querySelectorAll('.plan[data-plan]')]; if (!cards.length) return;
-    const t = await token(); if (!t) return; // signed out: keep the waitlist buttons
+    const t = await token(); if (!t) return; // signed out: keep the sign-up buttons
     let P, mine;
     try { [P, mine] = await Promise.all([api({ action: 'plans' }), myPlan()]); } catch (e) { return; }
     const yearly = () => !!document.querySelector('.bill button[data-b="y"].on');
     const has = live(mine);
-    if (!P.live) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = '<b>Test Mode.</b> Nothing is charged. Use card 4242 4242 4242 4242, any future date and any CVC.'; document.querySelector('.plans').before(n); }
+    const open = P.open !== false;
+    if (!open) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = (P.days > 0 ? `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> ` : '') + 'Choosing a plan opens soon. Nothing is charged until then.'; document.querySelector('.plans').before(n); }
+    else if (!P.live) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = '<b>Test Mode.</b> Nothing is charged. Use card 4242 4242 4242 4242, any future date and any CVC.'; document.querySelector('.plans').before(n); }
     const draw = () => {
       const y = yearly();
       cards.forEach(c => {
@@ -61,13 +63,14 @@
         const fnd = !y && P.offer && P.plans.find(x => x.plan === plan && x.interval === 'month' && x.founding);
         c.classList.remove('soon'); const soon = c.querySelector('.pop.soon'); if (soon) soon.remove();
         let fn = c.querySelector('.fnow'); if (fn) fn.remove();
-        if (fnd && reg) { price.querySelector('b').innerHTML = `<s>${money(reg.amount)}</s>${money(fnd.amount)}`; fn = document.createElement('span'); fn.className = 'fnow'; fn.textContent = P.offer === 'beta' ? 'Your founding price, for life' : 'Founding price for your first year'; price.after(fn); }
+        if (fnd && reg) { price.querySelector('b').innerHTML = `<s>${money(reg.amount)}</s>${money(fnd.amount)}`; fn = document.createElement('span'); fn.className = 'fnow'; fn.textContent = 'Your founding price, for life'; price.after(fn); }
         else if (reg) price.querySelector('b').textContent = y ? money(Math.round(reg.amount / 12)) : money(reg.amount);
         const cur = has && mine.plan === plan;
         c.classList.toggle('yours', !!cur);
         btn.removeAttribute('href'); btn.setAttribute('role', 'button'); btn.tabIndex = 0;
         btn.textContent = cur ? 'Your Plan' : has ? (RANK[plan] > RANK[mine.plan] ? 'Move Up to ' + NAMES[plan] : 'Switch to ' + NAMES[plan]) : P.trial ? 'Start Free Trial' : 'Choose ' + NAMES[plan];
         btn.dataset.go = cur ? 'account' : has ? 'change' : 'checkout';
+        if (!open && !cur) { btn.textContent = 'Opening Soon'; btn.setAttribute('aria-disabled', 'true'); btn.tabIndex = -1; delete btn.dataset.go; } else btn.removeAttribute('aria-disabled');
         if (note && plan === 'bakery' && !y) note.textContent = 'Billed monthly, per location';
       });
     };
@@ -103,15 +106,18 @@
       else if (p.status === 'past_due') { line = `Your last payment didn't go through${per}. Update your card in Manage Billing.`; chips.push('<span class="warn">Payment Due</span>'); }
       else if (p.cancel_at_end) { line = `Ends on ${day(p.period_end)}${per}. You can turn it back on in Manage Billing.`; chips.push('<span class="warn">Ending</span>'); }
       else { line = `Renews on ${day(p.period_end)}${per}.`; chips.push('<span class="ok">Active</span>'); }
+    } else if (p.grant === 'beta' && p.grant_ends) {
+      line = `Everything is on until ${day(p.grant_ends)}. Pick a plan before then so nothing pauses. You keep the rest of your free days.`;
+      chips.push('<span class="ok">Free Trial</span>');
     } else if (p.grant) {
-      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Beta artist access: everything is on during the beta. When plans open, you keep the founding price for life, as long as your account stays active.';
-      chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Beta Artist') + '</span>');
-    } else line = 'No plan yet. Every plan starts with 14 days free, no card needed.';
-    const fk = p.founding || (p.grant === 'beta' ? 'beta' : null);
-    if (fk) chips.push('<span class="fbadge">★ ' + (fk === 'beta' ? 'Founding Beta Artist' : 'Founding Artist') + '</span>');
-    const fnote = fk ? (fk === 'beta' ? 'Your founding price is yours for life' : 'Your founding price lasts for your first year') + ' as long as your account stays active. If your account is inactive for more than 30 days (for example, your plan is canceled or unpaid), the founding price and your Founding badge end for good.' : '';
+      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Everything is on. When you pick a plan, you keep the founding price for life, as long as your account stays active.';
+      chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Founding Artist') + '</span>');
+    } else line = p.free_trial_ended ? 'Your 14 days free have ended. Your cakes, orders and customers are saved and come right back when you pick a plan.' : 'No plan yet. Pick one on the Pricing page.';
+    const fk = p.founding || (p.grant === 'beta' && !p.grant_ends ? 'beta' : null);
+    if (fk) chips.push('<span class="fbadge">★ ' + 'Founding Artist' + '</span>');
+    const fnote = fk ? 'Your founding price is yours for life' + ' as long as your account stays active. If your account is inactive for more than 30 days (for example, your plan is canceled or unpaid), the founding price and your Founding badge end for good.' : '';
     if (p.test) chips.push('<span class="warn">Test Mode</span>');
-    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? 'Everything' : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${fnote ? `<div class="fnote">${esc(fnote)}</div>` : ''}${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
+    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? '14 Days Free' : 'Everything') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${fnote ? `<div class="fnote">${esc(fnote)}</div>` : ''}${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
       <div class="planbtns"><a class="btn${has ? '' : ' primary'}" href="pricing.html">${has ? 'Change Plan' : 'See Plans'}</a>${p.status ? '<button class="btn" type="button" data-billportal>Manage Billing</button>' : ''}</div></div>
       <p class="msg" id="billMsg" hidden></p>`;
     if (q.get('billing') === 'success') toast(p.status === 'trialing' ? 'Your free trial has started.' : 'Your plan is on.');

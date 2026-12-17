@@ -36,7 +36,7 @@
   {
    "id": "studio-preview",
    "q": "Can I Try The Studio Before Joining?",
-   "a": "Yes. Before launch anyone can try the Studio free for 15 minutes in their browser, with nothing to download. Beta Artists get full access while we test. Join on the Beta page.",
+   "a": "Yes. Anyone can try the Studio free for 15 minutes in their browser, with nothing to download. To use everything, start your 14 days free. No card is needed.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
@@ -46,13 +46,13 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Pricing will be announced at launch. During the beta, Beta Artists get full access while we test, and they keep the founding price for as long as their account stays active. Piper cannot quote prices or discounts, so for billing questions please send us a message on the Contact page.",
+   "a": "Your first 14 days are free, with no card needed. After that you pick a plan on the Pricing page, where the current prices are listed. The first 50 artists to pick a plan keep the founding price for life, as long as their account stays active. For billing questions, please send us a message on the Contact page.",
    "cat": "start"
   },
   {
    "id": "feedback",
    "q": "How Do I Report A Problem Or Share An Idea?",
-   "a": "Beta Artists have a Give Feedback button on every page. Tell us what is working and what is not, and follow each report on your Beta Board. Anyone can also use the Contact page.",
+   "a": "Signed-in artists have a Give Feedback button on every page. Tell us what is working and what is not, and follow each report on your Feedback Board. Anyone can also use the Contact page.",
    "cat": "start"
   },
   {
@@ -96,7 +96,7 @@
   {
    "id": "piper",
    "q": "Who Is Piper?",
-   "a": "Piper is Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She designs 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio she can change the cake on your screen when you ask. She is an AI and still in beta, so she can be wrong or miss details. In Orders, when a quote or order is open, she can see its dates, items and amounts so she can answer questions about it, but never your customer's name or contact details. She cannot change your orders or your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day. Her friends Dot, Rosie and Penny are piping bags too.",
+   "a": "Piper is Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She designs 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio she can change the cake on your screen when you ask. She is an AI and still learning, so she can be wrong or miss details. In Orders, when a quote or order is open, she can see its dates, items and amounts so she can answer questions about it, but never your customer's name or contact details. She cannot change your orders or your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day. Her friends Dot, Rosie and Penny are piping bags too.",
    "cat": "piper"
   },
   {
@@ -588,7 +588,7 @@
   {
    "id": "billing",
    "q": "I Have A Billing Or Refund Question",
-   "a": "Piper cannot see or change billing, so please send us a message on the Contact page with the email you sign in with and what happened. We reply by email, usually within 1 business day. During the beta, Beta Artists are not charged for access.",
+   "a": "Piper cannot see or change billing, so please send us a message on the Contact page with the email you sign in with and what happened. We reply by email, usually within 1 business day. You are never charged during your 14 free days.",
    "go": {
     "label": "Send Us a Message",
     "href": "/contact"
@@ -1430,7 +1430,7 @@
   {
    "id": "free-trial",
    "q": "How Does the 14 Day Free Trial Work?",
-   "a": "Join the Beta and your 14 days free start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. Pick a plan on the Pricing page any time before day 14 so nothing pauses. If the trial ends first, your cakes, orders and customers stay saved and come right back when you choose a plan. Beta artists keep the founding price for life.",
+   "a": "Tap Start Your 14 Days Free, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved and come right back when you choose a plan. The trial is once per artist.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"

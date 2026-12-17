@@ -162,11 +162,11 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
    <a href="shop.html#calendar" data-team>Calendar</a>
    <a href="contact.html">Contact</a>
    <a href="account.html" data-acct>Sign In</a>
-   <a class="btn primary sm cta" href="beta#apply">★ Join the Beta</a>
+   <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Email News</a></div>
   </details>
  </div>
 </header>
@@ -179,7 +179,7 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
 
 <script src="assets/dcb-guard.js?v=2" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfReq');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'request')});</script>
-<script src="assets/dcb-site.js?v=m111" defer></script>
+<script src="assets/dcb-site.js?v=m112" defer></script>
 <script>
 {
 const SUPABASE_URL='https://gcorvodfcxhumesttwvj.supabase.co';
@@ -402,7 +402,7 @@ document.addEventListener('submit',async e=>{
    ${row('From',[first,last].filter(Boolean).join(' '))}${row('Event',ev&&ev.name)}${row('Date',dt?new Date(dt+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'')}${row('Servings',val('f-serv'))}${A.map(a=>row(a.id==='f_time'?'Time':(info.questions||[]).find(q=>q.id===a.id)?.q||a.id,a.a)).join('')}${pics.length?row('Inspiration Photos',pics.length+' photo'+(pics.length===1?'':'s')):''}${details?`<p class="dmd">“${esc(details.slice(0,300))}”</p>`:''}
    <div class="dmbtns"><span class="dmb">Make a Quote</span><span class="dmb ghost">Reply</span></div></div>
    <p class="muted" style="font-size:14px">One tap turns it into a quote. Your customer approves and pays online, and the order lands on your calendar.</p>
-   <p><a class="btn primary" href="https://www.dreamcakebuilder.com/beta#apply" target="_top">Join as a Beta Artist</a></p></div>`;
+   <p><a class="btn primary" href="https://www.dreamcakebuilder.com/beta#apply" target="_top">Start Your 14 Days Free</a></p></div>`;
   if(!document.getElementById('demoCss')){const st=document.createElement('style');st.id='demoCss';st.textContent='.demo-done{text-align:center}.dminbox{text-align:left;margin:16px auto;max-width:440px;border:1px solid #ead7df;border-radius:12px;background:#fff;padding:12px 14px;box-shadow:0 4px 18px rgba(60,20,40,.08)}.dmh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dmh small{margin-left:auto;color:#8a6a80}.dmdot{width:8px;height:8px;border-radius:50%;background:#e44a92}.dmr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #f3e6ec;font-size:14px}.dmr span{color:#8a6a80}.dmr b{text-align:right}.dmd{font-size:14px;margin:8px 0 0;color:#4a3b40;font-style:italic}.dmbtns{display:flex;gap:6px;margin-top:10px}.dmb{flex:1;text-align:center;padding:8px;border-radius:8px;background:#c12c7e;color:#fff;font-weight:600;font-size:13.5px}.dmb.ghost{background:#fff;color:#c12c7e;border:1px solid #e3cfd8}';document.head.appendChild(st)}
   busy=false;STEP=1;sizeUp();return}
  try{

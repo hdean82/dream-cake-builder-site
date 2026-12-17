@@ -35,7 +35,7 @@
     if (!chip) { chip = document.createElement('div'); chip.className = 'dcb-pv'; chip.setAttribute('role', 'status'); document.body.appendChild(chip); }
     const m = mins();
     chip.classList.toggle('low', m <= 3);
-    chip.innerHTML = `<span class="t" title="Free preview time left">⏱ ${m} min</span><a href="beta#apply">Join</a>`;
+    chip.innerHTML = `<span class="t" title="Free preview time left">⏱ ${m} min</span><a href="beta#apply">Start Free</a>`;
   }
   function lock() {
     if (locked) return; locked = true;
