@@ -14,107 +14,131 @@
    "steps": [
     {
      "t": "Pick a Starting Point",
-     "x": "On the Tiers tab [2], tap a Starter Cake [1] to begin from a finished design, or keep the blank cake. Undo brings back anything you change.",
-     "img": "assets/guides/studio-1.webp?v=5",
-     "r": 1.25,
+     "x": "On the Tiers tab [3], tap a Starter Cake [1] to begin from a finished design, or keep the blank cake. New Cake, Themes and your Cake Box are right here [2] on a phone, and in the top bar on a computer.",
+     "img": "assets/guides/studio-1.webp?v=6",
+     "r": 1.128,
      "m": [
       [
-       4.1,
-       50.0,
-       23.6,
-       23.3
+       3.6,
+       47.9,
+       22.8,
+       22.7
       ],
       [
-       0.0,
-       26.7,
-       14.3,
-       14.9
+       3.6,
+       31.5,
+       92.8,
+       9.1
+      ],
+      [
+       0,
+       0,
+       13.5,
+       17.4
       ]
      ]
     },
     {
      "t": "Build the Tiers",
      "x": "Tap Add Tier on Top [1] for each extra tier. Tap a tier in the list, or on the cake, to set its size and shape. Sizes read top tier first, like 6\"+8\".",
-     "img": "assets/guides/studio-2.webp?v=5",
-     "r": 0.974,
+     "img": "assets/guides/studio-2.webp?v=6",
+     "r": 1.026,
      "m": [
       [
-       4.6,
-       51.4,
-       31.9,
-       9.5
+       4.1,
+       47.1,
+       32.9,
+       10.0
       ],
       [
-       4.6,
-       39.2,
-       90.8,
-       10.1
+       4.1,
+       35.5,
+       91.8,
+       10.6
       ]
      ]
     },
     {
      "t": "Frost and Pipe",
-     "x": "Open Frost & Pipe [2] and pick the Frosting Color [1] for the selected tier. Switch to Piping [3] for borders, swags and side designs.",
-     "img": "assets/guides/studio-3.webp?v=5",
-     "r": 1.081,
+     "x": "Open Frost & Pipe [2] and pick the Frosting Color [1] for the selected tier. Drip [4] has its own section. Switch to Piping [3] for borders, swags and side designs.",
+     "img": "assets/guides/studio-3.webp?v=6",
+     "r": 1.538,
      "m": [
       [
-       4.6,
-       64.4,
-       34.8,
-       4.8
+       4.1,
+       37.2,
+       91.8,
+       13.7
       ],
       [
-       14.3,
-       30.8,
-       14.3,
-       17.2
+       12.0,
+       0,
+       13.5,
+       12.7
       ],
       [
-       50.5,
-       50.1,
-       46.4,
-       7.6
+       50.0,
+       22.1,
+       47.4,
+       6.0
+      ],
+      [
+       3.6,
+       85.9,
+       92.8,
+       7.4
       ]
      ]
     },
     {
      "t": "Add Decorations",
-     "x": "On the Decor tab, tap any piece [1] to add it to the tier you're editing, then tap it on the cake to move, turn or resize it. Browse By Theme [2] or search.",
-     "img": "assets/guides/studio-4.webp?v=5",
-     "r": 1.436,
+     "x": "On the Decor tab [2], tap any piece [1] to add it, then tap it on the cake to move, turn or resize it. Candles and toppers go on the top tier by themselves. Looking for something? Type it in the Find box [3].",
+     "img": "assets/guides/studio-4.webp?v=6",
+     "r": 1.846,
      "m": [
       [
-       39.7,
-       68.0,
-       20.5,
-       14.9
+       3.6,
+       83.5,
+       22.8,
+       11.3
       ],
       [
-       42.9,
-       -14.3,
-       14.3,
-       12.9
+       37.0,
+       0,
+       13.5,
+       10.6
       ],
       [
-       4.1,
-       87.1,
-       47.0,
-       6.4
+       3.6,
+       11.3,
+       92.8,
+       6.6
       ]
      ]
     },
     {
      "t": "Send It",
-     "x": "Tap Send [1]. Send for Review gives your client a 3D link to approve or ask for changes. To Orders starts a quote with the tier sizes already filled in.",
-     "img": "assets/guides/studio-5.webp?v=5",
+     "x": "Tap Send [1]. Send to Quote [2] puts the cake on a quote for your customer to approve. Review Link [3] gives them a 3D link to approve or ask for changes.",
+     "img": "assets/guides/studio-5.webp?v=6",
      "r": 0.974,
      "m": [
       [
-       61.9,
-       2.7,
-       16.2,
-       9.0
+       61.4,
+       2.2,
+       17.2,
+       10.1
+      ],
+      [
+       40.3,
+       14.6,
+       56.4,
+       15.2
+      ],
+      [
+       40.3,
+       29.3,
+       56.4,
+       15.2
       ]
      ]
     }
@@ -134,20 +158,20 @@
     {
      "t": "Hand Piper the Photo",
      "x": "In the Studio's Tiers tab, tap Upload Cake Photo [1]. A clear, straight-on photo works best. Piper's Cake Notes [2] reopens her last read.",
-     "img": "assets/guides/piper-1.webp?v=5",
-     "r": 0.974,
+     "img": "assets/guides/piper-1.webp?v=6",
+     "r": 1.026,
      "m": [
       [
-       7.9,
-       43.2,
-       41.0,
-       13.6
+       7.4,
+       42.1,
+       42.1,
+       13.9
       ],
       [
-       51.0,
-       43.2,
-       41.0,
-       13.6
+       50.5,
+       42.1,
+       42.1,
+       13.9
       ]
      ]
     },

@@ -241,7 +241,7 @@
   {
    "id": "studio-decor",
    "q": "How Do I Add Decorations Or A Topper?",
-   "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. To move one, tap it on the cake first, then drag it. The edit bar also turns, resizes, copies, groups and deletes it. For your own topper, use Custom Topper or Charm: upload a PNG with a transparent background and enter its real size.",
+   "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. To move one, tap it on the cake first, then drag it. The edit bar also turns, resizes, copies, groups and deletes it. For your own topper, open the Images tab and use Custom Topper or Charm: upload a picture (a PNG with a clear background is best) or a .glb 3D file and enter its real size. Candles and toppers go on the top tier by themselves.",
    "go": {
     "label": "Open the Decor Tab",
     "tab": "decor"
@@ -272,7 +272,7 @@
   {
    "id": "studio-scene",
    "q": "How Do I Change The Lighting Or Background?",
-   "a": "Open the Scene tab. Realism changes the lighting with a live preview, Saved Scenes keeps your favorite lighting and table so every new cake starts the same way, and Logo Watermark puts your logo faintly behind the cake and in Photo exports.",
+   "a": "Open the Scene tab. Lighting sets the mood, Saved Scenes keeps your favorite lighting and table so every new cake starts the same way, and Logo Watermark puts your logo faintly behind the cake and in Photo exports. Shine, shadows and brightness are under More Options.",
    "go": {
     "label": "Open the Scene Tab",
     "tab": "scene"
@@ -318,7 +318,7 @@
   {
    "id": "studio-handmade",
    "q": "Why Does My Cake Look Too Perfect?",
-   "a": "Use Hand-Made Character in the Studio. It sets how much natural variation the piping and tiers have, and 0 is machine-perfect.",
+   "a": "In the Tiers tab, open More Options and use Hand-Made Character. It sets how much natural variation the piping and tiers have, and 0 is machine-perfect.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -1360,7 +1360,7 @@
   {
    "id": "studio-themes",
    "q": "Where Are The Ready-Made Cake Designs?",
-   "a": "Tap Themes at the top of the Studio (on a phone it is in the menu button). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. If your current cake has changes you haven't saved, the Studio asks to save it first.",
+   "a": "Tap Themes at the top of the Studio (on a phone it is at the top of the Tiers tab). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. If your current cake has changes you haven't saved, the Studio asks to save it first.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
