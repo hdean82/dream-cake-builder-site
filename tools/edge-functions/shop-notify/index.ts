@@ -359,10 +359,20 @@ async function sentLately(businessId: string, ref: string, tpl: string) {
   const r = await admin.from("shop_auto_sent").select("sent_at").eq("business_id", businessId).eq("order_ref", ref).eq("template", tpl).gt("sent_at", new Date(Date.now() - 14 * 864e5).toISOString()).limit(1);
   return !!(r.data && r.data.length);
 }
+// An order with no email of its own uses its customer's saved email (Dec 17: a confirm-details email had no address).
+function mailFromCustomers(d: any) {
+  const cs: any[] = Array.isArray(d?.customers) ? d.customers : [];
+  for (const o of (Array.isArray(d?.orders) ? d.orders : [])) {
+    if (!o || String(o.email || "").trim()) continue;
+    const c = o.customerId && cs.find((x: any) => x && x.id === o.customerId);
+    if (c && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || "").trim())) o.email = String(c.email).trim();
+  }
+}
 async function autoForBusiness(businessId: string, d: any, day: string, replyTo: string) {
   const st = d.settings || {};
   if (!st.autoSend) return 0;
   const orders: any[] = Array.isArray(d.orders) ? d.orders : [];
+  mailFromCustomers(d);
   const links = await linksFor(businessId);
   if (!d._slug) { const sb = await admin.from("shop_businesses").select("slug,owner_id").eq("id", businessId).maybeSingle(); d._slug = sb.data?.slug || ""; const t = sb.data ? await admin.rpc("dcb_tier_for", { p_user: sb.data.owner_id }) : null; d._reviews = (+(t?.data) || 0) >= 3; }
   const remindOn = addDaysIso(day, +st.remindDays || 3), payOn = addDaysIso(day, 3), yest = addDaysIso(day, -1);
@@ -584,6 +594,7 @@ Deno.serve(async (req) => {
       const who = await recipient(n.business_id);
       if (!who) return respond(200, { ok: true });
       if (n.status === "approved") {
+        mailFromCustomers(who.data);
         const o = (who.data?.orders || []).find((x: any) => x.id === n.order_ref);
         if (o?.email && !skipped(who.data, o, "autoinv")) {
           const links = await linksFor(n.business_id);
