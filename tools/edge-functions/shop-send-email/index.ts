@@ -83,8 +83,8 @@ Deno.serve(async (req) => {
     const auth = await user.auth.getUser(bearer.slice(7));
     const uid = auth.data.user?.id;
     if (auth.error || !uid) return respond(401, { error: "Sign in first" });
-    const access = await user.rpc("dcb_has_artist_access");
-    if (access.error || access.data !== true) return respond(403, { error: "Sending email needs an artist plan" });
+    const access = await user.rpc("dcb_has_orders_access");
+    if (access.error || access.data !== true) return respond(403, { error: "Sending email comes with Studio + Orders" });
     const biz = await admin.from("shop_businesses").select("id,name,email,bcc_me,created_at").eq("owner_id", uid).maybeSingle();
     if (biz.error) throw biz.error;
     if (!biz.data) return respond(409, { error: "Open Orders once while signed in, then try again" });

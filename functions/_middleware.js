@@ -186,9 +186,9 @@ export async function onRequest({ request, next, env }) {
       admin = !!(r && r.ok && (await r.json().catch(() => false)) === true);
     }
     const tok = await tokenFor(env);
-    // Beta artists (signed in with artist access) can open Orders and the calendar on their devices, nothing else private.
+    // Artists whose plan or free trial includes Orders (Studio + Orders and up) can open Orders and the calendar on their devices, nothing else private.
     if (!admin && token && tok) {
-      const r2 = await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/dcb_has_artist_access', {
+      const r2 = await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/dcb_has_orders_access', {
         method: 'POST', headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}'
       }).catch(() => null);
       if (r2 && r2.ok && (await r2.json().catch(() => false)) === true) {

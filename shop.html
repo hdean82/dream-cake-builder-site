@@ -1336,6 +1336,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
+<script src="assets/dcb-trial.js?v=3" defer></script>
 <script src="assets/dcb-site.js?v=m112" defer></script>
 <script src="assets/dcb-signed.js?v=2" defer></script>
 <script src="assets/dcb-canva.js?v=4" defer></script>
@@ -2087,7 +2088,7 @@ function vRequests(){
  let body="";
  if(RQ.state==="idle"||RQ.state==="loading")body=`<div class="card"><p class="hint" style="margin:0">Loading your requests…</p></div>`;
  else if(RQ.state==="signin")body=signinCard;
- else if(RQ.state==="noaccess")body=`<div class="card"><h3>The order form comes with artist access</h3><p class="hint" style="margin:0">Your account is signed in, but online orders need an artist plan.</p></div>`;
+ else if(RQ.state==="noaccess")body=`<div class="card"><h3>The Order Form Comes With Studio + Orders</h3><p class="hint" style="margin:0">Your account is signed in, but Orders is part of the Studio + Orders plan and up.</p></div>`;
  else if(RQ.state==="error")body=`<div class="card"><h3>Couldn't load requests</h3><p class="hint">${esc(RQ.err)}</p><button class="btn sm" data-a="rqReload">Try again</button></div>`;
  else{const b=RQ.biz||{},link=b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}`:"";
   const bookedOf=r=>{const em=lc(r.email),ph=String(r.phone||"").replace(/\D/g,"").slice(-10),nm=lc(r.name),c=rqMatch(r),near=o=>!r.event_date||!o.date||Math.abs(Date.parse(o.date+"T00:00")-Date.parse(r.event_date+"T00:00"))<=14*864e5;return S.orders.find(o=>o.kind==="Order"&&o.status!=="Cancelled"&&(o.requestId===r.id||(near(o)&&((em&&lc(o.email)===em)||(ph.length>=7&&String(o.phone||"").replace(/\D/g,"").endsWith(ph))||(c&&o.customerId===c.id)||(nm&&lc(o.customer)===nm)))))},rqSt=r=>r.status!=="declined"&&bookedOf(r)?"booked":r.status;RQ_NEWN=RQ.list.filter(r=>rqSt(r)==="new").length;
@@ -4209,7 +4210,7 @@ window.addEventListener("online",()=>{if(CLOUD.state==="error"){CLOUD.fails=0;CL
 function cloudChip(){const m=$("main");if(!m)return;let html="";const st=CLOUD.state;if(BOOT_WAIT&&st==="error"){const x=$("cloudChip");if(x)x.remove();return}
  if(st==="off")html=`<span class="cc">Saved on this device</span><a href="account.html?next=${encodeURIComponent("shop.html#"+route)}">Sign in to save to your account</a>`;
  else if(st==="connecting")html=`<span class="cc">Connecting to your account…</span>`;
- else if(st==="noaccess")html=`<span class="cc">Saved on this device</span><span class="note">Saving online comes with artist access</span>`;
+ else if(st==="noaccess")html=`<span class="cc">Saved on this device</span><span class="note">Saving online comes with Studio + Orders</span>`;
  else if(st==="conflict")html=`<span class="cc warn">Another device saved newer changes</span><button class="linkbtn" data-a="cloudTake">Load them</button><button class="linkbtn" data-a="cloudKeep">Keep mine</button>`;
  else if(st==="error")html=navigator.onLine===false?`<span class="cc warn">No signal. Your work is safe on this device and saves to your account when you're back</span>`:`<span class="cc warn">${CLOUD.dirty||readMeta().dirty?"Saved on this device, not in your account yet":"Can't reach your account. Showing the copy on this device"}</span><button class="linkbtn" data-a="cloudRetry">Try again</button>`;
  else html=`<span class="cc ok">${CLOUD.busy||CLOUD.dirty?"Saving…":(()=>{const n=UPF?picsWaiting():0;return n?`✓ Saved · Sending ${n} Photo${n===1?"":"s"}…`:"✓ Saved to your account"})()}</span>`;

@@ -1,16 +1,18 @@
 /* Dream Cake Studio door (Dec 17, 2026): the old 15-minute preview is gone. The Studio is part of the 14 days free.
    Signed out: asks them to start their 14 days or sign in. Signed in with no plan and no free days left: asks them to pick a plan.
+   Orders loads this too: there it asks for Studio + Orders or higher, and leaves signing in to the app itself.
    Not limited: active artists, team devices, and the customer review and demo views (view=1, ?review=, or inside a frame). */
 (() => {
   const q = new URLSearchParams(location.search);
   if (q.get('view') === '1' || q.has('review') || window.DCS_VIEWER || window.top !== window) return;
   if (/(?:^|; )dcb_team(?:_ui)?=/.test(document.cookie)) return;
+  const ORDERS = /^\/(shop|calendar)(\.html)?\/?$/i.test(location.pathname), NEED = ORDERS ? 2 : 1;
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token') || 'null'); return !!(s && (s.access_token || s.refresh_token)); } catch (e) { return false; } };
   const css = document.createElement('style');
   css.textContent = `.dcb-pvx h2,.dcb-pvx a{text-transform:none}
 .dcb-pvx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#2b1424b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .dcb-pvx .c{width:min(460px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -30px #000;font:15.5px/1.55 Inter,system-ui,sans-serif;color:#4b103d;text-align:center}
-.dcb-pvx .top{background:#fbe3ee url(assets/home/mascot-bg.png) center/210px auto repeat;padding:26px 20px 16px}.dcb-pvx .top img{width:92px;height:92px}
+.dcb-pvx .top{background:#fbe3ee url(assets/home/mascot-bg.png) center/210px auto repeat;padding:26px 20px 16px}.dcb-pvx .top img{width:92px;height:92px;display:block;margin:0 auto}
 .dcb-pvx .bd{padding:18px 24px 24px}.dcb-pvx h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0 0 8px}.dcb-pvx p{margin:0 0 6px;color:#79536e}
 .dcb-pvx .acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .dcb-pvx .acts a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid #eed3e3;color:#4b103d}
@@ -19,7 +21,8 @@
   const back = encodeURIComponent('/studio.html' + location.search);
   const SAY = {
     out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a>`],
-    none: ['Try Everything Free for 14 Days', 'Your account doesn’t have the Studio yet. Start your 14 days free, no card needed.', '<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="pricing.html">See Plans</a>'],
+    orders: ['Orders Comes With Studio + Orders', 'Your plan includes the 3D Studio. Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="studio.html">Open the Studio</a>'],
+    none: ['Try Everything Free for 14 Days', 'Your account doesn’t have a plan yet. Start your 14 days free, no card needed.', '<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="pricing.html">See Plans</a>'],
     ended: ['Your 14 Days Free Have Ended', 'Your cakes, orders and customers are saved. Pick a plan and everything comes right back.', '<a class="p" href="pricing.html">See Plans</a><a href="contact.html">Contact Us</a>']
   };
   function lock(k) {
@@ -32,11 +35,13 @@
     x.querySelector('a').focus();
   }
   async function start() {
-    if (!signedIn()) return lock('out');
+    if (!signedIn()) { if (!ORDERS) lock('out'); return; }
     // Only a clear "no access" answer locks it. A slow or failed check never does.
     try {
       for (let i = 0; i < 60 && !(window.DCBAuth && DCBAuth.rpc); i++) await new Promise(r => setTimeout(r, 250));
-      if (await DCBAuth.rpc('dcb_plan_tier') !== 0) return;
+      const t = await DCBAuth.rpc('dcb_plan_tier');
+      if (typeof t !== 'number' || t >= NEED) return;
+      if (t > 0) return lock('orders');
       const p = await DCBAuth.rpc('dcb_my_plan');
       if (p && p.tier === 0) lock(p.free_trial_ended || p.plan ? 'ended' : 'none');
     } catch (e) {}
