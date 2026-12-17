@@ -61,7 +61,7 @@
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=mascot1">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=tab1">
 <style>
 /* VOICE: the back office of Dream Cake Studio, calm and practical
    IDEA: a bakery order book with tabbed sections
@@ -1344,7 +1344,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=4" defer></script>
-<script src="assets/dcb-site.js?v=m117" defer></script>
+<script src="assets/dcb-site.js?v=m118" defer></script>
 <script src="assets/dcb-signed.js?v=2" defer></script>
 <script src="assets/dcb-canva.js?v=4" defer></script>
 
@@ -6728,7 +6728,7 @@ document.addEventListener("click",e=>{
  const a=b.dataset.a,i=+b.dataset.i,gi=+b.dataset.g,t=editType&&ptype(editType);
  if(b.type==="checkbox"||b.type==="radio"){return}
  switch(a){
-  case"go":if(b.dataset.r==="website"&&!b.closest("#main"))wsOpen("setup");if(b.dataset.r==="staffnav"){CT.tab="staff";go("counter");break}if(b.dataset.r==="new-order"){const open=()=>{OD_BASE=null;ORD_EDIT_ID=null;if(!draft||draft.id||!newStarted(draft)){const k=odTake();draft=k||blankOrder();if(k)setTimeout(()=>toast("Picked up where you left off"),300)}if(route==="new-order"){render();window.scrollTo(0,0)}else go("new-order")};if(ordDirty())askOrder(open);else open();break}go(b.dataset.r);break;
+  case"go":if(b.closest("#dialog"))closeM();/* a link inside a pop-up closes it, or the page it opens stays hidden behind */if(b.dataset.r==="website"&&!b.closest("#main"))wsOpen("setup");if(b.dataset.r==="staffnav"){CT.tab="staff";go("counter");break}if(b.dataset.r==="new-order"){const open=()=>{OD_BASE=null;ORD_EDIT_ID=null;if(!draft||draft.id||!newStarted(draft)){const k=odTake();draft=k||blankOrder();if(k)setTimeout(()=>toast("Picked up where you left off"),300)}if(route==="new-order"){render();window.scrollTo(0,0)}else go("new-order")};if(ordDirty())askOrder(open);else open();break}go(b.dataset.r);break;
   case"yearNote":yearNote(b.dataset.k);break;
   case"yearSkip":yearDone(b.dataset.k);render();toast("Skipped. It won't come back this year");break;
   case"pushOn":pushOn();break;

@@ -307,7 +307,7 @@ body:has(.modal.on) .pph-greet{display:none}
     if (view) { view.appendChild(b); ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation())); } else { b.classList.remove('st'); document.body.appendChild(b); }
     try { if (!localStorage.getItem('pph-hi')) { localStorage.setItem('pph-hi', '1'); const hi = document.createElement('i'); hi.className = 'pph-hi'; hi.textContent = 'New Here? Tap Me for a Sweet Little Tour!'; hi.style.fontStyle = 'normal'; b.appendChild(hi); setTimeout(() => hi.remove(), 7200); } } catch (e) {}
     // Phones: Piper sits in the page header beside the menu instead of floating over the page (owner, Dec 12: floating she blocked buttons and moved while scrolling).
-    const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const phone = matchMedia('(max-width:820px)').matches; const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
+    const dock = () => { if (b.classList.contains('st') && b.parentNode !== document.body) return; const nv = document.querySelector('.site-head .site-nav'), phone = matchMedia('(max-width:820px)').matches || !!nv && getComputedStyle(nv).display === 'none' && !!document.querySelector('.site-head details.menu'); const host = document.getElementById('abMenu') || document.querySelector('.site-head details.menu');
       // The menu button is last, on the right (owner, Dec 16); Piper sits just before it.
       if (phone && host && host.parentNode) { if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
       else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); }

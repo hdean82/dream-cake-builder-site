@@ -371,7 +371,7 @@
 .dcb-bpanel .bt2{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.dcb-bpanel .bt2 small{font-size:11.5px;font-weight:600;color:#8a6a80}.dcb-bpanel .bt2 b{font-weight:600;font-size:14.5px;line-height:1.3}.dcb-bpanel .bt2 span{font-size:13.5px;color:#6b4a62;overflow-wrap:anywhere}.dcb-bpanel .bt2 time{font-size:12px;color:#8a6a80}
 .dcb-bpanel .bi.new::after{content:"";position:absolute;right:10px;top:14px;width:8px;height:8px;border-radius:50%;background:#c12c7e}.dcb-bpanel .bi.new .bt2{padding-right:14px}
 .dcb-bpanel .be{padding:30px 20px;text-align:center;color:#8a6a80;font-size:14px}.dcb-bpanel .bf{border-top:1px solid #f3e0ea;padding:10px 16px;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.dcb-bpanel .bf a{color:#9a1b5f;font-weight:600}
-header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-width:860px){.head-in .dcb-bell{margin-left:auto}.head-in .dcb-bell+details.menu{margin-left:8px}}@media(prefers-reduced-motion:no-preference){.dcb-bell.ring>button svg{animation:dcbring .9s ease 1}}@keyframes dcbring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}`;
+header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-width:1019px){.head-in .dcb-bell{margin-left:auto}.head-in .dcb-bell+details.menu{margin-left:8px}}@media(prefers-reduced-motion:no-preference){.dcb-bell.ring>button svg{animation:dcbring .9s ease 1}}@keyframes dcbring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}`;
     document.head.appendChild(st);
   }
   function mount() {
@@ -759,7 +759,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=97'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=98'; s.defer = true; document.head.appendChild(s);
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
 

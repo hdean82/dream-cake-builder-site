@@ -95,9 +95,13 @@ p{margin:0}
 /* image fallback when a picture can't load (e.g. previews) */
 .ph{background:linear-gradient(135deg,#fde3f0,#efe4fb 55%,#dff3f1)}
 
-@media (max-width:860px){
+/* Tablets too (Dec 17): between 861 and 1019px the full bar ran into the logo. */
+@media (max-width:1019px){
   .site-nav{display:none}
   .menu{display:block}
+  .head-in>.dock{margin-left:auto!important}.head-in>.dcb-bell~.dock{margin-left:0!important}.head-in>.dock+.menu{margin-left:0}
+}
+@media (max-width:860px){
   /* Phones: the menu button sits on the right (owner, Dec 16; it was on the left Dec 14 to 16). */
   .site-head::after{height:37px;background-size:368px 37px}
   .foot-in .end{margin-left:0}
