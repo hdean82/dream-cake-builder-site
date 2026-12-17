@@ -120,7 +120,7 @@ export function makeSketch(env) {
 
   // ---- The thin see-through skin that carries the drawing
   function sideSkin(ts, t, quickly) {
-    const { R_at, y0, h, r } = ts, SH = shapeK(t.shape), soft = t.edge === 'soft', b = soft ? Math.min(h * .07, .32) : Math.min(h * .018, .07), lip = soft ? h * .006 : h * .004, L = .02, N = 720, cum = [0];
+    const { R_at, y0, h, r } = ts, SH = shapeK(t.shape), soft = t.edge === 'soft', b = soft ? Math.min(h * .07, .32) : Math.min(h * .018, .07), lip = soft ? h * .006 : h * .004, L = t.stencil?.pattern || t.lace?.style || t.coat?.type && t.coat.type !== 'none' ? .062 : .02 /* over stencils, lace and sugar, never under */, N = 720, cum = [0];
     const pt = i => { const a = -PI / 2 - 2 * PI * i / N, k = SH(a) * r; return [Math.cos(a) * k, Math.sin(a) * k]; }; let p0 = pt(0); for (let i = 1; i <= N; i++) { const p = pt(i); cum.push(cum[i - 1] + Math.hypot(p[0] - p0[0], p[1] - p0[1])); p0 = p; }
     const per = cum[N], bumpy = t.texture && !['none', 'smooth'].includes(t.texture) || t.fl || t.ge, /* ruffles and folds need a finer skin */ rowsN = quickly ? (bumpy ? 24 : 8) : bumpy ? 90 : 26, rows = []; for (let j = 0; j <= rowsN; j++) rows.push([r + L, .02 + (h - b - .02) * j / rowsN, (h - b) * j / rowsN]); for (let k = 1; k <= 6; k++) { const a = k / 6 * PI * .46; rows.push([r - b + Math.cos(a) * (b + L), h - b + Math.sin(a) * (b + L) + Math.sin(2 * a) * lip, h - b + Math.sin(a) * b]); }
     const M = quickly ? (bumpy ? 220 : 144) : bumpy ? (lite ? 480 : 720) : 256, pos = [], uv = [], idx = []; let seg = 0;
