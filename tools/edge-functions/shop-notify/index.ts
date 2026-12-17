@@ -6,6 +6,7 @@
 //  - POST {kind:"review", slug}   a customer left a review (newest unannounced one, within 15 minutes)
 //  - POST {kind:"ccomment", id}   someone commented on an artist's community post (emails the post's author)
 //  - POST {kind:"community"}      new community reports or first posts waiting for approval (to the site team)
+//  - POST {kind:"confirm-view", token} and {kind:"confirm-answer", token, ...}  the Confirm Your Details page (confirm.html)
 //  - POST {kind:"digest"}         daily run (scheduled): payment heads-up, Monday's week ahead,
 //                                 and automatic customer emails the artist switched on
 // Quote and request alerts can be triggered by anyone, but each answer/request is only
@@ -117,7 +118,7 @@ function vars(o: any, d: any, link: string) {
     ORDER_NUMBER: String(o.no || ""), EVENT_DATE: longDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
     DEPOSIT_DUE: money(Math.max(0, dep - t.paid)), BALANCE_DUE: money(Math.max(0, t.bal)), AMOUNT_PAID: money(t.paid),
     QUOTE_EXPIRY: +o.expiryDays > 0 ? longDate(quoteEnd(o, issued)) : "we hear from you", QUOTE_LINK: link, CANCEL_NOTE: o.cancel?.clientNote || "",
-    BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
+    CONFIRM_LINK: "", BUSINESS_NAME: st.biz || "", BUSINESS_PHONE: st.phone || "", BUSINESS_EMAIL: st.email || "", PICKUP_ADDRESS: pickup, DELIVERY_ADDRESS: String(o.address || "").trim(),
     REVIEW_LINK: d._slug && d._reviews !== false ? `${SITE}/review.html?shop=${encodeURIComponent(d._slug)}${o.customer ? "&name=" + encodeURIComponent(String(o.customer).slice(0, 60)) + (/\s/.test(firstName(o, d)) ? "&first=" + encodeURIComponent(firstName(o, d)) : "") : ""}` : "",
   } as Record<string, string>;
 }
@@ -125,7 +126,7 @@ function vars(o: any, d: any, link: string) {
 const paidLine = (l: string) => /^\s*[^:{}.]*:\s*\{\{BALANCE_DUE\}\}\s*\.?\s*$/.test(l) ? "Paid in Full ✓" : l.replace(/[A-Za-z][A-Za-z ]*balance[^:{}.]*:\s*\{\{BALANCE_DUE\}\}\.?/i, "Paid in Full ✓");
 function fillTpl(str: string, v: Record<string, string>) {
   const paid = v.BALANCE_DUE === "$0.00" && !!v.ORDER_TOTAL && v.ORDER_TOTAL !== "$0.00";
-  return String(str || "").split("\n").filter((line) => !(/\{\{QUOTE_LINK\}\}/.test(line) && !v.QUOTE_LINK) && !(/\{\{REVIEW_LINK\}\}/.test(line) && !v.REVIEW_LINK)
+  return String(str || "").split("\n").filter((line) => !(/\{\{QUOTE_LINK\}\}/.test(line) && !v.QUOTE_LINK) && !(/\{\{REVIEW_LINK\}\}/.test(line) && !v.REVIEW_LINK) && !(/\{\{CONFIRM_LINK\}\}/.test(line) && !v.CONFIRM_LINK)
       && !(/\{\{PICKUP_ADDRESS\}\}/.test(line) && !v.PICKUP_ADDRESS) && !(/\{\{DELIVERY_ADDRESS\}\}/.test(line) && !v.DELIVERY_ADDRESS)
       && !(paid && /\{\{QUOTE_LINK\}\}/.test(line) && /pay/i.test(line))
       && !(!paid && /^\s*balance due[^:]*:\s*\{\{BALANCE_DUE\}\}\s*$/i.test(line) && v.BALANCE_DUE === "$0.00"))
@@ -369,7 +370,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     if (!o?.id || !o.email || o.status === "Cancelled" || o.imported) continue;
     const v = vars(o, d, links[o.id] || "");
     // Reminders are remembered for this event date, so a moved order is reminded again. A reminder sent in the last 2 weeks under the old, date-less key still counts.
-    const DATED = ["remind", "remindDel", "payrem", "followup"];
+    const DATED = ["remind", "remindDel", "payrem", "followup", "confirm"];
     const go = async (tpl: string, pay: PayNext | null = null) => {
       if (skipped(d, o, tpl)) return false;
       if (!DATED.includes(tpl)) return autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card, o);
@@ -381,6 +382,17 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         // Delivery orders get the delivery reminder (if the artist has it); everyone else gets the pickup one.
         const del = o.handoff === "Delivered" && (d.tpls || []).some((x: any) => x.id === "remindDel");
         n += +(await go(del ? "remindDel" : "remind"));
+      }
+      // Confirm Your Details: a week before (Settings), and only while there is still time before the reminder goes out.
+      const cfBy = addDaysIso(day, Math.max(1, Math.min(30, +st.confirmDays || 7)));
+      if (o.date <= cfBy && o.date > remindOn && o.status !== "Completed" && o.handoff !== "Shipped" && !skipped(d, o, "confirm") && (d.tpls || []).some((x: any) => x.id === "confirm" && x.on !== false) && !(await sentLately(businessId, o.id, "confirm"))) {
+        const had = (await admin.from("shop_confirms").select("token,status,shown,asked_at").eq("business_id", businessId).eq("order_ref", String(o.id)).maybeSingle()).data as any;
+        // Already asked by hand in the last two weeks, or already confirmed with the same details: leave them in peace.
+        const fresh = had && (Date.parse(had.asked_at) > Date.now() - 14 * 864e5 || (had.status === "confirmed" && JSON.stringify(had.shown) === JSON.stringify(cfShown(o, d))));
+        if (!fresh) {
+          const tk = had?.token || (await admin.from("shop_confirms").insert({ business_id: businessId, order_ref: String(o.id) }).select("token").maybeSingle()).data?.token;
+          if (tk) { v.CONFIRM_LINK = `${SITE}/confirm.html?t=${tk}`; if (await go("confirm")) { n++; await admin.from("shop_confirms").update({ asked_at: new Date().toISOString() }).eq("token", tk); } v.CONFIRM_LINK = ""; }
+        }
       }
       // Final payment is due "Final Payment Due" days before the event (Settings); remind 3 days before that.
       const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : ((+o.plan || +st.instalments || 1) > 2 ? 7 : 0), finalDue = addDaysIso(o.date, -fd);
@@ -406,6 +418,57 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     }
   }
   return n;
+}
+
+// ---------- Confirm Your Details ----------
+// What the customer is asked to check, straight from the saved order. The app compares the same four things (cfNow in shop.html), so a later change shows as out of date.
+function cfShown(o: any, d: any) {
+  const st = d.settings || {}, h = o.handoff || "Collected";
+  const place = h === "Collected" ? ((o.pickupAlt && String(o.pickupAddr || "").trim()) || String(st.address || "").trim()) : String(o.address || "").trim();
+  return { date: String(o.date || ""), time: String(o.time || ""), handoff: h, place };
+}
+async function cfLoad(token: string) {
+  const row = (await admin.from("shop_confirms").select("*").eq("token", token).maybeSingle()).data as any;
+  if (!row) return null;
+  const who = await recipient(row.business_id);
+  const o = (who?.data?.orders || []).find((x: any) => String(x.id) === row.order_ref);
+  if (!who || !o) return null;
+  return { row, who, o, d: who.data, shown: cfShown(o, who.data) };
+}
+async function confirmView(token: string) {
+  const c = await cfLoad(token); if (!c) return null;
+  const { row, o, d, shown } = c, st = d.settings || {}, today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  if (!row.viewed_at) await admin.from("shop_confirms").update({ viewed_at: new Date().toISOString() }).eq("token", token);
+  const same = row.shown && JSON.stringify(row.shown) === JSON.stringify(shown), v = vars(o, d, "");
+  return {
+    biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
+    first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: JSON.stringify(shown),
+    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: (o.items || []).filter((i: any) => !i.discount && !i.rush).map((i: any) => String(i.title || i.typeName || "Cake")).slice(0, 6),
+    status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : row.status === "confirmed" && !same ? "sent" : row.status,
+    // Nothing the artist typed for herself is shown: only what this customer answered here before.
+    contact: { name: row.contact_name, phone: row.contact_phone, notes: row.notes }, change: row.change_note, answered: row.answered_at,
+  };
+}
+async function confirmAnswer(p: any) {
+  const c = await cfLoad(p.token); if (!c) return { error: "This link isn't active anymore." };
+  const { row, who, o, shown } = c, today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+  const line = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]+/g, " ").trim().slice(0, n), text = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]+/g, " ").trim().slice(0, n);
+  if (o.status === "Cancelled" || !o.date || o.date < today) return { error: "This order can't be changed here anymore. Please contact your cake artist." };
+  if (row.answers >= 15) return { error: "You've sent a lot of answers here. Please contact your cake artist directly." };
+  if (p.rev !== JSON.stringify(shown)) return { error: "stale" };
+  const name = [line(p.first, 40), line(p.last, 40)].filter(Boolean).join(" "), phone = line(p.phone, 30), notes = text(p.notes, 400), change = text(p.change, 500), ok = p.ok === true;
+  if (!ok && change.length < 3) return { error: "Tell us what needs to change." };
+  if (ok && (!name || phone.replace(/\D/g, "").length < 7)) return { error: "Add a name and phone number for that day." };
+  const now = new Date().toISOString();
+  const u = await admin.from("shop_confirms").update({ status: ok ? "confirmed" : "change", shown, contact_name: name, contact_phone: phone, notes, change_note: ok ? "" : change, answers: row.answers + 1, answered_at: now }).eq("token", p.token).eq("answers", row.answers).select("token");
+  if (u.error || !u.data?.length) return { error: "That didn't save. Please try again." };
+  // A yes waits quietly in Orders. Only a change is worth an email.
+  if (!ok && who.to && who.settings.alerts !== false) {
+    const subject = `${o.customer || "Your customer"} asked to change details on order #${o.no}`;
+    await send(who.to, subject, shell(subject, `<p style="margin:0 0 10px"><b>${esc(o.customer || "Your customer")}</b> checked the details for ${esc(longDate(o.date))} and asked for a change:</p><blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px;white-space:pre-wrap">${esc(change)}</blockquote>`, ["Open the Order", SITE + "/shop.html#today"]),
+      `${subject}:\n\n"${change}"\n\nOpen Orders: ${SITE}/shop.html#today`, `confirm/${p.token}/${row.answers + 1}`).catch(() => false);
+  }
+  return { ok: true, view: await confirmView(p.token) };
 }
 
 async function digest() {
@@ -488,6 +551,8 @@ Deno.serve(async (req) => {
       if (chk.data !== true) return respond(401, { ok: false });
       return respond(200, { ok: true, sent: await digest() });
     }
+    if (p?.kind === "confirm-view" && UUID.test(p.token || "")) { const view = await confirmView(p.token); return respond(view ? 200 : 404, view || { error: "This link isn't active anymore." }); }
+    if (p?.kind === "confirm-answer" && UUID.test(p.token || "")) { const r: any = await confirmAnswer(p); return respond(r.error ? (r.error === "stale" ? 409 : 400) : 200, r); }
     if (p?.kind === "quote" && UUID.test(p.token || "")) {
       const c = await admin.rpc("shop_claim_quote_notice", { p_token: p.token });
       const n: any = c.data;
