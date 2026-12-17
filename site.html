@@ -259,7 +259,7 @@ html.st-classic .pagehead .wrap{align-items:center}
 .annbar{background:var(--accent);color:var(--btnink);font-size:14px;text-align:center;padding:9px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.annbar a{color:var(--btnink);font-weight:700}
 .annpop{position:fixed;inset:0;z-index:80;background:rgba(30,20,24,.5);display:flex;align-items:center;justify-content:center;padding:20px}.annbox{background:var(--bg);border-radius:var(--rs);padding:26px 24px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .myord{display:flex;flex-direction:column;gap:8px;max-width:440px}.myord label{font-weight:600}.myord input{font:400 17px var(--font);padding:12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink)}.myord .btn{align-self:flex-start;margin-top:6px}.myord p{min-height:1.4em;color:var(--muted)}
-.signup{background:var(--band);padding:40px 0;border-top:1px solid var(--line)}.signup .wrap{display:grid;gap:18px;align-items:center}@media(min-width:860px){.signup .wrap{grid-template-columns:1fr 1.2fr}}
+.signup{background:var(--band);padding:40px 0;border-top:1px solid var(--line)}.signup .wrap{display:grid;gap:18px;align-items:center}.signup .wrap>*{min-width:0}.signup input{min-width:0}@media(min-width:860px){.signup .wrap{grid-template-columns:1fr 1.2fr}}
 .signup form{display:flex;flex-wrap:wrap;gap:8px}.signup input{flex:1 1 160px;font:400 16px var(--font);padding:12px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card);color:var(--ink);min-height:46px}.signup p#suM{flex-basis:100%;margin:0;color:var(--muted);min-height:1.3em}
 .preband{background:var(--band2)!important}
 .plan{display:grid;gap:14px}@media(min-width:760px){.plan{grid-template-columns:repeat(3,1fr)}}
@@ -319,6 +319,7 @@ details.pol[open] summary::after{content:"–"}
 .foot{background:var(--footbg);color:#f3e9ec;padding:44px 0 26px;font-size:15px}
 .foot a{color:#f3e9ec;text-decoration:none}
 .foot a:hover{text-decoration:underline}
+@media(max-width:700px){.foot ul a,.foot nav a,.foot li a{display:inline-block;padding:9px 0}.foot li{margin:0}}
 .foot .cols{display:grid;gap:26px}
 @media (min-width:760px){.foot .cols{grid-template-columns:1.4fr 1fr 1fr}}
 .foot h3{font-size:20px;color:#fff;margin-bottom:8px}
@@ -764,7 +765,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  else{document.title=`${name} · Custom Cakes${AREA?' in '+AREA:''}`;
   const btns=`<div class="btns">${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">See the Cakes</a>`:''}</div>`;
   const teaseFlav=menu.length?menu.slice(0,3):null,aboutPl=plainTx(about),aboutShort=aboutPl.length>320?esc(aboutPl.slice(0,aboutPl.lastIndexOf(' ',300)).trim()+'…'):linkTx(about);
-  const H_gallery=`${lib&&cats.length>1?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Browse the Cakes</h2></div><a class="link" href="${href({v:'gallery'})}">See all ${G.total.toLocaleString()}</a></div><div class="tiles">${cats.slice(0,8).map(c=>`<a class="tile" href="${href({v:'gallery',cat:c.name})}"><div class="ph">${c.cover?`<img data-cover="${esc(c.cover)}" alt="" loading="lazy" style="visibility:hidden">`:''}</div><b>${esc(c.name)}</b><small>${c.n.toLocaleString()} photos</small></a>`).join('')}</div></div></section>`
+  const H_gallery=`${lib&&cats.length>1?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Browse the Cakes</h2></div><a class="link" href="${href({v:'gallery'})}">See All ${G.total.toLocaleString()}</a></div><div class="tiles">${cats.slice(0,8).map(c=>`<a class="tile" href="${href({v:'gallery',cat:c.name})}"><div class="ph">${c.cover?`<img data-cover="${esc(c.cover)}" alt="" loading="lazy" style="visibility:hidden">`:''}</div><b>${esc(c.name)}</b><small>${c.n.toLocaleString()} photos</small></a>`).join('')}</div></div></section>`
    :hasGal?`<section class="sec"><div class="wrap"><div class="head"><div><p class="eyebrow">Gallery</p><h2>Recent Work</h2></div><a class="link" href="${href({v:'gallery'})}">See the Gallery</a></div><div class="grid" id="grid"></div></div></section>`:''}`;
   const H_about=`${about?`<section class="sec band"><div class="wrap"><div class="aboutwrap${aboutImg?' hasimg':''}">${aboutImg?`<div class="aimg"><img data-cover="${esc(aboutImg)}" alt="${esc(name)}" style="visibility:hidden"></div>`:''}<div class="aboutteaser"><p class="eyebrow">Meet the Artist</p><p>${aboutShort}</p>${aboutPl.length>320?`<a class="link" href="${href({v:'about'})}">Read My Story</a>`:''}</div></div></div></section>`:''}`;
   const mnHref=href({v:'menu'});

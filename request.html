@@ -421,7 +421,15 @@ document.addEventListener('submit',async e=>{
   try{localStorage.removeItem(DKEY())}catch{}
   track('send');STEP=1;
   const PT=BRANDED()&&info.pro&&info.form&&info.form.look||{};const go=/^https:\/\/[^\s"'<>]+$/.test(PT.redirect||'')?PT.redirect:'';
-  app.innerHTML=`<div class="done"><div class="big">${esc(PT.thanksTitle||'Request sent!')}</div><p class="muted" style="white-space:pre-wrap">${PT.thanks?esc(PT.thanks.replace(/\{name\}/g,name.split(' ')[0])):`Thank you, ${esc(name.split(' ')[0])}. ${esc(info.business)} will reply to ${esc(email)} soon.`}</p>${go?`<p><a class="btn primary" href="${esc(go)}" target="_top">Continue</a></p>`:''}</div>`;sizeUp();
+  // After sending: what they asked for, and what happens next, so nobody wonders whether it worked.
+  const sd=(WAIT?'':($('f-date')&&$('f-date').value))||'',cf=F(),sum=[sd&&new Date(sd+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}),$('f-event')&&$('f-event').selectedIndex>0?$('f-event').selectedOptions[0].text:'',$('f-serv')&&+$('f-serv').value>0?`${Math.ceil(+$('f-serv').value)} servings`:''].filter(Boolean).join(' · ');
+  app.innerHTML=`<div class="done"><div class="big">${esc(PT.thanksTitle||'Request Sent!')}</div><p class="muted" style="white-space:pre-wrap">${PT.thanks?esc(PT.thanks.replace(/\{name\}/g,name.split(' ')[0])):`Thank you, ${esc(name.split(' ')[0])}! ${esc(info.business)} has your request.`}</p>${sum?`<p class="dsum">${esc(sum)}</p>`:''}
+   <ol class="dnext"><li>A copy is on its way to <b>${esc(email)}</b>. Check your spam folder if you don't see it.</li><li>${esc(info.business)} reads it and replies with questions or a quote.</li><li>Your date is held once you accept the quote and pay any deposit${WAIT?', if a spot opens up':''}.</li></ol>
+   ${cf.phone||cf.email?`<p class="muted" style="font-size:14px">Questions? ${cf.phone?`<a href="tel:${esc(String(cf.phone).replace(/[^0-9+]/g,''))}">${esc(cf.phone)}</a>`:''}${cf.phone&&cf.email?' · ':''}${cf.email?`<a href="mailto:${esc(cf.email)}">${esc(cf.email)}</a>`:''}</p>`:''}
+   ${go?`<p><a class="btn primary" href="${esc(go)}" target="_top">Continue</a></p>`:`<p><button type="button" class="btn" id="again">Send Another Request</button></p>`}</div>`;
+  {const ag=$('again');if(ag)ag.onclick=()=>{try{localStorage.removeItem(DKEY())}catch{}location.reload()}}
+  if(!document.getElementById('doneCss')){const st=document.createElement('style');st.id='doneCss';st.textContent='.done .dsum{display:inline-block;margin:4px 0 10px;padding:6px 12px;border:1px solid var(--line,#ead7df);border-radius:10px;font-size:14px;font-weight:600}.done .dnext{text-align:left;max-width:420px;margin:6px auto 12px;padding-left:22px;font-size:14.5px;line-height:1.5}.done .dnext li{margin:4px 0}';document.head.appendChild(st)}
+  if(EMBED&&parent!==window){try{parent.postMessage({type:'dcb-form-top'},'*')}catch(e){}}else scrollTo({top:0});sizeUp();
   // Shrink the form to the thank-you card, bring it into view on the artist's site, then celebrate.
   sizeUp();if(EMBED&&parent!==window){try{parent.postMessage({type:'dcb-form-top'},'*')}catch(e){}}
   setTimeout(()=>{const d=app.querySelector('.done');try{(d||app).scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}sizeUp()},120);
