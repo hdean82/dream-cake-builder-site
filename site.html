@@ -18,7 +18,7 @@
 /* An artist's website, drawn from their Dream Cake Builder settings (Orders > Your Website).
    Several small pages (?v=gallery, ?v=flavors, ...) instead of one long page.
    Colors, fonts and corners come from their Form look (set in :root by the script below).
-   Templates (html.st-<name>): classic, editorial and soft use the artist's Form look; boutique, modern, whimsy, rustic, minimal, luxe and pastel bring their own fonts and colors (PRESET in the script). ?tpl=<name> previews one. */
+   Templates (html.st-<name>): classic, editorial and soft use the artist's Form look; boutique, modern, whimsy, rustic, minimal, luxe, pastel and the ten added Dec 17 bring their own fonts and colors (PRESET in the script). ?tpl=<name> previews one. */
 :root{--accent:#775b29;--actx:var(--accent);--inkbg:var(--ink);--ink:#33262a;--bg:#fffaf9;--font:"Inter",system-ui,sans-serif;--hfont:"Fraunces",Georgia,serif;--r:10px;
  --muted:color-mix(in srgb,var(--ink) 72%,transparent);--line:color-mix(in srgb,var(--ink) 14%,transparent);--tint:color-mix(in srgb,var(--accent) 9%,var(--bg));
  --band:var(--tint);--band2:color-mix(in srgb,var(--accent) 16%,var(--bg));--card:#fff;--rs:min(var(--r),8px);--btnink:#fff;--footbg:color-mix(in srgb,var(--ink) 92%,#000)}
@@ -56,6 +56,24 @@ html.st-pastel h1,html.st-pastel h2{font-weight:700}
 html.st-pastel .hero{background:linear-gradient(135deg,var(--band),var(--band2))}
 html.st-pastel .sec.band{background:var(--band2)}
 html.st-pastel .ctaband{background:linear-gradient(135deg,var(--band2),var(--band))}
+/* Ten more (Dec 17, owner). Each has its own fonts, colors (PRESET) and one signature detail. */
+html.st-garden .hero,html.st-garden .ctaband{background-color:var(--band);background-image:radial-gradient(60% 90% at 0 100%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(50% 80% at 100% 0,color-mix(in srgb,#d98a8f 16%,transparent),transparent 70%)}
+html.st-garden h1,html.st-garden h2{font-weight:400}
+html.st-coastal .top{border-bottom:3px solid var(--accent)}html.st-coastal .hero{background:linear-gradient(180deg,var(--band),var(--bg))}
+html.st-coastal .eyebrow,html.st-coastal .top nav a{letter-spacing:.06em}html.st-coastal .ctaband{background:var(--ink);color:#fff;--ink:#fff;--muted:#d5e2ea;--actx:#f0d9ae}
+html.st-retro h1,html.st-retro h2{font-weight:400;letter-spacing:0}html.st-retro h1{color:var(--actx);font-size:clamp(44px,7vw,78px)}
+html.st-retro .hero{background:var(--band);position:relative}html.st-retro .hero::after,html.st-retro .foot::before{content:"";display:block;height:20px;background:conic-gradient(var(--accent) 25%,#fffaf0 0 50%,var(--accent) 0 75%,#fffaf0 0) 0 0/20px 20px}html.st-retro .hero{padding-bottom:0}html.st-retro .hero .wrap{padding-bottom:44px}html.st-retro .ctaband{background:var(--band2)}
+html.st-parisian h1,html.st-parisian h2{font-weight:500;font-style:italic}html.st-parisian .top nav a,html.st-parisian .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12.5px}
+html.st-parisian .top::after,html.st-parisian .ctaband::before{content:"";display:block;height:18px;background:repeating-linear-gradient(90deg,var(--accent) 0 22px,#fffdfb 22px 44px);border-radius:0 0 4px 4px}html.st-parisian .ctaband{padding-top:0}html.st-parisian .ctaband .wrap{padding-top:46px}
+html.st-bubblegum h1,html.st-bubblegum h2,html.st-bubblegum h3{font-weight:700}html.st-bubblegum .hero{background:radial-gradient(circle at 16% 24%,#fff 0 46px,transparent 47px),radial-gradient(circle at 88% 70%,#ffffffb3 0 70px,transparent 71px),var(--band)}
+html.st-bubblegum .btn{border-radius:14px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}html.st-bubblegum .btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+html.st-cocoa{--card:#35221a}html.st-cocoa .top{background:color-mix(in srgb,var(--bg) 92%,#000)}html.st-cocoa h1,html.st-cocoa h2{font-weight:400}html.st-cocoa .hero{background:radial-gradient(80% 120% at 80% 10%,#5a3724,transparent 65%),var(--band)}html.st-cocoa .ann{color:var(--actx)}
+html.st-berry .top{background:var(--ink);--ink:#35122a;color:#fff}html.st-berry .top .brand,html.st-berry .top nav a,html.st-berry .top .mbtn{color:#fff}html.st-berry .top .mbtn{background:transparent;border-color:#ffffff66}html.st-berry .top .btn{background:#fff;color:#35122a;border-color:#fff}html.st-berry .hero{background:var(--band)}html.st-berry .ctaband{background:linear-gradient(120deg,var(--band2),var(--band))}
+html.st-citrus h1,html.st-citrus h2{font-weight:700;letter-spacing:-.02em}html.st-citrus .hero{background:radial-gradient(circle at 94% 8%,#ffcf4a 0 92px,#ffe08a 93px 108px,transparent 109px),var(--band)}html.st-citrus .ctaband{background:var(--band2)}
+html.st-marble h1,html.st-marble h2{font-weight:500;letter-spacing:.04em}html.st-marble .hero,html.st-marble .pagehead,html.st-marble .ctaband{background:linear-gradient(115deg,transparent 41%,#b9b6b2 41.4%,transparent 42.6%),linear-gradient(104deg,transparent 66%,#cfcbc6 66.5%,transparent 68%),linear-gradient(128deg,transparent 20%,#d9d6d2 20.6%,transparent 22%),linear-gradient(160deg,#fff,#f1f0ee 55%,#fafafa)}html.st-marble .top{border-bottom:1px solid #cdb98f}
+html.st-vintage h1,html.st-vintage h2{font-weight:400}html.st-vintage .hero{background:var(--band);padding-bottom:40px}html.st-vintage .ctaband{background:var(--band2)}
+html.st-vintage .hero+.sec,html.st-vintage .pagehead+.sec{border-top:0;position:relative}html.st-vintage .hero+.sec::before,html.st-vintage .pagehead+.sec::before{content:"";position:absolute;left:0;right:0;top:-1px;height:16px;background:radial-gradient(circle at 16px 0,var(--band) 0 15px,transparent 16px) 0 0/32px 16px repeat-x}
+html.st-garden .sec,html.st-bubblegum .sec,html.st-cocoa .sec,html.st-citrus .sec,html.st-vintage .sec,html.st-berry .sec{border-top:0}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--font);font-size:17px;line-height:1.6;color:var(--ink);background:var(--bg)}
@@ -511,7 +529,9 @@ const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
 const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 // Links inside the website: /?v=gallery on an own address, ?shop=name&v=gallery on ours.
 const TPLQ=(new URLSearchParams(location.search).get('tpl')||'').replace(/[^a-z]/g,'').slice(0,12);
-const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
+// Template viewer (site-templates.html): ?tpl shows a template, o= tries other choices with it, own=1 keeps the artist's own colors and fonts.
+const OPTQ=TPLQ?(new URLSearchParams(location.search).get('o')||'').replace(/[^A-Za-z0-9:~# ]/g,'').slice(0,300):'',OWNQ=TPLQ&&new URLSearchParams(location.search).get('own')==='1';
+const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);if(OPTQ)s.set('o',OPTQ);if(OWNQ)s.set('own','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
 function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="https://www.dreamcakebuilder.com/">Go to Dream Cake Builder</a>`}</div>`}
 
 // Policy text is the artist's own rich text: keep plain formatting tags only.
@@ -519,8 +539,8 @@ const OK={B:1,I:1,U:1,STRONG:1,EM:1,BR:1,DIV:1,P:1,UL:1,OL:1,LI:1};
 function clean(node,into){node.childNodes.forEach(n=>{if(n.nodeType===3)into.appendChild(document.createTextNode(n.nodeValue));else if(n.nodeType===1){if(OK[n.tagName]){const el=document.createElement(n.tagName);into.appendChild(el);clean(n,el)}else if(n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')clean(n,into)}})}
 function richHtml(h){const d=document.createElement('div');clean(new DOMParser().parseFromString(String(h||''),'text/html').body,d);return d.innerHTML}
 
-// The ten templates. Classic, Editorial and Soft dress in the artist's own Form look; the others bring their own fonts and colors.
-const TEMPLATES=['boutique','classic','editorial','soft','modern','whimsy','rustic','minimal','luxe','pastel'];
+// The twenty templates. Classic, Editorial and Soft dress in the artist's own Form look; the others bring their own fonts and colors.
+const TEMPLATES=['boutique','classic','editorial','soft','modern','whimsy','rustic','minimal','luxe','pastel','garden','coastal','retro','parisian','bubblegum','cocoa','berry','citrus','marble','vintage'];
 const PRESET={
  boutique:{font:'Jost',hfont:'Cormorant Garamond',accent:'#775b29',ink:'#33262a',bg:'#fffaf9',band:'#fdf1f3',band2:'#f7d9de',r:'4px',btn:'outline'},
  modern:{font:'Inter',hfont:'Inter',accent:'#c61c59',ink:'#111111',bg:'#ffffff',band:'#f4f4f4',band2:'#ffe3ee',r:'0px'},
@@ -528,7 +548,19 @@ const PRESET={
  rustic:{font:'Source Sans 3',hfont:'Playfair Display',accent:'#7d5436',ink:'#3b2f26',bg:'#faf6ef',band:'#f1e8da',band2:'#e8d8c0',r:'2px'},
  minimal:{font:'Inter',hfont:'Inter',accent:'#1d1d1f',ink:'#1d1d1f',bg:'#ffffff',band:'#ffffff',band2:'#f6f6f6',r:'0px'},
  luxe:{font:'Montserrat',hfont:'Cormorant Garamond',accent:'#d4af6a',ink:'#f4ece6',bg:'#1c1618',band:'#241d20',band2:'#2d2427',r:'2px',btnink:'#1c1618',foot:'#120e0f'},
- pastel:{font:'Quicksand',hfont:'Quicksand',accent:'#8f46c3',ink:'#4a3a4f',bg:'#fff9fb',band:'#f3eaff',band2:'#d9f5ec',r:'14px'}};
+ pastel:{font:'Quicksand',hfont:'Quicksand',accent:'#8f46c3',ink:'#4a3a4f',bg:'#fff9fb',band:'#f3eaff',band2:'#d9f5ec',r:'14px'},
+ garden:{font:'Lato',hfont:'Marcellus',accent:'#5c7148',ink:'#2f3a2a',bg:'#fcfbf6',band:'#eef2e6',band2:'#dde6cf',r:'12px'},
+ coastal:{font:'Josefin Sans',hfont:'Libre Baskerville',accent:'#1f5c7a',ink:'#17324a',bg:'#fbfdfe',band:'#e6f1f5',band2:'#f3e6cf',r:'4px'},
+ retro:{font:'Work Sans',hfont:'Lobster',accent:'#c8352b',ink:'#3a2320',bg:'#fffaf0',band:'#fdeccb',band2:'#bfe3dc',r:'8px'},
+ parisian:{font:'Montserrat',hfont:'Playfair Display',accent:'#9a4f5c',ink:'#2b2226',bg:'#fffdfb',band:'#f9ecec',band2:'#efd9da',r:'0px',btn:'outline'},
+ bubblegum:{font:'Nunito',hfont:'Baloo 2',accent:'#d6247f',ink:'#4a1237',bg:'#fff5fa',band:'#ffd9ea',band2:'#ffc2de',r:'24px'},
+ cocoa:{font:'Lato',hfont:'DM Serif Display',accent:'#e0a66a',ink:'#f6ebe0',bg:'#2a1a14',band:'#35221a',band2:'#432c21',r:'6px',btnink:'#2a1a14',foot:'#1c110d'},
+ berry:{font:'Poppins',hfont:'Fraunces',accent:'#8c1d4f',ink:'#35122a',bg:'#fdf8fa',band:'#f3e2ec',band2:'#e6c9dc',r:'10px',foot:'#35122a'},
+ citrus:{font:'Outfit',hfont:'Outfit',accent:'#b84a08',ink:'#2d3220',bg:'#fffdf5',band:'#fff0b8',band2:'#dcefc2',r:'18px'},
+ marble:{font:'Raleway',hfont:'Cinzel',accent:'#80632f',ink:'#26262a',bg:'#ffffff',band:'#f1f1f2',band2:'#e5e4e2',r:'0px',btn:'outline'},
+ vintage:{font:'Lora',hfont:'Abril Fatface',accent:'#3f6f86',ink:'#2c3540',bg:'#fffdf8',band:'#dfeef2',band2:'#f8dfe0',r:'14px'}};
+// Where each template puts its photos when the artist has not picked an arrangement.
+const HERO_OF={classic:'center',minimal:'center',editorial:'right',garden:'arch',coastal:'split',retro:'card',parisian:'center',bubblegum:'circle',cocoa:'right',berry:'left',citrus:'strip',marble:'boxed',vintage:'mosaic'};
 function look(L,P,O){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
  if(P)L={font:P.font,hfont:P.hfont,accent:P.accent,ink:P.ink,bg:P.bg,btnStyle:P.btn||'solid',corner:'x'};
  let f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;
@@ -563,6 +595,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const [S,F,PF,RV,PO,GL,GIFTON,PRELEFT]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug}),rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:0,p_limit:24}),rpc('shop_site_gift',{p_slug:slug}),rpc('shop_preorder_left',{p_slug:slug})]);
  if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting):msg('Website Not Found','Check the link you were given.');
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
+ if(TPLQ&&QP.has('o')){if(!OWNQ){const side=C.lay&&C.lay.side;C.font='';C.hfont='';C.hero='';C.col={};C.lay=side?{side}:{}}C.lay=Object.assign({},C.lay);OPTQ.split('~').forEach(p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(i<1||!v)return;if(k==='hero')C.hero=v;else if(k==='hf')C.hfont=v;else if(k==='bf')C.font=v;else if(k==='color'){if(/^#[0-9a-f]{6}$/i.test(v))C.col=Object.assign({},C.col,{accent:v})}else if(['head','gal','btn','corner','pat','hph','aph'].includes(k))C.lay[k]=v})}
  if(!OWN&&C.iconImg){const li=document.querySelector('link[rel="icon"]');if(li){li.removeAttribute('type');li.href='/site-icon?shop='+encodeURIComponent(slug)}}
  const tq=String(QP.get('tpl')||(DEMO&&DS.tpl)||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
  document.documentElement.classList.add('st-'+style);
@@ -598,7 +631,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const fix=(sel,b)=>{const k=best(b),c=mx(b,W,lm(b)<.3?.08:.5);return `${sel}{--ink:${st(k)};--muted:${cn(mx(b,k,.78),b)<4?st(k):`color-mix(in srgb,${st(k)} 78%,transparent)`};--line:color-mix(in srgb,${st(k)} 18%,transparent);--card:${st(c)};--bg:${st(c)};--actx:${st(word(A,k,[b,c]))};color:${st(k)}}`};
   const sx=document.createElement('style');sx.textContent=(bad1?fix('html:not(.st-minimal) .sec.band,.signup,html:not(.st-minimal) .pagehead,html.st-soft .hero,html.st-boutique .hero,html.st-luxe .hero,html.st-rustic .hero',b1):'')+(bad2?fix('html:not(.st-modern):not(.st-minimal) .ctaband,html:not(.st-modern):not(.st-minimal) .ann',b2):'');if(sx.textContent)document.head.appendChild(sx);pr.remove()}
  const HX={fullscreen:'full',slide:'full',video:'full'};
- const heroMode=['mosaic','right','left','full','center','text','fullscreen','slide','split','video','arch','circle','card','strip','boxed'].includes(C.hero)?C.hero:({classic:'center',minimal:'center',editorial:'right'})[style]||'mosaic';
+ const heroMode=['mosaic','right','left','full','center','text','fullscreen','slide','split','video','arch','circle','card','strip','boxed'].includes(C.hero)?C.hero:HERO_OF[style]||'mosaic';
  document.documentElement.classList.add('hr-'+heroMode);if(HX[heroMode])document.documentElement.classList.add('hr-'+HX[heroMode]);
  const LOGO=/^[0-9a-f-]{36}\/portfolio\/site-logo-[0-9a-z-]+\.png$/.test(C.logoImg||'')?C.logoImg:'',heroImg=String(C.heroImg||''),aboutImg=String(C.aboutImg||'');
  const name=S.business||'Custom Cakes',logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
@@ -666,7 +699,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   .filter(x=>x[2]);
  const linkHtml=L=>L.map(([k,t])=>k==='flavors'&&fpI>=0?`<a href="${href({page:fpI+1})}"${pg===pages[fpI]?' aria-current="page"':''}>${esc(pages[fpI].t)}</a>`:`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
   .concat(pages.map((g,i)=>g.menu!==false&&i!==fpI?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'')).join('');
- const links=linkHtml(LINKS.filter(x=>!x[3])),allLinks=linkHtml(LINKS);
+ // Pages that normally live in the menu button and footer can be moved up into the menu bar (Your Website, Pages).
+ const TOPB=Array.isArray(C.top)?C.top:[],links=linkHtml(LINKS.filter(x=>!x[3]||TOPB.includes(x[0]))),allLinks=linkHtml(LINKS);
  const menuIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
  const annGo=ann&&ann.go&&(VIEWS[ann.go]||(ann.go==='flavors'&&fpI>=0))?(ann.go==='flavors'?fvHref:href({v:ann.go})):'';
  // Menu side (owner, Dec 16): right unless the artist picks left (site.lay.side).
@@ -1055,7 +1089,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
 .demopanel .row{display:flex;gap:6px;margin-top:12px}.demopanel .row button{flex:1;padding:8px;border-radius:8px;border:1px solid #e3cfd8;background:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
 .demoform{padding:28px 22px;border:1px dashed var(--line,#e3cfd8);border-radius:var(--rs,8px);text-align:center;background:var(--card,#fff)}.demoform h3{font-family:var(--hfont);font-size:26px;margin:4px 0 8px}.demoform p{max-width:520px;margin:0 auto 16px}
 @media(max-width:600px){.demobar{flex-wrap:nowrap;gap:6px;padding:6px 6px 6px 10px;bottom:8px;font-size:12px}.demobar span.t b{display:block}.demobar span.t span{display:none}.demobar a,.demobar button{padding:7px 9px;font-size:12px;white-space:nowrap}}`;document.head.appendChild(st);
- const TN={boutique:'Boutique (Blush & Gold)',classic:'Classic',editorial:'Editorial (Big Photo)',soft:'Soft (Tinted Bands)',modern:'Modern (Bold & Bright)',whimsy:'Whimsy (Sprinkles)',rustic:'Rustic (Warm & Cozy)',minimal:'Minimal (Clean & Quiet)',luxe:'Luxe (Black & Gold)',pastel:'Pastel (Candy Colors)'};
+ const TN={boutique:'Boutique (Blush & Gold)',classic:'Classic',editorial:'Editorial (Big Photo)',soft:'Soft (Tinted Bands)',modern:'Modern (Bold & Bright)',whimsy:'Whimsy (Sprinkles)',rustic:'Rustic (Warm & Cozy)',minimal:'Minimal (Clean & Quiet)',luxe:'Luxe (Black & Gold)',pastel:'Pastel (Candy Colors)',garden:'Garden (Sage & Petals)',coastal:'Coastal (Navy & Sand)',retro:'Retro (Diner Checks)',parisian:'Parisian (Awning Stripes)',bubblegum:'Bubblegum (Bold Pink)',cocoa:'Cocoa (Chocolate & Caramel)',berry:'Berry (Plum & Raspberry)',citrus:'Citrus (Lemon & Orange)',marble:'Marble (White & Gold)',vintage:'Vintage (Piped Scallops)'};
  const HM=[['','Template Default'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Full Photo'],['center','Centered Words'],['mosaic','Photo Collage'],['text','Words Only'],['fullscreen','Full-Screen Photo'],['slide','Photo Slideshow'],['split','Split Screen'],['arch','Arch Window'],['circle','Circle Photo'],['card','Photo with Card'],['strip','Photo Strip'],['boxed','Centered Box']];
  const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','DM Serif Display','Great Vibes','Pacifico','Fredoka','Quicksand','Jost','Inter','Nunito','Poppins','Montserrat'];
  const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('');
