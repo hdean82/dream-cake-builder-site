@@ -22,7 +22,7 @@ add('<div class="h" style="text-align:center">Your Cake Business<br>Right Now</d
 ME.forEach(([h,x,y],i)=>add(h,x,y,0,i<3?-1:.35+(i-3)*.42,5.3,'pop',{f:fly(x,y,4.45+i*.06)}));
 add('<div class="s" style="text-align:center;font-size:40px;margin:0">“I have a system.”</div>',Ph?70:(W-800)/2,Ph?290:300,Ph?940:800,2.7,4.5,'up');
 // scenes
-sc(5.3,8.8,'One List.<br>Just the One.','Bring in your spreadsheets.<br>Yes, even v7.',ui(im('c_import.png',1240)+im('foot.png',1240,'position:absolute;left:0;top:854px'),1240,1010,D+' · Orders'),ht(1240,1010));
+sc(5.3,8.8,'One List.<br>Just the One.','Bring in your spreadsheets.<br>Yes, even v7.',ui(im('c_import.png',1240),1240,956,D+' · Orders'),ht(1240,956));
 sc(8.8,11.8,'Cakes They Can Spin','So nobody has to<br>“just picture it.”',ui(im('studio.jpg',1440),1440,900,D+'/studio'),ht(1440,900));
 sc(11.8,15,'A Real Signature','A 👍 was never a contract.',ui(im('u_sign.png',1064)+'<div id="cv" style="position:absolute;left:60px;top:660px;width:940px;height:240px;background:#fff"></div>',1064,690,D+' · Your Quote',590),ht(1064,690));
 sc(15,18,'A Nicer Way to<br>Say Pay Me','Penny, our AI helper, writes it. You send it.',ui(im('v_penbox.png',1184),1184,282,D+' · Orders')+`<div style="background:#fff;border-radius:20px;margin-top:22px;padding:28px 34px;width:${K}px;font:500 ${Ph?36:30}px/1.4 'DM Sans','Noto Color Emoji';box-shadow:0 30px 50px -30px #4a0f3caa">Hi Marisol! Your cake is coming up and I can’t wait for you to see it. Your balance is due Friday, and you can pay right from your link. Thank you! 💛</div>`,ht(1184,282)+210);
@@ -30,10 +30,10 @@ sc(18,20.8,'A Price That<br>Pays You','Your back says thank you.',ui(im('u_price
 sc(20.8,23.4,'Receipts, Not<br>in Your Purse','Piper, our AI helper, reads them. You keep the gum.',ui(im('v_rec.png',1172),1172,710,D+' · Bakery Books'),ht(1172,710));
 sc(23.4,25.8,'Even Your<br>Own Website','It never asks<br>a “quick question.”',ui(im('h_demo.png',1920),1920,1180,'A demo website made here'),ht(1920,1180));
 add('<div style="font:500 19px \'DM Sans\';color:#7b4a66">Sample orders, names and numbers shown.</div>',Ph?70:80,H-42,0,5.4,25.7,'fade');
-add('<div class="h" style="text-align:center">Your Whole Cake Business<br>in One Sweet Place</div>',Ph?40:150,Ph?170:80,Ph?1000:1300,26,28.75,'up',{s:Ph?'font-size:78px;white-space:nowrap;':'font-size:96px;'});
+add('<div class="h" style="text-align:center">Your Whole'+(Ph?'<br>':' ')+'Cake Business<br>in One Sweet Place</div>',Ph?40:150,Ph?130:80,Ph?1000:1300,26,28.75,'up',{s:Ph?'font-size:104px;white-space:nowrap;':'font-size:96px;'});
 // mascot
 const m=document.createElement('img');m.src='m0.png';m.style.cssText='position:absolute;left:0;top:0;transform-origin:50% 100%;filter:drop-shadow(0 22px 22px #4a0f3c44)';st.appendChild(m);
-const pos=t=>{const A=Ph?[365,720,360]:[620,470,360],B=Ph?[800,1085,240]:[190,545,300],E=Ph?[290,500,520]:[565,385,470];let p=out(C((t-5.1)/.5)),r=out(C((t-25.8)/.5)),z=out(C((t-28.6)/.4));const mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);return mx(mx(mx(A,B,p),E,r),A,z)};
+const pos=t=>{const A=Ph?[365,720,360]:[620,470,360],B=Ph?(k=>[860-60*k,1168-83*k,168+72*k])(out(C((t-8.8)/.5))):[190,545,300],E=Ph?[290,500,520]:[565,385,470];let p=out(C((t-5.1)/.5)),r=out(C((t-25.8)/.5)),z=out(C((t-28.6)/.4));const mx=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);return mx(mx(mx(A,B,p),E,r),A,z)};
 const HOP=[4.95,8.8,11.8,15,18,20.8,23.4,26.4,27.4];
 function setT(t){SP.forEach(([e,r,f])=>e.style.transform=`translateY(${12*Math.sin(t*2*Math.PI/TOTAL*3+f)}px) rotate(${r}deg)`);
  for(const o of L){const e=o.e;if(t<o.a||t>=o.b+.25){e.style.visibility='hidden';continue}e.style.visibility='visible';const p=C((t-o.a)/o.d),z=o.f?0:C((t-o.b+.02)/.25);let tr='',op=1;if(o.fx==='up'){tr=`translateY(${(1-out(p))*70}px)`;op=C(p*1.8)}if(o.fx==='pop'){tr=`scale(${Math.max(.01,back(p))})`;op=C(p*3)}if(o.fx==='fade')op=p;if(o.f){tr+=' '+o.f(e,t);op*=+e.dataset.o}if(z){op*=1-z;tr=`translateY(${-40*z}px) `+tr}if(t>28.6&&o.a>25)op*=1-C((t-28.6)/.3);e.style.opacity=op;e.style.transform=tr}

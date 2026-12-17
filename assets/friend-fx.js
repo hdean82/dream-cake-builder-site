@@ -4,6 +4,11 @@ var FX={"piper": "<svg class=\"ffx\" viewBox=\"0 0 100 34\" aria-hidden=\"true\"
 var n=0,seen=new WeakSet();
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function key(src){var m=/friends\/3d\/(piper|dot|rosie|penny)_(still|big)\.webp/.exec(src||'');return m&&m[1]}
+function covers(w,root){
+  var r=w.getBoundingClientRect(),T=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),t,g,i,q,L;
+  while(t=T.nextNode()){if(!t.textContent.trim()||w.contains(t)||t.parentNode.closest('script,style,header,nav,dialog'))continue;g=document.createRange();g.selectNodeContents(t);L=g.getClientRects();
+    for(i=0;i<L.length;i++){q=L[i];if(Math.min(q.right,r.right)-Math.max(q.left,r.left)>3&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>3)return true}}
+  return false}
 function add(img){
   if(seen.has(img))return; var k=key(img.getAttribute('src')); if(!k)return;
   var h=img.getBoundingClientRect().height; if(!img.complete||h<44)return; seen.add(img);
@@ -15,6 +20,10 @@ function add(img){
   w.style.cssText='position:absolute;pointer-events:none;left:'+left+'px;top:'+top+'px;width:'+cw+'px;height:'+(cw*.34)+'px;z-index:1';
   w.style.setProperty('--d',(Math.random()*1.2).toFixed(2)+'s');
   w.innerHTML=FX[k].replace(/__U/g,'_'+(++n)); p.appendChild(w);
+  if(covers(w,document.body)&&!/absolute|fixed/.test(getComputedStyle(img).position)){ // never on top of words (owner, Dec 17): push what comes next down
+    img.style.marginBottom=((parseFloat(getComputedStyle(img).marginBottom)||0)+cw*.34)+'px';
+    w.style.left=(img.offsetLeft+(img.offsetWidth-cw)/2)+'px'; w.style.top=(img.offsetTop+(img.offsetHeight-ch)/2+ch-2)+'px';
+  }
 }
 function scan(){document.querySelectorAll('img[src*="friends/3d/"]').forEach(function(i){if(i.complete)add(i);else i.addEventListener('load',function(){add(i)},{once:true})})}
 if(!reduce||true){ if(document.readyState!=='loading')scan();else document.addEventListener('DOMContentLoaded',scan);
