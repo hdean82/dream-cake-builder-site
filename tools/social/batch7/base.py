@@ -23,7 +23,7 @@ def T(x,z=108,e=''): return f'<div class="t" style="font-size:{z}px;{e}">{x}</di
 def P(x,e=''): return f'<div class="s" style="{e}">{x}</div>'
 def K(x,e=''): return f'<div class="k" style="{e}">{x}</div>'
 def R(L,e=''): return '<div class="rows" style="'+e+'">'+''.join('<div>'+''.join(x)+'</div>' for x in L)+'</div>'
-def B(bg,fg): return f'<div class="beta" style="background:{bg};color:{fg}">Join the Beta</div>'
+def B(bg,fg): return f'<div class="beta" style="background:{bg};color:{fg}">14 Days Free</div>'
 SMP='<span style="font:500 26px \'DM Sans\';opacity:.75">Sample {} shown.</span>'
 def deck(k,css,slides,feet,story): D[k]=(css,slides,feet,story)
 def render(keys=None,q=93):
@@ -35,7 +35,7 @@ def render(keys=None,q=93):
             css,sl,feet,st=D[k]
             for i,h in enumerate(sl+[st]):
                 last=i==len(sl); H=1920 if last else 1350
-                body=f'<main style="top:200px;bottom:290px;align-items:center;text-align:center">{h}<div style="display:flex;align-items:center;gap:34px;text-align:left"><img src="{MP.get(k,'m0')}.png" style="height:270px"><div style="font:800 46px/1.25 Montserrat">Join the beta at<br>dreamcakebuilder.com</div></div></main>' if last else f'<main style="top:70px;bottom:170px">{h}</main><div class="logo"><img src="logo.png"></div><div class="ft">{feet[i]}</div>'
+                body=f'<main style="top:200px;bottom:290px;align-items:center;text-align:center">{h}<div style="display:flex;align-items:center;gap:34px;text-align:left"><img src="{MP.get(k,'m0')}.png" style="height:270px"><div style="font:800 46px/1.25 Montserrat">14 days free at<br>dreamcakebuilder.com</div></div></main>' if last else f'<main style="top:70px;bottom:170px">{h}</main><div class="logo"><img src="logo.png"></div><div class="ft">{feet[i]}</div>'
                 open('_s.html','w').write(f'<!doctype html><meta charset="utf-8"><style>{BASE}{css}body{{height:{H}px}}</style><body>{body}</body>')
                 g=pgs[H]; g.goto('file://'+os.getcwd()+'/_s.html'); g.evaluate('document.fonts.ready'); g.wait_for_timeout(120)
                 o=g.evaluate("""()=>{const m=document.querySelector('main'),K=[...m.children].filter(e=>getComputedStyle(e).position!=='absolute'),H=m.clientHeight;let z=1;const need=()=>K.reduce((a,e)=>a+(e.classList.contains('rows')?[...e.children].reduce((x,c)=>x+Math.max(84,c.scrollHeight)*1+14,0):e.getBoundingClientRect().height),0)+24*(K.length-1);while(need()>H&&z>.6){z-=.02;K.forEach(e=>e.style.zoom=z)}const W=K.map((e,i)=>[i,e.getBoundingClientRect(),e.scrollWidth-e.clientWidth]).filter(([i,r,x])=>r.right>1075||r.left<5||x>6).map(x=>'wide'+x[0]);return (z<.9?'zoom'+z.toFixed(2)+' ':'')+W.join()}""")
