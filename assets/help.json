@@ -154,8 +154,8 @@
   },
   {
    "id": "ai-packs",
-   "q": "How do I get more AI toppers or photo builds?",
-   "a": "Open your Account page and go to More AI. There are three one-time packs: Topper Pack (10 3D toppers, $9), Photo Pack (15 photo builds, $7) and Piper Boost (10 3D toppers, 10 photo builds and 50 Studio questions, $15). Your monthly allowance is used first, then your packs. Packs don't expire on the 1st and last until they're used, while you have a plan. They are for paid plans; in the free trial, pick a plan first.",
+   "q": "How do I get more toppers or photo builds from Piper?",
+   "a": "Open your Account page and go to Get More Piper. There are three one-time packs: Topper Pack (10 3D toppers, $9), Photo Pack (15 photo builds, $7) and Piper Boost (10 3D toppers, 10 photo builds and 50 Studio questions, $15). Your monthly allowance is used first, then your packs. Packs don't expire on the 1st and last until they're used, while you have a plan. They are for paid plans; in the free trial, pick a plan first.",
    "go": {
     "label": "Open the Decor Tab",
     "tab": "decor"

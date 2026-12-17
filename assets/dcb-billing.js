@@ -136,14 +136,14 @@
     try { const r = await api({ action: 'portal' }); location.href = r.url; } catch (err) { toast(err.message, true); b.disabled = false; b.textContent = was; }
   });
 
-  // ---------- Account page: More AI (one-time packs, used after the monthly allowance)
+  // ---------- Account page: Get More Piper (one-time packs, used after the monthly allowance)
   const packHas = p => [p.toppers && p.toppers + ' 3D toppers', p.photos && p.photos + ' photo builds', p.studio && p.studio + ' Studio questions'].filter(Boolean).join(', ');
   async function packs(box) {
     let P; try { P = await api({ action: 'packs' }); } catch (e) { return; }
     const q = new URLSearchParams(location.search), trial = P.kind === 'trial';
     if (!P.can && !trial) return;
     const open = P.live || (P.open && q.get('billtest') === '1'), left = P.left ? packHas(P.left) : '';
-    box.innerHTML = `<h2>More AI</h2><p class="sub">Used up your monthly toppers or photo builds? Add a pack. You pay once, it's used after your monthly allowance, and it lasts until it's used up while you have a plan.</p>
+    box.innerHTML = `<h2>Get More Piper</h2><p class="sub">Big cake month? Add more toppers and photo builds. You pay once, your monthly allowance is used first, and a pack lasts until it's used up while you have a plan.</p>
       ${left ? `<p class="packleft">Left in your packs: ${esc(left)}</p>` : ''}
       <div class="packs">${P.packs.map(p => `<div class="pack"><div><b>${esc(p.name)}</b><small>${esc(packHas(p))}</small></div><div class="pr"><span>${money(p.cents)}</span>${trial ? '' : `<button class="btn sm" type="button" ${open ? `data-pack="${esc(p.pack)}"` : 'disabled'}>${open ? 'Buy' : 'Opening Soon'}</button>`}</div></div>`).join('')}</div>
       ${trial ? '<p class="sub" style="margin-top:10px">You can buy packs after you pick a plan. <a href="pricing.html">Pick a Plan</a></p>' : ''}`;
