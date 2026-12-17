@@ -4636,8 +4636,8 @@ var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,c
  before:()=>{selectItem(null);spin=false;$('#spinBtn')?.classList.remove('on');sketchView=lastView},after:()=>{resize();goView(sketchView&&sketchView!=='close'?sketchView:'three')},
  lean:(o,t,sh)=>{const L=t.lean,ax=new V3(Math.cos((L.dir||0)*PI/180),0,Math.sin((L.dir||0)*PI/180)),q=new T.Quaternion().setFromAxisAngle(ax,(L.deg||0)*PI/180),pv=new V3(0,sh.y0,0),to=new V3(L.dx||0,sh.y0-(L.sink||0),L.dz||0);o.position.copy(o.position.clone().sub(pv).applyQuaternion(q).add(to));o.quaternion.premultiply(q)}}))}
 let sketchView=null;
-// Sketch Mode is being tried out: only the Test Client sees the button. Drawings show for everyone (proofs, review links).
-(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();const se=window.DCBAuth&&await DCBAuth.session().catch(()=>null);b.hidden=String(se?.user?.email||'').toLowerCase()!=='hello@dreamcakebuilder.com'})();
+// Sketch Mode is being tried out: only the Test Client and the owner's own account see the button (by account id, so no private email sits in the page). Drawings show for everyone (proofs, review links).
+(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();const se=window.DCBAuth&&await DCBAuth.session().catch(()=>null);b.hidden=!['9e196493-4b29-4d6d-a04e-ccbe930f8ed4','697a3d55-dc7e-4fd7-a8ad-07303bf3af9f'].includes(se?.user?.id)})();
 function buildCake(){
  for(const t of design.tiers||[])faultToFl(t);
  clearHighlight();disposeGroup(cake);disposeGroup(stage);tierMeshes.length=0;tierShapes=[];ITEMS=[];CUR_ITEM=-1;
