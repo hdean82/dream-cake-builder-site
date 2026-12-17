@@ -77,8 +77,8 @@
         // Signed in but never had the free days: the button still starts them.
         const fresh = !has && mine && mine.tier === 0 && !mine.grant && !mine.free_trial_ended && !mine.plan;
         if (!open && fresh) { btn.textContent = 'Start Free Trial'; btn.href = 'beta#apply'; btn.removeAttribute('role'); delete btn.dataset.go; }
-        else if (!open && !cur) { // never a dead button: free days running go to the Studio, ended ones to a message (owner, Dec 17)
-          const [tx, to] = has ? ['See My Plan', 'account.html#billingPanel'] : mine && mine.grant || P.days > 0 ? ['Go to My Studio', 'studio.html'] : ['Message Us to Keep Going', 'contact.html'];
+        else if (!open && !cur) { // never a dead button: free days running go to My Plan on the account page, ended ones to a message (owner, Dec 17)
+          const [tx, to] = has || mine && mine.grant || P.days > 0 ? ['See My Plan', 'account.html#billingPanel'] : ['Message Us to Keep Going', 'contact.html'];
           btn.textContent = tx; btn.href = to; btn.removeAttribute('role'); delete btn.dataset.go;
         }
         if (note && (has || mine && mine.free_trial_ended)) note.textContent = note.textContent.replace(/^After your 14 days free, (.)/, (m, a) => a.toUpperCase());
