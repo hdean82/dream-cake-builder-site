@@ -480,7 +480,7 @@
   {
    "id": "payments",
    "q": "How Do My Customers Pay Online?",
-   "a": "Connect Stripe or Square in Business Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open.",
+   "a": "Connect Stripe or Square in Business Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open. You can also add a Pay with PayPal button there; PayPal payments are recorded by you on the order.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"
@@ -502,7 +502,7 @@
   {
    "id": "refund-customer",
    "q": "How do I refund a customer, or give a refund or store credit?",
-   "a": "Open the order and go to the Payments tab. Next to the payment, tap ↩ Refund. Type the amount (it can be part of the payment) and a reason if you like. If they paid online by card, this sends the money back to their card right away and can't be undone. If they paid another way (cash, Venmo, Zelle), send it back yourself and this records it so the balance and your totals stay right. Turn on Save It as Store Credit Instead to keep it for their next order (good for 1 year), and tick the email box to let the customer know their refund is on its way. A payment entered by mistake is different: use ✕ Remove on it instead.",
+   "a": "Open the order and go to the Payments tab. Next to the payment, tap ↩ Refund. Type the amount (it can be part of the payment) and a reason if you like. If they paid online by card, this sends the money back to their card right away and can't be undone. If they paid another way (PayPal, cash, Venmo, Zelle), send it back yourself and this records it so the balance and your totals stay right. Turn on Save It as Store Credit Instead to keep it for their next order (good for 1 year), and tick the email box to let the customer know their refund is on its way. A payment entered by mistake is different: use ✕ Remove on it instead.",
    "go": {
     "label": "Open Orders",
     "href": "/shop#orders"
