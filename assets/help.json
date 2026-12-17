@@ -1426,6 +1426,16 @@
     "href": "/studio"
    },
    "cat": "studio"
+  },
+  {
+   "id": "free-trial",
+   "q": "How Does the 14 Day Free Trial Work?",
+   "a": "Join the Beta and your 14 days free start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. Pick a plan on the Pricing page any time before day 14 so nothing pauses. If the trial ends first, your cakes, orders and customers stay saved and come right back when you choose a plan. Beta artists keep the founding price for life.",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "cat": "start"
   }
  ]
 }

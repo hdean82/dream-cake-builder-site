@@ -229,7 +229,7 @@ export async function onRequest({ request, next, env }) {
   if (LOCKED.test(path)) {
     const tok = await tokenFor(env);
     const beta = BETA_OPEN.test(path) && tok && same(cookie(request, 'dcb_beta'), await betaFor(env));
-    if (!same(cookie(request, 'dcb_team'), tok) && !beta) return go('/coming-soon', ...clear);
+    if (!same(cookie(request, 'dcb_team'), tok) && !beta) return go(/^\/beta-admin/i.test(path) ? '/coming-soon' : '/pricing', ...clear); // Dec 16: the app is open, so people without access (a finished trial, or signed out) see the plans
     const res = await next();
     // The Orders app is told which release it is, so a tab left open for days can notice a newer one (see /app-version).
     const ver = String(env.CF_PAGES_COMMIT_SHA || '').slice(0, 12);

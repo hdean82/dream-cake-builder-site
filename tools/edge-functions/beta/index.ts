@@ -119,6 +119,37 @@ async function inviteTester(email: string, nameIn: string, appId: number | null,
   return { ok: true, link: `${SITE}/beta?code=${t!.code}`, emailed } as any;
 }
 
+// Trial reminders (hourly, from the database cron): 4 days left, 1 day left, and once after it ends.
+function trialEmail(name: string, kind: "d4" | "d1" | "end") {
+  const f = first(name), link = SITE + "/pricing";
+  const head = kind === "end" ? `Your free 14 days ended, ${esc(f)}` : kind === "d1" ? `1 day left, ${esc(f)}` : `4 days left, ${esc(f)}`;
+  const body = kind === "end"
+    ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them. As a beta artist you keep the founding price for life."
+    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and as a beta artist you keep the founding price for life.`;
+  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">${head}</h1></td></tr>
+${row(body)}
+<tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
+${row("Not sure which plan fits? The pricing page shows what each one includes. Questions? Just reply to this email.", "10px 24px 22px")}`);
+  return { html, text: `${head}\n\n${body}\n\nChoose your plan: ${link}\n\nQuestions? Just reply to this email.` };
+}
+async function trialSweep() {
+  const { data } = await admin.from("beta_testers").select("id,email,name,user_id,trial_ends,trial_mail").eq("active", true).not("trial_ends", "is", null).gte("trial_ends", new Date(Date.now() - 3 * 86400000).toISOString());
+  let sent = 0;
+  for (const t of (data || []) as any[]) {
+    const left = (new Date(t.trial_ends).getTime() - Date.now()) / 86400000;
+    const kind = left <= 0 ? "end" : left <= 1 ? "d1" : left <= 4 ? "d4" : null;
+    if (!kind || (t.trial_mail || {})[kind]) continue;
+    // Skip anyone who already picked a plan (their billing subscription is active or trialing).
+    const { data: sub } = t.user_id ? await admin.from("billing_subscriptions").select("status").eq("user_id", t.user_id).in("status", ["active", "trialing", "past_due"]).limit(1) : { data: [] };
+    if (sub && sub.length) { await admin.from("beta_testers").update({ trial_mail: { ...(t.trial_mail || {}), [kind]: "has-plan" } }).eq("id", t.id); continue; }
+    const m = trialEmail(t.name || "", kind);
+    const subject = kind === "end" ? "Your free 14 days have ended" : kind === "d1" ? "1 day left of your free trial" : "4 days left of your free trial";
+    const ok = await mail([t.email], subject, m.html, m.text, SUPPORT, `beta-trial/${t.id}/${kind}`);
+    if (ok) { await admin.from("beta_testers").update({ trial_mail: { ...(t.trial_mail || {}), [kind]: new Date().toISOString() } }).eq("id", t.id); await log(t.id, "trial_" + kind, "Trial reminder emailed"); sent++; }
+  }
+  return sent;
+}
+
 async function tester(req: Request, b: Record<string, unknown>) {
   const code = clean(b.code, 40).toLowerCase();
   if (code) { const { data } = await admin.from("beta_testers").select("*").eq("code", code).maybeSingle(); if (data?.active) return data; }
@@ -176,6 +207,11 @@ Deno.serve(async req => {
   const b = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!b || typeof b !== "object") return out(400, { ok: false, error: "Something was missing. Please try again." });
   const action = clean(b.action, 30);
+  if (action === "trial_sweep") {
+    const sec = String(req.headers.get("x-cron-secret") || "");
+    if (origin || sec.length < 32 || (await admin.rpc("shop_check_cron_secret", { p_secret: sec })).data !== true) return out(403, { ok: false });
+    return out(200, { ok: true, sent: await trialSweep() });
+  }
 
   // ---------- apply ----------
   if (action === "apply") {
