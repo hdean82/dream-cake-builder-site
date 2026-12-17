@@ -266,3 +266,5 @@ Next session starts with: the user's first request. Nothing else is in flight.
 - Dec 17 (contracts): new starter "Pickup Contract" (pickup address/time, car-care and after-pickup liability). Every starter now has a "Your Cake" section ({{CAKE_DETAILS}} tiers top-first with flavor/filling/notes, {{ALLERGENS}}); Delivery adds {{ARRIVAL_NOTES}}. New fields: CAKE_DETAILS, ALLERGENS, PICKUP_DETAILS, ARRIVAL_NOTES. Only unedited starters change; artists' edited copies and orders already made keep their wording.
 
 - Dec 17 (order form space): on screens 700px+ the date calendar now sits on the left with Occasion, Servings, Budget and Pickup/Delivery stacked beside it (request.html, `.calfield` grid-row span 4). Business look > Layout has a new "Calendar" choice (Beside the Fields / On Its Own Row, `look.calRow` -> `html.calrow`). One Column and phones are unchanged.
+
+- Dec 17 (Books): "Money In by Method" became "Payment Methods": ranked by number of payments with a thin bar, count, amount and a Most Used tag (tips excluded, refunds don't count as uses). Other Income shows as a small "Also" line. Same report period as the rest of Books.
