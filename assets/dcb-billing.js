@@ -52,9 +52,10 @@
     try { [P, mine] = await Promise.all([api({ action: 'plans' }), myPlan()]); } catch (e) { return; }
     const yearly = () => !!document.querySelector('.bill button[data-b="y"].on');
     const has = live(mine);
-    const open = P.open !== false;
-    if (!open) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = (P.days > 0 ? `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> ` : '') + 'Choosing a plan opens soon. Nothing is charged until then.'; document.querySelector('.plans').before(n); }
-    else if (!P.live) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = '<b>Test Mode.</b> Nothing is charged. Use card 4242 4242 4242 4242, any future date and any CVC.'; document.querySelector('.plans').before(n); }
+    // Until live Stripe is on, the page only shows prices: no checkout and no test card for anyone, the owner included (Dec 17).
+    // To try a test checkout as the Test Client, open /pricing?billtest=1.
+    const open = P.live || (P.open !== false && new URLSearchParams(location.search).get('billtest') === '1');
+    if (!open && P.days > 0 && !has) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> You can pick a plan here soon. Nothing is charged until you do.`; document.querySelector('.plans').before(n); }
     const draw = () => {
       const y = yearly();
       cards.forEach(c => {
