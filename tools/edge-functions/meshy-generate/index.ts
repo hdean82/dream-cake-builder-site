@@ -1,7 +1,7 @@
 // AI 3D toppers for the Studio.
 // Since Dec 1, 2026 new toppers are made through fal.ai: the description becomes a picture (FLUX schnell), then Rodin Gen-2.5 turns the picture into a 3D model (about 40c a topper).
 // Toppers started on Meshy before the switch still finish on Meshy (their task ids have no 'fal:' prefix).
-// AI toppers a month: Studio 5, Studio + Orders 12, Business 20, Bakery 25, beta testers 10, admins 40/day.
+// AI toppers: free trial 3 in all, Studio + Orders 12 a month, Business 20, Bakery 25 (set in the database function dcb_ai_limits), admins 40/day.
 // Designed toppers (pictures -> changes -> 3D) were retired Dec 1, 2026: every limit is 0, so the Studio hides them and design-start refuses.
 // Keeping toppers: an artist keeps access to their AI toppers while a plan is active and for 30 days after it ends (cancelled or lapsed). After that, list/get refuse and the Studio removes them from the device; the files stay in storage for Dream Cake Builder.
 // Gallery (Dec 1, 2026): artists can rename or remove toppers from their list (removed ones stay in storage). Admins see every artist's toppers (admin-list) and can add one to the shared Studio library (library-add copies it to the public dcb-library bucket and lists it in studio_library_items).
@@ -14,12 +14,8 @@ const IMG_MODEL = 'nano-banana-2';
 const OPTIONS = 3, MAX_CHANGES = 3;
 const FAL_Q = 'https://queue.fal.run/';
 const FAL_IMG = 'fal-ai/flux/schnell', FAL_3D = 'fal-ai/hyper3d/rodin/v2.5';
-// Designed toppers (picture options -> changes -> 3D) per calendar month by plan. Retired: all 0.
-const DESIGN_MONTHLY: Record<string, number> = {studio: 0, orders: 0, business: 0, bakery: 0, decorator_pro: 0, playground_plus: 0, beta_tester: 0};
 const DESIGN_DAILY_ADMIN = 0;
 const BUCKET = 'dcb-meshy';
-// AI toppers per calendar month by plan (failed attempts don't count). Admins get a daily allowance instead.
-const MONTHLY: Record<string, number> = {studio: 5, orders: 12, business: 20, bakery: 25, decorator_pro: 12, playground_plus: 5, beta_tester: 10};
 const DAILY_LIMIT_ADMIN = 40;
 function monthStart() { // first day of this month, Central time
   const now = new Date(); const ct = new Date(now.toLocaleString('en-US', {timeZone: 'America/Chicago'}));
@@ -101,18 +97,18 @@ Deno.serve(async req => {
       admin.from('billing_subscriptions').select('plan_key,livemode,status,current_period_end').eq('user_id', uid),
       admin.from('dcb_flags').select('on_').eq('key', 'billing_test_access').maybeSingle(),
     ]);
-    const plans = (subs || []).filter((s: any) => (s.livemode || testFlag?.on_) && ['active', 'trialing', 'past_due'].includes(s.status) && s.current_period_end && Date.parse(s.current_period_end) > Date.now()).map((s: any) => s.plan_key);
-    const best = (table: Record<string, number>) => Math.max(0, ...plans.map((p: string) => table[p] || 0), tester ? table.beta_tester : 0);
-    const planLimit = best(MONTHLY);
-    const designLimit = isAdmin ? DESIGN_DAILY_ADMIN : best(DESIGN_MONTHLY);
+    // Allowances live in the database (dcb_ai_limits): plans by month, the free trial as one total.
+    const L: any = (await admin.rpc('dcb_ai_limits', {p_user: uid})).data || {};
+    const planLimit = Number(L.toppers) || 0, trial = L.kind === 'trial';
+    const designLimit = isAdmin ? DESIGN_DAILY_ADMIN : 0;
     const allowed = !!isAdmin || planLimit > 0;
     // 30 days of access to existing toppers after a plan ends
     const lastEnd = Math.max(0, ...(subs || []).filter((s: any) => s.livemode || testFlag?.on_).map((s: any) => s.current_period_end ? Date.parse(s.current_period_end) : 0));
     const keepUntil = lastEnd ? lastEnd + 30 * 864e5 : 0;
     const keep = allowed || !!tester || keepUntil > Date.now();
-    const period = isAdmin ? 'day' : 'month';
+    const period = isAdmin ? 'day' : trial ? 'trial' : 'month';
     const limit = isAdmin ? DAILY_LIMIT_ADMIN : planLimit;
-    const since = isAdmin ? new Date(Date.now() - 864e5).toISOString() : monthStart();
+    const since = isAdmin ? new Date(Date.now() - 864e5).toISOString() : trial ? String(L.since) : monthStart();
     const usedToday = async () => { const {count} = await admin.from('meshy_generations').select('id', {count: 'exact', head: true}).eq('user_id', uid).eq('kind', 'text').gte('created_at', since).neq('stage', 'failed'); return count || 0; };
     // a design counts once its pictures start; one where every picture failed is not counted
     const designsUsed = async () => { const {data} = await admin.from('meshy_designs').select('images').eq('user_id', uid).gte('created_at', since); return (data || []).filter((d: any) => !(d.images?.length && d.images.every((im: any) => im.status === 'FAILED' || im.status === 'CANCELED'))).length; };
@@ -131,7 +127,7 @@ Deno.serve(async req => {
       const prompt = String(body.prompt || '').replace(/\s+/g, ' ').trim();
       if (prompt.length < 3 || prompt.length > 300) return reply(400, {error: 'Describe the topper in 3 to 300 characters.'});
       if (LICENSED.test(prompt)) return reply(400, {error: licensedMsg});
-      if (await usedToday() >= limit) return reply(429, {error: period === 'day' ? `Daily limit reached (${limit} per day).` : `You've used all ${limit} AI toppers for this month. More on the 1st.`});
+      if (await usedToday() >= limit) return reply(429, {error: period === 'day' ? `Daily limit reached (${limit} per day).` : trial ? `You've made all ${limit} toppers in your free trial. Pick a plan to make more.` : `You've used all ${limit} AI toppers for this month. More on the 1st.`});
       const open = await admin.from('meshy_generations').select('id', {count: 'exact', head: true}).eq('user_id', uid).in('stage', ['preview', 'refining', 'saving']);
       if ((open.count || 0) >= 2) return reply(429, {error: 'Two toppers are already being made. Wait for one to finish.'});
       let task: any;

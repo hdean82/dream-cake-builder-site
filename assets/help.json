@@ -126,7 +126,7 @@
   {
    "id": "piper-photo",
    "q": "How Do I Start A Cake From A Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From A Photo card. Piper, our AI helper, reads the picture tier by tier and shows Piper's Cake Notes with what she saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 30 Piper drafts a month.",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From A Photo card. Piper, our AI helper, reads the picture tier by tier and shows Piper's Cake Notes with what she saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Studio + Orders, 30 with Business, and 5 in your free trial.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -1430,7 +1430,7 @@
   {
    "id": "free-trial",
    "q": "How Does the 14 Day Free Trial Work?",
-   "a": "Tap Start Your 14 Days Free, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved and come right back when you choose a plan. The trial is once per artist.",
+   "a": "Tap Start Your 14 Days Free, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. Piper gives you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved and come right back when you choose a plan. The trial is once per artist.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"

@@ -17,7 +17,7 @@ claimCheckout:(user:string,live:boolean,price:string)=>rpc('dcb_checkout_lease',
 applySnapshot:({customer,live,observed,snapshot,event}:any)=>rpc('dcb_apply_billing_snapshot',{p_customer:customer,p_live:live,p_observed:observed,p_snapshot:snapshot,p_event_id:event?.id||null,p_event_type:event?.type||null})};return {live,stripe,store,checked,billingCatalog,rpc};}
 const reply=(body:any,status=200,origin='')=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin',...(origin?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-cron-secret','Access-Control-Allow-Methods':'POST, OPTIONS'}:{})}});
 
-const NEW_PLANS=['studio','orders','business','bakery'];
+const NEW_PLANS=['orders','business','bakery']; // the Studio-only plan was dropped Dec 17
 // The price to sell for a plan: founding (monthly only, not Studio) when this person has a founding offer, otherwise regular.
 function pickPrice(catalog:any[],plan:string,interval:string,offer:string|null){
  if(!NEW_PLANS.includes(plan))throw new BillingError('Choose an available plan.');

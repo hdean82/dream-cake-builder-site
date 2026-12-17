@@ -1,7 +1,7 @@
 // cake-from-photo: the Studio's AI Draft for artists on the public site.
 // The artist adds a photo of the cake (and/or the client's request). Claude reads it and answers with a plan: the closest hand-built Studio theme plus small changes
 // (tier count, colors, drip, decorations, message). The Studio then builds that plan from its own parts, so every piece stays editable.
-// Who: admins, beta testers and anyone with an active plan (same rule as AI toppers). Limit: 30 drafts a month (admins 200), counted in the user's app_metadata.photo_cake (no table needed).
+// Who: admins, beta testers and anyone with an active plan (same rule as AI toppers). Limits come from dcb_ai_limits (free trial 5 in all, Studio + Orders 20 a month, Business 30, admins 200), counted in the user's app_metadata.photo_cake (no table needed).
 // The rules below are fixed here. The Studio only sends the list of theme and decoration keys it has, the request text and the photo; the reply is JSON that the Studio validates again.
 // The key is a Supabase secret named ANTHROPIC_API_KEY (any spelling works). Deployed as edge function "cake-from-photo" (verify_jwt off; the function checks the user itself).
 // Two actions: "build" (new, Dec 10) reads the photo tier by tier and returns a full cake spec for the Studio to build; "draft" (first version) matches the closest theme and returns small changes. Both count as one draft.
@@ -10,7 +10,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 const MODEL = "claude-sonnet-5-5";
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com", "https://dream-cake-builder-app.hdean82.chatgpt.site"]);
-const MONTHLY = 30, MONTHLY_ADMIN = 200;
 const MAX_BODY = 3_000_000; // about 2 MB of photo after base64
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const clean = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n) : "";
@@ -153,25 +152,18 @@ Deno.serve(async (req) => {
     if (raw.length > MAX_BODY) return reply(413, { error: "That photo is too large. Try a smaller one." });
     const body = raw ? JSON.parse(raw) : {};
 
-    // Same access rule as AI toppers: admin, beta tester, or an active plan.
-    const [{ data: isAdmin }, { data: tester }, { data: subs }, { data: testFlag }] = await Promise.all([
-      admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle(),
-      admin.from("beta_testers").select("id").eq("user_id", uid).eq("active", true).maybeSingle(),
-      admin.from("billing_subscriptions").select("plan_key,livemode,status,current_period_end").eq("user_id", uid),
-      admin.from("dcb_flags").select("on_").eq("key", "billing_test_access").maybeSingle(),
-    ]);
-    const planOk = (subs || []).some((s: any) => (s.livemode || testFlag?.on_) && ["active", "trialing", "past_due"].includes(s.status) && s.current_period_end && Date.parse(s.current_period_end) > Date.now());
-    const allowed = !!isAdmin || !!tester || planOk;
-    const limit = isAdmin ? MONTHLY_ADMIN : MONTHLY;
-    const mk = monthKey();
+    // Allowances live in the database (dcb_ai_limits): plans by month, the free trial as one total ("trial" instead of a month).
+    const lim: any = (await admin.rpc("dcb_ai_limits", { p_user: uid })).data || {};
+    const limit = Number(lim.photos) || 0, trial = lim.kind === "trial", allowed = limit > 0;
+    const mk = trial ? "trial" : monthKey();
     const pc = (user.app_metadata as any)?.photo_cake;
     const used = pc && pc.m === mk ? Number(pc.n) || 0 : 0;
 
     const action = clean(body.action, 20) || "draft";
-    if (action === "status") return reply(200, { allowed, configured: !!apiKey(), limit, remaining: allowed ? Math.max(0, limit - used) : 0 });
+    if (action === "status") return reply(200, { allowed, configured: !!apiKey(), limit, period: trial ? "trial" : "month", remaining: allowed ? Math.max(0, limit - used) : 0 });
     if (!allowed) return reply(403, { error: "Piper comes with every plan." });
     if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
-    if (used >= limit) return reply(429, { error: `You've used all ${limit} Piper drafts for this month. More on the 1st.` });
+    if (used >= limit) return reply(429, { error: trial ? `You've used all ${limit} photo builds in your free trial. Pick a plan to build more.` : `You've used all ${limit} photo builds for this month. More on the 1st.` });
 
     if (action === "check") {
       const a = typeof body.image === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : "";
@@ -179,7 +171,7 @@ Deno.serve(async (req) => {
       const draft = clean(body.draft, 9500);
       if (!a || !b || draft.length < 10) return reply(400, { error: "Missing the photo, the draft picture or the draft list." });
       const checks = pc && pc.m === mk ? Number(pc.c) || 0 : 0;
-      if (checks >= limit * 3) return reply(429, { error: "Piper has used all her double-checks for this month." });
+      if (checks >= limit * 3) return reply(429, { error: "Piper has used all her double-checks for now." });
       await admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n: used, c: checks + 1 } } });
       let fix: any = null;
       try {
