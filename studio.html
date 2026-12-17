@@ -719,8 +719,9 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {makeSketch,hasSketch} from '/assets/studio-sketch.js?v=1';
 
+// Sketch Mode loads on its own, so if its file can't be reached the Studio still opens, just without the drawing tools.
+const SKM=await import('/assets/studio-sketch.js?v=1').catch(e=>{console.error('Sketch did not load',e);return null}),hasSketch=t=>!!SKM&&SKM.hasSketch(t);
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const V3=T.Vector3,V2=T.Vector2,PI=Math.PI;
 const toast=(msg,ms)=>{const t=$('#toast');t.textContent=msg;const lg=msg.length>70;t.classList.toggle('long',lg);if(lg){t.title='Tap to close';t.onclick=()=>{t.classList.remove('on');clearTimeout(toast.h)}}else{t.onclick=null;t.removeAttribute('title')}t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),Math.max(ms||1800,lg?Math.min(12000,msg.length*70):0))};
@@ -4630,13 +4631,13 @@ function projectBoardPaper(g,r,bh){
  }uv.needsUpdate=true;
 }
 // Sketch Mode (assets/studio-sketch.js): drawing on the cake. A leaning tier carries its drawing with it.
-var SKETCH;function sketchMode(){return SKETCH||(SKETCH=makeSketch({T,cake,cam,ctl,R,warm,lite:LITE,shapeK,toast,invalidate:ms=>invalidate(ms),design:()=>design,commit,render:()=>render(),resize:()=>resize(),
+var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,cam,ctl,R,warm,lite:LITE,shapeK,toast,invalidate:ms=>invalidate(ms),design:()=>design,commit,render:()=>render(),resize:()=>resize(),
  goView:k=>goView(k),aim:(t,p)=>{if(tween){tween.t1=t;tween.p1=p}autoFit=null},stopGlide:()=>{tween=null;autoFit=null},autosave:()=>{if(!store.set('dcs-autosave',design))toast('This browser is out of space, so the sketch is not backed up yet. Tap Done, then Save.',5000)},rebuild:()=>build(),
  before:()=>{selectItem(null);spin=false;$('#spinBtn')?.classList.remove('on');sketchView=lastView},after:()=>{resize();goView(sketchView&&sketchView!=='close'?sketchView:'three')},
  lean:(o,t,sh)=>{const L=t.lean,ax=new V3(Math.cos((L.dir||0)*PI/180),0,Math.sin((L.dir||0)*PI/180)),q=new T.Quaternion().setFromAxisAngle(ax,(L.deg||0)*PI/180),pv=new V3(0,sh.y0,0),to=new V3(L.dx||0,sh.y0-(L.sink||0),L.dz||0);o.position.copy(o.position.clone().sub(pv).applyQuaternion(q).add(to));o.quaternion.premultiply(q)}}))}
 let sketchView=null;
 // Sketch Mode is being tried out: only the Test Client sees the button. Drawings show for everyone (proofs, review links).
-(async()=>{const b=document.getElementById('sketchBtn');if(!b||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();const se=window.DCBAuth&&await DCBAuth.session().catch(()=>null);b.hidden=String(se?.user?.email||'').toLowerCase()!=='hello@dreamcakebuilder.com'})();
+(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();const se=window.DCBAuth&&await DCBAuth.session().catch(()=>null);b.hidden=String(se?.user?.email||'').toLowerCase()!=='hello@dreamcakebuilder.com'})();
 function buildCake(){
  for(const t of design.tiers||[])faultToFl(t);
  clearHighlight();disposeGroup(cake);disposeGroup(stage);tierMeshes.length=0;tierShapes=[];ITEMS=[];CUR_ITEM=-1;
@@ -4949,7 +4950,7 @@ function buildCake(){
  for(const{mat,list,tier,part}of buckets.values()){const g=mergeGeometries(list);if(!g){console.error('Could not merge',part);continue}const m=new T.Mesh(g,mat);m.castShadow=!mat.userData.noShadow&&!mat.userData.noCast;m.receiveShadow=!mat.userData.noShadow;m.userData={tier,part};if(mat.userData.depth)m.customDepthMaterial=mat.userData.depth;cake.add(m)}
  D.tiers.forEach((t,i)=>{const L=t.lean,sh=tierShapes[i];if(!L||!sh)return;const ax=new V3(Math.cos((L.dir||0)*PI/180),0,Math.sin((L.dir||0)*PI/180)),q4=new T.Quaternion().setFromAxisAngle(ax,(L.deg||0)*PI/180),pv=new V3(0,sh.y0,0),to=new V3(L.dx||0,sh.y0-(L.sink||0),L.dz||0);
   cake.children.forEach(o=>{const u=o.userData||{};if(u.stand||u.part==='board'||u.tier!==i)return;const p=o.position.clone().sub(pv).applyQuaternion(q4).add(to);o.position.copy(p);o.quaternion.premultiply(q4)})});
- try{sketchMode().attach(D,tierShapes)}catch(err){console.error('Sketch skipped',err)}
+ if(SKM)try{sketchMode().attach(D,tierShapes)}catch(err){console.error('Sketch skipped',err)}
  buildMessage();applyShine();
  if(!build.done){build.done=true;if(!setView(design.view))goView('three',true)}else if(pendingFrame){pendingFrame=false;if(!setView(design.view))goView('three')}
  refreshSel();
