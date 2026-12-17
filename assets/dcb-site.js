@@ -489,10 +489,10 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     for (let n; (n = tw.nextNode());) if (/\S/.test(n.nodeValue)) nodes.push(n);
     if (!nodes.length) return;
     const parts = nodes.map((n) => n.nodeValue.split(/(\s+)/));
-    let total = 0; parts.forEach((p) => p.forEach((t) => { if (/\S/.test(t)) total++; }));
+    let total = 0; parts.forEach((p) => p.forEach((t) => { if (/[A-Za-z0-9]/.test(t)) total++; }));   // a ✓ or an emoji isn't the first or last word
     let k = 0;
     parts.forEach((p, i) => {
-      const out = p.map((t) => { if (!/\S/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t); k++; return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
+      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t); k++; return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
       if (out !== nodes[i].nodeValue) nodes[i].nodeValue = out;
     });
     el.setAttribute('data-tc', '');
@@ -762,7 +762,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/how-to-price-a-tiered-cake', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=96'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=97'; s.defer = true; document.head.appendChild(s);
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
 

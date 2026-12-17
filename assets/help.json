@@ -431,6 +431,26 @@
    "cat": "orders"
   },
   {
+   "id": "no-show",
+   "q": "What If a Customer Never Picks Up Their Cake?",
+   "a": "Today asks \"Did These Go Out?\" for any cake whose day has passed. Tap Picked Up if it went out, or Not Yet to text or call them, save a new pickup time, or cancel the order and choose what happens to the money. If a delivery doesn't work out, tap Couldn't Deliver on the Delivery Day list.",
+   "go": {
+    "label": "Open Today",
+    "href": "/shop#today"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "reopen-quote",
+   "q": "A Customer Declined My Quote, Then Changed Their Mind. What Do I Do?",
+   "a": "Check your date is still open, then open the quote in Orders and tap Open Quote Again under Customer Link. The same link works again, so they can sign and approve it. They can also tap I Changed My Mind on their page to send you a message.",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   },
+   "cat": "orders"
+  },
+  {
    "id": "order-terms",
    "q": "Can I Add My Terms And Policies To Quotes?",
    "a": "Yes. In Business Settings, add your policies and terms and turn on Show Order Terms. They show at the end of each quote and invoice as a tap-to-open section, and customers tick a box saying they read them before approving.",

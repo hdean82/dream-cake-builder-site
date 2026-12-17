@@ -16,7 +16,7 @@
 .dcb-pvx .bd{padding:18px 24px 24px}.dcb-pvx h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0 0 8px}.dcb-pvx p{margin:0 0 6px;color:#79536e}
 .dcb-pvx .acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .dcb-pvx .acts a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid #eed3e3;color:#4b103d}
-.dcb-pvx .acts a.p{background:#c12c7e;border-color:#c12c7e;color:#fff}.dcb-pvx .small{font-size:13.5px;margin-top:10px}.dcb-pvx .small a{color:#9a1b5f}`;
+.dcb-pvx .acts a.p{background:#c12c7e;border-color:#c12c7e;color:#fff}.dcb-pvx .wait{margin:12px 0 0;padding:10px 12px;border:1px solid #f0c9da;border-radius:12px;background:#fff3f8;color:#4b103d;font-weight:600}.dcb-pvx .small{font-size:13.5px;margin-top:10px}.dcb-pvx .small a{color:#9a1b5f}`;
   document.head.appendChild(css);
   const back = encodeURIComponent('/studio.html' + location.search);
   const SAY = {
@@ -34,6 +34,18 @@
     still(); new MutationObserver(still).observe(document.body, { childList: true });
     x.querySelector('a').focus();
   }
+  // Order forms stay open after the free days end, so say when customers are waiting. A failed check just leaves the line out.
+  async function waiting() {
+    try {
+      const s = await DCBAuth.session(); if (!s) return;
+      const r = await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/shop_requests?select=id&status=eq.new&limit=100', { headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', Authorization: 'Bearer ' + s.access_token }, signal: AbortSignal.timeout(12000) });
+      const n = r.ok ? (await r.json()).length : 0, at = document.querySelector('.dcb-pvx .acts');
+      if (!n || !at) return;
+      const p = document.createElement('p'); p.className = 'wait'; p.setAttribute('role', 'status');
+      p.textContent = `📥 ${n > 99 ? '99+' : n} new request${n === 1 ? ' is' : 's are'} waiting for you`;
+      at.before(p);
+    } catch (e) {}
+  }
   async function start() {
     if (!signedIn()) { if (!ORDERS) lock('out'); return; }
     // Only a clear "no access" answer locks it. A slow or failed check never does.
@@ -43,7 +55,7 @@
       if (typeof t !== 'number' || t >= NEED) return;
       if (t > 0) return lock('orders');
       const p = await DCBAuth.rpc('dcb_my_plan');
-      if (p && p.tier === 0) lock(p.free_trial_ended || p.plan ? 'ended' : 'none');
+      if (p && p.tier === 0) { const k = p.free_trial_ended || p.plan ? 'ended' : 'none'; lock(k); if (k === 'ended') waiting(); }
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
