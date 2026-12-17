@@ -276,7 +276,7 @@ function sigData(){const c=$('sigPad'),o=document.createElement('canvas');const 
 new MutationObserver(()=>sigInit()).observe(document.body,{childList:true,subtree:true});
 
 // Pay by card straight to the cake artist (Stripe), when they've switched it on.
-let PAY=null,PAID=null;
+let PAY=null,PAID=null,PAYCHK=false;
 const fm=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let PAYFN='shop-pay';
 async function payCall(body,fn){const r=await fetch(`${SB}/functions/v1/${fn||PAYFN}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Payments are unavailable right now.');return j}
@@ -303,6 +303,8 @@ function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Arr
  box.innerHTML=`<span class="lbl" style="margin-top:14px">Payment Schedule</span><div class="sched">${rows}</div>`}
 function payDraw(){schedDraw();const box=$('payBox');if(!box)return;const d=Q.doc;let h='';
  const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cents=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
+ // Nobody has told them how to pay: say who will, so they aren't left wondering.
+ if(PAYCHK&&d.kind==='quote'&&!d.cancelled&&!online&&cents(d.dep)>0&&!d.payNote&&!safeLink(d.payLink)&&!d.paypal&&!(PAY&&PAY.enabled))document.querySelectorAll('.depnote').forEach(x=>{if(x.textContent.trim()&&!x.querySelector('.who'))x.insertAdjacentHTML('beforeend',` <span class="who">${esc(d.biz)} will tell you how to pay it.</span>`)});
  if(online>0&&$('paidRow')){$('paidRow').hidden=false;$('paidAmt').textContent='−'+fm(online);const left=Math.max(0,cents(d.bal)-online);$('balAmt').textContent=fm(left);if(!left){if($('howPay'))$('howPay').hidden=true;document.querySelectorAll('.depnote').forEach(x=>x.textContent=' Your date is booked.')}
   if(!PAID)h+=`<div class="paydone"><b>${left?'Payment received.':'Paid in full, thank you!'}</b> ${esc(fm(online))} paid online to ${esc(d.biz)}.</div>`}
  if(PAID)h+=`<div class="paydone"><b>Payment received, thank you!</b> ${esc(fm(PAID))}${TIPPED?` plus your ${esc(fm(TIPPED))} tip`:''} went to ${esc(d.biz)}. Keep this page for your records.</div>`;
@@ -322,7 +324,7 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
   if(u.get('sq')){const j=await payCall({action:'confirm',token},'square-connect').catch(()=>null);if(j&&j.ok){PAID=j.amount-(j.tip||0);TIPPED=j.tip||0;if(Q&&Q.status==='sent'){Q.status='approved';Q.responded_at=new Date().toISOString();draw()}}try{history.replaceState(null,'',location.pathname+'?t='+token)}catch{}}
   PAY=await payCall({action:'options',token},'shop-pay').catch(()=>null);
   if(!(PAY&&PAY.enabled)){const sq=await payCall({action:'options',token},'square-connect').catch(()=>null);if(sq&&sq.enabled){PAY=sq;PAYFN='square-connect'}}
-  payDraw()}catch{}}
+  PAYCHK=true;payDraw()}catch{}}
 (async()=>{
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
  try{Q=await rpc('shop_quote_view',{p_token:token});
