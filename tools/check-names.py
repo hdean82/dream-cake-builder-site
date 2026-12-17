@@ -39,8 +39,27 @@ def _pages_ok():
                     if r.returncode: bad.append(f'{f.name}: script {i + 1} will not run: ' + next((l for l in r.stderr.splitlines() if 'Error' in l), 'syntax error'))
     return bad
 
+# --- Mistakes that reached artists once and must not come back (Beta Panel, Dec 16). Each one says what it would break. ---
+def _guards():
+    import re, subprocess, pathlib, shutil
+    root = pathlib.Path(__file__).resolve().parent.parent; bad = []
+    # Round 48: "nowrap !important" on a tab row beat the wrap rule, so the last tabs fell off the phone screen.
+    for f in [root / 'shop.html', root / 'assets/dcb-dainty.css']:
+        for m in re.finditer(r'([^{}]*)\{([^}]*)\}', f.read_text(encoding='utf8')):
+            if re.search(r'\.(otabs|tabseg|mtabs|ccount)(?![\w-])[^,>+~ ]*\s*(,|$)', m.group(1).strip()) and re.search(r'flex-wrap:\s*nowrap', m.group(2)):
+                bad.append(f'{f.name}: a tab row is set to flex-wrap:nowrap ({m.group(1).strip()[-60:]}), so tabs would run off a phone screen')
+    if '"flex-wrap","wrap","important"' not in (root / 'assets/dcb-scrollhint.js').read_text(encoding='utf8'):
+        bad.append('dcb-scrollhint.js: wrapping must be set as important, or a stylesheet can undo it')
+    # Round 49 and the two-device merge: the math and merge tests.
+    if shutil.which('node'):
+        for n in ('books.js', 'merge-random.js'):
+            try: r = subprocess.run(['node', str(root / 'tools/tests' / n)], capture_output=True, text=True, timeout=90)
+            except subprocess.TimeoutExpired: bad.append(f'{n}: took too long'); continue
+            if r.returncode: bad.append(f'{n}: ' + next((l.strip() for l in r.stderr.splitlines() if 'Error' in l), 'failed'))
+    return bad
+
 if __name__ == '__main__':
-    _b = _pages_ok()
+    _b = _pages_ok() + _guards()
     if _b:
         print('DO NOT PUBLISH:', *_b, sep='\n  '); raise SystemExit(1)
-    print('OK: no clashes, every page script runs')
+    print('OK: no clashes, every page script runs, books and merge tests pass')
