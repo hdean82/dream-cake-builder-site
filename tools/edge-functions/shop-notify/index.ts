@@ -446,7 +446,7 @@ async function confirmView(token: string) {
   return {
     biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
     first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: await cfRev(shown),
-    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: (o.items || []).filter((i: any) => !i.discount && !i.rush).map((i: any) => String(i.title || i.typeName || "Cake")).slice(0, 6),
+    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: (o.items || []).filter((i: any) => !i.discount && !i.rush && !(+i.price < 0)).map((i: any) => String(i.title || i.typeName || "Cake")).filter((x: string) => !/^(discount|rush)\b/i.test(x)).slice(0, 6),
     status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,
     // Nothing the artist typed for herself is shown: only what this customer answered here before.
     contact: { name: row.contact_name, phone: row.contact_phone, notes: row.notes }, change: row.change_note, answered: row.answered_at,

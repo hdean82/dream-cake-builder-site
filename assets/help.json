@@ -622,6 +622,16 @@
    "cat": "customers"
   },
   {
+   "id": "confirm-details",
+   "q": "How Do I Confirm Pickup Or Delivery Details With My Customer?",
+   "a": "A week before the event, your customer can get a Confirm Your Details email. They check the date, time and address, say who to call that day, and add notes like which door to use. They tap Looks Right, or tell you what needs to change. Nothing changes on the order until you change it. You see the answer on the order under Day-Of Details, and Today lists anyone who asked for a change or hasn't answered with 4 days or less to go. It sends by itself when automatic emails are on. To pick how many days before, or turn it off, open Email Templates > Confirm Your Details. You can also send it yourself: on the order, tap Ask to Confirm or Copy Link, or pick it in Text Customer.",
+   "go": {
+    "label": "Open Orders",
+    "href": "/shop#orders"
+   },
+   "cat": "orders"
+  },
+  {
    "id": "emails",
    "q": "Can Emails Come From My Own Email Address?",
    "a": "Yes. In Business Settings, open Emails, then Send From Your Own Email, and follow the setup guide. Until that's set up, customer emails send from Dream Cake Builder with your business name, and replies come to your own email.",
@@ -654,7 +664,7 @@
   {
    "id": "text-customer",
    "q": "Can I text a customer? How do I send a text message to a client?",
-   "a": "Yes, from your own phone, and it's free. Open the order, tap More, then Text Customer (or tap Text at the top of their customer page). Pick a message: Customer Page Link, Quote or Invoice Ready, Payment Due, Pickup or Delivery Reminder, or Write My Own. Change any words you like, then tap Open Messages. Your phone's Messages app opens with their number and the message filled in, so you just tap send. On a computer that can't text, use Copy. On a delivery, the route card also has Call and Text \"On My Way\" buttons. Dream Cake Builder doesn't send texts by itself, and replies come back to your phone, not into Messages.",
+   "a": "Yes, from your own phone, and it's free. Open the order, tap More, then Text Customer (or tap Text at the top of their customer page). Pick a message: Customer Page Link, Quote or Invoice Ready, Payment Due, Confirm Your Details, Pickup or Delivery Reminder, or Write My Own. Change any words you like, then tap Open Messages. Your phone's Messages app opens with their number and the message filled in, so you just tap send. On a computer that can't text, use Copy. On a delivery, the route card also has Call and Text \"On My Way\" buttons. Dream Cake Builder doesn't send texts by itself, and replies come back to your phone, not into Messages.",
    "go": {
     "label": "Open Orders",
     "href": "/shop#orders"
