@@ -5958,7 +5958,7 @@ const decorFind=q=>{const A=[...new Set(DECOR_CATS.flatMap(c=>c.items))].filter(
 const texFind=q=>fRank([...new Set(TEX_GROUPS.flatMap(g=>g.items))].filter(k=>k[0]!=='#'&&TEXTURES[k]),k=>fScore(TEXTURES[k]+' '+(FAM_OF[k]?.n||''),q));
 function findDraw(){const i=$('#findQ'),r=$('#findRes'),q=i.value.trim();r.innerHTML='';r.hidden=q.length<2;if(r.hidden)return;const done=f=>()=>{i.value='';findDraw();i.blur();f()};
  toolFind(q).slice(0,5).forEach(x=>r.appendChild(findRow(x[1],x[2],done(()=>toolGo(x[0])))));
- const T=texFind(q),D=decorFind(q),TH=fRank(THEMES.filter(x=>!x.character),x=>fScore(x.name+' '+x.tag,q)),many=(n,w)=>n+' '+w+(n===1?'':'s');
+ const T=texFind(q),D=decorFind(q).filter(k=>!r.children.length||fScore(DECOR[k].label,q)>=3),TH=fRank(THEMES.filter(x=>!x.character),x=>fScore(x.name+' '+x.tag,q)),many=(n,w)=>n+' '+w+(n===1?'':'s');
  if(T.length&&design.cakeType!=='number')r.appendChild(findRow(many(T.length,'Finish').replace(/shs$/,'shes'),T.slice(0,2).map(k=>TEXTURES[k]).join(', '),done(()=>{TEX_Q=q;renderPanels();goSection('Surface texture')})));
  if(D.length)r.appendChild(findRow(many(D.length,'Decoration'),D.slice(0,2).map(k=>DECOR[k].label.replace(/\s*\((3d|fondant|sculpted)\)$/i,'')).join(', '),done(()=>{libQ=q.toLowerCase();renderPanels();showTab('decor');setTimeout(()=>$('#p-decor .libbar')?.scrollIntoView({block:'start',behavior:'smooth'}),70)})));
  if(TH.length)r.appendChild(findRow(many(TH.length,'Theme'),TH.slice(0,2).map(x=>x.name).join(', '),done(()=>{$('#themesBtn').click();const s=$('#themeSearch');s.value=q;s.dispatchEvent(new Event('input'))})));
