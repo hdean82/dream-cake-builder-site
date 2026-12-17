@@ -722,7 +722,7 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 // Sketch Mode loads on its own, so if its file can't be reached the Studio still opens, just without the drawing tools.
-const SKM=await import('/assets/studio-sketch.js?v=3').catch(e=>{console.error('Sketch did not load',e);return null}),hasSketch=t=>!!SKM&&SKM.hasSketch(t);let SKETCH_OK=false;
+const SKM=await import('/assets/studio-sketch.js?v=4').catch(e=>{console.error('Sketch did not load',e);return null}),hasSketch=t=>!!SKM&&SKM.hasSketch(t);let SKETCH_OK=false;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const V3=T.Vector3,V2=T.Vector2,PI=Math.PI;
 const toast=(msg,ms)=>{const t=$('#toast');t.textContent=msg;const lg=msg.length>70;t.classList.toggle('long',lg);if(lg){t.title='Tap to close';t.onclick=()=>{t.classList.remove('on');clearTimeout(toast.h)}}else{t.onclick=null;t.removeAttribute('title')}t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),Math.max(ms||1800,lg?Math.min(12000,msg.length*70):0))};
@@ -4632,7 +4632,7 @@ function projectBoardPaper(g,r,bh){
  }uv.needsUpdate=true;
 }
 // Sketch Mode (assets/studio-sketch.js): drawing on the cake. A leaning tier carries its drawing with it.
-var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,cam,ctl,R,warm,lite:LITE,shapeK,toast,invalidate:ms=>invalidate(ms),design:()=>design,commit,render:()=>render(),resize:()=>resize(),
+var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,cam,ctl,R,warm,lite:LITE,shapeK,toast,invalidate:ms=>invalidate(ms),design:()=>design,commit,render:()=>render(),name:()=>$('#projName')?.value||'',resize:()=>resize(),
  goView:k=>goView(k),aim:(t,p)=>{if(tween){tween.t1=t;tween.p1=p}autoFit=null},stopGlide:()=>{tween=null;autoFit=null},autosave:()=>{if(!store.set('dcs-autosave',design))toast('This browser is out of space, so the sketch is not backed up yet. Tap Done, then Save.',5000)},rebuild:()=>build(),
  before:()=>{selectItem(null);spin=false;$('#spinBtn')?.classList.remove('on');sketchView=lastView;sketchRef=[refCard.style.left,refCard.style.top,refCard.hidden];refCard.style.left=refCard.style.top=''},after:()=>{if(sketchRef)[refCard.style.left,refCard.style.top,refCard.hidden]=sketchRef;$('#refBtn').classList.toggle('on',!refCard.hidden);resize();goView(sketchView&&sketchView!=='close'?sketchView:'three')},
  photo:()=>{if(!refCard.querySelector('img').getAttribute('src')){$('#sketchPic').click();return}refCard.hidden=!refCard.hidden},photoOn:()=>!refCard.hidden,
