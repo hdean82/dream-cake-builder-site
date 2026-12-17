@@ -566,6 +566,26 @@
    "cat": "money"
   },
   {
+   "id": "sales-tax-paid",
+   "q": "Where Do I Record the Sales Tax I Paid My State?",
+   "a": "Open Bakery Books. Sales Tax to Hand Over shows what you collected from customers. Tap I Paid It, pick the last day it covers, and type what you paid. It isn't an expense, because your profit already leaves that money out.",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   },
+   "cat": "money"
+  },
+  {
+   "id": "irs-mileage",
+   "q": "Can It Use the IRS Mileage Rate?",
+   "a": "Yes. In Bakery Books, open Mileage and turn on Use the IRS Business Rate. Each trip uses the rate for its own date, because the rate can change in the middle of a year. Use mileage or your real car costs, not both, and check with your tax professional.",
+   "go": {
+    "label": "Open Bakery Books",
+    "href": "/shop#money"
+   },
+   "cat": "money"
+  },
+  {
    "id": "money",
    "q": "Can I Track Income, Expenses And Mileage?",
    "a": "Yes. The Bakery Books page shows how your cake business is doing: payments received, spending by category and profit for the month, plus files for your bookkeeping. Log mileage and it turns the distance into a cost on your reports. Payments come from what you record on each order. Piper cannot give tax advice, so check with a tax professional about what to claim. Both plans include Bakery Books. Business adds Full Books: Profit & Loss with tax categories, a Schedule C tax worksheet, bills, budgets, bank imports and an accountant download with a QuickBooks import file.",
