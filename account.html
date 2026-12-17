@@ -195,7 +195,7 @@ document.addEventListener('submit',async e=>{
 });
 
 (async()=>{
- try{const back=await A.fromRedirect();if(back==='recovery'){app.innerHTML=`<span class="eyebrow">Your account</span><h1>Set a new password</h1><form id="pf" novalidate><div class="field"><label for="n-pass">New password</label><input type="password" id="n-pass" autocomplete="new-password" minlength="8" required></div><button class="btn primary wide" type="submit">Save password</button><p id="amsg" class="msg" role="status" hidden></p></form>`;
+ try{const back=await A.fromRedirect();if(back==='recovery'){app.innerHTML=`<span class="eyebrow">Your account</span><h1>Set a new password</h1><form id="pf" novalidate><div class="field"><label for="n-pass">New Password</label><input type="password" id="n-pass" autocomplete="new-password" minlength="8" required></div><button class="btn primary wide" type="submit">Save password</button><p id="amsg" class="msg" role="status" hidden></p></form>`;
   $('pf').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('n-pass').value;if(p.length<8){say('Use at least 8 characters.');return}try{await A.updatePassword(p);say('Password saved.',true);setTimeout(draw,900)}catch(err){say(err.message)}});return}}
  catch(err){signedOut();say(err.message);return}
  draw();

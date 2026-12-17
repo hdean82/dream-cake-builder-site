@@ -72,7 +72,7 @@ function draw(){const old=document.querySelector('.thread');if(old&&$('reply')){
  <p class="muted" style="margin:0">Hi ${esc(D.name||'there')}! Messages about your cake request are all here. Write back below and ${esc(D.business)} gets an email.</p>
  ${D.details?`<div class="sum">${D.event_date?'<b>'+esc(new Date(D.event_date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric',year:'numeric'}))+'</b>\n':''}${esc(D.details)}</div>`:''}
  <div class="thread" aria-live="polite">${thread()}</div>
- <form id="rf"><label for="reply" class="lbl" style="display:block;color:var(--muted);font-size:13px;margin-bottom:4px">Your reply</label><textarea id="reply" maxlength="4000" required placeholder="Type your message…"></textarea>
+ <form id="rf"><label for="reply" class="lbl" style="display:block;color:var(--muted);font-size:13px;margin-bottom:4px">Your Reply</label><textarea id="reply" maxlength="4000" required placeholder="Type your message…"></textarea>
  <div class="row"><button class="btn primary" type="submit">Send</button><span class="st" id="st" role="status"></span></div></form>`;
  $('reply').value=draft;}
 async function load(first){try{const r=await rpc('shop_chat_thread',{p_token:t});if(!r.ok)throw 0;const j=await r.json();if(!j){app.innerHTML='<h1>Conversation not found</h1><p class="muted">Check the link in your email, or contact your cake artist directly.</p>';return}
