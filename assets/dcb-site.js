@@ -505,7 +505,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   window.DCBTitle = (s) => String(s).split(/(\s+)/).map((t, i, a) => /[A-Za-z]/.test(t) ? word(t, i === 0 || i === a.length - 1) : t).join('');
 })();
 
-// A pink "Now Open to Cake Artists · 14 Days Free" bar under the phone header, and a button at the top of the menu.
+// A "Start Your 14 Days Free" button at the top of the phone menu. The pink bar under the header is gone (owner, Dec 17).
 (() => {
   const page = (location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index').split('/').pop() || 'index';
   if (!['index', 'contact', 'pricing', 'privacy', 'terms', 'community', 'account', '404', 'coming-soon', 'leave-list'].includes(page)) return;
@@ -514,9 +514,6 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     if (document.documentElement.classList.contains('team') || /(?:^|; )dcb_(team|beta)_ui=/.test(document.cookie)) { document.querySelectorAll('.mbeta,.mpbeta').forEach(x => x.remove()); return; }
     const head = document.querySelector('.site-head .head-in'), menu = head && head.querySelector('.menu');
     if (!head || !menu || document.querySelector('.mbeta,.mpbeta')) return;
-    const a = document.createElement('a'); a.className = 'mbeta'; a.href = '/beta#apply';
-    a.innerHTML = '<span>★ Now Open to Cake Artists</span><b>14 Days Free</b>';
-    if (page !== 'index') head.after(a); // the front page has no bar (owner, Dec 17)
     const panel = menu.querySelector('.menu-panel');
     if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/beta#apply'; b.textContent = '★ Start Your 14 Days Free'; panel.prepend(b); }
   };
