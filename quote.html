@@ -68,7 +68,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .state{border-radius:14px;padding:14px 16px;margin-top:14px;font-size:15px}
 .state.ok{background:#e3f4f2;color:#0f5f5b;border:1px solid #bfe3df}
-.state.upd{background:#fff7e6;color:#7a4d00;border:1px solid #f3dcae;margin:0 0 12px}.rentq .kv{flex-wrap:wrap;gap:0 12px}.rentq .kv span{white-space:normal}.rentq .kv span:last-child{margin-left:auto;text-align:right}.chgs{margin:8px 0 2px;display:grid;gap:3px}.chgs>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.chgs span{min-width:44px;font-size:12.5px;opacity:.8}.chgs s{opacity:.65}.updb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.state.upd{background:#fff7e6;color:#7a4d00;border:1px solid #f3dcae;margin:0 0 12px}.rentq{margin-top:12px}.rentq .kv{flex-wrap:wrap;gap:0 12px}.rentq .kv span{white-space:normal}.rentq .kv span:last-child{margin-left:auto;text-align:right}.chgs{margin:8px 0 2px;display:grid;gap:3px}.chgs>div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.chgs span{min-width:44px;font-size:12.5px;opacity:.8}.chgs s{opacity:.65}.updb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .asked{margin:8px 0 0;padding:8px 10px;border:1px solid #bfe3df;border-radius:8px;font-size:13px;background:#fff}.state .btn{margin:6px 4px 0 0}.docbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 0}
 .lastmsg{margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
 .state.no{background:#fdecea;color:#8c1d16;border:1px solid #f3c7c2}
@@ -159,6 +159,13 @@ const TRACK={Confirmed:1,Baking:2,Ready:3,Completed:4};
 let RVQ=null;function fillRv(){const el=document.getElementById('rvq');if(!el)return;const paint=()=>{const R=(RVQ&&RVQ.reviews||[]).filter(x=>+x.rating>=1);if(!R.length)return;const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.find(x=>+x.rating>=4&&x.body);
  el.innerHTML=`<span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}${top?`<span class="q">“${esc(String(top.body).length>110?String(top.body).slice(0,107).trim()+'…':top.body)}” ${esc(top.name||'')}</span>`:''}`;el.hidden=false};
  if(RVQ)return paint();rpc('shop_reviews_public',{p_slug:Q.doc.slug}).then(j=>{RVQ=j||{reviews:[]};paint()}).catch(()=>{})}
+// Not answered yet, but the artist changed it since they last looked on this phone: say what is new.
+let FRESH=null;function freshCheck(){const K='dcb-qseen:'+token,d=Q.doc,now={total:d.total||'',date:d.date||'',time:d.time||'',rev:(d.design||{}).rev||''};let was=null;try{was=JSON.parse(localStorage.getItem(K)||'null');localStorage.setItem(K,JSON.stringify(now))}catch{}
+ if(!was||d.kind!=='quote'||Q.status!=='sent'||Q.expired||Q.again||d.cancelled)return;const L=[];
+ if(was.rev&&now.rev&&was.rev!==now.rev)L.push(['Design','','A new version is below']);
+ if(was.total&&centsOf(was.total)!==centsOf(now.total))L.push(['Total',was.total,now.total]);if(was.date&&was.date!==now.date)L.push(['Date',was.date,now.date]);if(was.time&&was.time!==now.time)L.push(['Time',was.time,now.time]);
+ if(L.length)FRESH=L}
+const freshHtml=()=>FRESH&&Q.status==='sent'?`<div class="state upd noprint"><b>New Since You Last Looked</b><div class="chgs">${FRESH.map(([k,a,b])=>`<div><span>${k}</span>${a?`<s>${esc(a)}</s>`:''} <b>${esc(b)}</b></div>`).join('')}</div>${FRESH[0][0]==='Design'?'<span class="updb"><button type="button" class="btn sm primary" data-toans="p">See the New Design</button></span>':''}</div>`:'';
 function draw(){const back=keepForm();drawDoc();back()}
 // The page redraws when photos load or a question is sent: keep ticks, add-ons and the signature already drawn.
 function keepForm(){const on=[...document.querySelectorAll('#ans input[type=checkbox]')].map(x=>[x.id||x.dataset.n,x.checked]),pad=$('sigPad'),sig=pad&&SIG.has?pad:null;
@@ -176,7 +183,7 @@ function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.s
  document.title=`${d.title||'Quote'} #${d.no} · ${d.biz}`;
  const when=Q.responded_at?new Date(Q.responded_at).toLocaleDateString(undefined,{month:'long',day:'numeric'}):'';
  const upd=!d.cancelled&&st==='sent'&&!Q.expired&&(isQ?Q.again:(Q.new_design&&d.design)||newPrice()),nd=isQ?d.design:Q.new_design&&d.design;
- app.innerHTML=`${upd?`<div class="state upd noprint"><b>${esc(d.biz)} updated ${isQ?'this quote':Q.new_design&&d.design?newPrice()?'your cake design and price':'your cake design':'your price'} after you approved it.</b> Please look it over and approve the new ${nd||isQ?'version':'price'}.${chgHtml()} <span class="updb">${nd?'<button type="button" class="btn sm primary" data-toans="p">See the New Design</button>':''}<button type="button" class="btn sm${nd?'':' primary'}" data-toans="1">${nd?'Approve or Reply':'Review and Approve'}</button></span></div>`:(c=>c.date||c.time||c.hand)(changes())&&(!isQ||st==='approved')&&TRACK[d.stage]!==4?`<div class="state upd noprint"><b>Your ${changes().date?'Date':changes().time?'Time':'Order'} Was Updated.</b>${chgHtml()}</div>`:''}
+ app.innerHTML=`${upd?`<div class="state upd noprint"><b>${esc(d.biz)} updated ${isQ?'this quote':Q.new_design&&d.design?newPrice()?'your cake design and price':'your cake design':'your price'} after you approved it.</b> Please look it over and approve the new ${nd||isQ?'version':'price'}.${chgHtml()} <span class="updb">${nd?'<button type="button" class="btn sm primary" data-toans="p">See the New Design</button>':''}<button type="button" class="btn sm${nd?'':' primary'}" data-toans="1">${nd?'Approve or Reply':'Review and Approve'}</button></span></div>`:(c=>c.date||c.time||c.hand)(changes())&&(!isQ||st==='approved')&&TRACK[d.stage]!==4?`<div class="state upd noprint"><b>Your ${changes().date?'Date':changes().time?'Time':'Order'} Was Updated.</b>${chgHtml()}</div>`:freshHtml()}
  <div class="doc" style="--acc:${safeColor(d.accent)}">
   <div class="dtop"><div>${/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(d.logo||"")?`<img src="${d.logo}" alt="" style="height:52px;max-width:180px;object-fit:contain;display:block;margin-bottom:6px">`:""}<div class="dbrand">${esc(d.biz)}</div><div class="note">${esc(d.contact)}</div></div><div class="dno"><b>${esc(d.title)}</b><span>#${esc(d.no)}</span></div></div>
   ${!d.cancelled&&TRACK[d.stage]?(()=>{const k=TRACK[d.stage],del=/deliver/i.test(d.handoff||''),L=['Booked','Baking','Ready',del?'Delivered':'Picked Up'];return `<ol class="track" aria-label="Order progress">${L.map((l,i)=>`<li class="${i<k?'done':''}${i===k-1?' now':''}"><span>${i<k?'✓':i+1}</span>${l}</li>`).join('')}</ol>${k===3?`<p class="trnote">🎂 Your cake is ready${del?' and on its way soon':' for pickup'}!</p>`:''}`})():''}
@@ -330,7 +337,7 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
  try{Q=await rpc('shop_quote_view',{p_token:token});
   if(!Q)return msg('This link is no longer active','Please contact your cake artist for a new link.');
-  draw();msgBack();payInit();
+  freshCheck();draw();msgBack();payInit();
   const paths=(Q.doc.images||[]).slice(0,8);
   // Photos that don't load never take the quote away.
   if(paths.length)try{const r=await fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths})});
