@@ -49,6 +49,7 @@
 .calfold>summary::-webkit-details-marker{display:none}.calfold>summary small{font-weight:400;font-size:12px;color:var(--muted);text-align:right}
 .calfold>summary::after{content:"+";color:var(--rose);font-size:18px;line-height:1;margin-left:auto;padding-left:8px}.calfold[open]>summary::after{content:"–"}.calfold>summary small{margin-left:auto}.calfold>summary small+*{margin-left:0}
 .calfold[open]>summary{border-radius:12px 12px 0 0;border-bottom-color:#f4e3ec}.calfold[open]>.card{border-radius:0 0 12px 12px;border-top:0;margin-top:0;box-shadow:none}.calfold>.card>h3:first-child{display:none}
+.laytile.bizonly{opacity:.6}.laytile small em{display:block;font-style:normal;font-size:10px;font-weight:700;color:#a0306a}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orders · Dream Cake Builder</title>
@@ -3117,7 +3118,9 @@ function siteSetupHtml(){const W=siteCfg(),slug=(RQ.biz||{}).slug,link=slug?`htt
  ${wsFrom([["reqform","Order Form","the form customers fill in, your email and phone"],["preferences","Business Settings","your policies (in Policies)"]])}`}
 const SITE_PGN=[["home","Home"],["gallery","Gallery"],["menu","Menu"],["flavors","Flavors"],["about","About"],["reviews","Reviews"],["faq","FAQ"],["info","Contact"],["guides","Cake Guides"],["dates","Open Dates"],["servings","How Much Cake"],["orders","My Orders"],["gifts","Gift Cards"]];
 // More website choices (Dec 15, owner asked for more layout, color and font control and more sections).
-const SITE_LAY=[["head","Header",[["","Template Default"],["center","Name Centered, Menu Below"],["bold","Colored Header Bar"],["menu","Menu Button Only"]]],["side","Menu Button Side",[["","Right"],["left","Left"]]],
+// Header looks that come with the Business plan (owner, Dec 17: "I don't want all the sites to be identical").
+const HEAD_BIZ=["logo","stack","split","banner","float","badge"];
+const SITE_LAY=[["head","Header",[["","Template Default"],["center","Name Centered, Menu Below"],["bold","Colored Header Bar"],["menu","Menu Button Only"],["logo","Big Logo"],["stack","Big Logo on Top"],["split","Logo in the Middle"],["banner","Logo Banner"],["float","Floating Bar"],["badge","Logo Badge"]]],["side","Menu Button Side",[["","Right"],["left","Left"]]],
  ["gal","Gallery Photos",[["","Template Default"],["square","Square Tiles"],["natural","Masonry Wall"],["large","Big Photos"],["tight","Photo Wall (No Gaps)"],["carousel","Carousel"],["featured","Featured + Grid"],["film","Filmstrip"]]],
  ["btn","Buttons",[["","Template Default"],["solid","Solid"],["outline","Outline"],["soft","Soft Tint"]]],
  ["corner","Corners",[["","Template Default"],["square","Square"],["soft","Slightly Rounded"],["round","Rounded"]]],
@@ -3131,6 +3134,12 @@ const LAY_T=(()=>{const P="#c12c7e",T="#f6d3e3",I="#5a3a4c",L="#e9d6df",sv=b=>`<
  "head:":sv(`${pg}<rect x="6" y="7" width="14" height="4" rx="2" fill="${I}"/><path d="M34 9h6M43 9h6M52 9h6" stroke="${I}" stroke-width="2" stroke-linecap="round"/><path d="M6 18h52" stroke="${L}"/>`),
  "head:center":sv(`${pg}<rect x="22" y="6" width="20" height="4" rx="2" fill="${I}"/><path d="M14 15h6M24 15h6M34 15h6M44 15h6" stroke="${I}" stroke-width="2" stroke-linecap="round"/><path d="M6 21h52" stroke="${L}"/>`),
  "head:bold":sv(`${pg}<rect x="1" y="1" width="62" height="16" rx="4" fill="${P}"/><rect x="6" y="7" width="14" height="4" rx="2" fill="#fff"/><path d="M34 9h6M43 9h6M52 9h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
+ "head:logo":sv(`${pg}<rect x="5" y="4" width="16" height="13" rx="3" fill="${P}"/><path d="M36 11h5M44 11h5M52 11h5" stroke="${I}" stroke-width="2" stroke-linecap="round"/><path d="M6 21h52" stroke="${L}"/>`),
+ "head:stack":sv(`${pg}<circle cx="32" cy="11" r="7" fill="${P}"/><path d="M6 22h52" stroke="${L}"/><path d="M16 27h6M26 27h6M36 27h6M46 27h4" stroke="${I}" stroke-width="2" stroke-linecap="round"/>`),
+ "head:split":sv(`${pg}<path d="M7 11h5M15 11h5M44 11h5M52 11h5" stroke="${I}" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="11" r="7" fill="${P}"/><path d="M6 21h52" stroke="${L}"/>`),
+ "head:banner":sv(`${pg}<rect x="1" y="1" width="62" height="22" rx="4" fill="${T}"/><circle cx="32" cy="12" r="8" fill="${P}"/><path d="M1 23h62" stroke="${P}" stroke-width="2"/><path d="M16 28h6M26 28h6M36 28h6M46 28h4" stroke="${I}" stroke-width="2" stroke-linecap="round"/>`),
+ "head:float":sv(`${pg}<rect x="6" y="5" width="52" height="11" rx="5.5" fill="#fff" stroke="${P}"/><rect x="10" y="9" width="10" height="3" rx="1.5" fill="${I}"/><path d="M36 10.5h4M43 10.5h4M50 10.5h4" stroke="${I}" stroke-width="2" stroke-linecap="round"/>`),
+ "head:badge":sv(`${pg}<path d="M1 13h62" stroke="${P}" stroke-width="2"/><path d="M36 8h5M44 8h5M52 8h5" stroke="${I}" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="15" r="9" fill="#fff" stroke="${P}" stroke-width="1.5"/><circle cx="15" cy="15" r="5" fill="${P}"/>`),
  "head:menu":sv(`${pg}<rect x="6" y="7" width="14" height="4" rx="2" fill="${I}"/><rect x="45" y="5" width="13" height="9" rx="2" fill="none" stroke="${I}"/><path d="M48 8h7M48 10h7M48 12h7" stroke="${I}"/><path d="M6 18h52" stroke="${L}"/>`),
  "side:":sv(`${pg}<rect x="6" y="7" width="14" height="4" rx="2" fill="${I}"/><rect x="45" y="5" width="13" height="9" rx="2" fill="none" stroke="${P}"/><path d="M48 8h7M48 10h7M48 12h7" stroke="${P}"/><path d="M6 18h52" stroke="${L}"/>`),
  "side:left":sv(`${pg}<rect x="6" y="5" width="13" height="9" rx="2" fill="none" stroke="${P}"/><path d="M9 8h7M9 10h7M9 12h7" stroke="${P}"/><rect x="23" y="7" width="14" height="4" rx="2" fill="${I}"/><path d="M6 18h52" stroke="${L}"/>`),
@@ -3165,7 +3174,7 @@ const LAY_T=(()=>{const P="#c12c7e",T="#f6d3e3",I="#5a3a4c",L="#e9d6df",sv=b=>`<
  "ph:stack":shape(`<rect x="2" y="3" width="18" height="26" fill="${L}" transform="rotate(8 11 16)"/><rect x="0" y="2" width="18" height="26" fill="${T}" stroke="${P}"/>`)}})();
 function siteLayHtml(){const W=siteCfg(),L=W.lay||{};
  const grp=(title,keys)=>`<div class="laygrp"><p class="laygt">${title}</p>${keys.map(k=>{const [kk,l,o]=SITE_LAY.find(x=>x[0]===k);const tk=kk==="hph"||kk==="aph"?"ph":kk;
-   return `<div class="layrow"><span class="layl">${l}</span><div class="laytiles" role="group" aria-label="${esc(l)}">${o.map(([v,t])=>`<button type="button" class="laytile${(L[kk]||"")===v?" on":""}" data-a="wsLay" data-k="${kk}" data-v="${v}" aria-pressed="${(L[kk]||"")===v}">${LAY_T[tk+":"+v]||""}<small>${v||kk==="side"?esc(t):"Template Default"}</small></button>`).join("")}</div></div>`}).join("")}</div>`;
+   return `<div class="layrow"><span class="layl">${l}</span><div class="laytiles" role="group" aria-label="${esc(l)}">${o.map(([v,t])=>`<button type="button" class="laytile${(L[kk]||"")===v?" on":""}${kk==="head"&&HEAD_BIZ.includes(v)&&LITE()?" bizonly":""}" data-a="wsLay" data-k="${kk}" data-v="${v}" aria-pressed="${(L[kk]||"")===v}">${LAY_T[tk+":"+v]||""}<small>${v||kk==="side"?esc(t):"Template Default"}${kk==="head"&&HEAD_BIZ.includes(v)&&LITE()?"<em>Business</em>":""}</small></button>`).join("")}</div></div>`}).join("")}</div>`;
  return `<div class="card"><h3>Layout</h3><p class="hint" style="margin:0 0 4px">Tap a picture to try it. These work with any template; tap Save to put them on your website.</p>
   ${grp("Top of Every Page",["head","side"])}${grp("Photos",["gal","hph","aph"])}${grp("Buttons and Corners",["btn","corner"])}${grp("Background",["pat"])}</div>`}
 
@@ -7309,7 +7318,7 @@ document.addEventListener("click",e=>{
    galBill(n?{action:"gallery-set",qty:v}:{action:"gallery-checkout",qty:1}).then(j=>{if(j.url){location.href=j.url;return}toast(v>n?"Extra Gallery Space added":v===0?"Add-on canceled at the end of this billing month":"Extra Gallery Space updated",true);galLoad(true)}).catch(e=>{b.disabled=false;toast(e.message)});break}
   case"wsCheckHide":{e.preventDefault&&e.preventDefault();const W=siteCfg();W.checkHide=true;S.site=S.site||{};S.site.checkHide=true;save();render();toast("Checklist hidden. You can show it again anytime",true);break}
   case"wsCheckShow":{const W=siteCfg();W.checkHide=false;if(S.site)S.site.checkHide=false;save();render();break}
-  case"wsLay":{const W=siteCfg();W.lay=W.lay||{};if(b.dataset.v)W.lay[b.dataset.k]=b.dataset.v;else delete W.lay[b.dataset.k];save();render();break}
+  case"wsLay":{if(b.dataset.k==="head"&&HEAD_BIZ.includes(b.dataset.v)&&LITE()){toast("This header look comes with the Business plan");break}const W=siteCfg();W.lay=W.lay||{};if(b.dataset.v)W.lay[b.dataset.k]=b.dataset.v;else delete W.lay[b.dataset.k];save();render();break}
   case"wsBarClr":{const W=siteCfg();if(W.bar){delete W.bar[b.dataset.v];save();render()}break}
   case"wsOrd2":{const W2=siteCfg(),o=siteOrderAll(W2),i=+b.dataset.i,j=i+(+b.dataset.v);if(j<0||j>=o.length)break;[o[i],o[j]]=[o[j],o[i]];W2.order=o;save();render();break}
   case"blkAdd":{const W=siteCfg();W.blocks=W.blocks||[];if(W.blocks.length>=8)break;const nb=blkNew(b.dataset.v);W.blocks.push(nb);W.order=siteOrderAll(W);WS_TAB="sections";BLK_OPEN=nb.id;save();render();scrollTo(0,0);toast(`${BLK[nb.k][1]} added. Fill it in, then tap Save`,true);break}

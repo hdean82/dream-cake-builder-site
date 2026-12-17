@@ -123,6 +123,38 @@ html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);co
 .drawer.fromleft .panel{right:auto;left:0}
 .drawer .x{align-self:flex-end}
 .top nav+.mbtn{margin-left:auto}html.he-menu .top .cta{margin-left:auto}
+/* Drop-down menus (Dec 17) */
+.top .navl{display:none}
+.top nav .dd{position:relative;display:flex}
+.top nav .ddb{display:inline-flex;align-items:center;gap:4px;font:inherit;color:var(--ink);background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;cursor:pointer}
+.top nav .ddb svg{width:12px;height:12px;transition:transform .15s}.top nav .dd.open .ddb svg{transform:rotate(180deg)}
+.top nav .ddb[data-cur]{border-bottom-color:var(--accent);color:var(--actx)}
+.top nav .ddm{position:absolute;top:100%;left:-12px;min-width:200px;display:none;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line);border-radius:var(--rs,8px);box-shadow:0 10px 28px rgba(40,20,30,.10);padding:6px;z-index:40}
+.top nav .dd.open .ddm{display:flex}@media (hover:hover){.top nav .dd:hover .ddm{display:flex}}
+.top nav .ddm a{padding:8px 10px!important;border:0!important;border-radius:var(--rs,6px);color:var(--ink)!important;white-space:nowrap}
+.top nav .ddm a:hover{background:var(--band)}.top nav .ddm a[aria-current=page]{color:var(--actx)!important;font-weight:600}
+.top nav .dd[hidden]{display:none}
+/* More header looks (Dec 17, Business): each one changes the whole top of the site, not just a color. */
+html.he-logo .brand img.hlogo{height:84px;max-width:300px}html.he-logo .top .wrap{min-height:100px}html.he-logo .brand:not(:has(.hlogo)){font-size:30px}
+html.he-logo .brand:has(.hlogo) span{display:none}
+@media (min-width:1100px){
+ html.he-stack .top .wrap{flex-wrap:wrap;justify-content:center;padding:18px 0 0;row-gap:12px}html.he-stack .brand{flex:1 1 100%;flex-direction:column;justify-content:center;font-size:30px;gap:6px}html.he-stack .brand img.hlogo{height:104px;max-width:340px}
+ html.he-stack .top nav{margin:0;flex:1 1 100%;justify-content:center;gap:2px 26px;border-top:1px solid var(--line);padding:2px 0}html.he-stack .top .cta{position:absolute;right:max(20px,calc(50vw - 560px));top:24px}html.he-stack .top{position:relative}
+ html.he-split .top .wrap{display:grid;grid-template-columns:1fr auto 1fr;min-height:96px}html.he-split .top .navl{display:flex;justify-content:flex-end;gap:2px 22px;font-size:14.5px;font-weight:500;white-space:nowrap}html.he-split .top nav:not(.navl){margin-left:0;justify-content:flex-start;gap:2px 22px}
+ html.he-split .top .navl a{color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}html.he-split .top .navl a[aria-current=page]{border-bottom-color:var(--accent);color:var(--actx)}
+ html.he-split .brand{grid-column:2;grid-row:1;flex-direction:column;padding:0 28px;font-size:26px;gap:4px}html.he-split .brand img.hlogo{height:80px}html.he-split .brand:has(.hlogo) span{display:none}html.he-split .top .navl{grid-column:1;grid-row:1}html.he-split .top nav:not(.navl){grid-column:3;grid-row:1}
+ html.he-split .top .cta{position:absolute;right:max(16px,calc(50vw - 600px));top:50%;transform:translateY(-50%)}
+ html.he-banner .top{position:relative;background:var(--band)}html.he-banner .top .wrap{flex-wrap:wrap;justify-content:center;padding:26px 0 0;row-gap:16px}
+ html.he-banner .brand{flex:1 1 100%;flex-direction:column;justify-content:center;font-size:40px;letter-spacing:.01em;gap:10px}html.he-banner .brand img.hlogo{height:130px;max-width:420px}
+ html.he-banner .top nav{margin:0;flex:1 1 100%;justify-content:center;gap:2px 28px;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg),0 -2px 0 100vmax var(--accent);clip-path:inset(-2px -100vmax 0);padding:2px 0}html.he-banner .top .cta{position:absolute;right:max(20px,calc(50vw - 560px));top:20px}
+ html.he-badge .top .wrap{min-height:60px}html.he-badge .top{border-bottom:3px solid var(--accent)}html.he-badge .brand:has(.hlogo){position:relative;width:132px;height:60px}
+ html.he-badge .brand:has(.hlogo) img.hlogo{position:absolute;left:0;top:8px;width:132px;height:132px;max-width:none;object-fit:contain;background:var(--card,#fff);border:3px solid var(--accent);border-radius:50%;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.10)}html.he-badge .brand:has(.hlogo) span{display:none}
+ html.he-badge main>section:first-child,html.he-badge main>.sec:first-child,html.he-badge main>.hero:first-child{padding-top:90px}
+}
+html.he-float .top{position:sticky;top:12px;margin:12px auto 0;width:min(1160px,calc(100% - 24px));border:1px solid var(--line);border-radius:calc(var(--r,12px) + 6px);box-shadow:0 10px 30px rgba(40,20,30,.10);background:color-mix(in srgb,var(--card,#fff) 92%,transparent)}
+html.he-float .top .wrap{padding:0 16px;width:auto;max-width:none}
+@media (max-width:1099px){html.he-stack .brand img.hlogo,html.he-banner .brand img.hlogo,html.he-split .brand img.hlogo{height:52px}html.he-badge .brand img.hlogo{height:52px}html.he-banner .top{background:var(--band)}}
+html.he-bold .top .ddm a{color:var(--ink)!important}html.he-bold .top nav .ddb{color:var(--btnink)!important}
 
 /* Home: welcome with photos */
 .hero{padding:40px 0 48px}
@@ -608,7 +640,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   if(hx(COL.bg)){R.style.setProperty('--bg',COL.bg);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=COL.bg}
   if(hx(COL.band)){R.style.setProperty('--band',COL.band);R.style.setProperty('--band2',`color-mix(in srgb,${COL.band} 75%,var(--accent))`)}
   if(hx(COL.accent)){const n=parseInt(COL.accent.slice(1),16),lum=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;R.style.setProperty('--btnink',lum>0.62?'#2a1f22':'#fff')}
-  const PS=['arch','circle','blob','polaroid','frame','stack'],ok={head:['center','bold','menu'],gal:['square','natural','large','tight','carousel','featured','film'],btn:['solid','outline','soft'],corner:['square','soft','round'],pat:['dots','sprinkles','stripes','gingham','hearts'],hph:PS,aph:PS};
+  const PS=['arch','circle','blob','polaroid','frame','stack'],ok={head:['center','bold','menu','logo','stack','split','banner','float','badge'],gal:['square','natural','large','tight','carousel','featured','film'],btn:['solid','outline','soft'],corner:['square','soft','round'],pat:['dots','sprinkles','stripes','gingham','hearts'],hph:PS,aph:PS};
   Object.keys(ok).forEach(k=>{const v=LAY[k];if(ok[k].includes(v))R.classList.add(k.slice(0,2)+'-'+v)});
   if(LAY.btn&&ok.btn.includes(LAY.btn)){R.classList.remove('bs-outline','bs-soft');if(LAY.btn!=='solid')R.classList.add('bs-'+LAY.btn)}
   if(LAY.corner==='square'){R.style.setProperty('--r','0px');R.style.setProperty('--rs','0px')}else if(LAY.corner==='soft'){R.style.setProperty('--r','8px');R.style.setProperty('--rs','6px')}else if(LAY.corner==='round'){R.style.setProperty('--r','20px');R.style.setProperty('--rs','14px')}}
@@ -702,12 +734,21 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const linkHtml=L=>L.map(([k,t])=>k==='flavors'&&fpI>=0?`<a href="${href({page:fpI+1})}"${pg===pages[fpI]?' aria-current="page"':''}>${esc(pages[fpI].t)}</a>`:`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
   .concat(pages.map((g,i)=>g.menu!==false&&i!==fpI?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'')).join('');
  // Pages that normally live in the menu button and footer can be moved up into the menu bar (Your Website, Pages).
- const TOPB=Array.isArray(C.top)?C.top:[],links=linkHtml(LINKS.filter(x=>!x[3]||TOPB.includes(x[0]))),allLinks=linkHtml(LINKS);
+ const TOPB=Array.isArray(C.top)?C.top:[],barL=LINKS.filter(x=>!x[3]||TOPB.includes(x[0])),allLinks=linkHtml(LINKS);
+ // Drop-down menus (owner, Dec 17): once the bar gets crowded, pages are grouped under Cakes, About and Order. A group with one page stays a plain link.
+ const extraP=pages.map((g,i)=>g.menu!==false&&i!==fpI?`<a href="${href({page:i+1})}"${pg===g?' aria-current="page"':''}>${esc(g.t)}</a>`:'').filter(Boolean);
+ const one1=x=>linkHtml([x]).replace(extraP.join(''),'');
+ const links=(()=>{const flat=linkHtml(barL);if(barL.length+extraP.length<=6)return flat;
+  const G=[['Cakes',['gallery','menu','flavors','guides']],['About',['about','reviews','faq','info'],1],['Order',['preorder','dates','servings','orders','gifts']]];
+  const used=new Set(),out=[one1(barL[0])];used.add(barL[0][0]);
+  G.forEach(([t,keys,xp])=>{const L=barL.filter(x=>keys.includes(x[0]));L.forEach(x=>used.add(x[0]));const parts=L.map(one1).concat(xp?extraP:[]);if(!parts.length)return;if(parts.length===1){out.push(parts[0]);return}
+   const cur=parts.some(h=>h.includes('aria-current'));out.push(`<div class="dd"><button type="button" class="ddb" aria-expanded="false"${cur?' data-cur="1"':''}>${t}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="ddm">${parts.join('')}</div></div>`)});
+  barL.filter(x=>!used.has(x[0])).forEach(x=>out.push(one1(x)));return out.join('')})();
  const menuIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
  const annGo=ann&&ann.go&&(VIEWS[ann.go]||(ann.go==='flavors'&&fpI>=0))?(ann.go==='flavors'?fvHref:href({v:ann.go})):'';
  // Menu side (owner, Dec 16): right unless the artist picks left (site.lay.side).
  const mLeft=!!(C.lay&&C.lay.side==='left'),mBtn=`<button type="button" class="mbtn" id="mOpen" aria-expanded="false" aria-controls="drawer">${menuIco}Menu</button>`;
- const head=`${ann?`<div class="annbar" role="status"><span class="annt"><span>${esc(ann.t)}</span></span>${annGo?`<a href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'} →</a>`:''}</div>`:''}${C.tagline&&!ann?`<div class="ann">${esc(C.tagline)}</div>`:''}<header class="top"><div class="wrap">${mLeft?mBtn:''}<a class="brand${LOGO&&C.logoName===false?' logoonly':''}" href="${href()}"${LOGO&&C.logoName===false?` aria-label="${esc(name)}"`:''}>${LOGO?`<img class="hlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:logo?`<img src="${logo}" alt="">`:''}${LOGO&&C.logoName===false?'':`<span>${esc(name)}</span>`}</a><nav aria-label="Pages">${links}</nav>${cta}${mLeft?'':mBtn}</div></header>
+ const head=`${ann?`<div class="annbar" role="status"><span class="annt"><span>${esc(ann.t)}</span></span>${annGo?`<a href="${annGo}">${ann.go==='order'?'Request a Cake':ann.go==='dates'?'See Open Dates':ann.go==='flavors'?'See Flavors':'See the Cakes'} →</a>`:''}</div>`:''}${C.tagline&&!ann?`<div class="ann">${esc(C.tagline)}</div>`:''}<header class="top"><div class="wrap">${mLeft?mBtn:''}<nav class="navl" aria-hidden="true"></nav><a class="brand${LOGO&&C.logoName===false?' logoonly':''}" href="${href()}"${LOGO&&C.logoName===false?` aria-label="${esc(name)}"`:''}>${LOGO?`<img class="hlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:logo?`<img src="${logo}" alt="">`:''}${LOGO&&C.logoName===false?'':`<span>${esc(name)}</span>`}</a><nav aria-label="Pages">${links}</nav>${cta}${mLeft?'':mBtn}</div></header>
  <div class="drawer${mLeft?' fromleft':''}" id="drawer"><div class="shade" data-close="1"></div><div class="panel" role="dialog" aria-label="Menu"><button type="button" class="mbtn x" data-close="1">Close</button>${allLinks}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div></div>`;
  const foot=`<footer class="foot"><div class="wrap"><div class="cols">
   <div>${LOGO&&C.logoFoot?`<img class="footlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">Request a Cake</a></p>`:''}</div>
@@ -821,8 +862,13 @@ ${ORD.map(k=>HS[k]).join('\n')}
  const signup=!hide('signup')&&v!=='order'?`<section class="signup"><div class="wrap"><div><p class="eyebrow">Get First Dibs</p><h2>Be the First to Know</h2><p class="muted">Holiday dates, pre-orders and new treats, straight to your inbox.</p></div><form id="suF" novalidate><input id="suN" type="text" autocomplete="given-name" placeholder="First Name" maxlength="60" aria-label="First Name"><input id="suE" type="email" autocomplete="email" placeholder="Email" maxlength="200" aria-label="Email" required><button class="btn" type="submit">Sign Me Up</button><p id="suM" role="status" aria-live="polite"></p></form></div></section>`:'';
  app.innerHTML=`${head}<main id="top">${body}</main>${signup}${foot}`;
  // A long menu never runs off the screen: the links get a little closer, then the last ones move into the Menu button (the pages the artist moved up stay).
- {const R=document.documentElement,w=document.querySelector('.top .wrap'),n=w&&w.querySelector('nav'),keep=TOPB.map(k=>href({v:k}));
-  const fit=()=>{if(!n)return;const L=[...n.children];L.forEach(a=>a.hidden=false);R.classList.remove('navsm','navmore');if(getComputedStyle(n).display==='none')return;const over=()=>w.scrollWidth>w.clientWidth+1;if(!over())return;R.classList.add('navsm');if(!over())return;R.classList.add('navmore');for(const a of L.slice(1).reverse()){if(!over())break;if(!keep.includes(a.getAttribute('href'))&&!a.hasAttribute('aria-current'))a.hidden=true}};
+ {const R=document.documentElement,w=document.querySelector('.top .wrap'),n=w&&w.querySelector('nav:not(.navl)'),keep=TOPB.map(k=>href({v:k}));
+  let fit=()=>{if(!n)return;const L=[...n.children];L.forEach(a=>a.hidden=false);R.classList.remove('navsm','navmore');if(getComputedStyle(n).display==='none')return;const over=()=>w.scrollWidth>w.clientWidth+1;if(!over())return;R.classList.add('navsm');if(!over())return;R.classList.add('navmore');for(const a of L.slice(1).reverse()){if(!over())break;const hs=a.matches('.dd')?[...a.querySelectorAll('a')].map(x=>x.getAttribute('href')):[a.getAttribute('href')];if(!hs.some(h=>keep.includes(h))&&!a.hasAttribute('aria-current')&&!a.querySelector('[aria-current]'))a.hidden=true}};
+  // Logo in the Middle: half the menu moves to the left of the logo on wide screens.
+  const split=()=>{const nl=w&&w.querySelector('.navl');if(!nl||!n)return;[...nl.children].reverse().forEach(x=>n.prepend(x));if(!R.classList.contains('he-split')||innerWidth<1100)return;const K=[...n.children];K.slice(0,Math.ceil(K.length/2)).forEach(x=>nl.append(x))};
+  const fit0=fit;fit=()=>{split();fit0()};
+  document.querySelectorAll('.top .dd').forEach(d=>{const b=d.querySelector('.ddb'),set=o=>{d.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.addEventListener('click',e=>{e.stopPropagation();const o=!d.classList.contains('open');document.querySelectorAll('.top .dd.open').forEach(x=>x!==d&&x.classList.remove('open'));set(o)});d.addEventListener('mouseleave',()=>set(false));d.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);b.focus()}})});
+  document.addEventListener('click',()=>document.querySelectorAll('.top .dd.open').forEach(x=>{x.classList.remove('open');x.querySelector('.ddb').setAttribute('aria-expanded','false')}));
   fit();let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,120)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);setTimeout(fit,1500)}
  {const fitAbout=()=>document.querySelectorAll('.aboutwrap.hasimg').forEach(w=>{const im=w.querySelector('.aimg'),tx=im&&im.nextElementSibling;if(im&&tx)w.classList.toggle('longtx',tx.offsetHeight>im.offsetHeight*1.15)});fitAbout();addEventListener('load',fitAbout);addEventListener('resize',fitAbout);document.querySelectorAll('.aboutwrap .aimg img').forEach(i=>i.addEventListener('load',fitAbout))}
  // Instagram and TikTok tell us how tall they are. TikTok's account box sometimes refuses to load ("ratelimit triggered"), so it stays hidden behind a link until it says it is ready, with six quiet tries (about half of its loads fail, at random).
@@ -1107,7 +1153,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
   <label for="dHero">Top of the Home Page</label><select id="dHero">${opt(HM,DS.hero)}</select>
   <label for="dHf">Heading Font</label><select id="dHf">${opt(FN.map(f=>[f,f||'Template Default']),DS.hf)}</select>
   <label for="dBf">Text Font</label><select id="dBf">${opt(FN.map(f=>[f,f||'Template Default']),DS.bf)}</select>
-   <label for="dHead">Header</label><select id="dHead">${opt([['','Template Default'],['center','Name Centered, Menu Below'],['bold','Colored Header Bar'],['menu','Menu Button Only']],DS.head)}</select>
+   <label for="dHead">Header</label><select id="dHead">${opt([['','Template Default'],['center','Name Centered, Menu Below'],['bold','Colored Header Bar'],['menu','Menu Button Only'],['logo','Big Logo'],['stack','Big Logo on Top'],['split','Logo in the Middle'],['banner','Logo Banner'],['float','Floating Bar'],['badge','Logo Badge']],DS.head)}</select>
    <label for="dGal">Gallery Photos</label><select id="dGal">${opt([['','Template Default'],['square','Square Tiles'],['natural','Masonry Wall'],['large','Big Photos'],['tight','Photo Wall'],['carousel','Carousel'],['featured','Featured + Grid'],['film','Filmstrip']],DS.gal)}</select>
    <label for="dHph">Home Page Photo Style</label><select id="dHph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.hph)}</select>
    <label for="dAph">About Photo Style</label><select id="dAph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.aph)}</select>
