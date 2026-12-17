@@ -1,0 +1,14 @@
+// Every way people paste a social profile link must end up in a shape the server keeps, or be refused out loud.
+const fs=require('fs'),A=require('assert'),L=fs.readFileSync(process.argv[2]||__dirname+'/../../shop.html','utf8').split('\n');
+const grab=s=>{const i=L.findIndex(l=>l.startsWith(s));A.ok(i>=0,'social.js cannot find '+s);let j=i+1;while(/^\s/.test(L[j])&&L[j].trim())j++;return L.slice(i,j).join('\n').replace(/^const /,'var ')};
+(0,eval)(grab('const SOCIALS=')+'\n'+grab('function socialUrl('));
+// Same rules as shop_private.clean_site in the database. Change both together.
+const S={ig:[/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._/-]{1,80}$/],fb:[/^https:\/\/(www\.)?facebook\.com\/[A-Za-z0-9._/?=-]{1,100}$/],tt:[/^https:\/\/(www\.)?tiktok\.com\/@[A-Za-z0-9._-]{1,60}$/,/^https:\/\/vm\.tiktok\.com\/[A-Za-z0-9]{4,40}$/,/^https:\/\/www\.tiktok\.com\/t\/[A-Za-z0-9]{4,40}$/],pin:[/^https:\/\/(www\.)?pinterest\.com\/[A-Za-z0-9._/-]{1,80}$/,/^https:\/\/pin\.it\/[A-Za-z0-9]{3,40}$/],yt:[/^https:\/\/(www\.)?youtube\.com\/[A-Za-z0-9._/@-]{1,80}$/]};
+const I='https://www.instagram.com/tasha.bakes',F='https://www.facebook.com/';
+const T=[['ig','@tasha.bakes',I],['ig','https://www.instagram.com/tasha.bakes?igsh=MWx3&utm_source=qr',I],['ig','https://instagram.com/tasha.bakes/?hl=en',I],['ig','instagram.com/tasha.bakes/',I],['ig','https://www.instagram.com/p/AbC123/',''],['ig','Tasha Bakes',''],['ig','https://facebook.com/x',''],
+['fb','tashabakes',F+'tashabakes'],['fb','https://www.facebook.com/profile.php?id=100089&mibextid=ZbWKwL',F+'profile.php?id=100089'],['fb','https://m.facebook.com/tashabakes?ref=x',F+'tashabakes'],['fb','https://www.facebook.com/share/1AbC/?mibextid=x%2Fy',F+'share/1AbC'],['fb','fb.com/tashabakes',F+'tashabakes'],['fb','https://www.facebook.com/people/Tasha-Bakes/1000/',F+'people/Tasha-Bakes/1000'],['fb',"Tasha's Bakes",''],
+['tt','https://www.tiktok.com/@tasha.bakes?_t=8x&_r=1','https://www.tiktok.com/@tasha.bakes'],['tt','https://vm.tiktok.com/ZM123/','https://vm.tiktok.com/ZM123'],['tt','https://www.tiktok.com/t/ZT8abc/','https://www.tiktok.com/t/ZT8abc'],['tt','@tasha','https://www.tiktok.com/@tasha'],
+['pin','https://pin.it/4abC','https://pin.it/4abC'],['pin','https://pinterest.co.uk/tasha','https://www.pinterest.com/tasha'],['pin','https://www.pinterest.com/tashabakes/_saved/','https://www.pinterest.com/tashabakes'],
+['yt','https://youtube.com/@tashabakes?si=abc','https://www.youtube.com/@tashabakes'],['yt','https://www.youtube.com/channel/UC12-_a','https://www.youtube.com/channel/UC12-_a'],['yt','https://www.youtube.com/watch?v=abc',''],['ig','',''],['ig','javascript:alert(1)','']];
+for(const [k,v,w] of T){const g=socialUrl(k,v);A.equal(g,w,k+' '+v);if(g){A.ok(S[k].some(r=>r.test(g)),'the server would drop '+g);A.equal(socialUrl(k,g),g,'cleaning twice changes '+g)}}
+console.log('OK: social links survive the save');
