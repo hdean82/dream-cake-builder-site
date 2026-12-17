@@ -73,7 +73,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
-<script src="assets/dcb-billing.js?v=7" defer></script>
+<script src="assets/dcb-billing.js?v=8" defer></script>
 <script src="assets/dcb-site.js?v=m112" defer></script>
 <script>
 {
@@ -127,7 +127,6 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}${idleCard()}`;
  document.getElementById('accMore')?.remove();app.after(more);
  try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="staff.html">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
- A.rpc('dcb_my_founding').then(k=>{const w=$('fbWho');if(w&&(k==='beta'||k==='first50'))w.innerHTML=`<span class="fbadge">★ Founding Artist</span>`}).catch(()=>{});
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full access':'Studio Lite'}</b></div><div data-team><span>Orders</span><b>${a&&a.artist_cloud?'Included':'Needs artist access'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }

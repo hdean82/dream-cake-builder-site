@@ -32,7 +32,7 @@
   }
   const css = document.createElement('style');
   css.textContent = `#dcbBillToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9999;background:#4b103d;color:#fff;padding:11px 16px;border-radius:12px;font:600 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 12px 30px -12px #4b103d;transition:.2s;max-width:min(92vw,460px);text-align:center}#dcbBillToast.on{opacity:1;transform:translate(-50%,0)}#dcbBillToast.bad{background:#a3324f}
-.billtest{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 auto 16px;max-width:760px;padding:9px 14px;border:1px dashed #e3a8c7;border-radius:12px;background:#fff8fb;color:#6b2a55;font-size:13.5px;text-align:center}
+.billtest{display:flex;gap:8px;align-items:center;justify-content:center;margin:22px auto 0;max-width:760px;padding:9px 14px;border:1px dashed #e3a8c7;border-radius:12px;background:#fff8fb;color:#6b2a55;font-size:13.5px;text-align:center}
 .plan .fnow{display:block;font-size:12.5px;font-weight:700;color:#22703c;margin:-4px 0 6px}
 .plan .price s{font-size:.55em;color:#a27f97;margin-right:6px;font-weight:600}
 .plan .btn[aria-busy=true]{opacity:.6;pointer-events:none}
@@ -54,6 +54,7 @@
     const has = live(mine);
     // Until live Stripe is on, the page only shows prices: no checkout and no test card for anyone, the owner included (Dec 17).
     // To try a test checkout as the Test Client, open /pricing?billtest=1.
+
     const open = P.live || (P.open !== false && new URLSearchParams(location.search).get('billtest') === '1');
     if (!open && P.days > 0 && !has) { const n = document.createElement('p'); n.className = 'billtest'; n.innerHTML = `<b>${P.days} free day${P.days === 1 ? '' : 's'} left.</b> You can pick a plan here soon. Nothing is charged until you do.`; document.querySelector('.plans').before(n); }
     const draw = () => {
@@ -61,11 +62,9 @@
       cards.forEach(c => {
         const plan = c.dataset.plan, btn = c.querySelector('.btn'), price = c.querySelector('.price'), note = c.querySelector('.bnote');
         const reg = P.plans.find(x => x.plan === plan && x.interval === (y ? 'year' : 'month') && !x.founding);
-        const fnd = !y && P.offer && P.plans.find(x => x.plan === plan && x.interval === 'month' && x.founding);
         c.classList.remove('soon'); const soon = c.querySelector('.pop.soon'); if (soon) soon.remove();
-        let fn = c.querySelector('.fnow'); if (fn) fn.remove();
-        if (fnd && reg) { price.querySelector('b').innerHTML = `<s>${money(reg.amount)}</s>${money(fnd.amount)}`; fn = document.createElement('span'); fn.className = 'fnow'; fn.textContent = 'Your founding price, for life'; price.after(fn); }
-        else if (reg) price.querySelector('b').textContent = y ? money(Math.round(reg.amount / 12)) : money(reg.amount);
+        // The page's own prices stay until checkout is open; then Stripe's amounts are shown.
+        if (open && reg) price.querySelector('b').textContent = y ? money(Math.round(reg.amount / 12)) : money(reg.amount);
         const cur = has && mine.plan === plan;
         c.classList.toggle('yours', !!cur);
         btn.removeAttribute('href'); btn.setAttribute('role', 'button'); btn.tabIndex = 0;
@@ -111,14 +110,11 @@
       line = `Everything is on until ${day(p.grant_ends)}. Pick a plan before then so nothing pauses. You keep the rest of your free days.`;
       chips.push('<span class="ok">Free Trial</span>');
     } else if (p.grant) {
-      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Everything is on. When you pick a plan, you keep the founding price for life, as long as your account stays active.';
-      chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Founding Artist') + '</span>');
+      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Everything is on, free.';
+      chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Free Access') + '</span>');
     } else line = p.free_trial_ended ? 'Your 14 days free have ended. Your cakes, orders and customers are saved and come right back when you pick a plan.' : 'No plan yet. Pick one on the Pricing page.';
-    const fk = p.founding || (p.grant === 'beta' && !p.grant_ends ? 'beta' : null);
-    if (fk) chips.push('<span class="fbadge">★ ' + 'Founding Artist' + '</span>');
-    const fnote = fk ? 'Your founding price is yours for life' + ' as long as your account stays active. If your account is inactive for more than 30 days (for example, your plan is canceled or unpaid), the founding price and your Founding badge end for good.' : '';
     if (p.test) chips.push('<span class="warn">Test Mode</span>');
-    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? '14 Days Free' : 'Everything') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${fnote ? `<div class="fnote">${esc(fnote)}</div>` : ''}${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
+    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? '14 Days Free' : 'Everything') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
       <div class="planbtns"><a class="btn${has ? '' : ' primary'}" href="pricing.html">${has ? 'Change Plan' : 'See Plans'}</a>${p.status ? '<button class="btn" type="button" data-billportal>Manage Billing</button>' : ''}</div></div>
       <p class="msg" id="billMsg" hidden></p>`;
     if (q.get('billing') === 'success') toast(p.status === 'trialing' ? 'Your free trial has started.' : 'Your plan is on.');

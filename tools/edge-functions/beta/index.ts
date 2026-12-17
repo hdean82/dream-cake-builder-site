@@ -80,8 +80,8 @@ function inviteEmail(name: string, code: string, trial = false) {
   const link = `${SITE}/beta?code=${code}`, f = first(name);
   const tests = `<ol style="margin:6px 0 0;padding-left:22px">${TESTS.map(([a, b]) => `<li style="margin:0 0 6px"><b>${esc(a)}.</b> ${esc(b)}</li>`).join("")}</ol>`;
   const open = trial
-    ? "<b>Your 14 days free start now.</b> No card needed. Use everything, including the Studio, Orders and your website. We'll email you before day 14 so you can pick a plan. The first 50 artists to pick a plan keep the founding price for life."
-    : "<b>You have free access to everything,</b> including the Studio, Orders and your website. When you pick a plan later, you keep the founding price for life, as long as your account stays active.";
+    ? "<b>Your 14 days free start now.</b> No card needed. Use everything, including the Studio, Orders and your website. We'll email you before day 14 so you can pick a plan."
+    : "<b>You have free access to everything,</b> including the Studio, Orders and your website.";
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 28px/1.15 Georgia,serif">Welcome, ${esc(f)}!</h1></td></tr>
 ${row(open)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Create Your Password")}</td></tr>
@@ -125,8 +125,8 @@ function trialEmail(name: string, kind: "d4" | "d1" | "end") {
   const f = first(name), link = SITE + "/pricing";
   const head = kind === "end" ? `Your free 14 days ended, ${esc(f)}` : kind === "d1" ? `1 day left, ${esc(f)}` : `4 days left, ${esc(f)}`;
   const body = kind === "end"
-    ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them. The first 50 artists to pick a plan keep the founding price for life."
-    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days. The first 50 artists to pick a plan keep the founding price for life.`;
+    ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them."
+    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.`;
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">${head}</h1></td></tr>
 ${row(body)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
