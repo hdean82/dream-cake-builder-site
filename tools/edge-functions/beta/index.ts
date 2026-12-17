@@ -76,10 +76,11 @@ const shell = (inner: string) => `<!doctype html><html>${LIGHT}<body style="marg
 const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#c12c7e;color:#fff;text-decoration:none;padding:13px 24px;border-radius:10px;font-weight:600;font-size:15px">${label}</a>`;
 const row = (h: string, pad = "10px 24px 0") => `<tr><td style="padding:${pad};font-size:15.5px;line-height:1.6;color:#5d3352">${h}</td></tr>`;
 
-function inviteEmail(name: string, code: string) {
+function inviteEmail(name: string, code: string, trial = false) {
   const link = `${SITE}/beta?code=${code}`, f = first(name);
   const tests = `<ol style="margin:6px 0 0;padding-left:22px">${TESTS.map(([a, b]) => `<li style="margin:0 0 6px"><b>${esc(a)}.</b> ${esc(b)}</li>`).join("")}</ol>`;
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 28px/1.15 Georgia,serif">You're in the beta, ${esc(f)}!</h1></td></tr>
+${trial ? row("<b>Your 14 days free start now.</b> No card needed. Use everything, including Studio, Orders and your website. Before day 14 ends you pick a plan, and as a beta artist you keep the founding price for life.") : ""}
 ${row("Thank you for helping us shape Dream Cake Builder. You're one of a small group of cake artists getting early access. Use it for real cakes, and tell us anything that's confusing, broken or missing.")}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Create Your Password")}</td></tr>
 ${row("That button takes you to choose a password for your Dream Cake Builder account (it uses this email address). Once it's set, you're signed in and can open the Studio and Orders right away. Next time, sign in from the Account page with your email and password.")}
@@ -87,7 +88,7 @@ ${row(`<b style="color:#4b103d;font-size:17px">What to Expect</b><br>The beta ru
 ${row(`<b style="color:#4b103d;font-size:17px">What We'd Love You to Test</b>${tests}`, "16px 24px 0")}
 ${row("Open the same link once on each other phone, tablet or computer you use. A <b>Give Feedback</b> button sits in the corner of every page, including the Studio, and your <b>Beta Board</b> shows everything that's been sent and where it stands.")}
 <tr><td style="padding:16px 24px 20px;font-size:12px;color:#8a6a80">This link is just for you, so please don't share it. Questions? Reply to this email.</td></tr>`);
-  const text = `You're in the beta, ${f}!\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nWHAT TO EXPECT\nThe beta runs for 30 days. After that, we'll look at where things are and decide whether to keep testing or launch. It's still being built, so things will change and sometimes break. Keep your own copy of important order details for now. Most of all, tell us what's working well and what isn't: both help. We read everything, and you'll hear back when a fix is done. As a beta artist, you keep the founding price for as long as your account stays active.\n\nWHAT WE'D LOVE YOU TO TEST\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nOpen the same link once on each other device you use. A "Give Feedback" button sits in the corner of every page, including the Studio, and your Beta Board shows everything that's been sent and where it stands: ${SITE}/beta-board\n\nThis link is just for you, so please don't share it.`;
+  const text = `You're in the beta, ${f}!\n\n${trial ? "Your 14 days free start now. No card needed. Before day 14 ends you pick a plan, and as a beta artist you keep the founding price for life.\n\n" : ""}Create your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nWHAT TO EXPECT\nThe beta runs for 30 days. After that, we'll look at where things are and decide whether to keep testing or launch. It's still being built, so things will change and sometimes break. Keep your own copy of important order details for now. Most of all, tell us what's working well and what isn't: both help. We read everything, and you'll hear back when a fix is done. As a beta artist, you keep the founding price for as long as your account stays active.\n\nWHAT WE'D LOVE YOU TO TEST\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nOpen the same link once on each other device you use. A "Give Feedback" button sits in the corner of every page, including the Studio, and your Beta Board shows everything that's been sent and where it stands: ${SITE}/beta-board\n\nThis link is just for you, so please don't share it.`;
   return { html, text };
 }
 function doneEmail(name: string, id: number, title: string, note: string) {
@@ -95,6 +96,27 @@ function doneEmail(name: string, id: number, title: string, note: string) {
 ${row(`Your report <b>#${id}: ${esc(title)}</b> is completed.`)}${note ? row(`<b>From the team:</b> ${esc(note)}`) : ""}
 <tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See Your Beta Board")}</td></tr>`);
   return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee your Beta Board: ${SITE}/beta-board` };
+}
+
+
+// Makes the account, the beta record and the invite email. trial = a 14-day free trial that ends by itself.
+async function inviteTester(email: string, nameIn: string, appId: number | null, trial: boolean, noSend: boolean) {
+  const { data: app } = appId ? await admin.from("beta_applications").select("*").eq("id", appId).maybeSingle() : { data: null };
+  const name = nameIn || app?.name || "";
+  const profile = { business: app?.business || null, social: app?.social || null, cakes: app?.cakes || null, devices: app?.devices || null };
+  const ends = trial ? new Date(Date.now() + 14 * 86400000).toISOString() : null;
+  let user = await findUser(email);
+  if (!user) { const c = await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: { name, beta: true, ...profile } }); user = c.data?.user || null; }
+  else await admin.auth.admin.updateUserById(user.id, { user_metadata: { ...(user.user_metadata || {}), name: (user.user_metadata as Record<string, unknown>)?.name || name, beta: true, ...profile } });
+  const ans = app?.answers && Object.keys(app.answers).length ? { answers: app.answers } : {};
+  let { data: t } = await admin.from("beta_testers").select("id,code,name").eq("email", email).maybeSingle();
+  if (!t) { const ins = await admin.from("beta_testers").insert({ email, name, code: newCode(), application_id: appId, user_id: user?.id || null, trial_ends: ends, ...profile, ...ans }).select("id,code,name").single(); if (ins.error) return { ok: false, error: "Couldn't add them." } as any; t = ins.data; }
+  else await admin.from("beta_testers").update({ active: true, user_id: user?.id || null, ...(trial ? {} : { trial_ends: null }), ...Object.fromEntries(Object.entries(profile).filter(([, v]) => v)), ...ans }).eq("id", t.id);
+  if (appId) { await admin.from("beta_applications").update({ status: "invited", user_id: user?.id || null }).eq("id", appId); }
+  await log(t!.id, "invited", trial ? "Joined with a 14-day free trial" : "Invited to the beta");
+  const m = inviteEmail(t!.name || name, t!.code, trial);
+  const emailed = noSend ? false : await mail([email], trial ? "Your 14 days free start now 🎂" : "You're in the Dream Cake Builder beta 🎂", m.html, m.text, SUPPORT, "beta-invite/" + t!.id + "/" + Date.now());
+  return { ok: true, link: `${SITE}/beta?code=${t!.code}`, emailed } as any;
 }
 
 async function tester(req: Request, b: Record<string, unknown>) {
@@ -191,6 +213,8 @@ Deno.serve(async req => {
     await mail([SUPPORT], `Beta request: ${name} (${business})`,
       `<div style="font-family:Helvetica,Arial,sans-serif;color:#4b103d"><h2 style="font:600 20px Georgia,serif">New beta request</h2>${table([["Name", esc(name)], ["Email", esc(email)], ["Business", esc(business)], ["Instagram or website", esc(social)], ["Cakes they make", esc(cakes.join(", "))], ["Uses", esc(devices)], ...extra.map(([k, v]) => [k, esc(v)] as [string, string]), ["Why", esc(why)]])}<p style="color:#8a6a80;font-size:13px">Invite them from ${SITE}/beta-admin. Request #${r.id}.</p></div>`,
       `New beta request\n\n${name} <${email}>\n${business}\n${social}\nCakes: ${cakes.join(", ")}\nUses: ${devices}\n${extra.map(([k, v]) => k + ": " + v).join("\n")}\nWhy: ${why}\n\nInvite them from ${SITE}/beta-admin`, email, "beta-apply/" + r.id);
+    // Open sign-up: everyone who applies gets in at once with 14 days free.
+    await inviteTester(email, name, r.id, true, false);
     return out(200, { ok: true });
   }
 
@@ -278,22 +302,9 @@ Deno.serve(async req => {
     if (action === "admin_invite") {
       const email = clean(b.email, 254).toLowerCase(), appId = Number(b.application_id) || null;
       if (!isEmail(email)) return out(400, { ok: false, error: "Check the email address." });
-      const { data: app } = appId ? await admin.from("beta_applications").select("*").eq("id", appId).maybeSingle() : { data: null };
-      const name = clean(b.name, 100) || app?.name || "";
-      const profile = { business: app?.business || null, social: app?.social || null, cakes: app?.cakes || null, devices: app?.devices || null };
-      // Their Dream Cake Builder account, with the beta details saved on it.
-      let user = await findUser(email);
-      if (!user) { const c = await admin.auth.admin.createUser({ email, email_confirm: true, user_metadata: { name, beta: true, ...profile } }); user = c.data?.user || null; }
-      else await admin.auth.admin.updateUserById(user.id, { user_metadata: { ...(user.user_metadata || {}), name: (user.user_metadata as Record<string, unknown>)?.name || name, beta: true, ...profile } });
-      const ans = app?.answers && Object.keys(app.answers).length ? { answers: app.answers } : {};
-      let { data: t } = await admin.from("beta_testers").select("id,code,name").eq("email", email).maybeSingle();
-      if (!t) { const ins = await admin.from("beta_testers").insert({ email, name, code: newCode(), application_id: appId, user_id: user?.id || null, ...profile, ...ans }).select("id,code,name").single(); if (ins.error) return out(500, { ok: false, error: "Couldn't add them." }); t = ins.data; }
-      else await admin.from("beta_testers").update({ active: true, user_id: user?.id || null, ...Object.fromEntries(Object.entries(profile).filter(([, v]) => v)), ...ans }).eq("id", t.id);
-      if (appId) { await admin.from("beta_applications").update({ status: "invited", user_id: user?.id || null }).eq("id", appId); }
-      await log(t!.id, "invited", "Invited to the beta");
-      const m = inviteEmail(t!.name || name, t!.code);
-      const sent = b.send === false ? false : await mail([email], "You're in the Dream Cake Builder beta 🎂", m.html, m.text, SUPPORT, "beta-invite/" + t!.id + "/" + Date.now());
-      return out(200, { ok: true, link: `${SITE}/beta?code=${t!.code}`, emailed: sent });
+      const r = await inviteTester(email, clean(b.name, 100), appId, false, b.send === false);
+      if (!r.ok) return out(500, { ok: false, error: r.error });
+      return out(200, { ok: true, link: r.link, emailed: r.emailed });
     }
     if (action === "admin_tester") { const id = Number(b.id); await admin.from("beta_testers").update({ active: !!b.active }).eq("id", id); await log(id, b.active ? "resumed" : "paused", b.active ? "Beta access turned back on" : "Beta access paused"); return out(200, { ok: true }); }
     if (action === "admin_app") { const s = ["new", "invited", "declined"].includes(String(b.status)) ? b.status : "new"; await admin.from("beta_applications").update({ status: s }).eq("id", Number(b.id)); return out(200, { ok: true }); }

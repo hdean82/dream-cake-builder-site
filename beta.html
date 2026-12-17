@@ -136,7 +136,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   <div>
    <span class="pill">We need cake artists like you</span>
    <h1>Help Shape Dream Cake Builder</h1>
-   <p class="lede">We need cake artists to use the Studio and Orders on real cakes before launch and help make it what artists really want. You get early access and a direct line to us, and we build from your honest feedback.</p>
+   <p class="lede">Start 14 days free, no card needed. Use the Studio and Orders on real cakes and help make it what artists really want. Beta artists get a direct line to us and keep the founding price for life.</p>
   </div>
   <div class="bimg"><picture><source srcset="assets/home/lambeth-hero.webp?v=r2" type="image/webp"><img src="assets/home/lambeth-hero.jpg?v=r2" alt="A two-tier blush Lambeth cake designed in the Studio" width="1400" height="1017"></picture></div>
  </section>
@@ -237,7 +237,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   if(d.why.trim().length<10)return say("Tell us a little about why you'd like to try it.",'bad'),f.why.focus();
   btn.disabled=true;say('Sending…');
   try{if(window.DCBGuard)d.pass=await DCBGuard.pass('beta');const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
-   if(r.ok&&j.ok){f.reset();say("Thank you! We're so glad you want to help. We'll email your invite link soon.",'good')}else say(j.error||"Your request couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
+   if(r.ok&&j.ok){f.reset();say("Thank you! We're so glad you want to help. Check your email now: your invite link and your 14 days free are on the way.",'good')}else say(j.error||"Your request couldn't be sent. Please email support@dreamcakebuilder.com.",'bad')}
   catch(err){say(err&&/robot/i.test(err.message||'')?err.message:"Your request couldn't be sent. Check your connection and try again.",'bad')}btn.disabled=false});
 })();
 </script>
