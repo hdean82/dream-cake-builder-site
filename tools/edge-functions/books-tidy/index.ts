@@ -78,6 +78,8 @@ Deno.serve(async (req) => {
       if (own.data) bizId = own.data.id;
       else { const st = await admin.from("shop_staff").select("business_id").eq("user_id", uid).eq("active", true).limit(1).maybeSingle(); if (st.data) bizId = st.data.business_id; } }
     if (!bizId) return reply(403, { error: "Piper needs your shop to be set up first." });
+    // Bringing in statements is part of Full Books (Business plan and the free trial, Dec 17). The shop's plan counts, so staff can use it too.
+    if ((await admin.rpc("shop_has_business", { p_business: bizId })).data !== true) return reply(403, { error: "Piper's tidy-up comes with the Business plan." });
     const [{ data: isAdmin }, { data: tester }, { data: subs }, { data: testFlag }] = await Promise.all([
       admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle(),
       admin.from("beta_testers").select("id").eq("user_id", uid).eq("active", true).maybeSingle(),
@@ -85,8 +87,7 @@ Deno.serve(async (req) => {
       admin.from("dcb_flags").select("on_").eq("key", "billing_test_access").maybeSingle(),
     ]);
     const live = (subs || []).filter((s: any) => (s.livemode || (testFlag as any)?.on_) && ["active", "trialing", "past_due"].includes(s.status) && s.current_period_end && Date.parse(s.current_period_end) > Date.now());
-    if (!isAdmin && !tester && !live.length) return reply(403, { error: "Piper's tidy-up comes with a plan that includes Orders." });
-    const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 80 : live.some((s: any) => /business/i.test(s.plan_key)) ? 40 : live.length ? 20 : 0;
+    const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 80 : live.some((s: any) => /business/i.test(s.plan_key)) ? 40 : 20;
     const limit = isAdmin ? 200 : Math.max(planCap, tester ? 30 : 0);
     const mk = monthKey(), bt = (user.app_metadata as any)?.books_tidy, used = bt && bt.m === mk ? Number(bt.n) || 0 : 0;
     if (used >= limit) return reply(429, { error: "Piper has tidied all the imports she can this month. You can still add the list as it is." });

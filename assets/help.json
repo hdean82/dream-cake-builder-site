@@ -548,7 +548,7 @@
   {
    "id": "money",
    "q": "Can I Track Income, Expenses And Mileage?",
-   "a": "Yes. The Bakery Books page shows how your cake business is doing: payments received, spending by category and profit for the month, plus files for your bookkeeping. Log mileage and it turns the distance into a cost on your reports. Payments come from what you record on each order. Piper cannot give tax advice, so check with a tax professional about what to claim.",
+   "a": "Yes. The Bakery Books page shows how your cake business is doing: payments received, spending by category and profit for the month, plus files for your bookkeeping. Log mileage and it turns the distance into a cost on your reports. Payments come from what you record on each order. Piper cannot give tax advice, so check with a tax professional about what to claim. Both plans include Bakery Books. Business adds Full Books: Profit & Loss with tax categories, a Schedule C tax worksheet, bills, budgets, bank imports and an accountant download with a QuickBooks import file.",
    "go": {
     "label": "Open Bakery Books",
     "href": "/shop#money"
@@ -695,7 +695,7 @@
   {
    "id": "your-website",
    "q": "Can I Make a Website for My Cake Business Here?",
-   "a": "Yes. Open Your Website in Orders (under Grow). It has five tabs. Setup: turn on Show Publicly, copy your link, and follow the checklist. Edit My Website starts with What Do You Want to Change? (tap what you want to change and it takes you there), and also has Pages on Your Website (untick any page you don't want and rename pages) and Your Own Web Address (like www.yourbakery.com; Dream checks it every few minutes and switches it on by itself). Everything about how it looks and what it says is in one list, and each part has its own Edit button. Your Look has the template (10 to pick from; See All 10 Templates shows each one with your own cakes), colors, fonts, logo, layout (including Menu Button Side, right or left) and the browser tab icon. On Every Page has your announcement and social links. Home Page has the top of your home page (main photo, tagline and welcome message) and every section: Gallery, Plan Your Cake, Meet the Artist, Flavors and Menu, Reviews and Questions. Use the arrows to change their order. New to it? Tap Open next to Let Penny Write It, then Write My Website. Penny, our AI writer, drafts your tagline, welcome, Meet the Artist and common questions from what's already in Dream. Nothing changes until you tap Use. Your gallery holds up to 1,000 photos in categories on the Business plan, and Get More Space adds 1,000 for $5 a month. Reviews takes up to 40 screenshots of sweet messages from customers. Flavors and Menu has a short description for each flavor, Show My Starting Prices (your size prices and tier combos, like 4\"+6\" $185, marked as starting prices) and card checkout for Menu Items, paid straight to your Stripe account. Pre-Orders & Gift Cards: open a holiday pre-order with a name, order-by date, up to 6 pickup dates, the Menu Items in it and an optional limit. Customers pay in full by card. Gift cards show on your website when gift card sales are on in Business Settings. Extra Pages: up to 8 pages of your own, like a Flavor Shop. Put [[flavors]] or [[prices]] on its own line to show your live lists. Visitors: how many people came, what they looked at, and your Email Sign-Ups, which you can copy or download. Tap Save at the top of the page when you're ready; until then customers keep seeing the last saved version. Your website is made from what you already have, so flavors, Menu Items, your order form, policies and reviews update on it within a couple of minutes. Paid Menu Item orders and pre-orders land in Order Requests, where Make Order turns them into an order. Every section in Edit My Website has a How This Works box at the top that explains that part in a few plain steps.",
+   "a": "Yes. Open Your Website in Orders (under Grow). It has five tabs. Setup: turn on Show Publicly, copy your link, and follow the checklist. Edit My Website starts with What Do You Want to Change? (tap what you want to change and it takes you there), and also has Pages on Your Website (untick any page you don't want and rename pages) and Your Own Web Address (like www.yourbakery.com; Dream checks it every few minutes and switches it on by itself). Everything about how it looks and what it says is in one list, and each part has its own Edit button. Your Look has the template (10 to pick from; See All 10 Templates shows each one with your own cakes), colors, fonts, logo, layout (including Menu Button Side, right or left) and the browser tab icon. On Every Page has your announcement and social links. Home Page has the top of your home page (main photo, tagline and welcome message) and every section: Gallery, Plan Your Cake, Meet the Artist, Flavors and Menu, Reviews and Questions. Use the arrows to change their order. New to it? Tap Open next to Let Penny Write It, then Write My Website. Penny, our AI writer, drafts your tagline, welcome, Meet the Artist and common questions from what's already in Dream. Nothing changes until you tap Use. Your gallery holds up to 1,000 photos in categories on the Business plan, and Get More Space adds 1,000 for $5 a month. Reviews takes up to 40 screenshots of sweet messages from customers. Flavors and Menu has a short description for each flavor, Show My Starting Prices (your size prices and tier combos, like 4\"+6\" $185, marked as starting prices) and card checkout for Menu Items, paid straight to your Stripe account. Pre-Orders & Gift Cards: open a holiday pre-order with a name, order-by date, up to 6 pickup dates, the Menu Items in it and an optional limit. Customers pay in full by card. Gift cards show on your website when gift card sales are on in Business Settings. Extra Pages: up to 8 pages of your own, like a Flavor Shop. Put [[flavors]] or [[prices]] on its own line to show your live lists. Visitors: how many people came, what they looked at, and your Email Sign-Ups, which you can copy or download. Tap Save at the top of the page when you're ready; until then customers keep seeing the last saved version. Your website is made from what you already have, so flavors, Menu Items, your order form, policies and reviews update on it within a couple of minutes. Paid Menu Item orders and pre-orders land in Order Requests, where Make Order turns them into an order. Every section in Edit My Website has a How This Works box at the top that explains that part in a few plain steps. Both plans include a website. Studio + Orders has 3 templates (Classic, Editorial and Soft), 30 photos and your Dream Cake Builder link. Business adds your own web address, all 10 templates, 1,000 photos, star reviews, menu checkout and holiday pre-orders, and takes off the Dream Cake Builder line.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -775,7 +775,7 @@
   {
    "id": "export-books",
    "q": "Can I Export My Orders to QuickBooks or a Spreadsheet?",
-   "a": "Bakery Books > Reports > Download for My Accountant gives one package for the period you pick: Profit & Loss, sales, payments, expenses with tax categories, mileage, sales tax by month, and a QuickBooks Import file (Date, Description, Credit, Debit) that QuickBooks Online can upload as bank transactions. The single files are under it too. Not tax advice; your accountant has the final word.",
+   "a": "Bakery Books > Reports > Download for My Accountant gives one package for the period you pick: Profit & Loss, sales, payments, expenses with tax categories, mileage, sales tax by month, a Schedule C tax worksheet, and a QuickBooks Import file (Date, Description, Credit, Debit) that QuickBooks Online can upload as bank transactions. The single files are under it too. Not tax advice; your accountant has the final word. This is part of Full Books, on the Business plan and in the free trial.",
    "go": {
     "label": "Open Bakery Books",
     "href": "/shop#money"
@@ -1059,7 +1059,7 @@
   {
    "id": "profit-loss",
    "q": "How do I see my profit and loss, sales tax, or repeating expenses?",
-   "a": "Bakery Books > Reports shows a Profit & Loss for the period you pick (This Month, This or Last Quarter, This or Last Year, All Time or Custom Dates) (income, cost of goods, expenses by tax category, net profit) with Print or PDF, plus Sales Tax Collected by month. Each expense category is matched to a tax category in Bakery Books > Settings > Tax Categories; change any that don't fit. To add a monthly cost like rent or software, tick Repeat Every Month when you add the expense and it adds itself each month. Not tax advice.",
+   "a": "Bakery Books > Reports shows a Profit & Loss for the period you pick (This Month, This or Last Quarter, This or Last Year, All Time or Custom Dates) (income, cost of goods, expenses by tax category, net profit) with Print or PDF, plus Sales Tax Collected by month. Each expense category is matched to a tax category in Bakery Books > Settings > Tax Categories; change any that don't fit. To add a monthly cost like rent or software, tick Repeat Every Month when you add the expense and it adds itself each month. Not tax advice. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1069,7 +1069,7 @@
   {
    "id": "import-expenses",
    "q": "Can I bring in expenses from my bank, card or QuickBooks?",
-   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out. On the Check Before Adding list you can tap Let Piper Tidy This List: she cleans up store names (they are saved as Paid To), picks a category for each row using how you filed the same stores before, and unticks rows that are not business costs, such as transfers, card payments, refunds and things that look personal. Rows she is not sure about are marked. Nothing is added until you tap Add.",
+   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out. On the Check Before Adding list you can tap Let Piper Tidy This List: she cleans up store names (they are saved as Paid To), picks a category for each row using how you filed the same stores before, and unticks rows that are not business costs, such as transfers, card payments, refunds and things that look personal. Rows she is not sure about are marked. Nothing is added until you tap Add. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1089,7 +1089,7 @@
   {
    "id": "bills",
    "q": "Can I keep track of bills I still need to pay?",
-   "a": "Yes. Bakery Books > Bills: add who you owe, the amount and the due date. The Overview shows bills due within 2 weeks. Mark Paid turns a bill into an expense, and a monthly bill adds next month's when you pay it. Bills due within 3 days also show under Needs You on Today.",
+   "a": "Yes. Bakery Books > Bills: add who you owe, the amount and the due date. The Overview shows bills due within 2 weeks. Mark Paid turns a bill into an expense, and a monthly bill adds next month's when you pay it. Bills due within 3 days also show under Needs You on Today. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1109,7 +1109,7 @@
   {
    "id": "tax-aside",
    "q": "How much should I set aside for taxes?",
-   "a": "In Bakery Books > Settings > Tax Set-Aside, enter the percent of profit you want to put away and the Overview shows the amount each month. Piper can't tell you the right percent; ask your tax professional.",
+   "a": "In Bakery Books > Settings > Tax Set-Aside, enter the percent of profit you want to put away and the Overview shows the amount each month. Piper can't tell you the right percent; ask your tax professional. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1119,7 +1119,7 @@
   {
    "id": "vendors",
    "q": "Can I see where I spend the most?",
-   "a": "Fill in Paid To when you add an expense or a bill. Bakery Books > Reports > Top Vendors then shows who you spend the most with, and the accountant download includes it.",
+   "a": "Fill in Paid To when you add an expense or a bill. Bakery Books > Reports > Top Vendors then shows who you spend the most with, and the accountant download includes it. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1139,7 +1139,7 @@
   {
    "id": "budgets",
    "q": "Can I set a budget for ingredients or other spending?",
-   "a": "Yes. Bakery Books > Settings > Monthly Budgets: enter a monthly limit for any category. The Overview and Expenses tabs show a bar for each one, turning orange near the limit and red when you go over. A category that goes over this month shows under Needs You on Today.",
+   "a": "Yes. Bakery Books > Settings > Monthly Budgets: enter a monthly limit for any category. The Overview and Expenses tabs show a bar for each one, turning orange near the limit and red when you go over. A category that goes over this month shows under Needs You on Today. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1149,7 +1149,7 @@
   {
    "id": "quarterly-tax",
    "q": "Will it remind me about quarterly taxes?",
-   "a": "If you set a Tax Set-Aside percent in Bakery Books > Settings, the Overview shows a reminder 30 days before the usual US quarterly estimated tax dates (April 15, June 15, September 15, January 15) with your set-aside for that stretch. Turn it off with Remind Me Before Quarterly Tax Dates. Piper can't tell you what you owe; ask your tax professional.",
+   "a": "If you set a Tax Set-Aside percent in Bakery Books > Settings, the Overview shows a reminder 30 days before the usual US quarterly estimated tax dates (April 15, June 15, September 15, January 15) with your set-aside for that stretch. Turn it off with Remind Me Before Quarterly Tax Dates. Piper can't tell you what you owe; ask your tax professional. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1179,7 +1179,7 @@
   {
    "id": "bank-match",
    "q": "Can it match my bank deposits to my orders?",
-   "a": "Yes. When you bring in a bank CSV (Bakery Books > Expenses > Bring In Expenses), each deposit is checked: one that matches a payment you already recorded says Already Recorded and stays unticked, and one that matches what a booked order still owes is ticked and picked as a payment on that order. Change the dropdown to Other Income or another order if it guessed wrong. Undo Last Import also removes those payments.",
+   "a": "Yes. When you bring in a bank CSV (Bakery Books > Expenses > Bring In Expenses), each deposit is checked: one that matches a payment you already recorded says Already Recorded and stays unticked, and one that matches what a booked order still owes is ticked and picked as a payment on that order. Change the dropdown to Other Income or another order if it guessed wrong. Undo Last Import also removes those payments. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1189,7 +1189,7 @@
   {
    "id": "year-end",
    "q": "How do I get my books ready at the end of the year?",
-   "a": "From December through March, Bakery Books > Reports shows a Year-End Checklist: add missing receipts, log mileage, clear old bills, collect what's owed, check tax categories and download the package for your accountant. Not tax advice.",
+   "a": "From December through March, Bakery Books > Reports shows a Year-End Checklist: add missing receipts, log mileage, clear old bills, collect what's owed, check tax categories and download the package for your accountant. Not tax advice. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1199,7 +1199,7 @@
   {
    "id": "receipt-read",
    "q": "Can Piper read my receipts?",
-   "a": "Yes. On Bakery Books > Expenses, tap Let Piper Read a Receipt and take or pick a photo. Piper, our AI helper, fills in the amount, date, store, what it was and a category, and keeps the photo as the receipt. Check the boxes, then tap Add Expense. Nothing is saved until you do. Each read counts as one of your daily Piper questions.",
+   "a": "Yes. On Bakery Books > Expenses, tap Let Piper Read a Receipt and take or pick a photo. Piper, our AI helper, fills in the amount, date, store, what it was and a category, and keeps the photo as the receipt. Check the boxes, then tap Add Expense. Nothing is saved until you do. Each read counts as one of your daily Piper questions. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1219,7 +1219,7 @@
   {
    "id": "tax-by-rate",
    "q": "How do I see sales tax for each state?",
-   "a": "Bakery Books > Reports > Sales Tax by Rate splits the tax you collected by each tax rate in your Settings, so if you name your rates by state (for example Mississippi and Tennessee), each one is ready for its own filing. It's in the Print or PDF report and the accountant download too.",
+   "a": "Bakery Books > Reports > Sales Tax by Rate splits the tax you collected by each tax rate in your Settings, so if you name your rates by state (for example Mississippi and Tennessee), each one is ready for its own filing. It's in the Print or PDF report and the accountant download too. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1229,7 +1229,7 @@
   {
    "id": "pay-methods",
    "q": "How do I see how much came in by Venmo, cash or card?",
-   "a": "Bakery Books > Reports > Money In by Method totals your payments by method (Cash, Venmo, Zelle, Card and so on) for the period you pick, so you can check them against each app.",
+   "a": "Bakery Books > Reports > Money In by Method totals your payments by method (Cash, Venmo, Zelle, Card and so on) for the period you pick, so you can check them against each app. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1239,7 +1239,7 @@
   {
    "id": "year-compare",
    "q": "How does this year compare with last year?",
-   "a": "Bakery Books > Reports shows this year next to last year: profit for each month, plus money in, money out and profit so far compared with the same months last year.",
+   "a": "Bakery Books > Reports shows this year next to last year: profit for each month, plus money in, money out and profit so far compared with the same months last year. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1249,7 +1249,7 @@
   {
    "id": "accountant-link",
    "q": "How do I share my books with my accountant?",
-   "a": "Bakery Books > Reports > Share With My Accountant > Make a View Link. It makes a private, read-only page of your books for the period you picked (Profit & Loss, months, sales tax, expenses, mileage and sales by order number, with no customer names) and copies the link. It stops working after 30 days, or tap Turn Off any time. You can also send the Download for My Accountant package instead.",
+   "a": "Bakery Books > Reports > Share With My Accountant > Make a View Link. It makes a private, read-only page of your books for the period you picked (Profit & Loss, months, sales tax, expenses, mileage and sales by order number, with no customer names) and copies the link. It stops working after 30 days, or tap Turn Off any time. You can also send the Download for My Accountant package instead. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1259,7 +1259,7 @@
   {
    "id": "accounts",
    "q": "How do I track what's in my bank, cash and Venmo?",
-   "a": "Bakery Books > Accounts > Add an Account: name it, pick the type (Bank Account, Cash, Payment App, Credit Card or Loan) and enter what's in it today (for a card or loan, what you owe). Under Where Payments Land, pick which account each payment method goes into (Venmo to your Venmo account, and so on). Expenses get a Paid From choice and other income a Went Into choice. Use Move Money Between Accounts for things like Venmo to your bank or paying off the card.",
+   "a": "Bakery Books > Accounts > Add an Account: name it, pick the type (Bank Account, Cash, Payment App, Credit Card or Loan) and enter what's in it today (for a card or loan, what you owe). Under Where Payments Land, pick which account each payment method goes into (Venmo to your Venmo account, and so on). Expenses get a Paid From choice and other income a Went Into choice. Use Move Money Between Accounts for things like Venmo to your bank or paying off the card. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1269,7 +1269,7 @@
   {
    "id": "balance-sheet",
    "q": "Where is my balance sheet?",
-   "a": "Once you add your accounts, Bakery Books > Accounts and Reports show a Balance Sheet: what you have (each account plus what customers owe you), what you owe (cards, loans and unpaid bills), and what the business is worth.",
+   "a": "Once you add your accounts, Bakery Books > Accounts and Reports show a Balance Sheet: what you have (each account plus what customers owe you), what you owe (cards, loans and unpaid bills), and what the business is worth. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1279,7 +1279,7 @@
   {
    "id": "reconcile",
    "q": "How do I reconcile my bank account?",
-   "a": "Bakery Books > Accounts > Reconcile beside the account. Enter your statement's end date and ending balance (or the balance owed for a card), then tick each item that shows on the statement. When the difference reaches $0.00, tap Finish Reconcile. Anything on the statement that's missing, add first as an expense, income or a payment on its order.",
+   "a": "Bakery Books > Accounts > Reconcile beside the account. Enter your statement's end date and ending balance (or the balance owed for a card), then tick each item that shows on the statement. When the difference reaches $0.00, tap Finish Reconcile. Anything on the statement that's missing, add first as an expense, income or a payment on its order. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
@@ -1289,7 +1289,7 @@
   {
    "id": "helpers-1099",
    "q": "Do I need to send a 1099 to someone I paid?",
-   "a": "Bakery Books > Reports > Helpers You Paid lists people you pay for work: anyone you mark as a helper, plus expenses in a Contract Labor category. It flags anyone paid enough that a form 1099-NEC is usually needed ($600 for 2025, $2,000 for 2026), leaving out money sent by card or payment app. Piper can't give tax advice, so check with your tax professional.",
+   "a": "Bakery Books > Reports > Helpers You Paid lists people you pay for work: anyone you mark as a helper, plus expenses in a Contract Labor category. It flags anyone paid enough that a form 1099-NEC is usually needed ($600 for 2025, $2,000 for 2026), leaving out money sent by card or payment app. Piper can't give tax advice, so check with your tax professional. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
     "label": "Open Bakery Books",
