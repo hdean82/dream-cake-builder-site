@@ -156,7 +156,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
   const opts = (x: any) => Object.values(x || {}).filter(Boolean).join(" \u00b7 ");
   // Priced options (filling etc.) become their own rows under the cake; the cake row shows the base price. Mirrors docRows in shop.html.
-  const types: any[] = Array.isArray(d.types) ? d.types : [];
+  const types: any[] = [...(Array.isArray(d.types) ? d.types : []), ...(Array.isArray(d.typesGone) ? d.typesGone : [])];
   const extrasOf = (it: any) => {
     const out: { name: string; price: number }[] = [];
     const ty = types.find((x: any) => x.id === it.typeId);

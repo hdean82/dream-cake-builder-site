@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
     const customers: any[] = Array.isArray(snap?.customers) ? snap.customers : [];
     const settings: any = snap?.settings && typeof snap.settings === "object" ? snap.settings : {};
     const types: any[] = Array.isArray(snap?.types) ? snap.types : [];
-    const events: any[] = Array.isArray(snap?.events) ? snap.events : [];
+    const events: any[] = [...(Array.isArray(snap?.events) ? snap.events : []), ...(Array.isArray(snap?.eventsGone) ? snap.eventsGone : [])];
     const oid = clean(String(o.id || ""), 40), custId = clean(String(o.customerId || ""), 40);
     const others = orders.filter((x) => String(x.id) !== oid);
 

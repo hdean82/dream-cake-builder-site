@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   if (snap.error) return new Response("Try again soon", { status: 503 });
   const d: any = snap.data?.data || {};
   const st = d.settings || {};
-  const events: any[] = Array.isArray(d.events) ? d.events : [];
+  const events: any[] = [...(Array.isArray(d.events) ? d.events : []), ...(Array.isArray(d.eventsGone) ? d.eventsGone : [])]; // deleted types stay known to old orders
   const taxes: any[] = Array.isArray(d.taxes) ? d.taxes : [];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const lines: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dream Cake Builder//Orders//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",

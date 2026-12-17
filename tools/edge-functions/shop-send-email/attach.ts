@@ -142,7 +142,9 @@ export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: 
     draw(label, { font: bold, size: 10.5, color: acc, x: M + 9, width: inner - 9, gap: 2 });
     draw(body, { size: 10.5, gap: 10 });
   };
-  section("Contains", card.contains || "");
+  // An order's allergens are what the cake was made WITHOUT, so a bare list never goes out under "Contains".
+  const al = String(card.contains || "").trim();
+  section("Allergens", !al || /^(does not|no common|made )/i.test(al) ? al : `Does NOT contain: ${al} (made free of these per your request)`);
   section("Please Remove Before Serving", card.remove || "", true);
   section("Care and Storage", card.care || "");
 

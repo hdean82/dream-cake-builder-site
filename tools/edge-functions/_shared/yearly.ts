@@ -10,7 +10,7 @@ const gap = (a: string, b: string) => { const x = Math.abs(doy(a) - doy(b)); ret
 export function yearlyDue(d: any, today: string, ahead = 28): Yearly[] {
   if (d?.settings?.yearly === false) return [];
   const orders: any[] = Array.isArray(d?.orders) ? d.orders : [];
-  const names = new Map<string, string>((d?.events || []).map((e: any) => [e.id, String(e.name || "").trim()]));
+  const names = new Map<string, string>([...(d?.eventsGone || []), ...(d?.events || [])].map((e: any) => [e.id, String(e.name || "").trim()]));
   const cust = new Map<string, any>((d?.customers || []).map((c: any) => [c.id, c]));
   const done = d?.yearlyDone || {};
   const ty = +today.slice(0, 4);
