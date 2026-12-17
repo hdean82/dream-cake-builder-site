@@ -1008,10 +1008,10 @@
   },
   {
    "id": "lists-reports",
-   "q": "What Are Lists & Reports?",
+   "q": "What Are Kitchen Lists?",
    "a": "Printable lists for the week ahead that you can print or save as a PDF for your team or driver, with cancelled orders left out. It also shows where your customers say they found you and what those customers spent this year. Ask How Did You Hear About Us? on your order form and that part fills in by itself.",
    "go": {
-    "label": "Open Lists & Reports",
+    "label": "Open Kitchen Lists",
     "href": "/shop#lists"
    },
    "cat": "setup"
