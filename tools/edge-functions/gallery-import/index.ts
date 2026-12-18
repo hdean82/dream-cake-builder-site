@@ -5,8 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 const env = (k: string) => Deno.env.get(k) || "";
 const keyFrom = (name: string, legacy: string) => { try { return JSON.parse(env(name) || "{}").default || env(legacy); } catch { return env(legacy); } };
 const admin = createClient(env("SUPABASE_URL"), keyFrom("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
-// Only the owner's own site for now (Sprinkle Me Silly, Dec 14).
-const HOSTS = new Set(["www.sprinklemesilly.com"]);
+// Sites we copy from: the owner's own (Sprinkle Me Silly, Dec 14) and MyMoniCakes (a tester onboarded by the owner, Dec 17).
+const HOSTS = new Set(["www.sprinklemesilly.com", "mymonicakes.com"]);
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const okUrl = (u: unknown) => { try { const x = new URL(String(u)); return x.protocol === "https:" && HOSTS.has(x.hostname) && /\.(jpe?g|png|webp)$/i.test(x.pathname); } catch { return false; } };
 async function copy(url: string, path: string) {
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
   // {photo: {src, kind: "hero" | "about"}}: copy one photo from the owner's old site files on GitHub for the website's main photo or artist photo; returns its path.
   if (b.photo) {
     const src = String(b.photo.src || ""), kind = ["about", "shot", "icon"].includes(b.photo.kind) ? b.photo.kind : "hero";
-    let ok = false; try { const x = new URL(src); ok = x.protocol === "https:" && x.hostname === "raw.githubusercontent.com" && x.pathname.startsWith("/hdean82/sprinklemesilly/") && (kind === "icon" ? /\.png$/i : /\.(jpe?g)$/i).test(x.pathname); } catch { ok = false; }
+    let ok = false; try { const x = new URL(src); ok = x.protocol === "https:" && ((x.hostname === "raw.githubusercontent.com" && x.pathname.startsWith("/hdean82/sprinklemesilly/")) || (x.hostname === "mymonicakes.com" && x.pathname.startsWith("/wp-content/uploads/"))) && (kind === "icon" ? /\.png$/i : /\.(jpe?g)$/i).test(x.pathname); } catch { ok = false; }
     if (!UUID.test(bid) || !ok) return Response.json({ ok: false, error: "bad request" }, { status: 400 });
     const path = `${bid}/portfolio/site-${kind}-${crypto.randomUUID()}.${kind === "icon" ? "png" : "jpg"}`;
     try { await copy(src, path); } catch (e) { return Response.json({ ok: false, error: String((e as Error).message).slice(0, 120) }, { status: 502 }); }
