@@ -2263,6 +2263,7 @@ async function payApply(){if(CLOUD.state!=="on")return;if(SQST.state==="idle"){S
 function rqParse(r){const out={handoff:"",address:"",time:"",budget:"",extras:"",rest:[]};
  (r.answers||[]).forEach(x=>{const q=String(x.q||""),a=String(x.a||"").trim();if(!a)return;
   if(/^pickup or delivery/i.test(q)){out.handoff=/deliver/i.test(a)?"Delivered":/ship/i.test(a)?"Shipped":"Collected";return}
+  if(/^billing address$/i.test(q)){out.baddr=a;return}
   if(/^budget$/i.test(q)){out.budget=a;return}
   if(/^extras chosen$/i.test(q)){out.extras=a;return}
   if(/^package$/i.test(q)){out.pkg=a;return}
@@ -2293,8 +2294,8 @@ document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest
 document.addEventListener("keydown",e=>{const w=e.target.closest&&e.target.closest(".rqwho");if(w&&(e.key==="Enter"||e.key===" ")){e.preventDefault();rqWho(w.dataset.id)}});
 function rqCustomer(r){const em=lc(r.email),ph=String(r.phone||"").replace(/\D/g,"");
  let c=S.customers.find(x=>em&&lc(x.email)===em)||S.customers.find(x=>ph.length>=7&&String(x.phone||"").replace(/\D/g,"").endsWith(ph.slice(-10)))||S.customers.find(x=>!x.email&&lc(fullName(x))===lc(r.name));
- const isNew=!c,rn=r.first_name?{first:r.first_name,last:r.last_name||""}:splitName(r.name);if(!c){c=fixCustomer({id:uid(),...rn,phone:r.phone||"",email:r.email||"",notes:"",source:"Website"});S.customers.push(c)}
- else{if(!c.phone&&r.phone)c.phone=r.phone;if(!c.email&&r.email)c.email=r.email;if(!c.first&&!c.last){Object.assign(c,rn);fixCustomer(c)}if(!c.source)c.source="Website"}
+ const isNew=!c,rn=r.first_name?{first:r.first_name,last:r.last_name||""}:splitName(r.name);if(!c){c=fixCustomer({id:uid(),...rn,phone:r.phone||"",email:r.email||"",notes:"",source:"Website",address:((r.answers||[]).find(x=>/^billing address$/i.test(String(x.q||""))&&x.a)||{a:""}).a.toString().trim().slice(0,200)});S.customers.push(c)}
+ else{if(!c.phone&&r.phone)c.phone=r.phone;{const ba=(r.answers||[]).find(x=>/^billing address$/i.test(String(x.q||""))&&x.a);if(ba&&!c.address&&!c.city&&!c.zip)c.address=String(ba.a).trim().slice(0,200)}if(!c.email&&r.email)c.email=r.email;if(!c.first&&!c.last){Object.assign(c,rn);fixCustomer(c)}if(!c.source)c.source="Website"}
  {const hs=(r.answers||[]).find(x=>/how did you (hear|find)/i.test(String(x.q||""))&&x.a);if(hs){const v=String(hs.a).trim().slice(0,60),m=SOURCES.find(x=>lc(x)===lc(v));if(isNew||!c.source||c.source==="Website")c.source=m||v}}
  const e=rqEvent(r.event_type_id),p=rqParse(r);c.requests=Array.isArray(c.requests)?c.requests:[];
  const rec={id:r.id,at:r.created_at,date:r.event_date||"",event:e?e.name:"",servings:r.servings||"",details:String(r.details||"").slice(0,1500),answers:(r.answers||[]).filter(x=>x&&x.a).slice(0,40).map(x=>({q:String(x.q).slice(0,200),a:String(x.a).slice(0,500)})),photos:(r.image_paths||[]).length};
