@@ -406,7 +406,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         }
       }
       // Final payment is due "Final Payment Due" days before the event (Settings); remind 3 days before that.
-      const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : ((+o.plan || +st.instalments || 1) > 2 ? 7 : 0), finalDue = addDaysIso(o.date, -fd);
+      const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : ((+o.plan || +st.instalments || 1) > 2 ? 7 : 7), finalDue = addDaysIso(o.date, -fd);
       if (!customSched(o) && finalDue <= payOn && finalDue >= day && t.bal > 0.005) n += +(await go("payrem", { amt: t.bal, due: finalDue, bal: t.bal, event: o.date, today: day }));
       if (o.date === yest) n += +(await go("followup"));
     }
