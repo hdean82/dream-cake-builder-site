@@ -1724,7 +1724,7 @@ function placeOrdNext(){const o=window.__ordNext;if(!o||!o.form.isConnected)retu
  if(ordNextPhone()){if(sd&&!sd.hidden){let r=sd.querySelector(".jnextrow");if(!r){r=document.createElement("div");r.className="jnextrow";sd.appendChild(r)}if(o.btn.parentElement!==r)r.appendChild(o.btn)}else if(o.btn.parentElement&&o.btn.closest(".sticky"))o.btn.remove()}
  else if(o.sv&&o.sv.isConnected&&o.btn.nextElementSibling!==o.sv)o.sv.insertAdjacentElement("beforebegin",o.btn)}
 function orderTabs(){const f=document.querySelector("#main .oform");if(!f||f.querySelector(".jbar"))return;
- const d=draft,key=d&&d.id?d.id:"new";if(key!==ORD_TAB_KEY){ORD_TAB_KEY=key;Object.keys(FOLD_T).forEach(k=>delete FOLD_T[k]);ORD_SHOW=new Set();ORD_TAB=d&&d.id?(["change","old"].includes(cfState(d))&&d.status!=="Completed"?"Event":"Cake"):"Customer"}
+ const d=draft,key=d&&d.id?d.id:"new";if(key!==ORD_TAB_KEY){ORD_TAB_KEY=key;Object.keys(FOLD_T).forEach(k=>delete FOLD_T[k]);ORD_SHOW=new Set();ORD_TAB=d&&d.id?(["change","old"].includes(cfState(d))&&d.status!=="Completed"?"Event":"Customer"):"Customer"}
  const cards=[...f.querySelectorAll(":scope > .card")];
  cards.forEach(c=>{const h=c.querySelector("h3");if(!h)return;let t="";for(const n of h.childNodes){if(n.nodeType===3&&n.textContent.trim()){t=n.textContent.trim().toLowerCase();break}}
   const g=ORD_GROUPS.find(x=>x[1].includes(t));c.dataset.otab=t==="dot's ready check"||t==="dot's pickup check"?"*":g?g[0]:"Event"});
