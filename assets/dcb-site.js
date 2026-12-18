@@ -658,7 +658,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     ['cake-pricing-calculator.html', 'Cake Pricing Calculator'], ['cake-deposit-policy.html', 'Cake Deposit Policies'],
     ['community.html', 'Community'], ['story.html', 'Share Your Story'],
     ['account.html', 'Sign In'], ['beta', 'Start Your 14 Days Free'], ['beta-board.html', 'Feedback Board'], ['find-orders.html', 'Find My Cake Orders'], ['index.html#launch-list', 'Get Email News'],
-    ['help.html', 'Help'], ['guides.html', 'Step-by-Step Guides'], ['contact.html', 'Contact'], ['status.html', 'Status'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms']];
+    ['help.html', 'Help'], ['contact.html', 'Contact'], ['status.html', 'Status'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms']];
   const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; return h === '' ? 'index.html' : h; };
   const group = p => {
     if (p.dataset.app === '1' || p.dataset.grp === '1' || p.querySelector('.mp-sec')) return;
@@ -749,7 +749,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=99'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=100'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=1'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
