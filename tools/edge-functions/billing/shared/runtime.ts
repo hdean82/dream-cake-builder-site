@@ -134,9 +134,10 @@ if(input.action==='gallery-checkout'||input.action==='gallery-set'){const priceI
   else{await stripe.subscriptions.update(sub.id,{cancel_at_period_end:false,items:[{id:item.id,quantity:want}],proration_behavior:'create_prorations'});}
   return reply({ok:true,qty:await syncGallery({stripe,store,admin,customer:c,live})},200,origin);}
  if(input.action==='gallery-set')throw new BillingError('Add Extra Gallery Space first.',409);
+ const slot=Math.floor(Date.now()/600000);
  const session=await stripe.checkout.sessions.create({mode:'subscription',customer:c,line_items:[{price:priceId,quantity:want,adjustable_quantity:{enabled:true,minimum:1,maximum:GALLERY_MAX}}],
-  subscription_data:{metadata:{dcb_addon:'extra_gallery'}},success_url:origin+'/shop.html?gallery=added#website',cancel_url:origin+'/shop.html#website',expires_at:Math.floor(Date.now()/1000)+3600},
-  {idempotencyKey:'dcb-gallery-'+live+'-'+user.id+'-'+want+'-'+Math.floor(Date.now()/600000)});
+  subscription_data:{metadata:{dcb_addon:'extra_gallery'}},success_url:origin+'/shop.html?gallery=added#website',cancel_url:origin+'/shop.html#website',expires_at:slot*600+4200},
+  {idempotencyKey:'dcb-gallery-'+live+'-'+user.id+'-'+want+'-'+slot});
  return reply({url:safeStripeURL(session.url,'checkout')},200,origin);}
 // AI packs: what's for sale, what's left, and buying one. Plans only: the free trial picks a plan first.
 if(input.action==='packs'||input.action==='pack-checkout'){let c=await store.customerFor(user.id,live);if(input.action==='packs'&&c)await syncPacks({stripe,store,admin,customer:c,live});

@@ -635,7 +635,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
    const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.filter(x=>+x.rating>=4&&x.body).slice(0,2);
    const d=document.createElement('div');d.className='rvs';d.innerHTML=`<p class="rvsum"><span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}</p>${top.map(x=>`<blockquote>“${esc(String(x.body).length>140?String(x.body).slice(0,137).trim()+'…':x.body)}”<cite>${esc(x.name||'')}</cite></blockquote>`).join('')}`;
    const t=app.querySelector('.rtop');(t&&!t.hidden?t:app.querySelector('#rf')).insertAdjacentElement(t&&!t.hidden?'afterend':'beforebegin',d)}).catch(()=>{});
-  if(info.portfolio){const n=document.createElement('p');n.className='fine';n.style.margin='0 0 8px';n.innerHTML=`Looking for ideas? <a href="portfolio.html?shop=${encodeURIComponent(slug)}">See ${esc(info.business)}'s cakes</a>`;app.querySelector('.lead').after(n)}
+  if(info.portfolio){const n=document.createElement('p');n.className='fine';n.style.margin='0 0 8px';n.innerHTML=`Looking for ideas? <a href="portfolio.html?shop=${encodeURIComponent(slug)}">See ${esc(info.business)}'s cakes</a>`;const a=app.querySelector('.lead'),rf=app.querySelector('#rf');if(a)a.after(n);else if(rf)rf.before(n)}
  }catch{closed('We couldn’t load the order form','Please check your connection and try again.')}
 })();
 }

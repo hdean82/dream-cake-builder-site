@@ -183,14 +183,15 @@ Deno.serve(async (req) => {
       const line_items: any[] = [{ quantity: 1, price_data: { currency: "usd", unit_amount: amount, product_data: { name: label, description: biz } } }];
       if (tip > 0) line_items.push({ quantity: 1, price_data: { currency: "usd", unit_amount: tip, product_data: { name: "Tip", description: `Thank you from ${biz}`.slice(0, 200) } } });
       const site = origin;
+      const bucket = Math.floor(Date.now() / 600000); // same key and same params for 10 min, so a retry reopens the same checkout
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         line_items,
         success_url: `${site}/quote.html?t=${p.token}&paid={CHECKOUT_SESSION_ID}`,
         cancel_url: `${site}/quote.html?t=${p.token}`,
         metadata: meta, payment_intent_data: { metadata: meta, description: label + (tip > 0 ? " + tip" : "") },
-        expires_at: Math.floor(Date.now() / 1000) + 3600,
-      }, { stripeAccount: s.acct.account_id, idempotencyKey: `dcb-pay-${p.token}-${what}-${amount}-${tip}-${s.since}-${Math.floor(Date.now() / 600000)}` });
+        expires_at: (bucket + 1) * 600 + 3600, // 60-70 min out, fixed per window
+      }, { stripeAccount: s.acct.account_id, idempotencyKey: `dcb-pay-${p.token}-${what}-${amount}-${tip}-${s.since}-${bucket}` });
       if (!session.url || !/^https:\/\/checkout\.stripe\.com\//.test(session.url)) throw new PayError("Stripe didn't return a checkout link.", 502);
       return reply({ url: session.url });
     }

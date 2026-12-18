@@ -187,7 +187,7 @@ function calc(){const sv=tiers.reduce((a,s)=>a+CH[s][style],0),base=num("base"),
  window.__sum=[$("rTitle").textContent,...rows.map(r=>r[0]+" = "+money(r[1])),hit?"Minimum price applied":"","Total: "+money(tot)].filter(Boolean).join("\n")}
 function helper(){const ing=num("hIng"),h=num("hHrs"),r=num("hRate"),o=num("hOver"),p=num("hProf"),sv=tiers.reduce((a,s)=>a+CH[s][style],0);
  if(!(ing||h*r)||!sv){$("hOut").textContent="";$("hUse").hidden=true;return}
- const cost=(ing+h*r)*(1+o/100),price=cost*(1+p/100),per=Math.ceil(price/sv*4)/4;
+ const cost=(ing+h*r)*(1+o/100),price=cost*(1+p/100),per=Math.ceil(price/sv*4-1e-9)/4;
  $("hOut").textContent=`This cake costs about ${money(cost)} all in. Adding ${p}% for profit makes it ${money(price)}, or ${money(per)} per serving (rounded up).`;$("hUse").hidden=false;$("hUse").dataset.v=per.toFixed(2)}
 document.addEventListener("input",e=>{if(e.target.closest(".helper"))helper();calc()});
 document.addEventListener("change",e=>{const s=e.target.closest("select[data-i]");if(s){tiers[+s.dataset.i]=+s.value;drawTiers();helper();calc()}});
