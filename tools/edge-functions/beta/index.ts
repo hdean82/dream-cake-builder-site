@@ -157,7 +157,22 @@ async function tester(req: Request, b: Record<string, unknown>) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (tok) {
     const { data: u } = await admin.auth.getUser(tok);
-    if (u?.user?.id) { const { data } = await admin.from("beta_testers").select("*").eq("user_id", u.user.id).maybeSingle(); if (data?.active) return data; }
+    if (u?.user?.id) {
+      const { data } = await admin.from("beta_testers").select("*").eq("user_id", u.user.id).maybeSingle(); if (data?.active) return data;
+      // Anyone signed in with a real plan can send feedback, even with no trial row (Dec 17: we are shaping this together, not running a beta).
+      // A paused row stays paused; a missing one is made once.
+      if (!data && u.user.email) {
+        const { data: tier } = await admin.rpc("dcb_tier_for", { p_user: u.user.id });
+        if (Number(tier) >= 1) {
+          const email = String(u.user.email).toLowerCase(), meta = (u.user.user_metadata || {}) as Record<string, unknown>;
+          const { data: byMail } = await admin.from("beta_testers").select("*").eq("email", email).maybeSingle();
+          if (byMail) { if (!byMail.active) return null; await admin.from("beta_testers").update({ user_id: u.user.id }).eq("id", byMail.id); return { ...byMail, user_id: u.user.id }; }
+          const name = clean(String(meta.name || meta.full_name || email.split("@")[0]), 80);
+          const ins = await admin.from("beta_testers").insert({ email, name, code: newCode(), user_id: u.user.id }).select("*").single();
+          if (!ins.error) return ins.data;
+        }
+      }
+    }
   }
   return null;
 }
