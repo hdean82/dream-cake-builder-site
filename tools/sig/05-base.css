@@ -1,0 +1,7 @@
+/* Shared pieces the templates switch on */
+.marq{overflow:hidden;white-space:nowrap;padding:14px 0;background:var(--ink);color:var(--bg);font-family:var(--hfont);font-size:clamp(18px,2.4vw,30px);font-weight:700;letter-spacing:.02em;line-height:1.1}
+.marq .mq{display:inline-flex;gap:22px;align-items:center;animation:mq 38s linear infinite;padding-left:22px}
+.marq i{font-style:normal;color:var(--accent);font-size:.7em}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marq .mq{animation:none}}
+.foot[data-n]::after{display:none}
