@@ -11,3 +11,8 @@
 /launch-board*   /  302
 /feedback  /beta-board  302
 /feedback/  /beta-board  302
+/demo.html  /site.html?shop=demo  302
+/how-it-works.html  /#how-it-works  302
+/how-it-works  /#how-it-works  302
+/orders.html  /shop  302
+/orders  /shop  302
