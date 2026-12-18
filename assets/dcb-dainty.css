@@ -601,3 +601,13 @@ img[src*="piper_face"]{animation:f3p 3.2s ease-in-out infinite}@keyframes f3p{0%
 .ffx-wrap .fx-pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:ffp 4s ease-out calc(var(--d) + var(--i)*.25s) infinite}.ffx-wrap .fx-sw{transform-origin:50% 100%}@keyframes ffp{0%{transform:scale(0)}12%,70%{transform:scale(1)}90%,100%{transform:scale(0)}}
 .ffx-wrap .fx-bb{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:ffbb 4.6s linear calc(var(--d) + var(--i)*.5s) infinite}@keyframes ffbb{0%{opacity:0;transform:translate(0,-27px) scale(.2);animation-timing-function:ease-out}8%{opacity:1;transform:translate(0,-24px) scale(1);animation-timing-function:ease-in}19%{transform:translate(calc(var(--dx)*.4),0) scale(1.3,.7);animation-timing-function:ease-out}23%{transform:translate(calc(var(--dx)*.45),-1px) scale(1)}33%{transform:translate(calc(var(--dx)*.75),-11px) scale(.95,1.06);animation-timing-function:ease-in}43%{transform:translate(var(--dx),0) scale(1.2,.8);animation-timing-function:ease-out}47%{transform:translate(var(--dx),0) scale(1)}54%{transform:translate(var(--dx),-3.5px);animation-timing-function:ease-in}60%{transform:translate(var(--dx),0) scale(1.08,.92)}64%,88%{opacity:1;transform:translate(var(--dx),0) scale(1)}96%,100%{opacity:0;transform:translate(var(--dx),0) scale(.5)}}@media(prefers-reduced-motion:reduce){.ffx-wrap .fx-bb{animation:none;opacity:1;transform:translate(var(--dx),0)}}
 @media(prefers-reduced-motion:reduce){.ffx-wrap .fx-dr{stroke-dashoffset:0;animation:none}.ffx-wrap .fx-pop{transform:none;animation:none}}
+
+/* Studio layout: page never scrolls, only panels; no sideways rows; no pills (Dec 17 simulation) */
+html:has(.app>header),body:has(.app>header){overflow:clip;overscroll-behavior:none}
+body:has(.app>header) .app{height:100dvh}
+body:has(.app>header) .left,body:has(.app>header) aside.right{overflow-x:hidden}
+body:has(.app>header) .left .pane,body:has(.app>header) .left .pane *{max-width:100%}
+body:has(.app>header) .tabs{min-height:44px;flex-shrink:0}
+body:has(.app>header) .strow,body:has(.app>header) .libchips,body:has(.app>header) .numstarts,body:has(.app>header) .tstrip,body:has(.app>header) .edstrip,body:has(.app>header) #themeTags{flex-wrap:wrap!important;overflow-x:visible!important}
+.chip,.optchip,.libchips button,.tstrip button,.lshow,.fptabs button,.hkquick .chip,.sbmore>summary,#selChip,.dcb-bug,.dcb-trychip{border-radius:8px!important}
+.tgc,.fxst,.rvstat,#selChip .tpn,.dcb-sitemenu>summary .here,.tgbody .tgc,.ai2beta{border-radius:6px!important}
