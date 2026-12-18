@@ -611,3 +611,14 @@ body:has(.app>header) .tabs{min-height:44px;flex-shrink:0}
 body:has(.app>header) .strow,body:has(.app>header) .libchips,body:has(.app>header) .numstarts,body:has(.app>header) .tstrip,body:has(.app>header) .edstrip,body:has(.app>header) #themeTags{flex-wrap:wrap!important;overflow-x:visible!important}
 .chip,.optchip,.libchips button,.tstrip button,.lshow,.fptabs button,.hkquick .chip,.sbmore>summary,#selChip,.dcb-bug,.dcb-trychip{border-radius:8px!important}
 .tgc,.fxst,.rvstat,#selChip .tpn,.dcb-sitemenu>summary .here,.tgbody .tgc,.ai2beta{border-radius:6px!important}
+
+/* Public pages: no pills, no sideways rows (Dec 17 simulation) */
+.betaband .bbk,.soon,.hshot figcaption,.pair figcaption,.design .chipsf span,.plan .ok,.pill,.ftag,.pop,.bill button span,.chips button,.hcake .hchint{border-radius:6px!important}
+.hcake .hcplay,.stage .play,.stage .open,.bill,.bill button{border-radius:8px!important}
+@media(max-width:900px){
+.hwtabs{flex-wrap:wrap!important;overflow-x:visible!important}
+.hwtabs>*{flex:1 1 44%!important}
+body .row{grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-columns:auto!important;overflow-x:visible!important;scroll-snap-type:none!important}
+.chips{flex-wrap:wrap!important;overflow-x:visible!important}
+}
+@media(max-width:520px){body .row{grid-template-columns:minmax(0,1fr)!important}}
