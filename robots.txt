@@ -4,6 +4,8 @@ Disallow: /team
 Disallow: /quote
 Disallow: /calendar
 Disallow: /account.html
+Disallow: /account
+Disallow: /staff
 Disallow: /leave-list.html
 Disallow: /unsubscribe
 
