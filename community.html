@@ -192,7 +192,7 @@ const who=x=>x.sim?String(x.author).replace(/ \(Simulated\)$/,''):x.author;
 const SIMB='<span class="badge simb" title="Written by the Dream Cake Builder test panel, not a real artist">Simulated</span>';
 const badges=p=>FB(p.founding)+(p.sim?' '+SIMB:'')+(p.status==='pending'?' <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' <span class="badge hid">Hidden</span>':'')+(p.has_design?' <span class="badge sd">Studio Design</span>':'');
 function home(){ST.view='home';
- app.innerHTML=`<div class="cmgrid"><div class="cmmain"><div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips and remix designs from other artists.</p></div>${NEWB}</div>
+ app.innerHTML=`<div class="cmgrid"><div class="cmmain"><div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips and remix designs from other artists.</p><p class="empty" style="margin-top:6px">Sprinkle Squad = starter chats from the Dream Cake Builder team, to get conversations going.</p></div>${NEWB}</div>
  <div class="cmbar">${SRCH('Search all posts')}<a class="btn" href="#mine">My Posts</a>${ST.admin?`<button type="button" class="btn" data-a="review">Review Queue</button>`:''}</div>
  <div class="box" id="bbox"${ST.q?' hidden':''}><div class="boxh">Boards<small>Latest Post</small></div><div id="boards"><p class="empty">Loading…</p></div></div>
  <div class="box"><div class="boxh" id="listH">${ST.q?'Search Results':'Latest Activity'}</div><div id="list"></div></div></div>${SIDE()}</div>`;
