@@ -356,6 +356,8 @@ details.pol[open] summary::after{content:"–"}
 @media (min-width:760px){.foot .cols{grid-template-columns:1.4fr 1fr 1fr}}
 .foot h3{font-size:20px;color:#fff;margin-bottom:8px}
 .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.foot ul.exp{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:0 28px}
+@media(max-width:700px){.foot{padding:30px 0 20px}.foot .cols{gap:18px}.foot ul a,.foot nav a,.foot li a{padding:7px 0}.foot ul.exp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foot .fine{border-top:1px solid rgba(255,255,255,.15);margin-top:30px;padding-top:16px;font-size:13px;opacity:.8;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
 .msg{max-width:520px;margin:80px auto;padding:0 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
 
@@ -1271,7 +1273,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  <div class="drawer${mLeft?' fromleft':''}" id="drawer"><div class="shade" data-close="1"></div><div class="panel" role="dialog" aria-label="Menu"><button type="button" class="mbtn x" data-close="1">Close</button>${allLinks}${S.accepting?`<a class="btn" href="${orderHref}">Request a Cake</a>`:''}</div></div>`;
  const foot=`<footer class="foot"><div class="wrap"><div class="cols">
   <div>${LOGO&&C.logoFoot?`<img class="footlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">Request a Cake</a></p>`:''}</div>
-  <div><h3>Explore</h3><ul>${allLinks.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
+  <div><h3>Explore</h3><ul class="exp">${allLinks.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
   ${(h=>h.trim()?`<div><h3>Say Hello</h3><ul>${h}</ul></div>`:'')(`${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pols.length?`<li><a href="${href({v:'info'})}">Policies</a></li>`:''}${socHtml()}`)}
  </div><div class="fine"><span>© ${new Date().getFullYear()} ${esc(name)}</span>${F&&F.brand===false?'':`<a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></div></footer>`;
  const ctaBand=S.accepting?`<section class="ctaband"><div class="wrap"><p class="eyebrow">Let’s Make Something Sweet</p><h2>Ready for Your Dream Cake?</h2><p class="muted">Share your celebration details and get a personal quote.</p><a class="btn" href="${orderHref}">Request a Cake</a></div></section>`:'';
