@@ -18,7 +18,7 @@
   const SITE = { heroImg: ['Website Main Photo', 1920, 1280], aboutImg: ['About Photo', 1200, 1200], logoImg: ['Website Logo', 900, 300, 1], iconImg: ['Website Icon', 512, 512, 1] };
   const FORM = { logo: ['Order Form Logo', 800, 800, 1], cover: ['Order Form Cover', 1600, 600], bgImg: ['Order Form Background', 1920, 1280] };
   // Real photos only: receipts, customer message screenshots, the cake photo Piper reads and custom piece requests.
-  const SKIP = '[data-rcread],#x-rc,#ee-rc,#shotIn,#aiPhoto,.pcdrop input,[class*=pph-] input';
+  const SKIP = '[data-rcread],#x-rc,#ee-rc,#shotIn,#aiPhoto,.pcdrop input,.pph input';
 
   function spot(i) {
     if (!/image\//.test(i.accept || '') || i.disabled || i.matches(SKIP) || i.style.left === '-9999px') return null;
