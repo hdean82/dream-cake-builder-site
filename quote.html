@@ -166,7 +166,8 @@ let FRESH=null;function freshCheck(){const K='dcb-qseen:'+token,d=Q.doc,now={tot
  if(was.total&&centsOf(was.total)!==centsOf(now.total))L.push(['Total',was.total,now.total]);if(was.date&&was.date!==now.date)L.push(['Date',was.date,now.date]);if(was.time&&was.time!==now.time)L.push(['Time',was.time,now.time]);
  if(L.length)FRESH=L}
 const freshHtml=()=>FRESH&&Q.status==='sent'?`<div class="state upd noprint"><b>New Since You Last Looked</b><div class="chgs">${FRESH.map(([k,a,b])=>`<div><span>${k}</span>${a?`<s>${esc(a)}</s>`:''} <b>${esc(b)}</b></div>`).join('')}</div>${FRESH[0][0]==='Design'?'<span class="updb"><button type="button" class="btn sm primary" data-toans="p">See the New Design</button></span>':''}</div>`:'';
-function draw(){const back=keepForm();drawDoc();back()}
+function jumpBar(){const old=document.getElementById('jmp');if(old)old.remove();const a=document.getElementById('ans'),doc=document.querySelector('.doc');if(!a||!doc)return;const b=document.createElement('button');b.type='button';b.id='jmp';b.className='btn noprint';b.style.cssText='display:block;width:100%;margin:0 0 10px;min-height:44px';b.textContent='Already Seen It? Jump Down to Approve or Make Changes ↓';b.onclick=()=>{a.scrollIntoView({behavior:'smooth',block:'start'});const f=a.querySelector('textarea,input');if(f)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},500)};doc.parentNode.insertBefore(b,doc)}
+function draw(){const back=keepForm();drawDoc();back();jumpBar()}
 // The page redraws when photos load or a question is sent: keep ticks, add-ons and the signature already drawn.
 function keepForm(){const on=[...document.querySelectorAll('#ans input[type=checkbox]')].map(x=>[x.id||x.dataset.n,x.checked]),pad=$('sigPad'),sig=pad&&SIG.has?pad:null;
  return()=>{on.forEach(([k,v])=>{const x=[...document.querySelectorAll('#ans input[type=checkbox]')].find(y=>(y.id||y.dataset.n)===k);if(x)x.checked=v});
