@@ -555,6 +555,9 @@ html.client .betaf{display:none!important}
  html body .tstrip button{min-height:34px;padding:6px 12px}
  html body .fptabs button{min-height:34px}
 }
+/* Sticky rows inside a tab sit under the tab bar, not on top of it (owner's phone video, Dec 18) */
+html body #p-decor .decview,html body .fpswitch{top:var(--tabh,0px)!important}
+html body #p-decor .libhead{top:calc(var(--tabh,0px) + 44px)!important}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 </head>
@@ -6968,5 +6971,6 @@ html.client #wlCard{display:none!important}
 }catch(e){}})()</script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=73">
 <script src="assets/friend-fx.js?v=fx2" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
+<script>(()=>{const t=document.querySelector('.tabs');if(!t)return;const set=()=>document.documentElement.style.setProperty('--tabh',Math.round(t.getBoundingClientRect().height)+'px');set();try{new ResizeObserver(set).observe(t)}catch(e){addEventListener('resize',set)}})();</script>
 </body>
 </html>
