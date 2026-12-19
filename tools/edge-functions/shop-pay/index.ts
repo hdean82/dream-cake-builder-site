@@ -36,7 +36,13 @@ async function v2(path: string, body: unknown) {
   if (!r.ok) throw new PayError(j?.error?.message || "Stripe couldn't set up the account. Please try again.", 502);
   return j;
 }
-const cents = (s: unknown) => { const n = Number(String(s ?? "").replace(/[^0-9.\-]/g, "")); return Number.isFinite(n) ? Math.round(n * 100) : 0; };
+const cents = (s: unknown) => {
+  // Reads "$1,234.50", "1.234,50", "50,00" and "50" the same way a person would; the last separator is the decimal point only when 1 or 2 digits follow it.
+  let t = String(s ?? "").replace(/[^0-9.,\-]/g, ""); const neg = t.startsWith("-") || t.endsWith("-"); t = t.replace(/-/g, "");
+  const i = Math.max(t.lastIndexOf("."), t.lastIndexOf(","));
+  if (i >= 0 && t.length - i - 1 <= 2 && t.length - i - 1 >= 1) t = t.slice(0, i).replace(/[.,]/g, "") + "." + t.slice(i + 1); else t = t.replace(/[.,]/g, "");
+  const n = Number(t); return Number.isFinite(n) ? (neg ? -1 : 1) * Math.round(n * 100) : 0;
+};
 const TIP_MAX = 100000; // $1,000 safety cap
 
 async function artist(req: Request) {
