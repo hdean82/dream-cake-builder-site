@@ -556,8 +556,7 @@ html.client .betaf{display:none!important}
  html body .fptabs button{min-height:34px}
 }
 /* Sticky rows inside a tab sit under the tab bar, not on top of it (owner's phone video, Dec 18) */
-html body #p-decor .decview,html body .fpswitch{top:var(--tabh,0px)!important}
-html body #p-decor .libhead{top:calc(var(--tabh,0px) + 44px)!important}
+@media(max-width:820px){html body #p-decor .decview,html body .fpswitch,html body #p-decor .libhead{position:static!important}}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 </head>
