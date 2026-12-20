@@ -409,6 +409,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const sent = new Set(); let n = 0;
   const ours = src => !src || src.startsWith(location.origin) || src.startsWith(SB);
   const skip = m => /DCS no-webgl|ResizeObserver loop|Script error\.?$|Non-Error promise rejection|AbortError|The operation was aborted|Load failed|Failed to fetch|NetworkError|cancelled|Skipping view transition|Transition was aborted|chrome-extension|moz-extension|safari-(web-)?extension/i.test(m);
+  const scrub = x => String(x).replace(/([?&#;](t|code|token|session|access_token|refresh_token|key)=)[^&#\s)'"]*/gi, '$1x');
   function report(message, source, stack) {
     try {
       message = String(message || '').slice(0, 500);
@@ -418,12 +419,12 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); if (s && s.access_token && s.expires_at > Date.now() / 1000 + 30) token = s.access_token; } catch (e) {}
       fetch(SB + '/rest/v1/rpc/dcb_log_error', { method: 'POST', keepalive: true,
         headers: { apikey: KEY, Authorization: 'Bearer ' + (token || KEY), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_page: location.pathname + location.hash.replace(/[?&](t|code|token)=[^&]*/g, ''), p_message: message, p_source: String(source || '').slice(0, 300), p_stack: String(stack || '').slice(0, 2000), p_agent: navigator.userAgent.slice(0, 300) })
+        body: JSON.stringify({ p_page: scrub(location.pathname + location.hash), p_message: scrub(message), p_source: scrub(String(source || '')).slice(0, 300), p_stack: scrub(String(stack || '')).slice(0, 2000), p_agent: navigator.userAgent.slice(0, 300) })
       }).catch(() => {});
     } catch (e) {}
   }
   window.addEventListener('error', e => { if (e && e.message) report(e.message, (e.filename || '') + (e.lineno ? ':' + e.lineno + ':' + (e.colno || 0) : ''), e.error && e.error.stack); });
-  window.addEventListener('unhandledrejection', e => { const r = e && e.reason; report(r && (r.message || r) || 'Unhandled promise rejection', (r && r.stack && (String(r.stack).match(/https?:\/\/[^\s)]+/) || [''])[0]) || location.href, r && r.stack); });
+  window.addEventListener('unhandledrejection', e => { const r = e && e.reason; report(r && (r.message || r) || 'Unhandled promise rejection', (r && r.stack && (String(r.stack).match(/https?:\/\/[^\s)]+/) || [''])[0]) || (location.origin + location.pathname), r && r.stack); });
   window.DCBReportError = report;
 })();
 

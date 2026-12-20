@@ -13,7 +13,7 @@ const clean = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\
 const isEmail = (s: string) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s) && s.length <= 254;
 
 async function ipHash(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop() || "").trim() || "unknown";
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("contact:" + ip + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!.slice(-12)));
   return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -44,7 +44,7 @@ Deno.serve(async req => {
   if ((count ?? 0) >= 5) return out(429, { ok: false, error: "You've sent several messages in the last hour. Please email support@dreamcakebuilder.com instead." });
   const { data: row, error } = await admin.from("contact_messages").insert({ name, email, topic, page: page || null, account_email: account || null, message, ip_hash: ih }).select("id").single();
   if (error) return out(500, { ok: false, error: "Your message couldn't be sent. Please email support@dreamcakebuilder.com." });
-  const rows = [["From", `${name} &lt;${esc(email)}&gt;`], ["About", esc(topic)], ["Page", esc(page || "Not given")], ["Signs in with", esc(account || "Not given")]]
+  const rows = [["From", `${esc(name)} &lt;${esc(email)}&gt;`], ["About", esc(topic)], ["Page", esc(page || "Not given")], ["Signs in with", esc(account || "Not given")]]
     .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#8a6a80">${k}</td><td style="padding:4px 0">${v}</td></tr>`).join("");
   const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#4b103d"><div style="text-align:center;margin:0 0 14px"><a href="https://www.dreamcakebuilder.com"><img src="https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png" width="200" alt="Dream Cake Builder" style="width:200px;max-width:60%;height:auto;border:0"></a></div><div style="max-width:600px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.5"><h2 style="font:600 20px Georgia,serif;margin:0 0 10px;color:#c12c7e">New Message From the Contact Form</h2><table>${rows}</table><div style="margin-top:14px;padding:12px 14px;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;white-space:pre-wrap">${esc(message)}</div><p style="color:#8a6a80;font-size:13px">Reply to this email to answer ${esc(name)} directly. Message #${row.id}.</p></div></body></html>`;
   const text = `New message from the contact form\n\nFrom: ${name} <${email}>\nAbout: ${topic}\nPage: ${page || "Not given"}\nSigns in with: ${account || "Not given"}\n\n${message}\n\nReply to this email to answer ${name} directly. Message #${row.id}.`;

@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   const email = String(b?.email || "").trim().toLowerCase();
   if (!isEmail(email)) return out(400, { ok: false, error: "Enter a valid email address." });
 
-  const eh = await hash(email), ih = await hash((req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown");
+  const eh = await hash(email), ih = await hash((req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop() || "").trim() || "unknown");
   const [byEmail, byIp] = await Promise.all([
     admin.from("auth_code_sends").select("id", { count: "exact", head: true }).eq("email_hash", eh).gte("created_at", new Date(Date.now() - 15 * 60e3).toISOString()),
     admin.from("auth_code_sends").select("id", { count: "exact", head: true }).eq("ip_hash", ih).gte("created_at", new Date(Date.now() - 60 * 60e3).toISOString()),

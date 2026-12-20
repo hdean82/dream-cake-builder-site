@@ -49,7 +49,7 @@ const picks = (v: unknown, list: string[], max = 99) => [...new Set((Array.isArr
 const ansText = (a: Record<string, unknown>) => Object.entries(QL).filter(([k]) => a[k] && String(a[k]).length).map(([k, l]) => [l, Array.isArray(a[k]) ? (a[k] as string[]).join(", ") : String(a[k])] as [string, string]);
 
 async function ipHash(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop() || "").trim() || "unknown";
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("beta:" + ip + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!.slice(-12)));
   return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
