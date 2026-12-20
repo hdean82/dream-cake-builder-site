@@ -4695,7 +4695,7 @@ let sketchView=null,sketchRef=null;
 // Edit Picture (assets/studio-picture.js): erase, repair and paint on a picture that is on the cake. Every Done saves a new picture,
 // so Undo works. The untouched picture is remembered in this browser only (dcs-img-first), never in the design, so erased parts are not sent to customers.
 async function picEdit(id,apply){const src=ED.get(id)?.src||store.get('dcs-img-'+id);if(!src){toast('This picture is not saved in this browser anymore. Upload it again to edit it.',5000);return}
- const M=SKM&&await import('/assets/studio-picture.js?v=1').catch(e=>{console.error('Picture editor did not load',e);return null});if(!M){toast('The picture editor could not load. Check your connection and try again.');return}
+ const M=SKM&&await import('/assets/studio-picture.js?v=2').catch(e=>{console.error('Picture editor did not load',e);return null});if(!M){toast('The picture editor could not load. Check your connection and try again.');return}
  const firsts=store.get('dcs-img-first')||{},fid=firsts[id],orig=fid&&(ED.get(fid)?.src||store.get('dcs-img-'+fid)),used=[...new Set((JSON.stringify(design).match(/"(i[a-z0-9]{5,12})"/g)||[]).map(x=>x.slice(1,-1)))];
  M.openPicture(SKM,{src,orig:orig||null,hex:[...new Set(design.tiers.flatMap(t=>[t.color,t.topColor,t.pipe,t.dripColor]).filter(Boolean))].slice(0,8),toast,cutout:autoCutout,done:(url,g)=>{
   {const keepIds=[...used,fid||id].filter(x=>edList().includes(x));store.set('dcs-imgs',[...edList().filter(x=>!keepIds.includes(x)),...keepIds])}
@@ -6737,7 +6737,7 @@ function aiBusy(){const m=document.querySelector('main');if(!m)return null;docum
 const aiView=()=>design.tiers.some(t=>(t.decor||[]).some(x=>DECOR[x.type]?.lashes))?'front':'three';
 function aiFitSizes(){try{const todo=[];design.tiers.forEach((t,ti)=>(t.decor||[]).forEach(dc=>{if(!(dc.aiIn>0)||dc.aiFit||dc.recipe)return;const i=ITEMS.findIndex(it=>it&&it.kind==='deco'&&it.dc===dc.id&&it.tier===ti);if(i<0)return;const tr=itemTris(i);if(tr.length<9)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<tr.length;k+=3){x0=Math.min(x0,tr[k]);x1=Math.max(x1,tr[k]);y0=Math.min(y0,tr[k+1]);y1=Math.max(y1,tr[k+1]);z0=Math.min(z0,tr[k+2]);z1=Math.max(z1,tr[k+2])}const ext=Math.max(y1-y0,Math.hypot(x1-x0,z1-z0)*.8);if(ext>.02)todo.push([ti,dc.id,dc.aiIn/ext])}));if(!todo.length)return 0;
  commit(d=>{todo.forEach(([ti,id,k])=>{const g=(d.tiers[ti].decor||[]).find(z=>z.id===id);if(!g)return;g.aiFit=1;if(k>1.18||k<.85)g.size=Math.max(25,Math.min(600,Math.round((g.size||100)*Math.max(.4,Math.min(5,k)))))})},{rebuild:true});return todo.length}catch(e){console.error('fit sizes',e);return 0}}
-async function aiSelfCheck(photo){if(!photo||!window.DCBAuth)return;const se=await DCBAuth.session().catch(()=>null);if(!se)return;const name0=design.name,nT=design.tiers.length,same=()=>design.name===name0&&design.tiers.length===nT,picks=((AI_LAST||{}).spec||{}).libPicks||[],clean=x=>String(x||'').replace(/ \((3D|Sculpted)\)/,''),allNotes=[];let total=0,match=null;
+async function aiSelfCheck(photo){if(!photo||photo.dcbSketch||!window.DCBAuth)return; /* a drawing is not checked against: the 3D cake is meant to look finished, not sketched */const se=await DCBAuth.session().catch(()=>null);if(!se)return;const name0=design.name,nT=design.tiers.length,same=()=>design.name===name0&&design.tiers.length===nT,picks=((AI_LAST||{}).spec||{}).libPicks||[],clean=x=>String(x||'').replace(/ \((3D|Sculpted)\)/,''),allNotes=[];let total=0,match=null;
  const bz=aiBusy();
  try{const b64=await aiPhotoB64(photo);
   for(let round=0;round<2;round++){await new Promise(r=>setTimeout(r,round?3500:4500));if(!same())return;if(aiFitSizes())await new Promise(r=>setTimeout(r,1200));
@@ -6817,7 +6817,7 @@ function aiBuildReview(box,b,spec,req,m,photo){if(spec&&spec.outline==='shaped')
  const ft=el('<div class="ainft"><button class="btn primary" type="button">Build This Cake</button></div>'),bt=ft.querySelector('button');box.after(ft);
  bt.onclick=()=>{const bb=aiWithPicks(b,spec);applyTheme({key:'ai_photo',name:bb.name,tag:'Piper Draft',blurb:'',character:false,keepText:true,d:bb.d});
   commit(d=>{d.name=String(b.name||'Cake').slice(0,60)+' · Piper Draft'});
-  design.notes=(req?'Client request: '+req:'Built from a cake photo')+(um.length?'\n\nNot matched: '+um.join('; '):'');afterChange(false);[2400,5000,9000,15000].forEach(ms=>setTimeout(()=>{if(aiFitSizes()&&autoFit)setTimeout(()=>{if(autoFit)goView(aiView())},900)},ms));if(photo&&spec.sculpted!==true)aiSelfCheck(photo);
+  design.notes=(req?'Client request: '+req:photo&&photo.dcbSketch?'Built from your cake sketch':'Built from a cake photo')+(um.length?'\n\nNot matched: '+um.join('; '):'');afterChange(false);[2400,5000,9000,15000].forEach(ms=>setTimeout(()=>{if(aiFitSizes()&&autoFit)setTimeout(()=>{if(autoFit)goView(aiView())},900)},ms));if(photo&&spec.sculpted!==true)aiSelfCheck(photo);
   if(photo)(b.arts||[]).forEach(async(a,i)=>{if(!a)return;const du=await aiCropArt(photo,a,(design.tiers[i]||{}).color);if(!du)return;const id=storeImage(du);commit(d=>{const t=d.tiers[i];if(!t)return;t.sideImg=id;t.sideImgMode='front';t.sideImgH=Math.max(.8,Math.min(t.h-.8,t.h*(t.drip?.62:.8)));t.sideImgY=t.drip?Math.max(-2,-((t.h-t.sideImgH)/2-.15)):0;t.sideImgRot=0;t.imgPaper='frosting'})});
   setTimeout(()=>{try{goView(aiView())}catch{}},400);m.classList.remove('on')}}
 function openAI(){
@@ -6825,13 +6825,20 @@ function openAI(){
  if(!m){m=el(`<div class="modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="dialog ai2"><h2 id="aiTitle">Ask Piper</h2>
   <p class="hint">Piper is our AI cake helper. Add a photo of the cake you want, or paste the client's request (or both). Piper reads the cake tier by tier, you review what she saw, and then the Studio builds it from its own parts. Everything stays editable.</p>
   <textarea id="aiReq" rows="4" style="width:100%;margin-top:8px" placeholder="Optional with a photo. Example: 3 tier blush and gold wedding cake, sugar roses, gold drip"></textarea>
-  <div class="ai2photo"><label class="btn sm" style="cursor:pointer">📷 Add Cake Photo<input type="file" accept="image/*" id="aiPhoto" hidden></label><img id="aiPrev" alt="" hidden><button type="button" class="btn sm" id="aiPhotoX" hidden>Remove Photo</button></div>
+  <div class="ai2photo"><label class="btn sm" style="cursor:pointer">📷 Add Cake Photo<input type="file" accept="image/*" id="aiPhoto" hidden></label><button type="button" class="btn sm" id="aiSketch" hidden>✏️ Sketch Your Cake</button><img id="aiPrev" alt="" hidden><button type="button" class="btn sm" id="aiPhotoX" hidden>Remove Photo</button></div>
   <div class="row" style="margin-top:10px;gap:8px"><button class="btn primary" id="aiGo">Read The Photo Or Request</button><button class="btn" id="aiLastBtn" type="button">📝 Piper\'s Cake Notes</button><button class="btn" data-close>Close</button></div>
   <p class="hint" id="aiMsg" aria-live="polite"></p><div id="aiPlan"></div></div></div>`);document.body.appendChild(m);wireClose(m);m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')});
   $('#aiLastBtn').onclick=()=>aiReopen();
   let photo=null;
-  $('#aiPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;photo=f;const pv=$('#aiPrev');pv.src=URL.createObjectURL(f);pv.hidden=false;$('#aiPhotoX').hidden=false};
-  $('#aiPhotoX').onclick=()=>{photo=null;$('#aiPrev').hidden=true;$('#aiPhotoX').hidden=true;$('#aiPhoto').value=''};
+  $('#aiPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;photo=f;$('#aiPhotoX').textContent='Remove Photo';$('#aiSketch').textContent='✏️ Sketch Your Cake';const pv=$('#aiPrev');pv.src=URL.createObjectURL(f);pv.hidden=false;$('#aiPhotoX').hidden=false};
+  // Sketch Your Cake: draw the cake on a blank page with the picture editor's brushes, and Piper reads the drawing like a photo.
+  $('#aiSketch').hidden=!SKETCH_OK;
+  $('#aiSketch').onclick=async()=>{const M=SKM&&await import('/assets/studio-picture.js?v=2').catch(()=>null);if(!M){toast('The sketch pad could not load. Check your connection and try again.');return}
+   let src=photo&&photo.dcbSketch;if(!src){const c=document.createElement('canvas');c.width=900;c.height=1100;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,1100);src=c.toDataURL('image/png')}
+   m.classList.remove('on');M.openPicture(SKM,{src,tool:'brush',hex:['#3a2a30','#f7c6d9','#e85d9a','#ffffff','#d4af37','#8fd0c3','#b9a0e0','#f2a541'],toast,done:async url=>{try{const bl=await (await fetch(url)).blob(),f=new File([bl],'cake-sketch.png',{type:bl.type||'image/png'});f.dcbSketch=url;photo=f;const pv=$('#aiPrev');pv.src=url;pv.hidden=false;$('#aiPhotoX').hidden=false;$('#aiSketch').textContent='✏️ Keep Sketching';$('#aiPhotoX').textContent='Remove Sketch';$('#aiMsg').textContent='Got your sketch. Add a few words if you like (sizes, flavors, colors), then tap Read.'}catch(e){console.error(e)}m.classList.add('on')}});
+   // Closing the pad without Done brings Piper back too.
+   const iv=setInterval(()=>{if(M.isOpen())return;clearInterval(iv);if(!m.classList.contains('on'))m.classList.add('on')},500)};
+  $('#aiPhotoX').onclick=()=>{$('#aiSketch').textContent='✏️ Sketch Your Cake';$('#aiPhotoX').textContent='Remove Photo';photo=null;$('#aiPrev').hidden=true;$('#aiPhotoX').hidden=true;$('#aiPhoto').value=''};
   $('#aiGo').onclick=async()=>{
    const req=$('#aiReq').value.trim(),msg=$('#aiMsg'),go=$('#aiGo'),box=$('#aiPlan');box.innerHTML='';m.querySelector('.ai2').classList.remove('notes');
    if(req.length<6&&!photo){msg.textContent='Type the client\'s request or add a photo first.';return}
@@ -6842,8 +6849,8 @@ function openAI(){
    go.disabled=true;msg.textContent='';const anim=box.appendChild(aiLoader());
    try{
     let plan=null,last=null;
-    if(se){const b64=photo?await aiPhotoB64(photo):null,b64b=photo?await aiPhotoCrop(photo):null;
-     const r=await fetch(CB.url+'/functions/v1/cake-from-photo',{method:'POST',headers:{apikey:CB.key,Authorization:'Bearer '+se.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'build',request:req,opts:aiOpts(),...(b64?{image:b64,mime:'image/jpeg'}:{}),...(b64&&b64b?{image2:b64b}:{})})});
+    if(se){const b64=photo?await aiPhotoB64(photo):null,b64b=photo&&!photo.dcbSketch?await aiPhotoCrop(photo):null,SKT=photo&&photo.dcbSketch?'This picture is a hand drawing of the cake by the cake artist, not a photo of a real cake. Read the design it shows: how many tiers and their shapes, the colors drawn or written on it, borders, drips, writing and decorations. Ignore pen wobble and the white paper (the paper is not the cake color unless the cake is drawn white). ':'';
+     const r=await fetch(CB.url+'/functions/v1/cake-from-photo',{method:'POST',headers:{apikey:CB.key,Authorization:'Bearer '+se.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'build',request:SKT+req,opts:aiOpts(),...(b64?{image:b64,mime:'image/jpeg'}:{}),...(b64&&b64b?{image2:b64b}:{})})});
      const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Piper is unavailable right now.'),{plain:!!j.error,more:j.more});
      const spec=j.plan||{};try{aiLibMatch(spec)}catch(e){console.error(e)}(Array.isArray(spec.tiers)?spec.tiers:[]).forEach((t,i)=>{const lk=String((spec.look||[])[i]||'');if(t&&t.texture==='stripes'&&/vertical/i.test(lk)&&/stripe/i.test(lk)&&TEXTURES.stripesV)t.texture='stripesV'});let built;try{built=aiToTheme(spec,req)}catch{throw new Error('It could not read a cake from that. Try a clearer photo.')}
      aiFinish(built);built.arts=(Array.isArray(spec.tiers)?spec.tiers:[]).slice(0,4).map(t=>{const a=t&&t.art;return a&&[a.x,a.y,a.w,a.h].every(v=>Number.isFinite(+v))&&+a.w>.03&&+a.h>.03?{x:+a.x,y:+a.y,w:+a.w,h:+a.h}:null});anim.remove();msg.textContent='';AI_LAST={spec,req,photo};store.set('dcs-ai-last',{spec,req});aiBuildReview(box,built,spec,req,m,photo);go.disabled=false;return;

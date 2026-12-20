@@ -28,7 +28,7 @@ export function openPicture(K, o) { // o: {src, orig, name, hex[], photo colors[
     let pref = { b: 'round', c: '#c12c7e', sz: {}, op: {}, mine: [], rec: [], press: 'norm', smooth: 35, finger: 'auto', eb: 'hard' }; try { pref = { ...pref, ...(JSON.parse(localStorage.getItem('dcs-picture') || '{}') || {}) }; const q = JSON.parse(localStorage.getItem('dcs-sketch') || '{}') || {}; pref.mine = q.mine || []; pref.right = q.right; pref.press = q.press || pref.press; } catch (e) { }
     if (!BRUSHES[pref.b] || BRUSHES[pref.b].up) pref.b = 'round';
     const save = () => { try { localStorage.setItem('dcs-picture', JSON.stringify({ ...pref, mine: undefined })); const q = JSON.parse(localStorage.getItem('dcs-sketch') || '{}') || {}; q.mine = pref.mine; localStorage.setItem('dcs-sketch', JSON.stringify(q)); } catch (e) { } };
-    let tool = 'erase', from = null, sel = null, flo = null, adj = null, busy = false;
+    let tool = o.tool || 'erase', from = null, sel = null, flo = null, adj = null, busy = false;
     const DEF = { erase: .5, restore: .6, smudge: .6, blur: .7, push: 1, clone: .5 }, key = () => tool === 'brush' ? pref.b : tool, size = () => pref.sz[key()] ?? DEF[tool] ?? BRUSHES[pref.b].w, opac = () => pref.op[key()] ?? ({ smudge: .7, blur: .7, push: .7, magic: .25, fill: .25 }[tool] ?? 1);
 
     // ---- Undo: small patches for brush marks, the whole stack for bigger changes
