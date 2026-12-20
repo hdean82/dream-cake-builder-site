@@ -1527,7 +1527,31 @@
    },
    "cat": "customers"
   },
-  {"id": "etsy", "q": "Does It Work With Etsy?", "a": "Not yet. Dream Cake Builder doesn't connect to Etsy, so Etsy orders won't arrive on their own. You can add them by hand as an order or quote, and your own website and order form take requests directly, with no listing fees.", "cat": "start"},
-  {"id": "cakebox-deleted", "q": "Can I Get Back A Cake I Deleted From The Cake Box?", "a": "A deleted cake can't be brought back, so Delete asks you first. If you saved a Studio backup, restoring it adds back any cakes that are missing without touching your orders. Open the Studio menu to make a backup now, and again before you clear things out. If you sent the cake to an order or a customer link, that copy is still there.", "go": {"label": "Open the Studio", "href": "/studio"}, "cat": "studio"}
+  {
+   "id": "etsy",
+   "q": "Does It Work With Etsy?",
+   "a": "Not yet. Dream Cake Builder doesn't connect to Etsy, so Etsy orders won't arrive on their own. You can add them by hand as an order or quote, and your own website and order form take requests directly, with no listing fees.",
+   "cat": "start"
+  },
+  {
+   "id": "cakebox-deleted",
+   "q": "Can I Get Back A Cake I Deleted From The Cake Box?",
+   "a": "A deleted cake can't be brought back, so Delete asks you first. If you saved a Studio backup, restoring it adds back any cakes that are missing without touching your orders. Open the Studio menu to make a backup now, and again before you clear things out. If you sent the cake to an order or a customer link, that copy is still there.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "own-contacts",
+   "q": "Why Did It Ask About My Own Phone Number or a Customer's Contact Details?",
+   "a": "Orders checks contact details before saving so the wrong number never sticks to a customer. It asks first when a phone or email is one of your own (your phone's autofill can drop it in), when it already belongs to a different customer, or when an order's phone or email differs from that customer's page. Then you pick Update Both or Only This Order. Add your personal cell and email under Business Settings > Business Profile > My Own Phones and Emails (customers never see them). Each contact change shows in the order's History with the old and new value and an Undo button.",
+   "cat": "customers",
+   "go": {
+    "label": "Open Business Settings",
+    "href": "/shop#preferences"
+   }
+  }
  ]
 }
