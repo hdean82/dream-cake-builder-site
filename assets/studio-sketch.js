@@ -105,7 +105,7 @@ export class Stamper {
 }
 const FX0 = [133, 0], RISE = .15; // plain strokes: roughness 0.52, no metal. A raised stroke stands up to 0.15 inches.
 const fxOf = st => st.e ? FX0 : st.f === 'm' ? [84, 178] : st.f === 'g' ? [26, 0] : st.b === 'dust' ? [70, 150] : st.b === 'pearl' ? [58, 0] : BRUSHES[st.b]?.up ? [112, 0] : FX0;
-export const special = st => !st.e && (st.f === 'm' || st.f === 'g' || st.b === 'dust' || !!BRUSHES[st.b]?.up);
+export const special = st => !st.e && !BRUSHES[st.b]?.up && (st.f === 'm' || st.f === 'g' || st.b === 'dust'); // piping is real 3D now, so it needs no painted height
 const bumps = {};
 function bump(kind, rough) { // a little mound of frosting: round, or with the long ridges a star tip leaves
   const key = kind + rough; if (bumps[key]) return bumps[key]; const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
@@ -165,7 +165,7 @@ export function makeSketch(env) {
     const cols = []; for (let i = 0; i <= M; i++) { const want = per * i / M; while (seg < N - 1 && cum[seg + 1] < want) seg++; const f = (want - cum[seg]) / Math.max(1e-6, cum[seg + 1] - cum[seg]); cols.push(-PI / 2 - 2 * PI * (seg + f) / N); }
     for (const [lr, y, vy] of rows) for (let i = 0; i <= M; i++) { const a = cols[i], k = R_at(a, y0 + Math.min(y, h)) / r; pos.push(Math.cos(a) * lr * k, y0 + y, Math.sin(a) * lr * k); uv.push(i / M, vy / h); }
     for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < M; i++) { const a = j * (M + 1) + i, c = a + M + 1; idx.push(a, a + 1, c, a + 1, c + 1, c); }
-    return { pos, uv, idx, per, M };
+    return { pos, uv, idx, per, M, vys: rows.map(q => q[2] / h) };
   }
   function topSkin(ts, t) {
     const { R_at, y0, h, r } = ts, SH = shapeK(t.shape), soft = t.edge === 'soft', b = soft ? Math.min(h * .07, .32) : Math.min(h * .018, .07), lip = soft ? h * .006 : h * .004; let mx = 1; for (let i = 0; i < 90; i++) mx = Math.max(mx, SH(i / 90 * 2 * PI));
@@ -202,14 +202,63 @@ diffuseColor.rgb*=mix(.62,1.,smoothstep(.25,.95,up));totalEmissiveRadiance+=diff
       const geo = Z => { const z = new T.BufferGeometry(); z.setAttribute('position', new T.Float32BufferAttribute(Z.pos, 3)); z.setAttribute('uv', new T.Float32BufferAttribute(Z.uv, 2)); z.setIndex(Z.idx); return z; }, g = geo(G); g.computeVertexNormals();
       S.pick?.geometry.dispose(); S.pick = null; if (on) { S.pick = new T.Mesh(k === 's' ? geo(sideSkin(ts, t, true)) : g.clone(), S.mat); S.pick.matrixAutoUpdate = false; S.pick.userData = { sketch: key }; } /* a simpler copy that only finds where the pen is, so drawing keeps up */
       if (k === 's') { const n = g.attributes.normal; const e = G.M; for (let j = 0; j < n.count; j += e + 1) { const x = n.getX(j) + n.getX(j + e), y = n.getY(j) + n.getY(j + e), z = n.getZ(j) + n.getZ(j + e), l = Math.hypot(x, y, z) || 1; n.setXYZ(j, x / l, y / l, z / l); n.setXYZ(j + e, x / l, y / l, z / l); } }
+      S.map = k === 's' ? { side: 1, pos: g.attributes.position.array, nor: g.attributes.normal.array, M: G.M, vys: G.vys } : { half: G.half, y: G.pos[1] };
       const m = new T.Mesh(g, S.mat); m.receiveShadow = true; m.renderOrder = 2; m.userData = { tier: i, sketch: key }; S.mesh = m; cake.add(m); const L = t.lean; if (L) env.lean(m, t, ts);
+      S.pipe = new T.Group(); S.pipe.userData = { tier: i, sketch: key, pipes: 1 }; cake.add(S.pipe); if (L) env.lean(S.pipe, t, ts); S.pipeSig = '';
       const sig = hash(JSON.stringify([listOf(t, k), layersOf(D)])); if (sig !== S.sig) { S.sig = sig; paint(D, S); } else { S.tex.needsUpdate = true; if (S.fxTex) S.fxTex.needsUpdate = true; }
     } });
+    for (const S of SF.values()) if (keep.has(S.key)) pipes(D, S);
     for (const [k, S] of SF) if (!keep.has(k)) { S.fxTex?.dispose(); S.tex.dispose(); S.mat.dispose(); SF.delete(k); }
   }
   const strokesOf = (D, S) => listOf(D.tiers[S.ti], S.k);
+
+  // ---- Raised piping: Buttercream, Star Tip, Pearls, Rosettes and Leaves become real 3D frosting on the tier.
+  // Built from the same strokes as the drawing, so it saves, undoes and moves with them. Where the drawing was erased, the frosting is cut too.
+  const PMAT = new Map(), V = (x, y, z) => new T.Vector3(x, y, z);
+  function pipeMat(c, f) { const k = c + f; let m = PMAT.get(k); if (m) return m; m = warm(new T.MeshPhysicalMaterial({ color: c, roughness: f === 'm' ? .28 : f === 'g' ? .16 : .62, metalness: f === 'm' ? .85 : 0, clearcoat: f === 'g' ? .7 : .05, sheen: f ? 0 : .35, sheenRoughness: .6, side: T.DoubleSide }), .95); PMAT.set(k, m); return m; }
+  function where(S, u, y) { // stroke space (u across, y down) to a point and its outward direction on the cake
+    const m = S.map; if (!m) return null;
+    if (!m.side) { const x = (2 * u - 1) * m.half, z = (2 * y - 1) * m.half; return { p: V(x, m.y, z), n: V(0, 1, 0) }; }
+    const M = m.M, fu = ((u % 1) + 1) % 1 * M, i0 = Math.min(M - 1, Math.floor(fu)), a = fu - i0, vy = 1 - y, R = m.vys; let j = 0; while (j < R.length - 2 && R[j + 1] < vy) j++; const b = clamp((vy - R[j]) / Math.max(1e-6, R[j + 1] - R[j]), 0, 1);
+    const at = (A, r, c) => { const q = (r * (M + 1) + c) * 3; return V(A[q], A[q + 1], A[q + 2]); }, mix = A => { const p0 = at(A, j, i0).lerp(at(A, j, i0 + 1), a), p1 = at(A, j + 1, i0).lerp(at(A, j + 1, i0 + 1), a); return p0.lerp(p1, b); };
+    const p = mix(m.pos), n = mix(m.nor).normalize(); if (n.x * p.x + n.z * p.z < 0) n.negate(); return { p, n }; } // always pointing out of the cake
+  function copies(S, st, pts) { // the same repeats and mirror the drawing uses
+    const out = [], n = clamp(Math.round(+st.n || 1), 1, 24), W = S.W, H = S.H;
+    for (let q = 0; q < (st.m ? 2 : 1); q++) for (let k = 0; k < n; k++) out.push(pts.map(p => { let x = p.x * W, y = p.y * H; if (q) x = W - x; if (S.top) { const a = k / n * 2 * PI, c = Math.cos(a), s2 = Math.sin(a), dx = x - W / 2, dy = y - H / 2; x = W / 2 + c * dx - s2 * dy; y = H / 2 + s2 * dx + c * dy; } else x += k / n * W; return { x: x / W, y: y / H, p: p.p }; }));
+    return out; }
+  function pipes(D, S) {
+    if (!S.pipe) return; const all = strokesOf(D, S), vis = new Set(layersOf(D).filter(l => l.on).map(l => l.id)), L = all.filter(st => !st.e && BRUSHES[st.b]?.up && vis.has(st.l)), sig = hash(JSON.stringify([all, layersOf(D)])); /* erasing changes it too */
+    if (sig === S.pipeSig) return; S.pipeSig = sig; for (const o of [...S.pipe.children]) { if (o.geometry !== SPH && o.geometry !== LEAF && o.geometry !== ROSE) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); S.pipe.remove(o); } if (!L.length) return;
+    const A = S.comp.getContext('2d').getImageData(0, 0, S.W, S.H).data, kept = (x, y) => { const i = clamp(Math.round(y * S.H), 0, S.H - 1) * S.W + clamp(Math.round((((x % 1) + 1) % 1) * S.W), 0, S.W - 1); return A[i * 4 + 3] > 30; };
+    S_cur = S; for (const st of L) { const b = BRUSHES[st.b], w = clamp(+st.w || .2, .02, 6), mat = pipeMat(okColor(st.c), st.f || ''), pts0 = unpackPath(st);
+      for (const pts of copies(S, st, pts0)) { let run = []; const flush = () => { if (run.length) (b.each ? beads : tube)(S, st, b, w, run, mat); run = []; }; for (const p of pts) { if (kept(p.x, p.y)) run.push(p); else flush(); } flush(); } }
+    invalidate(300); }
+  const rad = (b, w, p) => w * (b.lo + (b.hi - b.lo) * p) / 2;
+  function tube(S, st, b, w, run, mat) { // a piped line: round for buttercream, ridged for a star tip, with soft ends
+    const P = []; for (const q of run) { const z = where(S, q.x, q.y); if (z) P.push({ ...z, r: rad(b, w, q.p) }); } if (P.length < 2) { if (P.length) dome(P[0], mat); return; }
+    for (let i = 1; i < P.length - 1; i++) P[i].p2 = P[i - 1].p.clone().add(P[i].p).add(P[i + 1].p).multiplyScalar(1 / 3); for (let i = 1; i < P.length - 1; i++) P[i].p = P[i].p2;
+    const star = b.up === 'star', R = star ? 16 : 10, pos = [], idx = [], N = P.length, tw = star ? .35 : 0;
+    const dA = [0]; for (let i = 1; i < N; i++) dA.push(dA[i - 1] + P[i].p.distanceTo(P[i - 1].p)); /* ends close over about one radius */
+    for (let i = 0; i < N; i++) { const c = P[i], t = P[Math.min(N - 1, i + 1)].p.clone().sub(P[Math.max(0, i - 1)].p).normalize(), n = c.n.clone().addScaledVector(t, -c.n.dot(t)).normalize(), bb = t.clone().cross(n), e = Math.min(1, dA[i] / (c.r * 1.1), (dA[N - 1] - dA[i]) / (c.r * 1.1)), r = c.r * (.04 + .96 * Math.sqrt(e)), base = c.p.clone().addScaledVector(n, r * .25);
+      for (let j = 0; j <= R; j++) { const a = j / R * 2 * PI, k = star ? 1 + .16 * Math.cos(8 * a + i * tw) : 1, cs = Math.cos(a), sn = Math.sin(a); pos.push(base.x + (n.x * cs * .82 + bb.x * sn) * r * k, base.y + (n.y * cs * .82 + bb.y * sn) * r * k, base.z + (n.z * cs * .82 + bb.z * sn) * r * k); } }
+    for (let i = 0; i < N - 1; i++) for (let j = 0; j < R; j++) { const a = i * (R + 1) + j, c2 = a + R + 1; idx.push(a, c2, a + 1, a + 1, c2, c2 + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(g, mat); }
+  const SPH = new T.SphereGeometry(1, 14, 10), LEAF = new T.SphereGeometry(1, 12, 8), ROSE = (() => { const pts = [], n = 60; for (let i = 0; i <= n; i++) { const f = i / n, a = f * 2.3 * 2 * PI, r = .22 + .7 * f; pts.push(V(Math.cos(a) * r, (1 - f) * .55 + .12, Math.sin(a) * r)); } const c = new T.CatmullRomCurve3(pts), g = new T.TubeGeometry(c, 90, .26, 8, false); return g; })();
+  function add(g, mat) { const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; m.userData = { sketchPipe: 1 }; S_add(m); }
+  let S_cur = null; const S_add = m => S_cur.pipe.add(m);
+  function dome(z, mat) { const m = new T.Mesh(SPH, mat); m.position.copy(z.p).addScaledVector(z.n, z.r * .2); m.scale.setScalar(z.r); m.quaternion.setFromUnitVectors(V(0, 1, 0), z.n); m.scale.set(z.r, z.r * .8, z.r); m.userData = { sketchPipe: 1 }; m.castShadow = true; S_cur.pipe.add(m); }
+  function beads(S, st, b, w, run, mat) { // pearls, rosettes and leaves, spaced the way the drawing spaces them
+    const geo = b.up === 'rose' ? ROSE : b.up === 'leaf' ? LEAF : SPH, list = []; let d = 0, next = 0, side = 0;
+    for (let i = 0; i < run.length; i++) { const q = run[i]; if (i) d += Math.hypot((q.x - run[i - 1].x) * S.W, (q.y - run[i - 1].y) * S.H) / S.ppi; if (b.up === 'leaf' && !i) { next = 0; } if (d + 1e-6 < next) continue; const z = where(S, q.x, q.y); if (!z) continue; const r = rad(b, w, q.p), nb = run[Math.min(run.length - 1, i + 1)], pb = run[Math.max(0, i - 1)], z2 = where(S, nb.x, nb.y), z1 = where(S, pb.x, pb.y); let t = z2 && z1 ? z2.p.clone().sub(z1.p) : V(1, 0, 0); t.addScaledVector(z.n, -z.n.dot(t)); if (t.lengthSq() < 1e-9) t = V(1, 0, 0).cross(z.n); t.normalize(); list.push({ z, r, t, s: side++ }); next = d + Math.max(.01, r * 2 * b.sp); }
+    if (!list.length) return; const im = new T.InstancedMesh(geo, mat, list.length), O = new T.Object3D(); im.castShadow = im.receiveShadow = true; im.userData = { sketchPipe: 1 };
+    list.forEach((e, k) => { const n = e.z.n, bb = n.clone().cross(e.t), M = new T.Matrix4().makeBasis(e.t, n, bb); O.position.copy(e.z.p); O.quaternion.setFromRotationMatrix(M);
+      if (b.up === 'leaf') { const a = e.s % 2 ? .75 : -.75; O.rotateY(a); O.translateX(e.r * .8); O.scale.set(e.r * .95, e.r * .2, e.r * .42); }
+      else if (b.up === 'rose') { O.rotateY(e.s * 1.7); O.scale.setScalar(e.r * .95); }
+      else { O.translateY(e.r * .25); O.scale.set(e.r, e.r * .9, e.r); }
+      O.updateMatrix(); im.setMatrixAt(k, O.matrix); });
+    im.instanceMatrix.needsUpdate = true; S.pipe.add(im); }
   let TMP = null, SCR = null; const pad = (c, S) => { c = c || mk(S.W, S.H); if (c.width !== S.W || c.height !== S.H) { c.width = S.W; c.height = S.H; } else c.getContext('2d').clearRect(0, 0, S.W, S.H); return c; };
-  function layTmp(ctx, st, B) { ctx.globalCompositeOperation = st.e ? 'destination-out' : st.i ? 'source-atop' : 'source-over'; ctx.globalAlpha = strokeAlpha(st); ctx.drawImage(TMP, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  function layTmp(ctx, st, B, live) { ctx.globalCompositeOperation = st.e ? 'destination-out' : st.i ? 'source-atop' : 'source-over'; ctx.globalAlpha = strokeAlpha(st) * (!live && !st.e && BRUSHES[st.b]?.up ? .24 : 1); /* under 3D piping only a faint copy stays: it marks where the piping is and what was erased */ ctx.drawImage(TMP, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   const clip = (b, S) => { const x = clamp(Math.floor(b[0]) - 2, 0, S.W - 1), y = clamp(Math.floor(b[1]) - 2, 0, S.H - 1); return [x, y, clamp(Math.ceil(b[2]) + 2, x + 1, S.W) - x, clamp(Math.ceil(b[3]) + 2, y + 1, S.H) - y]; };
   function layerPic(S, list) { // all strokes of one layer on one clear canvas
     const c = mk(S.W, S.H), x = c.getContext('2d'); if (!list.length) return c; TMP = pad(TMP, S); const tx = TMP.getContext('2d');
@@ -218,7 +267,7 @@ diffuseColor.rgb*=mix(.62,1.,smoothstep(.25,.95,up));totalEmissiveRadiance+=diff
   function paint(D, S) { // every layer, bottom to top
     const x = S.comp.getContext('2d'); x.clearRect(0, 0, S.W, S.H); const all = strokesOf(D, S);
     for (const L of layersOf(D)) { const mine = all.filter(s => s.l === L.id); if (!L.on || !mine.length) continue; x.globalAlpha = clamp(L.o ?? 1, 0, 1); x.drawImage(layerPic(S, mine), 0, 0); x.globalAlpha = 1; }
-    S.tex.needsUpdate = true; paintFx(D, S);
+    S.tex.needsUpdate = true; paintFx(D, S); pipes(D, S);
   }
 
   // ======================================================================= Sketch Mode itself
@@ -240,12 +289,12 @@ diffuseColor.rgb*=mix(.62,1.,smoothstep(.25,.95,up));totalEmissiveRadiance+=diff
   }
   function show(S, B, st) { // put the parts together inside box B; st is the stroke being drawn right now
     const L = layersOf(D).find(l => l.id === lay), x = S.comp.getContext('2d'), d = c => x.drawImage(c, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); x.clearRect(...B); if (S.under) d(S.under);
-    if (L.on) { let c = S.act; if (st) { SCR = SCR && SCR.width === S.W && SCR.height === S.H ? SCR : pad(SCR, S); const sx = SCR.getContext('2d'); sx.clearRect(...B); sx.drawImage(S.act, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); layTmp(sx, st, B); c = SCR; } x.globalAlpha = L.o ?? 1; d(c); x.globalAlpha = 1; }
+    if (L.on) { let c = S.act; if (st) { SCR = SCR && SCR.width === S.W && SCR.height === S.H ? SCR : pad(SCR, S); const sx = SCR.getContext('2d'); sx.clearRect(...B); sx.drawImage(S.act, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); layTmp(sx, st, B, 1); c = SCR; } x.globalAlpha = L.o ?? 1; d(c); x.globalAlpha = 1; }
     if (S.over) d(S.over); S.tex.needsUpdate = true;
   }
   const sigNow = S => { S.sig = hash(JSON.stringify([strokesOf(D, S), layersOf(D)])); };
   function swap(to, pics) { const was = state(); put(D, to); if (!D.skl) D.skl = to.l.map(x => ({ ...x })); const lv = JSON.stringify(was.l) !== JSON.stringify(to.l); lay = to.l.some(l => l.id === to.lay) ? to.lay : to.l[to.l.length - 1].id;
-    for (const S of SF.values()) { const a = was.t[S.ti]?.[S.k], b = to.t[S.ti]?.[S.k]; if (!lv && a === b) continue; if (!lv && S.act && S.lay === lay && quick(S, a, b, pics)) continue; drop(S); paint(D, S); } touch(); refresh(); if (mv) { mv.sel = null; mark(); } }
+    for (const S of SF.values()) { const a = was.t[S.ti]?.[S.k], b = to.t[S.ti]?.[S.k]; if (!lv && a === b) continue; if (!lv && S.act && S.lay === lay && quick(S, a, b, pics)) { pipes(D, S); continue; } drop(S); paint(D, S); } touch(); refresh(); if (mv) { mv.sel = null; mark(); } }
   // Undoing or redoing the last marks on the layer in hand only touches those marks, so a busy sketch stays quick.
   function quick(S, a, b, pics) { const n = Math.min(a.length, b.length); if (a[n - 1] !== b[n - 1] || (n && a[0] !== b[0])) return false; const x = S.act.getContext('2d');
     if (b.length < a.length) { const gone = a.slice(n), mine = (pics || []).filter(g => g.S === S && g.was && gone.includes(g.st)); if (mine.length !== gone.length || gone.some(g => g.l !== lay)) return false; mine.reverse().forEach(g => { x.clearRect(...g.B); x.drawImage(g.was, g.B[0], g.B[1]); show(S, g.B); if (g.fw && S.fx) { S.fx.getContext('2d').drawImage(g.fw, g.B[0], g.B[1]); S.fxTex.needsUpdate = true; } }); if (S.fx && (layersOf(D).length > 1 || !b.some(special))) paintFx(D, S); return true; }
@@ -300,7 +349,7 @@ diffuseColor.rgb*=mix(.62,1.,smoothstep(.25,.95,up));totalEmissiveRadiance+=diff
   function flush() { if (!cur) return; const c = cur, q = c.q; c.q = []; for (const a of q) { feed(a); if (cur !== c) return; } const g = c.seg; if (g && g.pen.box) { if (g.st.z && g.pts.length > 2) livefill(g); show(g.S, clip(g.pen.box, g.S), g.st); } invalidate(200); }
   function livefill(g) { const L = [...g.pts]; TMP.getContext('2d').clearRect(0, 0, g.S.W, g.S.H); g.pen = new Stamper(TMP.getContext('2d'), g.S, g.st); L.forEach(p => g.pen.add(p)); g.pen.fill(); }
   function tick() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!cur) return; flush(); if (cur && !cur.snapped && cur.seg && !cur.er && performance.now() - cur.hold > 620 && cur.seg.pts.length > 5) snapStart(); if (cur) tick(); }); }
-  function finish() { if (!cur) return; flush(); if (cur.seg && !cur.snapped && cur.q.length === 0 && cur.lastXY) { for (let i = 0; i < 3; i++) point(cur.fx += (cur.lastXY[0] - cur.fx) * .6, cur.fy += (cur.lastXY[1] - cur.fy) * .6, cur.pr); } shut(); const c = cur; cur = null; cancelAnimationFrame(raf); if (!c.segs.length) return; c.before.pics = c.segs; undoS.push(c.before); if (undoS.length > 30) undoS[undoS.length - 31].pics = null; if (undoS.length > 150) undoS.shift(); redoS.length = 0; c.segs.forEach(g => sigNow(g.S)); if (!c.er) { pref.rec = [pref.c, ...pref.rec.filter(x => x !== pref.c)].slice(0, 8); savePref(); } touch(); refresh(); }
+  function finish() { if (!cur) return; flush(); if (cur.seg && !cur.snapped && cur.q.length === 0 && cur.lastXY) { for (let i = 0; i < 3; i++) point(cur.fx += (cur.lastXY[0] - cur.fx) * .6, cur.fy += (cur.lastXY[1] - cur.fy) * .6, cur.pr); } shut(); const c = cur; cur = null; cancelAnimationFrame(raf); if (!c.segs.length) return; c.before.pics = c.segs; undoS.push(c.before); if (undoS.length > 30) undoS[undoS.length - 31].pics = null; if (undoS.length > 150) undoS.shift(); redoS.length = 0; c.segs.forEach(g => { sigNow(g.S); pipes(D, g.S); }); if (!c.er) { pref.rec = [pref.c, ...pref.rec.filter(x => x !== pref.c)].slice(0, 8); savePref(); } touch(); refresh(); }
   function cancel() { if (!cur) return; const c = cur; cur = null; cancelAnimationFrame(raf); if (c.seg) { TMP.getContext('2d').clearRect(0, 0, TMP.width, TMP.height); fxBack(c.seg.S); show(c.seg.S, [0, 0, c.seg.S.W, c.seg.S.H]); if (c.seg.S.fx) paintFx(D, c.seg.S); } if (c.segs.length) { const now = state(); put(D, c.before); if (!D.skl) D.skl = now.l; c.segs.forEach(g => { drop(g.S); paint(D, g.S); }); } invalidate(200); }
   // Hold still at the end of a line and it turns into a clean line, or a clean oval when the ends meet.
   function redrawSeg(pts) { const g = cur.seg, S = g.S; TMP.getContext('2d').clearRect(0, 0, S.W, S.H); g.st.x = Math.round(pts[0].x * UNIT); g.st.y = Math.round(pts[0].y * UNIT); g.pen = new Stamper(TMP.getContext('2d'), S, g.st); g.pts = pts; if (g.fx) { fxBack(S); g.fx = new FxPen(S.fx.getContext('2d'), S, g.st); } pts.forEach(p => { g.pen.add(p); g.fx?.add(p); }); if (g.st.z) g.pen.fill(); show(S, [0, 0, S.W, S.H], g.st); invalidate(200); }
@@ -378,9 +427,9 @@ diffuseColor.rgb*=mix(.62,1.,smoothstep(.25,.95,up));totalEmissiveRadiance+=diff
   function play(rec) { if (cur) finish(); if (mv) moveOff(); closePop(); const Ls = layersOf(D), vis = new Map(Ls.filter(l => l.on).map(l => [l.id, l.o ?? 1])), list = []; for (const S of SF.values()) for (const st of strokesOf(D, S)) if (vis.has(st.l)) list.push({ S, st, pts: unpackPath(st) }); if (!list.length) return hint('Draw something first, then play it back.'); list.sort((a, b) => (a.st.s || 0) - (b.st.s || 0));
     const total = list.reduce((n, a) => n + a.pts.length + 3, 0), dur = clamp(3 + list.length * .14, 4, 16) * 1000; for (const S of SF.values()) { S.comp.getContext('2d').clearRect(0, 0, S.W, S.H); S.tex.needsUpdate = true; if (S.fx) { const f = S.fx.getContext('2d'); f.fillStyle = 'rgb(0,133,0)'; f.fillRect(0, 0, S.W, S.H); S.fxTex.needsUpdate = true; } }
     let mr = null, bits = [], type = ''; if (rec) { type = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || ''; try { if (!type || !el.captureStream) throw 0; mr = new MediaRecorder(el.captureStream(30), { mimeType: type, videoBitsPerSecond: 9e6 }); mr.ondataavailable = e => { if (e.data.size) bits.push(e.data); }; mr.start(500); } catch (e) { mr = null; toast('This browser can\'t save the replay as a video. You can still watch it here.', 5000); } }
-    UI.r.classList.add('play'); env.stopGlide(); let i = 0, j = 0, pen = null, fx = null, done = 0, spent = 0, last = performance.now(), endAt = 0, face = cake.rotation.y, from = 0, stop = false;
-    const paintOne = a => { const x = a.S.comp.getContext('2d'), st = a.st; if (!pen.box) return; const B = clip(pen.box, a.S); x.clearRect(...B); x.drawImage(SCR, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); layTmp(x, { ...st, b: st.b, o: (st.o ?? 1) * (st.e ? 1 : vis.get(st.l)) }, B); a.S.tex.needsUpdate = true; if (fx) a.S.fxTex.needsUpdate = true; };
-    const finishUp = () => { playing = null; UI.r.classList.remove('play'); for (const S of SF.values()) { drop(S); paint(D, S); } invalidate(400); if (mr) { mr.onstop = () => { if (!stop && bits.length) keepVideo(new Blob(bits, { type: type.split(';')[0] })); }; mr.stop(); mr.stream.getTracks().forEach(t => t.stop()); } };
+    UI.r.classList.add('play'); env.stopGlide(); for (const S of SF.values()) if (S.pipe) S.pipe.visible = false; let i = 0, j = 0, pen = null, fx = null, done = 0, spent = 0, last = performance.now(), endAt = 0, face = cake.rotation.y, from = 0, stop = false;
+    const paintOne = a => { const x = a.S.comp.getContext('2d'), st = a.st; if (!pen.box) return; const B = clip(pen.box, a.S); x.clearRect(...B); x.drawImage(SCR, B[0], B[1], B[2], B[3], B[0], B[1], B[2], B[3]); layTmp(x, { ...st, b: st.b, o: (st.o ?? 1) * (st.e ? 1 : vis.get(st.l)) }, B, 1); a.S.tex.needsUpdate = true; if (fx) a.S.fxTex.needsUpdate = true; };
+    const finishUp = () => { playing = null; UI.r.classList.remove('play'); for (const S of SF.values()) if (S.pipe) S.pipe.visible = true; for (const S of SF.values()) { drop(S); paint(D, S); } invalidate(400); if (mr) { mr.onstop = () => { if (!stop && bits.length) keepVideo(new Blob(bits, { type: type.split(';')[0] })); }; mr.stop(); mr.stream.getTracks().forEach(t => t.stop()); } };
     const step = now => { if (!playing) return; const dt = Math.min(80, now - last); last = now; if (stop) return finishUp();
       if (i < list.length) { spent += dt; const want = total * Math.min(1, spent / dur); while (i < list.length && done < want) { const a = list[i]; if (!pen) { TMP = pad(TMP, a.S); SCR = pad(SCR, a.S); SCR.getContext('2d').drawImage(a.S.comp, 0, 0); pen = new Stamper(TMP.getContext('2d'), a.S, a.st); fx = a.S.fx ? new FxPen(a.S.fx.getContext('2d'), a.S, a.st) : null; j = 0; if (!a.S.top) { const m = a.pts[a.pts.length >> 1].x; face = -(m - .5) * 2 * PI; face += Math.round((cake.rotation.y - face) / (2 * PI)) * 2 * PI; } } while (j < a.pts.length && done < want) { pen.add(a.pts[j]); fx?.add(a.pts[j]); j++; done++; } if (j >= a.pts.length) { pen.end(); fx?.end(); paintOne(a); pen = fx = null; i++; done += 3; } else paintOne(a); } cake.rotation.y += (face - cake.rotation.y) * Math.min(1, dt * .0035); }
       else { if (!endAt) { endAt = now; from = cake.rotation.y; for (const S of SF.values()) paint(D, S); } const t = Math.min(1, (now - endAt) / 4200); cake.rotation.y = from + (2 * PI + face - from) * (t * t * (3 - 2 * t)); if (now - endAt > 4900) return finishUp(); } // one slow turn, ending on the last thing drawn
