@@ -1,6 +1,10 @@
 /* Dream Cake Builder: Cloudflare Turnstile bot check for the public forms (order form, beta sign-up, contact).
    Usually invisible. Each submit gets a one-time pass from the form-pass function and sends it along. */
 (() => {
+  // OFF (owner, Dec 20, 2026: "remove the robot stop"): forms send right away with no check.
+  // The server flag public.dcb_flags bot_check is off too. To turn it back on: set OFF = false here and the flag to true.
+  const OFF = true;
+  if (OFF) { window.DCBGuard = { mount() {}, async pass() { return null; } }; return; }
   const SITE_KEY = '0x4AAAAAAGYsp85wAG1eZkoL';
   const FN = 'https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/form-pass';
   const wid = {}, tok = {};

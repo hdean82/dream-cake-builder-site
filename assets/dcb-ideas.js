@@ -27,7 +27,7 @@
   function close() { if (!box) return; box.remove(); box = null; if (back && back.focus) back.focus({ preventScroll: true }); }
   document.addEventListener('keydown', e => { if (!box) return; if (e.key === 'Escape') close(); if (e.key === 'Tab') { const L = [...box.querySelectorAll('button,input:not([tabindex="-1"]),textarea')]; if (!L.length) return; const a = L[0], z = L[L.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
   const session = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return s && s.user ? s.user : null; } catch (e) { return null; } };
-  const guard = () => window.DCBGuard ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = '/assets/dcb-guard.js'; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
+  const guard = () => window.DCBGuard ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = '/assets/dcb-guard.js?v=3'; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
   const KINDS = { idea: ['An Idea', 'An idea or request', 'What would make this better for you?', "e.g. I'd love a way to…"], bug: ['Not Working', "Something isn't working", 'What happened?', 'What were you trying to do, and what did you see?'], love: ['I Love This', 'Something else', 'What do you love?', 'Tell us what to keep just the way it is'] };
   async function open(kind) {
     kind = KINDS[kind] ? kind : 'idea';

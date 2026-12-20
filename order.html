@@ -97,7 +97,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  if(REQ&&F.accepting===false){location.replace(formUrl);return}
  if(REQ){const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
   I={enabled:false,minDate:day(Math.max(0,parseInt(form.minDays,10)||0)),maxDate:day(366),fullDates:Array.isArray(F.full_dates)?F.full_dates:[],tax:{rate:0},depositPct:0,fullUnder:0};
-  const g=document.createElement('script');g.src='/assets/dcb-guard.js?v=2';document.head.appendChild(g)}
+  const g=document.createElement('script');g.src='/assets/dcb-guard.js?v=3';document.head.appendChild(g)}
  const st={size:Math.max(0,sizes.findIndex(z=>+z.p>0)),qty:1,pay:'full'};
  const full=new Set(I.fullDates||[]);
  const calc=()=>{const unit=Math.round((+sizes[st.size].p||0)*100),sub=unit*st.qty,tax=Math.round(sub*(+I.tax.rate||0)/100),total=sub+tax,mustFull=I.depositPct>=100||(I.fullUnder>0&&total<Math.round(I.fullUnder*100)),dep=Math.round(total*I.depositPct/100);return{unit,sub,tax,total,mustFull,dep,due:st.pay==='deposit'&&!mustFull?dep:total}};
