@@ -55,6 +55,12 @@ async function server() {
 
 // ---------- sending ----------
 type Msg = { title: string; body: string; url: string; tag: string };
+// Tapping a notification about one order opens that order (shop.html reads #order=<id>).
+async function orderUrl(token: string | null, fallback: string) {
+  if (!token) return fallback;
+  const r = await admin.from("shop_quote_links").select("order_ref").eq("token", token).maybeSingle();
+  return r.data?.order_ref ? "/shop#order=" + r.data.order_ref : fallback;
+}
 async function sendTo(userId: string, kind: Kind, m: Msg, dedupe: string) {
   // Their choices: everything is on until they switch it off.
   const pr = await admin.from("push_prefs").select("prefs").eq("user_id", userId).maybeSingle();
@@ -120,17 +126,17 @@ async function onEvent(ev: string, id: string) {
     const x = r.data;
     if (!x || x.sender !== "customer" || Date.now() - new Date(x.created_at).getTime() > 15 * 60000) return 0;
     const q = await admin.from("shop_requests").select("name").eq("id", x.request_id).maybeSingle();
-    return notifyBusiness(x.business_id, "message", { title: `New Message${q.data?.name ? " From " + short(q.data.name, 40) : ""}`, body: short(x.body || ""), url: "/shop#messages", tag: "msg-" + x.request_id }, `ev:message:${id}`);
+    return notifyBusiness(x.business_id, "message", { title: `New Message${q.data?.name ? " From " + short(q.data.name, 40) : ""}`, body: short(x.body || ""), url: "/shop#request=" + x.request_id, tag: "msg-" + x.request_id }, `ev:message:${id}`);
   }
   if (ev === "paid") {
-    const r = await admin.from("shop_online_payments").select("business_id,what,amount_cents,tip_cents,created_at,livemode").eq("id", id).maybeSingle();
+    const r = await admin.from("shop_online_payments").select("business_id,what,amount_cents,tip_cents,created_at,livemode,token").eq("id", id).maybeSingle();
     const x = r.data;
     if (!x || Date.now() - new Date(x.created_at).getTime() > 15 * 60000) return 0;
     const tip = (x.tip_cents || 0) > 0 ? ` (plus ${money(x.tip_cents / 100)} tip)` : "";
-    return notifyBusiness(x.business_id, "paid", { title: "Payment Received", body: short(`${money(x.amount_cents / 100)} paid online${x.what ? " · " + x.what : ""}${tip}`), url: "/shop#money", tag: "paid-" + id }, `ev:paid:${id}`);
+    return notifyBusiness(x.business_id, "paid", { title: "Payment Received", body: short(`${money(x.amount_cents / 100)} paid online${x.what ? " · " + x.what : ""}${tip}`), url: await orderUrl(x.token, "/shop#money"), tag: "paid-" + id }, `ev:paid:${id}`);
   }
   if (ev === "quote") {
-    const r = await admin.from("shop_quote_links").select("business_id,status,responder_name,client_message,responded_at,messages").eq("token", id).maybeSingle();
+    const r = await admin.from("shop_quote_links").select("business_id,status,responder_name,client_message,responded_at,messages,order_ref").eq("token", id).maybeSingle();
     const x = r.data;
     if (!x || !x.responded_at || Date.now() - new Date(x.responded_at).getTime() > 15 * 60000) return 0;
     const who = x.responder_name || "Your customer";
@@ -139,7 +145,7 @@ async function onEvent(ev: string, id: string) {
     if (last?.act === "message" && Math.abs(Date.parse(last.at) - Date.parse(x.responded_at)) < 1000) x.status = "message";
     const title = x.status === "approved" ? "Quote Approved" : x.status === "declined" ? "Quote Declined" : "Message On A Quote";
     const body = x.status === "approved" ? `${who} approved the quote` : x.status === "declined" ? `${who} declined the quote` : `${who}: ${x.client_message || ""}`;
-    return notifyBusiness(x.business_id, "quote", { title, body: short(body), url: "/shop#orders", tag: "quote-" + id }, `ev:quote:${id}:${new Date(x.responded_at).getTime()}`);
+    return notifyBusiness(x.business_id, "quote", { title, body: short(body), url: x.order_ref ? "/shop#order=" + x.order_ref : "/shop#orders", tag: "quote-" + id }, `ev:quote:${id}:${new Date(x.responded_at).getTime()}`);
   }
   if (ev === "design") {
     const r = await admin.from("shop_design_reviews").select("owner_id,name,status,responder_name,message,responded_at").eq("token", id).maybeSingle();
