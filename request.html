@@ -199,7 +199,7 @@ const $=id=>document.getElementById(id);
   function pick(i){var x=items[i],f=document.getElementById('f-addr');if(!x||!f)return;
     var tail=[x.city,[x.state,x.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     f.value=[x.line,tail].filter(Boolean).join(', ').slice(0,200);close();f.dispatchEvent(new Event('change',{bubbles:true}))}
-  function show(f){close();if(!items.length)return;var w=f.parentNode;w.style.position='relative';box=document.createElement('div');box.className='adsug';
+  function show(f){var keep=items;close();items=keep;if(!items.length)return;var w=f.parentNode;w.style.position='relative';box=document.createElement('div');box.className='adsug';
     items.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.label.replace(/, United States of America$/,'');b.addEventListener('mousedown',function(e){e.preventDefault();pick(i)});box.appendChild(b)});
     var a=document.createElement('small');a.innerHTML='Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a>';box.appendChild(a);w.appendChild(box)}
   document.addEventListener('input',function(e){var f=e.target;if(!f||f.id!=='f-addr')return;clearTimeout(timer);var q=f.value.trim();
