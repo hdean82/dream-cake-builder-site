@@ -4691,6 +4691,8 @@ function projectBoardPaper(g,r,bh){
  }uv.needsUpdate=true;
 }
 // Sketch Mode (assets/studio-sketch.js): drawing on the cake. A leaning tier carries its drawing with it.
+// Signed-out visitors (DCB_LOOK) are only looking around: Sketch, Edit Picture and Sketch Your Cake ask them to start free, from every way in (button, Find box, panels).
+const lookAsk=()=>{if(!window.DCB_LOOK)return false;try{window.DCBTrial&&DCBTrial.ask()}catch(e){}return true};function skGo(){if(lookAsk())return;sketchMode().enter()}
 var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,cam,ctl,R,warm,lite:LITE,shapeK,toast,invalidate:ms=>invalidate(ms),design:()=>design,commit,render:()=>render(),name:()=>$('#projName')?.value||'',resize:()=>resize(),
  goView:k=>goView(k),aim:(t,p)=>{if(tween){tween.t1=t;tween.p1=p}autoFit=null},stopGlide:()=>{tween=null;autoFit=null},autosave:()=>{if(!store.set('dcs-autosave',design))toast('This browser is out of space, so the sketch is not backed up yet. Tap Done, then Save.',5000)},rebuild:()=>build(),
  before:()=>{selectItem(null);spin=false;$('#spinBtn')?.classList.remove('on');sketchView=lastView;sketchRef=[refCard.style.left,refCard.style.top,refCard.hidden];refCard.style.left=refCard.style.top=''},after:()=>{if(sketchRef)[refCard.style.left,refCard.style.top,refCard.hidden]=sketchRef;$('#refBtn').classList.toggle('on',!refCard.hidden);resize();goView(sketchView&&sketchView!=='close'?sketchView:'three')},
@@ -4701,10 +4703,10 @@ var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,c
  lean:(o,t,sh)=>{const L=t.lean,ax=new V3(Math.cos((L.dir||0)*PI/180),0,Math.sin((L.dir||0)*PI/180)),q=new T.Quaternion().setFromAxisAngle(ax,(L.deg||0)*PI/180),pv=new V3(0,sh.y0,0),to=new V3(L.dx||0,sh.y0-(L.sink||0),L.dz||0);o.position.copy(o.position.clone().sub(pv).applyQuaternion(q).add(to));o.quaternion.premultiply(q)}}))}
 let sketchView=null,sketchRef=null;
 // Sketch, Edit Picture and Sketch Your Cake are open to every artist (Dec 20). Review links and viewers only see the drawings, never the tools.
-(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();await Promise.resolve();await new Promise(r=>setTimeout(r,0));SKETCH_OK=true;b.hidden=false;renderPanels()})(); // after the rest of the page has set up
+(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>skGo();await Promise.resolve();await new Promise(r=>setTimeout(r,0));SKETCH_OK=true;b.hidden=false;renderPanels()})(); // after the rest of the page has set up
 // Edit Picture (assets/studio-picture.js): erase, repair and paint on a picture that is on the cake. Every Done saves a new picture,
 // so Undo works. The untouched picture is remembered in this browser only (dcs-img-first), never in the design, so erased parts are not sent to customers.
-async function picEdit(id,apply){const src=ED.get(id)?.src||store.get('dcs-img-'+id);if(!src){toast('This picture is not saved in this browser anymore. Upload it again to edit it.',5000);return}
+async function picEdit(id,apply){if(lookAsk())return;const src=ED.get(id)?.src||store.get('dcs-img-'+id);if(!src){toast('This picture is not saved in this browser anymore. Upload it again to edit it.',5000);return}
  const M=SKM&&await import('/assets/studio-picture.js?v=2').catch(e=>{console.error('Picture editor did not load',e);return null});if(!M){toast('The picture editor could not load. Check your connection and try again.');return}
  const firsts=store.get('dcs-img-first')||{},fid=firsts[id],orig=fid&&(ED.get(fid)?.src||store.get('dcs-img-'+fid)),used=[...new Set((JSON.stringify(design).match(/"(i[a-z0-9]{5,12})"/g)||[]).map(x=>x.slice(1,-1)))];
  M.openPicture(SKM,{src,orig:orig||null,hex:[...new Set(design.tiers.flatMap(t=>[t.color,t.topColor,t.pipe,t.dripColor]).filter(Boolean))].slice(0,8),toast,cutout:autoCutout,done:(url,g)=>{
@@ -5652,7 +5654,7 @@ function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.
  {const on=[hasSketch(t)&&'Sketch',(t.fl||t.fault)&&'Fault Line',t.ge&&'Geode',t.goldLeaf&&'Gold Leaf',t.wafer&&'Wafer Wall'].filter(Boolean);p.appendChild(el('<p class="fxon"></p>')).textContent=on.length?'On this tier: '+on.join(', '):'No effects on this tier yet. Open one below to add it.'}
  const pFx=p,fxSec=(key,name,on)=>{const d=pFx.appendChild(el('<details class="fxsec"><summary><span class="fxn"></span><span class="fxst"></span></summary><div class="fxbody"></div></details>'));d.dataset.fx=key;d.querySelector('.fxn').textContent=name;const st=d.querySelector('.fxst');st.textContent=on?'On':'Off';st.classList.toggle('on',on);d.open=FX_OPEN===key;d.ontoggle=()=>{if(d.open){FX_OPEN=key;pFx.querySelectorAll('details.fxsec').forEach(o=>{if(o!==d)o.open=false})}else if(FX_OPEN===key)FX_OPEN=null};return d.querySelector('.fxbody')};
  if(SKETCH_OK||hasSketch(t)){const n=SKM?SKM.countSketch(t):0;p=fxSec('sketch','Sketch',hasSketch(t));p.appendChild(el('<p class="hint"></p>')).textContent=n?n+(n===1?' stroke':' strokes')+' on this tier.':'Draw on the cake with a pen, your finger or a mouse. Paint, metallic color and piped buttercream.';
-  const rw=p.appendChild(el('<div class="row" style="flex-wrap:wrap;gap:6px"></div>'));if(SKETCH_OK){const b=rw.appendChild(el('<button type="button" class="btn primary"></button>'));b.textContent=n?'Edit Sketch':'Start Sketching';b.onclick=()=>sketchMode().enter()}
+  const rw=p.appendChild(el('<div class="row" style="flex-wrap:wrap;gap:6px"></div>'));if(SKETCH_OK){const b=rw.appendChild(el('<button type="button" class="btn primary"></button>'));b.textContent=n?'Edit Sketch':'Start Sketching';b.onclick=()=>skGo()}
   if(n){const b=rw.appendChild(el('<button type="button" class="btn">Remove From This Tier</button>'));b.onclick=()=>{sketchDrop(sel);toast('Sketch removed from this tier. Undo brings it back.')}}}
  p=fxSec('wafer','Wafer Bar Wall',!!t.wafer);
  {p.append(H3('Wafer Bar Wall','Chocolate wafer bars standing all the way around the tier, tied with a ribbon.'));const Wf=t.wafer,setW=(k,v)=>setT('wafer',{...design.tiers[sel].wafer,[k]:v});p.appendChild(toggle('Wafer bars on this tier',!!Wf,v=>setT('wafer',v?{color:'#5b3420',ribbon:'#e8478f',bow:true,over:.7}:null)));
@@ -6050,7 +6052,7 @@ const TOOLS=[
  ['piper','Build from a Photo with Piper','Tiers','photo picture upload ai piper copy recreate inspiration',toolBtn('#aiBtn')],
  ['refs','Reference Photos for Your Client','Images','reference photo inspiration client',toolSec('Reference photos')],
  ['editpic','Edit a Picture','Images','edit picture photo image erase eraser remove background crop retouch smudge blur magic',()=>{showTab('msg');if(!design.customs?.length&&!design.tiers.some(t=>t.topImg||t.sideImg))toast('Add a picture first, then tap Edit Picture.')}],
- ['sketch','Sketch on the Cake','Effects','sketch draw drawing paint painting pen pencil brush doodle hand painted watercolor airbrush',()=>sketchMode().enter()],
+ ['sketch','Sketch on the Cake','Effects','sketch draw drawing paint painting pen pencil brush doodle hand painted watercolor airbrush',()=>skGo()],
  ['light','Lighting','Scene','lighting light background scene table shadow bright',toolSec('Lighting')],
  ['realism','Realism (Shine and Shadows)','Scene','realism shine shadow shadows brightness bright',toolSec('More options','scene')],['handmade','Hand-Made Character','Tiers','handmade hand made character imperfect natural wobble perfect',toolSec('More options','tiers')],
  ['watermark','Logo Watermark','Scene','watermark logo brand',toolSec('Logo watermark')],
@@ -6848,7 +6850,7 @@ function openAI(){
   $('#aiPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;photo=f;$('#aiPhotoX').textContent='Remove Photo';$('#aiSketch').textContent='✏️ Sketch Your Cake';const pv=$('#aiPrev');pv.src=URL.createObjectURL(f);pv.hidden=false;$('#aiPhotoX').hidden=false};
   // Sketch Your Cake: draw the cake on a blank page with the picture editor's brushes, and Piper reads the drawing like a photo.
   $('#aiSketch').hidden=!SKETCH_OK;
-  $('#aiSketch').onclick=async()=>{const M=SKM&&await import('/assets/studio-picture.js?v=2').catch(()=>null);if(!M){toast('The sketch pad could not load. Check your connection and try again.');return}
+  $('#aiSketch').onclick=async()=>{if(lookAsk())return;const M=SKM&&await import('/assets/studio-picture.js?v=2').catch(()=>null);if(!M){toast('The sketch pad could not load. Check your connection and try again.');return}
    let src=photo&&photo.dcbSketch;if(!src){const c=document.createElement('canvas');c.width=900;c.height=1100;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,1100);src=c.toDataURL('image/png')}
    m.classList.remove('on');M.openPicture(SKM,{src,tool:'brush',hex:['#3a2a30','#f7c6d9','#e85d9a','#ffffff','#d4af37','#8fd0c3','#b9a0e0','#f2a541'],toast,done:async url=>{try{const bl=await (await fetch(url)).blob(),f=new File([bl],'cake-sketch.png',{type:bl.type||'image/png'});f.dcbSketch=url;photo=f;const pv=$('#aiPrev');pv.src=url;pv.hidden=false;$('#aiPhotoX').hidden=false;$('#aiSketch').textContent='✏️ Keep Sketching';$('#aiPhotoX').textContent='Remove Sketch';$('#aiMsg').textContent='Got your sketch. Add a few words if you like (sizes, flavors, colors), then tap Read.'}catch(e){console.error(e)}m.classList.add('on')}});
    // Closing the pad without Done brings Piper back too.
