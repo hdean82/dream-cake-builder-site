@@ -117,7 +117,7 @@ function vars(o: any, d: any, link: string) {
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
   const addr = (o.handoff === "Collected" && o.pickupAlt && String(o.pickupAddr || "").trim()) || st.address || "";
-  const pickup = !addr ? "" : (!st.pickupPaidOnly || paidUp ? String(addr) : "Address shared once your invoice is paid");
+  const pickup = !addr ? "" : (!st.pickupPaidOnly || paidUp || t.paid > 0.005 ? String(addr) : "Address shared once your invoice is paid");
   return {
     CUSTOMER_FIRST_NAME: firstName(o, d) || "there", CUSTOMER_NAME: o.customer || "",
     ORDER_NUMBER: String(o.no || ""), EVENT_DATE: longDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
