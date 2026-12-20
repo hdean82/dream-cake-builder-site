@@ -101,6 +101,20 @@
     try { document.cookie = 'dcb_team_ui=; Path=/; Max-Age=0; Secure'; document.cookie = 'dcb_beta_ui=; Path=/; Max-Age=0; Secure'; sessionStorage.removeItem('dcb-team-tried'); localStorage.removeItem('dcb-beta-code'); sessionStorage.removeItem('dcb-beta-auth'); sessionStorage.removeItem('dcb-mfa-chk'); } catch { /* ignore */ }
     document.documentElement.classList.remove('team');
     document.querySelectorAll('.dcb-priv, .dcb-privm').forEach(x => x.remove());
+    wipeBook();
+  }
+  // Sim R2 S-07 (owner said yes): signing out removes the saved order book from this device, so a shared or lent computer keeps no customers.
+  // Anything not yet saved to the account is kept, so no work is lost; it is removed after the next sign-in finishes saving.
+  function wipeBook() {
+    try {
+      let dirty = false;
+      try { const m = JSON.parse(localStorage.getItem('dcs-shop-v1:cloud') || 'null'); dirty = !!(m && m.dirty); } catch { dirty = true; }
+      if (dirty) return;
+      const drop = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k === 'dcs-shop-v1' || k.indexOf('dcs-shop-v1:') === 0 || k === 'dcb-order-draft' || k === 'dcb-gh')) drop.push(k); }
+      drop.forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem('dcb-open-order');
+    } catch { /* ignore */ }
   }
   // After clicking an email link, Supabase returns here with the session in the address.
   async function fromRedirect() {

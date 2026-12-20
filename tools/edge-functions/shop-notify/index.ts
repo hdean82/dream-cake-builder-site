@@ -297,6 +297,7 @@ async function portalLine(businessId: string, st: any, order: any, customers: an
       row = (await admin.from("shop_portal_links").select("token,revoked").eq("business_id", businessId).eq("customer_id", cid).maybeSingle()).data;
     }
     if (!row || row.revoked) return "";
+    await admin.from("shop_portal_links").update({ renewed_at: new Date().toISOString() }).eq("token", row.token); // Sim R2 S-09: a link we send is good for another 180 days
     return `\n\nSee all your quotes, invoices and payments anytime: ${SITE}/portal.html?t=${row.token}`;
   } catch (_e) { return ""; }
 }

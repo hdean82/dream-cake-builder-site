@@ -42,6 +42,7 @@ async function work(slug: string, email: string) {
     row = (await admin.from("shop_portal_links").select("token,revoked").eq("business_id", b.id).eq("customer_id", cid).maybeSingle()).data;
   }
   if (!row || row.revoked) return;
+  await admin.from("shop_portal_links").update({ renewed_at: new Date().toISOString() }).eq("token", row.token); // Sim R2 S-09: a link we send is good for another 180 days
   const biz = String(snap?.settings?.biz || b.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const first = String(c.first || String(c.name || "").split(/\s+/)[0] || "there").slice(0, 40);
   const link = `${SITE}/portal.html?t=${row.token}`;

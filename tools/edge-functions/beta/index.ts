@@ -53,6 +53,7 @@ async function ipHash(req: Request) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("beta:" + ip + Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!.slice(-12)));
   return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
+const BAD = new Map<string, number[]>();
 async function recent(t: string, ih: string, minutes: number) {
   const { count } = await admin.from(t).select("id", { count: "exact", head: true }).eq("ip_hash", ih).gte("created_at", new Date(Date.now() - minutes * 60000).toISOString());
   return count ?? 0;
@@ -272,7 +273,11 @@ Deno.serve(async req => {
 
   // ---------- tester ----------
   if (["check", "setup", "me", "board", "report", "vote", "track"].includes(action)) {
+    // Sim R2 S-08: slow down anyone guessing invite codes (kept in memory per address; a few misses are normal).
+    const ih0 = await ipHash(req), nowMs = Date.now(), misses = (BAD.get(ih0) || []).filter((x) => nowMs - x < 15 * 60000);
+    if (misses.length >= 12) return out(429, { ok: false, error: "That link didn't work a few times in a row. Please wait a bit, or email " + SUPPORT + "." });
     const t = await tester(req, b);
+    if (!t) { misses.push(nowMs); BAD.set(ih0, misses); if (BAD.size > 5000) BAD.clear(); }
     if (!t) return out(403, { ok: false, error: "This link isn't active. Email " + SUPPORT + " and we'll sort it out." });
     if (action === "check") {
       if (!t.last_seen) await log(t.id, "joined", "Opened their beta link for the first time");

@@ -106,6 +106,9 @@ Deno.serve(async (req) => {
 
     // These two only ever repeat what Stripe itself says, so they need no browser origin.
     if (p.action === "sweep") {
+      // Sim R2 S-06: only our own timer may run the sweep.
+      const given = String(req.headers.get("x-cron-secret") || "");
+      if (given.length < 32 || (await admin.rpc("shop_check_cron_secret", { p_secret: given })).data !== true) throw new PayError("Not allowed.", 403);
       const rows = (await admin.from("shop_menu_orders").select("id").eq("status", "pending").not("session_id", "is", null)
         .gt("created_at", new Date(Date.now() - 3 * 3600e3).toISOString()).lt("created_at", new Date(Date.now() - 120e3).toISOString()).order("created_at").limit(15)).data || [];
       let paid = 0;

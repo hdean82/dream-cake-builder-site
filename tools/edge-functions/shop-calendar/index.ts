@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
   if (snap.error) return new Response("Try again soon", { status: 503 });
   const d: any = snap.data?.data || {};
   const st = d.settings || {};
+  const full = st.calDetails === true; // Sim R2 S-13: phone numbers, delivery addresses and prep notes only when the artist asks
   const events: any[] = [...(Array.isArray(d.events) ? d.events : []), ...(Array.isArray(d.eventsGone) ? d.eventsGone : [])]; // deleted types stay known to old orders
   const taxes: any[] = Array.isArray(d.taxes) ? d.taxes : [];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
     const { total, bal } = totals(o, taxes);
     const ev = events.find((e) => e.id === o.eventId)?.name || "";
     const desc = [items, ev && `Occasion: ${ev}`, o.status && `Status: ${o.status}`, `Total ${money(total)} · Balance ${money(cancelled ? 0 : bal)}`,
-      o.phone && `Phone: ${o.phone}`, o.prodNotes].filter(Boolean).join("\n");
+      full && o.phone && `Phone: ${o.phone}`, full && o.prodNotes].filter(Boolean).join("\n");
     lines.push("BEGIN:VEVENT", `UID:${String(o.id).replace(/[^\w-]/g, "")}@dreamcakebuilder.com`, `DTSTAMP:${stamp}`);
     if (o.time && /^\d{2}:\d{2}$/.test(o.time)) {
       const [h, m] = o.time.split(":").map(Number); const end = h * 60 + m + 30;
@@ -72,7 +73,7 @@ Deno.serve(async (req) => {
     }
     lines.push(fold(`SUMMARY:${esc(`${cancelled ? "CANCELLED · " : o.kind === "Quote" ? "Quote · " : ""}${what}: ${o.customer || "Customer"} (#${o.no || ""})`)}`),
       fold(`DESCRIPTION:${esc(desc)}`));
-    if (o.address && o.handoff !== "Collected") lines.push(fold(`LOCATION:${esc(o.address)}`));
+    if (full && o.address && o.handoff !== "Collected") lines.push(fold(`LOCATION:${esc(o.address)}`));
     if (cancelled) lines.push("STATUS:CANCELLED"); else if (o.kind === "Quote") lines.push("STATUS:TENTATIVE"); else lines.push("STATUS:CONFIRMED");
     lines.push("END:VEVENT");
   }
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
     const name = st.book?.kinds?.[x.kind]?.name || (x.kind === "c" ? "Consultation" : "Tasting");
     lines.push("BEGIN:VEVENT", `UID:bk-${x.id}@dreamcakebuilder.com`, `DTSTAMP:${stamp}`, `DTSTART:${ymd(x.day)}T${p2(h)}${p2(m)}00`, `DTEND:${ymd(x.day)}T${p2(Math.floor(end / 60))}${p2(end % 60)}00`,
       fold(`SUMMARY:${esc(`${name}: ${x.first_name} ${x.last_name}`)}`),
-      fold(`DESCRIPTION:${esc([x.how === "pickup" && "Take-home box pickup", x.status === "new" && "Needs confirming", x.phone && `Phone: ${x.phone}`, x.note].filter(Boolean).join("\n"))}`),
+      fold(`DESCRIPTION:${esc([x.how === "pickup" && "Take-home box pickup", x.status === "new" && "Needs confirming", full && x.phone && `Phone: ${x.phone}`, full && x.note].filter(Boolean).join("\n"))}`),
       x.status === "new" ? "STATUS:TENTATIVE" : "STATUS:CONFIRMED", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
