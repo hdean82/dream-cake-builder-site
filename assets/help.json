@@ -46,8 +46,24 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Your first 14 days are free, with no card needed. After that you pick a plan on the Pricing page, where the current prices are listed. For billing questions, please send us a message on the Contact page.",
-   "cat": "start"
+   "a": "Studio + Orders is $24 a month ($240 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 20 photo builds and 200 Studio questions on Studio + Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "cat": "start",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "kw": [
+    "how much",
+    "cost",
+    "price",
+    "pricing",
+    "plans",
+    "subscription",
+    "monthly",
+    "per month",
+    "afford",
+    "cheap"
+   ]
   },
   {
    "id": "feedback",
@@ -1404,7 +1420,7 @@
     "label": "Open Your Website",
     "href": "/shop#website"
    },
-   "cat": "website"
+   "cat": "customers"
   },
   {
    "id": "site-sections",
@@ -1414,7 +1430,7 @@
     "label": "Open Your Website",
     "href": "/shop#website"
    },
-   "cat": "website"
+   "cat": "customers"
   },
   {
    "id": "moving-in",
@@ -1612,6 +1628,150 @@
     "href": "/shop#reqform"
    },
    "cat": "orders"
+  },
+  {
+   "id": "no-cut",
+   "q": "Do You Take a Cut of My Sales or Charge Transaction Fees?",
+   "a": "No. Dream Cake Builder charges a flat monthly or yearly plan and takes no percentage of your orders. When your customers pay by card, the payment company you connect (Stripe or Square) charges its own normal card fee, and we never see or touch that money. Your payments go straight to your own account.",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "cat": "money",
+   "kw": [
+    "cut",
+    "commission",
+    "transaction fee",
+    "fees",
+    "percentage",
+    "take a cut",
+    "hidden fee",
+    "platform fee"
+   ]
+  },
+  {
+   "id": "no-card",
+   "q": "Do I Need a Credit Card to Start?",
+   "a": "No. Your 14 days free start with a short form and no credit card. You pick a plan later, only if you want to keep going.",
+   "cat": "start",
+   "kw": [
+    "credit card",
+    "card needed",
+    "need a card",
+    "need card",
+    "debit card",
+    "card to start",
+    "card required"
+   ]
+  },
+  {
+   "id": "get-app",
+   "q": "Is There an App? Does It Work on iPhone and Android?",
+   "a": "Dream Cake Builder works in the browser on any phone, tablet or computer, including iPhone and Android. You can also add it to your Home Screen so it opens like an app: on iPhone, open it in Safari, tap Share, then Add to Home Screen. On Android, use your browser's Install or Add to Home Screen option. There is no store download.",
+   "cat": "start",
+   "kw": [
+    "app",
+    "iphone",
+    "android",
+    "ipad",
+    "download",
+    "install",
+    "home screen",
+    "phone"
+   ]
+  },
+  {
+   "id": "works-offline",
+   "q": "Does It Work Offline?",
+   "a": "Orders keeps a saved copy on your device, so it still opens and shows your saved orders when your signal drops, and your changes sync when you are back online. Taking payments, sending emails and the Studio's Piper helper need a connection.",
+   "cat": "start",
+   "kw": [
+    "offline",
+    "no signal",
+    "no internet",
+    "wifi",
+    "wi-fi",
+    "no service"
+   ]
+  },
+  {
+   "id": "contact-support",
+   "q": "How Do I Contact Support?",
+   "a": "Send us a message on the Contact page. The team replies by email, usually within 1 business day. Signed-in artists can also tap Piper on any page and ask her first, since she can answer most how-to questions right away.",
+   "go": {
+    "label": "Send Us a Message",
+    "href": "/contact"
+   },
+   "cat": "start",
+   "kw": [
+    "contact",
+    "support",
+    "phone number",
+    "call you",
+    "reach you",
+    "email you",
+    "talk to someone",
+    "customer service",
+    "speak to"
+   ]
+  },
+  {
+   "id": "trial-ends",
+   "q": "What Happens When My Free Trial Ends?",
+   "a": "Your cakes, orders, customers and settings stay saved, and nothing is deleted. You pick a plan to keep using everything. If you do not pick one, your account just waits for you and comes right back when you choose a plan. We email you 4 days and 1 day before the trial ends.",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "cat": "start",
+   "kw": [
+    "trial ends",
+    "trial end",
+    "after the trial",
+    "after trial",
+    "free trial over",
+    "when trial",
+    "trial expires",
+    "trial expire",
+    "lose my data",
+    "lose my orders"
+   ]
+  },
+  {
+   "id": "own-domain",
+   "q": "Can I Use My Own Web Address for My Website?",
+   "a": "Yes, on the Business plan. In Orders, open Your Website, then Your Own Web Address, type your address (like www.yourbakery.com) and add the one record we show you at your domain company. Studio + Orders websites use our /s/ link. Both plans include a website.",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "cat": "customers",
+   "kw": [
+    "own domain",
+    "web address",
+    "own website",
+    "custom domain",
+    "domain name",
+    "www",
+    "url"
+   ]
+  },
+  {
+   "id": "pre-orders",
+   "q": "Can I Take Pre-Orders for Holidays?",
+   "a": "Yes. Business plan websites can take holiday pre-orders: you set the items, the pickup dates, an order-by date and a limit, and customers pay in full online. Find it in Orders under Your Website, Pre-Orders and Gift Cards.",
+   "cat": "customers",
+   "kw": [
+    "pre-order",
+    "pre order",
+    "preorder",
+    "christmas",
+    "holiday",
+    "thanksgiving",
+    "easter",
+    "valentine",
+    "cookie box"
+   ]
   }
  ]
 }
