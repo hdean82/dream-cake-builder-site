@@ -630,3 +630,9 @@ body .row{grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1
 @media (pointer:coarse){#main .btn.sm,#main button.mv,#main .rqpill{min-height:40px}}
 /* Studio on phones: the whole page scrolls again (the cake slides up, the Live view shows), so the tool list gets the full screen instead of a 230px box (Dec 19) */
 @media (max-width:820px) and (orientation:portrait){html:has(.app>header){overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto}body:has(.app>header){overflow:visible;overscroll-behavior-y:auto}body:has(.app>header) .app{height:auto;min-height:100dvh}body:has(.app>header) aside.left{overflow:visible}}
+
+/* Phones: footer and text links get 36px+ tap targets (Dec 20) */
+@media (max-width:820px){
+footer a,.foot a,.site-foot a,.fcols a{display:inline-block;min-height:36px;line-height:36px;padding:0 4px}
+footer .end a,.end a{min-height:36px;line-height:36px;display:inline-block}
+}

@@ -1526,6 +1526,8 @@
     "href": "/shop#customers"
    },
    "cat": "customers"
-  }
+  },
+  {"id": "etsy", "q": "Does It Work With Etsy?", "a": "Not yet. Dream Cake Builder doesn't connect to Etsy, so Etsy orders won't arrive on their own. You can add them by hand as an order or quote, and your own website and order form take requests directly, with no listing fees.", "cat": "start"},
+  {"id": "cakebox-deleted", "q": "Can I Get Back A Cake I Deleted From The Cake Box?", "a": "A deleted cake can't be brought back, so Delete asks you first. If you saved a Studio backup, restoring it adds back any cakes that are missing without touching your orders. Open the Studio menu to make a backup now, and again before you clear things out. If you sent the cake to an order or a customer link, that copy is still there.", "go": {"label": "Open the Studio", "href": "/studio"}, "cat": "studio"}
  ]
 }
