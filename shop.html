@@ -5772,7 +5772,9 @@ function readyList(d){const t=totals(d),items=(d.items||[]).filter(x=>!x.rush),o
  {const N=needsOf(d).filter(x=>x[0]!=="o-email");N.forEach(x=>add(2,x[2]+"."));if(d.date&&!d.time&&!N.some(x=>x[0]==="o-time"))add(1,"No pickup or delivery time yet.")}
  if(d.handoff==="Delivered"&&!String(d.address||"").trim())add(1,"This is a delivery, but there is no delivery address.");
  if(items.length&&t.total>0&&!d.payFull&&!(t.dep>0))add(1,"No deposit is set, so nothing is due to hold the date.");
- if(!(d.allergens||[]).length)add(1,"No allergy note. Ask your customer, then add it under Allergens.");
+ {const said=String(d.notes||"").split(/[.!?\n]+/).filter(x=>/allerg|intoleran|celiac|coeliac|can(?:no|['\u2019])t (?:have|eat)|\b(?:nuts?|peanuts?|gluten|wheat|dairy|milk|lactose|eggs?|soy|sesame|coconut)[- ]?free\b/i.test(x)),got=(d.allergens||[]).length?[]:allergyWords(said);
+ if(got.length)add(2,"Your notes mention "+got.join(", ")+", but the allergy alert is empty. Add it under Allergens so your customer sees it.");
+ else if(!(d.allergens||[]).length)add(1,"No allergy note. Ask your customer, then add it under Allergens.")}
  if(t.total>0&&!paySet()&&payKnown())out.push([1,"Your quote doesn't say how to pay you.",`<button type="button" class="btn sm" data-a="payAskOpen">Add It</button>`]);
  if(!d.studio&&!(d.images||[]).length)add(1,"No design or photo attached, so your customer cannot see the cake.");
  const x=qExp(d);if(x&&x.expired)add(2,"This quote has expired. Reactivate it before sending.");
