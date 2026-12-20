@@ -14,8 +14,15 @@ async function shopLL(slug: string): Promise<string> {
   if (c && Date.now() - c.at < 6 * 3600e3) return c.ll;
   let ll = "";
   try {
-    const r = await fetch(SB_URL + "/rest/v1/shop_businesses?select=pickup_address&slug=eq." + encodeURIComponent(slug), { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
-    const a = r.ok ? String(((await r.json())[0] || {}).pickup_address || "").trim() : "";
+    const r = await fetch(SB_URL + "/rest/v1/shop_businesses?select=id,pickup_address&slug=eq." + encodeURIComponent(slug), { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+    const row = r.ok ? ((await r.json())[0] || {}) : {};
+    let a = String(row.pickup_address || "").trim();
+    // Sim R2 S-01: a shop that shares its address only after payment never gets a bias, so nothing about it can leak.
+    if (a && row.id && /^[0-9a-f-]{36}$/.test(String(row.id))) {
+      const sr = await fetch(SB_URL + "/rest/v1/shop_snapshots?select=ppo:data->settings->>pickupPaidOnly,pl:data->public->form->>pickupLater&business_id=eq." + row.id, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+      const sn = sr.ok ? ((await sr.json())[0] || {}) : { ppo: "true" };
+      if (sn.ppo === "true" || sn.pl === "true") a = "";
+    }
     if (a.length > 4) {
       const g = await fetch("https://api.geoapify.com/v1/geocode/search?format=json&limit=1&filter=countrycode:us&text=" + encodeURIComponent(a) + "&apiKey=" + encodeURIComponent(KEY));
       const x = g.ok ? ((await g.json()).results || [])[0] : null;
@@ -35,7 +42,7 @@ Deno.serve(async (req) => {
   if (!KEY) return out(200, { items: [] });
   const q = (new URL(req.url).searchParams.get("q") || "").trim().slice(0, 120);
   if (q.length < 4) return out(200, { items: [] });
-  const ip = (req.headers.get("x-forwarded-for") || "x").split(",")[0].trim();
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "x").split(",").pop() || "x").trim();
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
   if (recent.length >= 40) return out(429, { items: [] });
