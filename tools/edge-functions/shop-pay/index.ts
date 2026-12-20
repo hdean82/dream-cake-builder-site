@@ -71,6 +71,8 @@ async function linkState(token: string) {
   if (!q || q.status === "revoked") throw new PayError("This link isn't available.", 404);
   const d = q.doc || {};
   if (d.cancelled) throw new PayError("This order was cancelled.", 409);
+  // An accepted quote keeps its deadline: once it passes with nothing paid, the date is released (unless the artist turned that off).
+  if (d.kind === "quote" && q.status === "approved" && !d.holdOff && q.expires_at && new Date(q.expires_at).getTime() < Date.now()) throw new PayError("The deadline to pay for this date has passed. Please message your cake artist to reopen it.", 409);
   const acct = await accountRow(q.business_id);
   const paid = await admin.from("shop_online_payments").select("amount_cents,created_at,what").eq("token", token).gt("created_at", q.updated_at);
   const since = (paid.data || []).reduce((n: number, p: any) => n + p.amount_cents, 0);
