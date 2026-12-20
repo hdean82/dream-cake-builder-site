@@ -527,7 +527,7 @@
   {
    "id": "record-payment",
    "q": "How Do I Record a Payment?",
-   "a": "Open the order and use Record Payment (it is also under Quick Actions). Enter the amount and how they paid, then save. If the order has a payment schedule, the payment is marked off from the top of the schedule by itself. An Email A Thank-You box lets you send a thank-you with it. Recording a payment on a quote turns it into a confirmed order.",
+   "a": "Open the order and tap Record Payment under Payments (it is also under Quick Actions, and the check mark on any scheduled payment opens it with that amount filled in). Enter the amount, the date and the payment method, then tap Record Payment. Mark as Paid in Full fills in the whole balance, and Mark as Complimentary / Donation marks the rest as a gift. Money paid is marked off the scheduled payments from the top. Recording a payment on a quote turns it into a confirmed order.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -564,7 +564,7 @@
   {
    "id": "payment-schedule",
    "q": "How Do I Split an Order Into Several Payments?",
-   "a": "Open the order, go to Payments, and under How They Pay choose Payment Schedule (or tap Add a Payment Schedule). Each line is just an amount and a due date. Use Split Evenly for 2 to 6 equal payments, or Add a Payment for your own. An order never gets a schedule by itself. Payments you record are marked off from the top of the schedule. If a customer pays a little more than one payment asked for, that payment shows what they really paid and the next one shows what is left. The schedule shows on the invoice and the customer's page. Remove the Schedule puts the order back to a deposit and a balance.",
+   "a": "Open the order and go to Payments. Scheduled Payments lists what the customer owes and when: a Deposit and a Final Payment from your Business Settings to start. Tap + Add to schedule another payment: pick the type (Deposit, Partial Payment or Final Payment), a fixed amount, a percent or the Remainder, and a due date. The box shows the order total, what is scheduled and what is left. Tap any payment to change it, or the X to remove it. The Final Payment is the Remainder, so it shrinks by itself when you add a payment. Payments you record are marked off from the top. The envelope emails the customer a reminder. The schedule shows on the invoice and the customer's page.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"

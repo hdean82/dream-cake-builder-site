@@ -40,3 +40,9 @@ const sums=o=>{const r=rows(o),t=totals(o);A.equal(Math.round(r.reduce((a,x)=>a+
 for(const extra of [{},{pre:137.88},{}]){const o=ord({items:[{price:275.75}],plan:'c',schedV:2,sched:[{id:'a',value:'137.88',label:'Booking Fee',...extra},{id:'b',value:'137.87',label:'Final Payment',pre:2.12}],payments:[{id:'p1',amount:140,method:'Cash App',for:'a'}]});const r=sums(o);
  A.deepEqual(r.map(x=>[x.label,x.amt,x.left,x.done]),[['Booking Fee',140,0,true],['Final Payment',135.75,135.75,false]]);A.equal(totals(o).bal,135.75)}
 console.log('OK: payment schedule maths');
+
+// 3. Simple payments window (Dec 20 evening): a Remainder line takes whatever is left, so adding a payment shrinks it by itself; % lines follow the total.
+{const o=ord({plan:'c',schedV:2,schedFx:1,sched:[{id:'a',value:'100',due:day(0),label:'Deposit'},{id:'b',value:'',kind:'rest',due:day(23),label:'Final Payment'}]});const r=sums(o);A.deepEqual(r.map(x=>[x.label,x.amt]),[['Deposit',100],['Final Payment',300]]);A.equal(totals(o).dep,100)}
+{const o=ord({plan:'c',schedV:2,schedFx:1,sched:[{id:'a',value:'25',kind:'pct',due:day(0),label:'Deposit'},{id:'c',value:'50',due:day(5),label:'Partial Payment'},{id:'b',value:'',kind:'rest',due:day(23),label:'Final Payment'}]});const r=sums(o);A.deepEqual(r.map(x=>x.amt),[100,50,250])}
+{const o=ord({plan:'c',schedV:2,schedFx:1,sched:[{id:'a',value:'400',due:day(0),label:'Payment in Full'}]});A.equal(totals(o).dep,400,'Payment in Full as the only line books the date')}
+console.log('schedule.js: simple payments window ok');
