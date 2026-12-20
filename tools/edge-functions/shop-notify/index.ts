@@ -423,6 +423,12 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     if (o.kind === "Quote" && o.issued && ls && ls.status === "sent" && ls.sent && !(o.approval && o.approval.status) &&
         addDaysIso(ls.sent, 3) <= day && addDaysIso(ls.sent, 6) >= day && (!o.date || o.date > day) &&
         !(+o.expiryDays > 0 && addDaysIso(o.issued, +o.expiryDays) < day)) n += +(await go("nudge"));
+    // A yes does not stop the clock: an accepted quote with nothing paid keeps the same deadline. Remind them on the last two days, then tell them it ended.
+    if (o.kind === "Quote" && o.issued && +o.expiryDays > 0 && ((o.approval && o.approval.status === "approved") || ls?.status === "approved") && withTax(o, d.taxes || []).paid < 0.005 && (!o.date || o.date > day)) {
+      const end = quoteEnd(o, o.issued);
+      if (end >= day && addDaysIso(end, -1) <= day) n += +(await go("holdrem"));
+      if (end === yest) n += +(await go("expired"));
+    }
     // Only a quote the customer was sent and has not answered can "expire". The link knows about an answer before the saved order does.
     if (o.kind === "Quote" && o.issued && +o.expiryDays > 0 && ls && ls.status === "sent" && !(o.approval && o.approval.status)) {
       if (quoteEnd(o, o.issued) === yest && (!o.date || o.date > day)) n += +(await go("expired"));
