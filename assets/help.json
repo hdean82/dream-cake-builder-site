@@ -527,7 +527,7 @@
   {
    "id": "record-payment",
    "q": "How Do I Record a Payment?",
-   "a": "Open the order and tap Record Payment under Payments (it is also under Quick Actions, and Record on any payment in the Payment Plan fills in that amount). Type how much they paid or tap a shortcut like Everything Left, tap how they paid (Cash, Card, Venmo, Zelle and more), check the date, then tap Save Payment. No Charge for the Rest marks what is left as a gift or donation. Money paid is ticked off the Payment Plan from the top. Recording a payment on a quote turns it into a confirmed order.",
+   "a": "Open the order and tap Record Payment under Payments (it is also under Quick Actions, and Record on any scheduled payment fills in that amount). Type how much they paid or tap a shortcut like Everything Left, tap how they paid (Cash, Card, Venmo, Zelle and more), check the date, then tap Save Payment. No Charge for the Rest marks what is left as a gift or donation. Money paid is ticked off the payment schedule from the top. Recording a payment on a quote turns it into a confirmed order.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -564,7 +564,7 @@
   {
    "id": "payment-schedule",
    "q": "How Do I Split an Order Into Several Payments?",
-   "a": "Open the order and go to Payments. The pink bar shows how much is paid, and the Payment Plan below it lists each payment and when it is due: a Deposit and a Final Payment from your Business Settings to start. Tap + Add a Payment, type how much (or tap Half, A Quarter, $50, $100 or Everything Left) and pick the Due By date. The green note tells you when the plan adds up to the order total. The Final Payment is Everything Left, so it shrinks by itself when you add a payment. Tap any payment to change it or Take It Out. Record ticks a payment off, and the envelope emails the customer a reminder. The plan shows on the invoice and the customer's page.",
+   "a": "Open the order and go to Payments. The bar shows how much is paid, and Payment Schedule below it lists each payment and when it is due: a Deposit and a Final Payment from your Business Settings to start. Tap + Add a Payment, type how much (or tap Half, A Quarter, $50, $100 or Everything Left) and pick the Due By date. A note tells you when the schedule covers the order total. The Final Payment is Everything Left, so it shrinks by itself when you add a payment. Tap any payment to change it or Take It Out. Record ticks a payment off, and the envelope emails the customer a reminder. The schedule shows on the invoice and the customer's page.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
