@@ -115,8 +115,8 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 </header>
 <main class="band"><div class="q-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a>.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
-<script src="assets/dcb-site.js?v=m130" defer></script>
-<script src="assets/dcb-signed.js?v=3" defer></script>
+<script src="assets/dcb-site.js?v=m131" defer></script>
+<script src="assets/dcb-signed.js?v=4" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -322,13 +322,15 @@ function tipHtml(){const o=[[0,'No tip'],[10,'10%'],[15,'15%'],[20,'20%'],['c','
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(!b)return;TIP.pct=b.dataset.tip==='c'?'c':+b.dataset.tip;payDraw();if(TIP.pct==='c'&&$('tipAmt'))$('tipAmt').focus()});
 document.addEventListener('input',e=>{if(e.target.id!=='tipAmt')return;TIP.custom=e.target.value;const t=tipCents();$('tipSum').innerHTML=`Balance ${esc(fm(PAY.balance))}${t?` + tip ${esc(fm(t))} = <b>${esc(fm(PAY.balance+t))}</b>`:''}`;if($('payBal'))$('payBal').textContent=`Pay balance ${fm(PAY.balance+t)}`});
 function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Array.isArray(d.sched)?d.sched:[];
- if(sc.length<2||d.cancelled){box.innerHTML='';return}
  const cents=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
+ /* A schedule shows only when the cake artist made one for this order (rows carry got). Links made before Dec 20 still send the old two rows. Without one, just say when the balance is due. */
+ const picked=sc.some(x=>x.got!=null);
+ if(d.cancelled||sc.length<(picked?1:2)){const by=d.balBy&&!d.cancelled&&cents(d.total)>0&&cents(d.bal)-Math.max(PAID||0,(PAY&&PAY.paid)||0)>0?new Date(d.balBy+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';box.innerHTML=by?`<p class="note balby" style="margin:10px 0 0">${Q.doc.kind==='quote'?'After your deposit, the':'The'} balance is due by <b>${esc(by)}</b>.</p>`:'';return}
  {const tot=cents(d.total),got=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0);if(tot>0&&got>=tot-1){box.innerHTML=`<div class="paidfull"><b>✓ Paid in Full</b><span>Thank you! Nothing more is due on this order.</span></div>`;return}}
- let left=cents(d.paid)+Math.max(PAID||0,(PAY&&PAY.paid)||0),first=true;
+ let left=(picked?0:cents(d.paid))+Math.max(PAID||0,(PAY&&PAY.paid)||0),first=true;
  const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
  const day=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
- const rows=sc.map((x,i)=>{const amt=Math.max(0,+x.amt||0),got=Math.min(amt,left);left-=got;let tag,cls;
+ const rows=sc.map((x,i)=>{const amt=Math.max(0,+x.amt||0),had=picked?Math.min(amt,Math.max(0,+x.got||0)):0,more=Math.min(amt-had,left),got=had+more;left-=more;let tag,cls;
   if(amt&&got>=amt-1){tag='Paid';cls='paid'}
   else{const q0=Q.doc.kind==='quote',late=!q0&&x.due&&x.due<today;if(late){tag='Overdue';cls='late'}else if(!q0&&x.due===today){tag='Due Today';cls='due';first=false}else if(first){tag=got>0?'Part Paid':q0&&i===0?'To Book':'Due Next';cls='due';first=false}else{tag='Upcoming';cls='up'}}
   const when=i===0&&Q.doc.kind==='quote'?'To book your date':x.due?'By '+day(x.due):'Before the event';

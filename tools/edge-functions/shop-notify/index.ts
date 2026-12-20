@@ -77,16 +77,22 @@ function withTax(o: any, taxes: any[]) {
 }
 
 const customSched = (o: any) => o && o.plan === "c" && Array.isArray(o.sched) && o.sched.length > 0;
-function schedRows(o: any, total: number) {
+// Dec 20 redesign: a payment counts toward a scheduled line only when the artist picked it (payment.for = line id; x.pre = what was counted before the redesign).
+// Orders the app has not tidied yet (no schedV) are still filled top to bottom, as before.
+function schedRows(o: any, total: number, paid = 0) {
   let fixed = 0, rn = 0, room = total;
   const L = o.sched as any[];
   const amts = L.map((x) => { if (x.kind === "rest") return null; const a = x.kind === "pct" ? Math.round(total * (+x.value || 0)) / 100 : (+x.value || 0); fixed += a; return a; });
   const restN = amts.filter((a) => a == null).length, rest = Math.max(0, cents(total - fixed)), each = Math.floor(rest / Math.max(1, restN) * 100 + 1e-6) / 100;
   // Same rules as schedCustom in shop.html: never more than the total, and the last "rest" row takes the spare cent.
+  const P: any[] = Array.isArray(o.payments) ? o.payments : [], M: Record<string, number> = {};
+  for (const p of P) { const a = +p.amount || 0; let f = p.for; if (a < 0 && p.refundOf) f = P.find((q) => q.id === p.refundOf)?.for; if (f) M[f] = cents((M[f] || 0) + a); }
+  const picked = o.schedV === 2; let cash = Math.max(0, paid);
   return L.map((x, i) => {
     let amt = amts[i] == null ? (++rn === restN ? cents(rest - each * (restN - 1)) : each) : cents(amts[i] as number);
     amt = cents(Math.min(amt, Math.max(0, room))); room = cents(room - amt);
-    return { id: String(x.id || i), amt, due: String(x.due || ""), remind: x.remind !== false };
+    const got = cents(Math.max(0, Math.min(amt, cash, picked ? cents((+x.pre || 0) + (M[x.id] || 0)) : amt))); cash = cents(cash - got);
+    return { id: String(x.id || i), amt, due: String(x.due || ""), remind: x.remind !== false, left: cents(amt - got) };
   });
 }
 
@@ -412,16 +418,17 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         }
       }
       // Final payment is due "Final Payment Due" days before the event (Settings); remind 3 days before that.
-      const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : ((+o.plan || +st.instalments || 1) > 2 ? 7 : 7), finalDue = addDaysIso(o.date, -fd);
+      const fdSet = st.finalDays != null && st.finalDays !== "", fd = fdSet ? +st.finalDays : 7, finalDue = addDaysIso(o.date, -fd);
       if (!customSched(o) && finalDue <= payOn && finalDue >= day && t.bal > 0.005) n += +(await go("payrem", { amt: t.bal, due: finalDue, bal: t.bal, event: o.date, today: day }));
       if (o.date === yest) n += +(await go("followup"));
     }
     // Custom payment schedule: one reminder per unpaid scheduled payment, 3 days before its due date.
     if (o.kind === "Order" && customSched(o) && !skipped(d, o, "payrem")) {
       const t = withTax(o, d.taxes || []);
-      let paid = t.paid, owed = 0;
-      for (const r of schedRows(o, t.total)) {
-        const done = paid >= r.amt - 0.005; owed = cents(owed + Math.max(0, r.amt - paid)); paid = Math.max(0, paid - r.amt);
+      // Never ask for more than the order still owes, even when a payment was not matched to a line.
+      let room = Math.max(0, t.bal), owed = 0;
+      for (const r of schedRows(o, t.total, t.paid)) {
+        const left = Math.min(r.left, room); room = cents(room - left); owed = cents(owed + left); const done = left < 0.005;
         if (!done && r.remind && r.due && r.due <= payOn && r.due >= day && !(await sentLately(businessId, `${o.id}~${r.id}`, "payrem"))) n += +(await autoSend(businessId, d, `${o.id}~${r.id}@${r.due}`, "payrem", o.email, v, replyTo, o.card, o, { amt: owed, due: r.due, bal: t.bal, event: o.date || "", today: day }));
       }
     }
