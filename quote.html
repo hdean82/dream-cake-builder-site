@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}body,td,th,p,div,span,b,small,li{overflow-wrap:anywhere}td.n,th.n,.kv span:last-child{overflow-wrap:normal;white-space:nowrap}
 .dwords{margin:10px 0 0;padding:9px 12px;border:1px solid #eed3e3;border-radius:10px;background:#fff;font-size:14.5px;line-height:1.5}.dwords b{display:block;font-size:13px;color:#a11f64;margin-bottom:2px}.dwords span{color:#7a5f70;font-size:13px;margin-right:4px}
+.qmsgs{margin:4px 0 12px}.qmsg{border:1px solid #f0dbe6;border-radius:8px;padding:6px 10px;margin-bottom:6px;background:#fffafc}.qmsg small{color:#8a6a80;font-size:12px}.qmsg p{margin:2px 0 0}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -206,7 +207,7 @@ function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.s
   <div id="schedBox"></div><div id="payBox" class="noprint"></div>
   ${(d.cards||[]).some(p=>urls[p])?`<span class="lbl">From Your Cake Artist</span><div class="dpics">${d.cards.map(p=>urls[p]?`<img src="${esc(urls[p])}" alt="From your cake artist" loading="lazy">`:'').join('')}</div>`:''}
   ${phs(d).slice(d.design?1:0).length?`<span class="lbl">${d.design?'More Photos':'Inspiration'}</span><div class="dpics">${phs(d).slice(d.design?1:0).map(p=>urls[p]?`<img src="${esc(urls[p])}" alt="Cake design" loading="lazy">`:'').join('')}</div>${d.design?'':`<p class="note vdisc"><b>Inspired By, Not Copied.</b> Your cake is handmade, so it will be styled after these photos but won't be an exact twin. Colors, piping and tiny details can differ a little. That's the handmade magic, and every artist has their own hand.</p>`}`:''}
-  ${d.notes?`<span class="lbl">Inquiry Notes</span><p class="pre">${esc(d.notes)}</p>`:''}
+  ${d.notes?`<span class="lbl">Inquiry Notes</span><p class="pre">${esc(d.notes)}</p>`:''}${Array.isArray(d.msgs)&&d.msgs.length?`<span class="lbl">Your Messages</span><div class="qmsgs">${d.msgs.slice(-20).map(m=>{const t=new Date(m.at);return `<div class="qmsg"><small>${isNaN(t)?'':esc(t.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+', '+t.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))}${m.ch?' · '+esc(m.ch):''}</small><p class="pre">${esc(m.text||'')}</p></div>`}).join('')}</div>`:''}
   ${(()=>{const sec=[],pay=safeLink(d.payLink)&&!d.cancelled&&!shut()&&!/^\s*([-−]|\$0(\.0+)?\s*$)/.test(d.bal||'')?`<p class="noprint" style="margin:8px 0 0"><a class="btn primary paybtn" href="${esc(safeLink(d.payLink))}" target="_blank" rel="noopener noreferrer">Pay Online</a></p>`:'';
    if((d.payNote||pay)&&!owesNone(d))sec.push(`<section class="dsec" id="howPay"><h4>How to pay</h4>${d.payNote?`<div class="rich">${richHtml(d.payNote)}</div>`:''}${pay}</section>`);
    if(d.footer)sec.push(`<section class="dsec dthanks"><div class="rich">${richHtml(d.footer)}</div></section>`);
