@@ -8322,8 +8322,18 @@ window.addEventListener("dcb-auth",()=>{if(CLOUD.state==="off")cloudConnect()});
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=75">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=76">
 <script src="assets/friend-fx.js?v=fx2" defer></script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>
+<script>
+/* Dialog access (Sim R2 Q-01): name from the first heading, Tab stays inside, focus goes back to the button that opened it. */
+(function(){var m=document.getElementById("modal"),d=document.getElementById("dialog");if(!m||!d)return;var opener=null,was=false;
+ function name(){var h=d.querySelector("h1,h2,h3,.big,b");if(h){if(!h.id)h.id="dlgTitle";d.setAttribute("aria-labelledby",h.id);d.removeAttribute("aria-label")}else d.setAttribute("aria-label","Pop-up")}
+ function focusables(){return[].slice.call(d.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(function(e){return e.offsetParent!==null})}
+ new MutationObserver(function(){var on=m.classList.contains("on");if(on&&!was){opener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;setTimeout(name,0);setTimeout(function(){if(!d.contains(document.activeElement)){var f=focusables()[0];if(f)try{f.focus({preventScroll:true})}catch(e){}}},60)}
+  if(!on&&was){var o=opener;opener=null;if(o&&document.contains(o))setTimeout(function(){try{o.focus({preventScroll:true})}catch(e){}},0)}was=on}).observe(m,{attributes:true,attributeFilter:["class"]});
+ document.addEventListener("keydown",function(e){if(e.key!=="Tab"||!m.classList.contains("on"))return;var f=focusables();if(!f.length){e.preventDefault();return}var a=document.activeElement,i=f.indexOf(a);if(!d.contains(a)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();return}
+  if(e.shiftKey&&i===0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}},true)})();
+</script>
 </body>
 </html>
