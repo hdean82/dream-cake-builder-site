@@ -4,6 +4,7 @@
 //           setup = choose a password the first time they open their invite link (only while their account has none)
 // Admin:    admin_*                    (signed in as a site admin)
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { dcbShell, dcbFirst } from "./dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -40,7 +41,8 @@ const cors = (o: string | null) => ({ "Access-Control-Allow-Origin": o && ORIGIN
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const clean = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max) : "";
 const isEmail = (s: string) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s) && s.length <= 254;
-const first = (n: string | null) => (n || "A tester").split(" ")[0];
+const first = (n: string | null, email?: string) => dcbFirst(n, email);
+const hi = (n: string | null, email?: string, word = "Hi") => { const f = first(n, email); return f ? `${word}, ${esc(f)}` : `${word} there`; };
 const newCode = () => { const a = "abcdefghjkmnpqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(10)); return [...b].map(x => a[x % a.length]).join(""); };
 const pick = (v: unknown, list: string[]) => { const s = clean(v, 60); return list.includes(s) ? s : ""; };
 const picks = (v: unknown, list: string[], max = 99) => [...new Set((Array.isArray(v) ? v : []).map(x => clean(x, 60)).filter(x => list.includes(x)))].slice(0, max);
@@ -66,15 +68,10 @@ async function mail(to: string[], subject: string, html: string, text: string, r
 const log = (tester_id: number | null, kind: string, detail = "", report_id: number | null = null) => admin.from("beta_activity").insert({ tester_id, kind, detail: detail.slice(0, 500), report_id });
 const table = (rows: [string, string][]) => `<table style="font-size:15px">${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#8a6a80;vertical-align:top">${k}</td><td style="padding:4px 0">${v}</td></tr>`).join("")}</table>`;
 const LIGHT = `<head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head>`;
-const shell = (inner: string) => `<!doctype html><html>${LIGHT}<body style="margin:0;background:#fff4ed;font-family:Helvetica,Arial,sans-serif;color:#4b103d">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff4ed"><tr><td align="center" style="padding:20px 12px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border:1px solid #eed3e3;border-radius:18px;overflow:hidden">
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#f77fbd" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#ffd458" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#77d8cf" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#b798e6" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#ffad7d" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#6fb6ef" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td></tr></table></td></tr>
-<tr><td align="center" bgcolor="#fff8e8" style="padding:18px 20px 12px;background:#fff8e8"><a href="${SITE}"><img src="${SITE}/assets/dcb-logo-transparent-609.png" width="230" alt="Dream Cake Builder" style="display:block;width:230px;max-width:80%;height:auto;margin:0 auto;border:0"></a></td></tr>${inner}
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#f77fbd" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#ffd458" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#77d8cf" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#b798e6" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#ffad7d" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td><td bgcolor="#6fb6ef" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td></tr></table></td></tr>
-</table></td></tr></table></body></html>`;
+// Same look as every Dream email (_shared/dcb.ts: pink sprinkle header with the mascot, frosting drips, sprinkle footer).
+const shell = (inner: string) => dcbShell(inner.replace(/<td style="padding:/g, '<td bgcolor="#fffaf9" style="background:#fffaf9;padding:'));
 const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#c12c7e;color:#fff;text-decoration:none;padding:13px 24px;border-radius:10px;font-weight:600;font-size:15px">${label}</a>`;
-const row = (h: string, pad = "10px 24px 0") => `<tr><td style="padding:${pad};font-size:15.5px;line-height:1.6;color:#5d3352">${h}</td></tr>`;
+const row = (h: string, pad = "10px 28px 0") => `<tr><td style="padding:${pad};font-size:15.5px;line-height:1.65;color:#79536e">${h}</td></tr>`;
 
 function inviteEmail(name: string, code: string, trial = false) {
   const link = `${SITE}/beta?code=${code}`, f = first(name);
@@ -82,18 +79,18 @@ function inviteEmail(name: string, code: string, trial = false) {
   const open = trial
     ? "<b>Your 14 days free start now.</b> No card needed. Use everything, including the Studio, Orders and your website. We'll email you before day 14 so you can pick a plan."
     : "<b>You have free access to everything,</b> including the Studio, Orders and your website.";
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 28px/1.15 Georgia,serif">Welcome, ${esc(f)}!</h1></td></tr>
+  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 30px/1.16 Fraunces,Georgia,serif">${f ? `Welcome, ${esc(f)}!` : "Welcome to Dream Cake Builder!"}</h1></td></tr>
 ${row(open)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Create Your Password")}</td></tr>
 ${row("That button takes you to choose a password for your Dream Cake Builder account (it uses this email address). Once it's set, you're signed in and can open the Studio and Orders right away. Next time, sign in from the Account page with your email and password.")}
 ${row(`<b style="color:#4b103d;font-size:17px">Good First Things to Try</b>${tests}`, "16px 24px 0")}
 ${row("We're always improving. A <b>Give Feedback</b> button sits in the corner of every page, so tell us what works and what doesn't. We read everything. While you're getting started, keep your own copy of important order details.")}
 <tr><td style="padding:16px 24px 20px;font-size:12px;color:#8a6a80">This link is just for you, so please don't share it. Questions? Reply to this email.</td></tr>`);
-  const text = `Welcome, ${f}!\n\n${open.replace(/<[^>]+>/g, "")}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nA Give Feedback button sits in the corner of every page. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
+  const text = `${f ? `Welcome, ${f}!` : "Welcome!"}\n\n${open.replace(/<[^>]+>/g, "")}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nA Give Feedback button sits in the corner of every page. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
   return { html, text };
 }
 function doneEmail(name: string, id: number, title: string, note: string) {
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">💗 Done, ${esc(first(name))}!</h1></td></tr>
+  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">💗 Done${first(name) ? ", " + esc(first(name)) : ""}!</h1></td></tr>
 ${row(`Your report <b>#${id}: ${esc(title)}</b> is completed.`)}${note ? row(`<b>From the team:</b> ${esc(note)}`) : ""}
 <tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See Your Feedback Board")}</td></tr>`);
   return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee your Feedback Board: ${SITE}/beta-board` };
@@ -123,11 +120,12 @@ async function inviteTester(email: string, nameIn: string, appId: number | null,
 // Trial reminders (hourly, from the database cron): 4 days left, 1 day left, and once after it ends.
 function trialEmail(name: string, kind: "d4" | "d1" | "end") {
   const f = first(name), link = SITE + "/pricing";
-  const head = kind === "end" ? `Your free 14 days ended, ${esc(f)}` : kind === "d1" ? `1 day left, ${esc(f)}` : `4 days left, ${esc(f)}`;
+  const nm = f ? `, ${esc(f)}` : "";
+  const head = kind === "end" ? `Your free 14 days ended${nm}` : kind === "d1" ? `1 day left${nm}` : `4 days left${nm}`;
   const body = kind === "end"
     ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them."
     : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.`;
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">${head}</h1></td></tr>
+  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${head}</h1></td></tr>
 ${row(body)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
 ${row("Not sure which plan fits? The pricing page shows what each one includes. Questions? Just reply to this email.", "10px 24px 22px")}`);
@@ -207,7 +205,7 @@ async function boardRows() {
     admin.from("bug_reports").select("id,created_at,updated_at,tester_id,kind,title,area,what,expected,status,team_note").order("created_at", { ascending: false }).limit(600),
     admin.from("bug_votes").select("report_id,tester_id"),
     admin.from("beta_testers").select("id,name")]);
-  const names = Object.fromEntries((ts || []).map(t => [t.id, first(t.name)]));
+  const names = Object.fromEntries((ts || []).map(t => [t.id, first(t.name) || "A Tester"]));
   const count: Record<number, number> = {};
   (votes || []).forEach(v => count[v.report_id] = (count[v.report_id] || 0) + 1);
   return { reps: reps || [], votes: votes || [], names, count };
@@ -253,9 +251,9 @@ Deno.serve(async req => {
         const { data: again } = await admin.from("beta_activity").select("id").eq("tester_id", had.id).in("kind", ["invited", "resent"]).gte("at", new Date(Date.now() - 3600e3).toISOString()).limit(1);
         if (!again?.length) {
           const a = await accountFor(had), link = a?.needs ? `${SITE}/beta?code=${had.code}` : `${SITE}/account`, label = a?.needs ? "Create Your Password" : "Sign In";
-          const line = a?.needs ? "Your account is ready. Choose a password and you're in." : "You already have a Dream Cake Builder account with this email. Sign in, or use Forgot Password on that page.";
+          const line = a?.needs ? "Your account is ready and waiting. Choose a password and you're in, piping bag in hand." : "Good news: you already have a Dream Cake Builder account with this email, so your cakes and orders are right where you left them. Sign in below, or tap Forgot Password on that page if it slipped your mind.";
           await log(had.id, "resent", "Asked to sign up again");
-          await mail([email], "Your Dream Cake Builder account", shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:600 26px/1.2 Georgia,serif">Welcome back, ${esc(first(had.name))}!</h1></td></tr>${row(line)}<tr><td style="padding:16px 24px 22px">${btn(link, label)}</td></tr>`), `${line}\n\n${link}`, SUPPORT);
+          await mail([email], "Your Dream Cake Builder account", shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${first(had.name, email) ? `Welcome back, ${esc(first(had.name, email))}!` : "Welcome back!"}</h1></td></tr>${row(line)}<tr><td style="padding:16px 24px 22px">${btn(link, label)}</td></tr>`), `${line}\n\n${link}`, SUPPORT);
         }
       }
       return out(200, { ok: true });
