@@ -77,7 +77,7 @@ function withTax(o: any, taxes: any[]) {
 }
 
 const customSched = (o: any) => o && o.plan === "c" && Array.isArray(o.sched) && o.sched.length > 0;
-// Dec 20 redesign: a payment counts toward a scheduled line only when the artist picked it (payment.for = line id; x.pre = what was counted before the redesign).
+// Dec 20: money paid fills the schedule from the top; payments are never tied to a line (old for/pre fields are ignored).
 // Orders the app has not tidied yet (no schedV) are still filled top to bottom, as before.
 function schedRows(o: any, total: number, paid = 0) {
   let fixed = 0, rn = 0, room = total;
@@ -85,13 +85,11 @@ function schedRows(o: any, total: number, paid = 0) {
   const amts = L.map((x) => { if (x.kind === "rest") return null; const a = x.kind === "pct" ? Math.round(total * (+x.value || 0)) / 100 : (+x.value || 0); fixed += a; return a; });
   const restN = amts.filter((a) => a == null).length, rest = Math.max(0, cents(total - fixed)), each = Math.floor(rest / Math.max(1, restN) * 100 + 1e-6) / 100;
   // Same rules as schedCustom in shop.html: never more than the total, and the last "rest" row takes the spare cent.
-  const P: any[] = Array.isArray(o.payments) ? o.payments : [], M: Record<string, number> = {};
-  for (const p of P) { const a = +p.amount || 0; let f = p.for; if (a < 0 && p.refundOf) f = P.find((q) => q.id === p.refundOf)?.for; if (f) M[f] = cents((M[f] || 0) + a); }
-  const picked = o.schedV === 2; let cash = Math.max(0, paid);
+  let cash = Math.max(0, paid);
   return L.map((x, i) => {
     let amt = amts[i] == null ? (++rn === restN ? cents(rest - each * (restN - 1)) : each) : cents(amts[i] as number);
     amt = cents(Math.min(amt, Math.max(0, room))); room = cents(room - amt);
-    const got = cents(Math.max(0, Math.min(amt, cash, picked ? cents((+x.pre || 0) + (M[x.id] || 0)) : amt))); cash = cents(cash - got);
+    const got = cents(Math.max(0, Math.min(amt, cash))); cash = cents(cash - got);
     return { id: String(x.id || i), amt, due: String(x.due || ""), remind: x.remind !== false, left: cents(amt - got) };
   });
 }

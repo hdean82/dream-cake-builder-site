@@ -527,7 +527,7 @@
   {
    "id": "record-payment",
    "q": "How Do I Record a Payment?",
-   "a": "Open the order and use Record Payment (it is also under Quick Actions). Enter the amount and how they paid, then save. If the order has a payment schedule, also pick which scheduled payment it is for. An Email A Thank-You box lets you send a thank-you with it. Recording a payment on a quote turns it into a confirmed order.",
+   "a": "Open the order and use Record Payment (it is also under Quick Actions). Enter the amount and how they paid, then save. If the order has a payment schedule, the payment is marked off from the top of the schedule by itself. An Email A Thank-You box lets you send a thank-you with it. Recording a payment on a quote turns it into a confirmed order.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -564,7 +564,7 @@
   {
    "id": "payment-schedule",
    "q": "How Do I Split an Order Into Several Payments?",
-   "a": "Open the order, go to Payments, and under How They Pay choose Payment Schedule (or tap Add a Payment Schedule). Each line is just an amount and a due date. Use Split Evenly for 2 to 6 equal payments, or Add a Payment for your own. An order never gets a schedule by itself, and a payment only counts toward a scheduled payment when you pick it: choose it under This Payment Is For when you record it, or change it later in the payments list. The schedule shows on the invoice and the customer's page. Remove the Schedule puts the order back to a deposit and a balance.",
+   "a": "Open the order, go to Payments, and under How They Pay choose Payment Schedule (or tap Add a Payment Schedule). Each line is just an amount and a due date. Use Split Evenly for 2 to 6 equal payments, or Add a Payment for your own. An order never gets a schedule by itself. Payments you record are marked off from the top of the schedule. If a customer pays a little more than one payment asked for, that payment shows what they really paid and the next one shows what is left. The schedule shows on the invoice and the customer's page. Remove the Schedule puts the order back to a deposit and a balance.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
