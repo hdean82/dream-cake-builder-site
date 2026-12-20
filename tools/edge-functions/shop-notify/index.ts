@@ -378,7 +378,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   const remindOn = addDaysIso(day, +st.remindDays || 3), payOn = addDaysIso(day, 3), yest = addDaysIso(day, -1);
   let n = 0;
   for (const o of orders) {
-    if (!o?.id || !o.email || o.status === "Cancelled" || o.imported) continue;
+    if (!o?.id || !o.email || (o.status === "Cancelled" && !o.cancel?.auto) || o.imported) continue; // an automatic cancel (no payment by the deadline) still gets its "expired" email
     const v = vars(o, d, links[o.id] || "");
     // Reminders are remembered for this event date, so a moved order is reminded again. A reminder sent in the last 2 weeks under the old, date-less key still counts.
     const DATED = ["remind", "remindDel", "payrem", "followup", "confirm"];
