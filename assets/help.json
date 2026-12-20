@@ -1620,7 +1620,7 @@
   {
    "id": "auto-cancel",
    "q": "Why Was My Quote Cancelled Automatically? Can I Turn That Off?",
-   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Business Settings, then Email Templates, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. Auto-cancel only runs while your Orders app is open on a device.",
+   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Business Settings, then Email Templates, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. This happens on its own within about an hour after the deadline, even when the Orders app is closed. A card payment that came in online always counts, so a paid order is never cancelled.",
    "go": {
     "label": "Open Email Templates",
     "href": "/shop#emails"
