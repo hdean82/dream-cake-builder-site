@@ -639,3 +639,6 @@ footer .end a,.end a{min-height:36px;line-height:36px;display:inline-block}
 
 /* Tap targets on phones (Sim R2 Q-02 to Q-05) */
 @media(max-width:820px){.site-head .menu summary,.pph-btn.dock{min-width:40px;min-height:40px}.site-foot a{display:inline-block;padding:11px 6px}#main .linkbtn,#main .linkish{min-height:36px}.btn.sm{min-height:40px}body:not(:has(.app)) main details>summary{min-height:44px;display:flex;align-items:center}#rf .stepbar button{min-height:40px;justify-content:center}#main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),#main select{min-height:40px;font-size:16px}}
+
+/* Dec 20: no sideways drift while scrolling on phones (Orders page was wider than the screen and wobbled). */
+@media (max-width:820px){html:not(:has(.app>header)){overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}body:not(:has(.app>header)){overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;position:relative}body:not(:has(.app>header)) #main{min-width:0;max-width:100%}body:not(:has(.app>header)) #main .oform,body:not(:has(.app>header)) #main .card{min-width:0;max-width:100%;box-sizing:border-box}}
