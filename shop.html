@@ -4626,9 +4626,12 @@ document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.datas
 /* Bring in expenses from a bank, card, QuickBooks or spreadsheet CSV (Dec 12). */
 let EXP_IMP=null;
 // Moving your own money isn't spending. Paying the card bill would count every card purchase twice.
-const impSelf=d=>/zelle/i.test(d)?"":/payment thank you|\bautopay\b|\be-?pay(ment)?\b|(card|crd) ?(pmt|payment)|payment to .*(card|ending)|(capital one|discover|amex|american express|citi|synchrony|chase card|barclaycard)\b.*(pmt|payment|pymt)/i.test(d)?"Card Bill, Not a New Cost":/general withdrawal|cash ?out\b|online transfer|\btransfer (to|from)\b|to (checking|savings)/i.test(d)?"Moving Your Own Money":"";
+const impSelf=d=>/zelle/i.test(d)?"":/payment.{0,8}thank you|online payment|mobile payment|\bautopay\b|\be-?pay(ment)?\b|(card|crd) ?(pmt|payment)|payment to .*(card|ending)|(capital one|discover|amex|american express|citi|synchrony|chase card|barclaycard)\b.*(pmt|payment|pymt)/i.test(d)?"Card Bill, Not a New Cost":/general withdrawal|cash ?out\b|standard transfer|instant transfer|online transfer|\btransfer (to|from)\b|to (checking|savings)/i.test(d)?"Moving Your Own Money":"";
 function bkDate(s){s=String(s||"").trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];let mo=+m[1],dd=+m[2];if(mo>12&&dd<=12)[mo,dd]=[dd,mo];if(mo<1||mo>12||dd<1||dd>31)return "";return `${y}-${String(mo).padStart(2,"0")}-${String(dd).padStart(2,"0")}`}const d=new Date(s);return isNaN(d)?"":isoD(d)}
-function impNum(s){s=String(s||"").trim();if(!s)return null;const neg=/^\(.*\)$/.test(s)||/^-/.test(s)||/-$/.test(s);const v=parseFloat(s.replace(/[^0-9.]/g,""));return isNaN(v)?null:(neg?-v:v)}
+function impNum(s){s=String(s??"").replace(/[\u00a0\u202f]/g," ").trim();if(!s)return null;let neg=/^[$\u20ac\u00a3]?\s*\(.*\)$/.test(s)||/^[$\u20ac\u00a3]?\s*[-\u2212]/.test(s)||/[-\u2212]\s*$/.test(s)||/\b(dr|debit)\s*$/i.test(s);
+ let x=s.replace(/\b(cr|dr|credit|debit|usd|eur|gbp|cad)\b/ig,"").replace(/[\$\u20ac\u00a3()\s]/g,"").replace(/^[-\u2212+]|[-\u2212]$/g,"").replace(/(\d)'(?=\d{3})/g,"$1");
+ if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(x)&&(/,/.test(x)||/(\.\d{3}){2}/.test(x)))x=x.replace(/\./g,"").replace(",",".");else if(/^\d+,\d{1,2}$/.test(x))x=x.replace(",",".");else x=x.replace(/,/g,"");
+ if(!/^\d+(\.\d+)?$|^\.\d+$/.test(x))return null;const v=parseFloat(x);return isNaN(v)?null:(neg?-v:v)}
 const expCats=()=>{const L=S.lists.expense||[];return L.some(x=>/^other$/i.test(x))?L:[...L,"Other"]};
 const IMP_OUT={"transfer":"Transfer","card payment":"Card Payment","refund":"Refund","looks personal":"Looks Personal","duplicate in this file":"Duplicate in This File","cash withdrawal":"Cash Withdrawal"};
 const IMP_FAM=[[/flour|sugar|butter|egg|milk|cream|cheese|chocolate|vanilla|grocer|walmart|kroger|costco|sam'?s club|aldi|publix|piggly|food lion|target/i,/ingredient|food|grocer/i],[/box|board|drum|container|packag|bag|ribbon|uline/i,/packag/i],[/gas|fuel|shell|exxon|chevron|\bbp\b|circle k|murphy|mileage|parking|toll/i,/deliver|mileage|car|gas|fuel|travel/i],[/sprinkle|michaels|hobby lobby|joann|fondant|wilton|topper|luster|edible|decor/i,/decor|suppl/i],[/facebook|meta|instagram|google ads|vistaprint|canva|flyer|business card|advert/i,/market|advert/i],[/mixer|oven|kitchenaid|pan\b|pans\b|turntable|scale/i,/equip/i],[/adobe|software|subscription|domain|godaddy|squarespace|wix|app store|apple\.com/i,/software|office|subscr/i]];
@@ -5300,9 +5303,9 @@ const IMPK={
 };
 let IMP=null;
 const normH=h=>lc(String(h??"").replace(/([a-z])([A-Z])/g,"$1 $2")).replace(/[_\-]+/g," ").replace(/[^a-z0-9# ]+/g,"").replace(/\s+/g," ").trim();
-function impGuess(kind,head){const H=head.map(normH),map={},used=new Set();
- for(const[k,,raw,only]of IMPK[kind].fields){let at=-1;const names=raw.map(normH);for(const n of [...names,...(only||[]).map(normH)]){at=H.findIndex((h,i)=>!used.has(i)&&h===n);if(at>=0)break}
-  if(at<0)for(const n of names){if(n.length<4)continue;at=H.findIndex((h,i)=>!used.has(i)&&h.includes(n)&&!(kind==="orders"&&/gift|voucher|profit|cost|tip/.test(h)));if(at>=0)break}
+function impGuess(kind,head){const H=head.map(normH),map={},used=new Set(),F=IMPK[kind].fields;
+ for(const[k,,raw,only]of F){const names=[...raw.map(normH),...(only||[]).map(normH)];const at=H.findIndex((h,i)=>!used.has(i)&&names.includes(h));if(at>=0){map[k]=at;used.add(at)}}
+ for(const[k,,raw]of F){if(map[k]!=null)continue;let at=-1;for(const n of raw.map(normH)){if(n.length<4)continue;at=H.findIndex((h,i)=>!used.has(i)&&h.includes(n)&&!(kind==="orders"&&/gift|voucher|profit|cost|tip/.test(h)));if(at>=0)break}
   if(at>=0){map[k]=at;used.add(at)}}
  if(kind==="orders"&&map.total==null&&map.price!=null){map.total=map.price;delete map.price}if(kind==="customers"&&map.first!=null&&map.name!=null&&!/full/.test(H[map.name]))delete map.name;
  return map}
@@ -5386,7 +5389,7 @@ async function impRead(list,more){const A=[...list||[]].slice(0,12);if(!A.length
 function impPick(){const F=IMP.files;if(!F.length){IMP.rows=IMP.sheets=IMP.join=null;renderImport();return}IMP.sheets=F[0].sheets;IMP.file=F[0].name;impSetup();if(!IMP.join&&F.length>1){const i=F.findIndex(f=>f.role==="list"||f.role==="items");if(i>0){IMP.sheets=F[i].sheets;IMP.file=F[i].name;const P=impParse("orders",IMP.sheets);Object.assign(IMP,{head:P.head,rows:P.rows,dropped:P.dropped,over:P.over,map:P.map})}}
  if(!IMP.rows.length){IMP.rows=null;IMP.files=[];toast("No rows found in that file");return}renderImport()}
 // Money as people type it: $1,200.50 · 1.200,50 · (85.00) · $30 + $5 delivery · 100 - 150 (takes the first).
-const impMoney=v=>{const s=String(v??"").replace(/\s+/g," ").trim();if(!s)return 0;const one=q=>{let x=q.replace(/\s/g,"");if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(x)&&(/,/.test(x)||/(\.\d{3}){2}/.test(x)))x=x.replace(/\./g,"").replace(",",".");else if(/^\d+,\d{1,2}$/.test(x))x=x.replace(",",".");else x=x.replace(/,/g,"");return parseFloat(x)||0};
+const impMoney=v=>{const s=String(v??"").replace(/(\d)[\u00a0\u202f' ](?=\d{3}(?!\d))/g,"$1").replace(/\s+/g," ").trim().replace(/\b(cr|dr)\s*$/i,m=>/dr/i.test(m)?"-":"");if(!s)return 0;const one=q=>{let x=q.replace(/\s/g,"");if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(x)&&(/,/.test(x)||/(\.\d{3}){2}/.test(x)))x=x.replace(/\./g,"").replace(",",".");else if(/^\d+,\d{1,2}$/.test(x))x=x.replace(",",".");else x=x.replace(/,/g,"");return parseFloat(x)||0};
  const L=[...s.matchAll(/(?:\d[\d.,]*\d|\d|\.\d+)(?:e\+?\d+)?/gi)];if(!L.length)return 0;let n=/e\+?\d+$/i.test(L[0][0])?+L[0][0]:one(L[0][0]);for(let i=1;i<L.length;i++){const gap=s.slice(L[i-1].index+L[i-1][0].length,L[i].index);if(/^\s*[^+\d]{0,12}\+\s*\$?\s*$/.test(gap))n+=one(L[i][0]);else break}
  const neg=/^\s*\(.*\)\s*$/.test(s)||/^[-−]/.test(s)||/^\$\s*[-−]/.test(s)||/\d\s*[-−]$/.test(s);return Math.round((neg?-n:n)*100)/100};
 const impReal=(y,m,d)=>{const x=new Date(y,m-1,d);return y>1979&&y<2100&&x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?isoD(x):""};
@@ -5563,9 +5566,13 @@ window.addEventListener("pagehide",()=>{if(route==="new-order")odStash()});
 window.addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue||!["off","noaccess"].includes(CLOUD.state)||DIRTY)return;try{const d=JSON.parse(e.newValue);if(!d||!d.settings||!Array.isArray(d.orders))return;undoDrop();S=d;fillCore();tcFix();["customers","recipes","ingredients","expenses","trips","vouchers","menu","bills"].forEach(k=>{S[k]=S[k]||[]});const a=document.activeElement;if(route!=="new-order"&&!$("modal").classList.contains("on")&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}catch(err){}});
 window.addEventListener("beforeunload",e=>{if(DIRTY||ordDirty()||(LOCAL_FAIL&&CLOUD.dirty)){e.preventDefault();e.returnValue=""}});
 
-function parseCsv(t,sep){const rows=[];if(!sep)sep=t.includes(",")?",":";";let row=[],cell="",q=false;t=t.replace(/^﻿/,"");for(let i=0;i<t.length;i++){const c=t[i];
+function parseCsv(t,sep,noq){const rows=[];t=t.replace(/^\uFEFF/,"");if(!sep){const L=t.split(/\r?\n/).slice(0,6).join("\n").replace(/"[^"]*"/g,"");const n=c=>(L.match(new RegExp(c==="\t"?"\t":"\\"+c,"g"))||[]).length;sep=n("\t")>n(",")&&n("\t")>=n(";")?"\t":n(";")>n(",")?";":","}
+ let row=[],cell="",q=false,start=true;
+ for(let i=0;i<t.length;i++){const c=t[i];
   if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
-  else if(c==='"')q=true;else if(c===sep){row.push(cell);cell=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}else cell+=c}
+  else if(c==='"'&&start&&!noq)q=true;else if(c===sep){row.push(cell);cell="";start=true;continue}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell="";start=true;continue}else cell+=c;
+  start=false}
+ if(q&&!noq){const r=parseCsv(t,sep,true);r.quoteFix=true;return r}
  if(cell||row.length){row.push(cell);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
 function sideCustomers(){const top=S.customers.map(c=>({c,t:S.orders.filter(o=>o.customerId===c.id&&o.status!=="Cancelled").reduce((a,o)=>a+totals(o).total,0)})).filter(x=>x.t>0).sort((a,b)=>b.t-a.t).slice(0,5);if(editCust||!top.length)return"";return `<div class="card white"><h3>Top customers</h3>${top.map(x=>`<div class="kv"><span>${esc(fullName(x.c))}</span><span>${money(x.t)}</span></div>`).join("")}</div>`}
 function sideCustomersOld2(){const top=S.customers.map(c=>({c,t:S.orders.filter(o=>o.customerId===c.id&&o.status!=="Cancelled").reduce((a,o)=>a+totals(o).total,0)})).sort((a,b)=>b.t-a.t).slice(0,5);
