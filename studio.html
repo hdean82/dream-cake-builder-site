@@ -442,7 +442,7 @@ p.hint.hcol{display:none}p.hint.hcol.show{display:block}
 .movepad .mp{width:calc(34px*var(--mps,1));height:calc(34px*var(--mps,1));font-size:calc(16px*var(--mps,1))!important;border-radius:10px;border:1px solid #eed3e3;background:#fff;color:#4b103d;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0;touch-action:manipulation}
 .movepad .mp:hover{background:#fbeaf3}.movepad .mp:active{transform:scale(.94)}
 .movepad .mp:focus-visible{outline:2px solid #c0287f;outline-offset:2px}
-.movepad .mpgap{height:2px}.movepad .mptog{font-size:15px;color:#79536e}.movepad.closed>:not(.mptog){display:none}.movepad.closed{padding:3px}
+.movepad .mpgap{height:2px}.movepad .mp[data-w]{height:calc(42px*var(--mps,1));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;padding-top:2px}.movepad .mp[data-w]::after{content:attr(data-w);font:600 9.5px/1 Inter,system-ui,sans-serif;color:#79536e}.movepad .mptog{font-size:15px;color:#79536e}.movepad.closed>:not(.mptog){display:none}.movepad.closed{padding:3px}
 @media(max-width:700px){.movepad{right:6px;top:auto;bottom:64px;transform:none;padding:4px;gap:3px}.movepad .mp{width:calc(32px*var(--mps,1));height:calc(32px*var(--mps,1));font-size:calc(14px*var(--mps,1))!important}}
 .movepad .mprow,.movepad{gap:calc(4px*var(--mps,1))}.movepad .mp svg{width:calc(1em*1.1);height:calc(1em*1.1)}
 .mp-tour .mp-msz{display:flex;align-items:center;gap:8px;padding:4px 12px 8px;font-size:13px;color:#4b103d}.mp-tour .mp-msz input{flex:1;accent-color:#c0287f}.mp-tour .mp-msz output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
@@ -606,7 +606,7 @@ html.client .betaf{display:none!important}
  </div>
  <div class="float betaf" id="betaWrap" hidden><button type="button" class="chip betapill" id="betaPill" aria-expanded="false" aria-controls="betaCard"><span class="bpdot"></span>Try Today <b id="betaCount">0/5</b></button>
   <div class="betacard" id="betaCard" hidden role="dialog" aria-label="Things to try"><div class="bchead"><b>Things to Try</b><button type="button" class="bcx" id="betaClose" aria-label="Close">×</button></div>
-   <p class="bcsub">Getting to know the Studio? Try these and tap each one when it's done. Tell us what's working and what isn't: both help.</p>
+   <p class="bcsub">New to the Studio? Try these and tick each one off as you go.</p>
    <ul class="bclist" id="betaList"></ul>
    <div class="bcacts"><button type="button" class="btn primary sm" id="betaReport">Report a Problem or Idea</button><a class="btn sm" id="betaBoard" href="https://www.dreamcakebuilder.com/beta-board.html" target="_blank" rel="noopener">Open Feedback Board</a><button type="button" class="btn sm" id="betaHide">Hide for Today</button></div></div></div>
  <div id="selBar" class="selbar" hidden role="toolbar" aria-label="Adjust selected piece">
@@ -626,11 +626,11 @@ html.client .betaf{display:none!important}
  </div>
  <div id="movePad" class="movepad" role="toolbar" aria-label="Move the camera">
   <button type="button" class="mp mptog" title="Show move controls" aria-label="Show move controls" aria-expanded="false" onclick="const p=this.parentNode,c=p.classList.toggle('closed');this.setAttribute('aria-expanded',!c);this.textContent=c?'✥':'×';this.title=c?'Show move controls':'Hide move controls';try{localStorage.setItem('dcbMovePad',c?'0':'1')}catch(e){}try{window.__refit&&window.__refit()}catch(e){}">×</button>
-  <button type="button" class="mp" data-mv="in" title="Move in (zoom in)" aria-label="Move in">+</button>
-  <button type="button" class="mp" data-mv="out" title="Move out (zoom out)" aria-label="Move out">−</button>
-  <button type="button" class="mp" data-mv="center" title="Re-center the cake" aria-label="Re-center">◎</button>
-  <button type="button" class="mp" data-mv="turnl" title="Turn the cake left" aria-label="Turn left">↺</button>
-  <button type="button" class="mp" data-mv="turnr" title="Turn the cake right" aria-label="Turn right">↻</button>
+  <button type="button" class="mp" data-mv="in" data-w="In" title="Move in (zoom in)" aria-label="Move in">+</button>
+  <button type="button" class="mp" data-mv="out" data-w="Out" title="Move out (zoom out)" aria-label="Move out">−</button>
+  <button type="button" class="mp" data-mv="center" data-w="Center" title="Re-center the cake" aria-label="Re-center">◎</button>
+  <button type="button" class="mp" data-mv="turnl" data-w="Left" title="Turn the cake left" aria-label="Turn left">↺</button>
+  <button type="button" class="mp" data-mv="turnr" data-w="Right" title="Turn the cake right" aria-label="Turn right">↻</button>
  </div>
  <div class="float bottom vbar">
   <button class="vbtn on" data-view="three" title="3/4 view" aria-label="3/4 view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span class="vl">3/4</span></button>
@@ -6974,16 +6974,16 @@ html.client #wlCard{display:none!important}
  const isBeta=q.get('betacard')==='1'||/(?:^|; )dcb_beta_ui=/.test(ck)||!!localStorage.getItem('dcb-beta-code')||sessionStorage.getItem('dcb-beta-auth')==='1';
  if(!isBeta)return;
  const W=document.getElementById('betaWrap'),pill=document.getElementById('betaPill'),card=document.getElementById('betaCard'),list=document.getElementById('betaList'),cnt=document.getElementById('betaCount');if(!W)return;
- const ITEMS=['Build a new cake or change one you saved','Add three decorations, then move, resize and delete them','Try a finish, effect or theme you have not used yet','Check something on your phone or iPad','Tell us one thing that works well and one thing that does not'];
+ const ITEMS=['Build a new cake or change one you saved','Add three decorations, then move, resize and delete them','Try a finish, effect or theme you have not used yet','Check something on your phone or iPad','Send a cake to a quote or a review link'];
  const d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),KEY='dcb-beta-day-'+day;
  let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
  if(st.hidden)return;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const draw=()=>{list.innerHTML='';let n=0;ITEMS.forEach((t,i)=>{const li=document.createElement('li'),lb=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.checked=!!(st.c&&st.c[i]);if(cb.checked)n++;sp.textContent=t;cb.onchange=()=>{st.c=st.c||{};st.c[i]=cb.checked;save();draw()};lb.append(cb,sp);li.append(lb);list.append(li)});cnt.textContent=n+'/'+ITEMS.length;pill.classList.toggle('done',n===ITEMS.length)};
- const open=o=>{card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save()}};
+ const open=o=>{card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save();try{localStorage.setItem('dcb-try-opened','1')}catch(e){}}};
  pill.onclick=()=>open(card.hidden);document.getElementById('betaClose').onclick=()=>open(false);
  document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
- const show=()=>{draw();W.hidden=false;if(!st.seen&&!document.documentElement.classList.contains('client'))open(true)};
+ const show=()=>{draw();W.hidden=false;let once=null;try{once=localStorage.getItem('dcb-try-opened')}catch(e){}if(!once&&!st.seen&&!document.documentElement.classList.contains('client'))open(true)};
  if(q.get('betacard')==='1'||window.__dcbBetaReady)show();else addEventListener('dcb-beta-ready',show,{once:true});
 }catch(e){}})()</script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=75">

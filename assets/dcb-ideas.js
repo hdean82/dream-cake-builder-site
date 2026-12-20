@@ -63,7 +63,10 @@
   const start = () => {
     const nav = document.querySelector('.site-foot nav'); if (nav && !nav.querySelector('[data-share-idea]')) { const a = document.createElement('a'); a.href = '/contact'; a.setAttribute('data-share-idea', ''); a.textContent = 'Share an Idea'; nav.prepend(a); }
     const was = get(KEY); if (!home || location.hash || /[?&](embed|kiosk)=/.test(location.search) || was === 'sent' || +was && Date.now() - +was < DAYS * 864e5) return;
-    setTimeout(() => { if (!box && !document.querySelector('.dcb-bugd,.menu[open]') && ![...document.querySelectorAll('[role=dialog][aria-modal=true]')].some(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden')) welcome(); }, 900);
+    // Wait until they have looked around: halfway down the page or 30 seconds in (sim round, Dec 20: it covered the top on phones).
+    let fired = false; const fire = () => { if (fired) return; if (box || document.querySelector('.dcb-bugd,.menu[open]') || [...document.querySelectorAll('[role=dialog][aria-modal=true]')].some(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden')) return; fired = true; removeEventListener('scroll', onScroll); clearTimeout(tm); welcome(); };
+    const onScroll = () => { const h = document.documentElement.scrollHeight - innerHeight; if (h > 0 && scrollY / h >= 0.5) fire(); };
+    addEventListener('scroll', onScroll, { passive: true }); const tm = setTimeout(fire, 30000);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
