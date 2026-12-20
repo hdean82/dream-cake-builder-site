@@ -529,7 +529,7 @@ function stepsInit(f){STEPS=[TW('details','Your Details'),TW('event','Your Event
  const trap=f.querySelector(':scope>.trap');if(trap)trap.insertAdjacentHTML('beforebegin',`<div class="rvw" data-step="4"><h2 class="sh">${esc(TW('review','Review'))}: Check Your Request</h2><div id="rvwBody"></div></div>`);
  const sub=f.querySelector(':scope>button[type=submit]');if(sub)sub.insertAdjacentHTML('beforebegin',`<div class="stepnav" data-step="4" style="margin:0 0 8px"><button type="button" class="btn" data-go="3">${esc(TW('back','Back'))}</button></div>`);
  f.classList.add('stp');stepShow(Math.min(STEP,4),true)}
-function stepShow(n,quiet){const f=$('rf');if(!f)return;STEP=n;f.dataset.cur=n;
+function stepShow(n,quiet){const f=$('rf');if(!f)return;STEP=n;f.dataset.cur=n;if(!quiet&&n>=2&&n<=4&&f.classList.contains('stp'))track('step'+n);
  f.querySelectorAll('.stepbar li').forEach(li=>{const k=+li.dataset.n;li.classList.toggle('on',k===n);li.classList.toggle('past',k<n);li.querySelector('button').setAttribute('aria-current',k===n?'step':'false')});
  f.querySelectorAll('.stepmsg').forEach(m=>m.textContent='');if(n===4){const b=$('rvwBody');if(b)b.innerHTML=reviewHtml()}
  estUpdate();sizeUp();if(quiet)return;
