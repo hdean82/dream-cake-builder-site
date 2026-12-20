@@ -190,6 +190,27 @@ const SUPABASE_URL='https://gcorvodfcxhumesttwvj.supabase.co';
 const KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
 const H={apikey:KEY,Authorization:'Bearer '+KEY};
 const $=id=>document.getElementById(id);
+/* Address suggestions (Geoapify via our own address-suggest function; key stays on the server) */
+(function(){
+  var URL_='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/address-suggest',box,timer,seq=0,items=[],cur=-1;
+  var st=document.createElement('style');st.textContent='.adsug{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid #e3d3dc;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.12);margin-top:2px;overflow:hidden}.adsug button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 12px;font:inherit;font-size:14px;color:#333;cursor:pointer;border-bottom:1px solid #f3e9ef}.adsug button:hover,.adsug button.on{background:#fdf0f6}.adsug small{display:block;padding:4px 12px;font-size:11px;color:#8a7b84;background:#faf6f8}.adsug small a{color:inherit}';
+  document.head.appendChild(st);
+  function close(){if(box){box.remove();box=null}items=[];cur=-1}
+  function pick(i){var x=items[i],f=document.getElementById('f-addr');if(!x||!f)return;
+    var tail=[x.city,[x.state,x.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    f.value=[x.line,tail].filter(Boolean).join(', ').slice(0,200);close();f.dispatchEvent(new Event('change',{bubbles:true}))}
+  function show(f){close();if(!items.length)return;var w=f.parentNode;w.style.position='relative';box=document.createElement('div');box.className='adsug';
+    items.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.label.replace(/, United States of America$/,'');b.addEventListener('mousedown',function(e){e.preventDefault();pick(i)});box.appendChild(b)});
+    var a=document.createElement('small');a.innerHTML='Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a>';box.appendChild(a);w.appendChild(box)}
+  document.addEventListener('input',function(e){var f=e.target;if(!f||f.id!=='f-addr')return;clearTimeout(timer);var q=f.value.trim();
+    if(q.length<4){close();return}var my=++seq;
+    timer=setTimeout(function(){fetch(URL_+'?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){if(my!==seq)return;items=(j&&j.items)||[];show(f)}).catch(function(){})},300)});
+  document.addEventListener('keydown',function(e){if(!box||!e.target||e.target.id!=='f-addr')return;var bs=box.querySelectorAll('button');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=(cur+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach(function(b,i){b.classList.toggle('on',i===cur)})}
+    else if(e.key==='Enter'&&cur>=0){e.preventDefault();pick(cur)}else if(e.key==='Escape')close()});
+  document.addEventListener('focusout',function(e){if(e.target&&e.target.id==='f-addr')setTimeout(close,150)});
+})();
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=$('app');
 // shop link: request.html?shop=your-shop (or #shop=your-shop)
@@ -263,7 +284,7 @@ function form(){
   <h2 class="sh" data-sh="details">${esc(TW('details','Your Details'))}</h2>
   <div class="grid2"><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
   <div class="field"><label for="f-email">${esc(LB('email','Email'))}${req(1)}</label><input type="email" id="f-email" required maxlength="254" autocomplete="email">${HB('email')}</div>
-  <div class="field"><label for="f-phone">${esc(LB('phone','Phone'))}${req(!c.phoneOpt)}</label><input type="tel" id="f-phone" maxlength="40" autocomplete="tel"${c.phoneOpt?'':' required aria-required="true"'}>${HB('phone')}</div><div class="field"><label for="f-addr">Your Address${req(true)}</label><input type="text" id="f-addr" maxlength="200" autocomplete="street-address" placeholder="Street, city, state, ZIP" required aria-required="true"></div>${byId('f_contact')?qField(byId('f_contact')):''}${byId('f_textok')?`<div class="field textok">${qField(byId('f_textok'))}</div>`:''}</div>
+  <div class="field"><label for="f-phone">${esc(LB('phone','Phone'))}${req(!c.phoneOpt)}</label><input type="tel" id="f-phone" maxlength="40" autocomplete="tel"${c.phoneOpt?'':' required aria-required="true"'}>${HB('phone')}</div><div class="field"><label for="f-addr">Your Address${req(true)}</label><input type="text" id="f-addr" maxlength="200" autocomplete="off" placeholder="Start typing your street address"  required aria-required="true"></div>${byId('f_contact')?qField(byId('f_contact')):''}${byId('f_textok')?`<div class="field textok">${qField(byId('f_textok'))}</div>`:''}</div>
   <h2 class="sh" data-sh="event">${esc(TW('event','Your Event'))}</h2>
   <div class="grid2"><div class="field"><label for="f-date">${esc(LB('date','Event Date'))}${req(!WAIT)}</label><input type="date" id="f-date" min="${leadMin()}">${HB('date')}${+c.minDays?`<div class="fine" style="margin-top:4px">Please order at least ${+c.minDays} day${+c.minDays===1?"":"s"} ahead.</div>`:""}<div id="dmsg" class="fine" style="margin-top:4px"></div></div>
   ${f.event.on&&info.event_types.length?`<div class="field"><label for="f-event">${esc(LB('event','Occasion'))}${req(1)}</label><select id="f-event"><option value="">Choose…</option>${info.event_types.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>${HB('event')}</div>`:''}
