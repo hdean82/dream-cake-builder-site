@@ -74,7 +74,7 @@
   {
    "id": "delete-account",
    "q": "How Do I Delete My Account?",
-   "a": "Email support@dreamcakebuilder.com from the email address you sign in with and ask us to delete your account. Deleting can't be undone, so first save anything you want to keep: copy a backup in Business Settings under Your Data, and download your books from Bakery Books, then Reports.",
+   "a": "Go to your Account page, scroll to Delete My Account, type your email and tap Delete Everything. It removes your login, orders, customers, designs, photos and website for good, and your customers' quote and invoice links stop working. If you pay for a plan, cancel it first under Manage Billing. Deleting can't be undone, so first save anything you want to keep: copy a backup in Business Settings under Your Data, and download your books from Bakery Books, then Reports.",
    "cat": "start"
   },
   {
