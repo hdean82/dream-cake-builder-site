@@ -218,7 +218,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const extrasOf = (it: any) => {
     const out: { name: string; price: number }[] = [];
     const ty = types.find((x: any) => x.id === it.typeId);
-    if (!ty || it.discount) return out;
+    if (!ty || it.discount || st.docExtras === "inside") return out;
     const groups: any[] = ty.groups || [], sg = groups.find((g: any) => !g.hidden && /size/i.test(g.name));
     const add = (op: any, tag: string) => Object.entries(op || {}).forEach(([g, val]) => {
       if (!val || (sg && sg.name === g)) return;
