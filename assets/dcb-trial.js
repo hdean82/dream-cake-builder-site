@@ -20,6 +20,7 @@
   document.head.appendChild(css);
   const back = encodeURIComponent('/studio.html' + location.search);
   const SAY = {
+    look: ['Start Your 14 Days Free to Design', 'Looking around is free. To change a cake, save it or send it to a customer, start your 14 days free. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a><a href="#" data-keep>Keep Looking</a>`],
     out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a>`],
     orders: ['Orders Comes With Studio + Orders', 'Your plan includes the 3D Studio. Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="studio.html">Open the Studio</a>'],
     none: ['Try Everything Free for 14 Days', 'Your account doesn’t have a plan yet. Start your 14 days free, no card needed.', '<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="pricing.html">See Plans</a>'],
@@ -28,6 +29,14 @@
   function lock(k) {
     if (document.querySelector('.dcb-pvx')) return;
     const x = document.createElement('div'); x.className = 'dcb-pvx';
+    if (k === 'look') {
+      // Look-around mode: a card that can be closed again, nothing stays frozen.
+      x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${SAY.look[0]}</h2><p>${SAY.look[1]}</p><div class="acts">${SAY.look[2]}</div></div></div>`;
+      const close = () => x.remove();
+      x.addEventListener('click', e => { if (e.target === x || e.target.closest('[data-keep]')) { e.preventDefault(); close(); } });
+      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+      document.body.appendChild(x); x.querySelector('a').focus(); return;
+    }
     x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${SAY[k][0]}</h2><p>${SAY[k][1]}</p><div class="acts">${SAY[k][2]}</div><p class="small"><a href="index.html">Back to Home</a></p></div></div>`;
     document.body.appendChild(x);
     const still = () => [...document.body.children].forEach(el => { if (el !== x) el.setAttribute('inert', ''); });
@@ -46,8 +55,22 @@
       at.before(p);
     } catch (e) {}
   }
+  /* Signed-out visitors may look around the Studio (owner, Dec 20): spin, zoom and browse themes and starter cakes.
+     studio.html checks window.DCB_LOOK: any real change, save, send, photo or upload calls DCBTrial.ask(). */
+  function look() {
+    window.DCB_LOOK = true; document.documentElement.classList.add('dcb-look');
+    window.DCBTrial = { ask: () => lock('look') };
+    const st = document.createElement('style');
+    st.textContent = `.dcb-lookbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:6px 6px 6px 12px;background:#fff;border:1px solid #eed3e3;border-radius:12px;box-shadow:0 6px 18px -12px #4b103d;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#4b103d}.dcb-lookbar a{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:9px;background:#c12c7e;color:#fff;text-decoration:none}@media(max-width:820px){.dcb-lookbar{bottom:64px;font-size:12px}}`;
+    document.head.appendChild(st);
+    const put = () => { const v = document.getElementById('view'); if (!v) return false; if (v.querySelector('.dcb-lookbar')) return true; const b = document.createElement('div'); b.className = 'dcb-lookbar'; b.innerHTML = '<span>Just Looking? Spin It and Browse Themes</span><a href="beta#apply">Start Free</a>'; v.appendChild(b); return true; };
+    if (!put()) document.addEventListener('DOMContentLoaded', put);
+    // Buttons that save, send, upload or use Piper ask first.
+    const ASK = '#saveBtn,#sendBtn,#photoBtn,#aiBtn,#designsBtn,#topGalBtn,#sketchBtn,#proofBtn,#reviewBtn,#sendShopBtn,#sendQuoteAct,#shopLink,#sumBtn,input[type=file],label:has(input[type=file]),.pph-btn,[data-bh="aiBtn"]';
+    document.addEventListener('click', e => { const t = e.target.closest && e.target.closest(ASK); if (!t || t.closest('.dcb-pvx')) return; e.preventDefault(); e.stopPropagation(); lock('look'); }, true);
+  }
   async function start() {
-    if (!signedIn()) { if (!ORDERS) lock('out'); return; }
+    if (!signedIn()) { if (!ORDERS) look(); return; }
     // Only a clear "no access" answer locks it. A slow or failed check never does.
     try {
       for (let i = 0; i < 60 && !(window.DCBAuth && DCBAuth.rpc); i++) await new Promise(r => setTimeout(r, 250));
