@@ -195,7 +195,7 @@
     if (built || document.documentElement.classList.contains('viewer') || window.top !== window) return;
     if (!(await tester())) return;
     built = true;
-    const CSS2 = '.dcb-bug{opacity:.92}@media(max-width:820px){html body .dcb-bug.dcb-bug{left:0!important;top:56%;bottom:auto!important;writing-mode:vertical-rl;transform:rotate(180deg);background:#c12c7e!important;color:#fff!important;border-color:#c12c7e!important;padding:12px 7px!important;gap:7px;font-size:12.5px!important;letter-spacing:.02em;border-radius:10px 0 0 10px!important;box-shadow:0 6px 18px -8px #4b103d99;opacity:1}.dcb-bug svg{transform:rotate(90deg)}}body:has(.modal.on) .dcb-bug,body:has(#modal.on) .dcb-bug,body:has(.tdwarn) .dcb-bug{display:none}body{padding-bottom:max(var(--dcb-pb,0px),56px)}';
+    const CSS2 = '.dcb-bug{opacity:.92}.dcb-bug{border-radius:8px!important}@media(max-width:820px){html body .dcb-bug.dcb-bug{background:#c12c7e!important;color:#fff!important;border-color:#c12c7e!important;padding:7px 10px!important;gap:6px;font-size:12px!important;box-shadow:0 6px 18px -8px #4b103d99;opacity:1}}body:has(.modal.on) .dcb-bug,body:has(#modal.on) .dcb-bug,body:has(.tdwarn) .dcb-bug{display:none}body{padding-bottom:max(var(--dcb-pb,0px),56px)}';
     { const s2 = document.createElement('style'); s2.textContent = CSS2; document.head.appendChild(s2); }
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     if (!document.body.dataset.betaBoard) {
@@ -749,7 +749,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/free-trial', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=102'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=103'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=1'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();

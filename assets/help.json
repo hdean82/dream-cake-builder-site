@@ -19,13 +19,13 @@
   },
   {
    "id": "home-screen",
-   "q": "How Do I Put Orders On My Phone's Home Screen?",
+   "q": "How Do I Put Orders on My Phone's Home Screen?",
    "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Business Settings under Business, in Add to Your Phone's Home Screen.",
    "cat": "start"
   },
   {
    "id": "notifications",
-   "q": "How Do I Turn On Notifications?",
+   "q": "How Do I Turn on Notifications?",
    "a": "Open Business Settings, go to Emails, and open Phone & Computer Notifications. Tap Turn On Notifications on the device you want alerts on, then choose which ones you want. On iPhone and iPad, add the app to your Home Screen first and turn notifications on from the cake icon, because iPhone only allows notifications for apps on the Home Screen. Everyone on your team picks their own.",
    "go": {
     "label": "Open Business Settings",
@@ -35,7 +35,7 @@
   },
   {
    "id": "studio-preview",
-   "q": "Can I Try The Studio Before Joining?",
+   "q": "Can I Try the Studio Before Joining?",
    "a": "Yes. The Studio is included in your 14 days free, along with Orders, your website and Piper. No card is needed, and there is nothing to download. Tap Start Your 14 Days Free to begin.",
    "go": {
     "label": "Open the Studio",
@@ -51,13 +51,13 @@
   },
   {
    "id": "feedback",
-   "q": "How Do I Report A Problem Or Share An Idea?",
+   "q": "How Do I Report a Problem or Share an Idea?",
    "a": "Signed-in artists have a Give Feedback button on every page. Tell us what is working and what is not, and follow each report on your Feedback Board. Anyone can also use the Contact page.",
    "cat": "start"
   },
   {
    "id": "community",
-   "q": "What Is The Community, And Can I Edit My Post?",
+   "q": "What Is the Community, and Can I Edit My Post?",
    "a": "The Community is a set of boards for artists: share cakes, swap tips, talk pricing and ask for help. Tap + New Post to start. Your first post is checked by our team before it goes live. To change a post of yours, open it and tap Edit, then Save Changes. It will say Edited next to your name. Replies can't be edited yet, but you can delete one and write it again.",
    "go": {
     "label": "Open the Community",
@@ -67,7 +67,7 @@
   },
   {
    "id": "data",
-   "q": "Where Is My Data Saved, And Can I Back It Up?",
+   "q": "Where Is My Data Saved, and Can I Back It Up?",
    "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Business Settings under Your Data and keep it somewhere safe.",
    "cat": "start"
   },
@@ -101,7 +101,7 @@
   },
   {
    "id": "piper-friends",
-   "q": "Who Are Dot, Rosie And Penny?",
+   "q": "Who Are Dot, Rosie and Penny?",
    "a": "They are Piper's friends, and they are piping bags too. Dot is the mint one with polka dots and a round tip, and she pipes dots. Rosie is lavender with a gold tip, and she pipes swirls. Penny is yellow, wears glasses and pipes the lettering. You will see them in pictures around the site. Piper, the pink one with the star tip, is the AI helper you talk to.",
    "cat": "piper"
   },
@@ -113,20 +113,20 @@
   },
   {
    "id": "piper-smart",
-   "q": "What Kinds Of Questions Can I Ask Piper?",
+   "q": "What Kinds of Questions Can I Ask Piper?",
    "a": "Three kinds. Ask how to do anything in Dream Cake Builder and she answers from her Quick Answers. Ask a cake question, like how many dowels a three-tier needs, how much buttercream to make or how far ahead to bake, and she gives general cake advice like an experienced decorator. Or ask about running your cake business: Instagram captions, post ideas, how to word a reply to a tricky customer, raising your prices, slow-season ideas or working with event planners, and she gives practical business tips. She is an AI, so treat her numbers as starting points, and for taxes, licenses or contracts she will point you to a local professional.",
    "cat": "piper"
   },
   {
    "id": "piper-voice",
-   "q": "Can I Talk To Piper Instead Of Typing?",
+   "q": "Can I Talk to Piper Instead of Typing?",
    "a": "Yes, where your browser allows it. Open Piper's chat and tap the microphone next to the Ask button, then say your question or what to change on your cake. The first time, your phone asks for permission to use the microphone. If you do not see a microphone, your browser does not support it, so type instead.",
    "cat": "piper"
   },
   {
    "id": "piper-photo",
-   "q": "How Do I Start A Cake From A Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From A Photo card. Piper, our AI helper, reads the picture tier by tier and shows Piper's Cake Notes with what she saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Studio + Orders, 30 with Business, and 5 in your free trial.",
+   "q": "How Do I Start a Cake From a Photo?",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. Piper, our AI helper, reads the picture tier by tier and shows Piper's Cake Notes with what she saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Studio + Orders, 30 with Business, and 5 in your free trial.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -154,7 +154,7 @@
   },
   {
    "id": "ai-packs",
-   "q": "How do I get more toppers or photo builds from Piper?",
+   "q": "How Do I Get More Toppers or Photo Builds From Piper?",
    "a": "Open your Account page and go to Get More Piper. There are three one-time packs: Topper Pack (10 3D toppers, $9), Photo Pack (15 photo builds, $7) and Piper Boost (10 3D toppers, 10 photo builds and 50 Studio questions, $15). Your monthly allowance is used first, then your packs. Packs don't expire on the 1st and last until they're used, while you have a plan. They are for paid plans; in the free trial, pick a plan first.",
    "go": {
     "label": "Open the Decor Tab",
@@ -164,7 +164,7 @@
   },
   {
    "id": "piper-toppers",
-   "q": "How Do I Make A 3D Topper With Piper?",
+   "q": "How Do I Make a 3D Topper With Piper?",
    "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, describe what you want, and she makes a digital 3D topper you can place on your cake design (it is not a physical topper). Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
    "go": {
     "label": "Open the Decor Tab",
@@ -174,7 +174,7 @@
   },
   {
    "id": "piper-pieces",
-   "q": "How Do I Save A Piece Piper Made?",
+   "q": "How Do I Save a Piece Piper Made?",
    "a": "When Piper builds a small custom piece for your cake, open that piece in Decor and use Keep This Piece: give it a name and tap Save To My Decor. It then shows under Piper's Pieces, ready for any cake. Use Manage Saved Pieces there to rename or remove one.",
    "go": {
     "label": "Open the Decor Tab",
@@ -184,7 +184,7 @@
   },
   {
    "id": "piper-doit",
-   "q": "Can Piper Change My Cake For Me?",
+   "q": "Can Piper Change My Cake for Me?",
    "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and she plans the changes together. She cannot place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in her chat and say it out loud. She can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and her friend Rosie helps place it.",
    "cat": "piper",
    "guide": "piper"
@@ -201,7 +201,7 @@
   },
   {
    "id": "studio-start",
-   "q": "How Do I Start A Cake In The Studio?",
+   "q": "How Do I Start a Cake in the Studio?",
    "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost & Pipe for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
    "go": {
     "label": "Open the Studio",
@@ -212,13 +212,13 @@
   },
   {
    "id": "studio-move",
-   "q": "How Do I Turn Or Zoom The Cake?",
+   "q": "How Do I Turn or Zoom the Cake?",
    "a": "Drag on the cake to turn it, and pinch or scroll to zoom. The buttons under the cake jump to set views like Front, Top and Back, and Spin turns it for you. Tap How to Move above the cake for the full list for phones and computers.",
    "cat": "studio"
   },
   {
    "id": "studio-tiers",
-   "q": "How Do I Add, Remove Or Resize Tiers?",
+   "q": "How Do I Add, Remove or Resize Tiers?",
    "a": "In the Studio, open the Tiers tab. Use the plus and minus next to Tiers to add or remove one, or Add Tier on Top and Duplicate Tier. Select a tier in the list, or tap it on the cake, to change its size and shape. Shapes are round, square, sheet, hexagon, heart, petal and oval.",
    "go": {
     "label": "Open the Tiers Tab",
@@ -229,7 +229,7 @@
   },
   {
    "id": "studio-frost",
-   "q": "How Do I Change The Frosting, Borders Or Drip?",
+   "q": "How Do I Change the Frosting, Borders or Drip?",
    "a": "Open the Frost & Pipe tab. Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
    "go": {
     "label": "Open Frost & Pipe",
@@ -240,7 +240,7 @@
   },
   {
    "id": "studio-effects",
-   "q": "What Effects Can I Add To A Tier?",
+   "q": "What Effects Can I Add to a Tier?",
    "a": "The Effects tab has Fault Line (frosting cracked open and packed with sprinkles, pearls or a color), Geode (a cave lined with sugar crystals), Gold Leaf (hand-laid patches of edible gold) and Wafer Bar Wall (chocolate wafer bars around the tier, tied with a ribbon).",
    "go": {
     "label": "Open the Effects Tab",
@@ -250,7 +250,7 @@
   },
   {
    "id": "studio-decor",
-   "q": "How Do I Add Decorations Or A Topper?",
+   "q": "How Do I Add Decorations or a Topper?",
    "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. To move one, tap it on the cake first, then drag it. The edit bar also turns, resizes, copies, groups and deletes it. For your own topper, open the Images tab and use Custom Topper or Charm: upload a picture (a PNG with a clear background is best) or a .glb 3D file and enter its real size. Candles and toppers go on the top tier by themselves.",
    "go": {
     "label": "Open the Decor Tab",
@@ -261,7 +261,7 @@
   },
   {
    "id": "studio-message",
-   "q": "How Do I Put Writing Or A Picture On The Cake?",
+   "q": "How Do I Put Writing or a Picture on the Cake?",
    "a": "For words, open the Writing tab. Piped Message adds piped lettering on the front of a tier or on top of the cake: choose On the Front or On Top, then the lettering style and color. A long message is piped on two or three lines so it stays readable, or tap Add a Line to choose the lines yourself. Name Plaque is there too. For a photo or design, open the Images tab and use Pictures on the Cake.",
    "go": {
     "label": "Open the Writing Tab",
@@ -271,7 +271,7 @@
   },
   {
    "id": "studio-number",
-   "q": "Can I Make A Number Or Letter Cake?",
+   "q": "Can I Make a Number or Letter Cake?",
    "a": "Yes. Choose the number or letter cake type and type up to 3 characters, like 1, 30, 18 or AB. Pick a frosting finish: smooth frosted, cream kisses piped between the layers, or naked with a thin layer of filling.",
    "go": {
     "label": "Open the Tiers Tab",
@@ -281,7 +281,7 @@
   },
   {
    "id": "studio-scene",
-   "q": "How Do I Change The Lighting Or Background?",
+   "q": "How Do I Change the Lighting or Background?",
    "a": "Open the Scene tab. Lighting sets the mood, Saved Scenes keeps your favorite lighting and table so every new cake starts the same way, and Logo Watermark puts your logo faintly behind the cake and in Photo exports. Shine, shadows and brightness are under More Options.",
    "go": {
     "label": "Open the Scene Tab",
@@ -291,7 +291,7 @@
   },
   {
    "id": "studio-layers",
-   "q": "How Do I Undo Something Or Find A Piece On The Cake?",
+   "q": "How Do I Undo Something or Find a Piece on the Cake?",
    "a": "Undo and Redo are at the top of the Studio. The Layers tab lists everything on the cake, top tier first: tap a row to go to it, and use the eye to hide or show it. History there shows every change, newest first, and tapping one takes you back to just before it. Undo is only for changes to the cake on your screen. It does not bring back a cake you deleted from your Cake Box.",
    "go": {
     "label": "Open the Layers Tab",
@@ -301,13 +301,13 @@
   },
   {
    "id": "cake-deleted",
-   "q": "Can I Get Back A Cake I Deleted From My Cake Box?",
+   "q": "Can I Get Back a Cake I Deleted From My Cake Box?",
    "a": "No, deleting a cake from your Cake Box can't be undone, and it goes from your other devices too. Two things can still help: if that cake is still open in the Studio, tap Save to keep it again, and if you attached the design to an order, open that order and the design is still on it.",
    "cat": "studio"
   },
   {
    "id": "studio-fondant",
-   "q": "Can The Studio Do Fondant Ruffles And Drapes?",
+   "q": "Can the Studio Do Fondant Ruffles and Drapes?",
    "a": "Yes. In Frost & Pipe, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
    "go": {
     "label": "Open Frost & Pipe",
@@ -337,7 +337,7 @@
   },
   {
    "id": "studio-3d",
-   "q": "The Studio Shows A Message Instead Of The 3D Cake",
+   "q": "The Studio Shows a Message Instead of the 3D Cake",
    "a": "The Studio draws cakes in 3D, which needs your browser's graphics support (WebGL). Try the latest Chrome, Edge, Safari or Firefox, make sure hardware acceleration is on in your browser settings, and reload the page. If you see a message instead of the cake, tell us your device and browser through the contact form so we can look into it.",
    "cat": "studio"
   },
@@ -353,20 +353,20 @@
   },
   {
    "id": "studio-approve",
-   "q": "How Does My Client Approve A Design?",
+   "q": "How Does My Client Approve a Design?",
    "a": "Send the design link from the Studio. Your client opens it on any phone, turns the cake in 3D and taps Approve Design or Request Changes. They do not need an account, and you are told either way.",
    "cat": "studio",
    "guide": "studio"
   },
   {
    "id": "design-proof",
-   "q": "What Is A Design Proof?",
+   "q": "What Is a Design Proof?",
    "a": "A one-page proof of your Studio design with three views, sizes, colors and your notes. Send it to the customer on their quote, or print it or save it as a PDF. On a quote that has a Studio design, tap Send Design Proof. Approving the quote approves the design, or the customer can ask for changes.",
    "cat": "studio"
   },
   {
    "id": "design-update",
-   "q": "I Changed A Design After I Sent It. What Now?",
+   "q": "I Changed a Design After I Sent It. What Now?",
    "a": "Change the design in the Studio, tap Send at the top, then Review Link to send it again. That updates the same link, so your customer does not need a new one, and they are asked to approve again.",
    "go": {
     "label": "Open the Studio",
@@ -376,7 +376,7 @@
   },
   {
    "id": "new-order",
-   "q": "How Do I Create An Order Or A Quote?",
+   "q": "How Do I Create an Order or a Quote?",
    "a": "In Orders, tap New Order. The form shows one section at a time: Customer, Event, Cake, Payments and Kitchen (prep steps and your private notes). Add the customer, the date, and the cake or other items, then Save. A quote becomes an order when your customer approves it or when you record a payment on it.",
    "go": {
     "label": "Start a New Order",
@@ -387,7 +387,7 @@
   },
   {
    "id": "quote-invoice",
-   "q": "How Do I Send A Quote Or An Invoice?",
+   "q": "How Do I Send a Quote or an Invoice?",
    "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Business Settings under Quotes & invoices.",
    "go": {
     "label": "Open Orders & Quotes",
@@ -398,19 +398,19 @@
   },
   {
    "id": "quote-expire",
-   "q": "My Quote Is About To Expire. Can I Extend It?",
+   "q": "My Quote Is About to Expire. Can I Extend It?",
    "a": "Yes. On an open quote, the Customer Link card has Extend 3 Days. Send Reminder on the same card emails a friendly nudge for a quote, or a payment reminder for an invoice.",
    "cat": "orders"
   },
   {
    "id": "addons",
-   "q": "Can Customers Choose Add-Ons On A Quote?",
+   "q": "Can Customers Choose Add-Ons on a Quote?",
    "a": "Yes. Add Optional Add-Ons to the quote. Your customer ticks the ones they want on their quote link, and you see them at the top of their approval message. Then tap Add Requested Add-Ons To Order.",
    "cat": "orders"
   },
   {
    "id": "rush-fee",
-   "q": "How Do I Add A Rush Fee?",
+   "q": "How Do I Add a Rush Fee?",
    "a": "Under the items on an order, tap Add a Rush Fee and enter the amount. It remembers your last amount, and it reminds you when the event is within 7 days.",
    "cat": "orders"
   },
@@ -422,8 +422,8 @@
   },
   {
    "id": "cancel-order",
-   "q": "How Do I Cancel An Order?",
-   "a": "Open the order and change its Status to Cancelled. You can choose a reason, email the customer a cancellation, and add a note on the invoice. To bring the order back, change the status again. Cancelled orders are left out of your lists and reports. Piper cannot advise on refunds; follow your own policy.",
+   "q": "How Do I Cancel an Order?",
+   "a": "Open the order and change its Status to Cancelled. Pick a reason (if you pick Other, write what happened), and add a private note that only you see. You can email the customer a cancellation and add a note on the invoice. Next time you make a quote for that customer, a Past Cancellations card shows their earlier reasons and notes, and their customer page shows how many times they cancelled. To bring an order back, change the status again. Cancelled orders are left out of your lists and reports. Piper cannot advise on refunds; follow your own policy.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -432,7 +432,7 @@
   },
   {
    "id": "no-show",
-   "q": "What If a Customer Never Picks Up Their Cake?",
+   "q": "What If a Customer Never Picks up Their Cake?",
    "a": "Today asks \"Did These Go Out?\" for any cake whose day has passed. Tap Picked Up if it went out, or Not Yet to text or call them, save a new pickup time, or cancel the order and choose what happens to the money. If a delivery doesn't work out, tap Couldn't Deliver on the Delivery Day list.",
    "go": {
     "label": "Open Today",
@@ -452,7 +452,7 @@
   },
   {
    "id": "order-terms",
-   "q": "Can I Add My Terms And Policies To Quotes?",
+   "q": "Can I Add My Terms and Policies to Quotes?",
    "a": "Yes. In Business Settings, add your policies and terms and turn on Show Order Terms. They show at the end of each quote and invoice as a tap-to-open section, and customers tick a box saying they read them before approving.",
    "go": {
     "label": "Open Business Settings",
@@ -462,7 +462,7 @@
   },
   {
    "id": "wrap-up",
-   "q": "What Should I Do After An Order Is Done?",
+   "q": "What Should I Do After an Order Is Done?",
    "a": "Mark the order Completed and it shows Wrap Up This Order, three quick steps that help bring the next order in: Say Thank You (an email asking how it went and for a photo or review), Add It to Your Portfolio (pick the best photo of the finished cake), and Post It (turn the photo into an Instagram post with a ready caption).",
    "go": {
     "label": "Open Orders & Quotes",
@@ -472,7 +472,7 @@
   },
   {
    "id": "find-fast",
-   "q": "How Do I Find An Order Or Customer Fast?",
+   "q": "How Do I Find an Order or Customer Fast?",
    "a": "Tap Search at the top of the Orders menu (on a computer, press Ctrl K, or Command K on a Mac) and type a name, order number or cake. In Orders, the tabs sort things for you: Requests, Quotes, Booked and Done. Not Sent, Unpaid and All Orders are in the More Lists box.",
    "go": {
     "label": "Open Orders & Quotes",
@@ -510,7 +510,7 @@
   },
   {
    "id": "record-payment",
-   "q": "How Do I Record A Payment?",
+   "q": "How Do I Record a Payment?",
    "a": "Open the order and use Record Payment (it is also under Quick Actions). Enter the amount and how they paid, then save. An Email A Thank-You box lets you send a thank-you with it. Recording a payment on a quote turns it into a confirmed order.",
    "go": {
     "label": "Open Orders & Quotes",
@@ -521,7 +521,7 @@
   },
   {
    "id": "refund-customer",
-   "q": "How do I refund a customer, or give a refund or store credit?",
+   "q": "How Do I Refund a Customer, or Give a Refund or Store Credit?",
    "a": "Open the order and go to the Payments tab. Next to the payment, tap ↩ Refund. Type the amount (it can be part of the payment) and a reason if you like. If they paid online by card, this sends the money back to their card right away and can't be undone. If they paid another way (PayPal, cash, Venmo, Zelle), send it back yourself and this records it so the balance and your totals stay right. Turn on Save It as Store Credit Instead to keep it for their next order (good for 1 year), and tick the email box to let the customer know their refund is on its way. A payment entered by mistake is different: use ✕ Remove on it instead.",
    "go": {
     "label": "Open Orders",
@@ -531,7 +531,7 @@
   },
   {
    "id": "free-cake",
-   "q": "How Do I Record A Cake I Gave Away For Free?",
+   "q": "How Do I Record a Cake I Gave Away for Free?",
    "a": "Open the order, go to Payments and tap Record Payment, then Mark the Rest Complimentary. The balance goes to zero, and the amount you gave away does not count as sales or money received in your Bakery Books reports. If they paid part of it, record that payment first, then mark the rest.",
    "go": {
     "label": "Open Orders & Quotes",
@@ -541,7 +541,7 @@
   },
   {
    "id": "deposit-full",
-   "q": "Can A Customer Pay In Full Instead Of A Deposit?",
+   "q": "Can a Customer Pay in Full Instead of a Deposit?",
    "a": "Yes. On the order, How They Pay lets you choose Deposit + Balance or Pay In Full. With Pay In Full the invoice and the customer link ask for the whole amount at once. A payment plan with more payments is under More Options.",
    "cat": "money"
   },
@@ -587,7 +587,7 @@
   },
   {
    "id": "money",
-   "q": "Can I Track Income, Expenses And Mileage?",
+   "q": "Can I Track Income, Expenses and Mileage?",
    "a": "Yes. The Bakery Books page shows how your cake business is doing: payments received, spending by category and profit for the month, plus files for your bookkeeping. Log mileage and it turns the distance into a cost on your reports. Payments come from what you record on each order. Piper cannot give tax advice, so check with a tax professional about what to claim. Both plans include Bakery Books. Business adds Full Books: Profit & Loss with tax categories, a Schedule C tax worksheet, bills, budgets, bank imports and an accountant download with a QuickBooks import file.",
    "go": {
     "label": "Open Bakery Books",
@@ -597,7 +597,7 @@
   },
   {
    "id": "pricing-help",
-   "q": "How Much Should I Charge For A Cake?",
+   "q": "How Much Should I Charge for a Cake?",
    "a": "Try our free Cake Pricing Calculator at dreamcakebuilder.com/cake-pricing-calculator. Pick your tiers and it works out servings and a price from your per-serving rate, extras and minimum, with a Copy for a Quote button. Piper cannot tell you what to charge, since that depends on your costs and your market.",
    "go": {
     "label": "Open the Pricing Calculator",
@@ -617,7 +617,7 @@
   },
   {
    "id": "flavor-prices",
-   "q": "How Do I Change Flavor Or Filling Prices?",
+   "q": "How Do I Change Flavor or Filling Prices?",
    "a": "In Orders, open Menu Box and go to Build Your Own. The prices for sizes, flavors and fillings on made-to-order cakes are set there. A set cake or treat under Menu Items has its own price for each size under Sizes and Prices.",
    "go": {
     "label": "Open the Menu Box",
@@ -627,7 +627,7 @@
   },
   {
    "id": "item-cost",
-   "q": "Can It Work Out What A Cake Costs Me To Make?",
+   "q": "Can It Work Out What a Cake Costs Me to Make?",
    "a": "Yes. Open a menu item in the Menu Box and use its cost section. Add recipes from your Recipe Box and your supplies, and it shows the total cost, a suggested price, your gross profit and your margin for each size.",
    "go": {
     "label": "Open the Menu Box",
@@ -637,7 +637,7 @@
   },
   {
    "id": "billing",
-   "q": "I Have A Billing Or Refund Question",
+   "q": "I Have a Billing or Refund Question",
    "a": "Piper cannot see or change billing, so please send us a message on the Contact page with the email you sign in with and what happened. We reply by email, usually within 1 business day. You are never charged during your 14 free days.",
    "go": {
     "label": "Send Us a Message",
@@ -653,7 +653,7 @@
   },
   {
    "id": "auto-emails",
-   "q": "Does It Send Reminder Emails For Me?",
+   "q": "Does It Send Reminder Emails for Me?",
    "a": "It can. In Business Settings under Emails, turn on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
    "go": {
     "label": "Open Email Templates",
@@ -663,7 +663,7 @@
   },
   {
    "id": "confirm-details",
-   "q": "How Do I Confirm Pickup Or Delivery Details With My Customer?",
+   "q": "How Do I Confirm Pickup or Delivery Details With My Customer?",
    "a": "A week before the event, your customer can get a Confirm Your Details email. They check the date, time and address, say who to call that day, and add notes like which door to use. They tap Looks Right, or tell you what needs to change. Nothing changes on the order until you change it. You see the answer on the order under Day-Of Details, and Today lists anyone who asked for a change or hasn't answered with 4 days or less to go. It sends by itself when automatic emails are on. To pick how many days before, or turn it off, open Email Templates > Confirm Your Details. You can also send it yourself: on the order, tap Ask to Confirm or Copy Link, or pick it in Text Customer.",
    "go": {
     "label": "Open Orders",
@@ -683,7 +683,7 @@
   },
   {
    "id": "email-templates",
-   "q": "How Do I Change The Wording Of My Emails?",
+   "q": "How Do I Change the Wording of My Emails?",
    "a": "In Orders, open Email Templates. You can switch automatic emails on or off there, and tap any email to change its wording.",
    "go": {
     "label": "Open Email Templates",
@@ -703,7 +703,7 @@
   },
   {
    "id": "text-customer",
-   "q": "Can I text a customer? How do I send a text message to a client?",
+   "q": "Can I Text a Customer? How Do I Send a Text Message to a Client?",
    "a": "Yes, from your own phone, and it's free. Open the order, tap More, then Text Customer (or tap Text at the top of their customer page). Pick a message: Customer Page Link, Quote or Invoice Ready, Payment Due, Confirm Your Details, Pickup or Delivery Reminder, or Write My Own. Change any words you like, then tap Open Messages. Your phone's Messages app opens with their number and the message filled in, so you just tap send. On a computer that can't text, use Copy. On a delivery, the route card also has Call and Text \"On My Way\" buttons. Dream Cake Builder doesn't send texts by itself, and replies come back to your phone, not into Messages.",
    "go": {
     "label": "Open Orders",
@@ -733,7 +733,7 @@
   },
   {
    "id": "import-customers",
-   "q": "Can I Bring In My Existing Customers?",
+   "q": "Can I Bring in My Existing Customers?",
    "a": "Yes. In Orders, open Customers and choose Import Customers, then pick a CSV file from your old software or a spreadsheet. The same window also brings in supplies and recipes: tap the one you want at the top. For past orders, open Orders and choose Import Past Orders. If your old software gives you an order list, the items and the payments as separate files, choose them all together: they are matched up by order number, with the sales tax, delivery, payment dates and payment methods kept. Expired quotes stay quotes, and no emails are sent.",
    "go": {
     "label": "Open Customers",
@@ -744,7 +744,7 @@
   },
   {
    "id": "import-recipes",
-   "q": "Can I Bring In My Recipes, Ingredients Or Past Orders?",
+   "q": "Can I Bring in My Recipes, Ingredients or Past Orders?",
    "a": "Yes, from a spreadsheet saved as a CSV file (in Excel or Google Sheets, use File, then Download or Save As, then CSV). In Orders, open Recipe Box and tap Import Recipes. For recipes, use one row per ingredient with the recipe name repeated on each row. Amounts like 1 1/2 are fine. In the same window you can switch to Customers, Past Orders & Invoices, or Supplies & Ingredients. Check that each column matches, then tap Import.",
    "go": {
     "label": "Open the Recipe Box",
@@ -754,7 +754,7 @@
   },
   {
    "id": "portfolio",
-   "q": "Where Do I Show Off My Cakes And Reviews?",
+   "q": "Where Do I Show Off My Cakes and Reviews?",
    "a": "Open Portfolio & Reviews in Orders. It shows your cakes and what customers say, so new customers trust you and order.",
    "go": {
     "label": "Open Portfolio & Reviews",
@@ -784,7 +784,7 @@
   },
   {
    "id": "production",
-   "q": "What Is The Production Tab?",
+   "q": "What Is the Production Tab?",
    "a": "Production shows one week at a time, with a row for each confirmed order: the cake, the time, pickup or delivery, prep steps you can tick off, payment and notes. Choose which columns show under More Options.",
    "go": {
     "label": "Open Production",
@@ -794,7 +794,7 @@
   },
   {
    "id": "bake-sheet",
-   "q": "What Is The Bake Sheet?",
+   "q": "What Is the Bake Sheet?",
    "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Business Settings.",
    "go": {
     "label": "Open the Bake Sheet",
@@ -804,7 +804,7 @@
   },
   {
    "id": "calendar",
-   "q": "Can I See My Orders On My Phone's Calendar?",
+   "q": "Can I See My Orders on My Phone's Calendar?",
    "a": "Yes. In Business Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there.",
    "go": {
     "label": "Open Business Settings",
@@ -814,7 +814,7 @@
   },
   {
    "id": "calendar-view",
-   "q": "Where Do I See My Orders By Date?",
+   "q": "Where Do I See My Orders by Date?",
    "a": "Open Calendar in Orders. Every quote and order you create shows up on its event date, and Filter & Search narrows it down. If you have no orders yet, the Calendar offers Add Sample Orders so you can see how it looks.",
    "go": {
     "label": "Open the Calendar",
@@ -824,7 +824,7 @@
   },
   {
    "id": "booked-waitlist",
-   "q": "How Do I Stop Taking Orders On A Full Day?",
+   "q": "How Do I Stop Taking Orders on a Full Day?",
    "a": "Open Order Form in Orders, then on the Fields tab tap Edit on Event Date. Under How Many Cakes You Can Take, set Per Day and Per Week. Once a day reaches that number it shows as Booked on your order form, and customers can join the waitlist for that date instead. Leave them blank for no limit. To block a vacation or holiday instead, use Block Off Days on the Calendar.",
    "go": {
     "label": "Open Order Form",
@@ -854,7 +854,7 @@
   },
   {
    "id": "other-apps",
-   "q": "Does It Connect To Etsy, Shopify Or Other Apps?",
+   "q": "Does It Connect to Etsy, Shopify or Other Apps?",
    "a": "It does not connect to Etsy, Shopify or other online shops. It can show your orders on your phone's calendar, make files your bookkeeper can open or bring into QuickBooks, and read expenses from a CSV file your bank gives you.",
    "cat": "setup"
   },
@@ -886,7 +886,7 @@
   },
   {
    "id": "what-to-charge",
-   "q": "What Should I Charge For A Cake?",
+   "q": "What Should I Charge for a Cake?",
    "a": "Open Baker's Tools and use What Should I Charge? at the top. Piper asks five quick questions: the tier sizes and slice size (so she can count servings), what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see a price per serving, the cost per serving, the true cost and a suggested price for the whole cake. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
    "go": {
     "label": "Open Baker's Tools",
@@ -896,7 +896,7 @@
   },
   {
    "id": "bakers-tools",
-   "q": "Are There Calculators For Servings And Pan Sizes?",
+   "q": "Are There Calculators for Servings and Pan Sizes?",
    "a": "Yes, in Baker's Tools. It has a servings calculator by tier size, a serving chart you can show clients, a pan size converter that scales a recipe from one pan to another by volume, a volume-to-weight converter for common ingredients, a quick price estimate for phone calls, and an overheads and pricing calculator. Everything updates as you type.",
    "go": {
     "label": "Open Baker's Tools",
@@ -936,7 +936,7 @@
   },
   {
    "id": "order-form",
-   "q": "How Do I Add The Order Form To My Website?",
+   "q": "How Do I Add the Order Form to My Website?",
    "a": "Open Order Form in the Orders app menu. It gives you a link to share and an embed code you can paste into an Embed or Custom HTML block on your own website. Requests customers send show up in Messages under Order Requests, and you can reply to them there.",
    "go": {
     "label": "Open Order Form",
@@ -958,7 +958,7 @@
   },
   {
    "id": "branding",
-   "q": "How Do I Add My Logo And Brand Colors?",
+   "q": "How Do I Add My Logo and Brand Colors?",
    "a": "Open Branding in Orders and set your Brand Kit once. It flows to your order form, emails and invoices, so your business looks the same everywhere customers see it. Your logo also shows at the top of quotes, invoices and job sheets.",
    "go": {
     "label": "Open Branding",
@@ -978,7 +978,7 @@
   },
   {
    "id": "event-types",
-   "q": "How Do I Add Or Change Event Types?",
+   "q": "How Do I Add or Change Event Types?",
    "a": "Open Event Types in Orders. These are the occasions you bake for, like Birthday or Wedding. Add or remove them, pick a color for your calendar, and drag to change the order.",
    "go": {
     "label": "Open Event Types",
@@ -998,7 +998,7 @@
   },
   {
    "id": "menu-which",
-   "q": "What Is The Difference Between Menu Items And Build Your Own?",
+   "q": "What Is the Difference Between Menu Items and Build Your Own?",
    "a": "Menu Items are set cakes and treats with a photo and a price for each size, and customers pick them as they are. Build Your Own holds the size, flavor and filling lists you use when a customer wants something made just for them. Both are in the Menu Box.",
    "go": {
     "label": "Open the Menu Box",
@@ -1108,7 +1108,7 @@
   },
   {
    "id": "duplicate-customers",
-   "q": "Can I Merge Two Customers Who Are The Same Person?",
+   "q": "Can I Merge Two Customers Who Are the Same Person?",
    "a": "There isn't a merge button yet. To tidy up by hand, open each order under the extra customer, start typing the name in First Name, pick the right customer from the list and save. When the extra customer has no orders left, open it, tap Edit and use Delete Customer.",
    "go": {
     "label": "Open Customers",
@@ -1128,7 +1128,7 @@
   },
   {
    "id": "profit-loss",
-   "q": "How do I see my profit and loss, sales tax, or repeating expenses?",
+   "q": "How Do I See My Profit and Loss, Sales Tax, or Repeating Expenses?",
    "a": "Bakery Books > Reports shows a Profit & Loss for the period you pick (This Month, This or Last Quarter, This or Last Year, All Time or Custom Dates) (income, cost of goods, expenses by tax category, net profit) with Print or PDF, plus Sales Tax Collected by month. Each expense category is matched to a tax category in Bakery Books > Settings > Tax Categories; change any that don't fit. To add a monthly cost like rent or software, tick Repeat Every Month when you add the expense and it adds itself each month. Not tax advice. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1138,7 +1138,7 @@
   },
   {
    "id": "import-expenses",
-   "q": "Can I bring in expenses from my bank, card or QuickBooks?",
+   "q": "Can I Bring in Expenses From My Bank, Card or QuickBooks?",
    "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out. On the Check Before Adding list you can tap Let Piper Tidy This List: she cleans up store names (they are saved as Paid To), picks a category for each row using how you filed the same stores before, and unticks rows that are not business costs, such as transfers, card payments, refunds and things that look personal. Rows she is not sure about are marked. Nothing is added until you tap Add. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1148,7 +1148,7 @@
   },
   {
    "id": "other-income",
-   "q": "How do I record money that isn't from an order, like a class or a tip?",
+   "q": "How Do I Record Money That Isn't From an Order, Like a Class or a Tip?",
    "a": "Go to Bakery Books > Income and add it with a category (set your categories in Bakery Books > Settings). It counts in Money In, your profit, the Profit & Loss and the accountant download. Order payments are still recorded on each order.",
    "cat": "money",
    "go": {
@@ -1158,7 +1158,7 @@
   },
   {
    "id": "bills",
-   "q": "Can I keep track of bills I still need to pay?",
+   "q": "Can I Keep Track of Bills I Still Need to Pay?",
    "a": "Yes. Bakery Books > Bills: add who you owe, the amount and the due date. The Overview shows bills due within 2 weeks. Mark Paid turns a bill into an expense, and a monthly bill adds next month's when you pay it. Bills due within 3 days also show under Needs You on Today. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1168,7 +1168,7 @@
   },
   {
    "id": "who-owes",
-   "q": "How do I see who still owes me money?",
+   "q": "How Do I See Who Still Owes Me Money?",
    "a": "Bakery Books > Reports > Who Owes You lists booked orders with a balance, grouped by Event Passed, Event Within 7 Days and Later. Tap one to open the order and record a payment. Each one with an email has a Remind button that opens a payment reminder email for you to check before it sends.",
    "cat": "money",
    "go": {
@@ -1178,7 +1178,7 @@
   },
   {
    "id": "tax-aside",
-   "q": "How much should I set aside for taxes?",
+   "q": "How Much Should I Set Aside for Taxes?",
    "a": "In Bakery Books > Settings > Tax Set-Aside, enter the percent of profit you want to put away and the Overview shows the amount each month. Piper can't tell you the right percent; ask your tax professional. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1188,7 +1188,7 @@
   },
   {
    "id": "vendors",
-   "q": "Can I see where I spend the most?",
+   "q": "Can I See Where I Spend the Most?",
    "a": "Fill in Paid To when you add an expense or a bill. Bakery Books > Reports > Top Vendors then shows who you spend the most with, and the accountant download includes it. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1198,7 +1198,7 @@
   },
   {
    "id": "edit-expense",
-   "q": "How do I fix or find an expense?",
+   "q": "How Do I Fix or Find an Expense?",
    "a": "On Bakery Books > Expenses, tap the pencil on any expense to change the amount, date, category, who you paid, or add a receipt photo, then Save. The Search All Expenses box looks through every expense you've ever added, not just this month. Under the list, Show Them lists every expense this year that has no receipt photo yet.",
    "cat": "money",
    "go": {
@@ -1208,7 +1208,7 @@
   },
   {
    "id": "budgets",
-   "q": "Can I set a budget for ingredients or other spending?",
+   "q": "Can I Set a Budget for Ingredients or Other Spending?",
    "a": "Yes. Bakery Books > Settings > Monthly Budgets: enter a monthly limit for any category. The Overview and Expenses tabs show a bar for each one, turning orange near the limit and red when you go over. A category that goes over this month shows under Needs You on Today. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1218,7 +1218,7 @@
   },
   {
    "id": "quarterly-tax",
-   "q": "Will it remind me about quarterly taxes?",
+   "q": "Will It Remind Me About Quarterly Taxes?",
    "a": "If you set a Tax Set-Aside percent in Bakery Books > Settings, the Overview shows a reminder 30 days before the usual US quarterly estimated tax dates (April 15, June 15, September 15, January 15) with your set-aside for that stretch. Turn it off with Remind Me Before Quarterly Tax Dates. Piper can't tell you what you owe; ask your tax professional. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1228,7 +1228,7 @@
   },
   {
    "id": "order-profit",
-   "q": "How do I see how much I made on each order?",
+   "q": "How Do I See How Much I Made on Each Order?",
    "a": "Bakery Books > Reports > Profit by Order shows each order's sale minus its item costs, any expense you linked to that order (tap + Link an Order when you add an expense) and its delivery mileage, with the percent kept. The accountant download includes Profit by Order too.",
    "cat": "money",
    "go": {
@@ -1238,7 +1238,7 @@
   },
   {
    "id": "next-30",
-   "q": "How much money will I have over the next month?",
+   "q": "How Much Money Will I Have Over the Next Month?",
    "a": "The Bakery Books Overview shows Next 30 Days for the current month: balances still owed on booked orders coming up, minus unpaid bills and monthly repeating expenses, and what would be left over if everyone pays on time.",
    "cat": "money",
    "go": {
@@ -1248,7 +1248,7 @@
   },
   {
    "id": "bank-match",
-   "q": "Can it match my bank deposits to my orders?",
+   "q": "Can It Match My Bank Deposits to My Orders?",
    "a": "Yes. When you bring in a bank CSV (Bakery Books > Expenses > Bring In Expenses), each deposit is checked: one that matches a payment you already recorded says Already Recorded and stays unticked, and one that matches what a booked order still owes is ticked and picked as a payment on that order. Change the dropdown to Other Income or another order if it guessed wrong. Undo Last Import also removes those payments. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1258,7 +1258,7 @@
   },
   {
    "id": "year-end",
-   "q": "How do I get my books ready at the end of the year?",
+   "q": "How Do I Get My Books Ready at the End of the Year?",
    "a": "From December through March, Bakery Books > Reports shows a Year-End Checklist: add missing receipts, log mileage, clear old bills, collect what's owed, check tax categories and download the package for your accountant. Not tax advice. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1268,7 +1268,7 @@
   },
   {
    "id": "receipt-read",
-   "q": "Can Piper read my receipts?",
+   "q": "Can Piper Read My Receipts?",
    "a": "Yes. On Bakery Books > Expenses, tap Let Piper Read a Receipt and take or pick a photo. Piper, our AI helper, fills in the amount, date, store, what it was and a category, and keeps the photo as the receipt. Check the boxes, then tap Add Expense. Nothing is saved until you do. Each read counts as one of your daily Piper questions. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1278,7 +1278,7 @@
   },
   {
    "id": "books-ask",
-   "q": "Can I ask Piper about my money?",
+   "q": "Can I Ask Piper About My Money?",
    "a": "Yes. Open Bakery Books, then ask Piper things like How much did I make this month? or What did I spend the most on this year? While Bakery Books is open she sees a summary of your own figures to answer from. She won't give tax advice.",
    "cat": "money",
    "go": {
@@ -1288,7 +1288,7 @@
   },
   {
    "id": "tax-by-rate",
-   "q": "How do I see sales tax for each state?",
+   "q": "How Do I See Sales Tax for Each State?",
    "a": "Bakery Books > Reports > Sales Tax by Rate splits the tax you collected by each tax rate in your Settings, so if you name your rates by state (for example Mississippi and Tennessee), each one is ready for its own filing. It's in the Print or PDF report and the accountant download too. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1298,7 +1298,7 @@
   },
   {
    "id": "pay-methods",
-   "q": "How do I see how much came in by Venmo, cash or card?",
+   "q": "How Do I See How Much Came in by Venmo, Cash or Card?",
    "a": "Bakery Books > Reports > Money In by Method totals your payments by method (Cash, Venmo, Zelle, Card and so on) for the period you pick, so you can check them against each app. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1308,7 +1308,7 @@
   },
   {
    "id": "year-compare",
-   "q": "How does this year compare with last year?",
+   "q": "How Does This Year Compare With Last Year?",
    "a": "Bakery Books > Reports shows this year next to last year: profit for each month, plus money in, money out and profit so far compared with the same months last year. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1318,7 +1318,7 @@
   },
   {
    "id": "accountant-link",
-   "q": "How do I share my books with my accountant?",
+   "q": "How Do I Share My Books With My Accountant?",
    "a": "Bakery Books > Reports > Share With My Accountant > Make a View Link. It makes a private, read-only page of your books for the period you picked (Profit & Loss, months, sales tax, expenses, mileage and sales by order number, with no customer names) and copies the link. It stops working after 30 days, or tap Turn Off any time. You can also send the Download for My Accountant package instead. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1328,7 +1328,7 @@
   },
   {
    "id": "accounts",
-   "q": "How do I track what's in my bank, cash and Venmo?",
+   "q": "How Do I Track What's in My Bank, Cash and Venmo?",
    "a": "Bakery Books > Accounts > Add an Account: name it, pick the type (Bank Account, Cash, Payment App, Credit Card or Loan) and enter what's in it today (for a card or loan, what you owe). Under Where Payments Land, pick which account each payment method goes into (Venmo to your Venmo account, and so on). Expenses get a Paid From choice and other income a Went Into choice. Use Move Money Between Accounts for things like Venmo to your bank or paying off the card. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1338,7 +1338,7 @@
   },
   {
    "id": "balance-sheet",
-   "q": "Where is my balance sheet?",
+   "q": "Where Is My Balance Sheet?",
    "a": "Once you add your accounts, Bakery Books > Accounts and Reports show a Balance Sheet: what you have (each account plus what customers owe you), what you owe (cards, loans and unpaid bills), and what the business is worth. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1348,7 +1348,7 @@
   },
   {
    "id": "reconcile",
-   "q": "How do I reconcile my bank account?",
+   "q": "How Do I Reconcile My Bank Account?",
    "a": "Bakery Books > Accounts > Reconcile beside the account. Enter your statement's end date and ending balance (or the balance owed for a card), then tick each item that shows on the statement. When the difference reaches $0.00, tap Finish Reconcile. Anything on the statement that's missing, add first as an expense, income or a payment on its order. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1358,7 +1358,7 @@
   },
   {
    "id": "helpers-1099",
-   "q": "Do I need to send a 1099 to someone I paid?",
+   "q": "Do I Need to Send a 1099 to Someone I Paid?",
    "a": "Bakery Books > Reports > Helpers You Paid lists people you pay for work: anyone you mark as a helper, plus expenses in a Contract Labor category. It flags anyone paid enough that a form 1099-NEC is usually needed ($600 for 2025, $2,000 for 2026), leaving out money sent by card or payment app. Piper can't give tax advice, so check with your tax professional. This is part of Full Books, on the Business plan and in the free trial.",
    "cat": "money",
    "go": {
@@ -1378,7 +1378,7 @@
   },
   {
    "id": "price-shapes",
-   "q": "How Do I Charge More For Square Or Shaped Cakes?",
+   "q": "How Do I Charge More for Square or Shaped Cakes?",
    "a": "Open Build Your Own, tap Edit on your cakes and find the Shapes list (add one if you don't have it). Type a price next to each shape that costs more, like Square +$40 or Heart +$25, and leave Round empty. When you pick that shape for a cake or a tier on an order, the extra is added to the suggested price, once for each tier with that shape. For carved or sculpted cakes, many artists quote each one separately. On quotes and invoices, shape extras stay inside the cake's price so the customer sees one price. To list them separately, open the Shapes list and turn on Show Extras as Their Own Lines on Quotes and Invoices.",
    "go": {
     "label": "Open Build Your Own",
@@ -1418,7 +1418,7 @@
   },
   {
    "id": "moving-in",
-   "q": "How Do I Move In From Another App?",
+   "q": "How Do I Move in From Another App?",
    "a": "You can bring your customers, past orders with their payments, menu, recipes and supplies from a CSV or Excel file. Export each list from your old app, then import in this order: Customers, Menu, Recipes and Supplies, then Past Orders. After each import you get a report, and Undo Import takes it back. Photos don't come across, and no emails are sent. If a file looks different, email support@dreamcakebuilder.com and we'll help.",
    "go": {
     "label": "Open Customers",
@@ -1429,7 +1429,7 @@
   },
   {
    "id": "studio-sheet",
-   "q": "Can I Make A Sheet Cake In The Studio?",
+   "q": "Can I Make a Sheet Cake in the Studio?",
    "a": "Yes. In the Tiers tab, open Shape and choose Sheet. Under Size pick Quarter 9×13, 11×16, Half 12×18 or Full 18×26. It gets a rectangular board, and you can put writing on top from the Writing tab. A sheet can also be the bottom tier with round tiers stacked on it. For a head start, open Themes and tap Sheet Cakes.",
    "go": {
     "label": "Open the Tiers Tab",
@@ -1439,7 +1439,7 @@
   },
   {
    "id": "studio-themes",
-   "q": "Where Are The Ready-Made Cake Designs?",
+   "q": "Where Are the Ready-Made Cake Designs?",
    "a": "Tap Themes at the top of the Studio (on a phone it is at the top of the Tiers tab). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. If your current cake has changes you haven't saved, the Studio asks to save it first.",
    "go": {
     "label": "Open the Studio",
@@ -1449,7 +1449,7 @@
   },
   {
    "id": "studio-template",
-   "q": "How Do I Reuse A Cake For A New Customer?",
+   "q": "How Do I Reuse a Cake for a New Customer?",
    "a": "Open your Cake Box in the Studio, find the cake and choose Use as Template. You get a copy with the same design and flavors. The last customer's name, contact details, date, allergies and notes are left out, and the original cake stays as it was.",
    "go": {
     "label": "Open the Studio",
@@ -1459,7 +1459,7 @@
   },
   {
    "id": "studio-code",
-   "q": "Can I Send A Cake Design To Another Artist?",
+   "q": "Can I Send a Cake Design to Another Artist?",
    "a": "Yes. In the Studio open your Cake Box and tap the button that copies this design's code, then send the code in a message. They paste it into their own Cake Box to open the cake. Customer details are never part of the code. Your own uploaded pictures and 3D toppers may not come along.",
    "go": {
     "label": "Open the Studio",
@@ -1469,7 +1469,7 @@
   },
   {
    "id": "studio-backup",
-   "q": "What Does A Studio Backup Save?",
+   "q": "What Does a Studio Backup Save?",
    "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Business Settings under Your Data.",
    "go": {
     "label": "Open the Studio",
@@ -1479,7 +1479,7 @@
   },
   {
    "id": "cutting-guide",
-   "q": "Is There A Cutting Guide I Can Print For The Venue?",
+   "q": "Is There a Cutting Guide I Can Print for the Venue?",
    "a": "Yes. In the Studio tap Summary, then How to Cut This Cake. Every tier gets a picture, the steps and how many slices it makes, for round, square and sheet tiers. Tap Print to print it or save it as a PDF. Party or wedding slices follow the choice in the Summary.",
    "go": {
     "label": "Open the Studio",
@@ -1489,7 +1489,7 @@
   },
   {
    "id": "order-sheet",
-   "q": "How Do I Print A Cake For My Kitchen?",
+   "q": "How Do I Print a Cake for My Kitchen?",
    "a": "In the Studio tap Summary, then Order Sheet. The PDF lists each tier from the top down with size, frosting, colors, decorations, flavors and fillings, plus allergies in red, estimated batter and frosting, writing and notes. When a design is sent to an order, the same details are in that order's production notes.",
    "go": {
     "label": "Open the Studio",
@@ -1499,7 +1499,7 @@
   },
   {
    "id": "studio-to-order",
-   "q": "How Do I Put My Studio Design On An Order?",
+   "q": "How Do I Put My Studio Design on an Order?",
    "a": "In the Studio tap Send, then Send to Quote. Start a new quote with it, or pick a quote or order the customer already has. The picture, sizes, shapes and kitchen notes go with it, and the suggested price is a starting point you can change. If you change the cake later, send it again to update the same order.",
    "go": {
     "label": "Open the Studio",
@@ -1519,7 +1519,7 @@
   },
   {
    "id": "merge-customers",
-   "q": "How do I merge two customers who are the same person?",
+   "q": "How Do I Merge Two Customers Who Are the Same Person?",
    "a": "Open Customers, tap the customer you want to remove, then tap Edit. At the bottom, tap Merge Into Another Customer and pick the one to keep (people who look like the same person are listed first). All their orders, quotes, store credit, allergies and notes move to the kept customer, anything missing like a phone or address is filled in, and the extra customer is removed. Tap Undo right away if it was a mistake. Their old customer page link stops working; the kept customer's link shows every order.",
    "go": {
     "label": "Open Customers",
@@ -1535,7 +1535,7 @@
   },
   {
    "id": "cakebox-deleted",
-   "q": "Can I Get Back A Cake I Deleted From The Cake Box?",
+   "q": "Can I Get Back a Cake I Deleted From the Cake Box?",
    "a": "A deleted cake can't be brought back, so Delete asks you first. If you saved a Studio backup, restoring it adds back any cakes that are missing without touching your orders. Open the Studio menu to make a backup now, and again before you clear things out. If you sent the cake to an order or a customer link, that copy is still there.",
    "go": {
     "label": "Open the Studio",
@@ -1555,7 +1555,7 @@
   },
   {
    "id": "studio-sketch",
-   "q": "How Do I Draw On My Cake?",
+   "q": "How Do I Draw on My Cake?",
    "a": "Tap Sketch at the bottom of the Studio. Draw right on the cake with your finger, a mouse or an Apple Pencil (the pencil draws and your finger turns the cake). Pick a brush like buttercream, star tip, pearls, rosettes or leaves, and piping stands up off the cake in 3D. You also get layers, an eraser, lasso, mirror, colors and a time-lapse replay. Tap Done to keep it, and Undo takes it back off.",
    "go": {
     "label": "Open the Studio",
@@ -1565,7 +1565,7 @@
   },
   {
    "id": "studio-edit-picture",
-   "q": "Can I Erase Or Paint On A Picture On My Cake?",
+   "q": "Can I Erase or Paint on a Picture on My Cake?",
    "a": "Yes. Tap the picture on the cake, then Edit Picture to erase the background, repair, smudge, blur or paint on it with layers. You can also do it right on the cake in Sketch: the eraser rubs out parts of the picture, and the brush paints on it. This works on edible images, toppers, charms, the board and ribbon. Every change saves a new copy, so Undo brings the old picture back.",
    "go": {
     "label": "Open the Studio",
@@ -1575,13 +1575,43 @@
   },
   {
    "id": "piper-sketch",
-   "q": "Can Piper Build A Cake From My Drawing?",
+   "q": "Can Piper Build a Cake From My Drawing?",
    "a": "Yes. Open Upload Cake Photo, tap Sketch Your Cake and draw the cake on the blank page. Add a few words if you like, such as colors or sizes, then tap Read. Piper shows what she saw tier by tier, and Build This Cake makes it in 3D, ready for you to edit.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
    },
    "cat": "piper"
+  },
+  {
+   "id": "auto-cancel",
+   "q": "Why Was My Quote Cancelled Automatically? Can I Turn That Off?",
+   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Business Settings, then Email Templates, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. Auto-cancel only runs while your Orders app is open on a device.",
+   "go": {
+    "label": "Open Email Templates",
+    "href": "/shop#emails"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "win-back",
+   "q": "What Is the Win-Back Email?",
+   "a": "Win-Back is an automatic email that goes out a week after you cancel an order, inviting the customer to book again. It is off until you turn it on in Business Settings, then Email Templates, Win-Back. It is skipped when the reason was something outside the customer's control.",
+   "go": {
+    "label": "Open Email Templates",
+    "href": "/shop#emails"
+   },
+   "cat": "customers"
+  },
+  {
+   "id": "same-address",
+   "q": "Can Customers Use the Same Address for Delivery?",
+   "a": "Yes. On your order form, when a customer picks Delivery, they can tick Same as My Address Above to copy the address they already typed into the delivery address. Unticking it lets them type a different one. The first address is used for invoicing.",
+   "go": {
+    "label": "Open Order Form",
+    "href": "/shop#reqform"
+   },
+   "cat": "orders"
   }
  ]
 }

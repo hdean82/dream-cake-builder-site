@@ -3,6 +3,29 @@
 // address text only. Light per-visitor limit + short-text guard keep the free daily allowance safe.
 const KEY = Deno.env.get("GEOAPIFY_KEY") || "";
 const hits = new Map<string, number[]>();
+// Bias toward the cake artist's area (Dec 20): the shop's pickup address is read on the server and only its
+// coordinates are used, never sent back, so a private address stays private.
+const SB_URL = Deno.env.get("SUPABASE_URL") || "";
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const near = new Map<string, { at: number; ll: string }>();
+async function shopLL(slug: string): Promise<string> {
+  if (!slug || !/^[a-z0-9-]{2,60}$/.test(slug) || !SB_URL || !SB_KEY) return "";
+  const c = near.get(slug);
+  if (c && Date.now() - c.at < 6 * 3600e3) return c.ll;
+  let ll = "";
+  try {
+    const r = await fetch(SB_URL + "/rest/v1/shop_businesses?select=pickup_address&slug=eq." + encodeURIComponent(slug), { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+    const a = r.ok ? String(((await r.json())[0] || {}).pickup_address || "").trim() : "";
+    if (a.length > 4) {
+      const g = await fetch("https://api.geoapify.com/v1/geocode/search?format=json&limit=1&filter=countrycode:us&text=" + encodeURIComponent(a) + "&apiKey=" + encodeURIComponent(KEY));
+      const x = g.ok ? ((await g.json()).results || [])[0] : null;
+      if (x && isFinite(x.lon) && isFinite(x.lat)) ll = (+x.lon).toFixed(3) + "," + (+x.lat).toFixed(3);
+    }
+  } catch (_e) { /* no bias */ }
+  if (near.size > 2000) near.clear();
+  near.set(slug, { at: Date.now(), ll });
+  return ll;
+}
 let daily = { day: "", n: 0 };
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET,OPTIONS" };
 const out = (s: number, d: unknown) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -22,7 +45,8 @@ Deno.serve(async (req) => {
   if (daily.day !== day) daily = { day, n: 0 };
   if (++daily.n > 2500) return out(200, { items: [] }); // stay under Geoapify's free 3,000/day
   try {
-    const u = "https://api.geoapify.com/v1/geocode/autocomplete?format=json&limit=5&lang=en&filter=countrycode:us&text=" + encodeURIComponent(q) + "&apiKey=" + encodeURIComponent(KEY);
+    const ll = await shopLL((new URL(req.url).searchParams.get("shop") || "").toLowerCase());
+    const u = "https://api.geoapify.com/v1/geocode/autocomplete?format=json&limit=5&lang=en&filter=countrycode:us" + (ll ? "&bias=proximity:" + ll : "") + "&text=" + encodeURIComponent(q) + "&apiKey=" + encodeURIComponent(KEY);
     const r = await fetch(u);
     if (!r.ok) return out(200, { items: [] });
     const j = await r.json();

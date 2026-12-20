@@ -36,7 +36,7 @@ textarea{min-height:80px;resize:vertical}
 .btn[disabled]{opacity:.6;cursor:default}
 .err{color:#b3261e;font-size:14px;margin:8px 0 0}
 .sum{font-size:14px;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,#fff)}
-.empty{color:var(--muted)}
+.empty{background:#fff;border:1px dashed var(--line,#ead7df);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink,#4b103d);font-size:17px;margin-bottom:4px}
 .brand{margin:26px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}.brand a{color:inherit}
 </style>
 </head>
@@ -113,7 +113,7 @@ function draw(){
 }
 const hw0=()=>{const k=I.kinds[S.kind]||{};return k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit'};
 const brand=()=>`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
-(async()=>{if(!slug){app.innerHTML='<p class="empty">This booking link is missing its shop name.</p>';return}
+(async()=>{if(!slug){app.innerHTML='<p class="empty"><b>Link Not Found</b>Please check the link your cake artist sent you.</p>';return}
  try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
  if(!I){app.innerHTML='<h1>Booking Is Closed</h1><p class="lead">This shop isn\'t taking tasting or consultation bookings online right now.</p><p class="fine">Want a tasting? Ask About a Tasting in your cake request and the artist will reply by email.</p>'+(slug?'<p><a class="btn primary" href="request.html?shop='+encodeURIComponent(slug)+'">Ask About a Tasting</a></p>':'')+brand();return}
  document.title='Book With '+I.business;look(I.look);draw()})();
