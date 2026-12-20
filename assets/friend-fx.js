@@ -4,6 +4,33 @@ var FX={"piper": "<svg class=\"ffx\" viewBox=\"0 0 100 34\" aria-hidden=\"true\"
 var n=0,seen=new WeakSet();
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function key(src){var m=/friends\/3d\/(piper|dot|rosie|penny)_(still|big)\.webp/.exec(src||'');return m&&m[1]}
+/* Real 3D piping (owner, Dec 20): each friend pipes her own frosting once (made in Blender, tools/friends-3d),
+   then loops a squish-and-hop on it. Pictures: <k>_pipe.webp (plays once), <k>_idle.webp (loops), <k>_rest.webp (reduced motion).
+   META: picture size, the friend's left/top/width inside it at rest, and how long the piping plays. */
+var META={"piper":{"w":219,"h":366,"L":35.6,"T":81.8,"W":160,"ms":4399},"dot":{"w":192,"h":388,"L":19.5,"T":77.1,"W":160,"ms":4399},"rosie":{"w":248,"h":411,"L":38.4,"T":81.0,"W":160,"ms":4399},"penny":{"w":320,"h":374,"L":139.0,"T":76.0,"W":160,"ms":4399}};
+var AV='?v=1', BASE3='/assets/friends/3d/';
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);e.target.__go&&e.target.__go()}})},{rootMargin:'200px'}):null;
+function anim(img,k){
+  var m=META[k], p=img.parentNode; if(!m||!p)return false;
+  if(getComputedStyle(p).position==='static')p.style.position='relative';
+  var ar=img.naturalWidth/img.naturalHeight||0.6, bw=img.offsetWidth, bh=img.offsetHeight, cw=Math.min(bw,bh*ar), ch=cw/ar;
+  var cl=img.offsetLeft+(bw-cw)/2, ct=img.offsetTop+(bh-ch)/2, s=cw/m.W;
+  var w=document.createElement('span'); w.className='ffx-wrap ffx-3d'; w.setAttribute('data-for',k); w.setAttribute('aria-hidden','true');
+  w.style.cssText='position:absolute;pointer-events:none;visibility:hidden;left:'+(cl-m.L*s)+'px;top:'+(ct-m.T*s)+'px;width:'+(m.w*s)+'px;height:'+(m.h*s)+'px;z-index:1';
+  var a=document.createElement('img'); a.alt=''; a.decoding='async'; a.style.cssText='display:block;width:100%;height:100%;max-width:none';
+  w.appendChild(a); p.appendChild(w);
+  var below=(ct-m.T*s+m.h*s)-(ct+ch);
+  if(below>0&&covers(w,document.body)&&!/absolute|fixed/.test(getComputedStyle(img).position)){
+    img.style.marginBottom=((parseFloat(getComputedStyle(img).marginBottom)||0)+below)+'px';
+    w.style.left=(img.offsetLeft+(img.offsetWidth-cw)/2-m.L*s)+'px'; w.style.top=(img.offsetTop+(img.offsetHeight-ch)/2-m.T*s)+'px';
+  }
+  a.onload=function(){ if(w.style.visibility==='hidden'){ w.style.visibility='visible'; img.style.opacity='0';
+      if(!reduce)setTimeout(function(){var b=new Image();b.onload=function(){a.src=b.src};b.src=BASE3+k+'_idle.webp'+AV},m.ms);} };
+  a.onerror=function(){w.remove()};
+  img.__go=function(){a.src=BASE3+k+(reduce?'_rest':'_pipe')+'.webp'+AV};
+  if(io)io.observe(img);else img.__go();
+  return true;
+}
 function covers(w,root){
   var r=w.getBoundingClientRect(),T=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),t,g,i,q,L;
   while(t=T.nextNode()){if(!t.textContent.trim()||w.contains(t)||t.parentNode.closest('script,style,header,nav,dialog'))continue;g=document.createRange();g.selectNodeContents(t);L=g.getClientRects();
@@ -13,6 +40,7 @@ function add(img){
   if(seen.has(img))return; var k=key(img.getAttribute('src')); if(!k)return;
   var h=img.getBoundingClientRect().height; if(!img.complete||h<44)return; seen.add(img);
   var p=img.parentNode; if(!p||p.querySelector&&p.querySelector(':scope>.ffx-wrap[data-for="'+k+'"]'))return;
+  if(!/_big\.webp/.test(img.getAttribute('src')||'')&&anim(img,k))return;
   if(getComputedStyle(p).position==='static')p.style.position='relative';
   var ar=img.naturalWidth/img.naturalHeight||0.6, bw=img.offsetWidth, bh=img.offsetHeight, cw=Math.min(bw,bh*ar), ch=cw/ar;
   var w=document.createElement('span'); w.className='ffx-wrap'; w.setAttribute('data-for',k); w.setAttribute('aria-hidden','true');
