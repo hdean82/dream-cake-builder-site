@@ -50,20 +50,20 @@
 <body class="custpage">
 <header class="site-head">
  <div class="head-in">
-  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="index.html">Home</a>
-   <a href="index.html#how-it-works">How It Works</a>
-   <a href="studio.html">Studio</a>
-   <a href="shop.html#orders" data-team>Orders</a>
-   <a href="shop.html#calendar" data-team>Calendar</a>
-   <a href="contact.html">Contact</a>
-   <a href="account.html" data-acct>Sign In</a>
+   <a href="/">Home</a>
+   <a href="/#how-it-works">How It Works</a>
+   <a href="/studio">Studio</a>
+   <a href="/shop#orders" data-team>Orders</a>
+   <a href="/shop#calendar" data-team>Calendar</a>
+   <a href="/contact">Contact</a>
+   <a href="/account" data-acct>Sign In</a>
    <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Email News</a></div>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Email News</a></div>
   </details>
  </div>
 </header>
@@ -71,9 +71,9 @@
 <main class="band"><div class="pf-wrap" id="app"><p class="muted" style="padding:20px 0">Loading the gallery…</p></div></main>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button type="button" id="lbX" aria-label="Close">✕</button><img id="lbImg" alt=""></div>
 
-<footer class="site-foot"><div class="foot-in"><span>Gallery powered by <a href="index.html">Dream Cake Builder</a>.</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<footer class="site-foot"><div class="foot-in"><span>Gallery powered by <a href="/">Dream Cake Builder</a>.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 
-<script src="assets/dcb-site.js?v=m126" defer></script>
+<script src="assets/dcb-site.js?v=m127" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -85,7 +85,7 @@ const params=new URLSearchParams(location.search.slice(1)||location.hash.slice(1
 const slug=(params.get('shop')||'').trim().toLowerCase();
 let P=null,urls={},filter='',RV=[];
 
-function msg(title,text,req){app.innerHTML=`<div class="empty"><div class="big">${esc(title)}</div><p>${esc(text)}</p><p style="margin-top:14px">${req&&slug?`<a class="btn primary" href="request.html?shop=${encodeURIComponent(slug)}">Request a Cake</a>`:`<a href="index.html">Go to Dream Cake Builder</a>`}</p></div>`}
+function msg(title,text,req){app.innerHTML=`<div class="empty"><div class="big">${esc(title)}</div><p>${esc(text)}</p><p style="margin-top:14px">${req&&slug?`<a class="btn primary" href="/request?shop=${encodeURIComponent(slug)}">Request a Cake</a>`:`<a href="/">Go to Dream Cake Builder</a>`}</p></div>`}
 function draw(){
  const events=[...new Set(P.items.map(x=>x.event).filter(Boolean))];
  const shown=P.items.filter(x=>!filter||x.event===filter);

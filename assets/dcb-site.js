@@ -1,3 +1,5 @@
+/* Clean page addresses: index.html -> /, contact.html#x -> /contact#x (the host 308-redirects .html). */
+function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h))return h;h=h.replace(/^\/?index\.html/,'/').replace(/\.html(?=[?#]|$)/,'');return h.startsWith('/')?h.replace(/^\/\/+/,'/'):'/'+h}
 /* Dream Cake Builder — shared site script: menu, image fallback, waitlist form */
 {
   // team devices (unlocked at /team?key=…) also see the Orders links
@@ -66,7 +68,7 @@
 
   // load the next page early when someone points at a link, so it opens instantly
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && !document.querySelector('script[type=speculationrules]')) {
-    const light = ['/', '/index.html', '/contact.html', '/privacy.html'];
+    const light = ['/', '/index.html', '/contact.html', '/privacy.html', '/contact', '/privacy'];
     const rules = document.createElement('script');
     rules.type = 'speculationrules';
     rules.textContent = JSON.stringify({
@@ -311,7 +313,7 @@
 .dcb-priv .pp small{padding:6px 12px 4px;color:#8a6a80;font-size:12px}
 .menu-panel .dcb-privm,.dcb-menu-panel .dcb-privm{border-top:1px dashed #e3a8c7;margin-top:6px;padding-top:6px;display:flex;flex-direction:column}.dcb-privm small{color:#9a1b5f;font-weight:600;padding:6px 0;font-size:12.5px}`;
     document.head.appendChild(st);
-    const html = LINKS.map(([h, l]) => `<a href="${h}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}</a>`).join('');
+    const html = LINKS.map(([h, l]) => `<a href="${dcbClean(h)}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}</a>`).join('');
     const nav = document.querySelector('.site-nav');
     if (nav) {
       const d = document.createElement('details'); d.className = 'dcb-priv';
@@ -581,8 +583,8 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       if (p.dataset.app === '1') return;
       // The same app menu on every page, so it looks and works the same everywhere.
       const keep = [...p.querySelectorAll('.mp-tour, .dcb-privm, .dcb-out')];
-      p.innerHTML = MENU.map(([sec, links]) => (sec ? `<div class="mp-sec dcb-ms">${sec}</div>` : '') + links.map(([h, l]) => `<a href="${h}"${h === 'studio.html' ? ' class="dcb-studiobtn"' : ''}${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
-      const st = p.querySelector('a[href="studio.html"]');
+      p.innerHTML = MENU.map(([sec, links]) => (sec ? `<div class="mp-sec dcb-ms">${sec}</div>` : '') + links.map(([h, l]) => `<a href="${dcbClean(h)}"${h === 'studio.html' ? ' class="dcb-studiobtn"' : ''}${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
+      const st = p.querySelector('a.dcb-studiobtn');
       keep.forEach(k => { if (k.classList.contains('mp-tour')) { if (st) st.after(k); } else p.appendChild(k); });
       p.dataset.app = '1';
     });
@@ -591,7 +593,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       if (n.dataset.app === '1') return;
       // One way into the app: My Bake Shop. Everything else lives in its sidebar.
       const inApp = /shop(\.html)?$/.test(location.pathname);
-      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="shop.html#today"${inApp ? ' aria-current="page"' : ''}>🧁 My Bake Shop</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${h}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>🧁 My Bake Shop</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
       n.dataset.app = '1';
     });
     const mb = document.getElementById('mbar');
@@ -641,31 +643,31 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     [/#requests|requests?$/i, 'inbox'], [/#messages/, 'chat'], [/#reqform|order form/i, 'form'], [/studio\.html|^studio$/i, 'cube'],
     [/#website/, 'globe'], [/portfolio/i, 'pic'], [/#bake/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
     [/#money/, 'coin'], [/#lists/, 'list'], [/#preferences|#events/, 'gear'], [/#events/, 'tag'], [/#emails/, 'mail'],
-    [/account\.html|my account|sign in/i, 'signin'], [/community/i, 'people'], [/#help/, 'help'], [/#tools/, 'whisk'],
+    [/^account\b|account\.html|my account|sign in/i, 'signin'], [/community/i, 'people'], [/#help/, 'help'], [/#tools/, 'whisk'],
     [/how-it-works/, 'help'], [/launch-list|waitlist|beta/i, 'star'], [/contact/i, 'mail'], [/privacy/i, 'shield'], [/terms/i, 'doc'],
-    [/pricing/i, 'tag'], [/queue|board|admin/i, 'list'], [/index\.html$|^\/?$|home/i, 'home'],
+    [/pricing/i, 'tag'], [/queue|board|admin/i, 'list'], [/index\.html$|^index$|^\/?$|home/i, 'home'],
   ];
   const pick = a => {
-    const h = (a.getAttribute('href') || '').replace(/^\//, ''), t = a.textContent.trim();
+    const h = (a.getAttribute('href') || '').replace(/^\//, '').replace(/\.html(?=[?#]|$)/, ''), t = a.textContent.trim();
     if (/#events/.test(h)) return IC.tag;
     for (const [re, k] of RULES) if (re.test(h) || re.test(t)) return IC[k];
     return a.closest('.dcb-privm') ? IC.lock : IC.doc;
   };
   // Signed-out menus get the same sections as the app.
-  const GROUPS = [['Explore', /^(index\.html)?$|everything|how-it-works|#piper|studio|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
+  const GROUPS = [['Explore', /^(index(\.html)?)?$|everything|how-it-works|#piper|studio|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
   // Every public page, so the menu is the same on every page (owner, Dec 14: the menu didn't list all the pages). Pages a page already lists keep its own wording.
   const PUBLIC = [['index.html', 'Home'], ['index.html#everything', 'Everything It Does'], ['index.html#how-it-works', 'How It Works'], ['studio.html', 'Studio'],
     ['cake-pricing-calculator.html', 'Cake Pricing Calculator'], ['cake-deposit-policy.html', 'Cake Deposit Policies'],
     ['community.html', 'Community'], ['story.html', 'Share Your Story'],
     ['account.html', 'Sign In'], ['beta', 'Start Your 14 Days Free'], ['beta-board.html', 'Feedback Board'], ['find-orders.html', 'Find My Cake Orders'], ['index.html#launch-list', 'Get Email News'],
     ['help.html', 'Help'], ['contact.html', 'Contact'], ['status.html', 'Status'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms']];
-  const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; return h === '' ? 'index.html' : h; };
+  const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; if (h === '' ) return 'index.html'; if (/^#/.test(h)) return 'index.html' + h; if (!/\.html(?=#|$)/.test(h) && !/^beta(#|$)/.test(h) && /^[a-z0-9-]+(#|$)/.test(h)) h = h.replace(/^([a-z0-9-]+)/, '$1.html'); return h; };
   const group = p => {
     if (p.dataset.app === '1' || p.dataset.grp === '1' || p.querySelector('.mp-sec')) return;
     const links = [...p.children].filter(a => a.tagName === 'A' && !a.matches('.mpbeta,.dcb-out'));
     if (links.length < 3) return;
     const have = new Set(links.map(a => norm(a.getAttribute('href')))), onHome = /^\/(index\.html)?$/.test(location.pathname);
-    const extra = PUBLIC.filter(([h]) => !have.has(h) && !(h === 'beta' && p.querySelector('.mpbeta'))).map(([h, t]) => { const a = document.createElement('a'); a.href = onHome && h.startsWith('index.html#') ? h.slice(10) : '/' + h; a.textContent = t; return a; });
+    const extra = PUBLIC.filter(([h]) => !have.has(h) && !(h === 'beta' && p.querySelector('.mpbeta'))).map(([h, t]) => { const a = document.createElement('a'); a.href = onHome && h.startsWith('index.html#') ? h.slice(10) : dcbClean(h); a.textContent = t; return a; });
     const all = links.concat(extra), used = new Set(), frag = document.createDocumentFragment();
     GROUPS.forEach(([name, re]) => {
       const rank = a => { const i = PUBLIC.findIndex(([h]) => h === norm(a.getAttribute('href'))); return i < 0 ? 99 : i; };

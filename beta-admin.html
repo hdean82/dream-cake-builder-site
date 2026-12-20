@@ -83,20 +83,20 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
 <body>
 <header class="site-head">
  <div class="head-in">
-  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="index.html">Home</a>
-   <a href="index.html#how-it-works">How It Works</a>
-   <a href="studio.html">Studio</a>
-   <a href="shop.html#orders" data-team>Orders</a>
-   <a href="shop.html#calendar" data-team>Calendar</a>
-   <a href="contact.html">Contact</a>
-   <a href="account.html" data-acct>Sign In</a>
+   <a href="/">Home</a>
+   <a href="/#how-it-works">How It Works</a>
+   <a href="/studio">Studio</a>
+   <a href="/shop#orders" data-team>Orders</a>
+   <a href="/shop#calendar" data-team>Calendar</a>
+   <a href="/contact">Contact</a>
+   <a href="/account" data-acct>Sign In</a>
    <a class="btn primary sm cta" href="beta#apply">★ Start Your 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Launch News</a></div>
   </details>
  </div>
 </header>
@@ -125,7 +125,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    <div class="it"><div class="top"><b>Launch Checklist</b><span class="m" id="lnScore"></span></div><div class="lbar"><i id="lnBar"></i></div><p class="m" style="margin:0">What should be ready before inviting more artists. Most items check themselves; tick the others when they're done.</p></div>
    <div id="lLaunch"></div></section>
   <section data-p="stories" hidden>
-   <div class="it"><div class="top"><b>Artist Stories</b></div><p class="m" style="margin:0">Stories artists send from <a href="story.html">Share Your Story</a>. Approve one and it shows on the home page under Real Artists. Real Cakes. Real Sweet Results. Lower numbers show first.</p></div>
+   <div class="it"><div class="top"><b>Artist Stories</b></div><p class="m" style="margin:0">Stories artists send from <a href="/story">Share Your Story</a>. Approve one and it shows on the home page under Real Artists. Real Cakes. Real Sweet Results. Lower numbers show first.</p></div>
    <div id="lStories"></div></section>
   <section data-p="health" hidden>
    <div class="it"><div class="top"><b>Site Health</b><button class="btn sm primary" id="hRun" type="button">▶ Run Checks Now</button></div><p class="m" style="margin:0">Automatic checks: a daily database and security check, a weekly walk-through with the Health Check Robots, and a weekly real-browser test. You get an email only when something fails.</p><p class="m" id="hMsg" style="margin:4px 0 0"></p></div>
@@ -244,10 +244,10 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
    await stories()}catch(x){err(esc(x.message));b.disabled=false}});
  document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.ssort)return;try{await srest(`/rest/v1/artist_stories?id=eq.${t.dataset.ssort}`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({sort:+t.value||100})})}catch(x){err(esc(x.message))}});
  const showTab=t=>{const b=document.querySelector(`.tabs2 [data-t="${t}"]`);if(b)b.click()};
- (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();stories();if(location.hash==='#stories')showTab('stories');if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="account.html?next=/beta-admin">Sign in</a>')}})();
+ (async()=>{try{const s=await DCBAuth.session();if(!s||!s.access_token){err('Sign in with the owner account first. <a href="/account?next=/beta-admin">Sign in</a>');return}tok=s.access_token;load().then(()=>{notices();health();launch();stories();if(location.hash==='#stories')showTab('stories');if(location.hash==='#notices')showTab('notices');if(location.hash==='#health')showTab('health');if(location.hash==='#launch')showTab('launch')})}catch(e){err('Sign in with the owner account first. <a href="/account?next=/beta-admin">Sign in</a>')}})();
 })();
 </script>
-<script src="assets/dcb-site.js?v=m126" defer></script>
+<script src="assets/dcb-site.js?v=m127" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=75">
 </body>
 </html>

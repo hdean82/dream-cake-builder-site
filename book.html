@@ -115,7 +115,7 @@ const hw0=()=>{const k=I.kinds[S.kind]||{};return k.how==='pickup'?'pickup':k.ho
 const brand=()=>`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
 (async()=>{if(!slug){app.innerHTML='<p class="empty"><b>Link Not Found</b>Please check the link your cake artist sent you.</p>';return}
  try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
- if(!I){app.innerHTML='<h1>Booking Is Closed</h1><p class="lead">This shop isn\'t taking tasting or consultation bookings online right now.</p><p class="fine">Want a tasting? Ask About a Tasting in your cake request and the artist will reply by email.</p>'+(slug?'<p><a class="btn primary" href="request.html?shop='+encodeURIComponent(slug)+'">Ask About a Tasting</a></p>':'')+brand();return}
+ if(!I){app.innerHTML='<h1>Booking Is Closed</h1><p class="lead">This shop isn\'t taking tasting or consultation bookings online right now.</p><p class="fine">Want a tasting? Ask About a Tasting in your cake request and the artist will reply by email.</p>'+(slug?'<p><a class="btn primary" href="/request?shop='+encodeURIComponent(slug)+'">Ask About a Tasting</a></p>':'')+brand();return}
  document.title='Book With '+I.business;look(I.look);draw()})();
 })();
 </script>

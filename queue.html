@@ -63,20 +63,20 @@
 <body>
 <header class="site-head">
  <div class="head-in">
-  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="index.html">Home</a>
-   <a href="index.html#how-it-works">How It Works</a>
-   <a href="studio.html">Studio</a>
-   <a href="shop.html#orders" data-team>Orders</a>
-   <a href="shop.html#calendar" data-team>Calendar</a>
-   <a href="contact.html">Contact</a>
-   <a href="account.html" data-acct>Sign In</a>
+   <a href="/">Home</a>
+   <a href="/#how-it-works">How It Works</a>
+   <a href="/studio">Studio</a>
+   <a href="/shop#orders" data-team>Orders</a>
+   <a href="/shop#calendar" data-team>Calendar</a>
+   <a href="/contact">Contact</a>
+   <a href="/account" data-acct>Sign In</a>
    <a class="btn primary sm cta" href="beta#apply">★ Start Your 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Launch News</a></div>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Launch News</a></div>
   </details>
  </div>
 </header>
@@ -85,14 +85,14 @@
 <div class="toast" id="toast" role="status"></div>
 <footer class="site-foot">
  <div class="foot-in">
-  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made for creative cake artists.</span>
-  <nav aria-label="Footer"><a href="studio.html">Studio</a><a href="help.html">Help</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="/free-trial">Free Trial</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/help">Help</a><a data-team href="/shop#orders">Orders</a><a href="/contact">Contact</a><a href="/free-trial">Free Trial</a><a href="/cake-deposit-policy">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
   <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m126" defer></script>
+<script src="assets/dcb-site.js?v=m127" defer></script>
 <script>
 (()=>{
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -105,7 +105,7 @@ let Q='',S=null,ITEMS=[],SET=null,URLS={},TAB='queued',NEW={lane:'auto',priority
 async function tok(){S=await DCBAuth.session();return S&&S.access_token}
 async function req(path,{method='GET',body,prefer}={}){const t=await tok();const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch{}if(!r.ok)throw new Error((d&&d.message)||'Something went wrong');return d}
 async function sign(paths){paths=paths.filter(p=>p&&!URLS[p]);if(!paths.length)return;const t=await tok();const r=await fetch(SB+'/storage/v1/object/sign/dev-queue',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:7200,paths})}).catch(()=>null);if(r&&r.ok)(await r.json()).forEach(x=>{if(x.signedURL)URLS[x.path]=SB+'/storage/v1'+x.signedURL})}
-async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>Sign in with the owner account to see the queue.</p><a class="btn primary" href="account.html?next=queue.html">Sign In</a></div>`;return}
+async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>Sign in with the owner account to see the queue.</p><a class="btn primary" href="/account?next=queue.html">Sign In</a></div>`;return}
  let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:{}})===true}catch{}
  if(!adm){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>`;return}
  shell();await load()}

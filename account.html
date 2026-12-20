@@ -42,20 +42,20 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <body>
 <header class="site-head">
  <div class="head-in">
-  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="index.html">Home</a>
-   <a href="index.html#how-it-works">How It Works</a>
-   <a href="studio.html">Studio</a>
-   <a href="shop.html#orders" data-team>Orders</a>
-   <a href="shop.html#calendar" data-team>Calendar</a>
-   <a href="contact.html">Contact</a>
-   <a href="account.html" data-acct aria-current="page">Sign In</a>
+   <a href="/">Home</a>
+   <a href="/#how-it-works">How It Works</a>
+   <a href="/studio">Studio</a>
+   <a href="/shop#orders" data-team>Orders</a>
+   <a href="/shop#calendar" data-team>Calendar</a>
+   <a href="/contact">Contact</a>
+   <a href="/account" data-acct aria-current="page">Sign In</a>
    <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct aria-current="page">Sign In</a><a href="index.html#launch-list">Get Email News</a></div>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct aria-current="page">Sign In</a><a href="/#launch-list">Get Email News</a></div>
   </details>
  </div>
 </header>
@@ -64,9 +64,9 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 
 <footer class="site-foot">
  <div class="foot-in">
-  <a class="brand" href="index.html"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made for creative cake artists.</span>
-  <nav aria-label="Footer"><a href="studio.html">Studio</a><a href="help.html">Help</a><a data-team href="shop.html#orders">Orders</a><a href="contact.html">Contact</a><a href="/free-trial">Free Trial</a><a href="cake-deposit-policy.html">Guides</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/help">Help</a><a data-team href="/shop#orders">Orders</a><a href="/contact">Contact</a><a href="/free-trial">Free Trial</a><a href="/cake-deposit-policy">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
   <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
@@ -74,7 +74,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=13" defer></script>
-<script src="assets/dcb-site.js?v=m126" defer></script>
+<script src="assets/dcb-site.js?v=m127" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -112,7 +112,7 @@ async function signedIn(s,st){
  $('accWrap').classList.add('wide2');
  app.innerHTML=`<span class="eyebrow">Your account</span><h1>Account Settings</h1><div class="who"><span class="avatar">${esc((name||email)[0].toUpperCase())}</span><span><b>${esc(name||email)}</b><span id="fbWho"></span><span class="muted" style="font-size:13px">${esc(name?email:'Signed in on this device')}</span></span></div>
  <div class="access" id="acc"><div><span>Checking your access…</span></div></div>
- <div class="go"><a class="btn primary" href="studio.html">Open The Studio</a><a class="btn" data-team href="shop.html#calendar">Open Orders</a></div>
+ <div class="go"><a class="btn primary" href="/studio">Open The Studio</a><a class="btn" data-team href="/shop#calendar">Open Orders</a></div>
  <button class="btn wide" data-out style="margin-top:10px">Sign Out</button>`;
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
  <div class="card" id="billingPanel" hidden></div>
@@ -131,7 +131,7 @@ async function signedIn(s,st){
   <form id="pfDelete" novalidate><div class="field"><label for="del-email">Type Your Email to Confirm</label><input type="email" id="del-email" autocomplete="off" placeholder="${esc(email)}"></div>
   <div class="rowbtn"><button class="btn" type="submit" style="color:#b3261e;border-color:#e3b4b0">Delete Everything</button></div><p class="msg" data-msg hidden></p></form></details>`;
  document.getElementById('accMore')?.remove();app.after(more);
- try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="staff.html">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
+ try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="/staff">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full access':'Studio Lite'}</b></div><div data-team><span>Orders</span><b>${a&&a.orders?'Included':'Comes with Studio + Orders'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }
@@ -180,7 +180,7 @@ document.addEventListener('click',async e=>{
  <div class="mfastep"><i>1</i><div><h4>Get an Authenticator App</h4><p>Google Authenticator or Microsoft Authenticator are free in the App Store and Google Play. Already have one? Skip to Step 2.</p></div></div>
  <div class="mfastep"><i>2</i><div><h4>Add Dream Cake Builder to the App</h4><p>Pick one way:</p><div class="mfaopts">${phone?copy+scan:scan+copy}</div></div></div>
  <div class="mfastep"><i>3</i><div><h4>Type the 6-Digit Code</h4><p>The app now shows a 6-digit code for Dream Cake Builder that changes every 30 seconds. Type the code you see right now.</p><form id="mfaConfirm" novalidate style="margin-top:12px"><div class="field"><label for="mfa-code">6-Digit Code</label><input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="max-width:200px;font-size:20px;letter-spacing:.25em"></div><div class="rowbtn"><button class="btn primary" type="submit" data-fid="${esc(f.id)}">Confirm and Turn On</button></div></form></div></div></div>`})();b.hidden=true;$('mfa-code').focus()}catch(err){mm(err.message||'Couldn’t start setup. Please try again.');b.disabled=false}return}
- if(e.target.closest('[data-mfa-phone]')){const b=e.target.closest('[data-mfa-phone]');mm('');$('mfaSetup').innerHTML=`<form id="mfaPhone" novalidate style="margin-top:12px"><div class="field"><label for="mfa-ph">Mobile Number</label><input type="tel" id="mfa-ph" inputmode="tel" autocomplete="tel" placeholder="(555) 555-1234" style="max-width:240px"></div><p class="note" style="margin:8px 0 0;font-size:12.5px;color:var(--muted);max-width:420px">By tapping <b>Text Me a Code</b>, you agree to get a one-time sign-in code by text from Dream Cake Builder each time you sign in. No marketing texts. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy</a>.</p><div class="rowbtn"><button class="btn primary" type="submit">Text Me a Code</button></div></form>`;const bb=document.querySelector('[data-mfa-on]');if(bb)bb.hidden=true;b.hidden=true;$('mfa-ph').focus();return}
+ if(e.target.closest('[data-mfa-phone]')){const b=e.target.closest('[data-mfa-phone]');mm('');$('mfaSetup').innerHTML=`<form id="mfaPhone" novalidate style="margin-top:12px"><div class="field"><label for="mfa-ph">Mobile Number</label><input type="tel" id="mfa-ph" inputmode="tel" autocomplete="tel" placeholder="(555) 555-1234" style="max-width:240px"></div><p class="note" style="margin:8px 0 0;font-size:12.5px;color:var(--muted);max-width:420px">By tapping <b>Text Me a Code</b>, you agree to get a one-time sign-in code by text from Dream Cake Builder each time you sign in. No marketing texts. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a>.</p><div class="rowbtn"><button class="btn primary" type="submit">Text Me a Code</button></div></form>`;const bb=document.querySelector('[data-mfa-on]');if(bb)bb.hidden=true;b.hidden=true;$('mfa-ph').focus();return}
  if(e.target.closest('[data-mfa-resend]')){const r=e.target.closest('[data-mfa-resend]'),c=$('mfaConfirm').querySelector('button[type=submit]');r.disabled=true;mm('');try{c.dataset.cid=await A.mfaSendCode(c.dataset.fid);mm('A new code is on its way.',true)}catch(err){mm(err.message)}setTimeout(()=>{r.disabled=false},30000);return}
  const off=e.target.closest('[data-mfa-off]');if(off){if(!confirm('Turn off two-step sign-in? Your password alone will open your account again.'))return;off.disabled=true;mm('');try{await A.mfaRemove(off.dataset.mfaOff);await draw()}catch(err){mm(err.message||'Couldn’t turn it off. Sign out and back in, then try again.');off.disabled=false}return}
  if(e.target.closest('[data-out]')){await A.signOut();mode='password';document.getElementById('accMore')?.remove();$('accWrap').classList.remove('wide2');signedOut()}

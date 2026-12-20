@@ -39,26 +39,26 @@
 <body class="custpage">
 <header class="site-head">
  <div class="head-in">
-  <a class="brand" href="index.html" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="index.html">Home</a>
-   <a href="index.html#how-it-works">How It Works</a>
-   <a href="studio.html">Studio</a>
-   <a href="shop.html#orders" data-team>Orders</a>
-   <a href="shop.html#calendar" data-team>Calendar</a>
-   <a href="contact.html">Contact</a>
-   <a href="account.html" data-acct>Sign In</a>
+   <a href="/">Home</a>
+   <a href="/#how-it-works">How It Works</a>
+   <a href="/studio">Studio</a>
+   <a href="/shop#orders" data-team>Orders</a>
+   <a href="/shop#calendar" data-team>Calendar</a>
+   <a href="/contact">Contact</a>
+   <a href="/account" data-acct>Sign In</a>
    <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="index.html">Home</a><a href="index.html#how-it-works">How It Works</a><a href="studio.html">Studio</a><a href="shop.html#orders" data-team>Orders</a><a href="shop.html#calendar" data-team>Calendar</a><a href="contact.html">Contact</a><a href="account.html" data-acct>Sign In</a><a href="index.html#launch-list">Get Email News</a></div>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Email News</a></div>
   </details>
  </div>
 </header>
 <main class="band"><div class="rv-wrap"><div class="rv-card" id="app"><p class="muted">Loading…</p></div></div></main>
-<footer class="site-foot"><div class="foot-in"><span>Reviews powered by <a href="index.html">Dream Cake Builder</a>.</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
-<script src="assets/dcb-site.js?v=m126" defer></script>
+<footer class="site-foot"><div class="foot-in"><span>Reviews powered by <a href="/">Dream Cake Builder</a>.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<script src="assets/dcb-site.js?v=m127" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -81,7 +81,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const m=$('m'),n
  try{await rpc('shop_review_submit',{p_slug:slug,p_name:name,p_rating:rating,p_body:body,p_cake:cake});
   try{fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'review',slug}),keepalive:true}).catch(()=>{})}catch{}
   const ext=rating>=4&&/^https:\/\/\S+$/.test(RURL)?RURL:'',ex=ext?(/facebook\./i.test(ext)?'Facebook':/google|g\.page|goo\.gl/i.test(ext)?'Google':'their review page'):'';
-  app.innerHTML=`<div class="done"><div class="big">Thank you! 💕</div><p>Your review was sent to ${esc(biz||'your cake artist')}.</p>${ext?`<div class="also"><p>Would you post it on ${esc(ex)} too? It helps a small cake business more than you'd think.</p><button type="button" class="btn primary" id="copyGo">Copy my review and open ${esc(ex)}</button></div>`:''}<p style="margin-top:14px"><a class="btn" href="request.html?shop=${encodeURIComponent(slug)}">Order another cake</a></p></div>`;
+  app.innerHTML=`<div class="done"><div class="big">Thank you! 💕</div><p>Your review was sent to ${esc(biz||'your cake artist')}.</p>${ext?`<div class="also"><p>Would you post it on ${esc(ex)} too? It helps a small cake business more than you'd think.</p><button type="button" class="btn primary" id="copyGo">Copy my review and open ${esc(ex)}</button></div>`:''}<p style="margin-top:14px"><a class="btn" href="/request?shop=${encodeURIComponent(slug)}">Order another cake</a></p></div>`;
   const cg=document.getElementById('copyGo');if(cg)cg.onclick=async()=>{try{if(body)await navigator.clipboard.writeText(body)}catch{}window.open(ext,'_blank','noopener')}}
  catch(err){btn.disabled=false;btn.textContent='Send my review';m.textContent=err.message}});
 (async()=>{if(!slug){app.innerHTML='<p>This review link isn’t complete. Please check the link you were sent.</p>';return}
