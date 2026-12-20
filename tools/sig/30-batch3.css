@@ -24,7 +24,7 @@ html.st-coastal .tile:nth-child(even) .ph{transform:rotate(1.2deg)}
 html.st-coastal .tile b{text-align:center}html.st-coastal .tile small{text-align:center}
 html.st-coastal .cake button{border:8px solid #fff;border-radius:3px;box-shadow:0 8px 20px rgba(20,70,110,.18)}
 html.st-coastal .rev,html.st-coastal .plancard{border:0;border-top:5px solid var(--accent);border-radius:0 0 14px 14px;box-shadow:0 8px 22px rgba(20,70,110,.1)}
-html.st-coastal .btn{border-radius:30px 30px 30px 6px}
+html.st-coastal .btn{border-radius:8px}
 html.st-coastal .ctaband{background:repeating-linear-gradient(135deg,var(--band) 0 26px,color-mix(in srgb,var(--band) 85%,#fff) 26px 52px)}
 html.st-coastal .foot{border-top:8px double color-mix(in srgb,var(--accent) 60%,#fff)}
 

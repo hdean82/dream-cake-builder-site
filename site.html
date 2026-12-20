@@ -107,7 +107,7 @@ html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);co
 .mbtn{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--font);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:var(--rs);padding:8px 12px;min-height:42px;cursor:pointer}
 .mbtn svg{width:18px;height:18px}
 .top .cta{margin-left:auto;padding:10px 14px;min-height:42px;font-size:14px}
-@media (max-width:1099px){.top .wrap{gap:10px}.top .brand{font-size:19px;min-width:0;overflow:hidden}.top .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .brand img{height:36px}.top .brand img.hlogo{height:40px;max-width:150px}.top .brand.logoonly img.hlogo{height:46px;max-width:190px}.top .brand:has(.hlogo){flex:1 1 0}.top .brand img.hlogo,.top .brand.logoonly img.hlogo{min-width:0;object-position:left center}.top .brand.logoonly img.hlogo{flex:0 1 auto}.top .brand:has(.hlogo):not(.logoonly){flex-wrap:wrap;align-content:flex-start;row-gap:8px;height:40px}.top .brand .hlogo+span{flex:1 1 70px;min-width:0;line-height:40px}}
+@media (max-width:1099px){.top .wrap{gap:10px}.top .brand{font-size:19px;min-width:0;overflow:hidden}.top .brand span{white-space:normal;overflow-wrap:anywhere;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.top .brand img{height:36px}.top .brand img.hlogo{height:40px;max-width:150px}.top .brand.logoonly img.hlogo{height:46px;max-width:190px}.top .brand:has(.hlogo){flex:1 1 0}.top .brand img.hlogo,.top .brand.logoonly img.hlogo{min-width:0;object-position:left center}.top .brand.logoonly img.hlogo{flex:0 1 auto}.top .brand:has(.hlogo):not(.logoonly){flex-wrap:wrap;align-content:flex-start;row-gap:8px;height:40px}.top .brand .hlogo+span{flex:1 1 70px;min-width:0;line-height:40px}}
 .top .cta{white-space:nowrap;flex:none}.top .cta .sm{display:none}@media (max-width:430px){.top .cta .lg{display:none}.top .cta .sm{display:inline}}
 .pagehead+.sec{padding-top:30px}
 @media (min-width:1100px){.mbtn{display:none}.top nav{display:flex;gap:2px 18px;white-space:nowrap;font-size:14.5px;font-weight:500;margin-left:auto}.top nav a{color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}
@@ -536,6 +536,9 @@ html.bar-move .annbar{flex-wrap:nowrap;overflow:hidden;justify-content:flex-star
 @keyframes mq{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.marq .mq{animation:none}}
 .foot[data-n]::after{display:none}
+
+/* Sim R2 W2, W4: long words wrap, and busy backgrounds stay behind the text */
+h1,h2,h3,.top .brand span{overflow-wrap:anywhere}html.st-whimsy .hero .txt,html.st-retro .hero .txt{background:rgba(255,255,255,.88);border-radius:8px}
 /* shared */
 .sec,.ctaband{position:relative}
 
@@ -594,7 +597,7 @@ html.st-soft .tile .ph{border-radius:30px;box-shadow:0 16px 40px color-mix(in sr
 html.st-soft .tile b{text-align:center;margin-top:4px}html.st-soft .tile small{text-align:center}
 html.st-soft .cake button{border-radius:26px;box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 14%,transparent)}
 html.st-soft .rev,html.st-soft .plancard{border:0;border-radius:26px;box-shadow:0 14px 36px color-mix(in srgb,var(--accent) 13%,transparent)}
-html.st-soft .btn{border-radius:18px}
+html.st-soft .btn{border-radius:10px}
 html.st-soft .sec.band{margin-top:14px}
 html.st-soft .sec.band::before,html.st-soft .ctaband::before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:var(--band);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 8c5-8 15-8 20 0s15 8 20 0V14H0z'/%3E%3C/svg%3E") repeat-x bottom/40px 14px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M0 8c5-8 15-8 20 0s15 8 20 0V14H0z'/%3E%3C/svg%3E") repeat-x bottom/40px 14px}
 html.st-soft .ctaband{margin-top:14px}html.st-soft .ctaband::before{background:var(--band2)}
@@ -738,7 +741,7 @@ html.st-coastal .tile:nth-child(even) .ph{transform:rotate(1.2deg)}
 html.st-coastal .tile b{text-align:center}html.st-coastal .tile small{text-align:center}
 html.st-coastal .cake button{border:8px solid #fff;border-radius:3px;box-shadow:0 8px 20px rgba(20,70,110,.18)}
 html.st-coastal .rev,html.st-coastal .plancard{border:0;border-top:5px solid var(--accent);border-radius:0 0 14px 14px;box-shadow:0 8px 22px rgba(20,70,110,.1)}
-html.st-coastal .btn{border-radius:30px 30px 30px 6px}
+html.st-coastal .btn{border-radius:8px}
 html.st-coastal .ctaband{background:repeating-linear-gradient(135deg,var(--band) 0 26px,color-mix(in srgb,var(--band) 85%,#fff) 26px 52px)}
 html.st-coastal .foot{border-top:8px double color-mix(in srgb,var(--accent) 60%,#fff)}
 

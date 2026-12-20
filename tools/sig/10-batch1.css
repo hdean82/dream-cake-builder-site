@@ -56,7 +56,7 @@ html.st-soft .tile .ph{border-radius:30px;box-shadow:0 16px 40px color-mix(in sr
 html.st-soft .tile b{text-align:center;margin-top:4px}html.st-soft .tile small{text-align:center}
 html.st-soft .cake button{border-radius:26px;box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 14%,transparent)}
 html.st-soft .rev,html.st-soft .plancard{border:0;border-radius:26px;box-shadow:0 14px 36px color-mix(in srgb,var(--accent) 13%,transparent)}
-html.st-soft .btn{border-radius:18px}
+html.st-soft .btn{border-radius:10px}
 html.st-soft .sec.band{margin-top:14px}
 html.st-soft .sec.band::before,html.st-soft .ctaband::before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:var(--band);-webkit-mask:@svg(wave) repeat-x bottom/40px 14px;mask:@svg(wave) repeat-x bottom/40px 14px}
 html.st-soft .ctaband{margin-top:14px}html.st-soft .ctaband::before{background:var(--band2)}
