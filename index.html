@@ -457,7 +457,7 @@ v.addEventListener('playing',function(){still();f.classList.add('on');b.hidden=f
 b.addEventListener('click',function(){if(alt&&alt.parentNode){mine=true;still();lab();return}if(!v.src){mine=false;seen=1;load();return}if(v.paused){mine=false;go()}else{mine=true;v.pause()}});
 if(calm){b.hidden=false;b.textContent='▶ Play';return}
 if(!('IntersectionObserver'in window))return;
-new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){o.disconnect();load()}},{rootMargin:'2000px 0px'}).observe(f);
+new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){o.disconnect();load()}},{rootMargin:'1200px 0px'}).observe(f);
 new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(!v.src)return;if(seen&&!mine)go();else if(!seen&&!v.paused)v.pause()},{threshold:.35}).observe(f)})()</script>
   </div>
  </section>
