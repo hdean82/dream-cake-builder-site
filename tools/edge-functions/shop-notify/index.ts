@@ -378,7 +378,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
   const remindOn = addDaysIso(day, +st.remindDays || 3), payOn = addDaysIso(day, 3), yest = addDaysIso(day, -1);
   let n = 0;
   for (const o of orders) {
-    if (!o?.id || !o.email || (o.status === "Cancelled" && !o.cancel?.auto) || o.imported) continue; // an automatic cancel (no payment by the deadline) still gets its "expired" email
+    if (!o?.id || !o.email || (o.status === "Cancelled" && !o.cancel?.at) || o.imported) continue; // an automatic cancel (no payment by the deadline) still gets its "expired" email
     const v = vars(o, d, links[o.id] || "");
     // Reminders are remembered for this event date, so a moved order is reminded again. A reminder sent in the last 2 weeks under the old, date-less key still counts.
     const DATED = ["remind", "remindDel", "payrem", "followup", "confirm"];
@@ -387,6 +387,11 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
       if (!DATED.includes(tpl)) return autoSend(businessId, d, o.id, tpl, o.email, v, replyTo, o.card, o);
       return await sentLately(businessId, o.id, tpl) ? false : autoSend(businessId, d, `${o.id}@${o.date}`, tpl, o.email, v, replyTo, o.card, o, pay);
     };
+    if (o.status === "Cancelled" && !o.cancel?.auto) {
+      // Win-back: a week after a cancellation, invite them to rebook (only when the artist switched this email on).
+      if (!["Event cancelled or postponed", "Illness or emergency", "Cake was damaged", "I can't take this date", "Never picked up"].includes(String(o.cancel.reason || "")) && addDaysIso(String(o.cancel.at).slice(0, 10), 7) === day && (!o.date || o.date > day)) n += +(await go("winback"));
+      continue;
+    }
     if (o.kind === "Order" && o.date) {
       const t = withTax(o, d.taxes || []);
       if (o.date === remindOn && o.status !== "Completed") {
@@ -426,7 +431,7 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
     // A yes does not stop the clock: an accepted quote with nothing paid keeps the same deadline. Remind them on the last two days, then tell them it ended.
     if (o.kind === "Quote" && o.issued && +o.expiryDays > 0 && ((o.approval && o.approval.status === "approved") || ls?.status === "approved") && withTax(o, d.taxes || []).paid < 0.005 && (!o.date || o.date > day)) {
       const end = quoteEnd(o, o.issued);
-      if (end >= day && addDaysIso(end, -1) <= day) n += +(await go("holdrem"));
+      if (end >= day && addDaysIso(end, -(st.holdRemind != null && st.holdRemind !== "" && +st.holdRemind >= 0 ? Math.min(2, +st.holdRemind) : 1)) <= day) n += +(await go("holdrem"));
       if (end === yest) n += +(await go("expired"));
     }
     // Only a quote the customer was sent and has not answered can "expire". The link knows about an answer before the saved order does.
