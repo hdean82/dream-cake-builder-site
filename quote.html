@@ -334,7 +334,7 @@ function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Arr
   if(amt&&got>=amt-1){tag='Paid';cls='paid'}
   else{const q0=Q.doc.kind==='quote',late=!q0&&x.due&&x.due<today;if(late){tag='Overdue';cls='late'}else if(!q0&&x.due===today){tag='Due Today';cls='due';first=false}else if(first){tag=got>0?'Part Paid':q0&&i===0?'To Book':'Due Next';cls='due';first=false}else{tag='Upcoming';cls='up'}}
   const when=i===0&&Q.doc.kind==='quote'?'To book your date':x.due?'By '+day(x.due):'Before the event';
-  return `<div class="srow ${cls}"><span class="sl"><b>${esc(x.label)}</b><small>${esc(when)}${got>0&&got<amt?` · ${esc(fm(got))} paid`:''}</small></span><span class="sa">${esc(fm(amt))}</span><span class="stag ${cls}">${tag==='Paid'?'✓ ':''}${tag}</span></div>`}).join('');
+  return `<div class="srow ${cls}"><span class="sl"><b>${esc(x.label)}</b><small>${esc(when)}</small></span><span class="sa">${esc(fm(got>0&&got<amt?amt-got:amt))}</span><span class="stag ${cls}">${tag==='Paid'?'✓ ':''}${tag}</span></div>`}).join('');
  box.innerHTML=`<span class="lbl" style="margin-top:14px">Payment Schedule</span><div class="sched">${rows}</div>`}
 function payDraw(){schedDraw();const box=$('payBox');if(!box)return;const d=Q.doc;let h='';
  const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cents=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
