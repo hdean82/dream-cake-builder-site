@@ -725,7 +725,7 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m124" defer></script>
+<script src="assets/dcb-site.js?v=m125" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script src="assets/dcb-trial.js?v=4" defer></script>
 <script type="module">
@@ -4690,8 +4690,8 @@ var SKETCH;function sketchMode(){return SKETCH||(SKETCH=SKM.makeSketch({T,cake,c
  extras:v=>{cake.children.forEach(o=>{const u=o.userData||{};if(u.sketch||u.part==='surface'||u.part==='board'||u.stand)return;if(!v){if(o.visible){o.visible=false;u.skHid=1}}else if(u.skHid){o.visible=true;delete u.skHid}});invalidate(600)},
  lean:(o,t,sh)=>{const L=t.lean,ax=new V3(Math.cos((L.dir||0)*PI/180),0,Math.sin((L.dir||0)*PI/180)),q=new T.Quaternion().setFromAxisAngle(ax,(L.deg||0)*PI/180),pv=new V3(0,sh.y0,0),to=new V3(L.dx||0,sh.y0-(L.sink||0),L.dz||0);o.position.copy(o.position.clone().sub(pv).applyQuaternion(q).add(to));o.quaternion.premultiply(q)}}))}
 let sketchView=null,sketchRef=null;
-// Sketch Mode is being tried out: only the Test Client and the owner's own account see the button (by account id, so no private email sits in the page). Drawings show for everyone (proofs, review links).
-(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();const se=window.DCBAuth&&await DCBAuth.session().catch(()=>null);SKETCH_OK=['9e196493-4b29-4d6d-a04e-ccbe930f8ed4','697a3d55-dc7e-4fd7-a8ad-07303bf3af9f'].includes(se?.user?.id);b.hidden=!SKETCH_OK;if(SKETCH_OK)renderPanels()})();
+// Sketch, Edit Picture and Sketch Your Cake are open to every artist (Dec 20). Review links and viewers only see the drawings, never the tools.
+(async()=>{const b=document.getElementById('sketchBtn');if(!b||!SKM||window.DCS_REVIEW||window.DCS_VIEWER)return;b.onclick=()=>sketchMode().enter();await Promise.resolve();await new Promise(r=>setTimeout(r,0));SKETCH_OK=true;b.hidden=false;renderPanels()})(); // after the rest of the page has set up
 // Edit Picture (assets/studio-picture.js): erase, repair and paint on a picture that is on the cake. Every Done saves a new picture,
 // so Undo works. The untouched picture is remembered in this browser only (dcs-img-first), never in the design, so erased parts are not sent to customers.
 async function picEdit(id,apply){const src=ED.get(id)?.src||store.get('dcs-img-'+id);if(!src){toast('This picture is not saved in this browser anymore. Upload it again to edit it.',5000);return}

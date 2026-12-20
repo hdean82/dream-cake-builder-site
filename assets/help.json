@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-20",
  "items": [
   {
    "id": "sign-in",
@@ -1552,6 +1552,36 @@
     "label": "Open Business Settings",
     "href": "/shop#preferences"
    }
+  },
+  {
+   "id": "studio-sketch",
+   "q": "How Do I Draw On My Cake?",
+   "a": "Tap Sketch at the bottom of the Studio. Draw right on the cake with your finger, a mouse or an Apple Pencil (the pencil draws and your finger turns the cake). Pick a brush like buttercream, star tip, pearls, rosettes or leaves, and piping stands up off the cake in 3D. You also get layers, an eraser, lasso, mirror, colors and a time-lapse replay. Tap Done to keep it, and Undo takes it back off.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-edit-picture",
+   "q": "Can I Erase Or Paint On A Picture On My Cake?",
+   "a": "Yes. Tap the picture on the cake, then Edit Picture to erase the background, repair, smudge, blur or paint on it with layers. You can also do it right on the cake in Sketch: the eraser rubs out parts of the picture, and the brush paints on it. This works on edible images, toppers, charms, the board and ribbon. Every change saves a new copy, so Undo brings the old picture back.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "piper-sketch",
+   "q": "Can Piper Build A Cake From My Drawing?",
+   "a": "Yes. Open Upload Cake Photo, tap Sketch Your Cake and draw the cake on the blank page. Add a few words if you like, such as colors or sizes, then tap Read. Piper shows what she saw tier by tier, and Build This Cake makes it in 3D, ready for you to edit.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "piper"
   }
  ]
 }
