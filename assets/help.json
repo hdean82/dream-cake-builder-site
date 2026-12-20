@@ -1516,6 +1516,16 @@
     "href": "/pricing"
    },
    "cat": "start"
+  },
+  {
+   "id": "merge-customers",
+   "q": "How do I merge two customers who are the same person?",
+   "a": "Open Customers, tap the customer you want to remove, then tap Edit. At the bottom, tap Merge Into Another Customer and pick the one to keep (people who look like the same person are listed first). All their orders, quotes, store credit, allergies and notes move to the kept customer, anything missing like a phone or address is filled in, and the extra customer is removed. Tap Undo right away if it was a mistake. Their old customer page link stops working; the kept customer's link shows every order.",
+   "go": {
+    "label": "Open Customers",
+    "href": "/shop#customers"
+   },
+   "cat": "customers"
   }
  ]
 }
