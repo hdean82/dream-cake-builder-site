@@ -7699,7 +7699,7 @@ document.addEventListener("click",e=>{
   case"scanAgain":scanDlg();break;
   case"recScan":SCAN.rec=editRec;scanDlg();break;
   case"upcFill":upcFill(b.dataset.g,b);break;
-  case"spFill":{const f=SCAN.found,g=ingById(b.dataset.g);if(!f||!g||f.gid!==g.id)break;const L=scanNew(g,f.j);if(scanFill(g,f.j,(g.allergens||[]).length?[]:(f.j.allergens||[]))){save();const box=$("spFound");if(box)box.innerHTML=`<div><b>Added ✓</b><span class="note">${esc(L.join(", "))}${SAVE_PAGES.has(route)?". Tap Save Changes when you're done to keep them.":""} See them in Stock &amp; Allergens.</span></div>`}break}
+  case"spFill":{const f=SCAN.found,g=ingById(b.dataset.g);if(!f||!g||f.gid!==g.id)break;const L=scanNew(g,f.j);if(scanFill(g,f.j,(g.allergens||[]).length?[]:(f.j.allergens||[]))){save();spSync(g);const box=$("spFound");if(box)box.innerHTML=`<div><b>Added ✓</b><span class="note">${esc(L.join(", "))}${SAVE_PAGES.has(route)?". Tap Save Changes when you're done to keep them.":""} See them in Stock &amp; Allergens.</span></div>`}break}
   case"ingPicDel":{const g=ingById(b.dataset.g);if(g){if(String(g.photo).startsWith("sb:"))PICRM.set(g.photo.slice(3),Date.now());g.photo="";g.photoOff=true;save();render();toast("Photo removed")}break}
   case"upcDel":{const g=S.ingredients[+b.dataset.i];if(g){delete g.upc;save();render();toast("Barcode forgotten")}break}
   case"scanNum":scanGot(($("scanNum")||{}).value);break;
@@ -8790,12 +8790,14 @@ function scanExtras(g,x){let n=0;if(!x)return 0;if(!g.photo&&!g.photoOff&&okPic(
  if(!g.nut&&x.nut&&+x.nut.kcal>=0){g.nut={per:100};NUT_F.forEach(([k])=>{if(+x.nut[k]>=0)g.nut[k]=+x.nut[k]});n++}return n}
 /* After a known scan, look for details never filled (contents, nutrition, photo). Off Save pages they fill by themselves (with a toast); on Save pages (Recipe Box) the open Save a Price window offers them with Add to This Ingredient, so nothing changes that the artist didn't ask for (owner, Dec 21: scanned and saw no nutrition). */
 const scanNew=(g,j)=>{const t=JSON.parse(JSON.stringify(g)),al=(g.allergens||[]).length?[]:(j.allergens||[]);if(!scanFill(t,j,al))return[];const L=[];if(t.nut&&!g.nut)L.push("Nutrition Facts");if(t.photo&&!g.photo)L.push("Product Photo");if(t.subs!==g.subs)L.push("What's Inside");if((t.allergens||[]).length&&!(g.allergens||[]).length)L.push("Allergens");if(t.packSize!==g.packSize)L.push("Package Size");if(t.mix&&g.mix==null)L.push("Store-Bought Mix");return L};
+/* After a scan fills a blank package size, show it in the open Save a Price window so the artist isn't asked to type it again. */
+function spSync(g){const b=document.querySelector('#dialog [data-a="shopPriceSave"]');if(!b||b.dataset.g!==g.id)return;const z=$("sp-size"),u=document.querySelector('#dialog label[for="sp-size"] .note');if(z&&!z.value&&+g.packSize>0)z.value=g.packSize;if(u)u.textContent=g.unit||""}
 function spFoundShow(g,j,L){const b=document.querySelector('#dialog [data-a="shopPriceSave"]');if(!b||b.dataset.g!==g.id||$("spFound"))return;SCAN.found={gid:g.id,j};const db=document.querySelector("#dialog .dbody");if(!db)return;
  db.insertAdjacentHTML("beforeend",`<div class="spfound" id="spFound">${okPic(j.photo)&&!g.photo&&!g.photoOff?`<img src="${esc(j.photo)}" alt="">`:""}<div><b>Found on the Package</b><span class="note">${esc(L.join(", "))}</span><button type="button" class="btn sm" data-a="spFill" data-g="${esc(g.id)}">Add to This Ingredient</button></div></div>`)}
 async function scanRefill(g,code){if(String(g.subs||"").trim()&&g.nut&&(g.photo||g.photoOff))return;
  try{const se=await DCBAuth.session();if(!se)return;const r=await fetch(`${SB}/functions/v1/barcode-lookup`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+se.access_token,apikey:SBKEY},body:JSON.stringify({code}),signal:AbortSignal.timeout(20000)});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.found)return;g=ingById(g.id);if(!g||upcKey(g.upc)!==upcKey(code))return;const L=scanNew(g,j);if(!L.length)return;
-  if(SAVE_PAGES.has(route)){spFoundShow(g,j,L);return}if(scanFill(g,j,(g.allergens||[]).length?[]:(j.allergens||[]))){save();toast(`Added to ${g.name}: ${L.join(", ")}`)}}catch{}}
+  if(SAVE_PAGES.has(route)){spFoundShow(g,j,L);return}if(scanFill(g,j,(g.allergens||[]).length?[]:(j.allergens||[]))){save();spSync(g);toast(`Added to ${g.name}: ${L.join(", ")}`)}}catch{}}
 /* Fill From Barcode (owner, Dec 21 queue card): for an ingredient that already has a barcode, look it up again and fill only blank details (scanFill). On a Save page it waits for Save like any other edit. */
 async function upcFill(gid,btn){const g0=ingById(gid);if(!g0||!g0.upc)return;const code=g0.upc;if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent="Looking It Up…"}
  let j=null,err="";try{const se=await DCBAuth.session();if(!se)throw new Error("Sign in first");
