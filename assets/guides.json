@@ -789,7 +789,7 @@
     },
     {
      "t": "Fillings and Frosting",
-     "x": "For a filling, make a recipe in a Fillings category named for it, like Raspberry Filling, with the amount for one 8\" cake. It is added by itself and scaled to other sizes. Frosting is not added by itself. On the order item, go to Recipes Used and choose your frosting. Put it in a Frostings category in Recipe Box so it adds on top of the cake."
+     "x": "For a filling, make a recipe in a Fillings category named for it, like Raspberry Filling, with the amount for one 8\" cake. It is added by itself and scaled to other sizes. For frosting, put your recipe in a Frostings category with the amount for one 8\" cake and turn on Add to Every Cake: it is added to every booked cake and scaled to other sizes. To use a different frosting on one cake, pick it on the order item under Recipes Used."
     },
     {
      "t": "Open the Kitchen",
