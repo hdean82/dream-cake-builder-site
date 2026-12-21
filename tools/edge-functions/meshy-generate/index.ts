@@ -83,12 +83,13 @@ async function writePlan(words: string, current?: {name: string, plan: string}, 
   for (let i = 0; i < 2; i++) {
     try {
       const r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', signal: AbortSignal.timeout(30000), headers: {'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'},
-        body: JSON.stringify({model: 'claude-haiku-5-5', max_tokens: 500, system: PLAN_RULES, messages: [{role: 'user', content: ask}]})});
+        body: JSON.stringify({model: 'claude-haiku-5-5', max_tokens: 1200, system: PLAN_RULES, messages: [{role: 'user', content: ask}]})});
       if (!r.ok) { console.error('plan', r.status); return null; }
-      const out = ((await r.json()).content || []).map((c: any) => c.text || '').join('');
+      // A plan with an added detail can run long (it was cut off at 500 tokens); a raw line break inside a string also breaks JSON.parse, so line breaks become spaces.
+      const j = await r.json(), out = (j.content || []).map((c: any) => c.text || '').join('');
       const a = out.indexOf('{'), z = out.lastIndexOf('}');
-      if (a >= 0 && z > a) { try { return JSON.parse(out.slice(a, z + 1)); } catch { /* try again */ } }
-      console.error('plan reply was not JSON', i, out.slice(0, 160).replace(/\s+/g, ' '));
+      if (a >= 0 && z > a) { try { return JSON.parse(out.slice(a, z + 1).replace(/[\r\n\t]+/g, ' ')); } catch { /* try again */ } }
+      console.error('plan reply was not JSON', i, j.stop_reason, out.length, out.slice(0, 160).replace(/\s+/g, ' '));
     } catch (e) { console.error('plan', String((e as any)?.message || e)); return null; }
   }
   return null;
