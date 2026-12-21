@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "items": [
   {
    "id": "sign-in",
@@ -857,6 +857,22 @@
    "q": "What Is the Artist Toolbox?",
    "a": "It is the private side folder on an order: notes, photos, files and links your customer never sees (except a Canva picture you choose to show). Shortcuts at the top open this cake's Job Sheet, Shopping, Prep & Bake and the Kitchen, with buttons for this cake's recipes.",
    "cat": "kitchen"
+  },
+  {
+   "id": "scan-barcode",
+   "q": "Can I Scan Barcodes to Add Ingredients and Prices?",
+   "a": "Yes. Tap Scan a Barcode in Recipe Box > Ingredient Prices, or Scan at the bottom of the Shopping screen, then Take a Photo of the Barcode (or type the number under the bars). A new barcode is looked up in Open Food Facts, a free product list: the name, package size, what's inside and allergens fill in for you, so check them against the package, add the store and price, and tap Add Ingredient. Or open It's an Ingredient I Already Have to link it to one you have. After that, scanning it again goes straight to Save a Price, so updating a price at the store is one scan and one number. Barcodes don't hold prices, so you type the price once per store. Not every product is in the list, especially store brands: fill those in once and the barcode remembers them. To unlink one, open the ingredient's store fold and tap Forget Barcode. In Recipe Box, tap Save when you're done.",
+   "go": {
+    "label": "Open Ingredient Prices",
+    "href": "/shop#recipes"
+   },
+   "cat": "kitchen",
+   "kw": [
+    "barcode",
+    "scan",
+    "upc",
+    "scanner"
+   ]
   },
   {
    "id": "shopping-list",
