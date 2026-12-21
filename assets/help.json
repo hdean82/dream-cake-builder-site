@@ -839,7 +839,7 @@
   {
    "id": "bake-sheet",
    "q": "What Is the Bake Sheet?",
-   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print, then Bake Sheet. To tick things off on screen, tap Kitchen, then Prep & Bake: it has a checklist of your steps for each cake. You can change the steps, and how many days before the event each one falls, in Business Settings.",
+   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print, then Bake Sheet. To tick things off on screen, tap Kitchen, then Prep & Bake: each cake has its own tick and a checklist of your steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Business Settings.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
@@ -1011,7 +1011,7 @@
   {
    "id": "food-labels",
    "q": "Can I Print Food Labels With Allergens?",
-   "a": "Yes. In Recipe Box, your stock list holds which allergens each ingredient has, and those print on your food labels with Print Food Label. Each ingredient also has Label Details, where you can set the Name On Labels and its Sub-Ingredients. Always check a printed label yourself before it goes on a box.",
+   "a": "Yes. In Recipe Box, your stock list holds which allergens each ingredient has, and those print on your food labels with Print Food Label. Each ingredient also has Label Details, where you can set the Name On Labels and its Sub-Ingredients. To add the order to a label, pick it under Made For: a small line in your brand color reads like Made for Alam · Thursday, Dec 24 · Order #2063. An order also has a Food Labels button in its Artist Toolbox that opens with that order already picked. Always check a printed label yourself before it goes on a box.",
    "go": {
     "label": "Open Recipe Box",
     "href": "/shop#recipes"
