@@ -1366,7 +1366,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m142" defer></script>
+<script src="assets/dcb-site.js?v=m143" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -5033,12 +5033,17 @@ function vBake(){const list=bakeOrders(),byDay={};list.forEach(o=>(byDay[o.date]
 // Recipes named for a size (8" Cake, Half Sheet Cake) count by themselves, one for each tier that size; recipes picked on the order win.
 const rcKey=v=>String(v||"").toLowerCase().replace(/[\u201c\u201d\u2033]/g,'"').replace(/\s*cake$/,"").trim();
 function tasteOf(op,notes,re,word){const v=Object.entries(op||{}).filter(([k,v])=>v&&re.test(k)).map(([k,v])=>String(v));String(notes||"").split(/\. (?=(?:Flavor|Filling|Shape|Studio size): )/).forEach(n=>{const h=/^(Flavor|Filling): (.+?)\.?$/.exec(n.trim());if(h&&h[1]===word&&!v.length)v.push(h[2])});return v.join(", ")}
+// A recipe in a Fillings category named for the filling holds the amount for one 8" cake, and scales by size to the others.
+const fillKey=v=>String(v||"").toLowerCase().replace(/\s*\(premium\)/,"").replace(/\s*filling$/,"").trim();
+function sizeScale(op){for(const v of Object.values(op||{})){const k=rcKey(v),m=/^(\d+)"$/.exec(k);if(m)return(+m[1]/8)**2;if(k==="half sheet")return 4.3;if(k==="quarter sheet")return 2.33}return 0}
+function autoFill(rows,own){const out=[];rows.forEach(r=>{const x=sizeScale(r.op);if(!x||!r.fi)return;r.fi.split(",").forEach(f=>{const rec=S.recipes.find(y=>/filling/i.test(y.category||"")&&fillKey(y.name)===fillKey(f));if(rec&&!own.some(o=>o.id===rec.id))out.push({id:rec.id,batches:+x.toFixed(3),fl:"",fi:""})})});return out}
 function itemRecipes(it){const own=it.recipes||[],extra=x=>/frost|icing|filling/i.test((S.recipes.find(r=>r.id===x.id)||{}).category||"");
  const rows=(it.tiers?it.tiers.map(t=>({op:t.opts||{},n:t.notes})):[{op:Object.assign({},it.opts,{_size:it.size}),n:it.notes}]).map(r=>({op:r.op,fl:tasteOf(r.op,r.n,/flavou?r/i,"Flavor"),fi:tasteOf(r.op,r.n,/filling/i,"Filling")}));
  const all=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].join(", "),picked=own.map(x=>extra(x)?{...x,fl:"",fi:""}:{...x,fl:all("fl"),fi:all("fi")});
- if(it.rush||!own.every(extra))return picked;
+ if(it.rush)return picked;
+ const fills=autoFill(rows,own);if(!own.every(extra))return picked.concat(fills);
  const by={};S.recipes.forEach(r=>{const k=rcKey(r.name);if(/^\d+"$|sheet$/.test(k))by[k]=r.id});
- return rows.map(r=>{const id=Object.values(r.op).map(v=>by[rcKey(v)]).find(Boolean);return id&&{id,batches:1,fl:r.fl,fi:r.fi}}).filter(Boolean).concat(picked)}
+ return rows.map(r=>{const id=Object.values(r.op).map(v=>by[rcKey(v)]).find(Boolean);return id&&{id,batches:1,fl:r.fl,fi:r.fi}}).filter(Boolean).concat(picked,fills)}
 // A cake mix or pudding is bought by flavor, so those rows say which.
 const byFlavor=g=>/mix|pudding/i.test(g.name);
 function flavorTxt(x){const k=Object.keys(x.by||{});if(!k.some(Boolean))return"";return k.sort().map(f=>`${f||"No flavor picked"}: ${+x.by[f].toFixed(2)}`).join(" · ")}

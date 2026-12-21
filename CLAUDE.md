@@ -53,6 +53,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
+- DEC 20, FILLINGS COUNT BY THEMSELVES (owner uses a quarter of a 2 lb raspberry bag per 8" cake): a recipe in a Fillings category named for the order's filling holds the amount for one 8" cake; autoFill in shop.html scales it by size (sheets 4.3 and 2.33, estimates). No recognized size = not added. Frosting still picked by hand.
 - DEC 20, SIZE RECIPES COUNT BY THEMSELVES (owner: linking recipes seemed complicated): itemRecipes() in shop.html: when an order item has no picked recipes, each tier (or size) uses the recipe named for it (8" Cake, Half Sheet Cake). Frosting is not automatic; picked recipes whose category is frosting, icing or filling add on top, any other pick replaces the size recipes. Help answers (shopping-list, weekly-bake-list, link-recipes), guide #g-lists and the Orders Help page match; keep them in step. Not seen live.
 - DEC 20, FLAVORS ON THE SHOPPING LIST (owner: not just CAKE MIX): mix and pudding rows show a count per cake flavor (byFlavor, flavorTxt); By Recipe is one block per recipe, flavor and filling; print, share and the Bake Sheet side list carry them. On-hand stock is per ingredient, not per flavor.
 - DEC 20, REPORTS (owner asked for a Reports link in the menu): Orders menu, Business, Reports (shop.html#reports, vReports): Weekly Bake List, Shopping List, Production, Money Reports, Kitchen Lists. Checked signed out at 390px; not yet seen live.

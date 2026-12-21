@@ -788,8 +788,8 @@
      "x": "Choose the size for each tier. There is nothing else to link."
     },
     {
-     "t": "Add Frosting if You Want It",
-     "x": "Frosting is not added by itself. On the order item, go to Recipes Used and choose your frosting. Put it in a Frostings category in Recipe Box so it adds on top of the cake."
+     "t": "Fillings and Frosting",
+     "x": "For a filling, make a recipe in a Fillings category named for it, like Raspberry Filling, with the amount for one 8\" cake. It is added by itself and scaled to other sizes. Frosting is not added by itself. On the order item, go to Recipes Used and choose your frosting. Put it in a Frostings category in Recipe Box so it adds on top of the cake."
     },
     {
      "t": "Open Reports",
