@@ -6,21 +6,24 @@
 <title>Website Templates · Dream Cake Builder</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/lilac/assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dcb-theme.css?v=tab3">
 <style>
 /* Shows an artist all 20 website templates, live, with their own photos and words (site.html?tpl=<name>). */
 :root{--pink:#e8559b;--ink:#3a2433;--muted:#6f5a68;--line:#f0dbe5;--bg:#fff8fb}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
 .tphead{padding:16px 16px 8px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.tphead h1{font-size:22px;margin:0}
+.tphead h1{font:600 clamp(24px,4vw,30px)/1.15 Fraunces,Georgia,serif;margin:0;color:var(--ink)}
+.tphead{padding-top:22px}
+@media(min-width:901px){body.dcbnav-on .tphead,body.dcbnav-on .wrap{width:calc(100% - 230px);box-sizing:border-box}}
 .tphead p{margin:0;color:var(--muted);font-size:14px;flex-basis:100%}
 .back{margin-left:auto;color:var(--pink);font-weight:600;text-decoration:none;font-size:14px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 30px;display:grid;gap:14px}
 @media (min-width:980px){.wrap{grid-template-columns:300px 1fr;align-items:start}}
-.list{display:none}.pick{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}.pick button,.pick select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font:600 16px system-ui;color:var(--ink);padding:0 10px;min-width:0}
+.list{display:none}.pick{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}.pick button,.pick select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font:500 15px Inter,system-ui;color:var(--ink);padding:0 10px;min-width:0}
 @media (min-width:980px){.list{display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;position:sticky;top:72px;padding-right:4px}.pick{display:none}}
-.opts{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px}.opts summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}.opts summary::-webkit-details-marker{display:none}.opts summary small{font-weight:400;color:var(--muted)}.og{max-height:270px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:2px 0 14px}@media(min-width:760px){.og{grid-template-columns:repeat(3,1fr)}}.og label{display:block;font-size:13px;font-weight:600;min-width:0}.og select{display:block;width:100%;min-height:42px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fff;font:400 16px system-ui;color:var(--ink);padding:0 8px}.full{grid-column:1/-1}.cols{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cols button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);cursor:pointer;padding:0}.cols button[aria-pressed=true]{border-color:var(--ink)}.ck{display:flex!important;gap:8px;align-items:center;font-size:14px!important}.ck input{width:18px;height:18px}.rst{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:40px;padding:0 14px;font:600 14px system-ui;color:var(--ink);cursor:pointer}.bizt{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.opts{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px}.opts summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}.opts summary::-webkit-details-marker{display:none}.opts summary small{font-weight:400;color:var(--muted)}.og{max-height:270px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:2px 0 14px}@media(min-width:760px){.og{grid-template-columns:repeat(3,1fr)}}.og label{display:block;font-size:13px;font-weight:600;min-width:0}.og select{display:block;width:100%;min-height:42px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fff;font:400 16px system-ui;color:var(--ink);padding:0 8px}.full{grid-column:1/-1}.cols{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cols button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);cursor:pointer;padding:0}.cols button[aria-pressed=true]{border-color:var(--ink)}.ck{display:flex!important;gap:8px;align-items:center;font-size:14px!important}.ck input{width:18px;height:18px}.rst{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:40px;padding:0 14px;font:600 14px Inter,system-ui;color:var(--ink);cursor:pointer}.bizt{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .t{flex:none;width:200px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
 .t{width:auto}
 .t[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink) inset}
@@ -30,9 +33,9 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bar b{font-size:17px;margin-right:auto}
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:8px 12px;font:600 13px system-ui;cursor:pointer;color:var(--ink);min-height:38px}
+.seg button{border:0;background:#fff;padding:8px 12px;font:600 13px Inter,system-ui;cursor:pointer;color:var(--ink);min-height:38px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.use{border:0;background:var(--pink);color:#fff;border-radius:6px;padding:9px 14px;font:600 14px system-ui;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.use{border:0;background:var(--pink);color:#fff;border-radius:6px;padding:9px 14px;font:600 14px Inter,system-ui;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .frame{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;margin:0 auto;width:100%}
 .frame.phone{width:390px;max-width:100%;height:740px}
 .frame iframe.nx{visibility:hidden}.frame.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
@@ -40,25 +43,29 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:
 .frame.desk iframe{position:absolute;top:0;left:0;width:1280px;height:calc(720px / var(--k));border:0;transform:scale(var(--k));transform-origin:0 0}
 .note{font-size:13px;color:var(--muted);text-align:center}
 </style>
+<link rel="stylesheet" href="assets/dcb-candy.css?v=2">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=78">
+<style>/* Phone / Computer switch stays a squared segmented control (candy rounds .seg buttons into pills). */.seg button{border-radius:0!important}.seg{border-radius:8px}</style>
 </head>
 <body>
 <header class="site-head">
  <div class="head-in">
-  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
    <a href="/">Home</a>
    <a href="/#how-it-works">How It Works</a>
-   <a href="/#piper">Meet Piper</a>
    <a href="/studio">Studio</a>
+   <a href="/pricing">Pricing</a>
    <a href="/shop#orders" data-team>Orders</a>
    <a href="/shop#calendar" data-team>Calendar</a>
-   <a href="/help">Help</a>
+   <a href="/community" data-team>Community</a>
    <a href="/contact">Contact</a>
    <a href="/account" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/#piper">Meet Piper</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/help">Help</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Email News</a></div>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/community" data-team>Community</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Email News</a></div>
   </details>
  </div>
 </header>
@@ -120,6 +127,8 @@ if(!mine)$('intro').textContent='All 20 shown with our demo bakery. Try one and 
 oDraw();show(cur);
 }
 </script>
+<script src="assets/dcb-auth.js"></script>
+<script src="assets/dcb-appnav.js?v=5" data-active="website"></script>
 <script src="assets/dcb-site.js?v=m154" defer></script>
 </body>
 </html>
