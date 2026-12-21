@@ -5569,7 +5569,7 @@ function vRecipes(){
   $("main").innerHTML=`<div class="wrap oform recedit"><button class="back" data-a="backRec">‹ All recipes</button><button class="btn primary wide" data-a="cookOpen" data-id="${esc(r.id)}" style="margin:0 0 10px">Make It · Check Off as You Go</button><div class="card">
   <div class="grid3"><div class="field" style="grid-column:span 2"><label>Recipe name</label><input type="text" data-r="name" value="${esc(r.name)}" placeholder="e.g. Vanilla sponge"></div><div class="field"><label>Category</label><select data-rs="category"><option value="">None</option>${S.lists.recipe.map(c=>`<option${c===r.category?" selected":""}>${esc(c)}</option>`).join("")}</select></div>
   <div class="field rcmk"><label>Makes</label><input type="text" data-r="yield" value="${esc(r.yield||"")}" placeholder="e.g. two 8-inch layers"></div><div class="field"><label>Servings</label><input type="number" min="0" data-r="servings" value="${esc(r.servings||"")}"></div><div class="field"><label>Hands-on time (min)</label><input type="number" min="0" data-r="laborMin" value="${esc(r.laborMin||"")}"></div></div></div>
-  <div class="card"><div class="cardhead"><div><h3>Ingredients</h3><p class="hint" style="margin:0">Costs come from your ingredient prices.</p></div><button class="btn sm" data-a="recLine">+ Add ingredient</button></div>
+  <div class="card"><div class="cardhead"><div><h3>Ingredients</h3><p class="hint" style="margin:0">Costs come from your ingredient prices.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="recScan">${SCAN_IC}Scan</button><button class="btn sm" data-a="recLine">+ Add Ingredient</button></div></div>
   ${(r.lines||[]).map((l,i)=>{const g=ingById(l.ingId),fam=g?UNITS[g.unit]?.[0]:null,c=lineCost(l);return `<div class="li rline"><select data-rl="${i}:ingId" aria-label="Ingredient"><option value="">Choose…</option>${S.ingredients.map(x=>`<option value="${esc(x.id)}"${x.id===l.ingId?" selected":""}>${esc(x.name)}</option>`).join("")}</select><input type="number" min="0" step="any" data-rl="${i}:amount" value="${esc(l.amount)}" placeholder="Amount" aria-label="Amount"><select data-rl="${i}:unit" aria-label="Unit">${unitOpts(fam,l.unit)}</select><span class="v rc">${g&&!c&&+l.amount?"check units":money(c)}</span><button class="mv del" data-a="recLineDel" data-i="${i}" aria-label="Remove">✕</button></div>`}).join("")||`<p class="hint">No ingredients yet.${S.ingredients.length?" Tap + Add Ingredient.":` First add what you pay for each ingredient in <a href="#recipes" data-a="recTab" data-v="ingredients">Ingredient Prices</a>.`}</p>`}</div>
   <div class="card"><h3>Method</h3><textarea data-r="steps" style="min-height:120px" placeholder="Steps, oven temperature, bake time…">${esc(r.steps||"")}</textarea></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" data-a="labelOpen">Print Food Label${LITE()?" · Business":""}</button><button class="btn sm" data-a="recDup">Duplicate</button><button class="btn danger sm" data-a="recDel">Delete recipe</button></div></div>`;return}
@@ -7629,7 +7629,9 @@ document.addEventListener("click",e=>{
   case"cotNo":S.settings.cottageAsked=true;save();render();break;
   case"shopPrice":shopPriceDlg(b.dataset.g);break;
   case"shopPriceSave":shopPriceSave(b.dataset.g,!!b.dataset.scan);break;
-  case"scanOpen":scanDlg();break;
+  case"scanOpen":SCAN.rec=null;scanDlg();break;
+  case"scanAgain":scanDlg();break;
+  case"recScan":SCAN.rec=editRec;scanDlg();break;
   case"upcDel":{const g=S.ingredients[+b.dataset.i];if(g){delete g.upc;save();render();toast("Barcode forgotten")}break}
   case"scanNum":scanGot(($("scanNum")||{}).value);break;
   case"scanSave":scanSave();break;
@@ -8662,7 +8664,11 @@ function shopPriceSave(gid,scanned){const g=ingById(gid);if(!g)return;const st=(
    the browser's own BarcodeDetector, or the bundled ZXing reader (assets/vendor, loaded only when needed, e.g. on iPhone).
    Known barcode (g.upc) -> Save a Price. New one -> edge function barcode-lookup (Open Food Facts) fills a new ingredient,
    or links it to one you have. Barcodes hold no price: the artist types it once per store. */
-const SCAN={code:"",info:null,busy:false,store:"",al:[],tok:0};
+const SCAN={code:"",info:null,busy:false,store:"",al:[],tok:0,rec:null};
+/* Scan from a recipe (owner, Dec 21 queue card): the scanned ingredient (known, new or linked) goes straight into the open recipe as a line, then the artist types the amount. SCAN.rec is the recipe id, set only by the recipe's Scan button. */
+function recScanAdd(g){const r=SCAN.rec&&route==="recipes"&&editRec===SCAN.rec&&S.recipes.find(x=>x.id===SCAN.rec);if(!r||!g){SCAN.rec=null;return false}r.lines=r.lines||[];
+ let i=r.lines.findIndex(l=>l.ingId===g.id);const was=i>=0;if(!was){r.lines.push({ingId:g.id,amount:"",unit:g.unit||"g"});i=r.lines.length-1}
+ save();closeM();render();toast(was?`${g.name} is already in this recipe`:`Added ${g.name}. Type the amount.`);setTimeout(()=>{const a=document.querySelector(`[data-rl="${i}:amount"]`);if(a)a.focus()},60);return true}
 const SCAN_IC=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="vertical-align:-4px;margin-right:4px"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>`;
 const upcKey=c=>String(c||"").replace(/\D/g,"").replace(/^0+/,"");
 const ingByUpc=c=>{const k=upcKey(c);return k?S.ingredients.find(g=>upcKey(g.upc)===k):null};
@@ -8680,7 +8686,7 @@ async function scanRead(file){
   try{const r=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.RGBLuminanceSource(lum,cv.width,cv.height))),hints);if(r&&r.getText())return r.getText()}catch(e){}}}
  return ""}
 function scanDlg(msg){SCAN.tok++;SCAN.busy=false; /* a new scan screen drops any read or lookup still running */
- $("dialog").innerHTML=`<div class="dhead"><div><h2>Scan a Barcode</h2><p class="hint">Adds a new ingredient, or saves a price for one you have.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody">
+ $("dialog").innerHTML=`<div class="dhead"><div><h2>Scan a Barcode</h2><p class="hint">${SCAN.rec?"Adds the ingredient to this recipe.":"Adds a new ingredient, or saves a price for one you have."}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody">
  <label class="btn primary wide scanpick">${SCAN_IC}Take a Photo of the Barcode<input type="file" accept="image/*" capture="environment" id="scanFile" hidden></label>
  <p class="note" style="margin:6px 0 12px">Hold the phone close, so the barcode fills most of the photo.</p>
  <label for="scanNum" class="lbl">Or Type the Number</label><div class="addbar" style="margin:4px 0 8px"><input type="text" id="scanNum" inputmode="numeric" autocomplete="off" placeholder="The digits under the bars"><button class="btn" type="button" data-a="scanNum">Look Up</button></div>
@@ -8702,7 +8708,7 @@ async function scanRefill(g,code){if(String(g.subs||"").trim()||SAVE_PAGES.has(r
  try{const se=await DCBAuth.session();if(!se)return;const r=await fetch(`${SB}/functions/v1/barcode-lookup`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+se.access_token,apikey:SBKEY},body:JSON.stringify({code}),signal:AbortSignal.timeout(15000)});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.found)return;if(SAVE_PAGES.has(route))return;if(scanFill(g,j,(g.allergens||[]).length?[]:(j.allergens||[])))save()}catch{}}
 async function scanGot(raw){if(SCAN.busy)return;const code=String(raw||"").replace(/\D/g,"");if(code.length<8||code.length>14){scanMsg("A barcode number has 8 to 14 digits");return}
- const g=ingByUpc(code);if(g){shopPriceDlg(g.id,code);scanRefill(g,code);return}
+ const g=ingByUpc(code);if(g){if(!recScanAdd(g))shopPriceDlg(g.id,code);scanRefill(g,code);return}
  const tk=++SCAN.tok;SCAN.code=code;SCAN.info=null;SCAN.busy=true;scanMsg("Looking it up…");let info;
  try{const se=await DCBAuth.session();if(!se)throw new Error("Sign in first");
   const r=await fetch(`${SB}/functions/v1/barcode-lookup`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+se.access_token,apikey:SBKEY},body:JSON.stringify({code}),signal:AbortSignal.timeout(15000)});
@@ -8719,17 +8725,17 @@ function scanAddDlg(){const x=SCAN.info||{},unit=UNITS[x.unit]?x.unit:"g",have=S
  <div class="field"><label for="sc-subs">What's Inside <span class="note">for your food labels</span></label><textarea id="sc-subs" style="min-height:54px" placeholder="The ingredients list from the package">${esc(x.ingredients||"")}</textarea></div>
  <span class="lbl">Contains</span>${chkList(FOOD_ALLERGENS,SCAN.al,"scanAl","",9,"scanal","More Allergens")}
  ${x.found?`<p class="note" style="margin:10px 0 0">Details from Open Food Facts, a free product list. Check them against the package.</p>`:""}</div>
- <div class="dfoot"><button class="btn" data-a="scanOpen">Scan Again</button><button class="btn primary" data-a="scanSave">Add Ingredient</button></div>`;
+ <div class="dfoot"><button class="btn" data-a="scanAgain">Scan Again</button><button class="btn primary" data-a="scanSave">Add Ingredient</button></div>`;
  $("dialog").classList.remove("wide");$("modal").classList.add("on")}
 function scanSave(){const name=($("sc-name").value||"").trim();if(!name){toast("Add the ingredient name");return}
  if(ingByUpc(SCAN.code)){toast("That barcode is already saved");return}
  const size=+$("sc-size").value||0,price=+$("sc-price").value||0,st=($("sc-store").value||"").trim(),subs=($("sc-subs").value||"").trim();
  const g={id:uid(),name,packSize:size?String(size):"",unit:$("sc-unit").value||"g",packPrice:price?String(price):"",upc:SCAN.code};
  if(st){g.store=st;SCAN.store=st}if(subs)g.subs=subs;if(SCAN.al.length)g.allergens=[...SCAN.al];if(MIX_RX.test(name+" "+((SCAN.info||{}).name||"")))g.mix=true;
- S.ingredients.push(g);save();render();scanDlg(`Added ${name}${price?` at ${money(price)}`:""}. Scan the next one, or close.${DIRTY?" Tap Save when you're done.":""}`)}
+ S.ingredients.push(g);if(recScanAdd(g))return;save();render();scanDlg(`Added ${name}${price?` at ${money(price)}`:""}. Scan the next one, or close.${DIRTY?" Tap Save when you're done.":""}`)}
 function scanLink(){const g=ingById(($("sc-link")||{}).value);if(!g){toast("Choose the ingredient");return}const x=SCAN.info||{};
  g.upc=SCAN.code;scanFill(g,x,SCAN.al);
- save();if(route==="recipes")render();shopPriceDlg(g.id,SCAN.code)}
+ if(recScanAdd(g))return;save();if(route==="recipes")render();shopPriceDlg(g.id,SCAN.code)}
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="scanFile")return;const f=e.target.files&&e.target.files[0];e.target.value="";scanFile(f)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="scanNum"){e.preventDefault();scanGot(e.target.value)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="shopXIn"&&!e.isComposing){e.preventDefault();shopXAdd()}});
