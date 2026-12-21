@@ -1366,7 +1366,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m141" defer></script>
+<script src="assets/dcb-site.js?v=m142" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -5032,11 +5032,18 @@ function vBake(){const list=bakeOrders(),byDay={};list.forEach(o=>(byDay[o.date]
 }
 // Recipes named for a size (8" Cake, Half Sheet Cake) count by themselves, one for each tier that size; recipes picked on the order win.
 const rcKey=v=>String(v||"").toLowerCase().replace(/[\u201c\u201d\u2033]/g,'"').replace(/\s*cake$/,"").trim();
-function itemRecipes(it){const own=it.recipes||[],extra=x=>/frost|icing|filling/i.test((S.recipes.find(r=>r.id===x.id)||{}).category||"");if(it.rush||!own.every(extra))return own;const by={};S.recipes.forEach(r=>{const k=rcKey(r.name);if(/^\d+"$|sheet$/.test(k))by[k]=r.id});
- const rows=it.tiers?it.tiers.map(t=>t.opts||{}):[Object.assign({},it.opts,{_size:it.size})];
- return rows.map(op=>Object.values(op).map(v=>by[rcKey(v)]).find(Boolean)).filter(Boolean).map(id=>({id,batches:1})).concat(own)}
+function tasteOf(op,notes,re,word){const v=Object.entries(op||{}).filter(([k,v])=>v&&re.test(k)).map(([k,v])=>String(v));String(notes||"").split(/\. (?=(?:Flavor|Filling|Shape|Studio size): )/).forEach(n=>{const h=/^(Flavor|Filling): (.+?)\.?$/.exec(n.trim());if(h&&h[1]===word&&!v.length)v.push(h[2])});return v.join(", ")}
+function itemRecipes(it){const own=it.recipes||[],extra=x=>/frost|icing|filling/i.test((S.recipes.find(r=>r.id===x.id)||{}).category||"");
+ const rows=(it.tiers?it.tiers.map(t=>({op:t.opts||{},n:t.notes})):[{op:Object.assign({},it.opts,{_size:it.size}),n:it.notes}]).map(r=>({op:r.op,fl:tasteOf(r.op,r.n,/flavou?r/i,"Flavor"),fi:tasteOf(r.op,r.n,/filling/i,"Filling")}));
+ const all=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].join(", "),picked=own.map(x=>extra(x)?{...x,fl:"",fi:""}:{...x,fl:all("fl"),fi:all("fi")});
+ if(it.rush||!own.every(extra))return picked;
+ const by={};S.recipes.forEach(r=>{const k=rcKey(r.name);if(/^\d+"$|sheet$/.test(k))by[k]=r.id});
+ return rows.map(r=>{const id=Object.values(r.op).map(v=>by[rcKey(v)]).find(Boolean);return id&&{id,batches:1,fl:r.fl,fi:r.fi}}).filter(Boolean).concat(picked)}
+// A cake mix or pudding is bought by flavor, so those rows say which.
+const byFlavor=g=>/mix|pudding/i.test(g.name);
+function flavorTxt(x){const k=Object.keys(x.by||{});if(!k.some(Boolean))return"";return k.sort().map(f=>`${f||"No flavor picked"}: ${+x.by[f].toFixed(2)}`).join(" · ")}
 function shoppingList(list){const need={};list.forEach(o=>o.items.forEach(it=>itemRecipes(it).forEach(r=>{const rec=S.recipes.find(x=>x.id===r.id);if(!rec)return;const mult=(+r.batches||0)*(+it.qty||1);
- (rec.lines||[]).forEach(l=>{const g=ingById(l.ingId),a=UNITS[l.unit];if(!g||!a||!(+l.amount))return;const gu=UNITS[g.unit];const key=g.id;need[key]=need[key]||{g,amt:0,other:{}};if(gu&&gu[0]===a[0])need[key].amt+=(+l.amount)*a[1]/gu[1]*mult;else need[key].other[l.unit]=(need[key].other[l.unit]||0)+(+l.amount)*mult})})));
+ (rec.lines||[]).forEach(l=>{const g=ingById(l.ingId),a=UNITS[l.unit];if(!g||!a||!(+l.amount))return;const gu=UNITS[g.unit];const key=g.id;need[key]=need[key]||{g,amt:0,other:{},by:{}};if(gu&&gu[0]===a[0]){const q=(+l.amount)*a[1]/gu[1]*mult;need[key].amt+=q;if(byFlavor(g))need[key].by[r.fl||""]=(need[key].by[r.fl||""]||0)+q}else need[key].other[l.unit]=(need[key].other[l.unit]||0)+(+l.amount)*mult})})));
  return Object.values(need).sort((x,y)=>x.g.name.localeCompare(y.g.name))}
 /* ---------- Batter & buttercream from tier sizes (standard ratios for 4"-tall, 2-layer tiers) ---------- */
 const BATTER={4:[2,1.5],5:[3,2],6:[4,3],7:[5,3.5],8:[6,4],9:[8,5],10:[10,6],11:[12,7],12:[15,8],14:[20,10],16:[27,13]};
@@ -5053,7 +5060,7 @@ function sideBake(){const g=prepTotals(bakeOrders());const keys=Object.keys(g);c
   <div class="kv"><span><b>Cake batter</b></span><span><b>${cups(t.b)}</b></span></div><div class="kv"><span><b>Buttercream</b><br><span class="note">filling, crumb coat & finish</span></span><span><b>${cups(t.f)}</b></span></div>
   <span class="lbl" style="margin-top:8px">Tiers to bake</span>${Object.entries(by).sort((a,b)=>parseInt(b[0])-parseInt(a[0])).map(([l,n])=>`<div class="kv"><span>${esc(l)}</span><span>× ${n}</span></div>`).join("")}
   <p class="hint" style="margin:8px 0 0">1 standard cake mix ≈ 5 cups of batter, so about <b>${Math.ceil(t.b/5)}</b> mixes' worth.${t.skipped?` ${t.skipped} tier${t.skipped===1?" has":"s have"} no size yet.`:""}</p></div>`})()}
- <div class="card white"><h3>Shopping list</h3>${shop.length?`<button class="btn sm primary wide" data-a="shopOpen" style="margin:0 0 8px">Take It Shopping</button>`:""}${shop.length?shop.map(x=>{const have=+x.g.onHand||0,k=shopQty(x);return `<div class="kv notc"><span>${esc(x.g.name)}${have?`<br><span class="note">need ${[x.amt?k.q(x.amt)+" "+esc(x.g.unit):"",esc(k.odd)].filter(Boolean).join(" + ")}, have ${k.q(have)}</span>`:""}</span><span>${k.need?esc(k.txt):`<span class="note">Have enough</span>`}</span></div>`}).join(""):`<p class="hint" style="margin:0">Link recipes to the cakes on your orders (in the cake builder) and the ingredients add up here.</p>`}</div>`}
+ <div class="card white"><h3>Shopping list</h3>${shop.length?`<button class="btn sm primary wide" data-a="shopOpen" style="margin:0 0 8px">Take It Shopping</button>`:""}${shop.length?shop.map(x=>{const have=+x.g.onHand||0,k=shopQty(x);return `<div class="kv notc"><span>${esc(x.g.name)}${flavorTxt(x)?`<br><span class="note">${esc(flavorTxt(x))}</span>`:""}${have?`<br><span class="note">need ${[x.amt?k.q(x.amt)+" "+esc(x.g.unit):"",esc(k.odd)].filter(Boolean).join(" + ")}, have ${k.q(have)}</span>`:""}</span><span>${k.need?esc(k.txt):`<span class="note">Have enough</span>`}</span></div>`}).join(""):`<p class="hint" style="margin:0">Link recipes to the cakes on your orders (in the cake builder) and the ingredients add up here.</p>`}</div>`}
 
 /* ---------- Production view (week at a glance) ---------- */
 let prodWk=null;
@@ -8117,12 +8124,12 @@ function shopQty(x){const have=+x.g.onHand||0,short=x.amt-have,buy=short>Math.ma
  return{buy,q,odd,need:buy>0||!!odd,txt:[buy?`${q(buy)} ${x.g.unit}${packs?` · ${packs} pack${packs===1?"":"s"}`:""}`:"",odd?`${odd} (sold by ${x.g.unit})`:""].filter(Boolean).join(" + ")||"Have enough"}}
 // Finished cakes don't need groceries.
 const shopOrders=()=>bakeOrders().filter(o=>o.status!=="Ready");
-function shopRecipes(list){const by={};list.forEach(o=>o.items.forEach(it=>itemRecipes(it).forEach(r=>{const rec=S.recipes.find(x=>x.id===r.id);if(!rec)return;const b=by[rec.id]=by[rec.id]||{rec,batches:0,orders:new Set()};b.batches+=(+r.batches||0)*(+it.qty||1);b.orders.add("#"+o.no)})));return Object.values(by).sort((a,b)=>a.rec.name.localeCompare(b.rec.name))}
+function shopRecipes(list){const by={};list.forEach(o=>o.items.forEach(it=>itemRecipes(it).forEach(r=>{const rec=S.recipes.find(x=>x.id===r.id);if(!rec)return;const key=[rec.id,r.fl,r.fi].join("|"),b=by[key]=by[key]||{rec,fl:r.fl||"",fi:r.fi||"",batches:0,orders:new Set()};b.batches+=(+r.batches||0)*(+it.qty||1);b.orders.add("#"+o.no)})));return Object.values(by).sort((a,b)=>a.rec.name.localeCompare(b.rec.name)||a.fl.localeCompare(b.fl))}
 function shopOpen(){const list=shopOrders(),items=shoppingList(list).map(x=>({...x,...shopQty(x)})),need=items.filter(x=>x.need),left=need.filter(x=>!SHOP.got.has(x.g.id)).length;
- const row=x=>`<label class="shrow notc${SHOP.got.has(x.g.id)?" got":""}"><input type="checkbox" data-shop="${esc(x.g.id)}"${SHOP.got.has(x.g.id)?" checked":""}><span class="bd"><b>${esc(x.g.name)}</b>${+x.g.onHand?`<span class="note">you have ${esc(String(+x.g.onHand))} ${esc(x.g.unit)}</span>`:""}</span><span class="qv">${esc(x.txt)}</span></label>`;
+ const row=x=>`<label class="shrow notc${SHOP.got.has(x.g.id)?" got":""}"><input type="checkbox" data-shop="${esc(x.g.id)}"${SHOP.got.has(x.g.id)?" checked":""}><span class="bd"><b>${esc(x.g.name)}</b>${flavorTxt(x)?`<span class="note">${esc(flavorTxt(x))}</span>`:""}${+x.g.onHand?`<span class="note">you have ${esc(String(+x.g.onHand))} ${esc(x.g.unit)}</span>`:""}</span><span class="qv">${esc(x.txt)}</span></label>`;
  let body="";
  if(SHOP.by==="aisle"){const g={};need.forEach(x=>(g[aisleOf(x.g.name)]=g[aisleOf(x.g.name)]||[]).push(x));const order=[...AISLES.map(a=>a[0]),"Everything Else"];body=order.filter(a=>g[a]).map(a=>`<div class="shsec"><h4>${esc(a)} <span class="note">${g[a].length}</span></h4>${g[a].map(row).join("")}</div>`).join("")}
- else body=shopRecipes(list).map(b=>`<div class="shsec notc"><h4>${esc(b.rec.name)} <span class="note">× ${esc(String(+b.batches.toFixed(2)))} batch${b.batches===1?"":"es"} · ${esc([...b.orders].join(", "))}</span></h4>${(b.rec.lines||[]).map(l=>{const g=ingById(l.ingId);if(!g)return"";const a=UNITS[l.unit],amt=(+l.amount||0)*b.batches;return `<div class="kv"><span>${esc(g.name)}</span><span>${esc(String(+amt.toFixed(2)))} ${esc(l.unit||"")}</span></div>`}).join("")}</div>`).join("");
+ else body=shopRecipes(list).map(b=>`<div class="shsec notc"><h4>${esc(b.rec.name)}${b.fl?` · ${esc(b.fl)}`:""} <span class="note">× ${esc(String(+b.batches.toFixed(2)))} batch${b.batches===1?"":"es"} · ${esc([...b.orders].join(", "))}</span></h4>${b.fi?`<div class="kv"><span>Filling: ${esc(b.fi)}</span><span></span></div>`:""}${(b.rec.lines||[]).map(l=>{const g=ingById(l.ingId);if(!g)return"";const a=UNITS[l.unit],amt=(+l.amount||0)*b.batches;return `<div class="kv"><span>${esc(g.name)}${b.fl&&byFlavor(g)?` · ${esc(b.fl)}`:""}</span><span>${esc(String(+amt.toFixed(2)))} ${esc(l.unit||"")}</span></div>`}).join("")}</div>`).join("");
  const enough=items.filter(x=>!x.need);
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Shopping List</h2><p class="hint">For orders in the next ${bakeDays} days. ${need.length?(left?`${left} of ${need.length} still to get.`:"You've got everything!"):items.length?"You have enough of everything.":list.length?"No recipes match these orders yet.":"No booked orders in that time."}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
  <div class="dbody"><div class="seg" style="margin-bottom:10px">${[["aisle","By Aisle"],["recipe","By Recipe"]].map(([v,l])=>`<button type="button" class="${SHOP.by===v?"on":""}" data-a="shopBy" data-v="${v}">${l}</button>`).join("")}</div>
@@ -8130,7 +8137,7 @@ function shopOpen(){const list=shopOrders(),items=shoppingList(list).map(x=>({..
  <div class="dfoot"><button class="btn" data-a="shopCopy">${navigator.share?"Share":"Copy"} List</button><button class="btn primary" data-a="shopPrint">Print</button></div>`;
  $("dialog").classList.remove("wide");$("modal").classList.add("on")}
 function shopText(){const need=shoppingList(shopOrders()).map(x=>({...x,...shopQty(x)})).filter(x=>x.need&&!SHOP.got.has(x.g.id)),g={};need.forEach(x=>(g[aisleOf(x.g.name)]=g[aisleOf(x.g.name)]||[]).push(x));
- return `Shopping list${S.settings.biz?" · "+S.settings.biz:""}\n`+[...AISLES.map(a=>a[0]),"Everything Else"].filter(a=>g[a]).map(a=>`\n${a}\n`+g[a].map(x=>`☐ ${x.g.name}: ${x.txt}`).join("\n")).join("\n")}
+ return `Shopping list${S.settings.biz?" · "+S.settings.biz:""}\n`+[...AISLES.map(a=>a[0]),"Everything Else"].filter(a=>g[a]).map(a=>`\n${a}\n`+g[a].map(x=>`☐ ${x.g.name}: ${x.txt}${flavorTxt(x)?`\n     ${flavorTxt(x)}`:""}`).join("\n")).join("\n")}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.shop)return;SHOP.got[el.checked?"add":"delete"](el.dataset.shop);shopKeep();const sc=$("dialog").querySelector(".dbody").scrollTop;shopOpen();$("dialog").querySelector(".dbody").scrollTop=sc});
 
 /* ---------- Delivery day ---------- */

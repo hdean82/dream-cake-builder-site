@@ -839,7 +839,7 @@
   {
    "id": "shopping-list",
    "q": "How Do I Make a Shopping List?",
-   "a": "Open the menu, tap Reports, then Shopping List. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. Frosting is not added by itself: add your frosting recipe on the order item under Recipes Used. Quotes and cakes marked Ready are left off.",
+   "a": "Open the menu, tap Reports, then Shopping List. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. Cake mix and pudding show how many of each cake flavor, and By Recipe lists each flavor and filling on its own, on screen and printed. Frosting is not added by itself: add your frosting recipe on the order item under Recipes Used. Quotes and cakes marked Ready are left off.",
    "go": {
     "label": "Open Reports",
     "href": "/shop#reports"
