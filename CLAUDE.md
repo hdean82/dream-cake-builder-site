@@ -53,6 +53,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
+- DEC 20, TOOLBOX SHORTCUTS (owner: link the Artist Toolbox to the shopping list and reports): kitHtml starts with Job Sheet, Shopping List, Prep & Bake and All Reports (.kitgo). help.json artist-toolbox (g100, piper-help v121, dcb-site m146). Checked headless only.
 - DEC 20, JOB SHEET PICTURES (owner: not showing): jobHtml used the stored sb: path as the picture address; it now uses imgTag like everywhere else (signs the link and fills it in). Any new place that shows order or kit pictures must use imgTag or picSrc.
 - DEC 20, PREP & BAKE SCREEN (owner said yes): shop.html#prepbake (vPrepBake), from Reports and after Shopping Complete. One card per booked order in the next 7 days with the artist's own countdown steps (o.tasks, same ticks as Prep Countdown and Kitchen Plan) and Cake Is Ready (status Ready). Shopping Complete ticks steps named "shop".
 - DEC 20, SHOPPING LIST SCREEN (owner: own page in a new tab, check off at the store, confirm Shopping Complete, then prep and baking): route shop.html#shopping (vShopping), replaces the pop-up. Shopping Complete sets o.shopped = shopSig(o) so those cakes leave the list until what they need changes; on-hand stock is not updated. Next: Prep & Bake opens the Bake Sheet; the owner calls prep/baking the next phase (ask what she wants on that screen).

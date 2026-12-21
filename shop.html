@@ -53,7 +53,8 @@
 .rowi .status.neverpaid{background:#f3eef1;color:#7a6672}
 /* Dec 17: the heart always sits right beside the day number, on one line, the same size on every day. */
 .mcd .mcr{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none}.minical .mcd .mcr svg{margin:0!important;width:11px!important;height:11px!important;vertical-align:baseline!important;flex:none}.minical .mcd .mcr b{line-height:16px}
-.oflow li .ofnext{display:block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c12c7e;line-height:1;margin-top:1px}</style>
+.oflow li .ofnext{display:block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c12c7e;line-height:1;margin-top:1px}.kitgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.kitgo .btn{justify-content:center;width:100%;min-height:40px}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orders · Dream Cake Builder</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1366,7 +1367,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m145" defer></script>
+<script src="assets/dcb-site.js?v=m146" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -3814,6 +3815,8 @@ const safeUrl=u=>{try{const x=new URL(String(u).trim().match(/^https?:\/\//i)?St
 function kitHtml(d){const k=kitOf(d),signed=CLOUD.state==="on"&&CLOUD.shopId,n=kitCount(d);
  const sum=[k.pics.length&&k.pics.length+" photo"+(k.pics.length===1?"":"s"),k.files.length&&k.files.length+" file"+(k.files.length===1?"":"s"),k.links.length&&k.links.length+" link"+(k.links.length===1?"":"s"),d.prodNotes&&"notes"].filter(Boolean).join(" · ")||"Empty";
  return `<div class="card kitcard" data-fold="kit" data-fopen="${n||k.canva||d.prodNotes?1:0}" data-fsum="${esc(sum)}"><div class="cardhead"><div><h3 class="hico"><span class="hic">${KIT_IC}</span>Artist Toolbox</h3><p class="hint" style="margin:0">Your private side folder. Only you and your staff see it. Your client never sees it, except a Canva picture you choose to Show on Invoice.</p></div></div>
+ <span class="lbl">Shortcuts</span>
+ <div class="kitgo"><button type="button" class="btn sm" data-a="jobSheet">Job Sheet</button><button type="button" class="btn sm" data-a="repGo" data-v="shop">Shopping List</button><button type="button" class="btn sm" data-a="repGo" data-v="prep">Prep &amp; Bake</button><button type="button" class="btn sm" data-a="go" data-r="reports">All Reports</button></div>
  <div class="field"><label for="o-prod">Private Notes</label><textarea id="o-prod" data-o="prodNotes" placeholder="Assembly, decorating and production notes">${esc(d.prodNotes)}</textarea></div>
  <span class="lbl">Photos <span class="note">· references, sketches, color matches, test bakes</span></span>
  <div class="pics kitpics">${k.pics.map((src,i)=>`<div class="pic">${imgTag(src,"Toolbox photo "+(i+1))}<button type="button" class="mv del" data-a="kitPicDel" data-i="${i}" aria-label="Remove photo">✕</button></div>`).join("")}${k.pics.length<12?`<label class="pic add kitadd"><input type="file" id="kitPicIn" accept="image/*" multiple hidden><span>+ Add Photos</span></label>`:""}</div>
