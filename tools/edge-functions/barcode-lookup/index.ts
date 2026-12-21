@@ -36,7 +36,7 @@ async function photo(p: any): Promise<string> {
   try {
     const u = new URL(String(p.image_front_small_url || ""));
     if (u.protocol !== "https:" || !/^(images|static)\.openfoodfacts\.org$/.test(u.hostname)) return "";
-    const r = await fetch(u, { headers: { "User-Agent": "DreamCakeBuilder/1.0 (recipe costing app)" }, signal: AbortSignal.timeout(6000), redirect: "error" });
+    const r = await fetch(u, { headers: { "User-Agent": "DreamCakeBuilder/1.0 (recipe costing app)" }, signal: AbortSignal.timeout(3500), redirect: "error" });
     const t = (r.headers.get("content-type") || "").split(";")[0].trim();
     if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(t)) return "";
     const b = new Uint8Array(await r.arrayBuffer());
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         allergens: [...new Set([...(p.allergens_tags || []).map((t: string) => ALG[String(t).replace(/^[a-z]{2}:/, "")]), ...WORDS.filter(([r]) => r.test(String(p.ingredients_text_en || p.ingredients_text || ""))).map(([, a]) => a)].filter(Boolean))],
       };
     }
-    if (r.ok || r.status === 404) { if (cache.size > 3000) cache.clear(); cache.set(code, { at: now, d }); }
+    if (r.ok || r.status === 404) { if (cache.size > 300) cache.clear(); cache.set(code, { at: now, d }); }
     else return out(502, { error: "The product lookup isn't answering. Try again, or fill it in yourself." });
     return out(200, d);
   } catch (_e) {
