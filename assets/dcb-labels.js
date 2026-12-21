@@ -74,7 +74,7 @@ const SITE={
  citrus:{nm:"Citrus",font:'Outfit',hfont:'Outfit',accent:'#b84a08',ink:'#2d3220',bg:'#fffdf5',band:'#fff0b8',band2:'#dcefc2'},
  marble:{nm:"Marble",font:'Raleway',hfont:'Cinzel',accent:'#80632f',ink:'#26262a',bg:'#ffffff',band:'#f1f1f2',band2:'#e5e4e2'},
  vintage:{nm:"Vintage",font:'Lora',hfont:'Abril Fatface',accent:'#3f6f86',ink:'#2c3540',bg:'#fffdf8',band:'#dfeef2',band2:'#f8dfe0'},
- gingham:{nm:"Gingham Picnic",font:'Nunito',hfont:'Fredoka',accent:'#c8414b',ink:'#3b2a28',bg:'#fffaf3',band:'#fde8e6',band2:'#f9d3cf'},
+ gingham:{nm:"Buttercup",font:'Figtree',hfont:'Yeseva One',accent:'#8d1c45',ink:'#8d1c45',bg:'#fffaf3',band:'#fbe9a6',band2:'#f9c6d3'},
  candy:{nm:"Hooray",font:'Figtree',hfont:'Bagel Fat One',accent:'#c91d0a',ink:'#4a0817',bg:'#ffa0c9',band:'#fdd239',band2:'#87cbfc'},
  sunburst:{nm:"Diner Poster",font:'Karla',hfont:'Bebas Neue',accent:'#d7263d',ink:'#2b1d16',bg:'#fff4e0',band:'#ffe3b3',band2:'#bfe3dc'},
  atelier:{nm:"Maison",font:'Instrument Sans',hfont:'Bodoni Moda',accent:'#4b0f1a',ink:'#1d0f12',bg:'#f6f4f1',band:'#e9e6e2',band2:'#dfdad4'},

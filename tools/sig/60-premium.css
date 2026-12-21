@@ -7,48 +7,6 @@ html.pl{overflow-x:clip}
 html.pl .hero .eyebrow{font-family:var(--sfont);text-transform:none;letter-spacing:0}
 html.pl .sec+.sec{border-top:0}
 
-/* ---------- 3. GINGHAM PICNIC (gingham): tablecloth welcome, taped polaroids, round logo badge in the middle ---------- */
-html.st-gingham{--gc:color-mix(in srgb,var(--accent) 30%,transparent)}
-html.st-gingham .top{background:#fff;border-bottom:0;box-shadow:0 1px 0 var(--line)}
-html.st-gingham .top::before{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,var(--gc) 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,var(--gc) 0 6px,transparent 6px 12px),#fff}
-html.st-gingham .brand{font-weight:600}
-@media (min-width:1100px){html.pl-gingham.he-split .brand{background:#fff;border:2.5px solid var(--accent);border-radius:50%;width:136px;height:136px;justify-content:center;text-align:center;padding:12px!important;margin:-4px 0 -54px;font-size:19px;line-height:1.05;box-shadow:0 0 0 6px #fff,0 10px 24px -10px #0004;position:relative;z-index:3;box-sizing:border-box}
- html.pl-gingham.he-split .brand span{font-family:var(--sfont);font-weight:400;color:var(--actx)}}
-html.st-gingham .eyebrow{font-family:var(--sfont);text-transform:none;letter-spacing:0;font-size:24px;font-weight:400;color:var(--actx)}
-html.st-gingham h2{font-weight:600}
-html.pl-gingham .hero{background:repeating-linear-gradient(90deg,var(--gc) 0 34px,transparent 34px 68px),repeating-linear-gradient(0deg,var(--gc) 0 34px,transparent 34px 68px),#fffaf3;padding:84px 0 96px}
-html.pl-gingham .hero .txt{background:#fffaf3;padding:34px 34px 40px;border-radius:22px 22px 0 0;box-shadow:0 26px 50px -28px #3b2a2877;position:relative}
-html.pl-gingham .hero .txt::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:#fffaf3;-webkit-mask:@svg(scallop) 0 0/24px 12px repeat-x;mask:@svg(scallop) 0 0/24px 12px repeat-x}
-html.pl-gingham .hero h1{font-size:clamp(42px,6vw,72px);color:var(--accent)}
-html.pl-gingham .hero .mosaic{display:block;position:relative;aspect-ratio:1/1;max-width:540px;width:100%;margin:0 auto}
-html.pl-gingham .hero .mosaic button{position:absolute;width:56%;aspect-ratio:4/5;padding:12px 12px 46px;background:#fff;border-radius:2px;box-shadow:0 18px 34px -16px #0006;overflow:visible}
-html.pl-gingham .hero .mosaic button::before{content:"";position:absolute;top:-12px;left:50%;width:86px;height:26px;transform:translateX(-50%) rotate(-3deg);background:color-mix(in srgb,var(--accent) 30%,#fff8);z-index:2}
-html.pl-gingham .hero .mosaic button:nth-child(1){left:2%;top:6%;transform:rotate(-7deg);z-index:2}
-html.pl-gingham .hero .mosaic button:nth-child(2){right:0;top:0;transform:rotate(6deg);z-index:1}
-html.pl-gingham .hero .mosaic button:nth-child(3){left:24%;bottom:0;transform:rotate(-1deg);z-index:3}
-html.pl-gingham .hero .mosaic.n1 button{left:20%;top:8%;width:62%}
-html.st-gingham .marq{background:var(--accent);color:#fff;border:0;position:relative}
-html.st-gingham .marq::before,html.st-gingham .marq::after{content:"";position:absolute;left:0;right:0;height:8px;background:var(--accent);-webkit-mask:@svg(zig) 0 0/16px 8px repeat-x;mask:@svg(zig) 0 0/16px 8px repeat-x}
-html.st-gingham .marq::before{top:-8px}html.st-gingham .marq::after{bottom:-8px;transform:scaleY(-1)}
-html.st-gingham .tiles{gap:30px 22px}
-@media (min-width:860px){html.st-gingham .tiles{grid-template-columns:repeat(4,1fr)}}
-html.st-gingham .tile{background:#fff;padding:12px 12px 16px;box-shadow:0 14px 28px -18px #0006;position:relative;text-align:center;align-items:center}
-html.st-gingham .tile::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:22px;transform:translateX(-50%) rotate(3deg);background:color-mix(in srgb,var(--accent) 28%,#fff9);z-index:2}
-html.st-gingham .tile:nth-child(odd){transform:rotate(-2.5deg)}html.st-gingham .tile:nth-child(even){transform:rotate(2deg)}
-html.st-gingham .tile .ph{border-radius:2px;width:100%;aspect-ratio:1/1}
-html.st-gingham .tile b{font-family:var(--sfont);font-weight:400;font-size:24px;color:var(--actx)}
-html.st-gingham .plancard{border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:#fff}
-html.st-gingham .steps li{text-align:center;background:#fff;border:0;box-shadow:0 10px 24px -18px #0005;border-radius:22px}
-html.st-gingham .steps .n{width:58px;height:58px;background:@svg(daisy) center/contain no-repeat;color:var(--ink);display:inline-grid;place-items:center;font-weight:700}
-html.st-gingham .s-about .aimg{background:#fff;padding:12px 12px 44px;border-radius:2px;transform:rotate(-3deg);box-shadow:0 18px 34px -18px #0006}
-html.st-gingham .s-about .aimg img{border-radius:0}
-html.st-gingham .sec.band{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%,transparent) 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--accent) 10%,transparent) 0 22px,transparent 22px 44px),#fffaf3}
-html.st-gingham .ctaband{background:var(--accent);color:#fff}
-html.st-gingham .ctaband .eyebrow{color:#fff}
-html.st-gingham .ctaband .muted{color:#ffe9e7}
-html.st-gingham .ctaband .btn{background:#fff;color:var(--accent);border-color:#fff}
-
-
 /* ---------- 5. DINER POSTER (sunburst): everything centered, sunburst behind round photos, ticket cards ---------- */
 html.st-sunburst{--teal:#1f7f7f}
 html.st-sunburst h1,html.st-sunburst h2,html.st-sunburst h3,html.st-sunburst .brand{font-weight:400;letter-spacing:.03em}
@@ -296,7 +254,7 @@ html.st-linen .ctaband h2{font-size:clamp(36px,5vw,60px)}
 
 /* phones: every collage becomes a tidy single stack */
 @media (max-width:859px){
- html.pl-gingham .hero .mosaic,html.pl-lavender .hero .mosaic{max-width:380px}
+ html.pl-lavender .hero .mosaic{max-width:380px}
  html.pl-hearth .hero .wrap>*+*{margin-top:12px}
  html.pl-sunburst .hero .mosaic button{border-width:6px}
  html.pl-sunburst .hero .mosaic button:nth-child(1){width:46vw}
