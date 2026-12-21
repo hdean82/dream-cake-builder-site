@@ -767,6 +767,35 @@
      "x": "Open a recipe and look at its cost. If a unit looks off, change the unit on the ingredient and the cost updates."
     }
    ]
+  },
+  {
+   "id": "lists",
+   "title": "Bake List and Shopping List",
+   "short": "See what to bake this week and what to buy.",
+   "mins": 2,
+   "cat": "kitchen",
+   "go": {
+    "label": "Open Reports",
+    "href": "/shop#reports"
+   },
+   "steps": [
+    {
+     "t": "Name Recipes by Size",
+     "x": "In Recipe Box, name your cake recipes for the size they make: 6\" Cake, 8\" Cake, Half Sheet Cake. Add the ingredients and amounts."
+    },
+    {
+     "t": "Pick the Size on the Order",
+     "x": "Choose the size for each tier. There is nothing else to link."
+    },
+    {
+     "t": "Add Frosting if You Want It",
+     "x": "Frosting is not added by itself. On the order item, go to Recipes Used and choose your frosting. Put it in a Frostings category in Recipe Box so it adds on top of the cake."
+    },
+    {
+     "t": "Open Reports",
+     "x": "In the menu, tap Reports. Weekly Bake List shows the next 7 days. Shopping List adds up what to buy for booked orders."
+    }
+   ]
   }
  ]
 }

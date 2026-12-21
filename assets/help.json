@@ -829,12 +829,58 @@
   {
    "id": "bake-sheet",
    "q": "What Is the Bake Sheet?",
-   "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Business Settings.",
+   "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Business Settings. For the coming week, tap Reports in the menu, then Weekly Bake List.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
    },
    "cat": "kitchen"
+  },
+  {
+   "id": "shopping-list",
+   "q": "How Do I Make a Shopping List?",
+   "a": "Open the menu, tap Reports, then Shopping List. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. Frosting is not added by itself: add your frosting recipe on the order item under Recipes Used. Quotes and cakes marked Ready are left off.",
+   "go": {
+    "label": "Open Reports",
+    "href": "/shop#reports"
+   },
+   "guide": "lists",
+   "cat": "kitchen",
+   "kw": [
+    "grocery list",
+    "what to buy",
+    "supply list",
+    "link recipes"
+   ]
+  },
+  {
+   "id": "weekly-bake-list",
+   "q": "How Do I Get My Weekly Bake List?",
+   "a": "Open the menu, tap Reports, then Weekly Bake List. It shows the booked orders for the next 7 days, day by day, and you can print it. Quotes are not on it until they are booked.",
+   "go": {
+    "label": "Open Reports",
+    "href": "/shop#reports"
+   },
+   "guide": "lists",
+   "cat": "kitchen",
+   "kw": [
+    "bake list",
+    "what to bake this week"
+   ]
+  },
+  {
+   "id": "link-recipes",
+   "q": "Do I Have to Link Recipes to My Orders?",
+   "a": "No. Name a recipe for its size in the Recipe Box, such as 6\" Cake, 8\" Cake or Half Sheet Cake, and pick the size on the order. The shopping list then uses that recipe by itself. Add a frosting or filling recipe on the order item under Recipes Used and it counts on top of the cake. Picking a cake recipe there replaces the size recipes for that item, so pick one for every tier.",
+   "go": {
+    "label": "Open Recipe Box",
+    "href": "/shop#recipes"
+   },
+   "guide": "lists",
+   "cat": "kitchen",
+   "kw": [
+    "connect recipes"
+   ]
   },
   {
    "id": "calendar",

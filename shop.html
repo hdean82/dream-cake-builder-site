@@ -1366,7 +1366,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m140" defer></script>
+<script src="assets/dcb-site.js?v=m141" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -5032,9 +5032,9 @@ function vBake(){const list=bakeOrders(),byDay={};list.forEach(o=>(byDay[o.date]
 }
 // Recipes named for a size (8" Cake, Half Sheet Cake) count by themselves, one for each tier that size; recipes picked on the order win.
 const rcKey=v=>String(v||"").toLowerCase().replace(/[\u201c\u201d\u2033]/g,'"').replace(/\s*cake$/,"").trim();
-function itemRecipes(it){if((it.recipes||[]).length)return it.recipes;if(it.rush)return[];const by={};S.recipes.forEach(r=>{const k=rcKey(r.name);if(/^\d+"$|sheet$/.test(k))by[k]=r.id});
+function itemRecipes(it){const own=it.recipes||[],extra=x=>/frost|icing|filling/i.test((S.recipes.find(r=>r.id===x.id)||{}).category||"");if(it.rush||!own.every(extra))return own;const by={};S.recipes.forEach(r=>{const k=rcKey(r.name);if(/^\d+"$|sheet$/.test(k))by[k]=r.id});
  const rows=it.tiers?it.tiers.map(t=>t.opts||{}):[Object.assign({},it.opts,{_size:it.size})];
- return rows.map(op=>Object.values(op).map(v=>by[rcKey(v)]).find(Boolean)).filter(Boolean).map(id=>({id,batches:1}))}
+ return rows.map(op=>Object.values(op).map(v=>by[rcKey(v)]).find(Boolean)).filter(Boolean).map(id=>({id,batches:1})).concat(own)}
 function shoppingList(list){const need={};list.forEach(o=>o.items.forEach(it=>itemRecipes(it).forEach(r=>{const rec=S.recipes.find(x=>x.id===r.id);if(!rec)return;const mult=(+r.batches||0)*(+it.qty||1);
  (rec.lines||[]).forEach(l=>{const g=ingById(l.ingId),a=UNITS[l.unit];if(!g||!a||!(+l.amount))return;const gu=UNITS[g.unit];const key=g.id;need[key]=need[key]||{g,amt:0,other:{}};if(gu&&gu[0]===a[0])need[key].amt+=(+l.amount)*a[1]/gu[1]*mult;else need[key].other[l.unit]=(need[key].other[l.unit]||0)+(+l.amount)*mult})})));
  return Object.values(need).sort((x,y)=>x.g.name.localeCompare(y.g.name))}
@@ -7014,6 +7014,7 @@ const HELP_G=[
  ["design","Design the Cake in 3D",["Tap Open the Studio at the top of the menu.","Start from a theme or a photo and decorate.","Tap To Orders to put the design on a quote."],"studio"],
  ["design","Superhero and Character Cakes",["In the Studio, open Images → Hero Kit for original comic pieces in any colors.","For licensed characters, upload the topper or edible image you bought.","Search “superhero” in Decor to jump straight there."],"studio"],
  ["kitchen","Use the Bake Sheet",["Open Bake Sheet to see what to bake and decorate each day.","Batter and buttercream add up for your upcoming tiers.","Prep steps are worked back from each event date."],"bake"],
+ ["kitchen","Weekly Bake List and Shopping List",["Tap Reports in the menu.","Weekly Bake List shows what to bake in the next 7 days.","Shopping List uses recipes named by size, like 8\" Cake. Nothing to link."],"reports"],
  ["kitchen","Pickup Day",["On Today, tap Mark Ready when a cake is done.","Tap Picked Up when it leaves.","Your customer's link shows Booked, Baking, Ready, Picked Up."],"today"],
  ["kitchen","Set Up Your Menu",["Open Menu Box → Menu Items to add cakes with photos, sizes and prices.","Build Your Own holds sizes, flavors and add-on prices.","New orders price themselves from your menu."],"items"],
  ["kitchen","Serving Chart for Clients",["Open Baker's Tools → Servings Guide.","Tap Serving Chart for Clients.","Print it, save a PDF or send it."],"tools"],
@@ -7027,7 +7028,7 @@ const HELP_G=[
 const helpIc=k=>k==="STUDIO"?I_STUDIO:(I[k]||I.book);
 function helpFlow(){const N=[["Request","inbox","get"],["Quote","send","quote"],["Approve & Pay","coin","quote"],["Bake","whisk","kitchen"],["Pick Up","cake","kitchen"]],W=620,step=W/(N.length);
  return `<div class="hflow card"><div class="hflowh"><b>How an Order Flows</b><span class="hint">Tap a step for its guides</span></div><svg viewBox="0 0 ${W} 118" role="img" aria-label="Request, Quote, Approve and Pay, Bake, Pick Up"><defs><linearGradient id="hfg" x1="0" x2="1"><stop offset="0" stop-color="#f9a8cc"/><stop offset="1" stop-color="#c9a7ef"/></linearGradient></defs><line x1="${step/2}" y1="44" x2="${W-step/2}" y2="44" stroke="url(#hfg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>${N.map(([l,ic,c],k)=>{const x=step/2+k*step;return `<g class="hfnode" data-a="helpCat" data-v="${c}" tabindex="0" role="button" aria-label="${l}"><circle cx="${x}" cy="44" r="30" fill="#fff" stroke="#c12c7e" stroke-width="2"/><circle cx="${x}" cy="44" r="23" fill="${["#fde3f0","#ede4fb","#e0f5ef","#fff1d6","#fde3f0"][k]}"/><g transform="translate(${x-11} 33) scale(.92)" color="#a3195b">${(I[ic]||"").replace("<svg",'<svg width="24" height="24"')}</g><text x="${x}" y="100" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4b103d">${l}</text><text x="${x+21}" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#fff"><tspan>${k+1}</tspan></text></g>`}).join("")}${N.map((_,k)=>`<circle cx="${step/2+k*step+21}" cy="18" r="9" fill="#c12c7e" pointer-events="none"/><text x="${step/2+k*step+21}" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" pointer-events="none">${k+1}</text>`).join("")}</svg></div>`}
-const HELP_PIC={"Take Your First Order":"quote","Send a Quote and Get Paid":"quote","Tips on Card Payments":"pay","Get Requests From Your Order Form":"form","Design the Cake in 3D":"studio"};
+const HELP_PIC={"Weekly Bake List and Shopping List":"lists","Take Your First Order":"quote","Send a Quote and Get Paid":"quote","Tips on Card Payments":"pay","Get Requests From Your Order Form":"form","Design the Cake in 3D":"studio"};
 function vHelp(){const q=HELPQ.trim().toLowerCase(),list=HELP_G.filter(g=>(q||!HELPC||g[0]===HELPC)&&(!q||(g[1]+" "+g[2].join(" ")).toLowerCase().includes(q)));
  $("main").innerHTML=`<div class="wrap"><h1>Help &amp; Guides</h1><p class="lead">Quick steps for every part of My Bake Shop, plus full guides with real screenshots.</p><div class="hpich"><b>Step-by-Step Guides With Pictures</b><a href="/help#guides">See All</a></div><div class="hpic"><a href="/help#g-quote"><img src="assets/guides/quote-6.webp?v=5" alt="" loading="lazy" width="40" height="40"><span><b>Send a Quote for Approval</b><small>7 Steps With Pictures</small></span></a><a href="/help#g-pay"><img src="assets/guides/quote-10.webp?v=5" alt="" loading="lazy" width="40" height="40"><span><b>Take a Payment</b><small>4 Steps With Pictures</small></span></a><a href="/help#g-form"><img src="assets/guides/form-4.webp?v=5" alt="" loading="lazy" width="40" height="40"><span><b>Set Up Your Order Form</b><small>4 Steps With Pictures</small></span></a><a href="/help#g-studio"><img src="assets/guides/studio-3.webp?v=6" alt="" loading="lazy" width="40" height="40"><span><b>Design a Cake in the Studio</b><small>5 Steps With Pictures</small></span></a><a href="/help#g-piper"><img src="assets/guides/piper-3.webp?v=5" alt="" loading="lazy" width="40" height="40"><span><b>Start From a Photo With Piper</b><small>4 Steps With Pictures</small></span></a></div>
  <div class="hsearch">${I.search.replace("<svg",'<svg width="18" height="18"')}<input type="search" id="helpQ" placeholder="Search the guides, like “deposit” or “calendar”" value="${esc(HELPQ)}" aria-label="Search the guides"></div>
