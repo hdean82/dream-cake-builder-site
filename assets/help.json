@@ -829,7 +829,7 @@
   {
    "id": "kitchen",
    "q": "Where Is the Kitchen?",
-   "a": "Tap Kitchen in the menu, or use the four buttons on Today. Shop is your shopping list, Bake is a checklist for each cake, Recipes lets you follow one and check it off, and Print has job sheets, the Bake Sheet, the week view and delivery day.",
+   "a": "Tap Kitchen in the menu, or scroll to Kitchen near the bottom of Today. Shop is your shopping list, Bake is a checklist for each cake, Recipes lets you follow one and check it off, and Print has job sheets, the Bake Sheet, the week view and delivery day.",
    "cat": "kitchen",
    "go": {
     "label": "Open the Kitchen",

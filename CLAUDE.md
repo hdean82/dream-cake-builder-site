@@ -53,6 +53,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
+- DEC 20, TODAY ORDER (owner: the Kitchen options should be closer to the bottom): Shop/Bake/Recipes/Print moved from the top of Today to a Kitchen section near the bottom, above Piper's card. Don't put shortcuts above the calendar.
 - DEC 20, BRANDED PRINTS (owner: both brands): brandHead(title) puts the artist's logo, name and accent line on top, brandFoot() puts 'Made with Dream Cake Builder' with the mascot at the bottom: shopping list, Bake Sheet, week view, job sheets, month calendar, Profit and Loss. Customer quotes and invoices, care cards, food labels and the serving chart are unchanged. New internal prints use both helpers.
 - DEC 20, PRINTING ON IPHONE (owner: print sheet showed the whole screen): print buttons use printAs(cls); the class stays until the next tap or screen change (printDone), never a timer or afterprint, because iOS draws the preview after print() returns. Browser-menu printing on the shopping list builds the clean sheet too. Never remove a print class on a timer. Not seen on her phone.
 - DEC 20, COMPACT PREP & BAKE (owner: not compact with several items): each order is a fold (details.pbcard, open state in PB_OPEN, soonest starts open) showing date, customer, count and next step; inside, one line per item and one-line step rows. Keep kitchen screens short on phones.

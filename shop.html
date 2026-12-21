@@ -1371,7 +1371,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m148" defer></script>
+<script src="assets/dcb-site.js?v=m149" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -4279,7 +4279,7 @@ function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(t
  const orow=(o,extra,sub)=>`<button class="rowi" data-a="openOrder" data-id="${esc(o.id)}"><span class="bd"><span class="t">${esc(o.time?t12(o.time)+" · ":"")}${esc(o.customer)}</span><br><span class="d">#${esc(o.no)} · ${esc(o.items.map(itemTitle).join(", ")||"No items")}</span>${sub?`<br>${sub}`:""}</span><span class="v">${extra}</span></button>`;
  const live=S.orders.filter(o=>o.status!=="Cancelled"),wkOrders=live.filter(o=>o.kind==="Order"&&o.date&&o.date>=today&&o.date<=wk),openQ=live.filter(isOpenQuote),mon=today.slice(0,7),monSales=live.filter(o=>o.kind==="Order"&&(o.date||"").slice(0,7)===mon).reduce((a,o)=>a+totals(o).total,0),toCollect=dues.reduce((a,x)=>a+x.amt,0),late=dues.filter(x=>x.late).length;
  const kpi=(n,l,r,cls="")=>`<button class="kpi ${cls}" data-a="go" data-r="${r}"><b>${n}</b><span>${l}</span></button>`;
- $("main").innerHTML=`<div class="wrap tdy"><h1>${hello}</h1><p class="lead">${esc(fd(today))}${S.settings.biz?" · "+esc(S.settings.biz):""}</p>${khubBig()}
+ $("main").innerHTML=`<div class="wrap tdy"><h1>${hello}</h1><p class="lead">${esc(fd(today))}${S.settings.biz?" · "+esc(S.settings.biz):""}</p>
  ${fresh?firstQuoteCard()+setupCard():""}${miniCal()}
  <div class="kpis">${kpi(wkOrders.length,"Orders this week","calendar")}${kpi(money(toCollect),late?`To collect · ${late} overdue`:"To collect this week","orders",toCollect>0?"warn":"")}${kpi(openQ.length,"Open quotes","orders")}${kpi(money(monSales),"Events This Month","money")}</div>
  ${needsYou(today,handoffs,dues)}
@@ -4311,7 +4311,7 @@ function vToday(){const today=isoD(new Date()),tom=addDays(today,1),wk=addDays(t
  ${afterCard(today)}
  ${commCard()}
  ${emlCard()}
- </details>${clear.length?`<div class="card allclear"><h3>All Clear</h3><ul>${clear.map(([t,e])=>`<li><b>${esc(t)}</b><span>${esc(e)}</span></li>`).join("")}</ul></div>`:""}${piperCard(today,handoffs,expiring,tasks)}</div>`;
+ </details>${clear.length?`<div class="card allclear"><h3>All Clear</h3><ul>${clear.map(([t,e])=>`<li><b>${esc(t)}</b><span>${esc(e)}</span></li>`).join("")}</ul></div>`:""}<h3>Kitchen</h3>${khubBig()}${piperCard(today,handoffs,expiring,tasks)}</div>`;
 }
 // Piper, the AI helper, on Today: one true tip a day and a way to ask her anything (assets/piper-help.js opens the chat).
 const PIPER_TIPS=[["Short on time? Under an order's items, Add a Rush Fee remembers your last amount. Because rush jobs should rise to the occasion.","How do I add a rush fee?"],["Recording a payment on a quote turns it into a confirmed order. Sweet, right?","How do I record a payment?"],["Customers can tick Optional Add-Ons right on their quote link. A little extra sprinkle never hurt.","Can customers choose add-ons on a quote?"],["Quote going stale? Extend 3 Days is on its Customer Link card. Fresher than day-old bread.","My quote is about to expire. Can I extend it?"],["Allergies you note on an order are saved to that customer for next time.","Where do I note allergies?"],["The Production tab lays out your whole week, layer by layer, with prep steps to tick off.","What is the Production tab?"],["Gift Vouchers work as a payment on any order. The gift that keeps on frosting.","How do gift vouchers work?"],["In the Studio, hand me a cake photo and I'll pipe up a 3D head start. Piece of cake.","How do I start a cake from a photo?"]];
@@ -7128,7 +7128,7 @@ const HELP_G=[
  ["design","Design the Cake in 3D",["Tap Open the Studio at the top of the menu.","Start from a theme or a photo and decorate.","Tap To Orders to put the design on a quote."],"studio"],
  ["design","Superhero and Character Cakes",["In the Studio, open Images → Hero Kit for original comic pieces in any colors.","For licensed characters, upload the topper or edible image you bought.","Search “superhero” in Decor to jump straight there."],"studio"],
  ["kitchen","Use the Bake Sheet",["Open Bake Sheet to see what to bake and decorate each day.","Batter and buttercream add up for your upcoming tiers.","Prep steps are worked back from each event date."],"bake"],
- ["kitchen","Weekly Bake List and Shopping List",["Tap Kitchen in the menu, or the four buttons on Today.","Shop is your shopping list: check items off at the store, then tap Shopping Complete.","Bake has a checklist for each cake, its recipes and a Cake Is Ready button.","Recipes: tap Make It to follow one and check it off.","Print has job sheets, the Bake Sheet, week view and delivery day."],"kitchen"],
+ ["kitchen","Weekly Bake List and Shopping List",["Tap Kitchen in the menu, or scroll to Kitchen near the bottom of Today.","Shop is your shopping list: check items off at the store, then tap Shopping Complete.","Bake has a checklist for each cake, its recipes and a Cake Is Ready button.","Recipes: tap Make It to follow one and check it off.","Print has job sheets, the Bake Sheet, week view and delivery day."],"kitchen"],
  ["kitchen","Pickup Day",["On Today, tap Mark Ready when a cake is done.","Tap Picked Up when it leaves.","Your customer's link shows Booked, Baking, Ready, Picked Up."],"today"],
  ["kitchen","Set Up Your Menu",["Open Menu Box → Menu Items to add cakes with photos, sizes and prices.","Build Your Own holds sizes, flavors and add-on prices.","New orders price themselves from your menu."],"items"],
  ["kitchen","Serving Chart for Clients",["Open Baker's Tools → Servings Guide.","Tap Serving Chart for Clients.","Print it, save a PDF or send it."],"tools"],
