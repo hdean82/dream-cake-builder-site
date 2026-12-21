@@ -4376,21 +4376,21 @@ function holidays(y){if(HOLI_C[y])return HOLI_C[y];const p=n=>String(n).padStart
  const L=[[k(1,1),"🎉","New Year's Day","ny","#c9a227"],[k(2,14),"💗","Valentine's Day","val","#e0457b"],[k(3,17),"☘️","St. Patrick's Day","","#2e9d4f"],[k(em,ed),"🐣","Easter","easter","#9b7fd1"],[nth(5,0,2),"💐","Mother's Day","mom","#e0609e"],[last(5,1),"⭐","Memorial Day","","#2f5fb3"],[nth(6,0,3),"👔","Father's Day","dad","#2f6db3"],[k(7,4),"🎆","Fourth of July","july4","#c8323c"],[nth(9,1,1),"⭐","Labor Day","","#2f5fb3"],[k(10,31),"🎃","Halloween","hall","#e06d14"],[nth(11,4,4),"🦃","Thanksgiving","thanks","#a8581f"],[k(12,24),"🎄","Christmas Eve","","#1f8f4a"],[k(12,25),"🎄","Christmas","xmas","#1f8f4a"],[k(12,31),"🥂","New Year's Eve","","#c9a227"]];
  const o={};L.forEach(x=>o[x[0]]={i:x[1],n:x[2],ask:x[3],c:x[4]});return HOLI_C[y]=o}
 /* Festive months (owner, Dec 21: "like a holiday calendar"): two colors for the weekday headers and grid lines, and a little decoration by the month name. */
-const MTHEME=[["#8a6d10","#2f4f9e","🎉","✨"],["#c42f68","#9e2a5a","💗","💌"],["#1f7a3c","#17612f","☘️","🌈"],["#7a5bb8","#b0407a","🐣","🌷"],["#b0407a","#3f7f4b","💐","🌸"],["#2f6db3","#9a5808","👔","⭐"],["#c8323c","#2f5fb3","🎆","⭐"],["#a8580c","#157d8c","🌻","🍉"],["#a3501a","#86680f","🍎","🍂"],["#b0520c","#6b3fa0","🎃","🦇"],["#8f4a1a","#86650c","🦃","🍁"],["#c8323c","#1a7d40","🎄","❄️"]];
+const MTHEME=[["#8a6d10","#2f4f9e","🎉","✨"],["#c42f68","#9e2a5a","💗","💌"],["#1f7a3c","#17612f","☘️","🌈"],["#7a5bb8","#b0407a","🐣","🌷"],["#b0407a","#3f7f4b","💐","🌸"],["#2f6db3","#9a5808","⭐","👨"],["#c8323c","#2f5fb3","🎆","⭐"],["#a8580c","#157d8c","🌻","🍉"],["#a3501a","#86680f","🍎","🍂"],["#b0520c","#6b3fa0","🎃","🦇"],["#8f4a1a","#86650c","🦃","🍁"],["#c8323c","#1a7d40","🎄","❄️"]];
 /* Holiday garlands (owner, Dec 21: "changed up each holiday to better reflect that holiday. Months without significant holidays, revert back to our calendar").
    MDEC[month]: stem color, leaf kind, accents (shape, color) that cycle along the stems, an optional bow, and the edge strip style. null = a plain month (our normal calendar).
    April only dresses up when Easter falls in April. Drawn once per month and cached. */
 const MDEC=[
- {st:"#b8932a",leaf:null,acc:[["star","#c9a227"],["confetti","#2f4f9e"],["star","#8a6d10"],["confetti","#d9609b"]],strip:"streamer"},
- {st:"#6d8f73",leaf:"leaf",lc:"#6d8f73",acc:[["heart","#c42f68"],["rose","#c42f68"],["heart","#ee8fb0"]],bow:"#c42f68",strip:"vine"},
+ {st:"#b8932a",leaf:null,acc:[["star","#c9a227"],["confetti","#2f4f9e"],["star","#8a6d10"],["confetti","#d9609b"],["star","#c9a227"]],bow:"#c9a227",strip:"streamer"},
+ {st:"#7a1f3d",leaf:"leaf",lc:"#4f6b4a",acc:[["rose","#a8173c"],["heart","#c42f68"],["rose","#c8323c"]],bow:"#a8173c",strip:"vine"},
  {st:"#2e7d46",leaf:"clover",lc:"#2e9d4f",acc:[["coin","#d4a52a"],["clover","#1f7a3c"],["coin","#d4a52a"]],strip:"vine"},
- {st:"#7f9f7f",leaf:"leaf",lc:"#8fb38f",acc:[["egg","#b9a3e3"],["bloom","#f2a7c3"],["egg","#7fc8b6"],["egg","#f0c560"],["bloom","#c9b6ef"]],bow:"#b9a3e3",strip:"vine"},
- {st:"#5f8f68",leaf:"leaf",lc:"#7fa886",acc:[["bloom","#f2a7c3"],["bloom","#c9b6ef"],["rose","#d9609b"],["bloom","#f7c6d9"]],bow:"#d9609b",strip:"vine"},
- {st:"#3f5f7f",leaf:"leaf",lc:"#6d8f73",acc:[["tie","#2f6db3"],["star","#d9a520"],["tie","#9a5808"],["star","#2f4f9e"]],strip:"vine"},
+ {st:"#8a77b8",leaf:"leaf",lc:"#8fb38f",acc:[["egg","#b9a3e3"],["egg","#7fc8b6"],["egg","#f0c560"],["egg","#f2a7c3"],["bloom","#f7e3a0"]],bow:"#b9a3e3",strip:"vine"},
+ {st:"#7fa886",leaf:"leaf",lc:"#a3c4a8",acc:[["bloom","#f2a7c3"],["bloom","#c9b6ef"],["bloom","#f7d07a"],["bloom","#f7c6d9"]],bow:"#e889b5",strip:"vine"},
+ {st:"#2f4f9e",leaf:null,acc:[["stache","#2f3b55"],["star","#d9a520"],["star","#2f6db3"]],bow:"#2f4f9e",strip:"vine"},
  {st:"#2f5fb3",leaf:null,acc:[["star","#c8323c"],["star","#2f5fb3"],["confetti","#c8323c"],["star","#2f5fb3"]],bow:"#c8323c",strip:"bunting"},
  null,null,
  {st:"#4a2c6b",leaf:null,acc:[["pumpkin","#e06d14"],["bat","#3b2a4f"],["pumpkin","#f08a2a"],["berry","#6b3fa0"]],strip:"vine"},
- {st:"#7a4a22",leaf:"maple",lc:"#c0661e",acc:[["acorn","#8f5a2b"],["maple","#b8323a"],["berry","#c98a1b"]],strip:"vine"},
+ {st:"#7a4a22",leaf:"maple",lc:"#c0661e",acc:[["acorn","#8f5a2b"],["berry","#c98a1b"]],strip:"vine"},
  {st:"#1a6b3a",leaf:"holly",lc:"#1a7d40",acc:[["berry","#c8323c"],["berry","#c8323c"],["ornament","#c9a227"],["berry","#c8323c"]],bow:"#c8323c",strip:"vine"}];
 const MAPLE_C=["#c0661e","#b8323a","#c98a1b"];
 const festOn=(y,m)=>{if(!MDEC[m])return false;if(m===3){const e=Object.entries(holidays(y)).find(([,h])=>h.ask==="easter");return!!e&&e[0].slice(5,7)==="04"}return true};
@@ -4407,6 +4407,7 @@ function shp(k,c,x,y,r){const f=SPF;switch(k){
  case"clover":return [0,120,240].map(a=>`<g transform="rotate(${a} ${f(x)} ${f(y)})">${heartPath(x,y-r*.55,r*.5,c)}</g>`).join("");
  case"coin":return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" stroke="#a07c12" stroke-width=".8"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r*.58)}" fill="none" stroke="#fff" stroke-width=".7" opacity=".6"/>`;
  case"egg":return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r*.74)}" ry="${f(r)}" fill="${c}"/><path d="M${f(x-r*.7)} ${f(y+r*.1)}q${f(r*.35)} ${f(-r*.35)} ${f(r*.7)} 0t${f(r*.7)} 0" fill="none" stroke="#fff" stroke-width=".9" opacity=".85"/>`;
+ case"stache":{const q=r*1.1,P=(a,b)=>`${f(x+a*q)} ${f(y+b*q)}`;return `<path d="M${P(0,0)}C${P(-.5,.6)} ${P(-1.6,.7)} ${P(-2,0)}C${P(-1.5,.3)} ${P(-.9,0)} ${P(-.6,-.3)}C${P(-.3,-.5)} ${P(0,-.35)} ${P(0,-.25)}C${P(0,-.35)} ${P(.3,-.5)} ${P(.6,-.3)}C${P(.9,0)} ${P(1.5,.3)} ${P(2,0)}C${P(1.6,.7)} ${P(.5,.6)} ${P(0,0)}z" fill="${c}"/>`}
  case"tie":return `<path d="M${f(x-r*.35)} ${f(y-r)}h${f(r*.7)}l${f(-r*.12)} ${f(r*.35)} ${f(r*.4)} ${f(r*1.2)}-${f(r*.63)} ${f(r*.5)}-${f(r*.63)}-${f(r*.5)} ${f(r*.4)}-${f(r*1.2)}z" fill="${c}"/>`;
  case"pumpkin":return `<ellipse cx="${f(x-r*.42)}" cy="${f(y)}" rx="${f(r*.55)}" ry="${f(r*.8)}" fill="${c}"/><ellipse cx="${f(x+r*.42)}" cy="${f(y)}" rx="${f(r*.55)}" ry="${f(r*.8)}" fill="${c}"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r*.55)}" ry="${f(r*.85)}" fill="${c}" stroke="#00000022" stroke-width=".6"/><rect x="${f(x-r*.12)}" y="${f(y-r*1.15)}" width="${f(r*.24)}" height="${f(r*.4)}" rx=".3" fill="#4f6b2f"/>`;
  case"bat":{const s=r/5;return `<path d="M${f(x)} ${f(y-s)}c${f(-s)} ${f(-2*s)} ${f(-4*s)} ${f(-2.5*s)} ${f(-6*s)} ${f(-.5*s)}c${f(s)} ${f(.3*s)} ${f(1.4*s)} ${f(1.2*s)} ${f(1.2*s)} ${f(2.2*s)}c${f(1.1*s)} ${f(-.8*s)} ${f(2.3*s)} ${f(-.6*s)} ${f(3*s)} ${f(.4*s)}c${f(.4*s)} ${f(-.8*s)} ${f(1*s)} ${f(-1.1*s)} ${f(1.8*s)} ${f(-1.1*s)}c${f(.8*s)} 0 ${f(1.4*s)} ${f(.3*s)} ${f(1.8*s)} ${f(1.1*s)}c${f(.7*s)} ${f(-1*s)} ${f(1.9*s)} ${f(-1.2*s)} ${f(3*s)} ${f(-.4*s)}c${f(-.2*s)} ${f(-1*s)} ${f(.2*s)} ${f(-1.9*s)} ${f(1.2*s)} ${f(-2.2*s)}c${f(-2*s)} ${f(-2*s)} ${f(-5*s)} ${f(-1.5*s)} ${f(-6*s)} ${f(.5*s)}z" fill="${c}"/>`}
@@ -4420,9 +4421,9 @@ function sprLeaf(D,x,y,ang,len,op,n){const f=SPF,l=len;
  return `<path d="M0 0C${f(l*.3)} ${f(-l*.34)} ${f(l*.75)} ${f(-l*.34)} ${f(l)} 0C${f(l*.75)} ${f(l*.34)} ${f(l*.3)} ${f(l*.34)} 0 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)})" fill="${D.lc}" opacity="${op}"/>`}
 const SPRIG_C={};
 function sprig(m){if(SPRIG_C[m])return SPRIG_C[m];const D=MDEC[m];if(!D)return"";let g="",n=0;const A=D.acc,nx=()=>A[(n++)%A.length];
- [[[8,10],[64,0],[124,10]],[[10,8],[0,64],[10,124]]].forEach(([a,c,b])=>{g+=`<path d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" fill="none" stroke="${D.st}" stroke-width="${D.leaf?2:1.6}" stroke-linecap="round" opacity=".85"/>`;
+ [[[8,10],[64,0],[124,10]],[[10,8],[0,64],[10,124]]].forEach(([a,c,b])=>{g+=`<path d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" fill="none" stroke="${D.st}" stroke-width="${D.leaf?2:1.6}" stroke-linecap="round" opacity=".85"/>`;if(D.strip==="streamer"){const v=a[0]>a[1];[["#2f4f9e",5],["#d9609b",-5]].forEach(([sc,o])=>{const B=t=>{const u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]};let d=`M${a[0]} ${a[1]}`;for(let q=1;q<=9;q++){const[x,y]=B(q/9),[mx,my]=B((q-.5)/9),w=q%2?o:-o;d+=` Q${SPF(v?mx+w:mx)} ${SPF(v?my:my+w)} ${SPF(x)} ${SPF(y)}`}g+=`<path d="${d}" fill="none" stroke="${sc}" stroke-width="1.3" opacity=".75"/>`})}
   for(let i=1;i<=13;i++){const t=.04+i*.07,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1],dx=2*u*(c[0]-a[0])+2*t*(b[0]-c[0]),dy=2*u*(c[1]-a[1])+2*t*(b[1]-c[1]),ang=Math.atan2(dy,dx)*180/Math.PI,len=Math.max(9,22-i*1.05);
-   if(D.leaf)g+=sprLeaf(D,x,y,ang-42,len,i%3?.95:.75,i)+sprLeaf(D,x,y,ang+42,len*.9,i%3?.8:.95,i+1);
+   if(D.leaf==="maple"){if(i%2)g+=sprLeaf(D,x,y,ang+(i%4===1?-40:40),len*1.35,.95,i)}else if(D.leaf)g+=sprLeaf(D,x,y,ang-42,len,i%3?.95:.75,i)+sprLeaf(D,x,y,ang+42,len*.9,i%3?.8:.95,i+1);
    if(!D.leaf||i%2===0){const[k,cc]=nx();g+=shp(k,cc,x+(i%4?1.5:-1.5),y+(i%4?-1.5:1.5),Math.max(2.4,(D.leaf?4.6:5)-i*.17))}}});
  const[k0,c0]=A[0],[k1,c1]=A[1%A.length];g+=shp(k1,c1,30,13,5)+shp(k1,c1,13,30,5)+shp(k0,c0,38,20,3.8)+shp(k0,c0,20,38,3.8);
  g+=D.bow?`<g transform="translate(17 17) rotate(-45)" fill="${D.bow}"><path d="M0 0C-4 -9 -13 -8 -11 -2C-10 2 -4 2 0 0z"/><path d="M0 0C4 -9 13 -8 11 -2C10 2 4 2 0 0z"/><path d="M0 0l-6 11 3 -1 1.5 3z" opacity=".9"/><path d="M0 0l6 11 -3 -1 -1.5 3z" opacity=".9"/><circle r="2.4"/><circle r="1" cx="-.6" cy="-.6" fill="#fff" opacity=".45"/></g>`:shp(k0,c0,16,16,6.5);
