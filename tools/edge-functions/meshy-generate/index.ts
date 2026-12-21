@@ -16,7 +16,9 @@ const MESHY = API + '/v2/text-to-3d', I3D = API + '/v1/image-to-3d', T2I = API +
 const IMG_MODEL = 'nano-banana-2';
 const OPTIONS = 3, MAX_CHANGES = 3;
 const FAL_Q = 'https://queue.fal.run/';
-const FAL_IMG = 'fal-ai/flux/schnell', FAL_3D = 'fal-ai/hyper3d/rodin/v2.5', FAL_TRELLIS = 'fal-ai/trellis';
+const FAL_IMG = 'fal-ai/flux/schnell', FAL_3D = 'fal-ai/hyper3d/rodin/v2.5', FAL_3D_FAST = 'fal-ai/hyper3d/rodin/v2.5/fast', FAL_TRELLIS = 'fal-ai/trellis';
+// fal.ai list prices checked Dec 21, 2026: Rodin $0.40, Rodin Fast $0.10, TRELLIS $0.02 per 3D model (plus the FLUX picture for toppers made from a description).
+const ENGINES = ['rodin', 'rodin-fast', 'trellis'];
 const TRY_EMAILS = new Set(['hello@dreamcakebuilder.com']); // the Test Client; admins are added by site_admins
 const PHOTO_NAME = 'Topper From a Photo';
 const PHOTO_MAX = 2_200_000; // bytes of image after decoding (the Studio sends about 1024px JPEG, well under this)
@@ -24,6 +26,8 @@ const PHOTO_MAX = 2_200_000; // bytes of image after decoding (the Studio sends 
 function submit3d(engine: string, img: string, prompt?: string) {
   if (engine === 'trellis') return fal(FAL_Q + FAL_TRELLIS, {image_url: img});
   const p = prompt && prompt !== PHOTO_NAME ? prompt.slice(0, 500) : undefined;
+  // Rodin Fast: same picture input, its own tiers (Minimum, Extreme-Low, Low) and meshes up to 20K triangles
+  if (engine === 'rodin-fast') return fal(FAL_Q + FAL_3D_FAST, {...(p ? {prompt: p} : {}), image_urls: [img], tier: 'Gen-2.5-Low', quality_mesh_option: '20K Triangle', geometry_file_format: 'glb', material: 'PBR'});
   return fal(FAL_Q + FAL_3D, {...(p ? {prompt: p} : {}), image_urls: [img], tier: 'Gen-2.5-Medium', quality_mesh_option: '20K Triangle', geometry_file_format: 'glb', material: 'PBR'});
 }
 // Piper looks at an artist's photo before it is made 3D. Answers {ok, why}; null when the check could not run (nothing is charged then).
@@ -161,14 +165,14 @@ Deno.serve(async req => {
     if (action === 'status') {
       const used = allowed ? await usedToday() : 0;
       const dUsed = allowed ? await designsUsed() : 0;
-      return reply(200, {allowed, admin: !!isAdmin, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), extra, kind: L.kind || 'none', design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}, photo: tryAll, engines: tryAll ? ['rodin', 'trellis'] : ['rodin']});
+      return reply(200, {allowed, admin: !!isAdmin, keep, keepUntil: !allowed && keep && keepUntil ? new Date(keepUntil).toISOString() : null, configured: !!Deno.env.get('FAL_KEY'), limit, period, remaining: Math.max(0, limit - used), extra, kind: L.kind || 'none', design: {limit: designLimit, remaining: Math.max(0, designLimit - dUsed), options: OPTIONS, changes: MAX_CHANGES}, photo: tryAll, engines: tryAll ? ENGINES : ['rodin']});
     }
     if (!allowed && !(keep && ['list', 'get', 'rename', 'remove'].includes(action))) return reply(403, {error: keep ? 'AI toppers come with every plan.' : 'Your plan has ended, so your AI toppers are no longer available.'});
     const lookPrompt = (p: string) => `${p}. A single cake topper decoration made of fondant and sugar, centered, whole object visible, no base or stand under it, plain white background, soft studio lighting, product photo`;
 
     if (action === 'create') {
       const photo = typeof body.photo === 'string' ? body.photo : '';
-      const engine = tryAll && body.engine === 'trellis' ? 'trellis' : 'rodin';
+      const engine = tryAll && ENGINES.includes(body.engine) ? String(body.engine) : 'rodin';
       let prompt = String(body.prompt || '').replace(/\s+/g, ' ').trim();
       let pic: {mime: string, b64: string, bytes: Uint8Array} | null = null;
       if (photo) {
