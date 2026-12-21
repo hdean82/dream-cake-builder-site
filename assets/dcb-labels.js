@@ -48,7 +48,7 @@ const wc=(id,f,seed)=>`<filter id="${id}" x="-20%" y="-20%" width="140%" height=
 const grain=id=>`<filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .18"/></feComponentTransfer><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>`;
 const cakeIcon=(c,x,y,s)=>`<g transform="translate(${x-24*s} ${y-24*s}) scale(${s})"><circle cx="24" cy="24" r="22" fill="none" stroke="${c}" stroke-width="2"/><path d="M14 30h20v6H14z M16 24h16v6H16z" fill="${c}" opacity=".85"/><path d="M24 12c2 3 2 5 0 7-2-2-2-4 0-7z" fill="${c}"/><path d="M24 19v5" stroke="${c}" stroke-width="1.5"/></g>`;
 /* the artist's own logo when they have one, else a little cake emblem */
-const mark=(b,c,x,y,size)=>b.logo?`<image href="${esc(b.logo)}" x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`:cakeIcon(c,x,y,size/48);
+const mark=(b,c,x,y,size)=>`<g data-el="logo" data-cx="${x}" data-cy="${y}">${mark0(b,c,x,y,size)}</g>`,mark0=(b,c,x,y,size)=>b.logo?`<image href="${esc(b.logo)}" x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`:cakeIcon(c,x,y,size/48);
 const contact=b=>[b.web,b.soc,b.phone].filter(Boolean).slice(0,2).join("  ·  ");
 const words=t=>String(t||"").trim().split(/\s+/);
 
@@ -262,7 +262,29 @@ function paintWide(k,b,W){const c=uid("c");return `<defs><clipPath id="${c}"><re
 /* ---------- one label, any shape ----------
    d: "site" or a design key. b: {n,t,s,web,phone,soc,logo}. o: {pal (0-2; on painted designs 0 = the painting, 1-3 = drawn), brand (#hex: replaces the design's main color, drawn version), site (website settings), thumb (small picture for buttons)}
    w,h: label size in inches. Returns an SVG string that fills w x h. */
-function svg(dk,b,w,h,round,o){o=o||{};const id=uid("L");
+/* ---------- the artist's own arrangement (owner, Dec 21: "edit fonts and move the text, add logo"). After a label is drawn, each line of text
+   (n name, t little line, s small print, c contact) and the logo get a <g data-el> wrapper, and the artist's layout moves, sizes, recolors and
+   re-fonts them. lay = {n:{x,y,s,f,c}, …}: x,y offset in label units (the label is 200 tall), s size (1 = design's), f a font from FONTS, c #hex.
+   Each design keeps one layout per shape: "r" round and squarish cards, "w" long labels (layKey). ---------- */
+const FONT_NAMES=FONTS.map(f=>f.split(":")[0]);
+const ELS={n:"Name",t:"Little Line",s:"Small Print",c:"Contact",logo:"Logo"};
+const layKey=(w,h,round)=>round||200*w/h<300?"r":"w";
+const nrm=s=>String(s||"").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g," ").trim().replace(/^[—–\-·•\s]+|[—–\-·•\s]+$/g,"").toLowerCase();
+const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const tf=(e,cx,cy)=>{const x=num(e.x,-400,400,0),y=num(e.y,-300,300,0),s=num(e.s,.3,3,1);return x||y||s!==1?` transform="translate(${+(cx+x).toFixed(2)} ${+(cy+y).toFixed(2)}) scale(${s}) translate(${-cx} ${-cy})"`:""};
+function arrange(str,b,lay){lay=lay||{};const v={n:nrm(b.n),t:nrm(b.t),s:nrm(b.s),c:nrm(contact(b))};
+ str=str.replace(/<text\b([^>]*)>([\s\S]*?)<\/text>/g,(m,a,inner)=>{const x=nrm(inner);if(!x)return m;
+  let k=["n","t","s","c"].find(k=>v[k]&&x===v[k]);if(!k&&x.length>2)k=["n","t"].find(k=>v[k]&&v[k].includes(x));if(!k)return m;
+  const e=lay[k]||{},f=FONT_NAMES.includes(e.f)?e.f:"",c=hex(e.c),cx=+((a.match(/\sx="([-\d.]+)"/)||[])[1]||100),cy=+((a.match(/\sy="([-\d.]+)"/)||[])[1]||100);
+  let t=m;if(f||c){const add=(f?`font-family:'${f}';`:"")+(c?`fill:${c};`:"");t=/\sstyle="/.test(a)?t.replace(/style="([^"]*)"/,(q,st)=>`style="${st};${add}"`):t.replace("<text",`<text style="${add}"`);if(f)t=t.replace(/\stextLength="[^"]*" lengthAdjust="[^"]*"/,"")}
+  return `<g data-el="${k}" data-cx="${cx}" data-cy="${cy}"${tf(e,cx,cy)}>${t}</g>`});
+ return str.replace(/<g data-el="logo" data-cx="([-\d.]+)" data-cy="([-\d.]+)">/g,(m,cx,cy)=>`<g data-el="logo" data-cx="${cx}" data-cy="${cy}"${tf(lay.logo||{},+cx,+cy)}>`)}
+function svg(dk,b,w,h,round,o){o=o||{};const key=layKey(w,h,round),lay=o.lay&&o.lay[key]||null;let s=svg0(dk,b,w,h,round,o);
+ if(lay){/* a logo the artist added on a design that has no logo spot */
+  if(b.logo&&lay.logo&&!s.includes('data-el="logo"')){const vb=(s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[0,200,200]).map(Number),VW=vb[1],H=vb[2],z=key==="w"?42:30,x=key==="w"?VW-z:VW/2,y=key==="w"?z:Math.max(z,(H-200)/2+z);s=s.replace(/<\/svg>$/,mark(b,"#333",x,y,z)+"</svg>")}
+}
+ return arrange(s,b,lay)}
+function svg0(dk,b,w,h,round,o){o=o||{};const id=uid("L");
  /* a label under about 1.2 in tall (Avery 5160) is too small to read a contact line: name and little line only */
  if(!round&&h<1.2)b=Object.assign({},b,{web:"",soc:"",phone:""});
  if(dk==="site"){const p=sitePal(o.site);if(o.brand&&hex(o.brand))p.accent=o.brand;
@@ -290,5 +312,5 @@ function sheetDoc(sheet,items,o){o=o||{};const nx=(o.nudge&&+o.nudge[0]||0)/32,n
  .tip{position:absolute;left:.3in;right:.3in;top:.1in;font:8.5pt Arial,sans-serif;color:#555}@media screen{body{background:#eee}.pg{background:#fff;margin:12px auto;box-shadow:0 1px 6px #0002}}${o.css||""}</style></head><body>${body}
  <script>(function(){const hs=[...new Set([...document.querySelectorAll("image")].map(i=>i.getAttribute("href")).filter(Boolean))],pics=Promise.all(hs.map(h=>new Promise(r=>{const m=new Image();m.onload=m.onerror=r;m.src=h}))),wait=new Promise(r=>setTimeout(r,8000));Promise.race([Promise.all([pics,document.fonts?document.fonts.ready:0]),wait]).then(()=>setTimeout(()=>print(),400))})()<\/script></body></html>`}
 
-window.DCBLabels={SHEETS,sheetById,sizeTxt,DESIGNS,SITE,sitePal,svg,sheetDoc,loadFonts,fontHref,esc,hasArt:k=>!!PAINT[k],artUrl,drawnPal};
+window.DCBLabels={SHEETS,sheetById,sizeTxt,DESIGNS,SITE,sitePal,svg,sheetDoc,loadFonts,fontHref,esc,hasArt:k=>!!PAINT[k],artUrl,drawnPal,ELS,FONT_NAMES,layKey};
 })();
