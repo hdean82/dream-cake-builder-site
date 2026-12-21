@@ -6515,7 +6515,7 @@ const tourOff=()=>!!store.get('dcs-tour')||/(^|; )dcs_tour=1/.test(document.cook
   ['#saveBtn|#moreBtn','Save and Send','Save keeps the cake in your Cake Box. Send puts it on your customer\'s quote or makes a link where they turn it in 3D. To see this again, pick Studio Tutorial in the menu.']
  ];
  let i=0;const ring=el('<div class="tourring" aria-hidden="true"></div>'),b=el('<div class="tour" role="dialog" aria-label="Studio tutorial"><div class="tourbox"><button class="tourx" type="button" data-t="x" aria-label="Close">×</button><small class="tourstep"></small><b></b><p></p><div class="tourdots"></div><div class="row"><button class="btn" type="button" data-t="skip">Skip</button><span style="flex:1"></span><button class="btn" type="button" data-t="back">Back</button><button class="btn primary" type="button" data-t="next">Next</button></div></div></div>');
- document.body.appendChild(ring);document.body.appendChild(b);setTourOff(true);const box=b.querySelector('.tourbox');
+ document.body.appendChild(ring);document.body.appendChild(b);setTourOff(true);dispatchEvent(new Event('dcs-tour-start'));const box=b.querySelector('.tourbox');
  const place=()=>{const st=steps[i],e=st[0]?vis(st[0]):null;if(!e){ring.style.display='none';b.style.top='';b.classList.remove('pinned');return}
   const r=e.getBoundingClientRect(),pad=6;ring.style.display='block';Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
   const bh=box.offsetHeight||170,below=r.bottom+14,above=r.top-14-bh;let top=below+bh<innerHeight-8?below:above>8?above:Math.max(8,innerHeight-bh-8);
@@ -6523,7 +6523,7 @@ const tourOff=()=>!!store.get('dcs-tour')||/(^|; )dcs_tour=1/.test(document.cook
  const draw=()=>{const st=steps[i];if(st[3])st[3]();b.querySelector('.tourstep').textContent='Step '+(i+1)+' of '+steps.length;b.querySelector('b').textContent=st[1];b.querySelector('p').textContent=st[2];
   b.querySelector('[data-t=next]').textContent=i===steps.length-1?'Done':'Next';b.querySelector('[data-t=back]').style.visibility=i?'visible':'hidden';
   b.querySelector('.tourdots').innerHTML=steps.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('');setTimeout(place,80)};
- const end=()=>{b.remove();ring.remove();removeEventListener('resize',place);setTourOff(true)};
+ const end=()=>{b.remove();ring.remove();removeEventListener('resize',place);setTourOff(true);window.__dcsTourWill=false;dispatchEvent(new Event('dcs-tour-end'))};
  b.querySelector('[data-t=skip]').onclick=end;b.querySelector('[data-t=x]').onclick=end;b.querySelector('[data-t=back]').onclick=()=>{if(i>0){i--;draw()}};
  b.querySelector('[data-t=next]').onclick=()=>{if(++i>=steps.length)end();else draw()};addEventListener('resize',place);addEventListener('keydown',function k(e){if(!b.isConnected){removeEventListener('keydown',k);return}if(e.key==='Escape')end();else if(e.key==='ArrowRight')b.querySelector('[data-t=next]').click();else if(e.key==='ArrowLeft')b.querySelector('[data-t=back]').click()});draw()}
 window.__dcsTour=startTour;
@@ -6536,6 +6536,8 @@ mpsSet(mpsGet());
  const addMenu=()=>{document.querySelectorAll('.brand .dcb-menu-panel').forEach(pn=>{if(pn.querySelector('.mp-tour'))return;const w=el('<div class="mp-tour"><div class="mp-sec">Studio Help</div><button type="button" class="mp-tbtn">Studio Tutorial</button><label class="mp-tchk"><input type="checkbox"> Show Tutorial When the Studio Opens</label><div class="mp-sec">Move Controls Size</div><label class="mp-msz"><input type="range" min="80" max="200" step="5" aria-label="Move controls size"><output></output></label></div>');
   const st=pn.querySelector('a.dcb-studiobtn,a[href="/studio"],a[href="/studio"]');(st&&st.nextSibling?pn.insertBefore(w,st.nextSibling):pn.appendChild(w));w.querySelector('.mp-tbtn').onclick=()=>tb.click();const cb=w.querySelector('.mp-tchk input');{const r=w.querySelector('.mp-msz input'),o=w.querySelector('.mp-msz output');r.value=Math.round(mpsGet()*100);o.textContent=r.value+'%';r.oninput=()=>{o.textContent=r.value+'%';mpsSet(r.value/100)};r.onchange=()=>{mpsSet(r.value/100,1)}}cb.checked=!!store.get('dcs-tour-always');cb.onchange=()=>{store.set('dcs-tour-always',cb.checked?1:0);toast(cb.checked?'The tutorial will show each time the Studio opens.':'The tutorial will not show again on its own.')}})};
  addMenu();setTimeout(addMenu,1500);
+ // Tell the Try Today helper whether the tutorial is coming, so the two never stack on a first visit (Test Round 8).
+ window.__dcsTourWill=!(window.DCS_VIEWER||document.documentElement.classList.contains('viewer'))&&!!(store.get('dcs-tour-always')||!tourOff());dispatchEvent(new Event('dcs-tour-state'));
  setTimeout(()=>{if(window.DCS_VIEWER||document.documentElement.classList.contains('viewer'))return;if(store.get('dcs-tour-always')||!tourOff()){const go=()=>{if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()};go()}},1800)}
 function loadSample(kind){const keepScene=design.scene,keepWm=design.watermark;let d;
  if(kind==='lambeth'){d={...defaultDesign(),name:'Sample · Lambeth Wedding'};d.tiers=[newTier(10,4.4,{side:'lambeth',bows:true,bowColor:'#f29bb4',accent:'#e9a6ba',top:'pearls',bottom:'shells'}),newTier(7,4,{side:'lambeth',bows:true,bowColor:'#f29bb4',accent:'#e9a6ba',top:'shells',bottom:'shells'})];d.topper='roses';d.topperColor='#f3d6dc'}
@@ -7085,7 +7087,11 @@ html.client #wlCard{display:none!important}
  pill.onclick=()=>open(card.hidden);document.getElementById('betaClose').onclick=()=>open(false);
  document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
  const show=()=>{draw();W.hidden=false;let once=null;try{once=localStorage.getItem('dcb-try-opened')}catch(e){}if(!once&&!st.seen&&!document.documentElement.classList.contains('client'))open(true)};
- if(q.get('betacard')==='1'||window.__dcbBetaReady)show();else addEventListener('dcb-beta-ready',show,{once:true});
+ // The Studio tutorial goes first: Try Today waits until it ends or is skipped, and steps aside if it is replayed (Test Round 8, owner said take it, Dec 21).
+ let shown=false,waitT=0;const gate=()=>{if(st.hidden)return;if(window.__dcsTourWill===undefined&&!waitT){addEventListener('dcs-tour-state',gate,{once:true});waitT=setTimeout(()=>{if(window.__dcsTourWill===undefined)window.__dcsTourWill=false;gate()},8000);return}
+  if(window.__dcsTourWill||document.querySelector('.tour')){W.hidden=true;return}if(!shown){shown=true;show()}else W.hidden=false};
+ addEventListener('dcs-tour-start',()=>{open(false);W.hidden=true});addEventListener('dcs-tour-end',()=>setTimeout(gate,300));
+ if(q.get('betacard')==='1'||window.__dcbBetaReady)gate();else addEventListener('dcb-beta-ready',gate,{once:true});
 }catch(e){}})()</script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=78">
 <script src="assets/friend-fx.js?v=fx4" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
