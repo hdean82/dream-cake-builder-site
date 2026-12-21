@@ -34,8 +34,10 @@ const STD = "fal-ai/flux-2-pro", BEST = "fal-ai/nano-banana-pro";
 const modelInput = (model: string, prompt: string, ar: "1:1" | "4:3", big: boolean): Record<string, unknown> =>
   model === BEST ? { prompt, num_images: 1, aspect_ratio: ar, resolution: "2K", output_format: "png" }
   : model === STD ? { prompt, image_size: SIZES[ar + (big ? "big" : "")], output_format: "png" }
-  : { prompt, num_images: 1, aspect_ratio: "1:1", output_format: "png" };
-const TEST_MODELS = new Set(["fal-ai/nano-banana", STD, BEST]);
+  : model === "fal-ai/nano-banana" ? { prompt, num_images: 1, aspect_ratio: "1:1", output_format: "png" }
+  : { prompt, image_size: { width: 1536, height: 1536 }, output_format: "png" }; // cheaper FLUX versions, server test only
+// test action only: the owner compares models by looks (Dec 21: cheaper FLUX versions)
+const TEST_MODELS = new Set(["fal-ai/nano-banana", STD, BEST, "fal-ai/flux-2/flash", "fal-ai/flux-2/klein/9b", "fal-ai/flux-2/turbo", "blackforestlabs/flux-3/klein/text-to-image"]);
 
 // Licensed characters and brands can't be made with AI (same list as the 3D toppers in meshy-generate).
 const LICENSED = /\b(spider[- ]?man|spidey|miles morales|batman|batgirl|superman|supergirl|wonder ?woman|hulk|iron ?man|captain america|captain marvel|thor|loki|black panther|black widow|deadpool|wolverine|x-?men|avengers?|marvel|dc comics|justice league|the flash|aquaman|green lantern|harley quinn|venom|groot|mickey|minnie|donald duck|disney|pixar|elsa|olaf|toy story|buzz lightyear|lightning mcqueen|paw patrol|peppa|bluey|sonic|mario|luigi|yoshi|pok[eé]mon|pikachu|hello kitty|kuromi|barbie|minecraft|roblox|fortnite|sesame street|elmo|cookie monster|cocomelon|spongebob|patrick star|star wars|yoda|grogu|darth vader|mandalorian|stormtrooper|harry potter|hogwarts|lion king|simba|moana|encanto|transformers|optimus prime|power rangers|ninja turtles|tmnt|scooby|looney tunes|bugs bunny|minions?|shrek|winnie the pooh|cars movie|gabby|daniel tiger|blippi|ms rachel|super why|pj masks|my little pony|care bears|strawberry shortcake|teletubbies|thomas the tank|hot wheels|lego|nerf|dora|princess (?:elsa|anna|ariel|belle|jasmine|aurora|cinderella|rapunzel|tiana|moana|mulan)|ariel|rapunzel|cinderella|nfl|nba|mlb|nhl|nike|adidas|jordan|gucci|louis vuitton|chanel|coca[- ]?cola)\b/i;
@@ -92,7 +94,7 @@ Deno.serve(async (req) => {
       if (!secret || (await admin.rpc("shop_check_cron_secret", { p_secret: secret })).data !== true) return reply(403, { error: "no" });
       const model = String(b.model || ""), prompt = String(b.prompt || "").slice(0, 1500);
       if (!TEST_MODELS.has(model) || prompt.length < 10) return reply(400, { error: "model or prompt" });
-      const j: any = await fal("https://fal.run/" + model, modelInput(model, prompt, "1:1", false));
+      const j: any = await fal("https://fal.run/" + model, modelInput(model, prompt, "1:1", true));
       return reply(200, { model, urls: (j.images || []).map((x: any) => x.url).filter(Boolean) });
     }
 
