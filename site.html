@@ -1072,13 +1072,18 @@ const OWN=((document.querySelector('meta[name="dcb-shop"]')||{}).content||'').tr
 const slug=(OWN||(location.pathname.match(/\/s\/([a-z0-9-]+)/i)||[])[1]||new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
 // Demo website (shop=demo): a built-in sample bakery with Studio cake pictures. Nothing is read from or written to any account.
 const DEMO=!OWN&&slug==='demo';let DEMOD=null;
+// Live preview inside Orders > Your Website (Dec 21, owner: "Think of Shopify when editing"): with ?draft=1 inside a same-site frame, the website
+// is drawn from the artist's UNSAVED draft (parent.dcbSiteDraft) instead of the published one, nothing is counted as a visit, and each part
+// gets a small Edit button that opens its setting in Orders (parent.dcbSiteEdit). Anywhere else ?draft=1 does nothing.
+let ORDV=null;
+const DRAFT=(()=>{if(OWN||DEMO||!/[?&]draft=1\b/.test(location.search)||window.parent===window)return null;try{return typeof window.parent.dcbSiteDraft==='function'?window.parent:null}catch{return null}})();
 const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={};try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['tpl','hero','hf','bf','name','color'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});o.name=String(o.name||'').replace(/[<>"]/g,'').slice(0,40);if(!/^#[0-9a-f]{6}$/i.test(o.color||''))delete o.color;try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
 const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());const d=JSON.parse(JSON.stringify(DEMOD));
  if(fn==='shop_gallery_page'){const g=d.gallery,q=String(body.p_q||'').toLowerCase().trim(),f=g.filter(x=>(!body.p_cat||x.cat===body.p_cat)&&(!q||(x.title+' '+x.cat).toLowerCase().includes(q)));const cats=[];g.forEach(x=>{let c=cats.find(c=>c.name===x.cat);if(!c)cats.push(c={name:x.cat,n:0,cover:x.thumb});c.n++});return{total:g.length,found:f.length,cats,items:f.slice(body.p_offset||0,(body.p_offset||0)+(body.p_limit||24))}}
  if(fn==='shop_site'){const c=d.shop_site.site;if(DS.name){d.shop_site.business=DS.name;c.about=c.about.replace(/Sugar & Bloom/g,DS.name)}if(DS.hero)c.hero=DS.hero;if(DS.hf)c.hfont=DS.hf;if(DS.bf)c.font=DS.bf;c.lay=Object.assign({},c.lay||{});['head','gal','pat','hph','aph'].forEach(k=>{if(DS[k])c.lay[k]=DS[k]});return d.shop_site}
  if(fn==='shop_site_signup')return true;
  return fn in d?d[fn]:null};
-const rpc=(fn,body)=>DEMO?demoRpc(fn,body).catch(()=>null):fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+const rpc=(fn,body)=>DRAFT&&fn==='shop_site'?Promise.resolve().then(()=>DRAFT.dcbSiteDraft()).catch(()=>null):DEMO?demoRpc(fn,body).catch(()=>null):fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
 const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
 // Shops with online checkout switched on send Menu Items to the pay page; it falls back to the order form by itself.
 const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
@@ -1086,7 +1091,7 @@ const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 const TPLQ=(new URLSearchParams(location.search).get('tpl')||'').replace(/[^a-z]/g,'').slice(0,12);
 // Template viewer (site-templates.html): ?tpl shows a template, o= tries other choices with it, own=1 keeps the artist's own colors and fonts.
 const OPTQ=TPLQ?(new URLSearchParams(location.search).get('o')||'').replace(/[^A-Za-z0-9:~# ]/g,'').slice(0,300):'',OWNQ=TPLQ&&new URLSearchParams(location.search).get('own')==='1';
-const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);if(OPTQ)s.set('o',OPTQ);if(OWNQ)s.set('own','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
+const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);if(OPTQ)s.set('o',OPTQ);if(OWNQ)s.set('own','1');if(DRAFT)s.set('draft','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
 function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="https://www.dreamcakebuilder.com/">Go to Dream Cake Builder</a>`}</div>`}
 
 // Policy text is the artist's own rich text: keep plain formatting tags only.
@@ -1380,7 +1385,7 @@ function socFeed(k,u){u=String(u||"").trim();let m;
   const HS={gallery:H_gallery,plan:H_plan,about:H_about,flavors:H_flavors,reviews:H_reviews,faq:H_faq};BL.forEach(b=>{HS[b.id]=BH(b)});
   body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?'<p class="eyebrow">Custom Cakes & Sweet Treats</p>':''}${LOGO&&C.logoHero?`<img class="herologo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':`<p class="muted">${esc(String(form.pauseMsg||'').trim()||'Online cake requests are closed right now.')}${showContact&&!String(form.pauseMsg||'').trim()?` You can still <a href="${href({v:'info'})}">get in touch</a>.`:''}</p>`}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
 ${preOn?`<section class="sec band preband"><div class="wrap"><div class="head"><div><p class="eyebrow">Pre-Order Now · Order by ${new Date(PREC.by+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</p><h2>${esc(PREC.t)}</h2>${PREC.note?`<p class="muted">${esc(PREC.note)}</p>`:''}</div><a class="link" href="${href({v:'preorder'})}">${preLeft!=null&&preLeft<=10&&preLeft>0?`Only ${preLeft} Left`:'See the Pre-Order'}</a></div><div class="menu">${preItems.slice(0,3).map(preCard).join('')}</div></div></section>`:''}
-${ORD.map(k=>HS[k]).join('\n')}
+${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
   ${ctaBand}`}
 
  const signup=!hide('signup')&&v!=='order'?`<section class="signup"><div class="wrap"><div><p class="eyebrow">Get First Dibs</p><h2>Be the First to Know</h2><p class="muted">Holiday dates, pre-orders and new treats, straight to your inbox.</p></div><form id="suF" novalidate><input id="suN" type="text" autocomplete="given-name" placeholder="First Name" maxlength="60" aria-label="First Name"><input id="suE" type="email" autocomplete="email" placeholder="Email" maxlength="200" aria-label="Email" required><button class="btn" type="submit">Sign Me Up</button><p id="suM" role="status" aria-live="polite"></p></form></div></section>`:'';
@@ -1388,6 +1393,14 @@ ${ORD.map(k=>HS[k]).join('\n')}
  // Template signatures: name each home section so a template can color-block it, add a moving word strip and a big name in the footer.
  {const R=document.documentElement,K=[['tiles','s-gal'],['plan','s-plan'],['steps','s-steps'],['aboutwrap','s-about'],['flavs','s-flav'],['revs','s-rev'],['faqgrp','s-faq'],['sgrid','s-soc']];
   document.querySelectorAll('main>section').forEach((sec,i)=>{sec.classList.add('si'+i);for(const [c,k] of K)if(sec.querySelector('.'+c)){sec.classList.add(k);break}});
+  if(DRAFT){const ORDK=Array.isArray(ORDV)?ORDV:[];document.querySelectorAll('main>section').forEach(sec=>{if(sec.classList.contains('hero'))sec.dataset.ek='l-top'});
+   [...document.querySelectorAll('main>section:not(.hero):not(.preband)')].forEach((sec,i)=>{if(ORDK[i]&&!sec.dataset.ek)sec.dataset.ek=ORDK[i]});
+   const tp=document.querySelector('header.top');if(tp)tp.dataset.ek='l-logo';const an=document.querySelector('.annbar');if(an)an.dataset.ek='l-ann';const fo=document.querySelector('footer.foot');if(fo)fo.dataset.ek='l-soc';
+   const NM={'l-top':'Welcome and Main Photo','l-logo':'Logo','l-ann':'Announcement Bar','l-soc':'Social Links',gallery:'Gallery',plan:'Plan Your Cake',about:'Your Story',flavors:'Flavors and Menu',reviews:'Reviews',faq:'Questions'};
+   const st=document.createElement('style');st.textContent='[data-ek]{position:relative}[data-ek]:hover{outline:2px dashed #c12c7e;outline-offset:-2px}.dcbek{position:absolute;top:8px;right:8px;z-index:60;display:none;align-items:center;gap:5px;padding:6px 10px;border:0;border-radius:8px;background:#c12c7e;color:#fff;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px -6px #4b103d99}[data-ek]:hover>.dcbek,.dcbek:focus-visible{display:inline-flex}@media (hover:none){.dcbek{display:inline-flex}}header.top>.dcbek{top:50%;transform:translateY(-50%);right:auto;left:50%;transform:translate(-50%,-50%)}';document.head.appendChild(st);
+   document.querySelectorAll('[data-ek]').forEach(el=>{const k=el.dataset.ek,b=document.createElement('button');b.type='button';b.className='dcbek';b.textContent='✎ Edit '+(NM[k]||'This Section');b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{DRAFT.dcbSiteEdit(k)}catch{}});el.appendChild(b)});
+   try{const y=+DRAFT.dcbSiteScroll||0;if(y){scrollTo(0,y);setTimeout(()=>scrollTo(0,y),400)}}catch{}
+   addEventListener('scroll',()=>{try{DRAFT.dcbSiteScroll=scrollY}catch{}},{passive:true})}
   const ft=document.querySelector('.foot');if(ft){ft.dataset.n=name;ft.style.setProperty('--nl',Math.max(6,String(name).length))}
   const MQ=['modern','retro','bubblegum','citrus','berry','editorial','whimsy','cocoa'],hero=document.querySelector('main>.hero');
   if(MQ.includes(style)&&hero&&v!=='order'){const w=['Custom Cakes','Made From Scratch','Birthdays','Weddings','Baked With Love','Every Celebration'],one=w.map(x=>`<span>${esc(x)}</span><i>✦</i>`).join('');const m=document.createElement('div');m.className='marq';m.setAttribute('aria-hidden','true');m.innerHTML=`<div class="mq">${one}${one}${one}${one}</div>`;hero.after(m)}}
@@ -1422,7 +1435,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  // Visitor counts for the artist (Orders > Your Website > Visitors). Nothing personal is sent; previews (?tpl=) are not counted.
  const tplPreview=!!QP.get('tpl');
  const artistHere=(()=>{try{const t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')||'null');const mk='dcb-mine-'+slug;if(location.hash==='#mine'){localStorage.setItem(mk,'1');history.replaceState(null,'',location.pathname+location.search)}return !!(t&&t.access_token)||localStorage.getItem(mk)==='1'}catch{return false}})();
- function hit(keys){if(tplPreview||DEMO||artistHere)return;/* a signed-in artist checking a website is not a visitor */try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
+ function hit(keys){if(tplPreview||DEMO||DRAFT||artistHere)return;/* a signed-in artist checking a website is not a visitor */try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
  {const k=[],vk='dcbv:'+slug+':'+todayS;let fresh=false;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit');fresh=true}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k);
   // Visit details (Dec 15, owner wanted analytics in depth): where the visitor came from, phone or computer, and the hour. No names, no addresses.
   if(fresh){let src='direct';try{const u=String(QP.get('utm_source')||'').toLowerCase(),r=document.referrer?new URL(document.referrer).hostname.toLowerCase():'',t=u||r;
