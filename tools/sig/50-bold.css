@@ -16,7 +16,7 @@ html.st-editorial .s-gal .tile:first-child .ph{aspect-ratio:auto;height:calc(100
 html.st-editorial .s-about{background:var(--ink)!important;color:var(--bg)}
 html.st-editorial .s-about *{color:var(--bg)!important;border-color:var(--bg)!important}
 html.st-editorial .foot{overflow:hidden}
-html.st-editorial .foot[data-n]::after,html.st-modern .foot[data-n]::after,html.st-minimal .foot[data-n]::after,html.st-bubblegum .foot[data-n]::after,html.st-berry .foot[data-n]::after,html.st-citrus .foot[data-n]::after{display:block;content:attr(data-n);font-family:var(--hfont);font-size:clamp(28px,min(13vw,calc((100vw - 40px) / (var(--nl,14) * .56))),210px);line-height:.95;font-weight:700;letter-spacing:-.04em;white-space:nowrap;padding:30px 20px 8px;opacity:.95;overflow:hidden;text-overflow:clip;max-width:100%;box-sizing:border-box}
+html.st-editorial .foot[data-n]::after,html.st-modern .foot[data-n]::after,html.st-minimal .foot[data-n]::after,html.st-bubblegum .foot[data-n]::after,html.st-berry .foot[data-n]::after,html.st-citrus .foot[data-n]::after{display:block;content:attr(data-n);font-family:var(--hfont);font-size:clamp(34px,min(13vw,calc((100vw - 40px) / (var(--nl,14) * .56))),210px);line-height:.95;font-weight:700;letter-spacing:-.04em;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;padding:30px 20px 8px;opacity:.95;overflow:hidden;text-overflow:clip;max-width:100%;box-sizing:border-box}
 html.st-editorial .marq{background:var(--bg);color:var(--ink);border-block:2px solid var(--ink);font-style:italic;font-weight:400}
 
 /* ---------- MODERN: Milk Bar energy. Giant caps, color-blocked sections, ticker ---------- */

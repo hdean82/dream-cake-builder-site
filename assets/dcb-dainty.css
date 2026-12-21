@@ -646,7 +646,7 @@ footer .end a,.end a{min-height:36px;line-height:36px;display:inline-block}
 /* Dec 21 (owner: "Footer is weird and all spread out"): on phones the footer links sit in a tidy 3-column grid with 36px tap rows
    instead of loose wrapped words with 11px padding all round. Brand, tagline, address and email stack close together. */
 @media (max-width:820px){
-  .site-foot .foot-in{display:grid;grid-template-columns:1fr;gap:6px;padding:18px 16px 22px}
+  .site-foot .foot-in:has(nav){display:grid;grid-template-columns:1fr;gap:6px;padding:18px 16px 22px}
   .site-foot .foot-in nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;margin:6px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .site-foot .foot-in nav a{display:block;min-height:36px;line-height:36px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .site-foot .foot-in .addr,.site-foot .foot-in .end{font-size:12.5px;line-height:1.5}
