@@ -53,6 +53,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
+- DEC 20, PREP & BAKE SCREEN (owner said yes): shop.html#prepbake (vPrepBake), from Reports and after Shopping Complete. One card per booked order in the next 7 days with the artist's own countdown steps (o.tasks, same ticks as Prep Countdown and Kitchen Plan) and Cake Is Ready (status Ready). Shopping Complete ticks steps named "shop".
 - DEC 20, SHOPPING LIST SCREEN (owner: own page in a new tab, check off at the store, confirm Shopping Complete, then prep and baking): route shop.html#shopping (vShopping), replaces the pop-up. Shopping Complete sets o.shopped = shopSig(o) so those cakes leave the list until what they need changes; on-hand stock is not updated. Next: Prep & Bake opens the Bake Sheet; the owner calls prep/baking the next phase (ask what she wants on that screen).
 - DEC 20, SHARED SHOPPING LIST CLEANED (owner: unreadable in her notes app): shopText/shopLines in shop.html write one line per thing to buy, number first, no aisle headings, brand notes in brackets dropped, one line per flavor. Not seen on a phone.
 - DEC 20, FILLINGS COUNT BY THEMSELVES (owner uses a quarter of a 2 lb raspberry bag per 8" cake): a recipe in a Fillings category named for the order's filling holds the amount for one 8" cake; autoFill in shop.html scales it by size (sheets 4.3 and 2.33, estimates). No recognized size = not added. Frosting still picked by hand.
