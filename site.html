@@ -357,7 +357,7 @@ details.pol[open] summary::after{content:"–"}
 .foot h3{font-size:20px;color:#fff;margin-bottom:8px}
 .foot ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .foot ul.exp{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:0 28px}
-@media(max-width:700px){.foot{padding:30px 0 20px}.foot .cols{gap:18px}.foot ul a,.foot nav a,.foot li a{padding:7px 0}.foot ul.exp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.foot{padding:30px 0 20px}.foot .cols{gap:18px}.foot ul a,.foot nav a,.foot li a{padding:7px 0}.foot ul.exp{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.foot ul.exp a{padding:6px 0;line-height:1.35}.foot .fine{gap:4px 14px}}
 .foot .fine{border-top:1px solid rgba(255,255,255,.15);margin-top:30px;padding-top:16px;font-size:13px;opacity:.8;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
 .msg{max-width:520px;margin:80px auto;padding:0 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
 
@@ -877,7 +877,7 @@ html.st-editorial .s-gal .tile:first-child .ph{aspect-ratio:auto;height:calc(100
 html.st-editorial .s-about{background:var(--ink)!important;color:var(--bg)}
 html.st-editorial .s-about *{color:var(--bg)!important;border-color:var(--bg)!important}
 html.st-editorial .foot{overflow:hidden}
-html.st-editorial .foot[data-n]::after,html.st-modern .foot[data-n]::after,html.st-minimal .foot[data-n]::after,html.st-bubblegum .foot[data-n]::after,html.st-berry .foot[data-n]::after,html.st-citrus .foot[data-n]::after{display:block;content:attr(data-n);font-family:var(--hfont);font-size:clamp(48px,13vw,210px);line-height:.85;font-weight:700;letter-spacing:-.05em;white-space:nowrap;padding:30px 20px 0;opacity:.95;overflow:hidden;text-overflow:clip}
+html.st-editorial .foot[data-n]::after,html.st-modern .foot[data-n]::after,html.st-minimal .foot[data-n]::after,html.st-bubblegum .foot[data-n]::after,html.st-berry .foot[data-n]::after,html.st-citrus .foot[data-n]::after{display:block;content:attr(data-n);font-family:var(--hfont);font-size:clamp(28px,min(13vw,calc((100vw - 40px) / (var(--nl,14) * .56))),210px);line-height:.95;font-weight:700;letter-spacing:-.04em;white-space:nowrap;padding:30px 20px 8px;opacity:.95;overflow:hidden;text-overflow:clip;max-width:100%;box-sizing:border-box}
 html.st-editorial .marq{background:var(--bg);color:var(--ink);border-block:2px solid var(--ink);font-style:italic;font-weight:400}
 
 /* ---------- MODERN: Milk Bar energy. Giant caps, color-blocked sections, ticker ---------- */
@@ -1388,7 +1388,7 @@ ${ORD.map(k=>HS[k]).join('\n')}
  // Template signatures: name each home section so a template can color-block it, add a moving word strip and a big name in the footer.
  {const R=document.documentElement,K=[['tiles','s-gal'],['plan','s-plan'],['steps','s-steps'],['aboutwrap','s-about'],['flavs','s-flav'],['revs','s-rev'],['faqgrp','s-faq'],['sgrid','s-soc']];
   document.querySelectorAll('main>section').forEach((sec,i)=>{sec.classList.add('si'+i);for(const [c,k] of K)if(sec.querySelector('.'+c)){sec.classList.add(k);break}});
-  const ft=document.querySelector('.foot');if(ft)ft.dataset.n=name;
+  const ft=document.querySelector('.foot');if(ft){ft.dataset.n=name;ft.style.setProperty('--nl',Math.max(6,String(name).length))}
   const MQ=['modern','retro','bubblegum','citrus','berry','editorial','whimsy','cocoa'],hero=document.querySelector('main>.hero');
   if(MQ.includes(style)&&hero&&v!=='order'){const w=['Custom Cakes','Made From Scratch','Birthdays','Weddings','Baked With Love','Every Celebration'],one=w.map(x=>`<span>${esc(x)}</span><i>✦</i>`).join('');const m=document.createElement('div');m.className='marq';m.setAttribute('aria-hidden','true');m.innerHTML=`<div class="mq">${one}${one}${one}${one}</div>`;hero.after(m)}}
  // A long menu never runs off the screen: the links get a little closer, then the last ones move into the Menu button (the pages the artist moved up stay).
