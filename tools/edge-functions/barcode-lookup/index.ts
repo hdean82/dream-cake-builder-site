@@ -30,6 +30,21 @@ function nut(p: any): Record<string, number> | null {
   for (const [k, key, m] of g) { const x = v(k); if (x != null) o[key] = +(x * m).toFixed(2); }
   return o;
 }
+// The small front photo, fetched here so the app never loads pictures from other sites (owner said yes, Dec 21). Only from
+// Open Food Facts' own image host, only a real picture, at most 80 KB; sent back as a data URL the app saves to its own storage.
+async function photo(p: any): Promise<string> {
+  try {
+    const u = new URL(String(p.image_front_small_url || ""));
+    if (u.protocol !== "https:" || !/^(images|static)\.openfoodfacts\.org$/.test(u.hostname)) return "";
+    const r = await fetch(u, { headers: { "User-Agent": "DreamCakeBuilder/1.0 (recipe costing app)" }, signal: AbortSignal.timeout(6000), redirect: "error" });
+    const t = (r.headers.get("content-type") || "").split(";")[0].trim();
+    if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(t)) return "";
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (!b.length || b.length > 80000) return "";
+    let bin = ""; for (let i = 0; i < b.length; i += 8192) bin += String.fromCharCode(...b.subarray(i, i + 8192));
+    return `data:${t};base64,${btoa(bin)}`;
+  } catch (_e) { return ""; }
+}
 // Allergens the ingredient list names, added to the database's own tags (the artist checks them against the package).
 const WORDS: [RegExp, string][] = [[/\bwheat\b/i, "Wheat"], [/\b(milk|whey|casein|lactose|cheese|buttermilk)\b/i, "Milk"], [/\beggs?\b/i, "Eggs"], [/\bsoy(a|bean)?s?\b/i, "Soy"], [/\bpeanuts?\b/i, "Peanuts"], [/\b(almonds?|pecans?|walnuts?|cashews?|hazelnuts?|pistachios?|macadamias?)\b/i, "Tree nuts"], [/\bsesame\b/i, "Sesame"]];
 Deno.serve(async (req) => {
@@ -44,7 +59,7 @@ Deno.serve(async (req) => {
   const c = cache.get(code);
   if (c && now - c.at < 864e5) return out(200, c.d);
   try {
-    const f = "product_name,product_name_en,generic_name_en,brands,quantity,product_quantity,product_quantity_unit,ingredients_text_en,ingredients_text,allergens_tags,nutriments,serving_size";
+    const f = "product_name,product_name_en,generic_name_en,brands,quantity,product_quantity,product_quantity_unit,ingredients_text_en,ingredients_text,allergens_tags,nutriments,serving_size,image_front_small_url";
     const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${f}`, { headers: { "User-Agent": "DreamCakeBuilder/1.0 (recipe costing app)" }, signal: AbortSignal.timeout(9000) });
     const j = r.ok ? await r.json() : {};
     const p = j && j.status === 1 ? j.product || {} : null;
@@ -59,6 +74,7 @@ Deno.serve(async (req) => {
         ingredients: String(p.ingredients_text_en || p.ingredients_text || "").replace(/_/g, "").replace(/\s+/g, " ").trim().slice(0, 1500),
         nut: nut(p),
         serving: String(p.serving_size || "").trim().slice(0, 60),
+        photo: await photo(p),
         allergens: [...new Set([...(p.allergens_tags || []).map((t: string) => ALG[String(t).replace(/^[a-z]{2}:/, "")]), ...WORDS.filter(([r]) => r.test(String(p.ingredients_text_en || p.ingredients_text || ""))).map(([, a]) => a)].filter(Boolean))],
       };
     }
