@@ -6141,7 +6141,7 @@ function paySync(o){const x=o.id&&S.orders.find(y=>y.id===o.id);if(x){x.payments
 function payRemove(i,line){const p=(draft.payments||[])[i];if(!p)return;const oid=draft.id,at=i;
  if(p.back&&!payTake(p.back,draft)){toast("That money was already used on another order, so this refund can't be removed");return}
  const back=p.back?null:payBack(p,+p.amount,draft);logEv(draft,line);draft.payments.splice(i,1);const tied=draft.payments.filter(x=>(x.forRefund||[]).includes(p.id));if(tied.length)draft.payments=draft.payments.filter(x=>!tied.includes(x));const kept=paySync(draft);render();
- toastUndo(kept?`Payment removed${back?back.v?" and put back on the voucher":" and put back as store credit":""}`:"Payment removed. Save the order to finish",()=>{
+ const what=+p.amount<0?"Refund":"Payment";toastUndo(kept?`${what} removed${back?back.v?" and put back on the voucher":" and put back as store credit":""}`:`${what} removed. Save the order to finish`,()=>{
   if(draft.id!==oid)return"Open that order again to change it";if(back&&!payTake(back,draft))return"That money was already used again";if(p.back)payBack((draft.payments||[]).find(x=>x.id===p.refundOf)||{},Math.abs(+p.amount),draft);
   draft.payments.splice(Math.min(at,draft.payments.length),0,p);draft.payments.push(...tied);logEv(draft,"Payment removal undone");paySync(draft);render()})}
 /* ---------- Refunds ---------- */
