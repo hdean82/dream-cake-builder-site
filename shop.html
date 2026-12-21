@@ -79,7 +79,7 @@
 .festwrap.fw-mini .bl,.festwrap.fw-mini .br{width:40px;height:40px;bottom:-7px}.festwrap.fw-mini .bl{left:-7px}.festwrap.fw-mini .br{right:-7px}
 @media(max-width:700px){.festwrap.fw-big .fsp{width:70px;height:70px}.festwrap.fw-big .tl,.festwrap.fw-big .tr{top:-9px}.festwrap.fw-big .tl{left:-7px}.festwrap.fw-big .tr{right:-7px}.festwrap.fw-big .bl,.festwrap.fw-big .br{width:48px;height:48px;bottom:-8px}.festwrap.fw-big .bl{left:-7px}.festwrap.fw-big .br{right:-7px}}
 @media print{.festwrap .fsp{display:none}}
-.mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
+.minical .mcs{margin-bottom:14px}.festwrap.fw-big{margin-top:10px}@media(max-width:700px){.festwrap.fw-big{margin-top:2px}}.mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
 @media(max-width:700px){.chol{font-size:12px;right:2px;bottom:2px}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4374,11 +4374,11 @@ function holidays(y){if(HOLI_C[y])return HOLI_C[y];const p=n=>String(n).padStart
 const MTHEME=[["#8a6d10","#2f4f9e","🎉","✨"],["#c42f68","#9e2a5a","💗","💌"],["#1f7a3c","#17612f","☘️","🌈"],["#7a5bb8","#b0407a","🐣","🌷"],["#b0407a","#3f7f4b","💐","🌸"],["#2f6db3","#9a5808","☀️","👔"],["#c8323c","#2f5fb3","🎆","⭐"],["#a8580c","#157d8c","🌻","🍉"],["#a3501a","#86680f","🍎","🍂"],["#b0520c","#6b3fa0","🎃","🦇"],["#8f4a1a","#86650c","🦃","🍁"],["#c8323c","#1a7d40","🎄","❄️"]];
 /* Corner sprigs around the festive calendars (owner, Dec 21: "some type of festive look around the calendar"): leaves along two stems with month accents (holly berries, hearts, blossoms, stars). Drawn once per month, cached. */
 const SPRIG_C={},SPRIG_K=["star","heart","berry","bloom","bloom","bloom","star","bloom","berry","berry","berry","berry"],SPRIG_L=["#6d8f73","#6d8f73","#1f7a3c","#6d8f73","#5f8f68","#5f8f68","#5f8f68","#5f8f68","#a3501a","#b0520c","#8f4a1a","#1a7d40"];
-function sprig(m){if(SPRIG_C[m])return SPRIG_C[m];const lc=SPRIG_L[m],ac=m>=8&&m<=10?MTHEME[m][1]:MTHEME[m][0],k=SPRIG_K[m],f=n=>n.toFixed(1);let g="";
+function sprig(m){if(SPRIG_C[m])return SPRIG_C[m];const lc=SPRIG_L[m],ac=m===2?"#c9a227":m>=8&&m<=10?MTHEME[m][1]:MTHEME[m][0],k=SPRIG_K[m],f=n=>n.toFixed(1);let g="";
  const acc=(x,y,r)=>k==="heart"?`<path d="M${f(x)} ${f(y+r*.9)}c${f(-r*1.6)} ${f(-r)} ${f(-r*1.2)} ${f(-r*2.2)} 0 ${f(-r*1.4)}c${f(r*1.2)} ${f(-r*.8)} ${f(r*1.6)} ${f(r*.4)} 0 ${f(r*1.4)}z" fill="${ac}"/>`:k==="star"?`<path d="M${f(x)} ${f(y-r*1.3)}l${f(r*.38)} ${f(r*.85)} ${f(r*.92)} ${f(r*.1)}-${f(r*.7)} ${f(r*.62)} ${f(r*.2)} ${f(r*.9)}-${f(r*.8)}-${f(r*.47)}-${f(r*.8)} ${f(r*.47)} ${f(r*.2)}-${f(r*.9)}-${f(r*.7)}-${f(r*.62)} ${f(r*.92)}-${f(r*.1)}z" fill="${ac}"/>`:k==="bloom"?[0,72,144,216,288].map(a=>`<ellipse cx="${f(x+Math.cos(a*Math.PI/180)*r*.75)}" cy="${f(y+Math.sin(a*Math.PI/180)*r*.75)}" rx="${f(r*.62)}" ry="${f(r*.62)}" fill="${ac}" opacity=".85"/>`).join("")+`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*.42)}" fill="#f3d27a"/>`:`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${ac}"/><circle cx="${f(x-r*.35)}" cy="${f(y-r*.35)}" r="${f(r*.3)}" fill="#fff" opacity=".55"/>`;
  [[[8,10],[60,1],[116,9]],[[10,8],[1,60],[9,116]]].forEach(([a,c,b])=>{g+=`<path d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" fill="none" stroke="${lc}" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>`;
-  for(let i=1;i<=10;i++){const t=.06+i*.088,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1],dx=2*u*(c[0]-a[0])+2*t*(b[0]-c[0]),dy=2*u*(c[1]-a[1])+2*t*(b[1]-c[1]),ang=Math.atan2(dy,dx)*180/Math.PI+(i%2?-38:38)+(i%2?0:180)*0,L=21-i*1.3;
-   g+=`<path d="M0 0C${f(L*.3)} ${f(-L*.32)} ${f(L*.75)} ${f(-L*.32)} ${f(L)} 0C${f(L*.75)} ${f(L*.32)} ${f(L*.3)} ${f(L*.32)} 0 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang+(i%2?0:0))}) scale(1 ${i%2?1:-1})" fill="${lc}" opacity="${i%3?.92:.7}"/>`;
+  for(let i=1;i<=10;i++){const t=.06+i*.088,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1],dx=2*u*(c[0]-a[0])+2*t*(b[0]-c[0]),dy=2*u*(c[1]-a[1])+2*t*(b[1]-c[1]),ang=Math.atan2(dy,dx)*180/Math.PI+(i%2?-38:38),L=21-i*1.3;
+   g+=`<path d="M0 0C${f(L*.3)} ${f(-L*.32)} ${f(L*.75)} ${f(-L*.32)} ${f(L)} 0C${f(L*.75)} ${f(L*.32)} ${f(L*.3)} ${f(L*.32)} 0 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)}) scale(1 ${i%2?1:-1})" fill="${lc}" opacity="${i%3?.92:.7}"/>`;
    if(i===3||i===6||i===9)g+=acc(x+(i%2?2:-2),y+(i%2?-2:2),i===3?3.8:i===6?3.2:2.6)}});
  g+=acc(14,19,5.4)+acc(21,12,5)+acc(11,11,4.4)+acc(26,20,3.6);
  return SPRIG_C[m]=`<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${g}</svg>`}
