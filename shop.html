@@ -4568,8 +4568,8 @@ async function putPic(x,folder){const had=UPMAP.get(x);if(had)return had;const p
   if(r.ok){PIC.signed[path]={url:x,exp:Date.now()+50*60e3};UPMAP.set(x,"sb:"+path);return"sb:"+path}}catch{}return""}
 let PICT=0,PICFAIL=0;
 /* Ingredient photos taken off (Remove Photo, deleted ingredient) leave storage after the change is saved and pushed, and only if nothing still uses them (Discard brings them back). */
-const PICRM=new Set();
-async function photosAfter(){if(!CLOUD.shopId||CLOUD.state!=="on")return;if(PICRM.size){const left=JSON.stringify(S),rm=[...PICRM].filter(p=>!left.includes(p));PICRM.clear();if(rm.length)api("/storage/v1/object/shop-files",{method:"DELETE",body:{prefixes:rm}}).catch(()=>{})}const n=picsWaiting();if(!n)return;const up=uploadPending();cloudChip();await up;const left=picsWaiting();clearTimeout(PICT);
+const PICRM=new Map(); /* path -> when it was taken off; kept a minute so Undo can still bring it back */
+async function photosAfter(){if(!CLOUD.shopId||CLOUD.state!=="on")return;if(PICRM.size){const left=JSON.stringify(S),now=Date.now(),rm=[];PICRM.forEach((t,p)=>{if(left.includes(p))PICRM.delete(p);else if(now-t>60e3){rm.push(p);PICRM.delete(p)}});if(PICRM.size)setTimeout(photosAfter,65e3);if(rm.length)api("/storage/v1/object/shop-files",{method:"DELETE",body:{prefixes:rm}}).catch(()=>{})}const n=picsWaiting();if(!n)return;const up=uploadPending();cloudChip();await up;const left=picsWaiting();clearTimeout(PICT);
  if(left<n){PICFAIL=0;persist();if(route==="new-order"||route==="portfolio")try{signPics()}catch{}}if(left&&left>=n){PICFAIL++;PICT=setTimeout(photosAfter,Math.min(300e3,20e3*PICFAIL))}cloudChip()}
 async function uploadAll(){if(!CLOUD.shopId)return;const isD=x=>String(x||"").startsWith("data:");
  const list=async(L,f)=>{for(const x of (L||[]).filter(isD)){const p=await putPic(x,f);const k=p?L.indexOf(x):-1;if(k>=0)L[k]=p}},one=async(o,k,f)=>{const x=o&&o[k];if(!isD(x))return;const p=await putPic(x,f);if(p&&o[k]===x)o[k]=p;return p&&x};
@@ -7692,7 +7692,7 @@ document.addEventListener("click",e=>{
   case"scanAgain":scanDlg();break;
   case"recScan":SCAN.rec=editRec;scanDlg();break;
   case"upcFill":upcFill(b.dataset.g,b);break;
-  case"ingPicDel":{const g=ingById(b.dataset.g);if(g){if(String(g.photo).startsWith("sb:"))PICRM.add(g.photo.slice(3));g.photo="";g.photoOff=true;save();render();toast("Photo removed")}break}
+  case"ingPicDel":{const g=ingById(b.dataset.g);if(g){if(String(g.photo).startsWith("sb:"))PICRM.set(g.photo.slice(3),Date.now());g.photo="";g.photoOff=true;save();render();toast("Photo removed")}break}
   case"upcDel":{const g=S.ingredients[+b.dataset.i];if(g){delete g.upc;save();render();toast("Barcode forgotten")}break}
   case"scanNum":scanGot(($("scanNum")||{}).value);break;
   case"scanSave":scanSave();break;
@@ -8032,7 +8032,7 @@ document.addEventListener("click",e=>{
   case"recDup":{const r=clone(S.recipes.find(x=>x.id===editRec));r.id=uid();r.name+=" (copy)";S.recipes.push(r);save();editRec=r.id;render();toast("Recipe duplicated");break}
   case"recDel":{const L=(S.menu||[]).filter(m=>((m.cost||{}).recipes||[]).some(x=>x.id===editRec)).map(m=>m.name||"a menu item");if(L.length&&!confirm(`${L.slice(0,3).join(", ")}${L.length>3?` and ${L.length-3} more`:""} ${L.length===1?"uses":"use"} this recipe for its cost. Delete it anyway?`))break}snap();S.recipes=S.recipes.filter(x=>x.id!==editRec);editRec=null;save();render();toast("Recipe deleted",true);break;
   case"recExample":exampleRecipe();break;
-  case"ingDel":{const g=S.ingredients[i],L=g?S.recipes.filter(r=>(r.lines||[]).some(l=>l.ingId===g.id)).map(r=>r.name||"Untitled recipe"):[];if(L.length){toast(`${g.name||"This ingredient"} is in ${L.slice(0,2).join(" and ")}${L.length>2?` and ${L.length-2} more`:""}. Take it out there first`);break}}snap();if(String(S.ingredients[i]&&S.ingredients[i].photo||"").startsWith("sb:"))PICRM.add(S.ingredients[i].photo.slice(3));S.ingredients.splice(i,1);save();render();toast("Ingredient deleted",true);break;
+  case"ingDel":{const g=S.ingredients[i],L=g?S.recipes.filter(r=>(r.lines||[]).some(l=>l.ingId===g.id)).map(r=>r.name||"Untitled recipe"):[];if(L.length){toast(`${g.name||"This ingredient"} is in ${L.slice(0,2).join(" and ")}${L.length>2?` and ${L.length-2} more`:""}. Take it out there first`);break}}snap();if(String(S.ingredients[i]&&S.ingredients[i].photo||"").startsWith("sb:"))PICRM.set(S.ingredients[i].photo.slice(3),Date.now());S.ingredients.splice(i,1);save();render();toast("Ingredient deleted",true);break;
   case"cPiper":{const bt=$("cPiperBtn");if(!bt||bt.disabled)break;bt.disabled=true;bt.textContent="Writing…";(async()=>{try{const se=await DCBAuth.session();if(!se)throw new Error("Sign in first");
    const o=draft,ft=S.settings.emailFooter?footTxt():"";let txt=C.body||"";const hadFoot=ft&&txt.endsWith("\n\n"+ft);if(hadFoot)txt=txt.slice(0,-(ft.length+2));
    const full=String(o.customer||"").trim(),first=firstOf(o),subs=[[full,"{{CUSTOMER}}"],[first,"{{FIRST}}"],[o.email||C.to||"","{{EMAIL}}"],[o.phone||"","{{PHONE}}"],[S.settings.biz||"","{{MY_BUSINESS}}"]].filter(x=>x[0]&&x[0].length>1).sort((a,b)=>b[0].length-a[0].length);
