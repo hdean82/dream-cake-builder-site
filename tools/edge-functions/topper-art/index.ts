@@ -1,9 +1,9 @@
 // topper-art: flat printable topper art (edible image sheets, cupcake rounds, cardstock cutouts) made on fal.ai.
 // Dec 21, 2026 (owner): one set = 3 designs = 1 topper from the SAME AI allowance as 3D toppers (dcb_topper_used counts both);
-// Standard = fal-ai/flux-2-pro (about 3c, 6c for big sizes), Best Detail = fal-ai/nano-banana-pro at 2K (about 15c). Sizes follow the cake (the Studio sends shape + inches).
+// FLUX ONLY (owner, Dec 21: "use that only if it's the cheapest"): every design uses fal-ai/flux-2-pro (about 3c, 6c for 6 in and up); Best Detail (nano-banana-pro) was dropped, detail is always std. Sizes follow the cake (the Studio sends shape + inches).
 // The art never has words: names and ages are added by the Studio in the artist's fonts. Licensed characters, brands and unsafe ideas are refused before anything is charged.
 // fal allows 10 requests at once, so jobs go through fal's queue (queue.fal.run) and the Studio polls. Finished pictures are copied to the private bucket dcb-topper-art.
-// Actions (signed-in artist): status, create {idea, style, shape, size, detail, colors?}, poll {id}, list. Server only (x-cron-secret): test {model, prompt}.
+// Actions (signed-in artist): status, create {idea, style, shape, size, colors?}, poll {id}, list. Server only (x-cron-secret): test {model, prompt}.
 // Deployed as "topper-art", verify_jwt off (the function checks the user or the secret itself). Keep this file in step with the deployed version.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
@@ -117,7 +117,7 @@ Deno.serve(async (req) => {
 
     if (action === "status") {
       const n = allowed ? await used() : 0;
-      return reply(200, { allowed, admin: !!isAdmin, configured: !!Deno.env.get("FAL_KEY"), limit, period, remaining: Math.max(0, limit - n), extra, perSet: PER_SET, styles: Object.keys(STYLES), shapes: Object.keys(SHAPES) });
+      return reply(200, { allowed, admin: !!isAdmin, configured: !!Deno.env.get("FAL_KEY"), limit, period, remaining: Math.max(0, limit - n), extra, perSet: PER_SET, best: false, styles: Object.keys(STYLES), shapes: Object.keys(SHAPES) });
     }
     if (!allowed) return reply(403, { error: "Printable toppers come with every plan." });
 
@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "create") {
-      const idea = clean(b.idea, 300), style = String(b.style || ""), shape = String(b.shape || ""), detail = b.detail === "best" ? "best" : "std";
+      const idea = clean(b.idea, 300), style = String(b.style || ""), shape = String(b.shape || ""), detail = "std";
       const sz = Number(b.size), size = sz > 0 ? Math.min(16, Math.max(1, sz)) : null;
       // colors: only color words or #hex, up to 6 (they go in the prompt, so nothing else is let through)
       const colors = String(b.colors || "").split(/[,;]/).map((c) => c.trim().toLowerCase()).filter((c) => /^(#[0-9a-f]{3,6}|[a-z][a-z -]{1,20})$/.test(c)).slice(0, 6).join(", ");
@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
       const prompt = `Flat printable cake topper artwork for ${S.what}, ${STYLES[style]}. Subject: ${subject}.${colors ? " Color palette: " + colors + "." : ""} The artwork fills the whole picture edge to edge on a plain pure white background, centered, nothing important near the edges. No text, no letters, no numbers, no words, no circle outline, no frame, no border, no banner or empty band, no cake, no photo.`;
       let packId: string | null = null;
       if (over) { packId = (await admin.rpc("dcb_ai_pack_take", { p_user: uid, p_kind: "toppers" })).data || null; if (!packId) return reply(429, { error: "Your topper packs are used up. Get another on your Account page." }); }
-      const model = detail === "best" ? BEST : STD, big = (size || 0) >= 6;
+      const model = STD, big = (size || 0) >= 6;
       const { data: row, error: ie } = await admin.from("topper_art").insert({ user_id: uid, idea, style, shape, size_in: size, detail, prompt, pack_id: packId }).select().single();
       if (ie?.code === "23505") { if (packId) await admin.rpc("dcb_ai_pack_give", { p_id: packId, p_kind: "toppers" }); return reply(429, { error: BUSY }); }
       if (ie || !row) { if (packId) await admin.rpc("dcb_ai_pack_give", { p_id: packId, p_kind: "toppers" }); console.error("insert", ie?.message); return reply(502, { error: "Could not start the designs. Try again." }); }
