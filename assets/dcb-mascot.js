@@ -26,7 +26,7 @@
 
   /* ---------- header ---------- */
   const COLS = 9, N = 45, F = 144; let sheet = null, sheetP = null;
-  const getSheet = () => sheetP || (sheetP = new Promise((ok, no) => { const i = new Image(); i.onload = () => { sheet = i; ok(i); }; i.onerror = no; i.src = '/assets/app/mascot-turn.webp?v=1'; }));
+  const getSheet = () => sheetP || (sheetP = new Promise((ok, no) => { const i = new Image(); i.onload = () => { if (i.naturalWidth) { sheet = i; ok(i); } else no(); }; i.onerror = no; i.src = '/assets/app/mascot-turn.webp?v=1'; }));
   const heads = [];
   function dress(img) {
     if (!img || img.closest('.mz')) return;
@@ -39,7 +39,7 @@
     // Already home: tapping her plays instead of loading the same page again.
     if (a) a.addEventListener('click', e => { if (/^\/(index(\.html)?)?$/.test(location.pathname) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); } });
   }
-  function draw(h) { const f = ((Math.round((h.cur + h.spin) / 8) % N) + N) % N; if (f === h.shown || !sheet) return; h.shown = f; h.x.clearRect(0, 0, F, F); h.x.drawImage(sheet, (f % COLS) * F, Math.floor(f / COLS) * F, F, F, 0, 0, F, F); h.w.classList.add('live'); }
+  function draw(h) { const f = ((Math.round((h.cur + h.spin) / 8) % N) + N) % N; if (f === h.shown || !sheet) return; h.shown = f; h.x.clearRect(0, 0, F, F); try { h.x.drawImage(sheet, (f % COLS) * F, Math.floor(f / COLS) * F, F, F, 0, 0, F, F); h.w.classList.add('live'); } catch (_e) { /* picture failed to load: keep the still logo */ sheet = null; h.w.classList.remove('live'); } }
   function run(h) { if (h.raf) return; const step = () => { h.cur += (h.want - h.cur) * .16; draw(h); if (Math.abs(h.want - h.cur) > .4 || h.t0) h.raf = requestAnimationFrame(step); else { h.cur = h.want; draw(h); h.raf = 0; } if (h.t0) { const k = Math.min(1, (performance.now() - h.t0) / 900); h.spin = 360 * (1 - Math.pow(1 - k, 3)); if (k === 1) { h.t0 = 0; h.spin = 0; } } }; h.raf = requestAnimationFrame(step); }
   function play(h, quiet) {
     h.w.classList.remove('hop'); void h.w.offsetWidth; h.w.classList.add('hop');
