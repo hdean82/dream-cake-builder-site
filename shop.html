@@ -59,20 +59,18 @@
 .pbcard{padding:12px 14px}.pbcard summary{cursor:pointer;list-style:none;display:block}.pbcard summary::-webkit-details-marker{display:none}.pbcard summary>.note{display:block}.pbtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pbtop b{font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600}.pbcard summary .pbtop b::after{content:" ▾";font-family:Inter,sans-serif;font-size:12px}.pbcard[open] summary .pbtop b::after{content:" ▴"}.pbcard[open] .pbnext{display:none!important}.pbcard[open] summary{margin:0 0 8px}
 .pbitems{font-size:14px;line-height:1.5;margin:0 0 6px}.pbitems .shrow .bd>b{font-weight:700}.pbcard .pbitems .shrow .bd{flex-direction:column;align-items:flex-start}.pbcard .pbitems .shrow .bd .note{white-space:normal;display:block}.pbcard .pbsteps{margin:4px 0 8px}.shrow .shprice{margin-left:auto;flex:0 0 auto;align-self:center;height:30px;padding:0 8px;white-space:nowrap;font-size:12.5px!important;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--rose-ink);font-weight:700;font-size:14px;cursor:pointer}.ialt{margin:-2px 0 8px;font-size:13px}.ialt>summary{cursor:pointer;color:var(--rose-ink);font-weight:600;padding:2px 0}.ialtrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ialtrow input[type=text]{flex:1 1 150px;min-width:0}.ialtrow input[type=number]{flex:0 1 90px;min-width:0}.ialtrow .note{flex:1 0 100%;margin:0}.pbdeco{margin:0 0 0 30px}.pbcard .pbsteps .pbdeco label.shrow{min-height:34px;padding:5px 0}.pbdeco .shrow .bd b{font-size:13.5px}.ktoday .pbsteps label.shrow:first-child{border-top:0}.pbcard.ktoday .pbsteps .shrow .bd{flex-direction:column;align-items:flex-start;gap:1px}.pbcard.ktoday .pbsteps .shrow .bd .note{white-space:normal}.pbcard .pbsteps label.shrow{border:0;border-top:1px solid #f0e0e8;border-radius:0;box-shadow:none;background:none;padding:7px 0;margin:0;min-height:40px;align-items:center}.pbcard .pbsteps .shrow .bd{display:flex;flex-direction:row;flex:1;text-align:left;justify-content:space-between;align-items:center;gap:8px}.pbsteps .shrow .bd b{font-weight:500;font-size:14px}.pbsteps .shrow .bd .note{white-space:nowrap}
 /* Festive calendars (owner, Dec 21): month colors on the weekday headers and grid lines; each holiday outlined in its own color with just its icon. */
-.fdec{font-size:.8em;vertical-align:.08em}
-.cgrid.joined.fest{border:2px solid var(--fb)!important}
-.cgrid.joined.fest .dow{color:#fff;font-weight:700;border-bottom:0}
-.cgrid.joined.fest .dow:nth-child(odd){background:var(--fa)}
-.cgrid.joined.fest .dow:nth-child(even){background:var(--fb)}
-.cgrid.joined.fest .cday{border-right-color:color-mix(in srgb,var(--fb) 35%,#fff);border-bottom-color:color-mix(in srgb,var(--fb) 35%,#fff)}
-.minical .mcg.fest{border:1.5px solid var(--fb)}
-.minical .mcg.fest>*{border-right-color:color-mix(in srgb,var(--fb) 30%,#fff);border-bottom-color:color-mix(in srgb,var(--fb) 30%,#fff)}
-.minical .mcg.fest .dow{color:#fff;font-weight:700}
-.minical .mcg.fest .dow:nth-child(odd){background:var(--fa)}
-.minical .mcg.fest .dow:nth-child(even){background:var(--fb)}
-.cgrid.joined .cday.hol,.minical .mcd.hol{position:relative;background:color-mix(in srgb,var(--hc) 9%,#fff)!important;box-shadow:inset 0 0 0 2px var(--hc)}
+.ftit em{font-style:italic;font-weight:500;color:var(--fa)}.ftit>span:not(.fdec){color:var(--fb);font-weight:500}
+.fdec{font-size:.55em;vertical-align:.35em;margin-left:6px;opacity:.9}
+.cgrid.joined.fest{border:1px solid color-mix(in srgb,var(--fb) 55%,#fff)!important;border-radius:10px}
+.cgrid.joined.fest .dow{background:#fff!important;color:var(--fb);font-weight:600;font-family:var(--serif,Fraunces,Georgia,serif);letter-spacing:.12em;font-size:11px;border-bottom:1px solid color-mix(in srgb,var(--fb) 45%,#fff)!important}
+.cgrid.joined.fest .cday{border-right-color:color-mix(in srgb,var(--fb) 30%,#fff)!important;border-bottom-color:color-mix(in srgb,var(--fb) 30%,#fff)!important}
+.cgrid.joined.fest .cday.out{background:#fcfbf8}
+.minical .mcg.fest{border:1px solid color-mix(in srgb,var(--fb) 50%,#fff);border-radius:8px}
+.minical .mcg.fest>*{border-right-color:color-mix(in srgb,var(--fb) 28%,#fff);border-bottom-color:color-mix(in srgb,var(--fb) 28%,#fff)}
+.minical .mcg.fest .dow{background:#fff;color:var(--fb);font-weight:600;font-family:var(--serif,Fraunces,Georgia,serif);letter-spacing:.1em}
+.cgrid.joined .cday.hol,.minical .mcd.hol{position:relative;background:color-mix(in srgb,var(--hc) 6%,#fff)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hc) 80%,#fff)}
 .chol{position:absolute;right:4px;bottom:3px;font-size:15px;line-height:1;pointer-events:none}
-.holname{margin:-2px 0 8px;font-weight:600;color:var(--hc);font-size:14px}.mhi{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;pointer-events:none}
+.holname{margin:-2px 0 8px;font-weight:600;color:var(--hc);font-size:14px}.mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
 @media(max-width:700px){.chol{font-size:12px;right:2px;bottom:2px}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4365,7 +4363,7 @@ function holidays(y){if(HOLI_C[y])return HOLI_C[y];const p=n=>String(n).padStart
  const o={};L.forEach(x=>o[x[0]]={i:x[1],n:x[2],ask:x[3],c:x[4]});return HOLI_C[y]=o}
 /* Festive months (owner, Dec 21: "like a holiday calendar"): two colors for the weekday headers and grid lines, and a little decoration by the month name. */
 const MTHEME=[["#8a6d10","#2f4f9e","🎉","✨"],["#c42f68","#9e2a5a","💗","💌"],["#1f7a3c","#17612f","☘️","🌈"],["#7a5bb8","#b0407a","🐣","🌷"],["#b0407a","#3f7f4b","💐","🌸"],["#2f6db3","#9a5808","☀️","👔"],["#c8323c","#2f5fb3","🎆","⭐"],["#a8580c","#157d8c","🌻","🍉"],["#a3501a","#86680f","🍎","🍂"],["#b0520c","#6b3fa0","🎃","🦇"],["#8f4a1a","#86650c","🦃","🍁"],["#c8323c","#1a7d40","🎄","❄️"]];
-const festVars=m=>`--fa:${MTHEME[m][0]};--fb:${MTHEME[m][1]}`,festTitle=(m,t)=>`<span class="fdec" aria-hidden="true">${MTHEME[m][2]}</span> ${t} <span class="fdec" aria-hidden="true">${MTHEME[m][3]}</span>`;
+const festVars=m=>`--fa:${MTHEME[m][0]};--fb:${MTHEME[m][1]}`,festTitle=(m,t)=>{const i=t.lastIndexOf(" ");return `<span class="ftit" style="${festVars(m)}"><em>${i>0?t.slice(0,i):t}</em>${i>0?` <span>${t.slice(i+1)}</span>`:""}<span class="fdec" aria-hidden="true">${MTHEME[m][2]}</span></span>`};
 const holiOn=k=>k?holidays(+k.slice(0,4))[k]||null:null;
 /* The next big holiday within 3 weeks with no day blocked off around it, unless the artist said Not Needed. */
 function holiAsk(today){const ask=S.settings.holiAsk||{},off=S.settings.daysOff||[];for(let i=0;i<=21;i++){const k=addDays(today,i),h=holiOn(k);if(!h||!h.ask)continue;const key=k.slice(0,4)+"-"+h.ask;if(ask[key])continue;const near=[-3,-2,-1,0,1,2,3].map(n=>addDays(k,n));if(near.some(x=>off.includes(x)))continue;return{k,h,key,days:i}}return null}

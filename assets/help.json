@@ -1922,7 +1922,7 @@
   {
    "id": "holidays",
    "q": "Does My Calendar Show Holidays?",
-   "a": "Yes. Both calendars dress up for the month (red and green weekday headers in December, pink in February, orange and purple in October), and each big US holiday gets an outline in its own color with a small icon (Christmas is green). Tap or hover a holiday to see its name. About three weeks before a big one, Today shows a Holiday Hours card if you haven't blocked any days around it: tap Set My Holiday Hours to block off days, or I'm Open as Usual to hide the reminder for that holiday.",
+   "a": "Yes. Both calendars dress up for the month in its holiday colors (the month name, weekday names and fine grid lines: red and green in December, pink in February, orange and purple in October), and each big US holiday gets an outline in its own color with a small icon (Christmas is green). Tap or hover a holiday to see its name. About three weeks before a big one, Today shows a Holiday Hours card if you haven't blocked any days around it: tap Set My Holiday Hours to block off days, or I'm Open as Usual to hide the reminder for that holiday.",
    "go": {
     "label": "Open the Calendar",
     "href": "/shop#calendar"
