@@ -1,6 +1,7 @@
 // topper-art: flat printable topper art (edible image sheets, cupcake rounds, cardstock cutouts) made on fal.ai.
 // Dec 21, 2026 (owner): one set = 3 designs = 1 topper from the SAME AI allowance as 3D toppers (dcb_topper_used counts both);
-// FLUX ONLY (owner, Dec 21: "use that only if it's the cheapest"): every design uses fal-ai/flux-2-pro (about 3c, 6c for 6 in and up); Best Detail (nano-banana-pro) was dropped, detail is always std. Sizes follow the cake (the Studio sends shape + inches).
+// FLUX ONLY, the cheapest (owner, Dec 21): every design uses FLUX 3 Klein (blackforestlabs/flux-3/klein/text-to-image, about 0.9c at 1K, 1.1c at 1.5K for 6 in and up),
+// picked after a side-by-side test against flux-2-pro, flux-2 klein 9b and flux-2 flash. Best Detail (nano-banana-pro) was dropped, detail is always std. Sizes follow the cake (the Studio sends shape + inches).
 // The art never has words: names and ages are added by the Studio in the artist's fonts. Licensed characters, brands and unsafe ideas are refused before anything is charged.
 // fal allows 10 requests at once, so jobs go through fal's queue (queue.fal.run) and the Studio polls. Finished pictures are copied to the private bucket dcb-topper-art.
 // Actions (signed-in artist): status, create {idea, style, shape, size, colors?}, poll {id}, list. Server only (x-cron-secret): test {model, prompt}.
@@ -27,17 +28,17 @@ const SHAPES: Record<string, { what: string; ar: "1:1" | "4:3" }> = {
   cutout: { what: "a cardstock cake topper cutout with one solid connected outline", ar: "1:1" },
 };
 const SIZES: Record<string, Record<string, unknown>> = {
-  "1:1": { width: 1024, height: 1024 }, "1:1big": { width: 1536, height: 1536 }, "4:3": { width: 1365, height: 1024 }, "4:3big": { width: 1792, height: 1344 },
+  "1:1": { width: 1024, height: 1024 }, "1:1big": { width: 1536, height: 1536 }, "4:3": { width: 1360, height: 1024 }, "4:3big": { width: 1792, height: 1344 },
 };
 const BUSY = "A set of designs is already being made. Wait for it to finish.";
-const STD = "fal-ai/flux-2-pro", BEST = "fal-ai/nano-banana-pro";
+const STD = "blackforestlabs/flux-3/klein/text-to-image", PRO = "fal-ai/flux-2-pro", BEST = "fal-ai/nano-banana-pro";
 const modelInput = (model: string, prompt: string, ar: "1:1" | "4:3", big: boolean): Record<string, unknown> =>
   model === BEST ? { prompt, num_images: 1, aspect_ratio: ar, resolution: "2K", output_format: "png" }
-  : model === STD ? { prompt, image_size: SIZES[ar + (big ? "big" : "")], output_format: "png" }
+  : model === STD || model === PRO ? { prompt, image_size: SIZES[ar + (big ? "big" : "")], output_format: "png" }
   : model === "fal-ai/nano-banana" ? { prompt, num_images: 1, aspect_ratio: "1:1", output_format: "png" }
   : { prompt, image_size: { width: 1536, height: 1536 }, output_format: "png" }; // cheaper FLUX versions, server test only
 // test action only: the owner compares models by looks (Dec 21: cheaper FLUX versions)
-const TEST_MODELS = new Set(["fal-ai/nano-banana", STD, BEST, "fal-ai/flux-2/flash", "fal-ai/flux-2/klein/9b", "fal-ai/flux-2/turbo", "blackforestlabs/flux-3/klein/text-to-image"]);
+const TEST_MODELS = new Set(["fal-ai/nano-banana", STD, PRO, BEST, "fal-ai/flux-2/flash", "fal-ai/flux-2/klein/9b", "fal-ai/flux-2/turbo"]);
 
 // Licensed characters and brands can't be made with AI (same list as the 3D toppers in meshy-generate).
 const LICENSED = /\b(spider[- ]?man|spidey|miles morales|batman|batgirl|superman|supergirl|wonder ?woman|hulk|iron ?man|captain america|captain marvel|thor|loki|black panther|black widow|deadpool|wolverine|x-?men|avengers?|marvel|dc comics|justice league|the flash|aquaman|green lantern|harley quinn|venom|groot|mickey|minnie|donald duck|disney|pixar|elsa|olaf|toy story|buzz lightyear|lightning mcqueen|paw patrol|peppa|bluey|sonic|mario|luigi|yoshi|pok[eé]mon|pikachu|hello kitty|kuromi|barbie|minecraft|roblox|fortnite|sesame street|elmo|cookie monster|cocomelon|spongebob|patrick star|star wars|yoda|grogu|darth vader|mandalorian|stormtrooper|harry potter|hogwarts|lion king|simba|moana|encanto|transformers|optimus prime|power rangers|ninja turtles|tmnt|scooby|looney tunes|bugs bunny|minions?|shrek|winnie the pooh|cars movie|gabby|daniel tiger|blippi|ms rachel|super why|pj masks|my little pony|care bears|strawberry shortcake|teletubbies|thomas the tank|hot wheels|lego|nerf|dora|princess (?:elsa|anna|ariel|belle|jasmine|aurora|cinderella|rapunzel|tiana|moana|mulan)|ariel|rapunzel|cinderella|nfl|nba|mlb|nhl|nike|adidas|jordan|gucci|louis vuitton|chanel|coca[- ]?cola)\b/i;
