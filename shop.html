@@ -6212,7 +6212,7 @@ function jobHtml(o){const s=S.settings,e=evt(o.eventId),f=d=>new Date(d+"T00:00"
  ${String(o.prodNotes||"").trim()?`<div class="jbox"><span class="lbl">Decorating and production notes</span><div style="white-space:pre-wrap;line-height:1.5">${esc(o.prodNotes.replace(/^Cake design for review: /,"Design: "))}</div></div>`:""}
  ${String(o.nonEdible||"").trim()?`<div class="jbox"><span class="lbl">Not edible</span><div>${esc(o.nonEdible)}</div></div>`:""}
  ${o.notes?`<div class="jbox"><span class="lbl">Additional notes</span><div style="white-space:pre-wrap">${esc(tidyNotes(o.notes))}</div></div>`:""}
- ${(o.images||[]).length||kitOf(o).pics.length?`<div class="jbox"><span class="lbl">Design and inspiration</span><div class="jpics">${[...(o.images||[]),...kitOf(o).pics].map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div></div>`:""}
+ ${(o.images||[]).length||kitOf(o).pics.length?`<div class="jbox"><span class="lbl">Design and inspiration</span><div class="jpics">${[...(o.images||[]),...kitOf(o).pics].map(u=>imgTag(u,"Design or inspiration")).join("")}</div></div>`:""}
  <div class="jbox jck"><span class="lbl">Checklist${o.id?` <span class="jprog" data-jprog="${esc(o.id)}">${jobDone(o)} of ${JOB_STEPS.length} done</span>`:""}</span>${JOB_STEPS.map((x,i)=>`<label class="jl${o.jobCk&&o.jobCk[i]?" done":""}"><input type="checkbox"${o.id?` data-jobck="${esc(o.id)}|${i}"`:""}${o.jobCk&&o.jobCk[i]?" checked":""}> <span>${x}</span></label>`).join("")}</div></div>`}
 // Job sheet checklist ticks are saved on the order (Dec 15, owner: go paperless, tick off each step on the screen).
 const JOB_STEPS=["Bake and cool layers","Fill, crumb coat and chill","Final coat and decorate","Add toppers and writing","Photo for portfolio","Box, label and care card"];
