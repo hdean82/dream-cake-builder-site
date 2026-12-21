@@ -1009,6 +1009,17 @@
    "cat": "piper"
   },
   {
+   "id": "branded-labels",
+   "q": "Can I Print Branded Labels and Box Seals With My Logo?",
+   "a": "Yes, with the Business plan. Open Kitchen, Print, Branded Labels (or the Branded Label tab in any food label). Pick Matches My Website, which uses your website's look, colors and fonts, or one of 10 illustrated designs like Watercolor Bloom, Gold Foil Badge, Vintage Stamp or Holiday Wreath, each with color sets. Change the main color, your name, a little line and small print, and show or hide your logo, website, Instagram and phone. Save up to 10 designs. Labels print on real label sheets: Avery 5163, 5164, 5168, round 5294, 5293, 5295, 5160 stickers, or plain paper with cut lines. Use Start At Label for a part-used sheet, Test Page to check the fit, and Line It Up to move the print in 1/32 inch steps. In the print window choose Actual Size or 100%, not Fit to Page. Food labels print on the same sheets, and can share a sheet with branded labels.",
+   "kw": ["branded label", "box seal", "sticker", "avery", "label sheet", "logo label"],
+   "go": {
+    "label": "Open Print",
+    "href": "/shop#kprint"
+   },
+   "cat": "kitchen"
+  },
+  {
    "id": "food-labels",
    "q": "Can I Print Food Labels With Allergens?",
    "a": "Yes. In Recipe Box, your stock list holds which allergens each ingredient has, and those print on your food labels with Print Food Label. Each ingredient also has Label Details, where you can set the Name On Labels and its Sub-Ingredients. To add the order to a label, pick it under Made For: a small line in your brand color reads like Made for Alam · Thursday, Dec 24 · Order #2063. An order also has a Food Labels button in its Artist Toolbox that opens with that order already picked. Always check a printed label yourself before it goes on a box.",
