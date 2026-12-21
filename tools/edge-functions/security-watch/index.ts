@@ -1,6 +1,6 @@
 // security-watch: run by the database scheduler.
 //  {"kind":"signins"} every 10 minutes: emails an account holder when their account signs in on a new device.
-//  {"kind":"weekly"} every morning since Dec 22, 2026 (owner: run with the daily health check; the kind name stays for the cron job): emails support@ only if the security scan finds something new.
+//  {"kind":"weekly"} every morning since Dec 21, 2026 (owner: run with the daily health check; the kind name stays for the cron job): emails support@ only if the security scan finds something new.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { dcbMail, dcbRows } from "./dcb.ts";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
