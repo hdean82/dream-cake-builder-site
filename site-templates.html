@@ -69,7 +69,7 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   </details>
  </div>
 </header>
-<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p><p class="premnote"><b>✦ New: 10 Premium Templates.</b> $29 each, one time, for the Business plan. Try one with your own cakes first; it goes on your website once you buy it.</p></div>
+<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p></div>
 <div class="wrap"><div class="list" id="list"></div>
 <div class="stage"><div class="pick"><button type="button" data-step="-1" aria-label="Template before">‹</button><select id="pick" aria-label="Template"></select><button type="button" data-step="1" aria-label="Next template">›</button></div><div class="bar"><b id="name"></b><div class="seg"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="desk" aria-pressed="false">Computer</button></div><a class="use" id="use" href="#">Use This Template</a></div>
 <details class="opts" id="opts"><summary><span>Try Other Options</span><small id="oN">Layout, fonts, colors and shapes</small></summary><div class="og" id="og"></div></details>
@@ -106,7 +106,8 @@ const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine
  ['lavender','Storybook','Frosting drips, arched photos and headings that stay beside you.',['#efe7f7','#faf7fc','#7b5ea7','#2e2340']],
  ['farmhouse','Farmhouse Framed','A framed name over a wide photo and a sage menu bar.',['#e7ebe0','#f6f3ec','#5f6f52','#2f2f2d']],
  ['linen','Gallery Wall','The menu down the side and a wall of cake photos.',['#ece5d9','#f5f1ea','#8c6a4f','#2b2622']]];
-const PREM=['gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen'];
+// Premium templates are off sale while they are redesigned (Dec 21). PREM_ON=true lists them again.
+const PREM_ON=false,PREM=['gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen'];
 const PS=[['','Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','Libre Baskerville','DM Serif Display','Abril Fatface','Cinzel','Marcellus','Dancing Script','Great Vibes','Pacifico','Lobster','Fredoka','Baloo 2','Quicksand','Nunito','Poppins','Montserrat','Jost','Josefin Sans','Raleway','Inter','Lato','Outfit','Work Sans'].map(f=>[f,f||'Default']);
 const O=[['hero','Top of the Home Page',[['','Default'],['mosaic','Photo Collage'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Photo Behind'],['center','Words Centered'],['text','Words Only'],['fullscreen','Full-Screen Photo'],['slide','Photo Slideshow'],['split','Split Screen'],['arch','Arch Window'],['circle','Circle Photo'],['card','Photo with Card'],['strip','Photo Strip'],['boxed','Centered Box']]],
  ['head','Header',[['','Default'],['center','Name Centered'],['bold','Colored Bar'],['menu','Menu Button Only'],['logo','Big Logo'],['stack','Big Logo on Top'],['split','Logo in the Middle'],['banner','Logo Banner'],['float','Floating Bar'],['badge','Logo Badge']]],['hf','Heading Font',FN],['bf','Text Font',FN],
@@ -116,6 +117,7 @@ const O=[['hero','Top of the Home Page',[['','Default'],['mosaic','Photo Collage
 const COLS=['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#5c7148','#c0392b','#1d1d1f'],LITE=['classic','editorial','soft'];let V={},own=false;
 const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mine=(new URLSearchParams(location.search).get('shop')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),shop=mine||'demo'; // opened without a shop: preview with the demo bakery
+if(!PREM_ON)for(let i=T.length;i--;)if(PREM.includes(T[i][0]))T.splice(i,1);
 let cur=T.some(x=>x[0]===new URLSearchParams(location.search).get('tpl'))?new URLSearchParams(location.search).get('tpl'):T[0][0],mode='phone';
 const oStr=()=>Object.entries(V).filter(x=>x[1]).map(([k,v])=>k+':'+v).join('~');
 function oDraw(){$('og').innerHTML=O.map(([k,l,L])=>`<label>${l}<select data-o="${k}">${L.map(([v,t])=>`<option value="${v}"${(V[k]||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')+`<div class="full"><label>Main Color</label><div class="cols">${COLS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${(V.color||'')===c}" aria-label="${c?'Color '+c:'Template color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div></div>`+(mine?`<label class="full ck"><input type="checkbox" id="own"${own?' checked':''}> Keep the colors, fonts and layout I have now</label>`:'')+`<div class="full"><button type="button" class="rst" id="rst">Back to the Template's Look</button></div>`;oCount()}
@@ -140,6 +142,6 @@ oDraw();show(cur);
 </script>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-appnav.js?v=5" data-active="website"></script>
-<script src="assets/dcb-site.js?v=m163" defer></script>
+<script src="assets/dcb-site.js?v=m170" defer></script>
 </body>
 </html>
