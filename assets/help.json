@@ -819,7 +819,7 @@
   {
    "id": "production",
    "q": "What Is the Production Tab?",
-   "a": "Production shows one week at a time, with a row for each confirmed order: the cake, the time, pickup or delivery, prep steps you can tick off, payment and notes. Choose which columns show under More Options.",
+   "a": "Production (Kitchen > Print > Week View) shows one week at a time, with a row for each confirmed order: the cake, the time, pickup or delivery, prep steps you can tick off, payment and notes. Choose which columns show under More Options.",
    "go": {
     "label": "Open Production",
     "href": "/shop#production"
@@ -827,9 +827,19 @@
    "cat": "kitchen"
   },
   {
+   "id": "kitchen",
+   "q": "Where Is the Kitchen?",
+   "a": "Tap Kitchen in the menu, or use the four buttons on Today. Shop is your shopping list, Bake is a checklist for each cake, Recipes lets you follow one and check it off, and Print has job sheets, the Bake Sheet, the week view and delivery day.",
+   "cat": "kitchen",
+   "go": {
+    "label": "Open the Kitchen",
+    "href": "/shop#kitchen"
+   }
+  },
+  {
    "id": "bake-sheet",
    "q": "What Is the Bake Sheet?",
-   "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Business Settings. For the coming week, tap Reports in the menu, then Weekly Bake List.",
+   "a": "The Bake Sheet is your kitchen to-do list. Every confirmed order coming up shows there by itself, with what to bake and decorate, day by day. Tick things off as you finish them, or print it for the kitchen. You can change the steps, and how many days before the event each one falls, in Business Settings. To find it, tap Kitchen in the menu, then Print, then Bake Sheet. For a checklist for each cake, tap Kitchen, then Bake.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
@@ -845,16 +855,16 @@
   {
    "id": "artist-toolbox",
    "q": "What Is the Artist Toolbox?",
-   "a": "It is the private side folder on an order: notes, photos, files and links your customer never sees (except a Canva picture you choose to show). Shortcuts at the top open this cake's Job Sheet, your Shopping List, Prep & Bake and Reports.",
+   "a": "It is the private side folder on an order: notes, photos, files and links your customer never sees (except a Canva picture you choose to show). Shortcuts at the top open this cake's Job Sheet, your Shopping List, Prep & Bake and the Kitchen, with buttons for this cake's recipes.",
    "cat": "kitchen"
   },
   {
    "id": "shopping-list",
    "q": "How Do I Make a Shopping List?",
-   "a": "Open the menu, tap Reports, then Shopping List. It opens on its own screen: tap each item as you put it in the cart, then tap Shopping Complete and go on to Prep & Bake, a checklist of your prep steps for each cake with a Cake Is Ready button. It is also under Reports. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. Cake mix and pudding show how many of each cake flavor, and By Recipe lists each flavor and filling on its own, on screen and printed. A filling is added by itself when a recipe in a Fillings category is named for it, such as Raspberry Filling, with the amount for one 8\" cake; other sizes are scaled from that. Frosting is not added by itself: add your frosting recipe on the order item under Recipes Used. Quotes and cakes marked Ready are left off.",
+   "a": "Open the menu, tap Kitchen, then Shop. It opens on its own screen: tap each item as you put it in the cart, then tap Shopping Complete and go on to Prep & Bake, a checklist of your prep steps for each cake with a Cake Is Ready button. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. Cake mix and pudding show how many of each cake flavor, and By Recipe lists each flavor and filling on its own, on screen and printed. A filling is added by itself when a recipe in a Fillings category is named for it, such as Raspberry Filling, with the amount for one 8\" cake; other sizes are scaled from that. Frosting is not added by itself: add your frosting recipe on the order item under Recipes Used. Quotes and cakes marked Ready are left off.",
    "go": {
-    "label": "Open Reports",
-    "href": "/shop#reports"
+    "label": "Open the Kitchen",
+    "href": "/shop#kitchen"
    },
    "guide": "lists",
    "cat": "kitchen",
@@ -868,10 +878,10 @@
   {
    "id": "weekly-bake-list",
    "q": "How Do I Get My Weekly Bake List?",
-   "a": "Open the menu, tap Reports, then Weekly Bake List. It shows the booked orders for the next 7 days, day by day, and you can print it. Quotes are not on it until they are booked.",
+   "a": "Open the menu, tap Kitchen, then Print, then Bake Sheet. It shows the booked orders for the next 7 days, day by day, and you can print it. Quotes are not on it until they are booked.",
    "go": {
-    "label": "Open Reports",
-    "href": "/shop#reports"
+    "label": "Open the Kitchen",
+    "href": "/shop#kitchen"
    },
    "guide": "lists",
    "cat": "kitchen",

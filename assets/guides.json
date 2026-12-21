@@ -775,8 +775,8 @@
    "mins": 2,
    "cat": "kitchen",
    "go": {
-    "label": "Open Reports",
-    "href": "/shop#reports"
+    "label": "Open the Kitchen",
+    "href": "/shop#kitchen"
    },
    "steps": [
     {
@@ -792,8 +792,8 @@
      "x": "For a filling, make a recipe in a Fillings category named for it, like Raspberry Filling, with the amount for one 8\" cake. It is added by itself and scaled to other sizes. Frosting is not added by itself. On the order item, go to Recipes Used and choose your frosting. Put it in a Frostings category in Recipe Box so it adds on top of the cake."
     },
     {
-     "t": "Open Reports",
-     "x": "In the menu, tap Reports. Weekly Bake List shows the next 7 days. Shopping List opens on its own screen: check items off at the store, then tap Shopping Complete. Next, Prep & Bake gives each cake a checklist of your steps and a Cake Is Ready button. It adds up what to buy for booked orders, with the flavors on cake mix and pudding, including when you print it."
+     "t": "Open the Kitchen",
+     "x": "In the menu, tap Kitchen. Shop opens your shopping list: check items off at the store, then tap Shopping Complete. Next, Bake gives each cake a checklist of your steps and a Cake Is Ready button. It adds up what to buy for booked orders, with the flavors on cake mix and pudding, including when you print it."
     }
    ]
   }

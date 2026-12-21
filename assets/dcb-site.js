@@ -313,7 +313,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
 
 // Owner and team devices: a "Private" menu with every locked page, so they're one tap away from anywhere on the site.
 (() => {
-  const LINKS = [['shop.html#today', 'Today'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Feedback Board'], ['queue', 'Work Queue'], ['social', 'Social Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
+  const LINKS = [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Feedback Board'], ['queue', 'Work Queue'], ['social', 'Social Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
   function add() {
     if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
@@ -576,7 +576,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 (() => {
   const MENU = [
     ['', [['studio.html', 'Open the Studio']]],
-    ['Today', [['shop.html#today', 'Today'], ['shop.html#new-order', 'New Order'], ['shop.html#requests', 'Inbox']]],
+    ['Today', [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#new-order', 'New Order'], ['shop.html#requests', 'Inbox']]],
     ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
     ['Grow', [['shop.html#website', 'Your Website'], ['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
     ['Business', [['shop.html#money', 'Money']]],
@@ -652,7 +652,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const RULES = [
     [/#today\b/, 'sun'], [/#new-order/, 'plus'], [/#orders|^orders$/i, 'list'], [/#calendar|calendar/i, 'cal'], [/#customers/, 'user'],
     [/#requests|requests?$/i, 'inbox'], [/#messages/, 'chat'], [/#reqform|order form/i, 'form'], [/studio\.html|^studio$/i, 'cube'],
-    [/#website/, 'globe'], [/portfolio/i, 'pic'], [/#bake/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
+    [/#website/, 'globe'], [/portfolio/i, 'pic'], [/#bake|#kitchen/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
     [/#money/, 'coin'], [/#lists/, 'list'], [/#preferences|#events/, 'gear'], [/#events/, 'tag'], [/#emails/, 'mail'],
     [/^account\b|account\.html|my account|sign in/i, 'signin'], [/community/i, 'people'], [/#help/, 'help'], [/#tools/, 'whisk'],
     [/how-it-works/, 'help'], [/launch-list|waitlist|beta/i, 'star'], [/contact/i, 'mail'], [/privacy/i, 'shield'], [/terms/i, 'doc'],
@@ -762,7 +762,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/free-trial', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=122'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=123'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=2'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
