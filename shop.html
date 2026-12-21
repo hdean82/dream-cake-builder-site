@@ -84,6 +84,14 @@
 .festwrap.fw-mini .fstrip{left:42px;right:42px;height:14px;background-size:34px 14px}.festwrap.fw-mini .fstrip.top{top:-7px}.festwrap.fw-mini .fstrip.bot{bottom:-7px}
 @media(max-width:700px){.festwrap.fw-big .fstrip{left:46px;right:46px;height:15px;background-size:36px 15px}.festwrap.fw-big .fstrip.top{top:-7px}.festwrap.fw-big .fstrip.bot{bottom:-7px}}
 @media print{.festwrap .fstrip{display:none}}
+.festwrap .fwi{position:absolute;z-index:3;pointer-events:none;width:210px;height:auto;display:block;user-select:none}
+.festwrap .fwi.tl{top:-50px;left:-30px}.festwrap .fwi.tr{top:-50px;right:-30px;transform:scaleX(-1)}
+.festwrap .fwi.bl,.festwrap .fwi.br{width:140px;bottom:-30px}.festwrap .fwi.bl{left:-26px;transform:scaleY(-1)}.festwrap .fwi.br{right:-26px;transform:scale(-1,-1)}
+.festwrap.wc.fw-big{margin:54px 0 34px}
+.festwrap.fw-mini .fwi{width:96px;top:-30px}.festwrap.fw-mini .fwi.tl{left:-16px}.festwrap.fw-mini .fwi.tr{right:-16px}.festwrap.fw-mini .fwi.bl,.festwrap.fw-mini .fwi.br{width:66px;top:auto;bottom:-16px}.festwrap.fw-mini .fwi.bl{left:-13px}.festwrap.fw-mini .fwi.br{right:-13px}
+.festwrap.wc.fw-mini{margin:32px 0 10px}
+@media(max-width:700px){.festwrap.fw-big .fwi{width:124px}.festwrap.fw-big .fwi.tl,.festwrap.fw-big .fwi.tr{top:-32px}.festwrap.fw-big .fwi.tl{left:-15px}.festwrap.fw-big .fwi.tr{right:-15px}.festwrap.fw-big .fwi.bl,.festwrap.fw-big .fwi.br{width:84px;bottom:-18px}.festwrap.fw-big .fwi.bl{left:-14px}.festwrap.fw-big .fwi.br{right:-14px}.festwrap.wc.fw-big{margin:36px 0 22px}}
+@media print{.festwrap .fwi{display:none}}
 .mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
 @media(max-width:700px){.chol{font-size:12px;right:2px;bottom:2px}}
 </style>
@@ -1404,7 +1412,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m155" defer></script>
+<script src="assets/dcb-site.js?v=m157" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -4436,7 +4444,9 @@ const STRIP_C={};function sprStrip(m){if(STRIP_C[m])return STRIP_C[m];const D=MD
   if(D.leaf)[[5,8,-30],[14,6,25],[19,8,-35],[29,12,30],[38,12,-25],[43,11,35]].forEach(([x,y,a],n)=>{g+=sprLeaf(D,x,y,a+(n%2?0:180),10,n%3?.92:.72,n)});else g+=shp(A[3%A.length][0],A[3%A.length][1],33,12,2.2)+shp(A[1%A.length][0],A[1%A.length][1],16,9,2.6);
   g+=shp(A[0][0],A[0][1],24,10,2.9)+shp(A[1%A.length][0],A[1%A.length][1],10,6,2)+shp(A[2%A.length][0],A[2%A.length][1],40,13,2)}
  return STRIP_C[m]=`url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 20" width="48" height="20">${g}</svg>`).replace(/'/g,"%27")}')`}
-const festFrame=(m,inner,cls)=>`<div class="festwrap ${cls}"><i class="fstrip top" style="background-image:${sprStrip(m)}"></i><i class="fstrip bot" style="background-image:${sprStrip(m)}"></i><i class="fsp tl">${sprig(m)}</i><i class="fsp tr">${sprig(m)}</i><i class="fsp bl">${sprig(m)}</i><i class="fsp br">${sprig(m)}</i>${inner}</div>`;
+/* Watercolor corner art (owner, Dec 21): one painted top-left corner per festive month in assets/holiday, mirrored for the other three corners. A month without a painting falls back to the drawn sprigs and strips below. */
+const WCM=["jan","feb","mar","apr","may","jun","jul",null,null,"oct","nov","dec"];
+const festFrame=(m,inner,cls)=>WCM[m]?`<div class="festwrap wc ${cls}">${["tl","tr","bl","br"].map(c=>`<img class="fwi ${c}" src="assets/holiday/${WCM[m]}.webp?v=1" alt="" aria-hidden="true" decoding="async">`).join("")}${inner}</div>`:`<div class="festwrap ${cls}"><i class="fstrip top" style="background-image:${sprStrip(m)}"></i><i class="fstrip bot" style="background-image:${sprStrip(m)}"></i><i class="fsp tl">${sprig(m)}</i><i class="fsp tr">${sprig(m)}</i><i class="fsp bl">${sprig(m)}</i><i class="fsp br">${sprig(m)}</i>${inner}</div>`;
 const festWrap=(y,m,cls,inner,fw)=>festOn(y,m)?festFrame(m,`<div class="${cls} fest" style="${festVars(m)}">${inner}</div>`,fw):`<div class="${cls}">${inner}</div>`;
 const festVars=m=>`--fa:${MTHEME[m][0]};--fb:${MTHEME[m][1]}`,festTitle=(m,t,d)=>{let mo="",yr="";try{if(d)Intl.DateTimeFormat(undefined,{month:"long",year:"numeric"}).formatToParts(d).forEach(p=>{if(p.type==="month")mo=p.value;if(p.type==="year")yr=p.value})}catch{}if(!mo||!yr){const i=t.lastIndexOf(" ");mo=i>0?t.slice(0,i):t;yr=i>0?t.slice(i+1):""}else{mo=esc(mo);yr=esc(yr)}return `<span class="ftit" style="${festVars(m)}"><em>${mo}</em>${yr?` <span>${yr}</span>`:""}<span class="fdec" aria-hidden="true">${MTHEME[m][2]}</span></span>`};
 const holiOn=k=>k?holidays(+k.slice(0,4))[k]||null:null;
