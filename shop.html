@@ -54,6 +54,7 @@
 /* Dec 17: the heart always sits right beside the day number, on one line, the same size on every day. */
 .mcd .mcr{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex:none}.minical .mcd .mcr svg{margin:0!important;width:11px!important;height:11px!important;vertical-align:baseline!important;flex:none}.minical .mcd .mcr b{line-height:16px}
 .oflow li .ofnext{display:block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c12c7e;line-height:1;margin-top:1px}.kitgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.kitgo .btn{justify-content:center;width:100%;min-height:40px}
+.ckm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.ckm .btn{min-width:44px}.ckm+.hint{margin-top:0}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orders · Dream Cake Builder</title>
@@ -1367,7 +1368,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=5" defer></script>
-<script src="assets/dcb-site.js?v=m146" defer></script>
+<script src="assets/dcb-site.js?v=m147" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 
@@ -5016,12 +5017,40 @@ function vPrepBake(){const today=isoD(new Date()),list=bakeOrders(),open=list.fi
   ${items.map(it=>`<div style="margin:0 0 6px"><b>${esc(itemTitle(it))}${+it.qty>1?" × "+esc(it.qty):""}</b>${itemLines(it).map(l=>`<br><span class="note">${esc(l)}</span>`).join("")}</div>`).join("")}
   ${al.length?`<p class="knote bkal"><b>⚠ Allergy Alert, Make Without:</b> ${esc(al.join(", "))}</p>`:""}${o.prodNotes||o.notes?`<p class="knote" style="white-space:pre-wrap"><b>Notes:</b> ${esc([o.prodNotes,o.notes&&tidyNotes(o.notes)].filter(Boolean).join("\n"))}</p>`:""}
   ${steps.length?`<p class="hint" style="margin:8px 0 6px"><b>${done} of ${steps.length} done</b></p><div class="shsec">${steps.map(st=>{const on=!!(o.tasks&&o.tasks[st.id]),due=taskDue(o,addDays(o.date,-(+st.days||0)));return `<label class="shrow notc${on?" got":""}"><input type="checkbox" data-pb="${esc(o.id)}|${esc(st.id)}"${on?" checked":""}><span class="bd"><b>${esc(st.name)}</b><span class="note"${!on&&due<today?' style="color:#a3324f"':""}>${due===today?"Today":esc(day(due))}${!on&&due<today?" · Overdue":""}</span></span></label>`}).join("")}</div>`:""}
-  <button class="btn primary wide" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Ready">Cake Is Ready</button></div>`};
+  ${cookButtons(o)}<button class="btn primary wide" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Ready">Cake Is Ready</button></div>`};
  $("main").innerHTML=`<div class="wrap"><h1>Prep &amp; Bake</h1><p class="lead">Orders in the next ${bakeDays} days. Tap each step as you finish it.</p>
  ${open.map(card).join("")||`<div class="card white"><p class="hint" style="margin:0">${ready.length?"Everything is ready. Nice work!":"Nothing to make right now. Booked orders show here."}</p></div>`}
  ${ready.length?`<div class="card white"><h3>Ready ✓</h3>${ready.map(o=>`<p class="hint" style="margin:0 0 4px">#${esc(o.no)} · ${esc(o.customer||"Customer")} · ${esc(day(o.date))}</p>`).join("")}</div>`:""}
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="go" data-r="bake">Bake Sheet</button><button class="btn" data-a="go" data-r="preferences">Change My Steps</button></div></div>`}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.pb)return;const[oid,sid]=el.dataset.pb.split("|"),o=S.orders.find(x=>x.id===oid);if(!o)return;o.tasks=o.tasks||{};o.tasks[sid]=el.checked;persist();const y=window.scrollY;vPrepBake();window.scrollTo(0,y)});
+
+/* ---------- Make It: follow a recipe and tick as you go (ticks stay on this device) ---------- */
+let COOK=null,cookLock=null;
+const cookGet=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
+const cookPut=()=>{try{localStorage.setItem(COOK.key,JSON.stringify({t:COOK.t,m:COOK.m}))}catch{}};
+function cookOpen(id,m,ref){const r=S.recipes.find(x=>x.id===id);if(!r)return;const key="dcb-cook:"+id+(ref?":"+ref:""),had=cookGet(key);COOK={id,key,t:had.t||{},m:had.m||+m||1};cookDraw();
+ $("dialog").classList.add("wide","jobfull");$("modal").classList.add("on");try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>cookLock=l).catch(()=>{})}catch{}}
+function cookDraw(){const r=S.recipes.find(x=>x.id===COOK.id),m=COOK.m;
+ const ings=(r.lines||[]).map(l=>{const g=ingById(l.ingId),a=+l.amount*m;return g?[a?qtyText(a)+(l.unit==="each"?"":" "+l.unit):"",g.name]:null}).filter(Boolean);
+ let lines=String(r.steps||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);const numbered=lines.some(x=>/^\d+[.)]\s/.test(x));
+ const steps=lines.filter(x=>!numbered||/^\d+[.)]\s/.test(x)).map(x=>x.replace(/^(\d+[.)]|[-•*])\s+/,"")),notes=numbered?lines.filter(x=>!/^\d+[.)]\s/.test(x)):[];
+ const row=(k,main,sub)=>`<label class="shrow notc${COOK.t[k]?" got":""}"><input type="checkbox" data-ck="${esc(k)}"${COOK.t[k]?" checked":""}><span class="bd"><b>${esc(main)}</b>${sub?`<span class="note">${esc(sub)}</span>`:""}</span></label>`;
+ const top=$("dialog").querySelector(".dbody"),y=top?top.scrollTop:0;
+ $("dialog").innerHTML=`<div class="dhead"><div><h2>${esc(r.name||"Recipe")}</h2><p class="hint">Tap each one as you go.${r.yield?" Makes "+esc(r.yield)+(m===1?"":", times "+esc(qtyText(m)))+".":""}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
+ <div class="dbody"><div class="ckm"><span class="lbl" style="margin:0">Batches</span>${[...new Set([.5,1,2,3,m])].sort((a,b)=>a-b).map(v=>`<button type="button" class="btn sm${v===m?" primary":""}" data-a="cookMult" data-v="${v}">${esc(qtyText(v).replace("about ",""))}</button>`).join("")}</div>
+ ${m!==1&&steps.length?`<p class="hint">The ingredient amounts below are changed for you. Amounts written inside the steps are for 1 batch.</p>`:""}
+ ${ings.length?`<h3>Gather</h3><div class="shsec">${ings.map((x,i)=>row("i"+i,[x[0],x[1]].filter(Boolean).join(" · "))).join("")}</div>`:""}
+ ${steps.length?`<h3>Steps</h3><div class="shsec">${steps.map((x,i)=>row("s"+i,x)).join("")}</div>`:`<p class="hint">No steps yet. Add them under Method in this recipe.</p>`}
+ ${notes.map(x=>`<p class="hint">${esc(x)}</p>`).join("")}</div>
+ <div class="dfoot"><button class="btn" data-a="cookReset">Start Over</button><button class="btn primary" data-a="closeM">Done</button></div>`;
+ $("dialog").querySelector(".dbody").scrollTop=y}
+document.addEventListener("change",e=>{const el=e.target;if(!COOK||!el.dataset||!el.dataset.ck)return;COOK.t[el.dataset.ck]=el.checked;cookPut();el.closest(".shrow").classList.toggle("got",el.checked)});
+document.addEventListener("click",()=>{if(cookLock&&!$("modal").classList.contains("on")){cookLock.release().catch(()=>{});cookLock=null}});
+// The recipes behind one order: what counts by itself, plus the shop's frostings.
+function cookButtons(o){const seen=new Map();o.items.filter(it=>!it.rush&&!it.discount).forEach(it=>itemRecipes(it).forEach(x=>seen.set(x.id,(seen.get(x.id)||0)+(+x.batches||0)*(+it.qty||1))));
+ S.recipes.forEach(r=>{if(/frost|icing/i.test(r.category||"")&&!seen.has(r.id))seen.set(r.id,1)});
+ const b=[...seen].map(([id,m])=>{const r=S.recipes.find(x=>x.id===id);return r&&`<button type="button" class="btn sm" data-a="cookOpen" data-id="${esc(id)}" data-m="${+(m||1).toFixed(3)}" data-ref="${esc(o.id)}">${esc(r.name)}</button>`}).filter(Boolean);
+ return b.length?`<span class="lbl" style="margin-top:8px">Recipes</span><div class="kitgo">${b.join("")}</div>`:""}
 
 /* ---------- Reports: one place to find the lists and numbers ---------- */
 function vReports(){const row=(v,ic,t,d)=>`<button class="rowi" data-a="repGo" data-v="${v}"><span class="ico">${ic}</span><span class="bd"><span class="t">${t}</span><br><span class="d">${d}</span></span></button>`;
@@ -5220,7 +5249,7 @@ function vRecipes(){
   <div class="card"><h3>Costs</h3><div class="grid2"><div class="field"><label for="s-labor">Labor cost per hour ($)</label><input type="number" id="s-labor" data-s="labor" min="0" step="0.01" value="${esc(s.labor)}"></div><div class="field"><label for="s-margin">Default profit margin (%)</label><input type="number" id="s-margin" data-s="margin" min="0" value="${esc(s.margin)}"></div></div><p class="hint" style="margin:0">Used when a recipe or order works out your cost and suggests a price.</p></div></div>`;return}
  if(recTab==="stock"){$("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Recipe Box</h1><p class="lead" style="margin:0">What you have on the shelf, and which allergens each ingredient has. Allergens print on your food labels.</p></div></div>${tabs}${stockHtml()}</div>`;return}
  if(recTab==="recipes"&&editRec){const r=S.recipes.find(x=>x.id===editRec);if(!r){editRec=null;return vRecipes()}
-  $("main").innerHTML=`<div class="wrap oform recedit"><button class="back" data-a="backRec">‹ All recipes</button><div class="card">
+  $("main").innerHTML=`<div class="wrap oform recedit"><button class="back" data-a="backRec">‹ All recipes</button><button class="btn primary wide" data-a="cookOpen" data-id="${esc(r.id)}" style="margin:0 0 10px">Make It · Check Off as You Go</button><div class="card">
   <div class="grid3"><div class="field" style="grid-column:span 2"><label>Recipe name</label><input type="text" data-r="name" value="${esc(r.name)}" placeholder="e.g. Vanilla sponge"></div><div class="field"><label>Category</label><select data-rs="category"><option value="">None</option>${S.lists.recipe.map(c=>`<option${c===r.category?" selected":""}>${esc(c)}</option>`).join("")}</select></div>
   <div class="field rcmk"><label>Makes</label><input type="text" data-r="yield" value="${esc(r.yield||"")}" placeholder="e.g. two 8-inch layers"></div><div class="field"><label>Servings</label><input type="number" min="0" data-r="servings" value="${esc(r.servings||"")}"></div><div class="field"><label>Hands-on time (min)</label><input type="number" min="0" data-r="laborMin" value="${esc(r.laborMin||"")}"></div></div></div>
   <div class="card"><div class="cardhead"><div><h3>Ingredients</h3><p class="hint" style="margin:0">Costs come from your ingredient prices.</p></div><button class="btn sm" data-a="recLine">+ Add ingredient</button></div>
@@ -7514,6 +7543,9 @@ document.addEventListener("click",e=>{
   case"bakePrint":try{document.body.classList.add("printing-bake");window.print();setTimeout(()=>document.body.classList.remove("printing-bake"),500)}catch(e){toast("Printing isn't available here")}break;
   case"recTab":recTab=b.dataset.v;editRec=null;render();break;
   case"recAdd":{setTimeout(()=>{const n=document.querySelector('[data-r="name"]');if(n)n.focus()},80);const r={id:uid(),name:"",category:"",yield:"",servings:"",laborMin:"",steps:"",lines:[]};S.recipes.push(r);save();recTab="recipes";editRec=r.id;render();break}
+  case"cookOpen":cookOpen(b.dataset.id,b.dataset.m,b.dataset.ref);break;
+  case"cookMult":if(COOK){COOK.m=+b.dataset.v;cookPut();cookDraw()}break;
+  case"cookReset":if(COOK){COOK.t={};cookPut();cookDraw()}break;
   case"recEdit":editRec=b.dataset.id;render();window.scrollTo(0,0);break;
   case"labelOpen":{const r=S.recipes.find(x=>x.id===editRec);if(r)openLabel(r);break}
   case"labelPrint":printLabels();break;

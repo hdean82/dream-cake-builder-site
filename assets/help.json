@@ -837,6 +837,12 @@
    "cat": "kitchen"
   },
   {
+   "id": "make-recipe",
+   "q": "Can I Check Off a Recipe as I Make It?",
+   "a": "Yes. In Recipe Box, open a recipe, add its ingredients and type the steps under Method, one per line. Tap Make It to tick off each ingredient and step, and pick how many batches. In Prep & Bake, each cake also has buttons for its recipes. Ticks stay on that device until you tap Start Over.",
+   "cat": "kitchen"
+  },
+  {
    "id": "artist-toolbox",
    "q": "What Is the Artist Toolbox?",
    "a": "It is the private side folder on an order: notes, photos, files and links your customer never sees (except a Canva picture you choose to show). Shortcuts at the top open this cake's Job Sheet, your Shopping List, Prep & Bake and Reports.",
