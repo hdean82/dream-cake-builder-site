@@ -7088,10 +7088,10 @@ html.client #wlCard{display:none!important}
  document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
  const show=()=>{draw();W.hidden=false;let once=null;try{once=localStorage.getItem('dcb-try-opened')}catch(e){}if(!once&&!st.seen&&!document.documentElement.classList.contains('client'))open(true)};
  // The Studio tutorial goes first: Try Today waits until it ends or is skipped, and steps aside if it is replayed (Test Round 8, owner said take it, Dec 21).
- let shown=false,waitT=0;const gate=()=>{if(st.hidden)return;if(window.__dcsTourWill===undefined&&!waitT){addEventListener('dcs-tour-state',gate,{once:true});waitT=setTimeout(()=>{if(window.__dcsTourWill===undefined)window.__dcsTourWill=false;gate()},8000);return}
+ let shown=false,waitT=0,ready=false;const gate=()=>{if(st.hidden)return;if(window.__dcsTourWill===undefined&&!waitT){addEventListener('dcs-tour-state',gate,{once:true});waitT=setTimeout(()=>{if(window.__dcsTourWill===undefined)window.__dcsTourWill=false;gate()},8000);return}
   if(window.__dcsTourWill||document.querySelector('.tour')){W.hidden=true;return}if(!shown){shown=true;show()}else W.hidden=false};
- addEventListener('dcs-tour-start',()=>{open(false);W.hidden=true});addEventListener('dcs-tour-end',()=>setTimeout(gate,300));
- if(q.get('betacard')==='1'||window.__dcbBetaReady)gate();else addEventListener('dcb-beta-ready',gate,{once:true});
+ addEventListener('dcs-tour-start',()=>{open(false);W.hidden=true});addEventListener('dcs-tour-end',()=>{if(ready)setTimeout(gate,300)});
+ const go=()=>{ready=true;gate()};if(q.get('betacard')==='1'||window.__dcbBetaReady)go();else addEventListener('dcb-beta-ready',go,{once:true});
 }catch(e){}})()</script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=78">
 <script src="assets/friend-fx.js?v=fx4" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
