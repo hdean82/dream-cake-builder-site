@@ -4400,7 +4400,7 @@ const heartPath=(x,y,r,c)=>{const f=SPF;return `<path d="M${f(x)} ${f(y+r*.9)}c$
 function shp(k,c,x,y,r){const f=SPF;switch(k){
  case"heart":return heartPath(x,y,r,c);
  case"star":return starPath(x,y,r*1.3,r*.55,5,c);
- case"maple":return starPath(x,y,r*1.4,r*.62,5,c)+`<path d="M${f(x)} ${f(y)}l0 ${f(r*1.7)}" stroke="${c}" stroke-width=".9"/>`;
+ case"maple":{const R=[1,.5,.8,.45],q=r*1.4;let d="";for(let i=0;i<20;i++){const an=-Math.PI/2+i*Math.PI/10,rr=q*R[i%4];d+=(i?"L":"M")+SPF(x+Math.cos(an)*rr)+" "+SPF(y+Math.sin(an)*rr)}return `<path d="${d}z" fill="${c}" stroke="${c}" stroke-width=".4" stroke-linejoin="round"/>`+`<path d="M${f(x)} ${f(y)}l0 ${f(r*1.7)}" stroke="${c}" stroke-width=".9"/>`}
  case"bloom":return [0,72,144,216,288].map(a=>`<circle cx="${f(x+Math.cos(a*Math.PI/180)*r*.75)}" cy="${f(y+Math.sin(a*Math.PI/180)*r*.75)}" r="${f(r*.62)}" fill="${c}" opacity=".9"/>`).join("")+`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*.42)}" fill="#f3d27a"/>`;
  case"rose":return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*1.05)}" fill="${c}"/><path d="M${f(x-r*.55)} ${f(y)}a${f(r*.55)} ${f(r*.55)} 0 1 1 ${f(r*.55)} ${f(r*.55)}M${f(x-r*.2)} ${f(y-r*.05)}a${f(r*.25)} ${f(r*.25)} 0 1 1 ${f(r*.25)} ${f(r*.25)}" fill="none" stroke="#fff" stroke-width=".8" opacity=".55"/>`;
  case"confetti":return [[-.9,-.4,25,c],[.5,-.8,-30,"#d9a520"],[.2,.7,60,c]].map(([a,b,rot,cc])=>`<rect x="${f(x+a*r-r*.35)}" y="${f(y+b*r-r*.15)}" width="${f(r*.7)}" height="${f(r*.3)}" rx=".4" fill="${cc}" transform="rotate(${rot} ${f(x+a*r)} ${f(y+b*r)})"/>`).join("");
