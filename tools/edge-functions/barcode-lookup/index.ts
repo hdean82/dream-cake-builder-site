@@ -1,6 +1,6 @@
 // barcode-lookup: the Orders app scans a grocery barcode and asks here what the product is (owner said yes, Dec 21).
 // Looks the number up in Open Food Facts (free, open data, no key) and returns only product facts: name, brand,
-// package size, ingredient list and allergens. Signed-in artists only (verify_jwt on). Barcodes never hold prices.
+// package size, ingredient list, allergens and nutrition per 100 g (owner said yes, Dec 21). Signed-in artists only (verify_jwt on). Barcodes never hold prices.
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST,OPTIONS" };
 const out = (s: number, d: unknown) => new Response(JSON.stringify(d), { status: s, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const hits = new Map<string, number[]>();
@@ -19,6 +19,17 @@ function size(p: any): { size: number; unit: string } | null {
   const pq = +p.product_quantity, pu = String(p.product_quantity_unit || "").toLowerCase().trim();
   return pq > 0 && UNIT[pu] ? { size: +(pq * UNIT[pu][1]).toFixed(2), unit: UNIT[pu][0] } : null;
 }
+// Nutrition per 100 g, only when the package lists calories. Cholesterol and sodium come back in mg.
+function nut(p: any): Record<string, number> | null {
+  const n = p.nutriments || {}, v = (k: string) => { const r = n[k + "_100g"]; if (r == null || r === "") return null; const x = +r; return isFinite(x) && x >= 0 ? x : null; };
+  let kcal = v("energy-kcal");
+  if (kcal == null && v("energy") != null) kcal = (v("energy") as number) / 4.184;
+  if (kcal == null) return null;
+  const o: Record<string, number> = { kcal: Math.round(kcal) };
+  const g: [string, string, number][] = [["fat", "fat", 1], ["saturated-fat", "satfat", 1], ["trans-fat", "trans", 1], ["cholesterol", "chol", 1000], ["sodium", "sodium", 1000], ["carbohydrates", "carbs", 1], ["fiber", "fiber", 1], ["sugars", "sugars", 1], ["added-sugars", "added", 1], ["proteins", "protein", 1]];
+  for (const [k, key, m] of g) { const x = v(k); if (x != null) o[key] = +(x * m).toFixed(2); }
+  return o;
+}
 // Allergens the ingredient list names, added to the database's own tags (the artist checks them against the package).
 const WORDS: [RegExp, string][] = [[/\bwheat\b/i, "Wheat"], [/\b(milk|whey|casein|lactose|cheese|buttermilk)\b/i, "Milk"], [/\beggs?\b/i, "Eggs"], [/\bsoy(a|bean)?s?\b/i, "Soy"], [/\bpeanuts?\b/i, "Peanuts"], [/\b(almonds?|pecans?|walnuts?|cashews?|hazelnuts?|pistachios?|macadamias?)\b/i, "Tree nuts"], [/\bsesame\b/i, "Sesame"]];
 Deno.serve(async (req) => {
@@ -33,7 +44,7 @@ Deno.serve(async (req) => {
   const c = cache.get(code);
   if (c && now - c.at < 864e5) return out(200, c.d);
   try {
-    const f = "product_name,product_name_en,generic_name_en,brands,quantity,product_quantity,product_quantity_unit,ingredients_text_en,ingredients_text,allergens_tags";
+    const f = "product_name,product_name_en,generic_name_en,brands,quantity,product_quantity,product_quantity_unit,ingredients_text_en,ingredients_text,allergens_tags,nutriments,serving_size";
     const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${f}`, { headers: { "User-Agent": "DreamCakeBuilder/1.0 (recipe costing app)" }, signal: AbortSignal.timeout(9000) });
     const j = r.ok ? await r.json() : {};
     const p = j && j.status === 1 ? j.product || {} : null;
@@ -46,6 +57,8 @@ Deno.serve(async (req) => {
         brand: String(p.brands || "").split(",")[0].trim().slice(0, 60),
         size: s ? s.size : null, unit: s ? s.unit : null,
         ingredients: String(p.ingredients_text_en || p.ingredients_text || "").replace(/_/g, "").replace(/\s+/g, " ").trim().slice(0, 1500),
+        nut: nut(p),
+        serving: String(p.serving_size || "").trim().slice(0, 60),
         allergens: [...new Set([...(p.allergens_tags || []).map((t: string) => ALG[String(t).replace(/^[a-z]{2}:/, "")]), ...WORDS.filter(([r]) => r.test(String(p.ingredients_text_en || p.ingredients_text || ""))).map(([, a]) => a)].filter(Boolean))],
       };
     }
