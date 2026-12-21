@@ -71,15 +71,20 @@
 .cgrid.joined .cday.hol,.minical .mcd.hol{position:relative;background:color-mix(in srgb,var(--hc) 6%,#fff)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hc) 80%,#fff)}
 .chol{position:absolute;right:4px;bottom:3px;font-size:15px;line-height:1;pointer-events:none}
 .holname{margin:-2px 0 8px;font-weight:600;color:var(--hc);font-size:14px}.festwrap{position:relative}
-.festwrap .fsp{position:absolute;z-index:2;pointer-events:none;width:118px;height:118px;display:block}
+.festwrap .fsp{position:absolute;z-index:3;pointer-events:none;width:136px;height:136px;display:block}
 .festwrap .fsp svg{width:100%;height:100%;display:block;overflow:visible}
 .festwrap .tl{top:-13px;left:-13px}.festwrap .tr{top:-13px;right:-13px;transform:scaleX(-1)}
-.festwrap .bl{bottom:-13px;left:-13px;transform:scaleY(-1);width:76px;height:76px}.festwrap .br{bottom:-13px;right:-13px;transform:scale(-1,-1);width:76px;height:76px}
-.festwrap.fw-mini .fsp{width:58px;height:58px}.festwrap.fw-mini .tl,.festwrap.fw-mini .tr{top:-8px}.festwrap.fw-mini .tl{left:-8px}.festwrap.fw-mini .tr{right:-8px}
-.festwrap.fw-mini .bl,.festwrap.fw-mini .br{width:40px;height:40px;bottom:-7px}.festwrap.fw-mini .bl{left:-7px}.festwrap.fw-mini .br{right:-7px}
-@media(max-width:700px){.festwrap.fw-big .fsp{width:70px;height:70px}.festwrap.fw-big .tl,.festwrap.fw-big .tr{top:-9px}.festwrap.fw-big .tl{left:-7px}.festwrap.fw-big .tr{right:-7px}.festwrap.fw-big .bl,.festwrap.fw-big .br{width:48px;height:48px;bottom:-8px}.festwrap.fw-big .bl{left:-7px}.festwrap.fw-big .br{right:-7px}}
+.festwrap .bl{bottom:-13px;left:-13px;transform:scaleY(-1);width:104px;height:104px}.festwrap .br{bottom:-13px;right:-13px;transform:scale(-1,-1);width:104px;height:104px}
+.festwrap.fw-mini .fsp{width:70px;height:70px}.festwrap.fw-mini .tl,.festwrap.fw-mini .tr{top:-8px}.festwrap.fw-mini .tl{left:-8px}.festwrap.fw-mini .tr{right:-8px}
+.festwrap.fw-mini .bl,.festwrap.fw-mini .br{width:52px;height:52px;bottom:-7px}.festwrap.fw-mini .bl{left:-7px}.festwrap.fw-mini .br{right:-7px}
+@media(max-width:700px){.festwrap.fw-big .fsp{width:84px;height:84px}.festwrap.fw-big .tl,.festwrap.fw-big .tr{top:-9px}.festwrap.fw-big .tl{left:-7px}.festwrap.fw-big .tr{right:-7px}.festwrap.fw-big .bl,.festwrap.fw-big .br{width:62px;height:62px;bottom:-8px}.festwrap.fw-big .bl{left:-7px}.festwrap.fw-big .br{right:-7px}}
 @media print{.festwrap .fsp{display:none}}
-.minical .mcs{margin-bottom:14px}.festwrap.fw-big{margin-top:10px}@media(max-width:700px){.festwrap.fw-big{margin-top:2px}}.mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
+.minical .mcs{margin-bottom:16px}.festwrap.fw-big{margin-top:16px}@media(max-width:700px){.festwrap.fw-big{margin-top:12px;margin-bottom:6px}}.festwrap .fstrip{position:absolute;z-index:2;pointer-events:none;left:70px;right:70px;height:20px;background-repeat:repeat-x;background-size:48px 20px;background-position:center}
+.festwrap .fstrip.top{top:-10px}.festwrap .fstrip.bot{bottom:-10px;transform:scaleY(-1)}
+.festwrap.fw-mini .fstrip{left:42px;right:42px;height:14px;background-size:34px 14px}.festwrap.fw-mini .fstrip.top{top:-7px}.festwrap.fw-mini .fstrip.bot{bottom:-7px}
+@media(max-width:700px){.festwrap.fw-big .fstrip{left:46px;right:46px;height:15px;background-size:36px 15px}.festwrap.fw-big .fstrip.top{top:-7px}.festwrap.fw-big .fstrip.bot{bottom:-7px}}
+@media print{.festwrap .fstrip{display:none}}
+.mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
 @media(max-width:700px){.chol{font-size:12px;right:2px;bottom:2px}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4374,15 +4379,23 @@ function holidays(y){if(HOLI_C[y])return HOLI_C[y];const p=n=>String(n).padStart
 const MTHEME=[["#8a6d10","#2f4f9e","🎉","✨"],["#c42f68","#9e2a5a","💗","💌"],["#1f7a3c","#17612f","☘️","🌈"],["#7a5bb8","#b0407a","🐣","🌷"],["#b0407a","#3f7f4b","💐","🌸"],["#2f6db3","#9a5808","☀️","👔"],["#c8323c","#2f5fb3","🎆","⭐"],["#a8580c","#157d8c","🌻","🍉"],["#a3501a","#86680f","🍎","🍂"],["#b0520c","#6b3fa0","🎃","🦇"],["#8f4a1a","#86650c","🦃","🍁"],["#c8323c","#1a7d40","🎄","❄️"]];
 /* Corner sprigs around the festive calendars (owner, Dec 21: "some type of festive look around the calendar"): leaves along two stems with month accents (holly berries, hearts, blossoms, stars). Drawn once per month, cached. */
 const SPRIG_C={},SPRIG_K=["star","heart","berry","bloom","bloom","bloom","star","bloom","berry","berry","berry","berry"],SPRIG_L=["#6d8f73","#6d8f73","#1f7a3c","#6d8f73","#5f8f68","#5f8f68","#5f8f68","#5f8f68","#a3501a","#b0520c","#8f4a1a","#1a7d40"];
-function sprig(m){if(SPRIG_C[m])return SPRIG_C[m];const lc=SPRIG_L[m],ac=m===2?"#c9a227":m>=8&&m<=10?MTHEME[m][1]:MTHEME[m][0],k=SPRIG_K[m],f=n=>n.toFixed(1);let g="";
- const acc=(x,y,r)=>k==="heart"?`<path d="M${f(x)} ${f(y+r*.9)}c${f(-r*1.6)} ${f(-r)} ${f(-r*1.2)} ${f(-r*2.2)} 0 ${f(-r*1.4)}c${f(r*1.2)} ${f(-r*.8)} ${f(r*1.6)} ${f(r*.4)} 0 ${f(r*1.4)}z" fill="${ac}"/>`:k==="star"?`<path d="M${f(x)} ${f(y-r*1.3)}l${f(r*.38)} ${f(r*.85)} ${f(r*.92)} ${f(r*.1)}-${f(r*.7)} ${f(r*.62)} ${f(r*.2)} ${f(r*.9)}-${f(r*.8)}-${f(r*.47)}-${f(r*.8)} ${f(r*.47)} ${f(r*.2)}-${f(r*.9)}-${f(r*.7)}-${f(r*.62)} ${f(r*.92)}-${f(r*.1)}z" fill="${ac}"/>`:k==="bloom"?[0,72,144,216,288].map(a=>`<ellipse cx="${f(x+Math.cos(a*Math.PI/180)*r*.75)}" cy="${f(y+Math.sin(a*Math.PI/180)*r*.75)}" rx="${f(r*.62)}" ry="${f(r*.62)}" fill="${ac}" opacity=".85"/>`).join("")+`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*.42)}" fill="#f3d27a"/>`:`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${ac}"/><circle cx="${f(x-r*.35)}" cy="${f(y-r*.35)}" r="${f(r*.3)}" fill="#fff" opacity=".55"/>`;
- [[[8,10],[60,1],[116,9]],[[10,8],[1,60],[9,116]]].forEach(([a,c,b])=>{g+=`<path d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" fill="none" stroke="${lc}" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>`;
-  for(let i=1;i<=10;i++){const t=.06+i*.088,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1],dx=2*u*(c[0]-a[0])+2*t*(b[0]-c[0]),dy=2*u*(c[1]-a[1])+2*t*(b[1]-c[1]),ang=Math.atan2(dy,dx)*180/Math.PI+(i%2?-38:38),L=21-i*1.3;
-   g+=`<path d="M0 0C${f(L*.3)} ${f(-L*.32)} ${f(L*.75)} ${f(-L*.32)} ${f(L)} 0C${f(L*.75)} ${f(L*.32)} ${f(L*.3)} ${f(L*.32)} 0 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)}) scale(1 ${i%2?1:-1})" fill="${lc}" opacity="${i%3?.92:.7}"/>`;
-   if(i===3||i===6||i===9)g+=acc(x+(i%2?2:-2),y+(i%2?-2:2),i===3?3.8:i===6?3.2:2.6)}});
- g+=acc(14,19,5.4)+acc(21,12,5)+acc(11,11,4.4)+acc(26,20,3.6);
- return SPRIG_C[m]=`<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${g}</svg>`}
-const festFrame=(m,inner,cls)=>`<div class="festwrap ${cls}"><i class="fsp tl">${sprig(m)}</i><i class="fsp tr">${sprig(m)}</i><i class="fsp bl">${sprig(m)}</i><i class="fsp br">${sprig(m)}</i>${inner}</div>`;
+const SPF=n=>n.toFixed(1);
+function sprAcc(k,ac,x,y,r){const f=SPF;return k==="heart"?`<path d="M${f(x)} ${f(y+r*.9)}c${f(-r*1.6)} ${f(-r)} ${f(-r*1.2)} ${f(-r*2.2)} 0 ${f(-r*1.4)}c${f(r*1.2)} ${f(-r*.8)} ${f(r*1.6)} ${f(r*.4)} 0 ${f(r*1.4)}z" fill="${ac}"/>`:k==="star"?`<path d="M${f(x)} ${f(y-r*1.3)}l${f(r*.38)} ${f(r*.85)} ${f(r*.92)} ${f(r*.1)}-${f(r*.7)} ${f(r*.62)} ${f(r*.2)} ${f(r*.9)}-${f(r*.8)}-${f(r*.47)}-${f(r*.8)} ${f(r*.47)} ${f(r*.2)}-${f(r*.9)}-${f(r*.7)}-${f(r*.62)} ${f(r*.92)}-${f(r*.1)}z" fill="${ac}"/>`:k==="bloom"?[0,72,144,216,288].map(a=>`<circle cx="${f(x+Math.cos(a*Math.PI/180)*r*.75)}" cy="${f(y+Math.sin(a*Math.PI/180)*r*.75)}" r="${f(r*.62)}" fill="${ac}" opacity=".88"/>`).join("")+`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r*.42)}" fill="#f3d27a"/>`:`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${ac}"/><circle cx="${f(x-r*.35)}" cy="${f(y-r*.35)}" r="${f(r*.32)}" fill="#fff" opacity=".6"/>`}
+function sprLeaf(x,y,ang,len,lc,op){const f=SPF,l=len;return `<path d="M0 0C${f(l*.3)} ${f(-l*.34)} ${f(l*.75)} ${f(-l*.34)} ${f(l)} 0C${f(l*.75)} ${f(l*.34)} ${f(l*.3)} ${f(l*.34)} 0 0z" transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)})" fill="${lc}" opacity="${op}"/>`}
+const sprCols=m=>({lc:SPRIG_L[m],ac:m===2?"#c9a227":m>=8&&m<=10?MTHEME[m][1]:MTHEME[m][0],k:SPRIG_K[m]});
+function sprig(m){if(SPRIG_C[m])return SPRIG_C[m];const{lc,ac,k}=sprCols(m),f=SPF;let g="";
+ [[[8,10],[64,0],[124,10]],[[10,8],[0,64],[10,124]]].forEach(([a,c,b])=>{g+=`<path d="M${a[0]} ${a[1]}Q${c[0]} ${c[1]} ${b[0]} ${b[1]}" fill="none" stroke="${lc}" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+  for(let i=1;i<=13;i++){const t=.04+i*.07,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1],dx=2*u*(c[0]-a[0])+2*t*(b[0]-c[0]),dy=2*u*(c[1]-a[1])+2*t*(b[1]-c[1]),ang=Math.atan2(dy,dx)*180/Math.PI,len=Math.max(9,22-i*1.05);
+   g+=sprLeaf(x,y,ang-42,len,lc,i%3?.95:.72)+sprLeaf(x,y,ang+42,len*.9,lc,i%3?.8:.95);
+   if(i%2===0)g+=sprAcc(k,ac,x+(i%4?1.5:-1.5),y+(i%4?-1.5:1.5),Math.max(2.3,4.4-i*.16))}});
+ const bow=`<g transform="translate(17 17) rotate(-45)" fill="${ac}"><path d="M0 0C-4 -9 -13 -8 -11 -2C-10 2 -4 2 0 0z"/><path d="M0 0C4 -9 13 -8 11 -2C10 2 4 2 0 0z"/><path d="M0 0l-6 11 3 -1 1.5 3z" opacity=".9"/><path d="M0 0l6 11 -3 -1 -1.5 3z" opacity=".9"/><circle r="2.4" fill="${ac}"/><circle r="1" cx="-.6" cy="-.6" fill="#fff" opacity=".45"/></g>`;
+ g+=sprAcc(k,ac,30,13,5)+sprAcc(k,ac,13,30,5)+sprAcc(k,ac,38,19,3.6)+sprAcc(k,ac,19,38,3.6)+bow;
+ return SPRIG_C[m]=`<svg viewBox="0 0 130 130" aria-hidden="true" focusable="false">${g}</svg>`}
+/* A vine that repeats along the top and bottom edges between the corners. */
+const STRIP_C={};function sprStrip(m){if(STRIP_C[m])return STRIP_C[m];const{lc,ac,k}=sprCols(m);let g=`<path d="M0 10Q12 3 24 10T48 10" fill="none" stroke="${lc}" stroke-width="1.6" opacity=".85"/>`;
+ [[5,8,-30],[14,6,25],[19,8,-35],[29,12,30],[38,12,-25],[43,11,35]].forEach(([x,y,a],n)=>{g+=sprLeaf(x,y,a+(n%2?0:180),10,lc,n%3?.92:.72)});g+=sprAcc(k,ac,24,10,2.8)+sprAcc(k,ac,10,6,1.9)+sprAcc(k,ac,40,13,1.9);
+ return STRIP_C[m]=`url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 20" width="48" height="20">${g}</svg>`).replace(/'/g,"%27")}')`}
+const festFrame=(m,inner,cls)=>`<div class="festwrap ${cls}"><i class="fstrip top" style="background-image:${sprStrip(m)}"></i><i class="fstrip bot" style="background-image:${sprStrip(m)}"></i><i class="fsp tl">${sprig(m)}</i><i class="fsp tr">${sprig(m)}</i><i class="fsp bl">${sprig(m)}</i><i class="fsp br">${sprig(m)}</i>${inner}</div>`;
 const festVars=m=>`--fa:${MTHEME[m][0]};--fb:${MTHEME[m][1]}`,festTitle=(m,t,d)=>{let mo="",yr="";try{if(d)Intl.DateTimeFormat(undefined,{month:"long",year:"numeric"}).formatToParts(d).forEach(p=>{if(p.type==="month")mo=p.value;if(p.type==="year")yr=p.value})}catch{}if(!mo||!yr){const i=t.lastIndexOf(" ");mo=i>0?t.slice(0,i):t;yr=i>0?t.slice(i+1):""}else{mo=esc(mo);yr=esc(yr)}return `<span class="ftit" style="${festVars(m)}"><em>${mo}</em>${yr?` <span>${yr}</span>`:""}<span class="fdec" aria-hidden="true">${MTHEME[m][2]}</span></span>`};
 const holiOn=k=>k?holidays(+k.slice(0,4))[k]||null:null;
 /* The next big holiday within 3 weeks with no day blocked off around it, unless the artist said Not Needed. */
