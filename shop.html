@@ -1069,6 +1069,8 @@ svg.ei{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:6px}
 @media(max-width:520px){.cwr{grid-template-columns:1fr auto;row-gap:3px}.cwt{grid-column:1/-1;grid-row:2}}
 .cinsg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.cinsg>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.cinsg b{font-family:Fraunces,Georgia,serif;font-size:20px;color:var(--plum,#4b103d)}
 .cnext2{display:flex;gap:10px;align-items:center;background:var(--rose-soft,#fbe7f1);border-radius:12px;padding:10px 12px}.cnext2>div{flex:1;display:flex;flex-direction:column}.cnext2 .ci{font-size:22px}
+.shtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.shon{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin:0}.shon select{width:auto;min-height:40px;font-size:16px}.shadd{display:flex;gap:8px;flex:1 1 260px;min-width:0}.shadd textarea{flex:1;min-width:0;font-size:16px;min-height:40px;height:40px;resize:none;overflow:hidden;line-height:1.4;padding:9px 10px}.shadd .btn{flex:none}
+.shrow .shgo,.shrow .shxdel{flex:0 0 auto;align-self:center;height:30px;display:inline-flex;align-items:center;padding:0 8px;white-space:nowrap;font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--teal,#177d79);text-decoration:none;cursor:pointer}.shrow .shgo{margin-left:auto}.shrow .shgo+.shprice{margin-left:0}.shrow .shxdel{color:var(--muted,#7a6a72);padding:0 10px}#printRoot .shgo,#printRoot .shxdel{display:none}
 .shsec{margin:0 0 12px}.shsec h4{margin:0 0 6px;font-size:14px;color:var(--plum,#4b103d)}.shrow{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:6px;cursor:pointer}.shrow input{accent-color:var(--teal,#177d79);width:20px;height:20px;flex:none}.shrow .bd{flex:1;display:flex;flex-direction:column;min-width:0}.shrow .qv{font-weight:600;white-space:nowrap;font-size:13.5px}.shrow.got{opacity:.5}.shrow.got b{text-decoration:line-through}
 .ltool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}.ltool select{width:auto;flex:1 1 200px;max-width:320px}.ltool #lstDays{flex:0 1 160px}.ltool .btn{align-self:stretch;min-width:84px}@media(max-width:520px){.ltool #lstPick{flex:1 1 100%;max-width:none}.ltool #lstDays{flex:1 1 auto}}.lmore{margin:0 0 12px;font-size:13.5px;color:var(--muted)}.lmore .linkbtn{font-size:13.5px}
 #abTitle.sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;margin:0!important;padding:0!important}
@@ -8252,6 +8254,8 @@ document.addEventListener("click",e=>{
   case"shopDone":shopFinish();break;
   case"shopUndo":shopUndo();break;
   case"shopBake":bakeDays=7;go("prepbake");break;
+  case"shopXAdd":shopXAdd();break;
+  case"shopXDel":{const id=b.dataset.id;S.shopExtra=shopExtra().filter(x=>x.id!==id);SHOP.got.delete("x|"+id);shopKeep();persist();const y=window.scrollY;vShopping();window.scrollTo(0,y);break}
   case"shopCopy":{const t=shopText();if(navigator.share){navigator.share({title:"Shopping list",text:t}).catch(()=>{})}else{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Shopping list copied")).catch(()=>toast("Couldn't copy here"))}break}
   case"shopPrint":shopSheet();printAs("printing-jobs");break;
   case"runOpen":runOpen();break;
@@ -8422,7 +8426,7 @@ document.addEventListener("change",e=>{
  if(el.id==="o-status"&&el.value==="Cancelled"&&draft.status!=="Cancelled"){el.value=draft.status;openCancel();return}
  if(el.id==="o-status"&&draft.status==="Cancelled"&&el.value!=="Cancelled"){logEv(draft,`Reinstated as ${el.value}`);draft.cancel=null;draft.status=el.value;render();toast("Order reinstated. Save to keep it");return}
  if(el.dataset.o&&el.tagName==="SELECT"){draft[el.dataset.o]=el.value;if(el.dataset.o==="kind"||el.dataset.o==="eventId"||el.dataset.o==="dlvWho")render();else side();return}
- if(el.dataset.s&&(el.type==="checkbox"||el.tagName==="SELECT")){S.settings[el.dataset.s]=el.type==="checkbox"?el.checked:el.value;save();side();if(el.dataset.s==="payFull"||el.dataset.s==="autoStock")setTimeout(render,0);if(el.id==="autoSendSw"){setTimeout(render,0);toast(el.checked?"Automatic emails are on":"Automatic emails are off")}return}
+ if(el.dataset.s&&(el.type==="checkbox"||el.tagName==="SELECT")){S.settings[el.dataset.s]=el.type==="checkbox"?el.checked:el.value;save();side();if(el.dataset.s==="payFull"||el.dataset.s==="autoStock"||el.dataset.s==="shopOnline")setTimeout(render,0);if(el.id==="autoSendSw"){setTimeout(render,0);toast(el.checked?"Automatic emails are on":"Automatic emails are off")}return}
  if(el.dataset.ec){S.events[+el.dataset.ec].color=el.value;save();render();return}
  if(el.id==="evCustom"){newEvColor=el.value;render()}
 });
@@ -8611,6 +8615,17 @@ let SHOP_SURE=false;
 // By Store (owner, Dec 21): each thing goes under the store where it costs least for the amount needed, with a rough total per store. Same check-off keys as Check Off.
 // "$" on a shopping row: save this store's price while you're at the store (owner said yes, Dec 21). One button per ingredient.
 const shopPriceBtn=r=>{const gid=r.key.split("|")[0];if(r.key!==(shopFirstKey[gid]||(shopFirstKey[gid]=r.key)))return"";return `<button type="button" class="shprice" data-a="shopPrice" data-g="${esc(gid)}" aria-label="Save a price">$ Price</button>`};
+/* Shop Online (owner, Dec 21: artists send their list to an online store; Kroger first). Each row links to the store's search for that thing.
+   S.settings.shopOnline = store key, "none" hides the links. Nothing is sent to the store: the artist adds to her own cart there. */
+const SHOP_ONLINE=[["kroger","Kroger",q=>"https://www.kroger.com/search?query="+q],["walmart","Walmart",q=>"https://www.walmart.com/search?q="+q],["target","Target",q=>"https://www.target.com/s?searchTerm="+q],["instacart","Instacart",q=>"https://www.instacart.com/store/s?k="+q],["amazon","Amazon Fresh",q=>"https://www.amazon.com/s?k="+q+"&i=amazonfresh"]];
+const shopOnline=()=>SHOP_ONLINE.find(x=>x[0]===(S.settings.shopOnline||"kroger"))||null;
+const shopGo=r=>{const st=shopOnline(),q=String(r.x?r.x.t:((ingById(r.key.split("|")[0])||{}).name||"")).replace(/\s*\([^)]*\)/g,"").trim();return st&&q?`<a class="shgo" href="${esc(st[2](encodeURIComponent(q)))}" target="_blank" rel="noopener" aria-label="Find ${esc(q)} at ${esc(st[1])}">${esc(st[1])} ↗</a>`:""};
+// My Own Items: things to buy that aren't in a recipe (candles, cake boards, a special request). S.shopExtra [{id,t}], synced with the order book; ticked ones go at Shopping Complete.
+const shopExtra=()=>(S.shopExtra=Array.isArray(S.shopExtra)?S.shopExtra:[]);
+const extraRows=()=>shopExtra().map(x=>({key:"x|"+x.id,aisle:aisleOf(x.t),text:x.t,notes:[],x}));
+const shopEnd=r=>shopGo(r)+(r.x?`<button type="button" class="shxdel" data-a="shopXDel" data-id="${esc(r.x.id)}" aria-label="Take ${esc(r.x.t)} off the list">✕</button>`:shopPriceBtn(r));
+function shopXAdd(){const el=$("shopXIn");if(!el)return;const add=el.value.split(/\n/).map(t=>t.replace(/^\s*[-*•☐]\s*/,"").trim().slice(0,120)).filter(Boolean);if(!add.length){toast("Type what you need first");el.focus();return}
+ const L=shopExtra();if(L.length+add.length>150){toast("That's a long list. Check some off first.");return}add.forEach(t=>L.push({id:uid(),t}));persist();vShopping();const n=$("shopXIn");if(n)n.focus()}
 let shopFirstKey={};
 function shopPriceDlg(gid,scanned){const g=ingById(gid);if(!g)return;const stores=storeNames();
  $("dialog").innerHTML=`<div class="dhead"><div><h2>Save a Price</h2><p class="hint">${esc(g.name)}${scanned?` <span class="note">· Barcode ✓</span>`:""}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody">
@@ -8697,8 +8712,9 @@ function scanLink(){const g=ingById(($("sc-link")||{}).value);if(!g){toast("Choo
  save();if(route==="recipes")render();shopPriceDlg(g.id,SCAN.code)}
 document.addEventListener("change",e=>{if(!e.target||e.target.id!=="scanFile")return;const f=e.target.files&&e.target.files[0];e.target.value="";scanFile(f)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="scanNum"){e.preventDefault();scanGot(e.target.value)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="shopXIn"&&!e.isComposing){e.preventDefault();shopXAdd()}});
 
-function shopStores(need,rows){const row=r=>`<label class="shrow notc${SHOP.got.has(r.key)?" got":""}"><input type="checkbox" data-shop="${esc(r.key)}"${SHOP.got.has(r.key)?" checked":""}><span class="bd"><b>${esc(r.text)}</b>${r.notes.map(n=>`<span class="note">${esc(n)}</span>`).join("")}${r.cost||""}</span>${shopPriceBtn(r)}</label>`;
+function shopStores(need,rows){const row=r=>`<label class="shrow notc${SHOP.got.has(r.key)?" got":""}"><input type="checkbox" data-shop="${esc(r.key)}"${SHOP.got.has(r.key)?" checked":""}><span class="bd"><b>${esc(r.text)}</b>${r.notes.map(n=>`<span class="note">${esc(n)}</span>`).join("")}${r.cost||""}</span>${shopEnd(r)}</label>`;
  const groups={},tot={},order=[];
  need.forEach(x=>{const mine=rows.filter(r=>r.key.startsWith(x.g.id+"|"));if(!mine.length)return;const offs=ingOffers(x.g),amt=x.buy||0;
   let st="No Price Yet",cost=0,alt="";
@@ -8707,24 +8723,28 @@ function shopStores(need,rows){const row=r=>`<label class="shrow notc${SHOP.got.
   {const lk=st.toLowerCase();st=order.find(x=>x.toLowerCase()===lk)||st}if(!groups[st]){groups[st]=[];tot[st]=0;order.push(st)}tot[st]+=cost;
   mine.forEach((r,j)=>groups[st].push(j?r:{...r,cost:cost?`<span class="note">About ${money(cost)}${alt}</span>`:""}))});
  order.sort((a,b)=>(a==="No Price Yet")-(b==="No Price Yet")||tot[b]-tot[a]);
- return order.map(st=>`<div class="shsec"><h4>${esc(st)}${tot[st]?` <span class="note">· About ${money(tot[st])}</span>`:""}</h4>${groups[st].map(row).join("")}</div>`).join("")+`<p class="note" style="margin:8px 0 0">Prices come from Recipe Box, Ingredient Prices. Add a store's price there to compare.</p>`}
-function vShopping(){shopFirstKey={};const list=shopOrders(),{items,need}=shopNeed(list),rows=shopRows(need),done=rows.filter(r=>SHOP.got.has(r.key)).length,enough=items.filter(x=>!x.need);
+ const xr=extraRows();
+ return order.map(st=>`<div class="shsec"><h4>${esc(st)}${tot[st]?` <span class="note">· About ${money(tot[st])}</span>`:""}</h4>${groups[st].map(row).join("")}</div>`).join("")+(xr.length?`<div class="shsec"><h4>My Own Items</h4>${xr.map(row).join("")}</div>`:"")+`<p class="note" style="margin:8px 0 0">Prices come from Recipe Box, Ingredient Prices. Add a store's price there to compare.</p>`}
+function vShopping(){shopFirstKey={};const list=shopOrders(),{items,need}=shopNeed(list),rows=[...shopRows(need),...extraRows()],done=rows.filter(r=>SHOP.got.has(r.key)).length,enough=items.filter(x=>!x.need);
  const day=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}),last=S.shopLast&&S.shopLast.at===todayISO()?S.shopLast:null;
  let body="";
  if(SHOP.by==="recipe")body=shopRecipes(list).map(b=>`<div class="shsec notc"><h4>${esc(b.rec.name)}${b.fl?` · ${esc(b.fl)}`:""} <span class="note">× ${esc(String(+b.batches.toFixed(2)))} batch${b.batches===1?"":"es"} · ${esc([...b.orders].join(", "))}</span></h4>${b.fi?`<div class="kv"><span>Filling: ${esc(b.fi)}</span><span></span></div>`:""}${(b.rec.lines||[]).map(l=>{const g=ingById(l.ingId);if(!g)return"";const amt=(+l.amount||0)*b.batches;return `<div class="kv"><span>${esc(g.name)}${b.fl&&byFlavor(g)?` · ${esc(b.fl)}`:""}</span><span>${esc(String(+amt.toFixed(2)))} ${esc(l.unit||"")}</span></div>`}).join("")}</div>`).join("");
- else if(SHOP.by==="store")body=shopStores(need,rows);
- else{const by={};rows.forEach(r=>(by[r.aisle]=by[r.aisle]||[]).push(r));body=Object.keys(by).map(a=>`<div class="shsec"><h4>${esc(a)}</h4>${by[a].map(r=>`<label class="shrow notc${SHOP.got.has(r.key)?" got":""}"><input type="checkbox" data-shop="${esc(r.key)}"${SHOP.got.has(r.key)?" checked":""}><span class="bd"><b>${esc(r.text)}</b>${r.notes.map(n=>`<span class="note">${esc(n)}</span>`).join("")}</span>${shopPriceBtn(r)}</label>`).join("")}</div>`).join("")}
- const empty=last&&!list.length?`<div class="card white"><h3>Shopping Complete ✓</h3><p class="hint">For ${esc(last.nos.map(n=>"#"+n).join(", "))}. Next up is prep and baking.</p><button class="btn primary wide" data-a="shopBake">Next: Prep &amp; Bake</button><button class="btn ghost sm" data-a="shopUndo" style="margin-top:8px">Undo</button></div>`
+ else if(SHOP.by==="store")body=shopStores(need,rows.filter(r=>!r.x));
+ else{const by={},names=[...AISLES.map(a=>a[0]),"Everything Else"];rows.forEach(r=>(by[r.aisle]=by[r.aisle]||[]).push(r));body=Object.keys(by).sort((a,b)=>names.indexOf(a)-names.indexOf(b)).map(a=>`<div class="shsec"><h4>${esc(a)}</h4>${by[a].map(r=>`<label class="shrow notc${SHOP.got.has(r.key)?" got":""}"><input type="checkbox" data-shop="${esc(r.key)}"${SHOP.got.has(r.key)?" checked":""}><span class="bd"><b>${esc(r.text)}</b>${r.notes.map(n=>`<span class="note">${esc(n)}</span>`).join("")}</span>${shopEnd(r)}</label>`).join("")}</div>`).join("")}
+ const empty=last&&!list.length?`<div class="card white"><h3>Shopping Complete ✓</h3><p class="hint">${last.nos.length?`For ${esc(last.nos.map(n=>"#"+n).join(", "))}. Next up is prep and baking.`:"Everything on your list is checked off."}</p>${last.nos.length?`<button class="btn primary wide" data-a="shopBake">Next: Prep &amp; Bake</button>`:""}<button class="btn ghost sm" data-a="shopUndo" style="margin-top:8px">Undo</button></div>`
   :`<div class="card white"><p class="hint" style="margin:0">${items.length?"You have enough of everything.":list.length?"Pick a size on each cake, and name a recipe for that size, like 8&quot; Cake.":"Nothing to shop for. Booked orders show here. Quotes are left off until they book."}</p></div>`;
  $("main").innerHTML=`<div class="wrap"><h1>Shopping</h1><p class="lead">${list.length?"For "+esc(list.map(o=>`#${o.no} (${day(o.date)})`).join(", ")):`Orders in the next ${bakeDays} days`}${rows.length?`<br><b>${done} of ${rows.length} checked off</b>`:""}</p>
+ <div class="shtop"><label class="shon" for="shopOnlineSel">Shop Online At <select id="shopOnlineSel" data-s="shopOnline">${SHOP_ONLINE.map(([k,l])=>`<option value="${k}"${(S.settings.shopOnline||"kroger")===k?" selected":""}>${l}</option>`).join("")}<option value="none"${S.settings.shopOnline==="none"?" selected":""}>No Store Links</option></select></label>
+ <div class="shadd"><textarea id="shopXIn" rows="1" autocomplete="off" aria-label="Add Something Else" placeholder="Add something else, like candles"></textarea><button type="button" class="btn" data-a="shopXAdd">＋ Add</button></div></div>
  ${rows.length?`<div class="seg" style="margin-bottom:10px">${[["aisle","Check Off"],["store","By Store"],["recipe","By Recipe"]].map(([v,l])=>`<button type="button" class="${SHOP.by===v?"on":""}" data-a="shopBy" data-v="${v}">${l}</button>`).join("")}</div>
  <div id="shopList">${body}${SHOP.by!=="recipe"&&enough.length?`<p class="note" style="margin:10px 0 0">Already have enough: ${esc(enough.map(x=>x.g.name).join(", "))}</p>`:""}</div>
  <button class="btn primary wide" data-a="shopDone" style="margin:14px 0 8px">${SHOP_SURE&&done<rows.length?`${rows.length-done} Not Checked. Tap Again to Finish`:"Shopping Complete"}</button>
  <label class="toggle" style="margin:0 0 8px"><div><div class="t">Add What I Buy to My Stock</div><div class="d">Shopping Complete adds it, and a cake marked Ready or Picked Up uses it up. <button type="button" class="linkbtn" data-a="stockGo">Check My Stock</button></div></div><span class="sw2"><input type="checkbox" data-s="autoStock"${S.settings.autoStock?" checked":""}><i></i></span></label>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="scanOpen">${SCAN_IC}Scan</button><button class="btn" data-a="shopCopy">${navigator.share?"Share":"Copy"} List</button><button class="btn" data-a="shopPrint">Print</button></div>`:empty}</div>`}
-function shopFinish(){const list=shopOrders(),rows=shopRows(shopNeed(list).need);if(!SHOP_SURE&&rows.some(r=>!SHOP.got.has(r.key))){SHOP_SURE=true;vShopping();return}
- SHOP_SURE=false;const added=S.settings.autoStock?stockAdd(shopNeed(list).need):null;list.forEach(o=>{o.shopped=shopSig(o);shopStep(o,true)});S.shopLast={at:todayISO(),ids:list.map(o=>o.id),nos:list.map(o=>o.no)};if(added)S.shopLast.added=added;SHOP.got.clear();shopKeep();persist();vShopping();window.scrollTo(0,0)}
-function shopUndo(){const ids=(S.shopLast&&S.shopLast.ids)||[],add=(S.shopLast&&S.shopLast.added)||{};Object.keys(add).forEach(id=>{const g=ingById(id);if(g)g.onHand=String(+Math.max(0,(+g.onHand||0)-add[id]).toFixed(2))});S.orders.forEach(o=>{if(ids.includes(o.id)){delete o.shopped;shopStep(o,false)}});delete S.shopLast;persist();vShopping()}
+function shopFinish(){const list=shopOrders(),rows=[...shopRows(shopNeed(list).need),...extraRows()];if(!SHOP_SURE&&rows.some(r=>!SHOP.got.has(r.key))){SHOP_SURE=true;vShopping();return}
+ const xGot=shopExtra().filter(x=>SHOP.got.has("x|"+x.id));S.shopExtra=shopExtra().filter(x=>!SHOP.got.has("x|"+x.id));
+ SHOP_SURE=false;const added=S.settings.autoStock?stockAdd(shopNeed(list).need):null;list.forEach(o=>{o.shopped=shopSig(o);shopStep(o,true)});S.shopLast={at:todayISO(),ids:list.map(o=>o.id),nos:list.map(o=>o.no)};if(xGot.length)S.shopLast.extra=xGot;if(added)S.shopLast.added=added;SHOP.got.clear();shopKeep();persist();vShopping();window.scrollTo(0,0)}
+function shopUndo(){const ids=(S.shopLast&&S.shopLast.ids)||[],add=(S.shopLast&&S.shopLast.added)||{};if(S.shopLast&&S.shopLast.extra)S.shopExtra=[...shopExtra(),...S.shopLast.extra];Object.keys(add).forEach(id=>{const g=ingById(id);if(g)g.onHand=String(+Math.max(0,(+g.onHand||0)-add[id]).toFixed(2))});S.orders.forEach(o=>{if(ids.includes(o.id)){delete o.shopped;shopStep(o,false)}});delete S.shopLast;persist();vShopping()}
 // The shared list reads in a notes app: one line for each thing to grab, the number first, in the order you walk the store.
 function shopLines(x){const g=x.g,name=String(g.name||"").replace(/\s*\([^)]*\)/g,"").trim(),size=+g.packSize||0,unit=v=>g.unit==="cup"&&v>1?"cups":g.unit;
  if(x.odd)return[`☐ ${name}: ${x.txt}`];
@@ -8734,7 +8754,7 @@ function shopLines(x){const g=x.g,name=String(g.name||"").replace(/\s*\([^)]*\)/
  if(g.unit==="each"&&size===12)return[`☐ ${Math.ceil(x.buy/12-.002)} dozen ${name}`,...more];
  if(size>1)return[`☐ ${Math.max(1,Math.ceil(x.buy/size-.002))} × ${name} (need ${x.q(x.buy)} ${g.unit==="each"?"":unit(x.buy)})`.replace(" )",")"),...more];
  return[g.unit==="each"?`☐ ${x.q(x.buy)} × ${name}`:`☐ ${x.q(x.buy)} ${unit(x.buy)} ${name}`,...more]}
-function shopText(){const list=shopOrders(),rows=shopRows(shopNeed(list).need).filter(r=>!SHOP.got.has(r.key));
+function shopText(){const list=shopOrders(),rows=[...shopRows(shopNeed(list).need),...extraRows()].filter(r=>!SHOP.got.has(r.key));
  const day=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
  return[`SHOPPING LIST${S.settings.biz?" · "+S.settings.biz:""}`,list.length?"For "+list.map(o=>`#${o.no} (${day(o.date)})`).join(", "):"","",...rows.flatMap(r=>["☐ "+r.text,...r.notes.map(n=>"     "+n)])].filter((l,i)=>l||i===2).join("\n")}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.shop)return;SHOP.got[el.checked?"add":"delete"](el.dataset.shop);shopKeep();SHOP_SURE=false;const y=window.scrollY;vShopping();window.scrollTo(0,y)});
