@@ -29,7 +29,7 @@ const sheetById=id=>SHEETS.find(s=>s.id===id)||SHEETS[0];
 const sizeTxt=s=>s.round?`${s.w===2.5?"2½":s.w===1.625?"1⅝":s.w===3.3125?"3⅓":s.w} in Round`:`${s.w===2.625?"2⅝":s.w} × ${s.h>3.3&&s.h<3.34?"3⅓":s.h} in`;
 
 /* ---------- fonts ---------- */
-const FONTS=["Abril Fatface","Amatic SC:wght@700","Baloo 2:wght@600;700","Bebas Neue","Cinzel:wght@500;600","Bodoni Moda:wght@500;600","Cormorant Garamond:ital,wght@0,500;0,600;1,600","DM Sans:wght@400;600","Dancing Script:wght@600;700","DM Serif Display","Fraunces:wght@400;600;700","Fredoka:wght@500;600","Great Vibes","Inter:wght@400;600;800","Italiana","Jost:wght@400;500","Josefin Sans:wght@400;600;700","Karla:wght@400;600","Lato:wght@400;700","Libre Baskerville:wght@400;700","Lobster","Lora:ital,wght@0,500;0,600;1,500","Marcellus","Montserrat:wght@500;600","Mulish:wght@400;600","Nunito:wght@600;700","Outfit:wght@500;700","Pacifico","Playfair Display:ital,wght@0,600;0,700;1,600","Poppins:wght@400;600;700","Quicksand:wght@500;700","Raleway:wght@500;600","Shrikhand","Source Sans 3:wght@400;600","Work Sans:wght@500;600"];
+const FONTS=["Abril Fatface","Amatic SC:wght@700","Baloo 2:wght@600;700","Bebas Neue","Cinzel:wght@500;600","Bodoni Moda:wght@500;600","Cormorant Garamond:ital,wght@0,500;0,600;1,600","DM Sans:wght@400;600","Dancing Script:wght@600;700","DM Serif Display","Fraunces:wght@400;600;700","Fredoka:wght@500;600","Great Vibes","Inter:wght@400;600;800","Instrument Sans:wght@400;600","Italiana","Jost:wght@400;500","Josefin Sans:wght@400;600;700","Karla:wght@400;600","Lato:wght@400;700","Libre Baskerville:wght@400;700","Lobster","Lora:ital,wght@0,500;0,600;1,500","Marcellus","Montserrat:wght@500;600","Mulish:wght@400;600","Nunito:wght@600;700","Outfit:wght@500;700","Pacifico","Playfair Display:ital,wght@0,600;0,700;1,600","Poppins:wght@400;600;700","Quicksand:wght@500;700","Raleway:wght@500;600","Shrikhand","Source Sans 3:wght@400;600","Work Sans:wght@500;600"];
 const fontHref="https://fonts.googleapis.com/css2?"+FONTS.map(f=>"family="+encodeURIComponent(f.split(":")[0]).replace(/%20/g,"+")+(f.includes(":")?":"+f.split(":")[1]:"")).join("&")+"&display=swap";
 function loadFonts(doc){doc=doc||document;if(doc.getElementById("dcbLblFonts"))return;const l=doc.createElement("link");l.id="dcbLblFonts";l.rel="stylesheet";l.href=fontHref;doc.head.appendChild(l)}
 
@@ -77,7 +77,7 @@ const SITE={
  gingham:{nm:"Gingham Picnic",font:'Nunito',hfont:'Fredoka',accent:'#c8414b',ink:'#3b2a28',bg:'#fffaf3',band:'#fde8e6',band2:'#f9d3cf'},
  candy:{nm:"Pop Shop",font:'Poppins',hfont:'Shrikhand',accent:'#ff3d8b',ink:'#3b0f2a',bg:'#fff0f6',band:'#ffe14d',band2:'#ffd0e4'},
  sunburst:{nm:"Diner Poster",font:'Karla',hfont:'Bebas Neue',accent:'#d7263d',ink:'#2b1d16',bg:'#fff4e0',band:'#ffe3b3',band2:'#bfe3dc'},
- atelier:{nm:"Maison",font:'Jost',hfont:'Cormorant Garamond',accent:'#9a7447',ink:'#1d1916',bg:'#f7f3ee',band:'#ece4d8',band2:'#e3d6c4'},
+ atelier:{nm:"Maison",font:'Instrument Sans',hfont:'Bodoni Moda',accent:'#4b0f1a',ink:'#1d0f12',bg:'#f6f4f1',band:'#e9e6e2',band2:'#dfdad4'},
  hearth:{nm:"The Journal",font:'Karla',hfont:'Bodoni Moda',accent:'#9b3b2a',ink:'#1f1a17',bg:'#f4efe6',band:'#ebe3d4',band2:'#e2d7c3'},
  mocha:{nm:"Bento Box",font:'DM Sans',hfont:'Fraunces',accent:'#b06a3b',ink:'#3a2a20',bg:'#efe6dc',band:'#ffffff',band2:'#e3d3c2'},
  midnight:{nm:"Noir Bakehouse",font:'Poppins',hfont:'Playfair Display',accent:'#d9a066',ink:'#f3e6da',bg:'#1d1512',band:'#2a1f1b',band2:'#33261f'},

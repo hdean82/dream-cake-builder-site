@@ -7,73 +7,6 @@ html.pl{overflow-x:clip}
 html.pl .hero .eyebrow{font-family:var(--sfont);text-transform:none;letter-spacing:0}
 html.pl .sec+.sec{border-top:0}
 
-/* ---------- 1. MAISON (atelier): full-screen photo, menu over it, quiet luxury ---------- */
-html.st-atelier h1,html.st-atelier h2{font-weight:500;letter-spacing:.01em}
-html.st-atelier .eyebrow{letter-spacing:.32em;font-weight:500;font-size:11.5px}
-html.st-atelier .btn{letter-spacing:.16em;text-transform:uppercase;font-size:12.5px;font-weight:500;padding:15px 26px}
-html.st-atelier .sec{padding:84px 0}
-html.st-atelier .head{flex-direction:column;align-items:center;text-align:center;margin-bottom:40px}
-html.st-atelier .head>div{align-items:center}
-html.st-atelier .head h2{font-size:clamp(34px,4.6vw,54px)}
-html.st-atelier .head .link{font-size:12px;letter-spacing:.24em;text-transform:uppercase}
-html.pl-atelier .top{background:#1d1916;border:0;backdrop-filter:none;color:#fff}
-@media (min-width:860px){html.pl-atelier .top{position:absolute;left:0;right:0;background:transparent}}
-html.pl-atelier .top .brand,html.pl-atelier .top nav a,html.pl-atelier .top .ddb,html.pl-atelier .top .navl a,html.pl-atelier .top .mbtn{color:#fff!important}
-html.pl-atelier .top nav .ddm a{color:var(--ink)!important}
-html.pl-atelier .top .brand{font-size:30px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
-html.pl-atelier .top nav a,html.pl-atelier .top .navl a,html.pl-atelier .top .ddb{font-size:12px;letter-spacing:.2em;text-transform:uppercase}
-html.pl-atelier .top .cta{background:transparent;border-color:#fff;color:#fff}
-html.pl-atelier .top .mbtn{border-color:#ffffff88;background:transparent}
-html.pl-atelier .hero{position:relative;min-height:max(640px,100svh);padding:0;display:flex;align-items:flex-end;color:#fff;background:#1d1916}
-html.pl-atelier .hero .mosaic{position:absolute;inset:0;display:block;aspect-ratio:auto;max-height:none;border-radius:0}
-html.pl-atelier .hero .mosaic button{position:absolute;inset:0;border-radius:0;cursor:default}
-html.pl-atelier .hero .mosaic button:not(:first-child){display:none}
-html.pl-atelier .hero .mosaic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,13,.6) 0%,rgba(20,16,13,.1) 28%,rgba(20,16,13,.2) 55%,rgba(20,16,13,.8) 100%);pointer-events:none}
-html.pl-atelier .hero .wrap{position:static;display:block;width:100%;padding-bottom:max(70px,9vh);text-align:center}
-html.pl-atelier .hero .txt{position:relative;z-index:2}
-html.pl-atelier .hero .txt{align-items:center;margin:0 auto;max-width:860px}
-html.pl-atelier .hero h1{font-size:clamp(46px,9vw,120px);text-transform:uppercase;letter-spacing:.06em;line-height:.95;font-weight:400}
-html.pl-atelier .hero .eyebrow{font-size:clamp(22px,2.6vw,30px);font-style:italic;color:#fff}
-html.pl-atelier .hero .lead,html.pl-atelier .hero .muted{color:#f1e9df;text-align:center;margin:0 auto}
-html.pl-atelier .hero .btns{justify-content:center}
-html.pl-atelier .hero .btn{background:#fff;color:#1d1916;border-color:#fff}
-html.pl-atelier .hero .btn.ghost{background:transparent;color:#fff}
-html.st-atelier .tiles{gap:6px}
-@media (min-width:860px){html.st-atelier .tiles{grid-template-columns:repeat(4,1fr);grid-auto-rows:260px}
- html.st-atelier .tile:first-child{grid-column:span 2;grid-row:span 2}}
-html.st-atelier .tile{position:relative;overflow:hidden;gap:0}
-html.st-atelier .tile .ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
-@media (max-width:859px){html.st-atelier .tile{aspect-ratio:4/5}}
-html.st-atelier .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,16,13,.65),transparent 50%)}
-html.st-atelier .tile b,html.st-atelier .tile small{position:relative;z-index:2;color:#fff;padding:0 18px}
-html.st-atelier .tile b{margin-top:auto;font-size:24px;font-weight:500}
-html.st-atelier .tile small{padding-bottom:16px;letter-spacing:.2em;text-transform:uppercase;font-size:10.5px;color:#f1e9df}
-html.st-atelier .plan{gap:0}
-html.st-atelier .plancard{border:0;border-radius:0;background:transparent;text-align:center;align-items:center;padding:10px 28px}
-@media (min-width:760px){html.st-atelier .plancard+.plancard{border-left:1px solid var(--line)}}
-html.st-atelier .plancard b{font-size:28px;font-weight:500}
-html.st-atelier .plancard em{letter-spacing:.2em;text-transform:uppercase;font-size:11.5px}
-html.st-atelier .steps{counter-reset:s;gap:0;position:relative}
-html.st-atelier .steps li{border:0;background:transparent;text-align:center;padding:0 18px;position:relative}
-html.st-atelier .steps .n{font-size:0;width:auto;height:auto;background:none;display:block;margin-bottom:14px}
-html.st-atelier .steps .n::before{counter-increment:s;content:counter(s,upper-roman);font:400 46px var(--hfont);color:var(--actx);display:inline-block;background:var(--bg);padding:0 16px}
-@media (min-width:760px){html.st-atelier .steps::before{content:"";position:absolute;left:8%;right:8%;top:30px;border-top:1px solid var(--line)}}
-html.st-atelier .s-about{padding:0;background:var(--band)}
-html.st-atelier .s-about .wrap{max-width:none;padding:0}
-@media (min-width:860px){html.st-atelier .s-about .aboutwrap.hasimg{grid-template-columns:1fr 1fr;gap:0;align-items:stretch}
- html.st-atelier .s-about .aimg{max-width:none;aspect-ratio:auto;min-height:620px;border-radius:0}
- html.st-atelier .s-about .aboutteaser{padding:80px clamp(30px,6vw,96px);align-self:center;max-width:620px}}
-html.st-atelier .s-about .aboutteaser{padding:40px 22px;font-size:18px}
-html.st-atelier .rev{border:0;background:transparent;text-align:center;align-items:center}
-html.st-atelier .rev p{font:italic 400 22px/1.45 var(--hfont)}
-html.st-atelier .stars{color:var(--actx);letter-spacing:.3em}
-html.st-atelier .ctaband{background:#1d1916;color:#f7f3ee;padding:96px 0}
-html.st-atelier .ctaband h2{font-size:clamp(36px,5vw,60px);font-weight:400}
-html.st-atelier .ctaband .muted{color:#d9cfc2}
-html.st-atelier .ctaband .eyebrow{color:#d8c3a5}
-html.st-atelier .ctaband .btn{background:transparent;color:#fff;border-color:#fff}
-html.st-atelier .signup{background:var(--bg)}
-
 /* ---------- 2. NOIR BAKEHOUSE (midnight): dark chocolate, script name, stamp-edged photos ---------- */
 html.st-midnight{--muted:#cdbcac;--line:#ffffff1f;--card:#271c18;--band:#241a16;--band2:#2e221d;--footbg:#0f0a08}
 html.st-midnight body{background:linear-gradient(rgba(29,21,18,.95),rgba(29,21,18,.95)),@svg(doodle) 0 0/240px 240px,#1d1512}
@@ -491,9 +424,6 @@ html.st-linen .ctaband h2{font-size:clamp(36px,5vw,60px)}
  html.pl-sunburst .hero .mosaic button:nth-child(2),html.pl-sunburst .hero .mosaic button:nth-child(3){width:20vw;margin:0 -20px;transform:translateY(24px)}
  /* long shop names: smaller letters and room for 3 lines instead of cutting off with … */
  html.st-candy .top .brand{font-size:19px}
- html.pl-atelier .top .brand{font-size:15px;letter-spacing:.04em}
- html.st-candy .top .brand span,html.pl-atelier .top .brand span{-webkit-line-clamp:3}
- html.pl-atelier .hero{min-height:560px}
  html.pl-farmhouse.he-stack .brand{font-size:15px;letter-spacing:.1em;padding:8px 14px;outline-offset:3px}
  html.st-lavender .tiles{grid-template-columns:1fr}
  html.st-lavender .tile{grid-template-columns:38% 1fr}}
