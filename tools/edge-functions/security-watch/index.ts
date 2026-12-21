@@ -1,6 +1,6 @@
 // security-watch: run by the database scheduler.
 //  {"kind":"signins"} every 10 minutes: emails an account holder when their account signs in on a new device.
-//  {"kind":"weekly"} once a week: emails support@ only if the security scan finds something new.
+//  {"kind":"weekly"} every morning since Dec 22, 2026 (owner: run with the daily health check; the kind name stays for the cron job): emails support@ only if the security scan finds something new.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { dcbMail, dcbRows } from "./dcb.ts";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     if (r.error) return Response.json({ ok: false, error: r.error.message }, { status: 500 });
     const d: any = r.data || {}; const items: string[] = d.new || [];
     if (items.length) {
-      await send("support@dreamcakebuilder.com", "Dream Cake Builder: new security finding", dcbMail({ kicker: "Weekly Security Check", title: "Something New to Look At", body: `<p style="margin:0 0 10px">This week's check found something that wasn't there last week:</p><ul style="margin:0;padding-left:18px">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p style="margin:12px 0 0">It may be on purpose. Ask Claude to look at it ("check the security warning").</p>`, help: false, foot: "Dream Cake Builder · Weekly security check" }), "Weekly security check found:\n" + items.join("\n"));
+      await send("support@dreamcakebuilder.com", "Dream Cake Builder: new security finding", dcbMail({ kicker: "Daily Security Check", title: "Something New to Look At", body: `<p style="margin:0 0 10px">Today's check found something that wasn't there at the last check:</p><ul style="margin:0;padding-left:18px">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul><p style="margin:12px 0 0">It may be on purpose. Ask Claude to look at it ("check the security warning").</p>`, help: false, foot: "Dream Cake Builder · Daily security check" }), "Daily security check found:\n" + items.join("\n"));
     }
     return Response.json({ ok: true, ...d });
   }
