@@ -8118,7 +8118,7 @@ function custInsights(c,st){const live=st.os.filter(o=>o.status!=="Cancelled"&&o
 /* ---------- Shopping trip ---------- */
 const AISLES=[["Dairy & Eggs",/butter|milk|cream|egg|yogh?urt|cheese|buttermilk|sour cream|mascarpone/i],["Produce",/lemon|lime|orange|berr|banana|apple|carrot|fruit|zest|mint|pumpkin|coconut(?! milk)/i],["Chocolate & Sweets",/chocolate|cocoa|candy|caramel|sprinkle|nutella|biscoff|oreo|marshmallow|ganache/i],["Decorating",/fondant|gum ?paste|modelling|modeling|food colou?r|gel colou?r|edible|luster|lustre|glitter|isomalt|wafer paper|piping|topper|tylose|cmc/i],["Packaging",/box|board|drum|dowel|straw|ribbon|bag|card|liner|cup(?:cake)? ?case|label|wrap/i],["Baking Aisle",/flour|sugar|baking|soda|powder|vanilla|extract|salt|yeast|oil|syrup|honey|almond|nut|oat|corn ?starch|cornflour|gelatin|meringue|spice|cinnamon|nutmeg|ginger|essence|molasses|shortening|crisco/i]];
 // Names that would land in the wrong aisle by one of their words.
-const AISLE_FIX=[["Decorating",/food colou?r|gel colou?r|buttercream (?:mix|powder)|piping/i],["Baking Aisle",/extract|essence|emulsion|cream of tartar|(?:peanut|almond|cookie|nut) butter|coconut (?:oil|milk)|(?:milk|buttermilk|egg white|meringue) powder|(?:powdered|evaporated|condensed) \w*|jam|preserves|curd mix|cake mix/i]];
+const AISLE_FIX=[["Decorating",/food colou?r|gel colou?r|buttercream (?:mix|powder)|piping/i],["Baking Aisle",/pudding|filling|(?:vegetable|canola) oil|extract|essence|emulsion|cream of tartar|(?:peanut|almond|cookie|nut) butter|coconut (?:oil|milk)|(?:milk|buttermilk|egg white|meringue) powder|(?:powdered|evaporated|condensed) \w*|jam|preserves|curd mix|cake mix/i]];
 const aisleOf=n=>{for(const[a,re] of AISLE_FIX)if(re.test(n||""))return a;for(const[a,re] of AISLES)if(re.test(n||""))return a;return"Everything Else"};
 // Ticks survive a refresh in the store, for three days.
 const SHOP={by:"aisle",got:new Set((()=>{try{const g=JSON.parse(localStorage.getItem("dcb-shop-got")||"null");return g&&Date.now()-g.at<3*864e5?g.ids:[]}catch{return[]}})())};
@@ -8126,7 +8126,7 @@ const shopKeep=()=>{try{localStorage.setItem("dcb-shop-got",JSON.stringify({at:D
 // What to buy: a hair over a full pack isn't another pack, and an amount we can't convert (cups of something sold by the pound) is shown, never called "enough".
 function shopQty(x){const have=+x.g.onHand||0,short=x.amt-have,buy=short>Math.max(1e-6,x.amt*.001)?short:0,q=v=>v<10?(+v.toFixed(2)).toString():Math.round(v).toLocaleString(),packs=+x.g.packSize&&buy?Math.max(1,Math.ceil(buy/(+x.g.packSize)-.002)):0;
  const odd=Object.entries(x.other||{}).map(([u,n])=>`${q(n)} ${u}`).join(" + ");
- return{buy,q,odd,need:buy>0||!!odd,txt:[buy?`${q(buy)} ${x.g.unit}${packs?` · ${packs} pack${packs===1?"":"s"}`:""}`:"",odd?`${odd} (sold by ${x.g.unit})`:""].filter(Boolean).join(" + ")||"Have enough"}}
+ return{buy,q,odd,need:buy>0||!!odd,txt:[buy?x.g.unit==="each"&&+x.g.packSize===1?q(buy):`${q(buy)} ${x.g.unit}${packs?` · ${packs} pack${packs===1?"":"s"}`:""}`:"",odd?`${odd} (sold by ${x.g.unit})`:""].filter(Boolean).join(" + ")||"Have enough"}}
 // Finished cakes don't need groceries.
 const shopOrders=()=>bakeOrders().filter(o=>o.status!=="Ready");
 function shopRecipes(list){const by={};list.forEach(o=>o.items.forEach(it=>itemRecipes(it).forEach(r=>{const rec=S.recipes.find(x=>x.id===r.id);if(!rec)return;const key=[rec.id,r.fl,r.fi].join("|"),b=by[key]=by[key]||{rec,fl:r.fl||"",fi:r.fi||"",batches:0,orders:new Set()};b.batches+=(+r.batches||0)*(+it.qty||1);b.orders.add("#"+o.no)})));return Object.values(by).sort((a,b)=>a.rec.name.localeCompare(b.rec.name)||a.fl.localeCompare(b.fl))}
@@ -8141,8 +8141,19 @@ function shopOpen(){const list=shopOrders(),items=shoppingList(list).map(x=>({..
  <div id="shopList">${body||`<p class="hint">${items.length?"Nothing to buy.":list.length?"Pick a size on each cake, and name a recipe for that size, like 8&quot; Cake.":"Booked orders show here. Quotes are left off until they book."}</p>`}${SHOP.by==="aisle"&&enough.length?`<p class="note" style="margin:10px 0 0">Already have enough: ${esc(enough.map(x=>x.g.name).join(", "))}</p>`:""}</div></div>
  <div class="dfoot"><button class="btn" data-a="shopCopy">${navigator.share?"Share":"Copy"} List</button><button class="btn primary" data-a="shopPrint">Print</button></div>`;
  $("dialog").classList.remove("wide");$("modal").classList.add("on")}
-function shopText(){const need=shoppingList(shopOrders()).map(x=>({...x,...shopQty(x)})).filter(x=>x.need&&!SHOP.got.has(x.g.id)),g={};need.forEach(x=>(g[aisleOf(x.g.name)]=g[aisleOf(x.g.name)]||[]).push(x));
- return `Shopping list${S.settings.biz?" · "+S.settings.biz:""}\n`+[...AISLES.map(a=>a[0]),"Everything Else"].filter(a=>g[a]).map(a=>`\n${a}\n`+g[a].map(x=>`☐ ${x.g.name}: ${x.txt}${flavorTxt(x)?`\n     ${flavorTxt(x)}`:""}`).join("\n")).join("\n")}
+// The shared list reads in a notes app: one line for each thing to grab, the number first, in the order you walk the store.
+function shopLines(x){const g=x.g,name=String(g.name||"").replace(/\s*\([^)]*\)/g,"").trim(),size=+g.packSize||0,unit=v=>g.unit==="cup"&&v>1?"cups":g.unit;
+ if(x.odd)return[`☐ ${name}: ${x.txt}`];
+ const fl=Object.keys(x.by||{}),split=fl.some(Boolean)&&size<=1&&Math.abs(x.buy-x.amt)<1e-6&&g.unit==="each";
+ if(split)return fl.sort().map(f=>`☐ ${x.q(x.by[f])} × ${name}${f?` · ${f}`:""}`);
+ const more=flavorTxt(x)?[`     ${flavorTxt(x)}`]:[];
+ if(g.unit==="each"&&size===12)return[`☐ ${Math.ceil(x.buy/12-.002)} dozen ${name}`,...more];
+ if(size>1)return[`☐ ${Math.max(1,Math.ceil(x.buy/size-.002))} × ${name} (need ${x.q(x.buy)} ${g.unit==="each"?"":unit(x.buy)})`.replace(" )",")"),...more];
+ return[g.unit==="each"?`☐ ${x.q(x.buy)} × ${name}`:`☐ ${x.q(x.buy)} ${unit(x.buy)} ${name}`,...more]}
+function shopText(){const list=shopOrders(),need=shoppingList(list).map(x=>({...x,...shopQty(x)})).filter(x=>x.need&&!SHOP.got.has(x.g.id)),names=[...AISLES.map(a=>a[0]),"Everything Else"];
+ need.sort((a,b)=>names.indexOf(aisleOf(a.g.name))-names.indexOf(aisleOf(b.g.name))||a.g.name.localeCompare(b.g.name));
+ const day=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+ return[`SHOPPING LIST${S.settings.biz?" · "+S.settings.biz:""}`,list.length?"For "+list.map(o=>`#${o.no} (${day(o.date)})`).join(", "):"","",...need.flatMap(shopLines)].filter((l,i)=>l||i===2).join("\n")}
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.shop)return;SHOP.got[el.checked?"add":"delete"](el.dataset.shop);shopKeep();const sc=$("dialog").querySelector(".dbody").scrollTop;shopOpen();$("dialog").querySelector(".dbody").scrollTop=sc});
 
 /* ---------- Delivery day ---------- */
