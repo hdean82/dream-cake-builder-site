@@ -8764,8 +8764,8 @@ function shopNeed(list){const names=[...AISLES.map(a=>a[0]),"Everything Else"],r
  return{items,need:items.filter(x=>x.need).sort((a,b)=>names.indexOf(aisleOf(a.g.name))-names.indexOf(aisleOf(b.g.name))||a.g.name.localeCompare(b.g.name))}}
 // One tickable row for each thing to grab.
 function shopRows(need){const rows=[];need.forEach(x=>{const at=rows.length;shopLines(x).forEach(l=>{if(l.startsWith("☐ "))rows.push({key:x.g.id+"|"+l.slice(2),aisle:aisleOf(x.g.name),text:l.slice(2),notes:[]});else rows[rows.length-1].notes.push(l.trim())});
- // Shows the list checked the shelf: "Need 3 lb · You Have 1 lb" (owner, Dec 21).
- const have=Math.max(0,(+x.g.onHand||0)-(x.res||0)),u=x.g.unit&&x.g.unit!=="each"?" "+x.g.unit:"";if(have>0&&rows[at]&&x.q)rows[at].notes.unshift(`Need ${x.q(x.amt)}${u} · You Have ${x.q(have)}${u}`)});return rows}
+ // Shows the list checked the shelf, short: "1 lb in Stock" (owner, Dec 21: "Just in stock").
+ const have=Math.max(0,(+x.g.onHand||0)-(x.res||0)),u=x.g.unit&&x.g.unit!=="each"?" "+x.g.unit:"";if(have>0&&rows[at]&&x.q)rows[at].notes.unshift(`${x.q(have)}${u} in Stock`)});return rows}
 let SHOP_SURE=false;
 // By Store (owner, Dec 21): each thing goes under the store where it costs least for the amount needed, with a rough total per store. Same check-off keys as Check Off.
 // "$" on a shopping row: save this store's price while you're at the store (owner said yes, Dec 21). One button per ingredient.
@@ -8969,9 +8969,10 @@ function shopUndo(){const ids=(S.shopLast&&S.shopLast.ids)||[],add=(S.shopLast&&
 // The shared list reads in a notes app: one line for each thing to grab, the number first, in the order you walk the store.
 function shopLines(x){const g=x.g,name=String(g.name||"").replace(/\s*\([^)]*\)/g,"").trim(),size=+g.packSize||0,unit=v=>g.unit==="cup"&&v>1?"cups":g.unit;
  if(x.odd)return[`☐ ${name}: ${x.txt}`];
- const fl=Object.keys(x.by||{}),split=fl.some(Boolean)&&size<=1&&Math.abs(x.buy-x.amt)<1e-6&&g.unit==="each";
+ const fl=Object.keys(x.by||{}),split=fl.some(Boolean)&&!g.flavorOf&&size<=1&&Math.abs(x.buy-x.amt)<1e-6&&g.unit==="each";
  if(split)return fl.sort().map(f=>`☐ ${x.q(x.by[f])} × ${name}${f?` · ${f}`:""}`);
- const more=flavorTxt(x)?[`     ${flavorTxt(x)}`]:[];
+ // A flavor's own box (flavorOf) already says its flavor in its name, so it gets no flavor line (owner, Dec 21: "All this text not needed").
+ const more=flavorTxt(x)&&!g.flavorOf?[`     ${flavorTxt(x)}`]:[];
  if(g.unit==="each"&&size===12)return[`☐ ${Math.ceil(x.buy/12-.002)} dozen ${name}`,...more];
  if(size>1)return[`☐ ${Math.max(1,Math.ceil(x.buy/size-.002))} × ${name} (need ${x.q(x.buy)} ${g.unit==="each"?"":unit(x.buy)})`.replace(" )",")"),...more];
  return[g.unit==="each"?`☐ ${x.q(x.buy)} × ${name}`:`☐ ${x.q(x.buy)} ${unit(x.buy)} ${name}`,...more]}
