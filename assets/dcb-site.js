@@ -349,6 +349,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
   async function rpc(fn) { const t = await token(); if (!t) throw new Error('signin'); const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) throw new Error('failed'); const tx = await r.text(); return tx ? JSON.parse(tx) : null; }
   const IC = {
     request: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
+    stock: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
     approved: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 10"/>',
     declined: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
     changes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
@@ -358,7 +359,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
     update: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/>',
     tip: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
   };
-  const KL = { paid: 'Payment received', reply: 'Customer reply', request: 'Cake request', approved: 'Approved', declined: 'Declined', changes: 'Changes asked', message: 'From Dream Cake Builder', update: 'What’s new', tip: 'Tip' };
+  const KL = { paid: 'Payment received', reply: 'Customer reply', request: 'Cake request', approved: 'Approved', declined: 'Declined', changes: 'Changes asked', message: 'From Dream Cake Builder', update: 'What’s new', tip: 'Tip', stock: 'Running Low' };
   const ago = d => { const s = (Date.now() - new Date(d)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' hr ago'; if (s < 604800) return Math.floor(s / 86400) + (s < 172800 ? ' day ago' : ' days ago'); return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   let D = null, wrap = null, timer = null;
   function css() {
@@ -762,7 +763,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/free-trial', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=128'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=129'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=2'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
