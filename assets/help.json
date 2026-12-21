@@ -1907,6 +1907,28 @@
     "3d print topper",
     "acrylic topper"
    ]
+  },
+  {
+   "id": "customer-info-update",
+   "q": "Can Customers Update Their Own Phone, Email or Address?",
+   "a": "Yes. On their orders page (the link in your emails) customers can tap Request a Change to My Info and send a new name, phone, email or address. Nothing changes by itself: your bell shows Info Update and Today shows a Customer Info Updates card with old and new side by side. Tap Accept to update their customer details, or Dismiss to skip it. Any note they add goes into the customer's notes.",
+   "go": {
+    "label": "Open Today",
+    "href": "/shop#today"
+   },
+   "cat": "customers",
+   "kw": "change address phone email update details customer info portal"
+  },
+  {
+   "id": "holidays",
+   "q": "Does My Calendar Show Holidays?",
+   "a": "Yes. Both calendars show the big US holidays with a small icon and name (New Year's, Valentine's, Easter, Mother's Day, Father's Day, July 4th, Halloween, Thanksgiving, Christmas and more). About three weeks before a big one, Today shows a Holiday Hours card if you haven't blocked any days around it: tap Set My Holiday Hours to block off days, or I'm Open as Usual to hide the reminder for that holiday.",
+   "go": {
+    "label": "Open the Calendar",
+    "href": "/shop#calendar"
+   },
+   "cat": "kitchen",
+   "kw": "holiday christmas thanksgiving easter valentines closed hours"
   }
  ]
 }

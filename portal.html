@@ -37,12 +37,19 @@ h1.hi{font-family:Fraunces,Georgia,serif;font-size:24px;margin:18px 2px 2px}
 .pfoot{margin:16px 2px 0;display:flex;gap:8px;flex-wrap:wrap}
 .pfoot a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink);text-decoration:none;background:#fff}
 .note{color:var(--muted);font-size:13px}
+.pinfo{margin:14px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.pinfo h2{font-family:Fraunces,Georgia,serif;font-size:18px;margin:0 0 2px}.pinfo .note{margin:0 0 10px}
+.pigrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pigrid .w{grid-column:1/-1}.pigrid.three{grid-template-columns:1.4fr .8fr .8fr}
+.pinfo label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.pinfo input,.pinfo textarea{font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
+.pibtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pibtns button,.pfoot button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:#fff;color:var(--ink);cursor:pointer}.pibtns .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.pierr{color:#b3261e;font-size:13.5px;margin:8px 0 0}.piok{color:#22703c;font-weight:600}
+@media(max-width:420px){.pigrid.three{grid-template-columns:1fr 1fr}.pigrid.three .c{grid-column:1/-1}}
 </style>
 </head>
 <body class="custpage">
 <main class="band"><div class="p-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
-<script src="assets/dcb-site.js?v=m154" defer></script>
+<script src="assets/dcb-site.js?v=m155" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -84,8 +91,25 @@ function draw(P){
  <h1 class="hi">Hi ${esc(P.first||'there')}!</h1><p class="lead">Everything ${esc(P.biz||'your cake artist')} has sent you is here. Bookmark this page to check back anytime.</p>
  ${up.length?up.map(card).join(''):(past.length?'':`<div class="empty">Nothing here yet. Your quotes and invoices will show up as soon as they're sent.</div>`)}
  ${past.length?`<h2 style="font-size:15px;margin:16px 2px 8px;color:var(--muted)">Past Orders</h2>${past.map(card).join('')}`:''}
- ${contact?`<div class="pfoot">${contact}</div>`:''}`;
+ ${contact?`<div class="pfoot">${contact}</div>`:''}
+ <div id="pinfo"><div class="pfoot"><button type="button" id="piOpen">✎ Request a Change to My Info</button></div></div>`;
+ $('piOpen').onclick=infoForm;
 }
+/* Customers ask for a change to their details (owner, Dec 21). Nothing changes until the cake artist accepts it in Orders. */
+function infoForm(){const box=$('pinfo'),f=(id,l,ty,ac,cls)=>`<label${cls?` class="${cls}"`:''}>${l}<input id="${id}" type="${ty||'text'}" autocomplete="${ac||'off'}" maxlength="${id==='pi-email'?160:id==='pi-addr'?200:60}"></label>`;
+ box.innerHTML=`<div class="pinfo"><h2>Update My Info</h2><p class="note">Only fill in what changed. Your cake artist checks it before anything is updated.</p>
+ <div class="pigrid">${f('pi-first','First Name','text','given-name')}${f('pi-last','Last Name','text','family-name')}${f('pi-phone','Phone','tel','tel')}${f('pi-email','Email','email','email')}${f('pi-addr','Street Address','text','street-address','w')}</div>
+ <div class="pigrid three" style="margin-top:10px">${f('pi-city','City','text','address-level2','c')}${f('pi-state','State','text','address-level1')}${f('pi-zip','ZIP','text','postal-code')}</div>
+ <label style="margin-top:10px">Anything Else? <span>(Optional)</span><textarea id="pi-note" rows="2" maxlength="500"></textarea></label>
+ <p class="pierr" id="pi-err" hidden></p><div class="pibtns"><button type="button" class="go" id="piSend">Send to My Cake Artist</button><button type="button" id="piCancel">Cancel</button></div></div>`;
+ $('piCancel').onclick=()=>{box.innerHTML=`<div class="pfoot"><button type="button" id="piOpen">✎ Request a Change to My Info</button></div>`;$('piOpen').onclick=infoForm};
+ $('piSend').onclick=async()=>{const v=id=>($(id).value||'').trim(),p={first:v('pi-first'),last:v('pi-last'),phone:v('pi-phone'),email:v('pi-email'),address:v('pi-addr'),city:v('pi-city'),state:v('pi-state'),zip:v('pi-zip'),note:v('pi-note')},err=$('pi-err'),b=$('piSend');
+  if(!Object.values(p).some(Boolean)){err.textContent='Fill in what changed.';err.hidden=false;return}
+  b.disabled=true;b.textContent='Sending…';err.hidden=true;
+  try{const r=await fetch(`${SB}/rest/v1/rpc/shop_portal_change`,{method:'POST',headers:H,body:JSON.stringify({p_token:token,p}),signal:AbortSignal.timeout(15000)});const j=await r.json().catch(()=>null);
+   if(!r.ok||!j)throw 0;if(!j.ok){err.textContent=j.error||'That didn’t send. Please try again.';err.hidden=false;b.disabled=false;b.textContent='Send to My Cake Artist';return}
+   box.innerHTML=`<div class="pinfo"><p class="piok" style="margin:0">✓ Sent. Your cake artist will update your details.</p></div>`}
+  catch{err.textContent='That didn’t send. Please check your connection and try again.';err.hidden=false;b.disabled=false;b.textContent='Send to My Cake Artist'}}}
 // Back after a while: show the latest.
 let AWAY=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)AWAY=Date.now();else if(AWAY&&Date.now()-AWAY>6e5)location.reload()});
 (async()=>{
