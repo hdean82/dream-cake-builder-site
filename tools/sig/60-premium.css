@@ -153,41 +153,6 @@ html.st-hearth .rev p{font:italic 500 21px/1.4 var(--hfont)}
 html.st-hearth .ctaband{background:var(--bg);border-top:3px double var(--rule);border-bottom:3px double var(--rule)}
 html.st-hearth .ctaband h2{font-size:clamp(40px,6vw,72px)}
 
-/* ---------- 7. FARMHOUSE FRAMED (farmhouse): framed name box over a wide photo, sage menu bar ---------- */
-html.st-farmhouse h1,html.st-farmhouse h2{text-transform:uppercase;letter-spacing:.06em;font-weight:500}
-html.st-farmhouse .eyebrow{font-family:var(--sfont);text-transform:none;letter-spacing:0;font-size:32px;font-weight:400;color:var(--actx);line-height:1}
-html.st-farmhouse .btn{text-transform:uppercase;letter-spacing:.14em;font-size:13px}
-html.st-farmhouse .head{flex-direction:column;align-items:center;text-align:center}
-html.st-farmhouse .head>div{align-items:center}
-html.st-farmhouse .top{background:var(--bg)}
-html.pl-farmhouse.he-stack .brand{border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:12px 28px;margin:10px auto 6px;flex:0 1 auto;text-transform:uppercase;letter-spacing:.16em;font-weight:500;font-size:24px}
-@media (min-width:860px){html.pl-farmhouse.he-stack .top nav{background:var(--accent);margin-top:8px;padding:4px 0;border:0;box-shadow:0 0 0 100vmax var(--accent);clip-path:inset(0 -100vmax)}
- html.pl-farmhouse.he-stack .top nav a,html.pl-farmhouse.he-stack .top nav .ddb{color:#fff!important;text-transform:uppercase;letter-spacing:.16em;font-size:12.5px;border-bottom-color:transparent!important}
- html.pl-farmhouse.he-stack .top nav .ddm a{color:var(--ink)!important}}
-html.pl-farmhouse .hero{position:relative;padding:0;min-height:min(78vh,680px);display:flex;align-items:center}
-html.pl-farmhouse .hero .mosaic{position:absolute;inset:0;display:block;aspect-ratio:auto;max-height:none}
-html.pl-farmhouse .hero .mosaic button{position:absolute;inset:0;border-radius:0;cursor:default}
-html.pl-farmhouse .hero .mosaic button:not(:first-child){display:none}
-html.pl-farmhouse .hero .wrap{position:static;display:flex;justify-content:center;width:100%;padding-top:50px;padding-bottom:50px}
-html.pl-farmhouse .hero .txt{position:relative;z-index:2;background:color-mix(in srgb,var(--bg) 95%,transparent);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-12px;padding:46px clamp(26px,5vw,64px);text-align:center;align-items:center;max-width:640px;box-shadow:0 30px 60px -30px #0006}
-html.pl-farmhouse .hero h1{font-size:clamp(34px,5.4vw,64px)}
-html.pl-farmhouse .hero .lead{margin:0 auto;text-align:center}
-html.pl-farmhouse .hero .btns{justify-content:center}
-html.st-farmhouse .tiles{gap:22px}
-@media (min-width:860px){html.st-farmhouse .tiles{grid-template-columns:repeat(4,1fr)}}
-html.st-farmhouse .tile{background:#fff;padding:14px;border:1px solid var(--line);text-align:center;align-items:center}
-html.st-farmhouse .tile .ph{border-radius:0;outline:1px solid #ffffffcc;outline-offset:-10px;width:100%}
-html.st-farmhouse .tile b{text-transform:uppercase;letter-spacing:.1em;font-size:16px;font-family:var(--font);font-weight:600}
-html.st-farmhouse .plancard,html.st-farmhouse .steps li{background:#fff;border:1px solid var(--line);text-align:center;align-items:center;padding-top:44px;position:relative;margin-top:30px;overflow:visible}
-html.st-farmhouse .plancard::before{content:"✦";position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;box-shadow:0 0 0 5px var(--bg)}
-html.st-farmhouse .steps .n{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--bg)}
-html.st-farmhouse .plancard b,html.st-farmhouse .steps b{text-transform:uppercase;letter-spacing:.08em;font-size:18px}
-html.st-farmhouse .s-about .aimg{border-radius:50%;aspect-ratio:1/1;outline:1px solid var(--ink);outline-offset:10px}
-html.st-farmhouse .s-faq{background:#2f2f2d;color:#f3f0ea}
-html.st-farmhouse .s-faq h2,html.st-farmhouse .s-faq summary{color:#f3f0ea}
-html.st-farmhouse .s-faq .eyebrow{color:#c8d3bb}html.st-farmhouse .s-faq .ans{color:#dad5cb}
-html.st-farmhouse .ctaband{background:var(--band)}
-html.st-farmhouse .ctaband .wrap{border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-10px;padding:50px 24px;max-width:760px;background:var(--bg)}
 
 /* ---------- 8. BENTO BOX (mocha): the welcome is a grid of tiles, every section a rounded panel ---------- */
 html.st-mocha .top{background:transparent;border:0;backdrop-filter:none;padding-top:12px}
@@ -337,6 +302,5 @@ html.st-linen .ctaband h2{font-size:clamp(36px,5vw,60px)}
  html.pl-sunburst .hero .mosaic button:nth-child(1){width:46vw}
  html.pl-sunburst .hero .mosaic button:nth-child(2),html.pl-sunburst .hero .mosaic button:nth-child(3){width:20vw;margin:0 -20px;transform:translateY(24px)}
  /* long shop names: smaller letters and room for 3 lines instead of cutting off with … */
- html.pl-farmhouse.he-stack .brand{font-size:15px;letter-spacing:.1em;padding:8px 14px;outline-offset:3px}
  html.st-lavender .tiles{grid-template-columns:1fr}
  html.st-lavender .tile{grid-template-columns:38% 1fr}}
