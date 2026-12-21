@@ -859,6 +859,22 @@
    "cat": "kitchen"
   },
   {
+   "id": "stock",
+   "q": "How Do I Add or Check My Stock?",
+   "a": "Open the menu, tap Kitchen, then Recipe Box, and pick the Stock & Allergens tab. Each ingredient has On Hand (how much is on your shelf, in the same unit as its price) and Low At. Anything at or under Low At gets a Low tag, the tab shows how many are low, and Today lists them in a Running Low card (open More near the bottom of Today). Your shopping list takes what's on hand into account, so you only buy what's missing. To keep it up to date by itself, turn on Add What I Buy to My Stock at the bottom of the Shopping screen: Shopping Complete adds what you bought (whole packs) and Undo takes it back off, and a cake marked Ready or Picked Up uses up what its recipes need. The Check My Stock link there opens the stock tab.",
+   "go": {
+    "label": "Open Recipe Box",
+    "href": "/shop#recipes"
+   },
+   "cat": "kitchen",
+   "kw": [
+    "stock",
+    "on hand",
+    "inventory",
+    "running low"
+   ]
+  },
+  {
    "id": "scan-barcode",
    "q": "Can I Scan Barcodes to Add Ingredients and Prices?",
    "a": "Yes. Tap Scan a Barcode in Recipe Box > Ingredient Prices, or Scan at the bottom of the Shopping screen, then Take a Photo of the Barcode (or type the number under the bars). A new barcode is looked up in Open Food Facts, a free product list: the name, package size, what's inside and allergens fill in for you, so check them against the package, add the store and price, and tap Add Ingredient. Or open It's an Ingredient I Already Have to link it to one you have. After that, scanning it again goes straight to Save a Price, so updating a price at the store is one scan and one number. Barcodes don't hold prices, so you type the price once per store. Not every product is in the list, especially store brands: fill those in once and the barcode remembers them. To unlink one, open the ingredient's store fold and tap Forget Barcode. In Recipe Box, tap Save when you're done.",
