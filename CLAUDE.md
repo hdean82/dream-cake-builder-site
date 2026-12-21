@@ -53,6 +53,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Handoff (Update Each Session)
+- DEC 20, PREP TOTALS SIMPLIFIED (owner: way too complicated; does batter equal the box?): the Bake Sheet side is What to Bake (bakeLines: one line per matching cake with flavor and filling), Cake Mixes counted from the artist's own recipes (mixCount; the 5-cups-per-mix estimate only shows when no recipe has a mix, since her 8" takes 3 and the estimate said 2), buttercream estimate, and a Take It Shopping button (the ingredient list is no longer repeated there). Production side shows Cake Mixes the same way.
 - DEC 20, TOOLBOX SHORTCUTS (owner: link the Artist Toolbox to the shopping list and reports): kitHtml starts with Job Sheet, Shopping List, Prep & Bake and All Reports (.kitgo). help.json artist-toolbox (g100, piper-help v121, dcb-site m146). Checked headless only.
 - DEC 20, JOB SHEET PICTURES (owner: not showing): jobHtml used the stored sb: path as the picture address; it now uses imgTag like everywhere else (signs the link and fills it in). Any new place that shows order or kit pictures must use imgTag or picSrc.
 - DEC 20, PREP & BAKE SCREEN (owner said yes): shop.html#prepbake (vPrepBake), from Reports and after Shopping Complete. One card per booked order in the next 7 days with the artist's own countdown steps (o.tasks, same ticks as Prep Countdown and Kitchen Plan) and Cake Is Ready (status Ready). Shopping Complete ticks steps named "shop".
