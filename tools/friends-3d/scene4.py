@@ -27,7 +27,11 @@ for o in meshes:
                     for k,v in (('Metallic',0.0),('Roughness',0.45)):
                         for l in list(n.inputs[k].links): m.node_tree.links.remove(l)
                         n.inputs[k].default_value=v
-PINK=(0.97,0.36,0.64,1)
+import os
+# Frosting color, linear RGB. Each friend pipes her own bag color (owner, Dec 21):
+# dot 0.2122,0.6867,0.5089  rosie 0.4851,0.2747,0.8070  penny 0.9301,0.5647,0.0782
+COLS={'dot':(0.2122,0.6867,0.5089,1),'rosie':(0.4851,0.2747,0.8070,1),'penny':(0.9301,0.5647,0.0782,1)}
+PINK=tuple(float(x) for x in os.environ['FROST'].split(','))+(1,) if os.environ.get('FROST') else COLS.get(who,(0.97,0.36,0.64,1))
 def cream(glossy=False):
     m=bpy.data.materials.new('cream'); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value=PINK; b.inputs['Roughness'].default_value=0.18 if glossy else 0.38

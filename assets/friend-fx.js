@@ -8,7 +8,7 @@ function key(src){var m=/friends\/3d\/(piper|dot|rosie|penny)_(still|big)\.webp/
    then loops a squish-and-hop on it. Pictures: <k>_pipe.webp (plays once), <k>_idle.webp (loops), <k>_rest.webp (reduced motion).
    META: picture size, the friend's left/top/width inside it at rest, and how long the piping plays. */
 var META={"piper":{"w":219,"h":366,"L":35.6,"T":81.8,"W":160,"ms":4399},"dot":{"w":192,"h":388,"L":19.5,"T":77.1,"W":160,"ms":4399},"rosie":{"w":248,"h":411,"L":38.4,"T":81.0,"W":160,"ms":4399},"penny":{"w":320,"h":374,"L":139.0,"T":76.0,"W":160,"ms":4399}};
-var AV='?v=1', BASE3='/assets/friends/3d/';
+var AV='?v=2', BASE3='/assets/friends/3d/';
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);e.target.__go&&e.target.__go()}})},{rootMargin:'200px'}):null;
 function anim(img,k){
   var m=META[k], p=img.parentNode; if(!m||!p)return false;
