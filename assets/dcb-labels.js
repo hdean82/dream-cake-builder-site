@@ -75,7 +75,7 @@ const SITE={
  marble:{nm:"Marble",font:'Raleway',hfont:'Cinzel',accent:'#80632f',ink:'#26262a',bg:'#ffffff',band:'#f1f1f2',band2:'#e5e4e2'},
  vintage:{nm:"Vintage",font:'Lora',hfont:'Abril Fatface',accent:'#3f6f86',ink:'#2c3540',bg:'#fffdf8',band:'#dfeef2',band2:'#f8dfe0'},
  gingham:{nm:"Gingham Picnic",font:'Nunito',hfont:'Fredoka',accent:'#c8414b',ink:'#3b2a28',bg:'#fffaf3',band:'#fde8e6',band2:'#f9d3cf'},
- candy:{nm:"Pop Shop",font:'Poppins',hfont:'Shrikhand',accent:'#ff3d8b',ink:'#3b0f2a',bg:'#fff0f6',band:'#ffe14d',band2:'#ffd0e4'},
+ candy:{nm:"Hooray",font:'Figtree',hfont:'Bagel Fat One',accent:'#c91d0a',ink:'#4a0817',bg:'#ffa0c9',band:'#fdd239',band2:'#87cbfc'},
  sunburst:{nm:"Diner Poster",font:'Karla',hfont:'Bebas Neue',accent:'#d7263d',ink:'#2b1d16',bg:'#fff4e0',band:'#ffe3b3',band2:'#bfe3dc'},
  atelier:{nm:"Maison",font:'Instrument Sans',hfont:'Bodoni Moda',accent:'#4b0f1a',ink:'#1d0f12',bg:'#f6f4f1',band:'#e9e6e2',band2:'#dfdad4'},
  hearth:{nm:"The Journal",font:'Karla',hfont:'Bodoni Moda',accent:'#9b3b2a',ink:'#1f1a17',bg:'#f4efe6',band:'#ebe3d4',band2:'#e2d7c3'},
