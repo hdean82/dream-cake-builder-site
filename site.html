@@ -1532,9 +1532,14 @@ html.st-linen .ctaband h2{font-size:clamp(36px,5vw,60px)}
 @media (max-width:859px){
  html.pl-gingham .hero .mosaic,html.pl-midnight .hero .mosaic,html.pl-lavender .hero .mosaic{max-width:380px}
  html.pl-hearth .hero .wrap>*+*{margin-top:12px}
- html.pl-sunburst .hero .mosaic button:nth-child(2),html.pl-sunburst .hero .mosaic button:nth-child(3){margin:0 -24px}
+ html.pl-sunburst .hero .mosaic button{border-width:6px}
+ html.pl-sunburst .hero .mosaic button:nth-child(1){width:46vw}
+ html.pl-sunburst .hero .mosaic button:nth-child(2),html.pl-sunburst .hero .mosaic button:nth-child(3){width:20vw;margin:0 -20px;transform:translateY(24px)}
+ /* long shop names: smaller letters and room for 3 lines instead of cutting off with … */
+ html.st-candy .top .brand{font-size:19px}
+ html.pl-atelier .top .brand{font-size:15px;letter-spacing:.04em}
+ html.st-candy .top .brand span,html.pl-atelier .top .brand span{-webkit-line-clamp:3}
  html.pl-atelier .hero{min-height:560px}
- html.pl-atelier .top .brand{font-size:19px;letter-spacing:.06em}
  html.pl-farmhouse.he-stack .brand{font-size:15px;letter-spacing:.1em;padding:8px 14px;outline-offset:3px}
  html.st-lavender .tiles{grid-template-columns:1fr}
  html.st-lavender .tile{grid-template-columns:38% 1fr}}
