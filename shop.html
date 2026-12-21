@@ -91,6 +91,11 @@
 .festwrap.fw-mini .fwi{width:96px;top:-30px}.festwrap.fw-mini .fwi.tl{left:-16px}.festwrap.fw-mini .fwi.tr{right:-16px}.festwrap.fw-mini .fwi.bl,.festwrap.fw-mini .fwi.br{width:66px;top:auto;bottom:-16px}.festwrap.fw-mini .fwi.bl{left:-13px}.festwrap.fw-mini .fwi.br{right:-13px}
 .festwrap.wc.fw-mini{margin:32px 0 10px}
 @media(max-width:700px){.festwrap.fw-big .fwi{width:124px}.festwrap.fw-big .fwi.tl,.festwrap.fw-big .fwi.tr{top:-32px}.festwrap.fw-big .fwi.tl{left:-15px}.festwrap.fw-big .fwi.tr{right:-15px}.festwrap.fw-big .fwi.bl,.festwrap.fw-big .fwi.br{width:84px;bottom:-18px}.festwrap.fw-big .fwi.bl{left:-14px}.festwrap.fw-big .fwi.br{right:-14px}.festwrap.wc.fw-big{margin:36px 0 22px}}
+/* Paintings differ in shape: keep their real proportions (old .bl/.br sprig heights must not apply) and cap the height so tall ones stay off the weekday row. */
+.festwrap.wc .fwi.tl,.festwrap.wc .fwi.tr,.festwrap.wc .fwi.bl,.festwrap.wc .fwi.br{height:auto;object-fit:contain;object-position:left top;max-height:156px}
+.festwrap.wc .fwi.bl,.festwrap.wc .fwi.br{max-height:104px}
+.festwrap.wc.fw-mini .fwi.tl,.festwrap.wc.fw-mini .fwi.tr{max-height:70px}.festwrap.wc.fw-mini .fwi.bl,.festwrap.wc.fw-mini .fwi.br{max-height:48px}
+@media(max-width:700px){.festwrap.wc.fw-big{margin-top:46px}.festwrap.wc.fw-big .fwi.tl,.festwrap.wc.fw-big .fwi.tr{max-height:76px;top:-42px}.festwrap.wc.fw-big .fwi.bl,.festwrap.wc.fw-big .fwi.br{max-height:60px}}
 @media print{.festwrap .fwi{display:none}}
 .mhi{position:absolute;top:0;right:1px;font-size:9px;line-height:1;pointer-events:none}
 @media(max-width:700px){.chol{font-size:12px;right:2px;bottom:2px}}
