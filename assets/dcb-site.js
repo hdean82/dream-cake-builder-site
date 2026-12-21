@@ -197,7 +197,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
     if (built || document.documentElement.classList.contains('viewer') || window.top !== window) return;
     if (!(await tester())) return;
     built = true;
-    const CSS2 = '.dcb-bug{opacity:.92}.dcb-bug{border-radius:8px!important}@media(max-width:820px){html body .dcb-bug.dcb-bug{background:#c12c7e!important;color:#fff!important;border-color:#c12c7e!important;padding:7px 10px!important;gap:6px;font-size:12px!important;box-shadow:0 6px 18px -8px #4b103d99;opacity:1}}body:has(.modal.on) .dcb-bug,body:has(#modal.on) .dcb-bug,body:has(.tdwarn) .dcb-bug{display:none}body{padding-bottom:max(var(--dcb-pb,0px),56px)}';
+    const CSS2 = '.dcb-bug{opacity:.92}.dcb-bug{border-radius:8px!important}@media(max-width:820px){html body .dcb-bug.dcb-bug{background:#c12c7e!important;color:#fff!important;border-color:#c12c7e!important;padding:7px 10px!important;gap:6px;font-size:12px!important;box-shadow:0 6px 18px -8px #4b103d99;opacity:1}}body:has(.modal.on) .dcb-bug,body:has(#modal.on) .dcb-bug,body:has(.tdwarn) .dcb-bug{display:none}.dcb-bug.dcb-bug.dcb-bug{display:none!important}#nav .dcb-fbk{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 12px;border:0;border-top:1px solid #eed3e3;background:none;color:#9a1b5f;font:600 14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}.dcb-fbk-end{display:block;margin:28px auto 16px;border:0;background:none;color:#9a1b5f;font:600 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}@media print{.dcb-fbk,.dcb-fbk-end{display:none}}';
     { const s2 = document.createElement('style'); s2.textContent = CSS2; document.head.appendChild(s2); }
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     if (!document.body.dataset.betaBoard) {
@@ -206,6 +206,16 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
       b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg><span>Give Feedback</span>'; b.setAttribute('aria-label', 'Give feedback');
       document.body.appendChild(b);
       b.addEventListener('click', () => open());
+      // Feedback lives in the menus, never floating over the page (owner, Dec 20).
+      const item = (tag, cls) => { const x = document.createElement(tag); x.className = cls; x.textContent = 'Give Feedback'; if (tag === 'a') x.href = '#'; else x.type = 'button';
+        x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); document.querySelectorAll('details.menu[open]').forEach(m => m.open = false); document.body.classList.remove('navopen'); open(); }); return x; };
+      const place = () => {
+        const menus = document.querySelectorAll('.menu-panel, .dcb-menu-panel, #nav');
+        menus.forEach(m => { if (!m.querySelector('.dcb-fbk') && (m.id !== 'nav' || m.children.length)) m.insertBefore(m.id === 'nav' ? item('button', 'dcb-fbk') : item('a', 'dcb-fbk'), m.querySelector(':scope > .dcb-privm, :scope > .dcb-out')); });
+        const end = document.querySelector('.dcb-fbk-end');
+        if (!menus.length && !end) document.body.appendChild(item('button', 'dcb-fbk-end')); else if (menus.length && end) end.remove();
+      };
+      place(); let due = 0; new MutationObserver(() => { if (!due) due = requestAnimationFrame(() => { due = 0; place(); }); }).observe(document.body, { childList: true, subtree: true });
     }
     // activity trail: one note per page per visit
     try { const k = 'dcb-beta-seen:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); call('track', { page: (document.title.split(' · ')[0] || '') + ' (' + location.pathname + ')' }).catch(() => {}); } } catch (e) {}
@@ -665,7 +675,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; if (h === '' ) return 'index.html'; if (/^#/.test(h)) return 'index.html' + h; if (!/\.html(?=#|$)/.test(h) && !/^beta(#|$)/.test(h) && /^[a-z0-9-]+(#|$)/.test(h)) h = h.replace(/^([a-z0-9-]+)/, '$1.html'); return h; };
   const group = p => {
     if (p.dataset.app === '1' || p.dataset.grp === '1' || p.querySelector('.mp-sec')) return;
-    const links = [...p.children].filter(a => a.tagName === 'A' && !a.matches('.mpbeta,.dcb-out'));
+    const links = [...p.children].filter(a => a.tagName === 'A' && !a.matches('.mpbeta,.dcb-out,.dcb-fbk'));
     if (links.length < 3) return;
     const have = new Set(links.map(a => norm(a.getAttribute('href')))), onHome = /^\/(index\.html)?$/.test(location.pathname);
     const extra = PUBLIC.filter(([h]) => !have.has(h) && !(h === 'beta' && p.querySelector('.mpbeta'))).map(([h, t]) => { const a = document.createElement('a'); a.href = onHome && h.startsWith('index.html#') ? h.slice(10) : dcbClean(h); a.textContent = t; return a; });
@@ -752,7 +762,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/free-trial', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=114'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=115'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=2'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();

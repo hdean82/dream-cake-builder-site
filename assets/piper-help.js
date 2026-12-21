@@ -318,7 +318,7 @@ body:has(.modal.on) .pph-greet{display:none}
       if (top) { const bell = top.parentNode.querySelector('.dcb-bell') || top.querySelector('.dcb-bell'); if (bell && bell.parentNode) { if (b.nextSibling !== bell) bell.parentNode.insertBefore(b, bell); } else if (b.parentNode !== top) top.appendChild(b); b.classList.add('dockd'); document.body.classList.add('pph-top'); }
       else if (b.classList.contains('dockd')) { b.classList.remove('dockd'); document.body.classList.remove('pph-top'); if (!b.classList.contains('dock')) document.body.appendChild(b); } };
     dock(); window.addEventListener('resize', dock); setTimeout(dock, 1500);
-    const lift = () => b.classList.toggle('up', !!document.querySelector('.dcb-bug'));
+    const lift = () => b.classList.toggle('up', false);
     lift(); window.addEventListener('dcb-beta-ready', lift); setTimeout(lift, 2500); setTimeout(lift, 6000);
     if (location.hash !== '#piper-tour') setTimeout(greet, 3500);
   }
