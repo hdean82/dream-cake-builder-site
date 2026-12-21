@@ -56,6 +56,8 @@
 .oflow li .ofnext{display:block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c12c7e;line-height:1;margin-top:1px}.kitgo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}.kitgo .btn{justify-content:center;width:100%;min-height:40px}
 .ckm{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.ckm .btn{min-width:44px}.ckm+.hint{margin-top:0}
 .khubrows{margin:0 0 14px}.seg.khub{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 12px}.seg.khub button{justify-content:center;text-align:center}@media print{.khub{display:none!important}}
+.pbcard{padding:12px 14px}.pbcard summary{cursor:pointer;list-style:none;display:block}.pbcard summary::-webkit-details-marker{display:none}.pbcard summary>.note{display:block}.pbtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pbtop b{font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600}.pbcard summary .pbtop b::after{content:" ▾";font-family:Inter,sans-serif;font-size:12px}.pbcard[open] summary .pbtop b::after{content:" ▴"}.pbcard[open] .pbnext{display:none!important}.pbcard[open] summary{margin:0 0 8px}
+.pbitems{font-size:14px;line-height:1.5;margin:0 0 6px}.pbcard .pbsteps{margin:4px 0 8px}.pbcard .pbsteps label.shrow{border:0;border-top:1px solid #f0e0e8;border-radius:0;box-shadow:none;background:none;padding:7px 0;margin:0;min-height:40px;align-items:center}.pbcard .pbsteps .shrow .bd{display:flex;flex-direction:row;flex:1;text-align:left;justify-content:space-between;align-items:center;gap:8px}.pbsteps .shrow .bd b{font-weight:500;font-size:14px}.pbsteps .shrow .bd .note{white-space:nowrap}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orders · Dream Cake Builder</title>
@@ -5016,14 +5018,23 @@ function sideMoney(){const y=monCur.getFullYear();let inc=0,out=0,tx=0;for(let i
 
 /* ---------- Prep & Bake: the artist's own countdown steps, one checklist per cake ---------- */
 function shopStep(o,v){S.prepSteps.filter(st=>/shop/i.test(st.name)).forEach(st=>{o.tasks=o.tasks||{};o.tasks[st.id]=v})}
+let PB_OPEN=null;
+document.addEventListener("toggle",e=>{const d=e.target;if(!PB_OPEN||!d.dataset||!d.dataset.pbo)return;PB_OPEN[d.open?"add":"delete"](d.dataset.pbo)},true);
 function vPrepBake(){const today=isoD(new Date()),list=bakeOrders(),open=list.filter(o=>o.status!=="Ready"),ready=list.filter(o=>o.status==="Ready"),steps=S.prepSteps.slice().sort((a,b)=>b.days-a.days);
  const day=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+ // Each order folds to three lines, so a busy week stays short. The soonest one starts open.
+ if(!PB_OPEN)PB_OPEN=new Set(open.slice(0,1).map(o=>o.id));
  const card=o=>{const done=steps.filter(st=>o.tasks&&o.tasks[st.id]).length,items=o.items.filter(toMake),al=Array.isArray(o.allergens)?o.allergens:[];
-  return `<div class="card white pbcard"><h3 style="margin-bottom:2px">${esc(day(o.date))}${o.time?" · "+esc(t12(o.time)):""}</h3><p class="note" style="margin:0 0 8px">#${esc(o.no)} · ${esc(o.customer||"Customer")} · ${esc({Collected:"Pickup",Delivered:"Delivery",Shipped:"Ship"}[o.handoff]||"Pickup")}</p>
-  ${items.map(it=>`<div style="margin:0 0 6px"><b>${esc(itemTitle(it))}${+it.qty>1?" × "+esc(it.qty):""}</b>${itemLines(it).map(l=>`<br><span class="note">${esc(l)}</span>`).join("")}</div>`).join("")}
-  ${al.length?`<p class="knote bkal"><b>⚠ Allergy Alert, Make Without:</b> ${esc(al.join(", "))}</p>`:""}${o.prodNotes||o.notes?`<p class="knote" style="white-space:pre-wrap"><b>Notes:</b> ${esc([o.prodNotes,o.notes&&tidyNotes(o.notes)].filter(Boolean).join("\n"))}</p>`:""}
-  ${steps.length?`<p class="hint" style="margin:8px 0 6px"><b>${done} of ${steps.length} done</b></p><div class="shsec">${steps.map(st=>{const on=!!(o.tasks&&o.tasks[st.id]),due=taskDue(o,addDays(o.date,-(+st.days||0)));return `<label class="shrow notc${on?" got":""}"><input type="checkbox" data-pb="${esc(o.id)}|${esc(st.id)}"${on?" checked":""}><span class="bd"><b>${esc(st.name)}</b><span class="note"${!on&&due<today?' style="color:#a3324f"':""}>${due===today?"Today":esc(day(due))}${!on&&due<today?" · Overdue":""}</span></span></label>`}).join("")}</div>`:""}
-  ${cookButtons(o)}<button class="btn primary wide" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Ready">Cake Is Ready</button></div>`};
+  const dueOf=st=>taskDue(o,addDays(o.date,-(+st.days||0))),when=d=>d===today?"Today":d<today?"Overdue":day(d),next=steps.find(st=>!(o.tasks&&o.tasks[st.id]));
+  const time=o.time?t12(o.time).replace(/\s*(am|pm)$/i,(m,x)=>" "+x.toUpperCase()):"";
+  const note=[o.prodNotes,o.notes&&tidyNotes(o.notes)].filter(Boolean).join("\n").replace(/^Event: [^\n]*$/gm,"").trim();
+  return `<details class="card white pbcard" data-pbo="${esc(o.id)}"${PB_OPEN.has(o.id)?" open":""}><summary><span class="pbtop"><b>${esc(day(o.date))}${time?" · "+esc(time):""}</b><span class="note">${steps.length?`${done} of ${steps.length}`:""}</span></span>
+  <span class="note">${esc(o.customer||"Customer")} · ${esc({Collected:"Pickup",Delivered:"Delivery",Shipped:"Ship"}[o.handoff]||"Pickup")} · #${esc(o.no)}${al.length?' · <b style="color:#a3324f">⚠ Allergy</b>':""}</span>
+  ${next?`<span class="note pbnext"${dueOf(next)<today?' style="color:#a3324f"':""}>Next: ${esc(next.name)} · ${esc(when(dueOf(next)))}</span>`:""}</summary>
+  <div class="pbitems">${items.map(it=>`<div><b>${esc(itemTitle(it))}${+it.qty>1?" × "+esc(it.qty):""}</b>${itemLines(it).length?`<span class="note"> · ${itemLines(it).map(l=>esc(l)).join(" · ")}</span>`:""}</div>`).join("")}</div>
+  ${al.length?`<p class="knote bkal"><b>⚠ Allergy Alert, Make Without:</b> ${esc(al.join(", "))}</p>`:""}${note?`<p class="knote" style="white-space:pre-wrap"><b>Notes:</b> ${esc(note)}</p>`:""}
+  ${steps.length?`<div class="pbsteps">${steps.map(st=>{const on=!!(o.tasks&&o.tasks[st.id]),due=dueOf(st);return `<label class="shrow notc${on?" got":""}"><input type="checkbox" data-pb="${esc(o.id)}|${esc(st.id)}"${on?" checked":""}><span class="bd"><b>${esc(st.name)}</b><span class="note"${!on&&due<today?' style="color:#a3324f"':""}>${esc(on?day(due):when(due))}</span></span></label>`}).join("")}</div>`:""}
+  ${cookButtons(o)}<button class="btn primary wide" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Ready">Cake Is Ready</button></details>`};
  $("main").innerHTML=`<div class="wrap"><h1>Prep &amp; Bake</h1><p class="lead">Tap each step as you finish it.</p><div class="ltool" style="margin:0 0 12px"><select id="bakeDaysSel" aria-label="How far ahead" style="flex:0 1 170px">${[3,7,14].map(n=>`<option value="${n}"${bakeDays===n?" selected":""}>Next ${n} Days</option>`).join("")}</select></div>
  ${open.length?whatToBake():""}
  ${open.map(card).join("")||`<div class="card white"><p class="hint" style="margin:0">${ready.length?"Everything is ready. Nice work!":"Nothing to make right now. Booked orders show here."}</p></div>`}
@@ -5122,7 +5133,7 @@ function mixCount(list){const x=shoppingList(list).filter(x=>/cake ?mix/i.test(x
 const cupsTxt=v=>`${(Math.round(v*2)/2).toLocaleString()} cups`;
 function whatToBake(){const list=bakeOrders(),lines=bakeLines(list),mix=mixCount(list),t=batterTotals(list);
  const sum=t.rows.length||mix!==null?`${mix!==null?`<div class="kv" style="margin-top:10px"><span><b>Cake Mixes</b><br><span class="note">from your recipes</span></span><span><b>${mix}</b></span></div>`:`<div class="kv" style="margin-top:10px"><span><b>Cake Batter</b><br><span class="note">estimate, about ${Math.ceil(t.b/5)} box mix${Math.ceil(t.b/5)===1?"":"es"}</span></span><span><b>${cupsTxt(t.b)}</b></span></div>`}${t.rows.length?`<div class="kv"><span><b>Buttercream</b><br><span class="note">estimate</span></span><span><b>${cupsTxt(t.f)}</b></span></div>`:""}`:"";
- return `<div class="card white"><h3>What to Bake</h3><p class="hint">Next ${bakeDays} days.</p>${lines.length?lines.map(x=>`<div class="kv"><span><b>${esc(x.k)}</b>${x.sub?`<br><span class="note">${esc(x.sub)}</span>`:""}</span><span><b>× ${x.q}</b></span></div>`).join("")+sum:`<p class="hint" style="margin:0">Nothing to bake yet.</p>`}</div>`}
+ return `<div class="card white"><h3>What to Bake</h3>${lines.length?lines.map(x=>`<div class="kv"><span><b>${esc(x.k)}</b>${x.sub?`<br><span class="note">${esc(x.sub)}</span>`:""}</span><span><b>× ${x.q}</b></span></div>`).join("")+sum:`<p class="hint" style="margin:0">Nothing to bake yet.</p>`}</div>`}
 function sideBake(){const shop=shoppingList(shopOrders());return whatToBake()+(shop.length?`<div class="card white"><h3>Shopping List</h3><button class="btn sm primary wide" data-a="shopOpen">Take It Shopping</button></div>`:"")}
 
 /* ---------- Production view (week at a glance) ---------- */
