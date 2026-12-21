@@ -8,3 +8,5 @@
 
 /* Sim R2 W2, W4: long words wrap, and busy backgrounds stay behind the text */
 h1,h2,h3,.top .brand span{overflow-wrap:anywhere}html.st-whimsy .hero .txt,html.st-retro .hero .txt{background:rgba(255,255,255,.88);border-radius:8px}
+
+#formBox.fpanel{background:#fbf8f5;color:#33262a;padding:clamp(14px,3vw,30px);border-radius:var(--rs,8px)}#formBox.fpanel .muted{color:#6d5a5f}

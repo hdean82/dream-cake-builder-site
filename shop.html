@@ -1444,7 +1444,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-site.js?v=m170" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
-<script src="assets/dcb-labels.js?v=5" defer></script>
+<script src="assets/dcb-labels.js?v=6" defer></script>
 
 <script>
 {
@@ -3089,7 +3089,7 @@ async function shotUp(files){const W=siteCfg(),L=[...files].filter(f=>f.type.sta
  save();render();toast(ok===L.length?`${ok} screenshot${ok===1?"":"s"} added`:`${ok} of ${L.length} added. Try the rest again`,true)}
 // Stock photos (owner, Dec 21): for premium templates only, for the main photo and section photos, never the gallery or "Your Photo".
 // The website marks each one Stock Photo, so nobody takes it for the artist's own cake. Files: assets/stock/<id>.webp and <id>-t.webp.
-const STK_PH=[["sugar-petals","Sugar Petals"],["rose-garland","Rose Garland Wedding"],["garland-close","Rose Garland, Close Up"],["pleated-white","Pleated White Wedding"],["wildflower-relief","Wildflower Relief Wedding"],["blush-lambeth","Blush Lambeth"],["fig-chocolate","Fig and Dark Chocolate"],["chocolate-slice","Chocolate and Raspberry Slice"],["bunny-meadow","Bunny Meadow"],["old-books","Three Old Books"],["at-work","Placing a Petal"]];
+const STK_PH=[["sugar-petals","Sugar Petals"],["rose-garland","Rose Garland Wedding"],["garland-close","Rose Garland, Close Up"],["pleated-white","Pleated White Wedding"],["wildflower-relief","Wildflower Relief Wedding"],["blush-lambeth","Blush Lambeth"],["fig-chocolate","Fig and Dark Chocolate"],["chocolate-slice","Chocolate and Raspberry Slice"],["bunny-meadow","Bunny Meadow"],["old-books","Three Old Books"],["at-work","Placing a Petal"],["black-peony","Black Peony Wedding"],["emerald-glaze","Emerald Glaze"],["crimson-candles","Crimson Ruffles With Candles"],["ganache-pour","Ganache Pour"],["movie-camera","Movie Camera"],["night-baker","Baking at Night"]];
 const stkPhOn=()=>PREMIUM_STYLES.includes(siteCfg().style)&&!LITE(),stockUrl=p=>/^stock\/[a-z0-9-]{3,30}$/.test(p||"")?`/assets/${p}-t.webp`:"",stockBtn=v=>stkPhOn()?`<button type="button" class="btn sm" data-a="stkPhOpen" data-v="${esc(v)}">Stock Photos</button>`:"",noStock=(W,p)=>stockUrl(p)&&!PREMIUM_STYLES.includes(W.style)?"":p||"";
 function stkPhOpen(v){$("dialog").innerHTML=`<div class="dhead"><div><h2>Stock Photos</h2><p class="hint">Included with your premium template. Your website labels each one Stock Photo, so customers know it isn't your cake. Swap in your own when you can.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px">${STK_PH.map(([k,t])=>`<button type="button" data-a="stkPhPick" data-v="${esc(v)}" data-k="${k}" style="border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit"><img src="/assets/stock/${k}-t.webp" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px"><span style="display:block;padding-top:6px;font-size:13.5px">${t}</span></button>`).join("")}</div></div>`;$("modal").classList.add("on")}
 function stkPhPick(v,k){if(!STK_PH.some(x=>x[0]===k)||!stkPhOn())return;snap();const W=siteCfg(),p="stock/"+k;if(v==="heroImg")W.heroImg=p;else{const x=(W.blocks||[]).find(y=>y.id===v);if(!x)return;x.img=p}save();closeM();render();toast(siteDirty()?"Photo added. Tap Save to show it on your website":"Photo added to your website",true)}
@@ -3101,7 +3101,7 @@ const SITE_STYLES=[["boutique","Boutique (Blush & Gold)"],["classic","Classic (Y
 // Premium templates (Dec 21, owner: $29 each, one-time, Business only). Anyone on Business can preview one; it shows on the live website once bought (shop_private.template_ok).
 // Premium templates are redesigned one at a time (Dec 21). PREM_READY = finished, accounts with every template can use it now.
 // PREM_SALE = anyone on Business can buy it ($19); also set enabled on site_templates_premium and list it in site-templates.html (PREM_SALE there).
-const PREM_READY=["atelier"],PREM_SALE=[],premShow=k=>PREM_SALE.includes(k)||TPLS.all&&PREM_READY.includes(k),PREMIUM_STYLES=["gingham","candy","sunburst","atelier","hearth","mocha","midnight","lavender","farmhouse","linen"],TPLS={busy:false,done:false,owned:[],all:false,price:1900};
+const PREM_READY=["atelier","midnight"],PREM_SALE=[],premShow=k=>PREM_SALE.includes(k)||TPLS.all&&PREM_READY.includes(k),PREMIUM_STYLES=["gingham","candy","sunburst","atelier","hearth","mocha","midnight","lavender","farmhouse","linen"],TPLS={busy:false,done:false,owned:[],all:false,price:1900};
 const tplOwned=k=>!PREMIUM_STYLES.includes(k)||TPLS.all||TPLS.owned.includes(k);
 function tplLoad(force){if(TPLS.busy||(TPLS.done&&!force)||CLOUD.state!=="on")return Promise.resolve();TPLS.busy=true;return galBill({action:"templates"}).then(j=>{TPLS.owned=j.owned||[];TPLS.all=!!j.all;const c=(j.catalog||[])[0];if(c&&c.cents)TPLS.price=c.cents}).catch(()=>{}).finally(()=>{TPLS.busy=false;TPLS.done=true;if(route==="website")render()})}
 const tplPrice=()=>"$"+(TPLS.price/100).toFixed(TPLS.price%100?2:0);

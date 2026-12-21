@@ -7,47 +7,6 @@ html.pl{overflow-x:clip}
 html.pl .hero .eyebrow{font-family:var(--sfont);text-transform:none;letter-spacing:0}
 html.pl .sec+.sec{border-top:0}
 
-/* ---------- 2. NOIR BAKEHOUSE (midnight): dark chocolate, script name, stamp-edged photos ---------- */
-html.st-midnight{--muted:#cdbcac;--line:#ffffff1f;--card:#271c18;--band:#241a16;--band2:#2e221d;--footbg:#0f0a08}
-html.st-midnight body{background:linear-gradient(rgba(29,21,18,.95),rgba(29,21,18,.95)),@svg(doodle) 0 0/240px 240px,#1d1512}
-html.st-midnight .top{background:#140e0cee;border-bottom:1px solid #d9a06633}
-html.st-midnight .top .brand{font-family:var(--sfont);font-size:34px;font-weight:400;color:#f3e6da}
-html.st-midnight .top nav a,html.st-midnight .top .ddb{text-transform:uppercase;letter-spacing:.16em;font-size:12px}
-html.st-midnight .top nav .ddm{background:#271c18}
-html.st-midnight h2{font-weight:500}
-html.st-midnight .eyebrow{font-family:var(--sfont);text-transform:none;letter-spacing:0;font-size:30px;font-weight:400;line-height:1}
-html.st-midnight .head{flex-direction:column;align-items:center;text-align:center}
-html.st-midnight .head>div{align-items:center}
-html.st-midnight .head h2{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(22px,2.6vw,30px);font-family:var(--font);font-weight:600}
-html.st-midnight .sec{padding:74px 0;position:relative}
-html.st-midnight main>.sec:not(.hero)+.sec::before{content:"";position:absolute;top:0;left:50%;width:140px;height:10px;transform:translateX(-50%);background:var(--accent);-webkit-mask:@svg(squig) 0 0/20px 10px repeat-x;mask:@svg(squig) 0 0/20px 10px repeat-x;opacity:.7}
-html.pl-midnight .hero{padding:56px 0 80px}
-@media (min-width:860px){html.pl-midnight .hero .wrap{grid-template-columns:1.05fr 1fr;gap:40px}}
-html.pl-midnight .hero h1{font-family:var(--sfont);font-weight:400;font-size:clamp(64px,10vw,132px);line-height:.95;color:#f3e6da}
-html.pl-midnight .hero .eyebrow{font-family:var(--font);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--actx)}
-html.pl-midnight .hero .mosaic{display:block;position:relative;aspect-ratio:1/1.05;max-width:520px;width:100%;margin:0 auto}
-html.pl-midnight .hero .mosaic button{position:absolute;padding:12px;background:#f7efe6;border-radius:0;
- -webkit-mask:radial-gradient(circle 7px at 7px 7px,transparent 98%,#000) -7px -7px/18px 18px,linear-gradient(#000 0 0) content-box;mask:radial-gradient(circle 7px at 7px 7px,transparent 98%,#000) -7px -7px/18px 18px,linear-gradient(#000 0 0) content-box}
-html.pl-midnight .hero .mosaic button:nth-child(1){inset:0 12% 14% 0;transform:rotate(-3deg);z-index:2}
-html.pl-midnight .hero .mosaic button:nth-child(2){width:46%;aspect-ratio:4/5;right:0;bottom:0;transform:rotate(6deg);z-index:3}
-html.pl-midnight .hero .mosaic button:nth-child(3){display:none}
-html.pl-midnight .hero .mosaic.n1 button:nth-child(1){inset:0}
-html.st-midnight .tiles{gap:26px 20px}
-@media (min-width:860px){html.st-midnight .tiles{grid-template-columns:repeat(4,1fr)}}
-html.st-midnight .tile{align-items:center;text-align:center}
-html.st-midnight .tile .ph{padding:10px;background:#f7efe6;border-radius:0;aspect-ratio:4/5;width:100%;box-sizing:border-box;
- -webkit-mask:radial-gradient(circle 6px at 6px 6px,transparent 98%,#000) -6px -6px/15px 15px,linear-gradient(#000 0 0) content-box;mask:radial-gradient(circle 6px at 6px 6px,transparent 98%,#000) -6px -6px/15px 15px,linear-gradient(#000 0 0) content-box}
-html.st-midnight .tile:nth-child(odd) .ph{transform:rotate(-2deg)}html.st-midnight .tile:nth-child(even) .ph{transform:rotate(2deg)}
-html.st-midnight .tile b{font-family:var(--sfont);font-weight:400;font-size:30px;color:var(--actx);margin-top:6px}
-html.st-midnight .plancard,html.st-midnight .steps li,html.st-midnight .rev{background:transparent;border:1px solid #d9a06655}
-html.st-midnight .plancard b{color:#f3e6da}
-html.st-midnight .steps .n{background:transparent;color:transparent;-webkit-text-stroke:1.2px var(--accent);font:700 54px var(--hfont);width:auto;height:auto;display:block}
-html.st-midnight .s-about .aimg{padding:12px;background:#f7efe6;border-radius:0;-webkit-mask:radial-gradient(circle 7px at 7px 7px,transparent 98%,#000) -7px -7px/18px 18px,linear-gradient(#000 0 0) content-box;mask:radial-gradient(circle 7px at 7px 7px,transparent 98%,#000) -7px -7px/18px 18px,linear-gradient(#000 0 0) content-box;transform:rotate(-2deg)}
-html.st-midnight .ctaband{background:transparent;border-top:1px solid #d9a06633}
-html.st-midnight .ctaband h2{font-family:var(--sfont);font-weight:400;font-size:clamp(48px,7vw,84px)}
-html.st-midnight .signup{background:#140e0c;border-color:#d9a06633}
-html.st-midnight .signup input{background:#271c18;color:#f3e6da;border-color:#ffffff2a}
-
 /* ---------- 3. GINGHAM PICNIC (gingham): tablecloth welcome, taped polaroids, round logo badge in the middle ---------- */
 html.st-gingham{--gc:color-mix(in srgb,var(--accent) 30%,transparent)}
 html.st-gingham .top{background:#fff;border-bottom:0;box-shadow:0 1px 0 var(--line)}
@@ -417,7 +376,7 @@ html.st-linen .ctaband h2{font-size:clamp(36px,5vw,60px)}
 
 /* phones: every collage becomes a tidy single stack */
 @media (max-width:859px){
- html.pl-gingham .hero .mosaic,html.pl-midnight .hero .mosaic,html.pl-lavender .hero .mosaic{max-width:380px}
+ html.pl-gingham .hero .mosaic,html.pl-lavender .hero .mosaic{max-width:380px}
  html.pl-hearth .hero .wrap>*+*{margin-top:12px}
  html.pl-sunburst .hero .mosaic button{border-width:6px}
  html.pl-sunburst .hero .mosaic button:nth-child(1){width:46vw}
