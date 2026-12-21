@@ -199,22 +199,25 @@ Deno.serve(async req => {
       if (over) { packId = (await admin.rpc('dcb_ai_pack_take', {p_user: uid, p_kind: 'toppers'})).data || null; if (!packId) return reply(429, {error: 'Your topper packs are used up. Get another on your Account page.'}); }
       const giveBack = async () => { if (packId) await admin.rpc('dcb_ai_pack_give', {p_id: packId, p_kind: 'toppers'}); };
       if (pic) {
-        // Topper From a Photo: no picture step. The photo is kept as the thumbnail and sent straight to 3D.
-        const {data: g, error} = await admin.from('meshy_generations').insert({user_id: uid, prompt, kind: 'photo', engine, stage: 'refining', progress: 20, pack_id: packId}).select().single();
-        if (error) { await giveBack(); throw error; }
-        const fail = async (msg: string) => { await admin.from('meshy_generations').update({stage: 'failed', error: msg, updated_at: new Date().toISOString()}).eq('id', g.id); }; // a pack comes back by trigger
-        const ext = pic.mime === 'image/png' ? 'png' : pic.mime === 'image/webp' ? 'webp' : 'jpg', path = `generated/${uid}/${g.id}-photo.${ext}`;
+        // Topper From a Photo: no picture step. The photo is saved and the 3D job started BEFORE the row exists,
+        // so a row is never left in 'refining' without a job (Dec 21 review). Failures before the insert give a pack back by hand.
+        const gid = crypto.randomUUID();
+        const ext = pic.mime === 'image/png' ? 'png' : pic.mime === 'image/webp' ? 'webp' : 'jpg', path = `generated/${uid}/${gid}-photo.${ext}`;
         const up = await admin.storage.from(BUCKET).upload(path, pic.bytes, {contentType: pic.mime, upsert: true});
-        if (up.error) { await fail('Your photo could not be saved. Try again.'); return reply(502, {error: 'Your photo could not be saved. Try again.'}); }
-        const url = await sign(path, 3600);
-        try {
-          const t = await submit3d(engine, url!, prompt);
-          const {data: g2} = await admin.from('meshy_generations').update({thumb_path: path, refine_task_id: 'fal:' + t.response_url, updated_at: new Date().toISOString()}).eq('id', g.id).select().single();
-          return reply(200, {generation: await view(g2 || g)});
-        } catch (e) {
-          if ((e as any)?.status === 402) await creditAlert(admin);
-          await fail(friendly(e)); return reply((e as any)?.status === 402 ? 402 : 502, {error: friendly(e)});
+        if (up.error) { await giveBack(); return reply(502, {error: 'Your photo could not be saved. Try again.'}); }
+        const url = await sign(path, 6 * 3600); // long enough for a busy fal queue
+        if (!url) { await giveBack(); return reply(502, {error: 'Your photo could not be read back. Try again.'}); }
+        let t: any;
+        try { t = await submit3d(engine, url, prompt); }
+        catch (e) {
+          await giveBack(); if ((e as any)?.status === 402) await creditAlert(admin);
+          const st = (e as any)?.status;
+          return reply(st === 402 ? 402 : 502, {error: st === 400 || st === 422 ? 'That photo could not be made into 3D. Try a clearer photo of one piece.' : friendly(e)});
         }
+        if (!t?.response_url) { await giveBack(); return reply(502, {error: 'AI generation is unavailable right now.'}); }
+        const {data: g, error} = await admin.from('meshy_generations').insert({id: gid, user_id: uid, prompt, kind: 'photo', engine, stage: 'refining', progress: 20, pack_id: packId, thumb_path: path, refine_task_id: 'fal:' + t.response_url}).select().single();
+        if (error) { await giveBack(); throw error; }
+        return reply(200, {generation: await view(g)});
       }
       let task: any;
       try { task = await fal(FAL_Q + FAL_IMG, {prompt: lookPrompt(prompt), image_size: 'square_hd', num_images: 1, enable_safety_checker: true}); }
@@ -394,6 +397,8 @@ Deno.serve(async req => {
             }
           } else if (t.status === 'FAILED' || t.status === 'CANCELED') await set({stage: 'failed', error: g.kind === 'design' ? 'Meshy could not turn that picture into 3D. Try another picture.' : 'Meshy could not finish the colours. Try again.'});
           else await set({progress: g.kind === 'design' ? Math.max(3, Math.round((t.progress || 0) * 0.95)) : 50 + Math.round((t.progress || 0) * 0.45)});
+        } else if (((g.stage === 'refining' && !g.refine_task_id) || (g.stage === 'preview' && !g.preview_task_id)) && age > 600) {
+          await set({stage: 'failed', error: 'This topper did not start. It was not counted. Try again.'}, g.stage); // a pack comes back by trigger
         } else if (g.stage === 'saving' && age > 120) {
           await set({stage: 'refining'}, 'saving'); // a save that died mid-way gets retried on the next poll
         }
