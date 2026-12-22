@@ -100,9 +100,9 @@ const iso=t=>[t.getFullYear(),t.getMonth()+1,t.getDate()].map(n=>String(n).padSt
 const nice=(t,o)=>t.toLocaleDateString('en-US',o||{weekday:'long',month:'long',day:'numeric'});
 function openOn(s,t){const D=s.sec.dates;if(!shown(s,'dates'))return iso(t)>=iso(day(0));return iso(t)>=iso(day(+D.notice||0))&&!(D.closed||[]).includes(t.getDay())&&!String(D.full||'').split(/[\s,]+/).includes(iso(t))}
 const nextOpen=s=>{if(!shown(s,'dates'))return null;for(let i=0;i<120;i++)if(openOn(s,day(i)))return day(i);return null};
-function glance(s){const g=[],n=nextOpen(s),lo=[...(shown(s,'menu')?s.sec.menu.items:[]),...(shown(s,'sizes')?s.sec.sizes.items:[])].map(x=>+x.p).filter(x=>x>0);
- if(n)g.push(['The next open date is',nice(n),'dates']);if(lo.length)g.push(['Prices start at',money(Math.min(...lo)),shown(s,'menu')&&s.sec.menu.items.some(x=>+x.p===Math.min(...lo))?'menu':'sizes']);
- if(has(s.biz.area))g.push(['Baking for',s.biz.area,shown(s,'delivery')?'delivery':shown(s,'contact')?'contact':'']);return g}
+function glance(s){const g=[],n=nextOpen(s),low=(k)=>shown(s,k)?Math.min(...s.sec[k].items.map(x=>+x.p).filter(x=>x>0)):Infinity,z=low('sizes'),m=low('menu');
+ if(n)g.push(['Next Open Date',nice(n),'dates']);if(z<Infinity)g.push(['Cakes From',money(z),'sizes']);else if(m<Infinity)g.push(['Prices From',money(m),'menu']);
+ if(has(s.biz.area))g.push([shown(s,'delivery')?'Delivery Area':'Service Area',s.biz.area,shown(s,'delivery')?'delivery':shown(s,'contact')?'contact':'']);return g}
 /* ---------- pieces ---------- */
 const img=(x,a,cl)=>`<img src="${esc(x)}" alt="${esc(a||'')}" decoding="async"${cl?` class="${cl}"`:''}>`;
 const go=(p,k)=>`data-go="${p}"${k?` data-to="${k}"`:''} href="#${p}"`,link=k=>go(SEC[k].p,k);
@@ -115,7 +115,7 @@ const DRAW={
  /* a photo cut like stairs, with loose tiles filling the steps */
  welcome(s,C){const W=s.sec.welcome,ph=has(W.photo),nm=s.biz.name;return`<div class="tw-wel${ph?'':' bare'}"><div class="tx">${H(s,'welcome',nm,'h1').replace('tw-h"',`tw-h${nm.length>26?' lg':''}"`)}${has(W.script)?`<p class="tw-s">${esc(W.script)}</p>`:''}${has(W.intro)?`<p class="in">${esc(W.intro)}</p>`:''}<div class="wb">${cta(s,'','two')}${shown(s,'gallery')?`<a class="tw-l" ${link('gallery')}>See the Cakes</a>`:''}</div></div><div class="ph">${ph?img(W.photo,W.alt||'A cake by '+nm).replace('loading="lazy" ',''):''}</div>${[0,3,5,1,6,2].map((p,i)=>`<i class="t t${i}" style="background-image:${uri(p,[C.s,C.f,C.p][i%3],[C.m,C.m,C.m][i%3],[C.p,C.s,C.f][i%3],[C.f,C.p,C.s][i%3])}"></i>`).join('')}</div>`},
  /* one plain sentence, each fact a link */
- glance(s){return`<p class="tw-gl">${glance(s).map(([a,b,k])=>`${a} ${k?`<a ${link(k)}>${esc(b)}</a>`:`<b>${esc(b)}</b>`}`).join('. ')}.</p>`},
+ glance(s){return`<dl class="tw-gl">${glance(s).map(([a,b,k])=>`<div><dt>${a}</dt><dd>${k?`<a ${link(k)}>${esc(b)}</a>`:esc(b)}</dd></div>`).join('')}</dl>`},
  /* three photos walking down a step at a time */
  favorites(s){return`${H(s,'favorites','Three Favorites')}<div class="tw-fav">${gal(s).filter(x=>x.star).slice(0,3).map(x=>`<figure><button type="button" data-see="${s.sec.gallery.items.indexOf(x)}">${img(x.src,x.n)}</button><figcaption>${has(x.n)?`<b>${esc(x.n)}</b>`:''}${has(x.c)?`<span>${esc(x.c)}</span>`:''}</figcaption></figure>`).join('')}</div>`},
  /* a photo turned on its corner, the words following its edge */

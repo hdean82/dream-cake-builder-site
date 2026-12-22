@@ -1,8 +1,8 @@
 {
 const now=[
-['Header','A logo and links in one bar. The full-page templates drop the name or lay the bar over the photo. All use a drawer menu.','A thin row of tiles over the shop’s own name or logo, like the lintel of a bakery door. On phones the menu fills the screen in large type.'],
+['Header','A logo and links in one bar. The full-page templates drop the name or lay the bar over the photo. All use a drawer menu.','A thin row of tiles over the shop’s own name or logo, like the lintel of a bakery door. On phones a small menu drops from it with the pages in two columns.'],
 ['Welcome','Photo beside or above words, arches, collages, full-screen photos, painted scenes.','The photo is cut like a staircase and loose tiles fill the steps.'],
-['At a Glance','Not on any template.','One sentence with the next open date, lowest price and service area. It writes itself.'],
+['At a Glance','Not on any template.','Three labeled facts: next open date, starting cake price and delivery area. They fill themselves in.'],
 ['About','Photo on the left, words on the right, on every inside page. An oval, a door or an arch on some home pages.','The photo is turned on its corner and the words follow its slanted edge.'],
 ['Gallery','Search box, category tabs and a photo grid on every inside page. Home pages use frames, plates, vines, arches, a staircase.','A checkerboard of photos and name tiles that flips on every row, beside a list of categories. On phones, just the cakes, in two columns set a half step apart.'],
 ['Cakes and Treats','Price cards, a price board, a tray or plinths.','Large price lines that slide open to a photo and an order link.'],
