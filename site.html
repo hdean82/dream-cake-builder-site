@@ -3332,6 +3332,14 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">${WD('Request a Cake')}</span><span class="sm">Order</span></a>`:'';
  // Page names the artist chose (Your Website → Setup → Page Names; Dec 15). Empty means the usual name.
  const NMS=C.names&&typeof C.names==='object'?C.names:{},nm=(k,d)=>String(NMS[k]||'').replace(/[<>]/g,'').trim().slice(0,30)||d;
+ // Home section headings the artist chose (Your Website → a home section → Section Heading; card eddcdd5d). Empty keeps the template's own words.
+ // shdSet swaps the first heading with words in it, once, starting at the part marked data-ek="<key>" when the template marks its parts
+ // (a part marked for another key keeps its heading). A heading marked data-sh is done already, or kept on purpose.
+ const SHD=C.heads&&typeof C.heads==='object'?C.heads:{},shd=k=>String(SHD[k]||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim().slice(0,60),
+  shdSet=(k,h)=>{const t=shd(k);if(!t||!h||h.includes(` data-sh="${k}"`))return h;const at=h.indexOf(` data-ek="${k}"`);if(at<0&&h.includes(' data-ek="'))return h;
+   const i=Math.max(0,at);let done=0,r=h.slice(i).replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g,(m,a,x)=>done||/ data-sh=/.test(a||'')||!x.replace(/<[^>]*>/g,'').trim()?m:(done=1,`<h2${a||''} data-sh="${k}">${esc(t)}</h2>`));
+   // A section with no heading of its own (the standard About teaser) changes its small title line instead.
+   if(!done)r=r.replace(/<p class="eyebrow">[^<]*<\/p>/,()=>(done=1,`<p class="eyebrow" data-sh="${k}">${esc(t)}</p>`));return h.slice(0,i)+r};
  const LINKS=[['',nm('home','Home'),true],['preorder','Pre-Order',VIEWS.preorder],['gallery',nm('gallery','Gallery'),VIEWS.gallery],['menu',nm('menu','Menu'),VIEWS.menu],['flavors',nm('flavors',plist.length?'Flavors & Prices':'Flavors'),VIEWS.flavors||fpI>=0],['about',nm('about','About'),VIEWS.about],['reviews',nm('reviews','Reviews'),VIEWS.reviews],['faq',nm('faq','FAQ'),VIEWS.faq],['guides',nm('guides','Cake Guides'),VIEWS.guides],['dates',nm('dates','Open Dates'),VIEWS.dates,1],['servings',nm('servings','How Much Cake'),VIEWS.servings,1],['orders',nm('orders','My Orders'),VIEWS.orders,1],['gifts',nm('gifts','Gift Vouchers'),VIEWS.gifts,1],['info',nm('info',infoDef),VIEWS.info]]
   .filter(x=>x[2]);
  const linkHtml=L=>L.map(([k,t])=>k==='flavors'&&fpI>=0?`<a href="${href({page:fpI+1})}"${pg===pages[fpI]?' aria-current="page"':''}>${esc(pages[fpI].t)}</a>`:`<a href="${href({v:k})}"${!pg&&v===k?' aria-current="page"':''}>${esc(t)}</a>`)
@@ -3655,6 +3663,8 @@ function socFeed(k,u){u=String(u||"").trim();let m;
    HS.gallery=HB.gallery||'';HS.reviews=HB.reviews||'';HS.about=HB.about||'';HS.plan='';
    // Its own running order, until the artist moves a section themselves. The receipt stands beside the questions, or follows the flavors once sections are moved.
    const own=MOVED||ORD.filter(k=>k[0]!=='x').join()!=='gallery,plan,about,flavors,reviews,faq',fl0=HB.fl||(flav.length?HS.flavors:''),pair=(a,b,k)=>a||b?`<section class="pw-two${a&&b?'':' one'}" data-ek="${k}">${a||''}${b||''}</section>`:'';
+   // Section headings: the price list keeps its own heading when it shares the flavors or questions section.
+   if(HB.cost)HB.cost=HB.cost.replace('<h2>','<h2 data-sh="">');
    if(own){HS.flavors=[fl0,pair(HB.cost,'','flavors')].filter(Boolean).join('\n');HS.faq=pair('',HB.faq,'faq')}
    else{HS.flavors=fl0;HS.faq=pair(HB.cost,HB.faq,HB.faq?'faq':'flavors');const seq=['gallery','flavors','about','reviews','faq','plan'];let i=0;ORD.forEach((k,n)=>{if(k[0]!=='x')ORD[n]=seq[i++]})}
    BL.forEach(b=>{const t=esc(b.t||''),its=(Array.isArray(b.items)?b.items:[]).filter(x=>x&&(x.n||x.r)).slice(0,6),tx=b.b?`<p>${esc(b.b).replace(/\n/g,'<br>')}</p>`:'';
@@ -3789,7 +3799,7 @@ function socFeed(k,u){u=String(u||"").trim();let m;
      k=Q.length?`${q?'':'<h2>Before you order</h2>'}<dl>${Q.map(f=>{const p=plainTx(f.a);return `<div><dt>${esc(f.q)}</dt><dd>${p.length>190?esc(cut(p,180)):linkTx(String(f.a).trim()).replace(/\n+/g,'<br>')}</dd></div>`}).join('')}</dl>${faq.length>3||long?`<a class="wh-ln" href="${href({v:'faq'})}">More Questions</a>`:''}`:'',
      sec=(q,k,ek)=>q||k?`<section class="wh-rv${sp&&q?'':' solo'}" data-c="w" data-ek="${ek}">${sp&&q?`<button type="button" class="ph" data-hero="${esc(sp.path||sp.thumb)}" data-ht="${esc(sp.title||'')}" aria-label="View ${esc(sp.title||'the slice')} larger">${im(sp.path||sp.thumb,sp.title||'')}</button>`:''}<div class="t">${q}${k}</div></section>`:'';
     const own=MOVED||ORD.filter(k=>k[0]!=='x').join()!=='gallery,plan,about,flavors,reviews,faq',k1=Q.length?k.replace(/^(?!<h2>)/,'<h2>Before you order</h2>'):'';
-    if(own){HS.reviews=sec(q,'','reviews');HS.faq=sec('',k1,'faq')}else{HS.reviews=sec(q,k,q?'reviews':'faq');HS.faq='';const seq=['gallery','about','flavors','reviews','faq','plan'];let i=0;ORD.forEach((k,n)=>{if(k[0]!=='x')ORD[n]=seq[i++]})}}
+    if(own){HS.reviews=sec(q,'','reviews');HS.faq=sec('',shdSet('faq',k1),'faq')}else{HS.reviews=sec(q,shdSet('faq',k),q?'reviews':'faq');HS.faq='';const seq=['gallery','about','flavors','reviews','faq','plan'];let i=0;ORD.forEach((k,n)=>{if(k[0]!=='x')ORD[n]=seq[i++]})}}
    HS.gallery=[HB.make,HB.gallery].filter(Boolean).join('\n');HS.about=HB.about||'';HS.flavors=HB.fl||(flav.length&&!teaseFlav?HS.flavors:'');HS.plan='';
    BL.forEach(b=>{const t=ap(b.t||''),its=(Array.isArray(b.items)?b.items:[]).filter(x=>x&&(x.n||x.r)).slice(0,6),tx=b.b?`<p>${esc(b.b).replace(/\n/g,'<br>')}</p>`:'';
     if(b.k==='text'&&b.img&&(b.t||b.b))HS[b.id]=`<section class="wh-me wh-dt" data-c="w" data-ek="${b.id}"><div class="fr"><div class="ph">${im(b.img,b.t)}</div></div><div class="t">${t?`<h2 class="wh-f">${t}</h2>`:''}${tx}${goBtn(b,'Learn More')}</div></section>`;
@@ -3805,6 +3815,7 @@ function socFeed(k,u){u=String(u||"").trim();let m;
    BL.forEach(b=>{const t=esc(b.t||''),its=(Array.isArray(b.items)?b.items:[]).filter(x=>x&&(x.n||x.r)),tx=b.b?`<p>${esc(b.b).replace(/\n/g,'<br>')}</p>`:'';
     if(b.k==='text'&&b.img&&(b.t||b.b))HS[b.id]=`<section class="mz-det"><div class="ph">${im(b.img,b.t)}</div><div class="bx">${t?`<h2>${t}</h2>`:''}${tx}${goBtn(b,'Learn More')}</div></section>`;
     if(b.k==='steps'&&its.length)HS[b.id]=`<section class="mz-ord"><div><h2>${t||'How to Order'}</h2>${tx}</div><div><ol>${its.slice(0,6).map(x=>`<li><b>${esc(x.n||'')}</b>${x.r?`<span>${esc(x.r)}</span>`:''}</li>`).join('')}</ol>${goBtn(b,WD('Request a Cake'))}</div></section>`})}
+  ['gallery','plan','about','flavors','reviews','faq'].forEach(k=>{if(HS[k])HS[k]=shdSet(k,HS[k])});
   body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?WD('<p class="eyebrow">Custom Cakes & Sweet Treats</p>'):''}${LOGO&&C.logoHero?`<img class="herologo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':`<p class="muted">${esc(String(form.pauseMsg||'').trim()||WD('Online cake requests are closed right now.'))}${showContact&&!String(form.pauseMsg||'').trim()?` You can still <a href="${href({v:'info'})}">get in touch</a>.`:''}</p>`}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
 ${preOn?`<section class="sec band preband"><div class="wrap"><div class="head"><div><p class="eyebrow">Pre-Order Now · Order by ${new Date(PREC.by+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</p><h2>${esc(PREC.t)}</h2>${PREC.note?`<p class="muted">${esc(PREC.note)}</p>`:''}</div><a class="link" href="${href({v:'preorder'})}">${preLeft!=null&&preLeft<=10&&preLeft>0?`Only ${preLeft} Left`:'See the Pre-Order'}</a></div><div class="menu">${preItems.slice(0,3).map(preCard).join('')}</div></div></section>`:''}
 ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
