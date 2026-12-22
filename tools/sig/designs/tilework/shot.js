@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(__dirname,q.url.split('?')
   await p.goto(u+'/#customer',{waitUntil:'networkidle'});
   for(const k of['home','about','cakes','flavors','ordering','delivery','contact','order']){await p.evaluate(k=>{const a=document.querySelector(`#site [data-go="${k}"]`);a.click()},k);
    await p.evaluate(()=>{document.body.style.cssText='height:auto';document.documentElement.style.height='auto';document.querySelector('.app').style.height='auto';document.querySelector('#stage').style.overflow='visible';document.querySelectorAll('img').forEach(i=>i.loading='eager')});
-   await p.waitForTimeout(350);const o=await p.evaluate(()=>[...document.querySelectorAll('#site *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1&&r.width&&!e.closest('svg')}).slice(0,4).map(e=>e.tagName+'.'+e.className));if(o.length)console.log(w,k,'wide',o);
+   await p.waitForTimeout(1700);const o=await p.evaluate(()=>[...document.querySelectorAll('#site *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1&&r.width&&!e.closest('svg')}).slice(0,4).map(e=>e.tagName+'.'+e.className));if(o.length)console.log(w,k,'wide',o);
    await p.screenshot({path:`${out}/${w}-${k}.png`,fullPage:true})}
   await p.close()}));
  for(const[w,h]of[[1440,900],[390,844]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log('ed',e.message));await p.goto(u+'/#edit',{waitUntil:'networkidle'});if(w<500)await p.click('.switch [data-pane=panel]');await p.screenshot({path:`${out}/ed-${w}.png`});await p.goto(u+'/#plan');await p.waitForTimeout(300);await p.screenshot({path:`${out}/plan-${w}.png`});await p.close()}
