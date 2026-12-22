@@ -2087,7 +2087,7 @@ function tierDefaults(t){const pick=(g,rx,ex)=>{const L=g.items||[];return L.fin
 const DOZEN_RX=/cupcake|cake ?pop|cookie|macaron|donut|doughnut|brownie|truffle|strawberr|pretzel|oreo|rice krispie|treat|cake ball|bon ?bon|mini/i;
 function newItem(t){const opts=()=>t.tiers?tierDefaults(t):Object.fromEntries(t.groups.filter(x=>!x.hidden).map(x=>[x.name,""]));return{id:uid(),typeId:t.id,typeName:t.name,qty:1,...(!t.tiers&&(t.dozen!=null?t.dozen:DOZEN_RX.test(t.name))?{dozen:true}:{}),price:"",cost:"",tax:S.settings.defaultTax,notes:"",...(t.tiers?{tiers:[{opts:opts(),notes:""}]}:{opts:opts()})}}
 // Tiers as a fold-open list, top tier first. Open one tier, tap a choice to change it.
-function tierName(i,n){return n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":n===3?"Middle Tier":`Tier ${i+1} From Bottom`}
+function tierName(i,n){return n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":n===3?"Middle Tier":`Tier ${n-i}`} // Tier 1 is the top tier (owner, Dec 22); tiers[0] is still the bottom in saved data
 const TF_BADGE=[["var(--rose-soft)","var(--rose-ink)"]];
 const TF_COL=[
 [/zebra|tuxedo/,"linear-gradient(135deg,#2a1d1f 0 33%,#fff 0 66%,#2a1d1f 0)"],
@@ -2171,7 +2171,7 @@ function renderItem(){
  $("modal").classList.add("on");
 }
 function prevHtml(){const T=M.item.tiers,i=M.tier,tr=T[i]||{opts:{},notes:""},vals=Object.entries(tr.opts||{}).filter(([,v])=>v);
- return `<div class="tp-h">Tier ${i+1} preview</div>${vals.length?`<div class="tp-chips">${vals.map(([g,v])=>`<span class="tp-chip" title="${esc(g)}">${esc(v)}</span>`).join("")}</div>`:`<p class="tp-empty">Pick a size, shape and flavor to see this tier.</p>`}${tr.notes?`<div class="tp-notes"><b>Design notes</b>${esc(tr.notes)}</div>`:""}${T.length>1?`<div class="tp-others">${T.map((x,k)=>k===i?"":`<div><b>Tier ${k+1}:</b> ${esc(Object.values(x.opts).filter(Boolean).join(" · ")||"not set yet")}</div>`).join("")}</div>`:""}`}
+ return `<div class="tp-h">${esc(tierName(i,T.length))} Preview</div>${vals.length?`<div class="tp-chips">${vals.map(([g,v])=>`<span class="tp-chip" title="${esc(g)}">${esc(v)}</span>`).join("")}</div>`:`<p class="tp-empty">Pick a size, shape and flavor to see this tier.</p>`}${tr.notes?`<div class="tp-notes"><b>Design notes</b>${esc(tr.notes)}</div>`:""}${T.length>1?`<div class="tp-others">${T.map((x,k)=>k===i?"":`<div><b>${esc(tierName(k,T.length))}:</b> ${esc(Object.values(x.opts).filter(Boolean).join(" · ")||"not set yet")}</div>`).reverse().join("")}</div>`:""}`}
 function footLine(){const it=M&&M.item;if(!it)return"";const t=ptype(it.typeId)||{name:it.typeName||"item"},one=t.name.toLowerCase().replace(/s$/,"");const tot=itemSub(it)+itemTax(it);const tc=x=>String(x).replace(/(^|\s)([a-z])/g,(m,a,c)=>a+c.toUpperCase());return `${it.tiers?`${it.tiers.length}-Tier ${esc(tc(one))}`:it.dozen?`${esc(it.qty||1)} Dozen ${esc(tc(t.name))}`:`${esc(it.qty||1)} × ${esc(tc(one))}`} · ${money(tot)}`}
 /* Tier combos: one set price for a size combination (sizes[0] is the bottom tier; shown top first, e.g. 4"+6" = $185) */
 const sizeGrp=t=>t&&t.groups.find(g=>!g.hidden&&/size/i.test(g.name));
@@ -6615,7 +6615,7 @@ const ctAll=()=>[...Object.keys(CT_DEF),...Object.keys(S.settings.contracts||{})
 const ctPut=(id,v)=>{const C=S.settings.contracts=S.settings.contracts||{};C[id]=Object.assign(C[id]||{},v)};
 /* Cake details for a contract: each item, then each tier's flavor, filling and notes, top tier first (Dec 17). */
 const ctCake=o=>(o.items||[]).filter(x=>x&&!x.rush&&!x.discount&&!(+x.price<0)).slice(0,8).map(x=>{const q=+x.qty>1?" × "+x.qty:"",ov=t=>Object.entries((t&&t.opts)||{}).filter(([g,v])=>v&&!/^(sizes?|shapes?)$/i.test(g)).map(([g,v])=>String(g).replace(/^cake\s+/i,"").replace(/s$/i,"")+": "+v).join(", "),
-  T=(x.tiers||[]).map((t,i)=>({i,sz:tierSize(t)||"Tier "+(i+1),d:[ov(t),String(t.notes||"").trim()].filter(Boolean).join("; ")})).reverse(),
+  T=(x.tiers||[]).map((t,i)=>({i,sz:tierSize(t)||tierName(i,x.tiers.length),d:[ov(t),String(t.notes||"").trim()].filter(Boolean).join("; ")})).reverse(),
   tl=T.filter(t=>t.d).map(t=>"   "+t.sz+": "+t.d).join("\n"),n=String(x.notes||"").trim();
   return "• "+itemTitle(x)+q+(tl?"\n"+tl:ov(x)?"\n   "+ov(x):"")+(n&&!/^untitled cake/i.test(n)?"\n   Notes: "+n:"")}).join("\n");
 function ctVars(o){const t=totals(o),s=S.settings,f=d=>new Date(d+"T00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}),sc=schedDue(o,t),last=sc[sc.length-1],rest=Math.max(0,cents(t.total-t.dep));
@@ -6997,7 +6997,7 @@ document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("de
 function vCombos(){const t=comboType();
  $("main").innerHTML=`<div class="wrap"><div class="cardhead"><div><h1>Tier Combos</h1><p class="lead" style="margin:0">A base price for a set of tier sizes, like 4"+6" for $185. Add a combo and set its price. When an order's tiers match, the base price fills in by itself. It's just the starting point: flavor and filling extras are added on top, and you can still add toppers, decorations or any other items to the order.</p></div></div>
  ${priceGuideHtml("combos")}${t?comboEditor(t):`<div class="card empty" style="margin-top:12px"><p style="margin:0 0 10px">Turn on Stacked Tiers for your cakes first, then set combo prices here.</p><button class="btn" data-a="go" data-r="products">Open Build Your Own</button></div>`}</div>`}
-function sideCombos(){const t=comboType(),n=t?(t.combos||[]).filter(c=>+c.price>0).length:0;return `<div class="card white"><h3>Set Prices</h3><div class="big">${n}</div><p class="hint" style="margin:0">Tier 1 is the bottom tier. Sizes come from the Sizes list on ${t?esc(t.name):"your cakes"} in <a href="#products">Build Your Own</a>.</p></div>`}
+function sideCombos(){const t=comboType(),n=t?(t.combos||[]).filter(c=>+c.price>0).length:0;return `<div class="card white"><h3>Set Prices</h3><div class="big">${n}</div><p class="hint" style="margin:0">Tier 1 is the top tier. Sizes come from the Sizes list on ${t?esc(t.name):"your cakes"} in <a href="#products">Build Your Own</a>.</p></div>`}
 function sidePackages(){return `<div class="card white"><h3>How Packages Work</h3><p class="hint" style="margin:0">Pick what goes in the package and set one price. Adding a package to an order brings in every item, so your bake sheet and job sheet still list each one.</p></div>`}
 /* ---------- Your Menu: Menu Items (named products with photos and sizes) */
 let MI=null;
@@ -8066,7 +8066,7 @@ document.addEventListener("click",e=>{
   case"planClose":planner.open=false;renderItem();break;
   case"planUse":{const r=planTiers(+planner.guests,planner.style,planner.shape)[i];if(!r)break;const t=ptype(M.item.typeId);const sizeG=t.groups.find(x=>/size/i.test(x.name)),shapeG=t.groups.find(x=>/shape/i.test(x.name));const base=()=>tierDefaults(t);
    const old=M.item.tiers;M.item.tiers=r.stack.map((x,k)=>{const tr=old[k]?clone(old[k]):{opts:base(),notes:""};tr.opts[sizeG.name]=x.l;if(shapeG){const sh=shapeG.items.find(v=>v.toLowerCase()===planner.shape.toLowerCase());if(sh)tr.opts[shapeG.name]=sh}return tr});
-   M.tier=Math.max(0,M.item.tiers.length-1);planner.open=false;renderItem();toast(`${r.n} tier${r.n>1?"s":""} set. Tier 1 is the bottom`);break}
+   M.tier=Math.max(0,M.item.tiers.length-1);planner.open=false;renderItem();toast(`${r.n} tier${r.n>1?"s":""} set. Tier 1 is the top`);break}
   case"psAdd":S.prepSteps.push({id:uid(),name:"New step",days:1});save();render();break;
   case"psDel":snap();S.prepSteps.splice(i,1);save();render();toast("Step removed",true);break;
   case"custTab":custTab=b.dataset.v;editCust=null;render();break;
@@ -9209,7 +9209,7 @@ function draftFromRequest(r,le){
    {const tn=+((p.rest.find(x=>/^number of tiers$/i.test(x.q))||{}).a||0),per=p.rest.filter(x=>/(^|· )Tier \d+(?: \((?:bottom|top)\))?: /i.test(x.a)||/^All \d+ tiers: /.test(x.a));const t=S.types.find(x=>x.tiers&&x.on!==false)||S.types.find(x=>x.tiers);
     if(t&&tn>1&&per.length){const it=newItem(t);const blank=()=>Object.fromEntries(t.groups.filter(x=>!x.hidden).map(x=>[x.name,""]));it.tiers=Array.from({length:tn},()=>({opts:blank(),notes:""}));
      per.forEach(x=>{const key=x.q.toLowerCase().replace(/^cake /,"").replace(/s$/,"");const gr=t.groups.find(g=>!g.hidden&&g.name.toLowerCase().replace(/s$/,"").includes(key))||t.groups.find(g=>!g.hidden&&key.includes(g.name.toLowerCase().replace(/s$/,"")));
-      (/^All \d+ tiers: /.test(x.a)?Array.from({length:tn},(_,k)=>`Tier ${k+1}: ${x.a.replace(/^All \d+ tiers: /,"")}`):x.a.split(" · ")).forEach(part=>{const m=part.match(/^Tier (\d+)(?: \((?:bottom|top)\))?: (.+)$/i);if(!m)return;const k=+m[1]-1,v=m[2].trim().replace(/\s\(\+[^)]*\)$/,"");if(!it.tiers[k]||/^not sure$/i.test(v))return;if(gr&&(gr.items.includes(v)||!gr.items.length))it.tiers[k].opts[gr.name]=v;else it.tiers[k].notes=[it.tiers[k].notes,`${x.q}: ${v}`].filter(Boolean).join(" · ")})});
+      const topNo=/(^|· )Tier 1 \(top\): /i.test(x.a);(/^All \d+ tiers: /.test(x.a)?Array.from({length:tn},(_,k)=>`Tier ${k+1}: ${x.a.replace(/^All \d+ tiers: /,"")}`):x.a.split(" · ")).forEach(part=>{const m=part.match(/^Tier (\d+)(?: \((?:bottom|top)\))?: (.+)$/i);if(!m)return;const k=topNo?tn-(+m[1]):+m[1]-1,v=m[2].trim().replace(/\s\(\+[^)]*\)$/,"");if(!it.tiers[k]||/^not sure$/i.test(v))return;if(gr&&(gr.items.includes(v)||!gr.items.length))it.tiers[k].opts[gr.name]=v;else it.tiers[k].notes=[it.tiers[k].notes,`${x.q}: ${v}`].filter(Boolean).join(" · ")})});
      draft.items.push(it);draft.prodNotes=draft.prodNotes.split("\n").filter(l=>!/^Number of tiers: /.test(l)&&!/: (?:Tier \d+(?: \((?:bottom|top)\))?|All \d+ tiers): /i.test(l)).concat([`Tiered cake (${tn} tiers) added as an item from their answers`]).join("\n")}}
    // The delivery fee the customer saw on the form goes on the quote, and the ZIP onto the address.
    {const zq=p.rest.find(x=>/^delivery zip code$/i.test(x.q)),zip=zq&&(zq.a.match(/\d{5}/)||[""])[0];if(zip&&p.handoff==="Delivered"){const z=(rfCfg().dlvZones||[]).find(x=>String(x.zips||"").match(/\d{5}/g)?.includes(zip));if(z&&+z.fee>0)draft.fee=cents(z.fee);if(draft.address&&!draft.address.includes(zip))draft.address=draft.address.trim().replace(/[,\s]+$/,"")+" "+zip;draft.prodNotes=draft.prodNotes.split("\n").map(l=>/^Delivery ZIP code: /i.test(l)?z?`Delivery ZIP code: ${zip}. ${+z.fee>0?`The form told them delivery is ${money(z.fee)}, so it's on the quote`:"The form told them delivery is free"}`:(rfCfg().dlvZones||[]).length?`Delivery ZIP code: ${zip} is outside your delivery areas, so set the fee yourself`:l:l).join("\n")}}

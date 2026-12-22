@@ -99,8 +99,8 @@ const longDate = (iso: string) => iso ? new Date(iso + "T12:00").toLocaleDateStr
 function fmtDate(iso: string) { return iso ? new Date(iso + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) : "your event date"; }
 const prettyDay = (iso: string) => new Date(iso + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 function t12(t: string) { if (!t) return "the agreed time"; const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }
-// Tiers are stored bottom first (same names as tierName in shop.html).
-function tierName(i: number, n: number) { return n === 1 ? "Cake" : i === n - 1 ? "Top Tier" : i === 0 ? "Bottom Tier" : n === 3 ? "Middle Tier" : `Tier ${i + 1} From Bottom`; }
+// Tiers are stored bottom first (same names as tierName in shop.html). Tier 1 is the top tier (owner, Dec 22).
+function tierName(i: number, n: number) { return n === 1 ? "Cake" : i === n - 1 ? "Top Tier" : i === 0 ? "Bottom Tier" : n === 3 ? "Middle Tier" : `Tier ${n - i}`; }
 // A quote never runs past the event itself (same rule as qEnd in shop.html).
 function quoteEnd(o: any, issued: string) { const e = addDaysIso(issued, +o.expiryDays || 0); return o.date && o.date >= issued && o.date < e ? o.date : e; }
 function addDaysIso(iso: string, n: number) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
@@ -486,7 +486,7 @@ function cfItems(o: any) {
       const t = (T.length > 1 ? `${T.length}-Tier ${shape} ${noun}${top.every(Boolean) ? ` (${top.join("+")})` : ""}` : `${top[0] || ""} ${shape} ${noun}`).replace(/\s+/g, " ").trim();
       const lines = T.map((tr: any, k: number) => ({ k, b: [...tags(tr, [sizes[k], shape]), note(tr)].filter(Boolean).join(" · ") })).reverse();
       const same = lines.every((x: any) => x.b === lines[0].b);
-      const d = T.length === 1 || same ? lines[0].b : lines.filter((x: any) => x.b).map((x: any) => `${sizes[x.k] ? sizes[x.k] + " Tier" : "Tier " + (x.k + 1)} — ${x.b}`).join("; ");
+      const d = T.length === 1 || same ? lines[0].b : lines.filter((x: any) => x.b).map((x: any) => `${sizes[x.k] ? sizes[x.k] + " Tier" : tierName(x.k, T.length)} — ${x.b}`).join("; ");
       return { t: (qty > 1 ? qty + " × " : "") + t, d: [d, note(i)].filter(Boolean).join(" · ") };
     }
     return { t: (qty > 1 ? qty + " " : "") + name, d: [...tags(i), note(i)].filter(Boolean).join(" · ") };
@@ -723,7 +723,7 @@ Deno.serve(async (req) => {
       const rows: [string, string][] = [["From", `${n.name} · ${n.email}${n.phone ? " · " + n.phone : ""}`]];
       if (n.event_date) rows.push(["Date", new Date(n.event_date + "T12:00").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric" }) + (n.event ? " · " + n.event : "")]);
       if (n.servings) rows.push(["Servings", String(n.servings)]);
-      // Tier answers ("Tier 1 (bottom): Vanilla · Tier 2 (top): Lemon") are grouped by tier, top tier first.
+      // Tier answers are grouped by tier, top tier first. New forms count from the top ("Tier 1 (top): Lemon · Tier 2 (bottom): Vanilla"); older requests count from the bottom ("Tier 1 (bottom): Vanilla · Tier 2 (top): Lemon").
       const tiers = new Map<string, string[]>();
       const TR = /^(All \d+ tiers|Tier (\d+)(?: \((?:bottom|top)\))?): (.+)$/i;
       for (const a of (n.answers || []).slice(0, 20)) {
@@ -732,8 +732,9 @@ Deno.serve(async (req) => {
           for (const m of parts as RegExpMatchArray[]) { const k = m[1].replace(/\b\w/g, (c) => c.toUpperCase()); tiers.set(k, [...(tiers.get(k) || []), `${a.q}: ${m[3]}`]); }
         } else rows.push([a.q, /^\d\d:\d\d$/.test(String(a.a)) ? t12(String(a.a)) : a.a]);
       }
-      const tn = (k: string) => /^all/i.test(k) ? 999 : +((k.match(/\d+/) || [0])[0]);
-      for (const k of [...tiers.keys()].sort((x, y) => tn(y) - tn(x))) rows.push([k, tiers.get(k)!.join(" · ")]);
+      const topNo = [...tiers.keys()].some((k) => /^Tier 1 \(Top\)$/i.test(k));
+      const tn = (k: string) => /^all/i.test(k) ? (topNo ? -1 : 999) : +((k.match(/\d+/) || [0])[0]);
+      for (const k of [...tiers.keys()].sort((x, y) => topNo ? tn(x) - tn(y) : tn(y) - tn(x))) rows.push([k, tiers.get(k)!.join(" · ")]);
       if (n.photos) rows.push(["Photos", `${n.photos} attached`]);
       const inner = rows.map(([k, v]) => `<div style="border-top:1px solid #eed3e3;padding:6px 0"><span style="color:#79536e;font-size:13px">${esc(k)}</span><br>${esc(v)}</div>`).join("") +
         (n.details ? `<p style="white-space:pre-wrap;margin:10px 0 0">${esc(n.details)}</p>` : "");

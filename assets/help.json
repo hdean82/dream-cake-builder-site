@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "items": [
   {
    "id": "sign-in",
@@ -1573,6 +1573,12 @@
     "href": "/shop#combos"
    },
    "cat": "money"
+  },
+  {
+   "id": "tier-numbers",
+   "q": "Which Tier Is Tier 1?",
+   "a": "Tier 1 is always the top tier, everywhere: the Studio, Orders, quotes, invoices, your order form and printouts. Tiers count down from there, so on a 4-tier cake Tier 4 is the bottom. Sizes are written the same way, top tier first, like 4\"+6\"+8\". Orders and quotes call the end tiers Top Tier and Bottom Tier.",
+   "cat": "orders"
   },
   {
    "id": "site-layout",
