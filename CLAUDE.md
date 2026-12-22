@@ -22,6 +22,7 @@ Read this first. Keep it short and current. Update the Handoff section at the en
 - FONTS AND WORDS (owner, Dec 22: "From now on we need to make sure we are using the best fonts for that project, they look right, make sense, not too small, easy to see, don't forget dark mode. Fonts can really make a website pop"). For every page, template, email and post:
   - Pick the font for THIS project: try at least 4 on the real page, side by side, before choosing. One font with character for big titles only, one very readable font for everything that is read. No thin letters on patterns or photos.
   - Sizes on phones: reading text 17px or more, labels, prices and captions 15px or more (only a very long name in a fixed spot may go smaller).
+  - The order form follows this too (style#dcb-qread in request.html, for every artist): labels 15.5px and bold, section titles 18px, hints 14px. An artist's own form styles still win.
   - A title says what the section is in plain words. A playful name can sit beside it, never replace it. No jokes that need explaining, no text that sounds thrown together; read every line out loud, sample text too.
   - Check in dark mode: launch Chromium with --blink-settings=forceDarkModeEnabled=true (the plain dark setting shows nothing). Pages in an artist's colors carry <meta name="color-scheme" content="only light">, and so must any page framed inside them.
 - First Name and Last Name are always separate fields, side by side.
