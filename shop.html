@@ -3590,10 +3590,16 @@ function blkEditor(b){const f=(k,l,ph,max,area)=>`<div class="field" style="marg
  return body}
 // Links pasted without https:// still work.
 const blkUrl=u=>{u=String(u||"").trim();return !u?"":/^https:\/\//i.test(u)?u:/^http:\/\//i.test(u)?u.replace(/^http:/i,"https:"):/^[\w-]+(\.[\w-]+)+\//.test(u)?"https://"+u:u};
+// Same check as holPast in site.html (card b2b6e585): a countdown naming a holiday hides once that holiday has passed. Keep them matching.
+function blkHolPast(b,td){const ymd=d=>d.toLocaleDateString("en-CA"),s=`${b.t||""} ${b.b||""}`.toLowerCase(),nth=(y,m,w,n)=>{const x=new Date(y,m,1,12);x.setDate(1+(w-x.getDay()+7)%7+7*(n-1));return x},
+ eas=y=>{const a=y%19,c=Math.floor(y/100),h=(c-Math.floor(c/4)-Math.floor((8*c+13)/25)+19*a+15)%30,i=h-Math.floor(h/28)*(1-Math.floor(29/(h+1))*Math.floor((21-a)/11)),j=(y+Math.floor(y/4)+i+2-c+Math.floor(c/4))%7,l=i-j,m=3+Math.floor((l+40)/44);return new Date(y,m-1,l+28-31*Math.floor(m/4),12)},
+ R=[[/valentine/,y=>new Date(y,1,14,12)],[/easter/,eas],[/mother\W?s?\s*day/,y=>nth(y,4,0,2)],[/father\W?s?\s*day/,y=>nth(y,5,0,3)],[/4th of july|fourth of july|independence day|july 4/,y=>new Date(y,6,4,12)],[/halloween/,y=>new Date(y,9,31,12)],[/thanksgiving/,y=>nth(y,10,4,4)],[/christmas|xmas|holiday/,y=>new Date(y,11,25,12)]],
+ lo=new Date(b.date+"T12:00");lo.setDate(lo.getDate()-21);const loS=ymd(lo),Y=+b.date.slice(0,4);
+ return R.some(([re,f])=>re.test(s)&&[Y-1,Y].some(y=>{const h=ymd(f(y));return h>=loS&&h<=b.date&&h<td}))}
 // Why a section isn't on the website yet (empty ones stay hidden there).
 function blkWhy(b){const td=todayISO(),its=(b.items||[]).filter(x=>x&&(String(x.n||"").trim()||String(x.r||"").trim()||x.img));
  if(b.k==="video")return !String(b.url||"").trim()?"Add a video link so it can show":/^https:\/\/[^\s"<>]{4,}$/.test(blkUrl(b.url))?"":"That doesn't look like a video link, so it won't show";
- if(b.k==="count")return !b.date?"Pick a date so it can show":b.date<td?"Hidden: that date has passed":"";
+ if(b.k==="count")return !b.date?"Pick a date so it can show":b.date<td?"Hidden: that date has passed":blkHolPast(b,td)?"Hidden: that holiday has passed":"";
  if(b.k==="offer")return b.until&&b.until<td?"Hidden: this offer has ended":"";
  if((b.k==="team"||b.k==="steps")&&!its.length)return b.k==="team"?"Add a person so it can show":"Add a step so it can show";
  if(b.k==="text"&&!String(b.t||"").trim()&&!String(b.b||"").trim())return "Add a heading or some words so it can show";return ""}
