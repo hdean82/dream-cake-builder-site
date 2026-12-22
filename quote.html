@@ -139,7 +139,11 @@ addEventListener('beforeprint',()=>document.querySelectorAll('details.dfold').fo
 const app=$('app');
 const token=(new URLSearchParams(location.search).get('t')||'').trim();
 let Q=null,urls={};
-const rpc=async(fn,body)=>{const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j};
+const rpc=async(fn,body,h)=>{const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:h||H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Something went wrong');return j};
+// Opening the link while signed in as the artist (or their staff) sends that sign-in, so the server doesn't count it as the customer viewing it (card 41919111). Anything wrong with the sign-in falls back to a normal open.
+const viewQ=async()=>{let t=null;try{t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')||'null')}catch{}
+ if(t&&t.access_token&&(+t.expires_at||0)*1000>Date.now()+60000){try{return await rpc('shop_quote_view',{p_token:token},Object.assign({},H,{Authorization:'Bearer '+t.access_token}))}catch{}}
+ return rpc('shop_quote_view',{p_token:token})};
 // A dropped connection, in plain words. What they typed, ticked and signed stays on the page.
 const netMsg=e=>{const m=String(e&&e.message||'');return !m||/failed to fetch|networkerror|load failed|timed? ?out|aborted/i.test(m)?'That didn’t go through. Check your connection and tap again. Nothing you typed was lost.':m};
 const needSign=()=>!!Q.needs_contract; // a contract is attached and this version isn't signed yet
@@ -258,7 +262,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   Q.status=st;if(act==='approve'){Q.new_design=Q.again=false;Q.terms={total:Q.doc.total,date:Q.doc.date};Q.asked=adl||null}Q.last_msg=act==='message'?{at:new Date().toISOString(),msg:m.slice(0,300)}:null;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
   if(act==='message'){const o=$('a-out');if(o){o.style.color='#0f5f5b';o.textContent='Message sent. Thank you!'}}
   window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})
- }catch(err){if(/just updated/.test(err.message||'')){try{const n=await rpc('shop_quote_view',{p_token:token});if(n){Q=n;SIG.has=false;['a-design','a-terms'].forEach(k=>{if($(k))$(k).checked=false});draw();payInit();$('a-first').value=fn;$('a-last').value=ln;$('a-msg').value=m;$('a-out').textContent=err.message;window.scrollTo({top:0,behavior:'smooth'});const b0=document.createElement('div');b0.className='state no noprint';b0.innerHTML='<b>This quote was just updated.</b> Please look it over, then approve again.';if(!document.querySelector('.state.upd'))app.prepend(b0);return}}catch{}}document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=netMsg(err)}});
+ }catch(err){if(/just updated/.test(err.message||'')){try{const n=await viewQ();if(n){Q=n;SIG.has=false;['a-design','a-terms'].forEach(k=>{if($(k))$(k).checked=false});draw();payInit();$('a-first').value=fn;$('a-last').value=ln;$('a-msg').value=m;$('a-out').textContent=err.message;window.scrollTo({top:0,behavior:'smooth'});const b0=document.createElement('div');b0.className='state no noprint';b0.innerHTML='<b>This quote was just updated.</b> Please look it over, then approve again.';if(!document.querySelector('.state.upd'))app.prepend(b0);return}}catch{}}document.querySelectorAll('[data-act]').forEach(x=>x.disabled=false);b.textContent=was;out.textContent=netMsg(err)}});
 
 
 document.addEventListener('click',e=>{if(!e.target.closest('[data-mind]'))return;const t=$('a-msg');if(!t.value.trim()){t.value=`I changed my mind and would like to go ahead with this quote${Q.doc.date?' for '+Q.doc.date:''}. Is my date still open?`;msgKeep(t.value)}$('ans').scrollIntoView({behavior:'smooth',block:'center'});t.focus({preventScroll:true})});
@@ -362,7 +366,7 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
   PAYCHK=true;payDraw()}catch{}}
 (async()=>{
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
- try{Q=await rpc('shop_quote_view',{p_token:token});
+ try{Q=await viewQ();
   if(!Q)return msg('This link is no longer active','Please contact your cake artist for a new link.');
   freshCheck();draw();msgBack();payInit();
   const paths=(Q.doc.images||[]).slice(0,8);
