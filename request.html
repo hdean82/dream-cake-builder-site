@@ -757,6 +757,8 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   // The early ask from the top of the page is used once; if it failed or is slow, ask again the usual way.
   const r=pre?await Promise.race([pre,new Promise((_,no)=>setTimeout(no,15000))]).catch(ask):await ask();if(!r.ok)throw 0;info=await r.json();
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
+  // Dec 22 (card e09f2972): 30 days after the artist's trial or plan ends, the server closes the form (closed true) and refuses sends.
+  if(info.closed){const fm=info.form||{},em=String(fm.email||'').trim(),mail=/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(em)?em:'',ph=String(fm.phone||'').trim(),tel=ph.replace(/[^\d+]/g,'').length>=7?ph.replace(/[^\d+]/g,''):'';closed(`This bakery isn't taking online orders right now`,mail||tel?`You can still reach ${info.business} directly:`:'Please check back later.');if(mail||tel){const m=app.querySelector('.done .muted');if(m)m.insertAdjacentHTML('afterend',`<p style="margin-top:8px;font-weight:600">${mail?`<a href="mailto:${esc(mail)}">${esc(mail)}</a>`:''}${mail&&tel?' · ':''}${tel?`<a href="tel:${esc(tel)}">${esc(ph)}</a>`:''}</p>`)}return}
   if(!info.accepting){const fm=info.form||{},ro=/^\d{4}-\d\d-\d\d$/.test(fm.reopenOn||'')?new Date(fm.reopenOn+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';return closed(`${info.business} isn't taking requests right now`,(fm.pauseMsg||'Please check back soon or contact them directly.')+(ro?` Requests open again on ${ro}.`:''))}
   siteLook();form();track('open');testFill();
   if(info.business)document.title=WD('Order a cake')+' from '+info.business;

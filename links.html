@@ -72,7 +72,7 @@ const okImg=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||''
  document.title=info.business+' · Order a Cake';
  const logo=okImg(L.logo)?L.logo:okImg(f.logo)?f.logo:'';
  const order=`request.html?shop=${encodeURIComponent(slug)}`,btns=[];
- btns.push(info.accepting?`<a class="lk-btn pri" href="${order}">🎂 Order a Cake</a>`:`<span class="lk-btn" aria-disabled="true">${esc(f.pauseMsg||'Not taking new orders right now')}</span>`);
+ btns.push(info.accepting?`<a class="lk-btn pri" href="${order}">🎂 Order a Cake</a>`:`<span class="lk-btn" aria-disabled="true">${esc(info.closed?'Not Taking Online Orders Right Now':(f.pauseMsg||'Not taking new orders right now'))}</span>`);
  // See My Cakes opens the Website Gallery; the server sends gallery_url only while that gallery is on and has photos.
  const galUrl=/^https:\/\/[a-z0-9.-]{4,253}\/(\?v=gallery|site\?shop=[a-z0-9-]{2,60}&v=gallery)$/.test(info.gallery_url||'')?info.gallery_url:'';
  if(galUrl)btns.push(`<a class="lk-btn" href="${esc(galUrl)}">🖼️ See My Cakes</a>`);
