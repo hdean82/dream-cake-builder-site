@@ -7716,6 +7716,10 @@ html.nx.nx.nx body aside.left .pane :is(button,summary,.linkbtn):not(.on,.primar
 html.nx.nx.nx body aside.left .pane .favstar{color:#a98a9f!important}
 html.nx.nx.nx body aside.left .pane .tstrip button.on *{color:#fff!important}
 html.nx.nx.nx body aside.left .pane :is(button,span,b,small,em,label,select,input,textarea,summary,p,div,h3,h4):not(.ico,svg *,i,#_){font-family:'Familjen Grotesk',sans-serif!important}
+/* phones that force dark mode must not repaint the page: frosting colors would show wrong */
+:root,html,body{color-scheme:only light!important}
+html.nx.nx.nx body aside.left #p-decor .libhead>:is(.browseby,.browseby+.libbar):not(#_){grid-column:1/-1!important}
+html.nx.nx.nx body aside.left #p-decor .libbar input[type=search]:not(#_){height:42px!important}
 </style>
 <script id="nxjs">
 /* The Labeled Cake (Look 1): the new screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -7851,7 +7855,7 @@ function draw(){dirty=false;if(!on||!N||drag)return;if(H.classList.contains('sk'
  // never redraw a box someone is typing in
  const ae=document.activeElement,hold=ae&&ae.matches&&ae.matches('#nx input[type=search],#nxText,#nxNum');
  if(ph){P.__n=key;if(!(hold&&P.contains(ae)))put(P,v.P);let hgt;P.style.height='auto';const nat=P.scrollHeight;P.style.height='';const av=innerHeight-F.offsetHeight-56;hgt=c==='deep'?av*.62:v.tall?Math.min(nat,av*(c==='jump'?.66:.74)):Math.min(nat,av*.54);hgt=Math.round(hgt);if(hold&&P.contains(ae))hgt=lastPan||hgt;if(hgt!==lastPan){lastPan=hgt;H.style.setProperty('--pan',hgt+'px')}H.style.setProperty('--foot',F.offsetHeight+'px')}
- else{const W=innerWidth,lw=Math.round(Math.max(200,Math.min(300,W*.2))),rw=Math.round(Math.max(270,Math.min(330,W*.235)));H.style.setProperty('--lw',lw+'px');H.style.setProperty('--rw',(v.wide?Math.min(480,Math.max(rw,Math.round(W*.36))):rw)+'px');L.__n=R.__n=key;if(!(hold&&L.contains(ae)))put(L,v.L||'');if(!(hold&&R.contains(ae)))put(R,v.R||'');L.hidden=!v.L}
+ else{const W=innerWidth,lw=Math.round(Math.max(200,Math.min(300,W*.2))),rw=Math.round(Math.max(270,Math.min(330,W*.235)));H.style.setProperty('--lw',lw+'px');H.style.setProperty('--rw',(v.wide?Math.min(480,Math.max(rw,Math.round(W*.36))):c==='deep'?Math.max(rw,370):rw)+'px');L.__n=R.__n=key;if(!(hold&&L.contains(ae)))put(L,v.L||'');if(!(hold&&R.contains(ae)))put(R,v.R||'');L.hidden=!v.L}
  const tags=ph&&c==='5'?showTags().slice(0,4):[];put(TG,tags.map((t,i)=>`<div class="${['tl9','tr','bl','br'][i]}" data-tag="${t[2]}"><b>${t[0]}</b><span>${esc(t[1])}</span></div>`).join(''));
  const look=Q('#view .dcb-lookbar')?52:0,ins=ph?{top:(c==='start'?56:tags.length?72:14)+look,bottom:tags.length>2?66:c==='start'?22:12,left:20,right:20}:{top:92+look,bottom:24,left:(v.L?Math.round(parseFloat(H.style.getPropertyValue('--lw'))):0)+(v.L?120:70),right:parseFloat(H.style.getPropertyValue('--rw'))+(innerWidth>1180?110:70)};
  window.__nxInsets=ins;const is=JSON.stringify([ins,lastPan,innerWidth,innerHeight]);if(is!==lastIns){lastIns=is;clearTimeout(refT);refT=setTimeout(refit,60)}

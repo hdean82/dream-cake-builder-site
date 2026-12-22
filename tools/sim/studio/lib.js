@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('fs');
-exports.open=async(w,h,{touch=w<=820,q='',look=false,seed}={})=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+exports.open=async(w,h,{touch=w<=820,q='',look=false,seed}={})=>{const b=await chromium.launch({args:[...(process.env.DARK?['--blink-settings=forceDarkModeEnabled=true']:[]),'--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const c=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,deviceScaleFactor:1});const p=await c.newPage();p.calls=[];p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
 await c.route(u=>!u.href.startsWith('http://localhost:8765')&&/^https?:/.test(u.protocol),r=>r.abort());
 if(!look)await c.route(/dcb-trial\.js/,r=>r.fulfill({contentType:'application/javascript',body:''}));

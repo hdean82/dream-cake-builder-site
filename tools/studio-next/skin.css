@@ -170,3 +170,7 @@ html.nx.nx.nx body aside.left .pane :is(button,summary,.linkbtn):not(.on,.primar
 html.nx.nx.nx body aside.left .pane .favstar{color:#a98a9f!important}
 html.nx.nx.nx body aside.left .pane .tstrip button.on *{color:#fff!important}
 html.nx.nx.nx body aside.left .pane :is(button,span,b,small,em,label,select,input,textarea,summary,p,div,h3,h4):not(.ico,svg *,i,#_){font-family:'Familjen Grotesk',sans-serif!important}
+/* phones that force dark mode must not repaint the page: frosting colors would show wrong */
+:root,html,body{color-scheme:only light!important}
+html.nx.nx.nx body aside.left #p-decor .libhead>:is(.browseby,.browseby+.libbar):not(#_){grid-column:1/-1!important}
+html.nx.nx.nx body aside.left #p-decor .libbar input[type=search]:not(#_){height:42px!important}
