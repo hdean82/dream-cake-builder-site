@@ -1,6 +1,7 @@
 /* Ask Piper: the site's AI helper, on every Dream Cake Builder page (loaded by dcb-site.js; never on pages an artist's customers see).
    Signed-in people get answers written by Piper (edge function ask-piper, which only uses assets/help.json).
-   Signed-out visitors get the matching Help answers, found by plain word matching, and are told so. */
+   Signed-out visitors on our own pages get real answers too, about Dream Cake Builder only, a few a day (ask-piper with x-piper-guest; the server keeps the limit).
+   When the limit is hit or Piper can't be reached, they get the matching Help answers, found by plain word matching. */
 (function () {
   if (window.PiperHelp) return;
   const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
@@ -58,6 +59,8 @@ body:has(.mbar.on) .pph-btn.home:not(.st){top:calc(100svh - 58px - 82px - env(sa
 .pph-go:hover{background:#fff0f7}
 .pph-do{display:inline-flex;margin-top:10px;margin-right:6px;border:0;background:#c2317a;color:#fff;border-radius:10px;padding:9px 13px;font:600 14.5px/1 Fraunces,Georgia,serif;cursor:pointer}
 .pph-do:disabled{opacity:.6}
+.pph-m a.pph-do,.pph-m a.pph-go{text-decoration:none}.pph-m a.pph-do{color:#fff}
+.pph-left{display:block;margin-top:8px;font-size:12.5px;color:#7a5a70}
 .pph-tour{display:inline-flex;margin-top:10px;margin-left:6px;border:0;background:#4b103d;color:#fff;border-radius:10px;padding:9px 13px;font:600 14.5px/1 Fraunces,Georgia,serif;cursor:pointer}
 .pph-f{border-top:1px solid #f3dfe9;padding:10px 12px}
 .pph-row{display:flex;gap:8px}
@@ -120,12 +123,17 @@ body:has(.modal.on) .pph-greet{display:none}
     try { const t = JSON.parse(localStorage.getItem(STORE) || 'null'); if (t && t.access_token && (!t.expires_at || t.expires_at > Date.now() / 1000 + 20)) return t.access_token; } catch (e) {}
     return '';
   };
+  // Signed-out visitors: a random id for this browser (only its hash is kept on the server) and today's limit remembered here, so no call is wasted once it's used up.
+  const gDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const gVid = () => { try { let v = localStorage.getItem('pph-vid'); if (!/^[A-Za-z0-9-]{16,64}$/.test(v || '')) { v = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('pph-vid', v); } return v; } catch (e) { return ''; } };
+  const gHit = () => { try { const [d, w] = String(localStorage.getItem('pph-glim') || '').split(':'); return d === gDay() ? (w === 'site' ? 'site' : 'visitor') : ''; } catch (e) { return ''; } };
+  const JOIN = '<br><a class="pph-do" href="/beta#apply">Start Free Trial</a><a class="pph-go" href="/account">Sign In</a>';
   const inStudio = /^\/studio/.test(location.pathname);
   const booksNow = () => { try { return typeof window.__dcbPiperBooks === 'function' ? String(window.__dcbPiperBooks() || '').slice(0, 4900) : ''; } catch (e) { return ''; } };
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g147').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g148').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -197,10 +205,20 @@ body:has(.modal.on) .pph-greet{display:none}
     }
     if (!html && pic) { PHOTO = pic; showPv(); html = 'I need you signed in before I can look at photos. <a href="/account">Sign in</a>, then ask me again.'; }
     if (!html && /\b(f+u+c*k+\w*|sh[i1]t+\w*|damn\w*|bitch\w*|crap\w*|wtf|stfu|a+ss+(hole)?|hell+|piss\w*|dick\w*|bs)\b/i.test(q) && !match(q).length) html = esc(["Whoa, that word isn't on the menu! But I hear you. Tell me what's going on and I'll help.", "Language! You'll curdle my buttercream. What can I help fix?", "I've been squeezed harder than that. What are we working on?"][Math.floor(Math.random() * 3)]);
+    let limit = '';
+    if (!html && !tk) {
+      if (gHit()) limit = gHit();
+      else try {
+        const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', 'x-piper-guest': '1' }, body: JSON.stringify({ q, vid: gVid(), page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4), hint: match(q).map(x => x.id) }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; const left = Number(j.left); if (left >= 0 && left <= 2) html += '<span class="pph-left">' + (left ? 'I can answer ' + left + ' more ' + (left === 1 ? 'question' : 'questions') + ' today before you sign in.' : 'That was my last free answer for today.') + ' <a href="/beta#apply">Start Free Trial</a> for more.</span>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); lastAnswer = j.answer; }
+        else if (r.status === 429 && j.limit) { limit = j.why === 'site' ? 'site' : 'visitor'; try { localStorage.setItem('pph-glim', gDay() + ':' + limit); } catch (e) {} }
+      } catch (e) {}
+    }
     if (!html) {
-      const m = match(q);
-      html = m.length ? 'Here is what Help says:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + goBtn(m.map(x => x.id)) + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
-        : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
+      const m = match(q), found = m.length ? 'Here is what Help says:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + goBtn(m.map(x => x.id)) : '';
+      if (limit) html = (limit === 'site' ? "I've answered so many visitors today that I need a short rest." : "Thanks for all the sweet questions! That's all my free answers for today.") + ' Start a free trial or sign in and I can keep helping in my own words.' + JOIN + (found ? '<br><br>Meanwhile, h' + found.slice(1) : '');
+      else html = found || "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
     }
     clearTimeout(slow); wait.innerHTML = html;
     { const said = (wait.textContent || '').replace(/Did This Help\?.*$/s, '').trim(); if (TTS && said && !/pph-dots/.test(html)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pph-say'; b.textContent = '\u{1F50A} Read Aloud'; b.onclick = () => say(b.dataset.t, b); b.dataset.t = (lastAnswer || said).slice(0, 1200); wait.appendChild(b); if (spoke) say(b.dataset.t, b); } spoke = false; lastAnswer = ''; }
