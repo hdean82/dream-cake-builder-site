@@ -1872,7 +1872,7 @@
   {
    "id": "contact-support",
    "q": "How Do I Contact Support?",
-   "a": "Send us a message on the Contact page. The team replies by email, usually within 1 business day. Signed-in artists can also tap Piper on any page and ask her first, since she can answer most how-to questions right away.",
+   "a": "Send us a message on the Contact page. The team replies by email, usually within 1 business day. Signed-in artists can also tap Piper on any page and ask her first, since she can answer most how-to questions right away. When she can't, she shows Send This to the Team, and the question comes to us only if you tap it.",
    "go": {
     "label": "Send Us a Message",
     "href": "/contact"
@@ -1996,7 +1996,7 @@
   {
    "id": "name-toppers",
    "q": "How Do I Make a Name or Age Topper?",
-   "a": "In the Studio, open Decor and pick Name Topper (any words, up to 3 lines) or Name Over Big Number (a big age number with the name written across it). Choose the font, the color and the Topper Look: Classic, Mirror Acrylic, Glitter, Wood or Two-Layer, which adds a backing in a second color cut around the letters. Under 3D Print This Topper, Export for 3D Printing saves a print file 4 to 7 inches wide, with a thin backing so every letter prints as one piece. Most printing plastics are not food safe, so keep the picks wrapped or use food-safe filament, and take the topper off before cutting.",
+   "a": "In the Studio, open Decor and pick Name Topper (any words, up to 3 lines) or Name Over Big Number (a big age number with the name written across it). Choose the font, the color and the Topper Look: Classic, Mirror Acrylic, Glitter, Wood or Two-Layer, which adds a backing in a second color cut around the letters. To get a real one made, pick Small 4\" Wide, Medium 5\" or Large 6\" under Get This Printed and tap the button. The Studio adds a thin backing so every letter comes out as one piece, and Craftcloud, a print shop, opens with it ready to order.",
    "go": {
     "label": "Open the Decor Tab",
     "tab": "decor"
@@ -2008,6 +2008,23 @@
     "cake topper",
     "3d print topper",
     "acrylic topper"
+   ]
+  },
+  {
+   "id": "get-printed",
+   "q": "Can I Get a Real Topper Made From My Design?",
+   "a": "Yes. Open My Toppers, pick Small 2\", Medium 3\" or Large 4\" under a topper and tap Get This Printed (Name and Age Toppers have the same button in Decor). The Studio gets the topper ready by itself, thickening any thin spots, and Craftcloud, a print shop, opens with it ready to order. The price Craftcloud shows is the real one, and it ships in the US. If a few spots are still too thin, tap Fix It for Me. The printed topper is a decoration, not for eating: take it off before cutting the cake.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "studio",
+   "kw": [
+    "get this printed",
+    "print topper",
+    "3d print",
+    "craftcloud",
+    "real topper"
    ]
   },
   {
