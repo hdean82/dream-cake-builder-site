@@ -4243,7 +4243,7 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
   if(e.target.id==='lbO')hit(['like']);
   {const a=e.target.closest('a[data-like]');if(a){hit(['like']);const u=urls[a.dataset.like];if(u&&/^https:/.test(u)&&/\/request\.html\?/.test(a.href)&&!/[?&]img=/.test(a.href))a.href+=`&img=${encodeURIComponent(u)}`}}
   if(e.target.id==='lbP'){show(open-1);return}if(e.target.id==='lbN'){if(lib&&!ONE&&open===LB.list.length-1&&LB.list.length<LB.found){await libLoad(false)}show(open+1);return}
-  if(e.target.id==='lb'||e.target.id==='lbX')close()});
+  if(e.target.id==='lb'||e.target.closest('#lbX'))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();if(dr.classList.contains('on')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false');mo.focus()}}
   // Tab stays inside an open photo or an open menu.
   if(e.key==='Tab'){const bx=lb.classList.contains('on')?lb:dr.classList.contains('on')?dr:null;if(bx){const F=[...bx.querySelectorAll('a[href],button')].filter(x=>x.getClientRects().length),a=F[0],z=F[F.length-1],c=document.activeElement;if(a&&(!bx.contains(c)||(e.shiftKey?c===a:c===z))){e.preventDefault();(e.shiftKey?z:a).focus()}}}
