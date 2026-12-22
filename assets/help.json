@@ -479,7 +479,7 @@
   {
    "id": "wrap-up",
    "q": "What Should I Do After an Order Is Done?",
-   "a": "Mark the order Completed and it shows Wrap Up This Order, three quick steps that help bring the next order in: Say Thank You (an email asking how it went and for a photo or review), Add It to Your Portfolio (pick the best photo of the finished cake), and Post It (turn the photo into an Instagram post with a ready caption).",
+   "a": "Mark the order Completed and it shows Wrap Up This Order, three quick steps that help bring the next order in: Say Thank You (an email asking how it went and for a photo or review), Add It to Your Website Gallery (pick your own photos of the finished cake), and Post It (turn the photo into an Instagram post with a ready caption).",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -789,10 +789,10 @@
   {
    "id": "portfolio",
    "q": "Where Do I Show Off My Cakes and Reviews?",
-   "a": "Open Portfolio & Reviews in Orders. It shows your cakes and what customers say, so new customers trust you and order.",
+   "a": "Your cake photos go in one place: the Gallery on Your Website (Orders, under Grow). Add photos, sort them into categories and tap Feature on your best ones. Reviews from customers are in Portfolio & Reviews: tap Show on a review to put it on your website, order form and quotes.",
    "go": {
-    "label": "Open Portfolio & Reviews",
-    "href": "/shop#portfolio"
+    "label": "Open Your Website",
+    "href": "/shop#website"
    },
    "cat": "customers"
   },
