@@ -3109,7 +3109,11 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  // Open Dates, How Much Cake, announcement and social links (Orders > Your Website).
  const today=new Date(),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),todayS=ymd(today);
  const fullDates=new Set((F&&F.full_dates)||[]),minD=(()=>{const d=new Date();d.setDate(d.getDate()+(+form.minDays||0));return ymd(d)})(),slots=form.slots&&Array.isArray(form.slots.days)?form.slots.days:null;
- const dayState=ds=>ds<minD?'soon':fullDates.has(ds)?'full':slots&&!(slots[new Date(ds+'T12:00').getDay()]||{}).from?'closed':'open';
+ // A weekday is closed only when the order form would refuse it for every way the artist offers (card b2b6e585). The form (request.html pkDays) blocks a day
+ // only when Pickup is picked and that day has no pickup times; Delivery, or no Pickup/Delivery question at all, takes any day. Closed comes before booked, as on the form.
+ const hoWays=form.f&&form.f.handoff&&form.f.handoff.on?['Pickup','Delivery']:[''],slotHas=x=>{if(!x)return false;const st=Math.max(15,+form.slots.step||60),toM=v=>{const[h,m]=String(v||'').split(':').map(Number);return h*60+(m||0)};return toM(x.from)+st<=toM(x.to)+0.1};
+ const dayClosed=ds=>!!slots&&hoWays.every(w=>w==='Pickup'&&!slotHas(slots[new Date(ds+'T12:00').getDay()]));
+ const dayState=ds=>ds<minD?'soon':dayClosed(ds)?'closed':fullDates.has(ds)?'full':'open';
  const serv=!hide('servings')&&Array.isArray(C.serv)?C.serv.filter(x=>x&&x.n&&+x.s>0):[];
  const ann=C.ann&&C.ann.t&&(!C.ann.until||C.ann.until>=todayS)?C.ann:null;
  // Top banner look (Dec 15): the artist's own colors, size and an optional slow scroll.
