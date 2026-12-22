@@ -34,6 +34,15 @@
   ! Link
 /studio
   ! Link
+# The new Studio's private try-out page
+/studio-next.html
+  ! Link
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
+/studio-next
+  ! Link
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
 # Always loaded with ?v=, so a visit can reuse them for an hour and refresh quietly after (Sim R2 Q-13). Bump ?v= when they change.
 /assets/dcb-site.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

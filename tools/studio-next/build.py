@@ -1,0 +1,58 @@
+"""Builds studio-next.html, the owner's private preview of the redesigned Studio (Look 1, The Labeled Cake).
+It is studio.html (engine, tools and saving untouched) plus skin.css and skin.js from this folder.
+Run it again after any change to studio.html or to this folder:  python tools/studio-next/build.py
+Every swap below must match exactly once, so a change in studio.html that breaks one stops the build."""
+import pathlib,re
+HERE=pathlib.Path(__file__).parent; ROOT=HERE.parent.parent
+rd=lambda p:p.read_text(encoding='utf8')
+s=rd(ROOT/'studio.html')
+def sw(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
+# private page: not in search, no share card address
+sw('<title>Dream Cake Studio · Dream Cake Builder</title>','<title>New Studio Preview · Dream Cake Builder</title>\n<meta name="robots" content="noindex,nofollow">\n<meta name="color-scheme" content="only light">')
+sw('<link rel="canonical" href="https://www.dreamcakebuilder.com/studio">\n','')
+sw('<meta property="og:url" content="https://www.dreamcakebuilder.com/studio">\n','')
+# customers always open the live Studio
+sw("location.origin+location.pathname+'?review='","location.origin+'/studio?review='")
+# the page's own cream behind the cake (saved pictures keep the scene and the logo)
+sw("x.fillStyle=p.bg;x.fillRect(0,0,w,h);\n if(!(SKETCH","x.fillStyle=p.bg;x.fillRect(0,0,w,h);\n if(!(window.__nxBg&&window.__nxBg(x,w,h))&&!(SKETCH")
+# room for the words around the cake
+sw("if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}","const NXI=!window.__thumbFit&&window.__nxInsets;if(NXI){topPx=NXI.top;botPx=NXI.bottom;rightPx=NXI.right}if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}")
+sw("xL=-1+2*Math.min(rightPx,12)/wv","xL=-1+2*(NXI?NXI.left:Math.min(rightPx,12))/wv")
+sw("wr=Math.max(.4,(xR-xL)/2)","wr=Math.max(.3,(xR-xL)/2)")
+# tell the new screens when something changed or the cake moved
+sw("const moved=ctl.update();","const moved=ctl.update();window.__nxFrame&&window.__nxFrame();")
+sw("try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}}","try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}window.__nxDraw&&window.__nxDraw()}")
+sw("function tapSync(){const b=document.getElementById('tapEdit');if(!b)return;","function tapSync(){window.__nxDraw&&window.__nxDraw();const b=document.getElementById('tapEdit');if(!b)return;")
+# adding a decoration, taken word for word from its tile
+i=s.index("b.onclick=()=>{RECENT.push('decor',k)"); j=s.index("drag it to move it.')};",i)+len("drag it to move it.')};")
+add=s[i:j].replace("b.onclick=()=>{","",1)[:-2]
+add="const newId=()=>Math.random().toString(36).slice(2,8);"+add.replace("setTimeout(()=>highlightParts","window.__nxNew=id;setTimeout(()=>highlightParts",1)
+bridge="""window.__nx={get design(){return design},get sel(){return sel},set sel(v){sel=v},get SELI(){return SELI},get SELM(){return SELM},get SELG(){return SELG},get GP(){return GROUP_PICK},get TAP(){return TAP},get ITEMS(){return ITEMS},get tierShapes(){return tierShapes},get boardR(){return boardR},get boardTopY(){return boardTopY},get totalH(){return totalH},
+T,cam,ctl,cake,view,tierMeshes,FROSTING,PIPING,BORDERS,SIDES,TEXTURES,TEX_POP,FAM_OF,IMGTEX,TEX_THUMB,SHAPES,MSG_FONTS,DECOR,THEMES,DECOR_CATS,LAYOUTS,
+commit:(f,o)=>commit(f,o),undo:()=>$('#undo').click(),selectItem:i=>selectItem(i),nudge:a=>nudge(a),adjOf:(d,i)=>adjOf(d,i),tapSpot:t=>tapSpot(t),tapShow:t=>tapShow(t),tapName:t=>tapName(t),clearTap:()=>{TAP=null;tapSync()},
+renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),goView:(k,i)=>goView(k,i),makeBackground:()=>makeBackground(),render:()=>render(),resize:()=>resize(),
+decIcon:k=>decIcon(k),decName:k=>decName(k),decFam:k=>decFam(k),decorFind:q=>decorFind(q),dead:k=>deadModel(k),fixedThumb:t=>fixedThumb(t),applyTheme:t=>applyTheme(t),keepFirst:f=>keepFirst(f),addTiers:f=>addTiersSafely(f),itemCenter:i=>itemCenter(i),screenOf:(x,y,z)=>screenOf(x,y,z),surfaceAt:(e,t,b)=>surfaceAt(e,t,b),servings:t=>servings(t),dimT:t=>dimT(t),tierNo:i=>tierNo(i),findDraw:()=>findDraw(),toast:(m,t)=>toast(m,t),msgStart:(d,w)=>msgStart(d,w),topGallery:()=>openTopGallery(),makeTopper:()=>tgOpenDecor(),tour:()=>startTour(),snap:()=>snap(),
+type:v=>{hist.push(snap());if(hist.length>80)hist.shift();fut.length=0;const w=design.message.text;design.message.text=v;msgStart(design,w);store.set('dcs-autosave',design);afterChange(true)},retype:v=>{design.message.text=v;store.set('dcs-autosave',design);afterChange(true)},
+quiet:f=>{f(design);store.set('dcs-autosave',design);afterChange(true)},
+addDecor:k=>{const d=DECOR[k];if(!d)return;const nm=decName(k);"""+add+"""}};
+"""
+sw("function finishGroup()",bridge+"function finishGroup()")
+# the tour points at the new screens
+a=s.index("  ['.tab[data-tab=\"start\"]|.startbar'"); b=s.index(" ];\n let i=0;const ring",a)
+old=s[a:b]
+new="""  ['#nxPanel|#nxL','Pick a Starting Point','Start with the blank cake, a finished theme, one of your saved cakes, or a photo. Piper, our AI helper, builds a start from the photo.',()=>window.__nxGo(0,'start')],
+  ['#nxFoot','Six Steps, Any Order','Size, Frosting, Piping, Decorations, Writing, Show. The bar tells you where you are and what comes next. Tap a step name to jump.',()=>window.__nxGo(1)],
+  ['#view|main','Tap the Cake','Tap a tier, a border or a decoration and its tool opens. Drag to turn the cake, pinch or scroll to zoom. Drag a picked piece to move it.',()=>window.__nxGo(3)],
+  ['#nxMenuBtn','Everything Else','Save, Cake Box, photos, views, layers and help are in this menu. Type what you need to find any tool.'],
+  ['#nxNext|#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the proof. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
+"""
+s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:]
+sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,SOFT,wght@9..144,50,600&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
+if 'Familjen+Grotesk' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,SOFT,wght@9..144,50,600&display=swap\">\n</head>",1)
+assert 'Familjen+Grotesk' in s
+k=s.rindex("</body>")
+s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
+(ROOT/'studio-next.html').write_text(s,encoding='utf8',newline='\n')
+print('studio-next.html',len(s)//1024,'KB')
