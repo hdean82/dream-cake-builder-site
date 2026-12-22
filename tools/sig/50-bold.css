@@ -168,8 +168,6 @@ html.st-vintage main>.sec{background:#fffdf8;margin:22px auto;max-width:1180px;b
 
 /* ---------- BOUTIQUE / SOFT / CLASSIC: bigger type so they don't read as the plain default ---------- */
 html.st-boutique .hero h1{font-size:clamp(50px,8vw,118px);font-weight:300;letter-spacing:.01em}
-html.st-soft .hero{background:radial-gradient(circle at 50% 0,var(--band2),var(--bg) 70%)}
-html.st-soft .hero h1{font-size:clamp(46px,7vw,98px)}
 
 /* ---------- Phones ---------- */
 @media (max-width:760px){
