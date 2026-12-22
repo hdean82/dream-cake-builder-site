@@ -132,7 +132,7 @@ html.wspfull .wsprev{display:flex;position:fixed;inset:0;z-index:300;border:0}ht
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=tab5">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=tab6">
 <style>
 /* VOICE: the back office of Dream Cake Studio, calm and practical
    IDEA: a bakery order book with tabbed sections
@@ -1424,7 +1424,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 .tfadd{min-height:38px!important;font-size:13.5px!important;border-radius:8px!important;padding:0 12px!important}
 .dhead:has(.emo){padding:12px 16px}
 </style>
-<link rel="stylesheet" href="assets/dcb-candy.css?v=2">
+<link rel="stylesheet" href="assets/dcb-candy.css?v=3">
 </head>
 <body>
 <header class="site-head">
@@ -1466,7 +1466,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=6" defer></script>
-<script src="assets/dcb-site.js?v=m188" defer></script>
+<script src="assets/dcb-site.js?v=m189" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script src="assets/dcb-labels.js?v=17" defer></script>
@@ -9689,7 +9689,7 @@ window.addEventListener("dcb-auth",()=>{sgnMark();if(CLOUD.state==="off")cloudCo
 (function(){var mq=matchMedia("(max-width:900px)");function place(){var b=document.querySelector(".dcb-bell"),bar=document.getElementById("appbar");if(!b||!bar)return false;if(mq.matches){if(b.parentNode!==bar)bar.insertBefore(b,document.getElementById("abMenu"))}else{var hi=document.querySelector(".site-head .head-in");if(hi&&b.parentNode!==hi){var m=hi.querySelector("details.menu");m?hi.insertBefore(b,m):hi.appendChild(b)}}return true}
 if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new MutationObserver(function(){if(place())ob.disconnect()});ob.observe(hd,{childList:true,subtree:true})}}(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place))})();
 </script>
-<link rel="stylesheet" href="assets/dcb-dainty.css?v=79">
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
 <style id="phonetap">
 /* Phone polish (Dec 22): words are at least 12px (the rules above say 12px; these win over dcb-dainty.css). Small buttons keep their size, and an unseen edge around them (::before) makes them 32px or more to tap. */
 #main .seg.otabs button em,#main .seg.otabs button .cnt,#main .ccount button em,#main .status,#main .stag,#main .tag,#main .seg.otabs button>span,#main .seg.otabs button>i,#main .seg.otabs button>b,#main .ccount button>span,#main .ccount button>i,#main .ccount button>b,#dialog .dbody h3 .pill,#dialog .tfb,.cins .cinsst span,.offrow label .note,.rfnum small,.rfn30,.plntag,#main .imprec,#main .ptag,#summary .opt,#nav .navgroup,#dialog .chip small,.readycard.rcslim .rc-foot .note{font-size:12px!important}
