@@ -23,6 +23,12 @@ function cors(req: Request) {
 }
 const reply = (req: Request, body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), "Content-Type": "application/json" } });
 const SAME = { ok: true };
+// Salted hash of the caller's IP (same way as other functions), so the database never keeps the address itself.
+async function ipHash(req: Request) {
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop() || "").trim() || "unknown";
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("portal-find:" + ip + keyFrom("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY").slice(-12)));
+  return [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 type Hit = { biz: string; first: string; link: string; replyTo?: string; id: string };
 // One bakery's portal link for this customer, or null (not a customer there, or the artist turned their portal off).
@@ -46,16 +52,12 @@ async function linkFor(b: { id: string; name?: string; email?: string }, email: 
 }
 
 // No bakery named: every bakery where this email is a customer (service-role rpc shop_portal_find_shops, card d735c696).
-async function workAll(email: string) {
+async function workAll(email: string, ip: string) {
   if (!EMAIL.test(email) || email.length > 200) return;
-  const since = new Date(Date.now() - 3600e3).toISOString();
-  // Emails: at most 3 per email per hour across all bakeries, and 100 an hour in all. Searches: the rpc itself allows
-  // 3 per email and 300 in all per hour, counted even when nothing is found.
-  const mine = await admin.from("shop_email_log").select("id", { count: "exact", head: true }).eq("template_key", "portal-find-all").eq("to_email", email).gte("created_at", since);
-  if (mine.error || (mine.count || 0) >= 3) return;
-  const all = await admin.from("shop_email_log").select("id", { count: "exact", head: true }).eq("template_key", "portal-find-all").gte("created_at", since);
-  if (all.error || (all.count || 0) >= 100) return;
-  const ids = await admin.rpc("shop_portal_find_shops", { p_email: email });
+  // The rpc is the one check that decides (card d735c696 review): in one locked step it counts and records this search,
+  // per hour 3 per email, 10 per IP and 300 in all, counted even when nothing is found. It returns nothing when the
+  // limit is reached, so at most 3 emails an hour can reach one inbox, however many requests come at once.
+  const ids = await admin.rpc("shop_portal_find_shops", { p_email: email, p_ip_hash: ip });
   if (ids.error || !Array.isArray(ids.data) || !ids.data.length) return;
   const biz = (await admin.from("shop_businesses").select("id,name,email").in("id", ids.data.slice(0, 5).map((x: any) => String(x?.business_id ?? x))).limit(5)).data || [];
   const hits: Hit[] = [];
@@ -70,7 +72,7 @@ async function workAll(email: string) {
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
     body: JSON.stringify({ from: `${one ? hits[0].biz : "Dream Cake Builder"} <hello@dreamcakebuilder.com>`, to: [email], subject, text, html, reply_to: one ? hits[0].replyTo : undefined, tags: [{ name: "kind", value: "portal-find" }] }) }).catch(() => null);
   const status = r && r.ok ? "sent" : "failed";
-  // one log row per bakery (so each artist's own limits and log see it) plus one row for the all-bakeries limit
+  // one log row per bakery (so each artist's own limits and log see it) plus one all-bakeries row for the log (the limit is the rpc)
   await admin.from("shop_email_log").insert([...hits.map((h) => ({ business_id: h.id, template_key: "portal-find", to_email: email, subject, status })), { business_id: hits[0].id, template_key: "portal-find-all", to_email: email, subject, status }]);
 }
 
@@ -104,7 +106,7 @@ Deno.serve(async (req: Request) => {
   let j: any = {};
   try { j = await req.json(); } catch { return reply(req, SAME); }
   const slug = String(j.slug || "").toLowerCase().trim(), email = String(j.email || "").toLowerCase().trim();
-  const job = (slug ? work(slug, email) : workAll(email)).catch(() => { /* same answer either way */ });
+  const job = (slug ? work(slug, email) : ipHash(req).then((ip) => workAll(email, ip))).catch(() => { /* same answer either way */ });
   // Answer at once and finish the work afterwards, so a real customer and a stranger get the same answer in the same time.
   const rt = (globalThis as any).EdgeRuntime;
   if (rt && typeof rt.waitUntil === "function") rt.waitUntil(job); else await job;
