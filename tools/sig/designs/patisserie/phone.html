@@ -1,0 +1,63 @@
+<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width"><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Federo&family=Figtree:wght@400;500;600&family=La+Belle+Aurore&display=block"><style>
+:root{--g:#1c4435;--gd:#12302a;--r:#a5304f;--c:#fbf5e9;--p:#f5cfd3;--au:#cfa659;--ink:#16382f}
+*{box-sizing:border-box;margin:0}body{font-family:Figtree;color:var(--ink);background:var(--c);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:Federo;font-weight:400;line-height:1.05;letter-spacing:-.01em}img{display:block}section,header,footer{position:relative}
+.bt{height:56px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px}
+.gold{color:#efcf8b;text-shadow:0 1px 0 #7d5a1f,0 2px 3px #0008}
+.gl{box-shadow:inset 0 14px 26px #0c2119a6,inset 0 0 22px #0c211966;background:linear-gradient(112deg,transparent 12%,#ffffff2e 13%,#ffffff17 25%,transparent 26%,transparent 31%,#ffffff1f 32%,transparent 37%)}
+.cd{background:#fffaf0;border-radius:3px;padding:9px 6px 8px;text-align:center;box-shadow:0 5px 9px #3b2a1a59;font-size:14px;line-height:1.25}.cd b{font:400 21px/1.15 Federo;display:block;color:var(--r)}
+/* the pastry case */
+.case{background:var(--g);border-radius:12px 12px 4px 4px;box-shadow:inset 0 0 0 2px var(--au),0 22px 34px -18px #12302a88;position:relative}
+.bays{display:grid;gap:0 4px;background:var(--au);position:relative;overflow:hidden}
+.bay{position:relative;min-width:0;display:flex;flex-direction:column}.bay img{width:100%;flex:1;min-height:0;object-fit:cover}
+.bay b{height:40px;font:500 15px/38px Figtree;text-align:center;background:linear-gradient(#fffdf7,#f1e4c9 88%,#b98f45 90%);white-space:nowrap}
+.bays:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,#ffffff33 19%,#ffffff1a 30%,transparent 31%,transparent 60%,#ffffff24 61%,transparent 68%);pointer-events:none}
+/* receipt */
+.str{background:repeating-linear-gradient(90deg,var(--r) 0 var(--w),#fdf3e2 var(--w) calc(var(--w)*2))}
+.rc{background:#fffefb;padding:30px 26px 44px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/16px 100%;font-variant-numeric:tabular-nums}
+.rc h2{text-align:center}.rc .ln{display:grid;grid-template-columns:1fr auto 62px;align-items:baseline;padding:11px 0;border-bottom:1px dashed #b9b3a4;font-size:18px}.rc .ln:first-of-type{border-top:1px dashed #b9b3a4}
+.rc .ln b{font-weight:600}.rc .ln i{font-style:normal;font-size:15px;color:#4e635b}.rc .ln span:last-child{text-align:right;font-weight:600}.rc p{margin-top:18px;text-align:center;font-size:16px}
+/* questions, as shop panels */
+.q{color:#f6ecd6;position:relative;border:1.5px solid var(--au);padding:17px 50px 17px 20px;border-radius:3px;box-shadow:inset 0 0 0 5px var(--g),inset 0 0 0 6px #0c2119,0 0 0 4px #163a2d}
+.q+.q{margin-top:16px}.q h3{font-size:21px;line-height:1.25}.q p{margin-top:8px;font-size:17px}.q:after{content:"";position:absolute;right:21px;top:23px;width:14px;height:14px;background:linear-gradient(var(--au),var(--au)) center/100% 2px no-repeat,linear-gradient(var(--au),var(--au)) center/2px 100% no-repeat}.q.o:after{background:linear-gradient(var(--au),var(--au)) center/100% 2px no-repeat}
+.wall{background:#e6d9c1;background-image:linear-gradient(#cbbb9d 2px,transparent 2px),linear-gradient(90deg,#cbbb9d 2px,transparent 2px),linear-gradient(90deg,#cbbb9d 2px,transparent 2px);background-size:100% 92px,230px 184px,230px 184px;background-position:0 0,0 0,115px 92px;background-image:url(img/stone.svg);background-size:230px 184px}
+.st{background:#1b4a86;color:#fff;border:7px solid #2d6e4e;outline:2px solid #12302a55;box-shadow:inset 0 0 0 3px #fff,0 7px 12px #5a48264d;text-align:center;border-radius:3px;position:relative}
+.st:before,.st:after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#8d938f 60%,#4d524f);left:9px}.st:after{left:auto;right:9px}
+.fld{height:54px;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:17px;border:1px solid #b06a79}
+.lb{font-weight:600;font-size:16px;margin-bottom:6px;display:block}
+footer{background:var(--gd);color:#f3ead6}.aw{background:url(img/awning.webp) 50% 0/auto 100%;height:58px;position:relative}
+
+nav{height:56px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-weight:500}
+.hero{height:788px;overflow:hidden}.hero>*{position:absolute}.win{left:43px;top:161px;width:305px;height:430px;object-fit:cover;object-position:50% 70%}
+.hero h1{left:40px;width:311px;top:66px;font-size:45px;line-height:72px;text-align:center;white-space:nowrap}
+.hero .cd{left:214px;top:504px;width:122px}.hero .bt{left:63px;width:264px;top:628px;background:#fff6e2}
+h2{font-size:43px}
+.s2{padding:64px 14px 72px}.s2 h2,.s2>p{padding:0 8px}.s2>p{margin:10px 0 22px}.case{padding:14px 12px 0}.case .bays{grid-template-columns:1fr 1fr}
+.case .k{height:74px;display:flex;align-items:center;justify-content:center;color:#f3dfb2;font-weight:600;font-size:18px}
+.s3{background:var(--p);padding:62px 22px 60px;text-align:center}.s3 .big{width:300px;margin:12px auto -6px}.s3 h3{font-size:36px;color:var(--r)}.s3 p{margin:8px auto 26px;max-width:330px}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;background:#fff8f3;border-radius:6px;padding:16px 8px 18px;text-align:center;box-shadow:0 10px 18px -10px #a5304f55}
+.mg div{font-size:14px;line-height:1.2;font-weight:500}.mg img{width:66px;margin:0 auto 6px}.mg .on{color:var(--r);font-weight:600}.mg .on img{outline:2px solid var(--r);outline-offset:3px;border-radius:50%}
+.s4{height:745px;overflow:hidden}.s4 .d{position:absolute;left:55px;width:280px;top:42px}.s4 .f{position:absolute;left:98px;top:84px;width:194px;height:410px;object-fit:cover;object-position:66% 40%}
+.ab{padding:44px 22px 60px}.ab h2{margin-bottom:14px}
+.s5{background:#d9b9a0;background:linear-gradient(#cfe0d8,#bcd3c9);padding:60px 0 58px;overflow:hidden}.s5 h2{padding:0 22px 22px}
+.bk{position:relative;height:492px}.bk img{position:absolute;width:738px;height:492px;left:-366px;top:0}.bk div{position:absolute;left:24px;top:52px;width:290px}
+.wr{font:400 31px/1.32 'La Belle Aurore';color:#1d3f6e}.sg{font:400 31px/1 'La Belle Aurore';color:var(--r);margin-top:18px}.ck{font-size:15px;margin-top:4px}
+.tn{display:flex;justify-content:space-between;padding:4px 22px 0;font-weight:600}
+.s6{--w:39px;padding:56px 28px}.rc h2{font-size:36px;margin-bottom:18px}
+.s7{background:var(--g);padding:60px 22px 66px}.s7 h2{margin-bottom:26px;color:#f8eed8;font-size:41px}
+.s8{padding:58px 30px 64px}.st{padding:24px 24px 26px}.st h2{font-size:38px}.st p{font-size:18px;margin-top:8px}.st.b{width:250px;margin:16px auto 0;padding:13px 20px}.st.b p{margin:0}
+.s9{background:#fdf6ee;height:760px;overflow:hidden}.s9 .bx{position:absolute;width:540px;left:-112px;top:164px;filter:drop-shadow(0 16px 16px #7a3b4a4d)}.s9 .in{position:absolute;left:78px;top:486px;width:290px}.s9 h2{font-size:43px;padding:54px 22px 0}
+.s9 .bt{background:var(--r);color:#fff;margin-top:12px}
+footer .aw{height:46px}footer .in{padding:40px 22px 44px;text-align:center}footer h2{font-size:46px;white-space:nowrap}footer nav{height:auto;justify-content:center;gap:28px;padding:22px 0 0}footer small{display:block;font-size:15px;margin-top:22px;color:#c9d6cc}
+</style><nav><span>Cakes</span><span>Menu</span></nav>
+<header class=hero><img class=win src=../../../../assets/stock/sweet-pea-swags.webp><div class="gl win"></div><img src=img/shop-phone.webp style="left:0;top:0;width:390px"><h1 class=gold>Sugar &amp; Bloom</h1><div class=cd>Next open date<b>March 13</b></div><div class=bt>Request a Cake</div></header>
+<section class=s2><h2>In the case</h2><p>Tap a cake to ask for one like it.</p><div class=case><div class=bays><div class=bay style="height:270px"><img src=../../../../assets/stock/lemon-grove.webp alt=""><b>Lemon Grove</b></div><div class=bay style="height:270px"><img src=../../../../assets/stock/strawberry-bows.webp alt=""><b>Strawberry Bows</b></div><div class=bay style="grid-column:1/3;height:262px"><img src=../../../../assets/stock/strawberry-sheet.webp alt=""><b>Strawberries for Forty</b></div><div class=bay style="height:270px"><img src=../../../../assets/stock/orange-blossom.webp alt=""><b>Orange Blossom</b></div><div class=bay style="height:270px"><img src=../../../../assets/stock/raspberry-heart.webp alt=""><b>Heart for Nana</b></div></div><div class=k>See All 16 Cakes</div></div></section>
+<section class=s3><h2>Pick a flavor</h2><img class=big src=img/m-str.webp><h3>Strawberry Cream</h3><p>Fresh strawberry cake with soft cream.</p><div class=mg><div class=""><img src=img/m-van.webp>Vanilla Bean</div><div class="on"><img src=img/m-str.webp>Strawberry Cream</div><div class=""><img src=img/m-lem.webp>Lemon Sunshine</div><div class=""><img src=img/m-red.webp>Red Velvet</div><div class=""><img src=img/m-cho.webp>Chocolate Fudge</div><div class=""><img src=img/m-fun.webp>Funfetti</div><div class=""><img src=img/m-cha.webp>Pink Champagne</div><div class=""><img src=img/m-coo.webp>Cookies &amp; Cream</div></div></section>
+<section class="s4 wall"><img class=f src=../../../../assets/stock/piping-bows.webp><div class="f gl" style="opacity:.8"></div><img class=d src=img/door.webp></section>
+<section class=ab><h2>Come in, I’m Maya.</h2><p>I started baking for my kids’ birthdays and never stopped. Today I make custom cakes for families all over town, from first birthdays to fiftieth anniversaries.</p></section>
+<section class=s5><h2>The guest book</h2><div class=bk><img src=img/book.webp><div><p class=wr>My mother cried when she saw it. Then she had two slices. Then she took the leftovers home and told nobody.</p><p class=sg>Renee P.</p><p class=ck>Birthday cake</p></div></div><div class=tn><span>Page 1 of 3</span><span>Turn the Page</span></div></section>
+<section class="s6 str"><div class=rc><h2>What it costs</h2><div class=ln><b>6&quot;</b><i>Serves 12</i><span>$75</span></div><div class=ln><b>8&quot;</b><i>Serves 24</i><span>$110</span></div><div class=ln><b>4&quot;+6&quot;</b><i>Serves 18</i><span>$165</span></div><div class=ln><b>6&quot;+8&quot;</b><i>Serves 36</i><span>$245</span></div><div class=ln><b>4&quot;+6&quot;+8&quot;</b><i>Serves 42</i><span>$340</span></div><p>These are starting prices. You get your exact price before you pay anything.</p></div></section>
+<section class=s7><h2>Before you order</h2><div class="q o"><h3>How far ahead should I order?</h3><p>Two to four weeks is perfect for most cakes. Weddings usually book a few months ahead.</p></div><div class="q"><h3>Do you deliver?</h3></div><div class="q"><h3>Can you match a photo I found?</h3></div><div class="q"><h3>How do I save my date?</h3></div></section>
+<section class="s8 wall"><div class=st><h2>Oxford, Mississippi</h2><p>Pickup by appointment</p></div><div class="st b"><p>Delivery in town</p></div></section>
+<section class=s9><h2>Let’s box one<br>up for you</h2><img class=bx src=img/box.webp><div class=in><span class=lb>Event date</span><div class=fld><span>Pick a date</span><svg width=20 height=20 viewBox="0 0 20 20" fill=none stroke=#a5304f stroke-width=1.7><rect x=2.5 y=4 width=15 height=13.5 rx=2 /><path d="M2.5 8.5h15M6.5 2v4M13.5 2v4"/></svg></div><div class=bt>Request a Cake</div></div></section>
+<footer><div class=aw></div><div class=in><h2 class=gold>Sugar &amp; Bloom</h2><nav><span>Cakes</span><span>Flavors</span><span>Prices</span></nav><small>Oxford, Mississippi</small></div></footer>
