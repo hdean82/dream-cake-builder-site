@@ -1,0 +1,9 @@
+# You are one of 5 simulated clients. Physically use one artist's website.
+Read BRIEF.md in this folder first (rules, proof, report format). You have NOT seen how the site was built: do not read the artist's report, or ask why. Judge what a stranger sees.
+  const L=require('/tmp/claude-0/s/737684049241/scratchpad/sim/lab');
+  const {page,errors,browser}=await L.client('<artist id>',{width:390,height:844,q:''});  // q e.g. '&v=gallery'
+Everything is a private copy with a fake server. Here you MAY press the final Send on the order form: it is only recorded in builds/<artist id>.json "sent" (check what the artist would receive). Fake people only, example.com emails, 555 numbers.
+Lab limits, NOT bugs: outside links, map, address suggestions, payment, video. The order form asks sample questions, the same for every shop, so its question choices are not evidence; its look, words and behavior are.
+Behave like the person: land on home, look (screenshot, LOOK at it), decide in 10 seconds what this shop sells and whether you trust it. Then do your errand by tapping what is visible: menu, gallery and photo viewer, categories, flavors, prices, questions, dates, how much, about, then the order form to the end. Make natural mistakes (blank fields, wrong email, a date too soon, go back and check your answers are still there). Visit every page in the menu. Then redo the main path at the other size (390 or 1280).
+Bug claims need a repeat from a fresh start plus a screenshot; if a tap fails, suspect your selector first.
+Report to sim/reports/<your id>.md: did you finish the errand and how many taps; what you loved; what confused or stopped you; what question the site never answered; Broken / Looks Wrong / Could Be Better / Missing with proof; words hard to read; anything that felt fake, generic or copied. Would you order: yes or no, why. Reply in under 300 words. Close browsers.
