@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History Log · Dream Cake Builder</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c12c7e">
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=tab3">
+<style>
+.qm{max-width:900px;margin:0 auto;padding:52px 16px 40px;min-width:0;width:100%;box-sizing:border-box;overflow-x:clip}
+.qh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 12px}.qh h1{margin:0;font-size:28px}.qh p{margin:2px 0 0;color:var(--muted);font-size:16px}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--muted);padding:7px 11px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--rose-soft);color:var(--rose-ink)}
+.seg button small{font-weight:500;margin-left:4px;opacity:.8}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.qs{display:flex;gap:8px;align-items:center;margin:0 0 12px}.qs input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid #e3c3d4;border-radius:10px;padding:8px 11px;background:#fff;box-sizing:border-box}
+.lbl{font-size:15px;color:var(--muted);font-weight:600}
+.note{color:var(--muted);font-size:15px}
+.cat{background:#fffaf5cc;border:1px solid var(--line);border-radius:12px;margin:0 0 8px}
+.cat>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;font-weight:600;font-size:17px}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary span{color:var(--muted);font-weight:500;font-size:15px}
+.cat>summary:after{content:"＋";color:var(--rose-ink);font-weight:600;margin-left:6px}.cat[open]>summary:after{content:"－"}
+.cat>summary b{flex:1}
+.list{padding:0 8px 8px}
+.ent{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 6px}
+.ent .d{font-size:15px;color:var(--muted);margin:0 0 4px}
+.ent p{margin:3px 0;font-size:17px;line-height:1.4}
+.ent p b{display:inline-block;min-width:62px;font-size:15px;color:var(--rose-ink)}
+.ent.wait p{color:var(--muted)}
+.empty{color:var(--muted);font-size:16px;text-align:center;padding:18px 8px;background:#fffaf5cc;border:1px solid var(--line);border-radius:12px}
+.gate{max-width:520px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.foot2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#4b103d;color:#fff;border-radius:10px;padding:9px 16px;font-size:15px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:560px){.qh h1{font-size:24px}.ent p b{display:block;min-width:0}}
+</style>
+<link rel="stylesheet" href="assets/dcb-candy.css?v=2">
+</head>
+<body>
+<header class="site-head">
+ <div class="head-in">
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <nav class="site-nav" aria-label="Main">
+   <a href="/">Home</a>
+   <a href="/#how-it-works">How It Works</a>
+   <a href="/studio">Studio</a>
+   <a href="/shop#orders" data-team>Orders</a>
+   <a href="/shop#calendar" data-team>Calendar</a>
+   <a href="/contact">Contact</a>
+   <a href="/account" data-acct>Sign In</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Start Your 14 Days Free</a>
+  </nav>
+  <details class="menu">
+   <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+   <div class="menu-panel"><a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="/#launch-list">Get Launch News</a></div>
+  </details>
+ </div>
+</header>
+<main class="qm" id="app"><p class="note">Loading…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made by a cake artist in Mississippi.</span>
+  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/help">Help</a><a data-team href="/shop#orders">Orders</a><a href="/contact">Contact</a><a href="/free-trial">Free Trial</a><a href="/cake-deposit-policy">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
+<script src="assets/dcb-auth.js"></script>
+<script src="assets/dcb-site.js?v=m179" defer></script>
+<script>
+(()=>{
+const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+// Businesses and their categories, in this order. A new business: add a line here and in tools/edge-functions/history-words (CATS).
+const SITES=[['dcb','Dream Cake Builder',['Website','Studio','Orders','Bakery Books','Artist Websites','Piper','Security','Emails & Alerts','Social Posts','Speed & Errors','Other']],
+ ['sms','Sprinkle Me Silly',['Website','Order Form','Photos & Gallery','Emails','Other']],
+ ['garnished','Garnished Catering',['Website','Order Form','Emails','Other']]];
+const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const day=t=>t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Chicago'}):'';
+let ROWS=[],SITE=localStorage.getItem('dcb-hist-site')||'dcb',Q='',OPEN=new Set();
+async function tok(){const s=await DCBAuth.session();return s&&s.access_token}
+async function req(path,opt={}){const t=await tok();const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'}});const d=await r.json().catch(()=>null);if(!r.ok)throw new Error((d&&d.message)||'Something went wrong');return d}
+async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>History Log</h1><p>Sign in with the owner account to see the log.</p><a class="btn primary" href="/account?next=history.html">Sign In</a></div>`;return}
+ let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:'{}'})===true}catch{}
+ if(!adm){app.innerHTML=`<div class="gate"><h1>History Log</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>`;return}
+ if(!SITES.some(s=>s[0]===SITE))SITE='dcb';
+ app.innerHTML=`<div class="qh"><div><h1>History Log</h1><p>Everything we found and fixed, in plain words. Newest first.</p></div><a class="btn" href="/queue.html">📋 Work Queue</a></div>
+ <div class="bar"><span class="lbl">Business</span><div class="seg" id="sites"></div></div>
+ <div class="qs"><span class="lbl">🔍 Search</span><input type="search" id="q" placeholder="Type a word, like gallery or email" aria-label="Search the History Log"></div>
+ <div id="list"></div><div class="foot2"><span class="note" id="count"></span><span id="more"></span></div>`;
+ await load()}
+async function load(){try{ROWS=await req('/rest/v1/fix_history?select=id,site,category,found,why,fix,words,title,fixed_at&order=fixed_at.desc&limit=5000');draw()}catch(e){$('list').innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
+const hit=r=>{const w=Q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return true;const t=[r.found,r.why,r.fix,r.title,r.category].join(' ').toLowerCase();return w.every(k=>t.includes(k))};
+function ent(r){if(r.words==='pending')return `<div class="ent wait"><div class="d">${esc(day(r.fixed_at))}</div><p><b>🔍 Found</b> ${esc(r.found||r.title)}</p><p>Plain words for this one are coming soon.</p></div>`;
+ return `<div class="ent"><div class="d">${esc(day(r.fixed_at))}</div><p><b>🔍 Found</b> ${esc(r.found)}</p>${r.why?`<p><b>🤔 Why</b> ${esc(r.why)}</p>`:''}<p><b>🛠️ Fix</b> ${esc(r.fix)}</p></div>`}
+function draw(){const s=SITES.find(x=>x[0]===SITE);
+ $('sites').innerHTML=SITES.map(([k,l])=>`<button type="button" data-site="${k}" class="${k===SITE?'on':''}">${esc(l)}<small>${ROWS.filter(r=>r.site===k).length}</small></button>`).join('');
+ const mine=ROWS.filter(r=>r.site===SITE&&hit(r)),cats=[...s[2],...new Set(mine.map(r=>r.category).filter(c=>!s[2].includes(c)))];
+ const groups=cats.map(c=>[c,mine.filter(r=>r.category===c)]).filter(g=>g[1].length);
+ $('list').innerHTML=groups.length?groups.map(([c,L])=>`<details class="cat" data-cat="${esc(c)}"${Q.trim()||OPEN.has(SITE+'|'+c)?' open':''}><summary><b>${esc(c)}</b><span>${L.length} fix${L.length>1?'es':''}</span></summary><div class="list">${L.map(ent).join('')}</div></details>`).join('')
+  :`<p class="empty">${Q.trim()?'Nothing matches that search here.':`Nothing logged for ${esc(s[1])} yet. New fixes show up here by themselves.`}</p>`;
+ $('count').textContent=mine.length?`${mine.length} fix${mine.length>1?'es':''} in ${groups.length} categor${groups.length>1?'ies':'y'}`:'';
+ const wait=ROWS.filter(r=>r.words==='pending').length;
+ $('more').innerHTML=wait?`<button class="btn sm" data-a="words">✏️ Write Missing Words (${wait})</button>`:''}
+async function words(b){b.disabled=true;b.textContent='Writing…';try{const t=await tok();const r=await fetch(SB+'/functions/v1/history-words',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({limit:30})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error("Couldn't write them right now");toast(`Wrote ${d.wrote}. ${d.left?d.left+' left.':'All done.'}`);await load()}catch(e){toast(e.message);b.disabled=false;b.textContent='✏️ Write Missing Words'}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.site){SITE=b.dataset.site;localStorage.setItem('dcb-hist-site',SITE);draw();return}if(b.dataset.a==='words')words(b)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('cat')&&!Q.trim()){const k=SITE+'|'+d.dataset.cat;d.open?OPEN.add(k):OPEN.delete(k)}},true);
+document.addEventListener('input',e=>{if(e.target.id==='q'){Q=e.target.value;draw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('list'))load()});
+boot();
+})();
+</script>
+<link rel="stylesheet" href="assets/dcb-dainty.css?v=78">
+</body>
+</html>

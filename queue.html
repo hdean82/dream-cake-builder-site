@@ -109,7 +109,7 @@ async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>Work
  let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:{}})===true}catch{}
  if(!adm){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>`;return}
  shell();await load()}
-function shell(){app.innerHTML=`<div class="qh"><div><h1>Work Queue</h1><p>Add changes you want made. Claude picks them up by lane and reports back here.</p></div><button class="btn" data-a="settings">⚙ Settings</button></div>
+function shell(){app.innerHTML=`<div class="qh"><div><h1>Work Queue</h1><p>Add changes you want made. Claude picks them up by lane and reports back here.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/history.html">📜 History Log</a><button class="btn" data-a="settings">⚙ Settings</button></span></div>
  <div class="add"><textarea id="n-text" placeholder="What should change? e.g. On the Customers page, make the search box bigger on phones" aria-label="New task"></textarea>
  <div class="opts"><span class="lbl">Where</span><div class="seg" data-g="lane"><button type="button" data-v="auto" class="${NEW.lane==='auto'?'on':''}">✨ Auto-Sort</button>${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.lane===k?'on':''}">${l}</button>`).join('')}</div><span class="note" id="n-guess"></span>
  <span class="lbl">Priority</span><div class="seg" data-g="priority">${PRI.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.priority===k?'on':''}">${l}</button>`).join('')}</div>
