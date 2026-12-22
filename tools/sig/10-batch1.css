@@ -13,6 +13,7 @@ html.s-sprinklemesilly.st-boutique :is(.sec .head,.ctaband,.signup) .eyebrow{dis
 @media (max-width:350px){html.s-sprinklemesilly .top .brand{font-size:14.5px;gap:5px}html.s-sprinklemesilly .top .brand img.hlogo{height:30px}html.s-sprinklemesilly .top .cta{margin-left:0}html.s-sprinklemesilly .top .mbtn{padding:8px 9px}}
 html.st-boutique .tile{text-align:center;align-items:center}
 html.st-boutique .tile .ph{border-radius:999px 999px 4px 4px;aspect-ratio:3/4;padding:7px;background:#fff;border:1px solid var(--line);width:100%}
+/* inside the white frame a soft fill shows until the photo is in, so a loading or light photo never leaves a white gap */html.st-boutique .tile .ph{background:linear-gradient(var(--band),var(--band)) content-box,#fff}html.st-boutique .tile .ph img{display:block}
 html.st-boutique .tile .ph img{border-radius:999px 999px 2px 2px}
 html.st-boutique .cake button{background:#fff;padding:9px;border:1px solid var(--line)}
 html.st-boutique .cake figcaption{text-align:center}

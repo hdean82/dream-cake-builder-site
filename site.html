@@ -91,7 +91,7 @@ a{color:var(--actx)}
 .narrow{max-width:780px}
 .eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--actx)}
 .muted{color:var(--muted)}
-#formBox:has(iframe) #fbWait{display:none}
+#formBox:not(.ld):has(iframe) #fbWait{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--font);text-decoration:none;padding:13px 22px;min-height:46px;border-radius:var(--rs);border:1.5px solid var(--accent);background:var(--accent);color:var(--btnink);cursor:pointer;text-align:center}
 html.bs-outline .btn,.btn.ghost{background:transparent;color:var(--actx)}
 html.bs-soft .btn{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--actx);border-color:transparent}
@@ -251,16 +251,20 @@ html.st-soft .sec,html.st-boutique .sec,html.st-whimsy .sec,html.st-pastel .sec,
 .lb.veil #lbImg{filter:blur(28px)}.lb #lbV{display:none}.lb.veil #lbV{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:8px;padding:18px 26px;border:1px solid rgba(255,255,255,.55);border-radius:var(--rs);background:rgba(20,12,16,.45);color:#fff;font:inherit;cursor:pointer;text-align:center}
 .lb.veil #lbV b{font-family:var(--hfont);font-weight:500;font-size:19px}.lb.veil #lbV small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
 .cake button{border:0;padding:0;background:var(--band);cursor:zoom-in;display:block;width:100%;border-radius:var(--rs);overflow:hidden}
+/* a soft shine while a photo loads, so it never reads as an empty box (stops once the photo is in) */.cake button,.tile .ph{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 50%,transparent 70%);background-size:250% 100%;animation:phw 1.4s linear infinite}.cake button:has(img.in),.tile .ph:has(img.in),.tile .ph:not(:has(img)){animation:none;background-image:none}@keyframes phw{from{background-position:150% 0}to{background-position:-150% 0}}@media (prefers-reduced-motion:reduce){.cake button,.tile .ph{animation:none;background-image:none}}
+.grid>.gempty{grid-column:1/-1;column-span:all;flex:1 0 100%;width:100%;margin:0;text-align:center;padding:26px 14px;border:1px solid var(--line);border-radius:var(--rs);background:var(--card)}.gempty p{margin:0 auto 14px;max-width:520px}.gempty .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.gqw{display:flex;gap:8px;align-items:center;max-width:420px}.gqw .gq{flex:1;min-width:0;max-width:none}.gq::-webkit-search-cancel-button{display:none}.gqx{flex:none;font:500 14px var(--font);min-height:46px;padding:0 13px;border:1px solid var(--line);border-radius:min(var(--r),6px);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}.gqx[hidden]{display:none}.fbtn.none{opacity:.55}
 .cake img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .5s}
 .cake button:hover img{transform:scale(1.03)}
 .cake figcaption{font-size:14px;line-height:1.35;display:flex;flex-direction:column;gap:1px}
 .cake figcaption strong{font-weight:600}
 .count{font-size:14px;color:var(--muted);margin-top:16px;text-align:center}
 .more{display:flex;margin:18px auto 0}
-.lb{position:fixed;inset:0;background:rgba(24,16,20,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:70;padding:60px 14px 20px}
+.lb{position:fixed;inset:0;background:#181014;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:70;padding:60px 14px 20px}
 .lb.on{display:flex}.lb img{max-width:100%;max-height:72vh;border-radius:6px;object-fit:contain}
 .lb .cap{color:#fff;text-align:center;font-size:15px;max-width:600px}
 .lb .cap small{display:block;opacity:.7}
+.lb .lbc{margin:-4px 0 0;color:#fff;opacity:.75;font-size:13px;letter-spacing:.04em}.lb .lbc:empty{display:none}
 .lb .lbb{position:absolute;top:12px;right:12px;min-width:44px;height:44px;border-radius:6px;border:0;background:#fff;color:#222;font:600 14px var(--font);cursor:pointer;padding:0 12px}
 .lb .nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .lb .nav button,.lb .nav a{min-height:44px;border-radius:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:600 14px var(--font);padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
@@ -585,6 +589,7 @@ html.s-sprinklemesilly.st-boutique :is(.sec .head,.ctaband,.signup) .eyebrow{dis
 @media (max-width:350px){html.s-sprinklemesilly .top .brand{font-size:14.5px;gap:5px}html.s-sprinklemesilly .top .brand img.hlogo{height:30px}html.s-sprinklemesilly .top .cta{margin-left:0}html.s-sprinklemesilly .top .mbtn{padding:8px 9px}}
 html.st-boutique .tile{text-align:center;align-items:center}
 html.st-boutique .tile .ph{border-radius:999px 999px 4px 4px;aspect-ratio:3/4;padding:7px;background:#fff;border:1px solid var(--line);width:100%}
+/* inside the white frame a soft fill shows until the photo is in, so a loading or light photo never leaves a white gap */html.st-boutique .tile .ph{background:linear-gradient(var(--band),var(--band)) content-box,#fff}html.st-boutique .tile .ph img{display:block}
 html.st-boutique .tile .ph img{border-radius:999px 999px 2px 2px}
 html.st-boutique .cake button{background:#fff;padding:9px;border:1px solid var(--line)}
 html.st-boutique .cake figcaption{text-align:center}
@@ -2888,7 +2893,7 @@ html.dh .dh-rm .btns{justify-content:center}@media (min-width:700px){html.dh .dh
 </head>
 <body>
 <div id="app"><div class="msg" style="margin-top:0;padding-top:80px"><p class="muted">Loading…</p></div></div>
-<div class="lb" id="lb" role="dialog" aria-label="Larger photo"><button type="button" class="lbb" id="lbX">Close</button><img id="lbImg" alt=""><button type="button" id="lbV"><small>For Grown-Up Celebrations</small><b>Tap to View This Cake</b></button><div class="cap" id="lbCap"></div><div class="nav"><button type="button" id="lbP">← Back</button><a id="lbO" href="#" hidden>Order Something Like This</a><button type="button" id="lbN">Next →</button></div></div>
+<div class="lb" id="lb" role="dialog" aria-label="Larger photo"><button type="button" class="lbb" id="lbX"><span aria-hidden="true">✕</span> Close</button><img id="lbImg" alt=""><button type="button" id="lbV"><small>For Grown-Up Celebrations</small><b>Tap to View This Cake</b></button><div class="cap" id="lbCap"></div><p class="lbc" id="lbC" aria-live="polite"></p><div class="nav"><button type="button" id="lbP" aria-label="Previous photo">← Previous</button><a id="lbO" href="#" hidden>Order Something Like This</a><button type="button" id="lbN" aria-label="Next photo">Next →</button></div></div>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -3228,7 +3233,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const revWhen=r=>{const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(r.at||''));return m?new Date(+m[1],+m[2]-1,+(m[3]||1),12).toLocaleDateString(undefined,m[3]?{month:'short',day:'numeric',year:'numeric'}:{month:'long',year:'numeric'}):''};
  const revR=revs.map(r=>Math.min(5,Math.max(0,Math.round(+r.rating||0)))).filter(n=>n>0),revAvg=revR.length?(revR.reduce((a,n)=>a+n,0)/revR.length).toFixed(1):'',revAvgTx=revAvg?`${revAvg} out of 5 stars from ${revR.length} review${revR.length===1?'':'s'}`:'';
  const revHtml=list=>`<div class="revs">${list.map(r=>{const n=Math.min(5,Math.max(0,Math.round(+r.rating||0))),w=revWhen(r);return `<article class="rev"><div class="stars" aria-label="${n} out of 5 stars">${'★'.repeat(n)}${'☆'.repeat(5-n)}</div>${r.body?`<p>“${esc(r.body)}”</p>`:''}<div class="muted" style="font-size:15px">${esc(r.name)}${r.cake?` · ${esc(r.cake)}`:''}${w?` · ${esc(w)}`:''}</div></article>`}).join('')}</div>`;
- const galTools=`${lib?`<div class="tools"><input type="search" id="gq" class="gq" placeholder="Search, like unicorn or wedding" aria-label="Search the gallery" maxlength="60"><div class="filters" id="filters" hidden></div></div>`:`<div class="tools"><div class="filters" id="filters" hidden></div></div>`}<div class="grid${v==='gallery'?' ld':''}" id="grid"></div><p class="count" id="count"></p><button type="button" class="btn ghost more" id="more" hidden>Show More</button>`;
+ const galTools=`${lib?`<div class="tools"><div class="gqw"><input type="search" id="gq" class="gq" placeholder="Search, like unicorn or wedding" aria-label="Search the gallery" maxlength="60"><button type="button" class="gqx" data-gx="q" hidden><span aria-hidden="true">✕</span> Clear</button></div><div class="filters" id="filters" hidden></div></div>`:`<div class="tools"><div class="filters" id="filters" hidden></div></div>`}<div class="grid${v==='gallery'?' ld':''}" id="grid"></div><p class="count" id="count"></p><button type="button" class="btn ghost more" id="more" hidden>Show More</button>`;
 
  if(!pg&&!v)document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
  let body='',bcRun=null;
@@ -4129,6 +4134,8 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
   // The liked photo needs its link first; a slow connection never holds the form back for long.
   if(ql&&/^[\w./-]{3,200}$/.test(qp)&&!DEMO)setTimeout(()=>Promise.race([sign([qp]),new Promise(z=>setTimeout(z,4000))]).then(put));else if(ql)setTimeout(put);else put()}
 
+ // A photo that has loaded stops its loading shine.
+ document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('in')},true);
  // Photos are private files, shown through day-long signed links.
  // Signed links are kept in this browser for most of their day, so coming back shows photos straight from the browser's cache.
  const urls={},SC=(()=>{try{const o=JSON.parse(localStorage.getItem('dcb-su')||'{}'),t=Date.now()+72e5,k={};for(const p in o)if(Array.isArray(o[p])&&o[p][1]>t)k[p]=o[p];return k}catch{return{}}})();
@@ -4145,7 +4152,13 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
 
  // Gallery list (gallery page, or Recent Work on the home page when there are no categories)
  const grid=$('grid'),homeGrid=!v&&!pg;
- const LB={cat:v==='gallery'?cat0:'',q:'',list:lib?(G.items||[]):[],found:lib?G.found:0,seq:0};
+ const LB={cat:v==='gallery'?cat0:'',q:'',list:lib?(G.items||[]):[],found:lib?G.found:0,seq:0,cseq:0,err:false};
+ // The gallery itself did not load (not the same as having no photos): say so, with Try Again.
+ const GFAIL=v==='gallery'&&!hide('gallery')&&!GL;
+ // Nothing found: the whole width, a way back out, and a nudge to ask for a cake made just for them on this website's own order page.
+ const noneBox=()=>{const q=lib?LB.q:'',c=lib?LB.cat:filt,ask=S.accepting&&(showForm||!DEMO)?`<a class="btn" href="${esc(showForm?href({v:'order'}):reqUrl)}">Request a Custom ${WD('Cake')}</a>`:'';
+  return `<div class="gempty"><p>${q?`No ${WD('cakes')} match “${esc(q)}”${c?` in ${esc(c)}`:''}. Try another word, or ask for one made just for you.`:WD('No cakes match that. Try another word or category.')}</p><div class="btns">${ask}${q?'<button type="button" class="btn ghost" data-gx="q">Clear Search</button>':''}${c?`<button type="button" class="btn ghost" data-gx="cat">${q?'Search All Categories':'Show All '+WD('Cakes')}</button>`:''}</div></div>`};
+ const failBox=()=>`<div class="gempty" role="alert"><p>We couldn’t load the ${WD('cakes')} just now. Check your connection and try again.</p><div class="btns"><button type="button" class="btn" data-gx="retry">Try Again</button></div></div>`;
  let filt='',shown=homeGrid?8:12,open=-1;
  const shownList=()=>lib?LB.list:(filt?items.filter(x=>x.event===filt):items).slice(0,shown);
  const SEEN=new Set();
@@ -4158,7 +4171,7 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
   const a=e.target.closest&&e.target.closest('[data-car]');if(a){const g=$('grid');if(g)g.scrollBy({left:(a.dataset.car==='n'?1:-1)*g.clientWidth*.85,behavior:'smooth'})}},true);
  const carBtns=()=>{if(!grid||!document.documentElement.classList.contains('ga-carousel')||grid.parentElement.querySelector('.carnav'))return;const n=document.createElement('div');n.className='carnav';n.innerHTML='<button type="button" class="btn ghost" data-car="p" aria-label="Previous photos">‹ Back</button><button type="button" class="btn ghost" data-car="n" aria-label="More photos">Next ›</button>';grid.after(n)};
  const draw=()=>{if(!grid)return;carBtns();const L=homeGrid?shownList().slice(0,8):shownList();
-  grid.classList.remove('ld');grid.innerHTML=L.length?L.map(card).join(''):`<p class="muted">${WD('No cakes match that. Try another word or category.')}</p>`;
+  grid.classList.remove('ld');grid.innerHTML=L.length?L.map(card).join(''):LB.err||GFAIL&&!homeGrid?failBox():noneBox();
   if(homeGrid)return;
   if(lib){$('more').hidden=LB.list.length>=LB.found;$('count').textContent=LB.found?`Showing ${LB.list.length.toLocaleString()} of ${LB.found.toLocaleString()}`:''}
   else{const all=filt?items.filter(x=>x.event===filt):items;$('more').hidden=all.length<=shown;$('count').textContent=''}
@@ -4166,10 +4179,16 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
  // Next page (or a new category or search) of the big gallery, asked from the server 24 at a time.
  async function libLoad(reset){const my=++LB.seq;if(reset){LB.list=[];LB.found=0;if(v==='gallery')grid.classList.add('ld');grid.innerHTML='<p class="muted">Loading…</p>';$('more').hidden=true;$('count').textContent=''}
   const r=await rpc('shop_gallery_page',{p_slug:slug,p_cat:LB.cat,p_q:LB.q,p_offset:LB.list.length,p_limit:24});if(my!==LB.seq)return;
-  if(!r){draw();return}LB.found=r.found;const add=r.items||[];await sign(add.map(x=>x.thumb||x.path));if(my!==LB.seq)return;LB.list=LB.list.concat(add);draw()}
+  if(!r){LB.err=true;if(reset||!LB.list.length)draw();else{$('more').hidden=false;$('count').textContent='Couldn’t load more. Tap Show More to try again.'}return}LB.err=false;LB.found=r.found;const add=r.items||[];await sign(add.map(x=>x.thumb||x.path));if(my!==LB.seq)return;LB.list=LB.list.concat(add);draw()}
+ const CN0=new Map(cats.map(c=>[c.name,c.n]));
+ async function searchCounts(){const q=LB.q,my=++LB.cseq,put=(all,m)=>document.querySelectorAll('#filters .fbtn').forEach(b=>{const s=b.querySelector('small');if(!s)return;const n=b.dataset.f?(m?m.get(b.dataset.f)||0:null):all;s.textContent=n==null?'':n.toLocaleString();b.classList.toggle('none',n===0)});
+  if(!q){put(G.total,CN0);return}put(null,null);
+  const r=await rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:q,p_offset:0,p_limit:48});if(my!==LB.cseq||!r)return;let L=r.items||[];
+  if(r.found>L.length&&r.found<=96){const r2=await rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:q,p_offset:L.length,p_limit:48});if(my!==LB.cseq)return;if(r2)L=L.concat(r2.items||[])}
+  let m=null;if(L.length>=r.found){m=new Map();L.forEach(x=>m.set(x.cat,(m.get(x.cat)||0)+1))}put(r.found,m)}
  if(grid&&!homeGrid){
   if(lib){if(cats.length>1){$('filters').hidden=false;$('filters').innerHTML=[['','All',G.total],...cats.map(c=>[c.name,c.name,c.n])].map(([v,l,n])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)} <small>${n.toLocaleString()}</small></button>`).join('')}
-   let t=0;$('gq').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{const q=e.target.value.trim();if(q===LB.q)return;LB.q=q;libLoad(true)},350)})}
+   let t=0;$('gq').addEventListener('input',e=>{document.querySelector('.gqx').hidden=!e.target.value;clearTimeout(t);t=setTimeout(()=>{const q=e.target.value.trim();if(q===LB.q)return;LB.q=q;searchCounts();libLoad(true)},350)})}
   else{const evs=[...new Set(items.map(x=>String(x.event||'').trim()).filter(Boolean))];
    if(evs.length>1&&items.length>6){$('filters').hidden=false;$('filters').innerHTML=[['','All'],...evs.slice(0,12).map(e=>[e,e])].map(([v,l])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join('')}}}
  if(lib&&LB.cat&&grid&&!homeGrid){draw();libLoad(true);const fb=[...document.querySelectorAll('#filters .fbtn')].find(b=>b.dataset.f===LB.cat);if(fb)fb.scrollIntoView({block:'nearest',inline:'center'})}
@@ -4198,27 +4217,32 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
 
  // Larger photo with Back and Next
  const lb=$('lb');
- async function show(i){const L=shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open];if(!urls[x.path])await sign([x.path]);
-  $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;
+ // ONE: the photos shown on this page outside the gallery grid (template sections), so they get Previous, Next and a count too.
+ let ONE=null;const pagePics=()=>{const seen=new Set(),A=[];document.querySelectorAll('#app [data-hero]').forEach(b=>{const p=b.dataset.hero;if(!p||b.disabled||seen.has(p)||!b.getClientRects().length)return;seen.add(p);const x=heroPics.find(y=>y.path===p),t=b.dataset.ht||x&&x.title||'';A.push({path:p,title:t===name?'':t})});return A};
+ async function show(i){const L=ONE||shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open],gl=lib&&!ONE,n=gl?Math.max(LB.found,L.length):L.length;if(!urls[x.path])await sign([x.path]);
+  $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):ONE?esc(x.title||''):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;$('lbC').textContent=n>1?`${(open+1).toLocaleString()} of ${n.toLocaleString()}`:'';
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
-  const o=$('lbO');o.hidden=!S.accepting||DEMO;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
-  $('lbP').hidden=$('lbN').hidden=L.length<2;lb.classList.add('on');$('lbX').focus()}
+  const o=$('lbO');o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
+  $('lbP').hidden=$('lbN').hidden=n<2;lb.classList.add('on');$('lbX').focus()}
  if(MK)$('lbV').querySelector('b').textContent=WD('Tap to View This Cake');
- $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=shownList()[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});
-  async function showOne(p,title){if(!urls[p])await sign([p]);$('lbImg').src=urls[p]||'';lb.classList.remove('veil');$('lbCap').textContent=title||'';$('lbP').hidden=$('lbN').hidden=true;$('lbO').hidden=true;open=-1;lb.classList.add('on');$('lbX').focus()}
+ $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=(ONE||shownList())[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});
+  function showOne(p,title,nolike){ONE=[{path:p,title:title||'',nolike}];return show(0)}
  // Closing puts the keyboard back on the photo that was opened (or the one shown last, in the gallery).
- let from=null;const close=()=>{if(!lb.classList.contains('on'))return;lb.classList.remove('on');$('lbImg').removeAttribute('src');const b=open>=0&&document.querySelector(`#grid [data-i="${open}"]`)||from;if(b&&b.isConnected)b.focus({preventScroll:b===from});from=null};
+ let from=null;const close=()=>{if(!lb.classList.contains('on'))return;lb.classList.remove('on');$('lbImg').removeAttribute('src');const b=open>=0&&!ONE&&document.querySelector(`#grid [data-i="${open}"]`)||from;ONE=null;if(b&&b.isConnected)b.focus({preventScroll:b===from});from=null};
  // A sideways swipe on the photo is Back or Next, unless it is zoomed in.
  {let t0=null;lb.addEventListener('touchstart',e=>{t0=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
   lb.addEventListener('touchend',e=>{if(!t0||e.touches.length)return;const c=e.changedTouches[0],x=c.clientX-t0[0],y=c.clientY-t0[1];t0=null;if(open<0||$('lbN').hidden||Math.abs(x)<50||Math.abs(x)<1.5*Math.abs(y)||(window.visualViewport&&visualViewport.scale>1.05))return;$(x<0?'lbN':'lbP').click()},{passive:true})}
- document.addEventListener('click',async e=>{const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{filt=f.dataset.f;shown=12;draw()}return}
+ document.addEventListener('click',async e=>{{const gx=e.target.closest('[data-gx]');if(gx){const k=gx.dataset.gx;if(k==='retry'){if(lib)libLoad(true);else location.reload();return}
+  if(k==='q'){const qi=$('gq');if(qi){qi.value='';document.querySelector('.gqx').hidden=true}LB.q=''}else if(lib)LB.cat='';else filt='';
+  if(lib){searchCounts();libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{shown=12;draw()}return}}
+  const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{filt=f.dataset.f;shown=12;draw()}return}
   if(e.target.id==='more'){if(lib){e.target.disabled=true;await libLoad(false);e.target.disabled=false}else{shown+=12;draw()}return}
-  const z=e.target.closest('[data-i]');if(z){from=z;show(+z.dataset.i);return}
-  const one=e.target.closest('[data-one]');if(one){from=one;showOne(one.dataset.one,'');return}
-  const h=e.target.closest('[data-hero]');if(h){from=h;const x=heroPics.find(p=>p.path===h.dataset.hero);showOne(h.dataset.hero,x&&x.title||h.dataset.ht||'');return}
+  const z=e.target.closest('[data-i]');if(z){from=z;ONE=null;show(+z.dataset.i);return}
+  const one=e.target.closest('[data-one]');if(one){from=one;showOne(one.dataset.one,'',true);return}
+  const h=e.target.closest('[data-hero]');if(h){from=h;ONE=pagePics();const i=ONE.findIndex(p=>p.path===h.dataset.hero);if(i<0){const x=heroPics.find(p=>p.path===h.dataset.hero);showOne(h.dataset.hero,x&&x.title||h.dataset.ht||'')}else show(i);return}
   if(e.target.id==='lbO')hit(['like']);
   {const a=e.target.closest('a[data-like]');if(a){hit(['like']);const u=urls[a.dataset.like];if(u&&/^https:/.test(u)&&/\/request\.html\?/.test(a.href)&&!/[?&]img=/.test(a.href))a.href+=`&img=${encodeURIComponent(u)}`}}
-  if(e.target.id==='lbP'){show(open-1);return}if(e.target.id==='lbN'){if(lib&&open===LB.list.length-1&&LB.list.length<LB.found){await libLoad(false)}show(open+1);return}
+  if(e.target.id==='lbP'){show(open-1);return}if(e.target.id==='lbN'){if(lib&&!ONE&&open===LB.list.length-1&&LB.list.length<LB.found){await libLoad(false)}show(open+1);return}
   if(e.target.id==='lb'||e.target.id==='lbX')close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();if(dr.classList.contains('on')){dr.classList.remove('on');mo.setAttribute('aria-expanded','false');mo.focus()}}
   // Tab stays inside an open photo or an open menu.
