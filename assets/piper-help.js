@@ -221,7 +221,7 @@ body:has(.modal.on) .pph-greet{display:none}
       } catch (e) {}
     }
     if (!html) {
-      const m = match(q), found = m.length ? 'Here is what Help says:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + goBtn(m.map(x => x.id)) : '';
+      const m = match(q), found = m.length ? 'Here is what Help says:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a).replace(/\n\s*\n/g, '<br><br>')).join('<br><br>') + goBtn(m.map(x => x.id)) : '';
       if (limit) html = (limit === 'site' ? "I've answered so many visitors today that I need a short rest." : "Thanks for all the sweet questions! That's all my free answers for today.") + ' Start a free trial or sign in and I can keep helping in my own words.' + JOIN + (found ? '<br><br>Meanwhile, h' + found.slice(1) : '');
       else html = found || "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
     }

@@ -599,11 +599,48 @@
    ]
   },
   {
+   "id": "website",
+   "title": "Set Up Your Website",
+   "short": "Pick a look, add your cakes, check the preview, then go live.",
+   "mins": 10,
+   "cat": "website",
+   "go": {
+    "label": "Open Your Website",
+    "href": "/shop#website"
+   },
+   "steps": [
+    {
+     "t": "Open Your Website",
+     "x": "In Dream Cake Orders, open Your Website (under Grow). Settings are in plain groups, and each one shows what it is set to now. Can't find something? Type it in Find a Setting, like logo or prices."
+    },
+    {
+     "t": "Pick a Look",
+     "x": "Under Look, choose your Template, Colors, Fonts and Logo. Studio + Orders includes Classic, Editorial and Soft, and Business includes all 29 templates. Each setting has a How This Works box at the top."
+    },
+    {
+     "t": "Write Your Words",
+     "x": "Fill in Welcome and Main Photo, Your Story and Questions. Short on time? Let Penny Write It: Penny, our AI writer, drafts them from what's already in Dream, and nothing changes until you tap Use."
+    },
+    {
+     "t": "Add Your Cakes",
+     "x": "Open Gallery to add photos, sort them into categories and Feature your best ones. In Flavors and Menu, check our starter flavor lists: they stay off your website until you change them or tap Yes, Show These."
+    },
+    {
+     "t": "Check the Preview",
+     "x": "On a computer, the Live Preview beside the settings shows each change before you save; switch it between Computer and Phone. On a phone or tablet, tap Preview at the bottom."
+    },
+    {
+     "t": "Save and Go Live",
+     "x": "Turn on Show Publicly at the top, tap Save, then copy your link and share it. Until you tap Save, customers keep seeing the last saved version."
+    }
+   ]
+  },
+  {
    "id": "movein",
    "title": "Moving In From Another App",
    "short": "Bring your customers, orders, menu and recipes with you.",
    "mins": 6,
-   "cat": "setup",
+   "cat": "movein",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
@@ -678,7 +715,7 @@
    "title": "Bring In Your Customers",
    "short": "Import a customer list so nobody has to be retyped.",
    "mins": 2,
-   "cat": "setup",
+   "cat": "movein",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
@@ -707,7 +744,7 @@
    "title": "Bring In Past Orders and Payments",
    "short": "Keep your order history, totals and payments.",
    "mins": 4,
-   "cat": "setup",
+   "cat": "movein",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -744,7 +781,7 @@
    "title": "Bring In Menu, Recipes and Supplies",
    "short": "Import prices, recipes and ingredients from a spreadsheet.",
    "mins": 4,
-   "cat": "setup",
+   "cat": "movein",
    "go": {
     "label": "Open Recipe Box",
     "href": "/shop#recipes"
@@ -765,6 +802,72 @@
     {
      "t": "Check Costs",
      "x": "Open a recipe and look at its cost. If a unit looks off, change the unit on the ingredient and the cost updates."
+    }
+   ]
+  },
+  {
+   "id": "delivery",
+   "title": "Delivery Day",
+   "short": "Your stops in time order, with directions and an On My Way text.",
+   "mins": 4,
+   "cat": "delivery",
+   "go": {
+    "label": "Open Delivery Day",
+    "href": "/shop#delivery"
+   },
+   "steps": [
+    {
+     "t": "Fill In the Delivery",
+     "x": "On a delivery order, add the address and time, then the Type Of Place, Gate Or Door Code, Day-Of Contact and Arrival Instructions. Add Round-Trip Miles if you want the trip in your mileage."
+    },
+    {
+     "t": "Open Delivery Day",
+     "x": "Open Delivery Day from the menu under Kitchen. When a delivery is within 7 days, Kitchen and Today show a Delivery Day button too. If more than one of the next 8 days has deliveries, tap the day."
+    },
+    {
+     "t": "Plan the Route",
+     "x": "Stops are in time order. If two are less than 30 minutes apart, it says so while there's still time to move one. Pick Apple Maps or Google Maps under Directions Open In, or tap Open the Whole Route in Google Maps."
+    },
+    {
+     "t": "On the Road",
+     "x": "Each stop has Call, Text \"On My Way\" and Directions, plus the door code, notes and anything to Take Along, like a cake stand."
+    },
+    {
+     "t": "Mark It Done",
+     "x": "Tap Mark Ready, then Delivered when it's handed over, or Couldn't Deliver if it didn't work out. Pickups that day are listed below with their own buttons. A completed delivery with Round-Trip Miles adds a trip to Bakery Books by itself."
+    }
+   ]
+  },
+  {
+   "id": "tastings",
+   "title": "Book Tastings and Consultations",
+   "short": "Let customers pick a time for a tasting or a design chat.",
+   "mins": 4,
+   "cat": "delivery",
+   "go": {
+    "label": "Open Tastings",
+    "href": "/shop#tastings"
+   },
+   "steps": [
+    {
+     "t": "Open Tastings",
+     "x": "In Dream Cake Orders, open Tastings in the menu."
+    },
+    {
+     "t": "Choose What They Can Book",
+     "x": "Under What Customers Can Book, turn on Cake Tasting, Design Consultation or both, and set the Length, Fee and a Note for Customers. The fee is shown to the customer but not charged online, so collect it at the tasting."
+    },
+    {
+     "t": "Set Your Hours",
+     "x": "Under When You're Available, set the days and hours you're free. Book at Least and Open Up to (Days Ahead) set how soon and how far ahead customers can book. Blocked days on your Calendar stay closed. Under How It Works you can offer a Take-Home Box (Pickup) instead of a visit."
+    },
+    {
+     "t": "Turn On Booking and Share",
+     "x": "Tap Turn On Booking, then copy Your Booking Link from the side and share it."
+    },
+    {
+     "t": "Handle New Bookings",
+     "x": "New bookings show on Tastings and on Today. Confirm, Cancel, mark them Done, or Start a Quote with their details filled in."
     }
    ]
   },
@@ -794,6 +897,68 @@
     {
      "t": "Open the Kitchen",
      "x": "In the menu, tap Kitchen. Shop opens your shopping list: check items off at the store, then tap Shopping Complete. Next, Bake gives each cake a checklist of your steps and a Cake Is Ready button. It adds up what to buy for booked orders, with the flavors on cake mix and pudding, including when you print it."
+    }
+   ]
+  },
+  {
+   "id": "costs",
+   "title": "Work Out What a Cake Costs",
+   "short": "Price your ingredients once, then see cost, profit and a suggested price.",
+   "mins": 6,
+   "cat": "kitchen",
+   "go": {
+    "label": "Open the Recipe Box",
+    "href": "/shop#recipes"
+   },
+   "steps": [
+    {
+     "t": "Set Labor and Margin",
+     "x": "In Recipe Box > Settings, set your Labor cost per hour and your Default profit margin."
+    },
+    {
+     "t": "Price Your Ingredients",
+     "x": "On the Ingredients tab, open each ingredient and, under Price & Stores, add the package size, unit and price you pay. You only do this once."
+    },
+    {
+     "t": "Build the Recipe",
+     "x": "Open a recipe and add the ingredients and amounts, the Hands-on time (min) and Servings. The Recipe cost box shows the ingredients, labor, total cost, cost per serving and the price at your margin."
+    },
+    {
+     "t": "Cost a Menu Item",
+     "x": "In Menu Items, open an item and use its Cost section: add recipes, supplies, extra labor and overhead, then pick the size under Work Out the Cost For. It shows the Total Cost, Suggested Price, Your Price, Gross Profit and Margin."
+    },
+    {
+     "t": "Use It on Orders",
+     "x": "When you add a cake to an order, pick a recipe to fill in your cost."
+    }
+   ]
+  },
+  {
+   "id": "mileage",
+   "title": "Log Your Mileage",
+   "short": "Track trips for your records, by hand or from deliveries.",
+   "mins": 3,
+   "cat": "books",
+   "go": {
+    "label": "Open Mileage",
+    "href": "/shop#money/mileage"
+   },
+   "steps": [
+    {
+     "t": "Set Your Rate",
+     "x": "Open Bakery Books, then Mileage. Type the rate you use in the box, or turn on Use the IRS Business Rate, which uses the rate for each trip's own date. Miles or kilometers is in Bakery Books > Settings > Mileage."
+    },
+    {
+     "t": "Log a Trip",
+     "x": "Type the distance, date and purpose. Tick Round Trip to double it, and link an order if you like. Your trips and their cost for the month are listed below."
+    },
+    {
+     "t": "Let Deliveries Log Themselves",
+     "x": "Type the Round-Trip Miles on a delivery order. When the order is completed, the trip is added for you. Turn that off with Log delivery trips automatically in Settings."
+    },
+    {
+     "t": "See It in Your Books",
+     "x": "Mileage turns into a cost on your reports. Use mileage or your real car costs, not both. This isn't tax advice, so check with your tax professional about what to claim."
     }
    ]
   }
