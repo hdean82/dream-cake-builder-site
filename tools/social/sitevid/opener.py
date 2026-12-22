@@ -1,14 +1,24 @@
 # Home page video opener (card 5080f1c6, Dec 22): the video now opens on a cake.
-# Scene 1: a client's cake photo wipes into Piper's 3D draft. Scene 2: the real review page on a phone, Approve Design tapped.
+# Scene 1: a real cake photo wipes into Piper's 3D draft. Scene 2: the real review page on a phone, Approve Design tapped.
 # Then the old video picks up at A Real Signature (the mess and spreadsheet scenes and the Studio scene are cut).
 # Run from the repo root: python3 tools/social/sitevid/opener.py  (needs Pillow, numpy, ffmpeg; no browser)
-import os, math, random, subprocess, sys
+# Fonts and the old video can be given: --fraunces F --inter-medium F --inter-semibold F --old-rev REV (or --old-phone/--old-wide FILE).
+# The old video (before this opener) is read from git at --old-rev, so a rerun never builds on its own output.
+import os, math, random, subprocess, sys, argparse
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-FR = '/mnt/skills/examples/morning/assets/fonts/fraunces-latin-600-normal.woff2'
-SANS = '/usr/share/fonts/opentype/inter/Inter-Medium.otf'
-SANSB = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
+ap = argparse.ArgumentParser()
+ap.add_argument('--fraunces', default=os.environ.get('DCB_FRAUNCES', '/mnt/skills/examples/morning/assets/fonts/fraunces-latin-600-normal.woff2'))
+ap.add_argument('--inter-medium', default=os.environ.get('DCB_INTER_MEDIUM', '/usr/share/fonts/opentype/inter/Inter-Medium.otf'))
+ap.add_argument('--inter-semibold', default=os.environ.get('DCB_INTER_SEMIBOLD', '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'))
+ap.add_argument('--old-rev', default='2c99cfb4', help='a commit whose assets/home/one-place-*.mp4 is the old video')
+ap.add_argument('--old-phone'); ap.add_argument('--old-wide')
+ap.add_argument('--stills', action='store_true')
+ARGS = ap.parse_args()
+FR, SANS, SANSB = ARGS.fraunces, ARGS.inter_medium, ARGS.inter_semibold
+for _f in (FR, SANS, SANSB):
+    if not os.path.exists(_f): sys.exit(f'Font not found: {_f} (pass it with --fraunces / --inter-medium / --inter-semibold)')
 A = 'assets/home/'
 OLD = {'p': A + 'one-place-phone.mp4', 'w': A + 'one-place-wide.mp4'}
 FPS, T1, T2, XF = 30, 3.7, 6.6, .4          # scene 2 starts at T1, opener ends at T2, crossfade XF
@@ -69,7 +79,7 @@ def build(mode):
     head = lambda lines: text_block(lines, fh, INK, 940 if ph else 780, ph, 84 * 1.04)
     sub = lambda lines: text_block(lines, fs, SUB, 940 if ph else 780, ph, 36 * 1.35)
     hx, hy = (70, 70) if ph else (80, 150)
-    t1 = (head(['From Their Photo', 'to a 3D Cake']), sub(['Piper, our AI helper, drafts it.', 'You finish the details.']))
+    t1 = (head(['From a Photo', 'to a 3D Cake']), sub(['Piper, our AI helper, drafts it.', 'You finish the details.']))
     t2 = (head(['They Tap Approve']), sub(['On their phone.', 'No account, no app.']))
     # scene 1 card: their photo, wiping into Piper's draft
     ch = 640 if ph else 700; cw = round(ch * .62)
@@ -81,7 +91,7 @@ def build(mode):
         d = ImageDraw.Draw(Image.new('RGBA', (1, 1))); w = int(d.textlength(s, font=fl)) + 36
         im = Image.new('RGBA', (w, 48)); dd = ImageDraw.Draw(im); dd.rounded_rectangle((0, 0, w - 1, 47), 10, fill=(255, 255, 255, 240))
         dd.text((18, 9), s, font=fl, fill=INK); return im
-    chips = (chip('Their Photo'), chip('Piper’s First Draft'))
+    chips = (chip('The Photo'), chip('Piper’s First Draft'))
     # scene 2: the real review page in a phone
     scr = Image.open(A + 'step-review.jpg').convert('RGB'); pht = 660 if ph else 720; bz = 14
     sh_ = pht - 2 * bz; sw = round(sh_ * scr.width / scr.height); scr = rounded(scr.resize((sw, sh_), Image.LANCZOS), 26)
@@ -156,7 +166,7 @@ def build(mode):
 def run(mode):
     W, H, frame = build(mode); n = 'phone' if mode == 'p' else 'wide'; VW, VH = (864, 1080) if mode == 'p' else (1440, 810)
     frame(0).save(A + f'one-place-{n}.webp', quality=82, method=6)
-    if '--stills' in sys.argv:
+    if ARGS.stills:
         for t in (0, 1.4, 3.0, 4.0, 5.0, 5.9): frame(t).resize((VW // 2, VH // 2)).save(f'/tmp/op_{n}_{t}.jpg', quality=85)
         return
     op = f'/tmp/opener_{n}.mp4'
@@ -164,8 +174,10 @@ def run(mode):
                           '-vf', f'scale={VW}:{VH}:flags=lanczos', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', op], stdin=subprocess.PIPE)
     for i in range(round(T2 * FPS)): f.stdin.write(frame(i / FPS).tobytes())
     f.stdin.close(); assert f.wait() == 0
-    src = OLD[mode]; tmp = f'/tmp/old_{n}.mp4'
-    if not os.path.exists(tmp): subprocess.check_call(['cp', src, tmp])  # keep the old cut, so a rerun starts from it
+    src = OLD[mode]; tmp = ARGS.old_phone if mode == 'p' else ARGS.old_wide
+    if not tmp:  # the old cut, straight from git, so a rerun starts from it and not from this script's output
+        tmp = f'/tmp/old_{n}_{ARGS.old_rev}.mp4'
+        with open(tmp, 'wb') as fh: subprocess.check_call(['git', 'show', f'{ARGS.old_rev}:{src}'], stdout=fh)
     fc = (f'[1:v]trim={OLD_FROM}:{OLD_TO},setpts=PTS-STARTPTS[b];[0:v]settb=AVTB,fps={FPS}[a];[b]settb=AVTB,fps={FPS}[b2];'
           f'[a][b2]xfade=transition=fade:duration={XF}:offset={T2 - XF},format=yuv420p[v]')
     subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-i', op, '-i', tmp, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '23', '-preset', 'slow',
