@@ -6,7 +6,7 @@ The owner asked for this handoff on Dec 22, so new ideas are wanted now. Read th
 - 29 templates are offered. 11 are full-page designs of their own: Classic (cake museum), Soft (sunrise to sunset), Maison, Noir Bakehouse, Hooray, Farmhouse, Buttercup, Painted Garden, Patisserie Window, Whipped, Dollhouse.
 - The other 18 share one page layout in different outfits: Boutique, Editorial, Modern, Whimsy, Rustic, Minimal, Luxe, Pastel, Garden, Coastal, Retro, Parisian, Bubblegum, Cocoa, Berry, Citrus, Marble, Vintage. Review and ratings, written before Classic and Soft were rebuilt: tools/sim/reports-2026-12-22/clones.md.
 - Hidden and never approved: sunburst, hearth, mocha, lavender, linen. Leave them alone.
-- Nothing is half built.
+- Nothing is half built. Asked, not answered yet: a font and title check of the other 28 templates (pictures first).
 - Dollhouse (Dec 22) is built and live. No template is waiting; start again at step 1 when the owner asks for the next one.
 
 ## What To Do First
