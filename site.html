@@ -2969,12 +2969,12 @@ const md=(t,hook)=>{const out=[];let list=null,para=[],lks=[];const flush=()=>{i
   const tk=/^\[\[(flavors|prices|menu)(?::\s*(.+?))?\]\]$/i.exec(x);if(tk&&hook){flush();out.push(hook(tk[1].toLowerCase(),tk[2]||''));return}if(/^#{2,3}\s+/.test(x)){flush();out.push(`<h2>${linkTx(x.replace(/^#+\s+/,''))}</h2>`);return}
   if(/^[-•*]\s+/.test(x)){if(para.length){out.push(`<p>${para.join('<br>')}</p>`);para=[]}list=list||[];const y=x.replace(/^[-•*]\s+/,''),k=y.replace(LINK_RX,m=>'x'.repeat(m.length)).indexOf(': ');list.push(`<li>${k>0&&plainTx(y.slice(0,k)).length<60?`<b>${linkTx(y.slice(0,k))}</b>: ${linkTx(y.slice(k+2))}`:linkTx(y)}</li>`);return}
   if(list){out.push(`<ul class="pgul">${list.join('')}</ul>`);list=null}para.push(linkTx(x))});flush();return out.join('')};
-// A flavor list: plain choices first, then priced ones under Premium with their extra cost.
-let FD={};
+// A flavor list: plain choices first, then priced ones under Premium. The extra cost shows only when the shop shows prices (FP).
+let FD={},FP=false;
 const fli=(i,extra)=>FD[i]?`<li class="hasd"><span>${esc(i)}${extra||''}</span><span class="fd">${esc(FD[i])}</span></li>`:`<li>${esc(i)}${extra||''}</li>`;
 const flavGroup=(g,max)=>{const P=g.p&&typeof g.p==='object'?g.p:{},pl=g.items.filter(i=>!(+P[i]>0)),pm=g.items.filter(i=>+P[i]>0),m=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
  const same=pm.length&&pm.every(i=>+P[i]===+P[pm[0]]);
- return `<div class="flav"><h3>${esc(g.t)}</h3>${pl.length?`<ul class="checks${!max&&g.items.some(i=>FD[i])?' wide':''}">${pl.slice(0,max||99).map(i=>max?`<li>${esc(i)}</li>`:fli(i)).join('')}</ul>`:''}${pm.length&&!(max&&pl.length>=max)?`<p class="prem">Premium${same?` · ${m(P[pm[0]])} extra${g.u==='tier'?' per tier':g.u==='dozen'?' per dozen':''}`:''}</p><ul class="checks${!max&&g.items.some(i=>FD[i])?' wide':''}">${pm.slice(0,max?Math.max(2,max-pl.length):99).map(i=>max?`<li>${esc(i)}${same?'':` <small>+${m(P[i])}</small>`}</li>`:fli(i,same?'':` <small>+${m(P[i])}</small>`)).join('')}</ul>`:''}</div>`};
+ return `<div class="flav"><h3>${esc(g.t)}</h3>${pl.length?`<ul class="checks${!max&&g.items.some(i=>FD[i])?' wide':''}">${pl.slice(0,max||99).map(i=>max?`<li>${esc(i)}</li>`:fli(i)).join('')}</ul>`:''}${pm.length&&!(max&&pl.length>=max)?`<p class="prem">Premium${same&&FP?` · ${m(P[pm[0]])} extra${g.u==='tier'?' per tier':g.u==='dozen'?' per dozen':''}`:''}</p><ul class="checks${!max&&g.items.some(i=>FD[i])?' wide':''}">${pm.slice(0,max?Math.max(2,max-pl.length):99).map(i=>max?`<li>${esc(i)}${same||!FP?'':` <small>+${m(P[i])}</small>`}</li>`:fli(i,same||!FP?'':` <small>+${m(P[i])}</small>`)).join('')}</ul>`:''}</div>`};
 const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 
 (async()=>{
@@ -2989,7 +2989,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   if(low)t=t.replace('Custom Cakes & Sweet Treats','Custom Sweet Treats').replace('Our Cakes & Treats','Our Treats').replace('cakes and treats','treats').replace('a cake or treats','treats').replace('cake or treat','treat');
   return t.replace('a cake or treats',lc(m)+' or treats').replace('cake or treat',lc(o)+' or treat').replace('Plan Your Cake','Plan Your Order').replace('Let’s grow a cake','Let’s bake something sweet').replace('Choose a cake to ask for one like it.','Pick a photo to ask for something like it.').replace(/(celebration) cake/i,(x,c)=>c+(c[0]==='C'?' Treat':' treat')).replace('Online cake requests','Online requests')
    .replace(/\b(every|this) cake\b/gi,(x,a)=>a+' '+lc(o)).replace(/\ba (c)akes?\b/gi,(x,c)=>as(c,m)).replace(/\b(c)akes?\b/gi,(x,c)=>as(c,m))};
- const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};
+ const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};FP=C.prices===true;
  if(TPLQ&&QP.has('o')){if(!OWNQ){const side=C.lay&&C.lay.side;C.font='';C.hfont='';C.hero='';C.col={};C.lay=side?{side}:{}}C.lay=Object.assign({},C.lay);OPTQ.split('~').forEach(p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(i<1||!v)return;if(k==='hero')C.hero=v;else if(k==='hf')C.hfont=v;else if(k==='bf')C.font=v;else if(k==='color'){if(/^#[0-9a-f]{6}$/i.test(v))C.col=Object.assign({},C.col,{accent:v})}else if(['head','gal','btn','corner','pat','hph','aph'].includes(k))C.lay[k]=v})}
  if(!OWN&&C.iconImg){const li=document.querySelector('link[rel="icon"]');if(li){li.removeAttribute('type');li.href='/site-icon?shop='+encodeURIComponent(slug)}}
  const tq=String(QP.get('tpl')||(DEMO&&DS.tpl)||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
