@@ -809,7 +809,7 @@
   {
    "id": "what-you-make",
    "q": "I Sell Cookies or Cupcakes, Not Cakes. Can My Website Say That?",
-   "a": "Yes. Open Your Website in Orders, go to About You and tap What Do You Make?, then pick Cookies, Cupcakes or Treats. Buttons and headings change with it, like Request Cookies instead of Request a Cake, and so does the title Google shows. Your own words, photos and menu never change. The order form has its own wording, which you can change under Order Form. Cake Guides and How Much Cake only show when it is set to Cakes. Tap Save to make it live.",
+   "a": "Yes. Open Your Website in Orders, go to About You and tap What Do You Make?, then pick Cookies, Cupcakes or Treats. Buttons and headings change with it, like Request Cookies instead of Request a Cake, and so does the title Google shows. Your own words, photos and menu never change. The order form's own headings change too, and wording you typed yourself under Order Form stays as you wrote it. Cake Guides and How Much Cake only show when it is set to Cakes. Tap Save to make it live.",
    "kw": [
     "sell cookies",
     "only cookies",
@@ -1055,7 +1055,7 @@
   {
    "id": "food-labels",
    "q": "Can I Print Food Labels With Allergens?",
-   "a": "Yes. In Recipe Box > Ingredients, tap an ingredient and open Allergens & Label to mark which allergens it has, its Name On Labels and its Sub-Ingredients. They print on your food labels with Print Food Label. To add the order to a label, pick it under Made For: a small line in your brand color reads like Made for Alam · Thursday, Dec 24 · Order #2063. An order also has a Food Labels button in its Artist Toolbox that opens with that order already picked. To add a Nutrition Facts panel, turn on Add Nutrition Facts in the label window and type the servings. It is worked out from the nutrition saved on each ingredient (scanning its barcode fills it in, or copy it from the package in Recipe Box > Ingredients: tap the ingredient, then Nutrition Facts). The panel stays off until every ingredient has nutrition. It is an estimate, so check your local rules before selling with it. Always check a printed label yourself before it goes on a box.",
+   "a": "Yes. In Recipe Box > Ingredients, tap an ingredient and open Allergens & Label to mark which allergens it has, its Name On Labels and its Sub-Ingredients. They print on your food labels with Print Food Label. To add the order to a label, pick it under Made For: a small line in your brand color reads like Made for Alam · Thursday, Dec 24 · Order #2063. To label a whole order, open it and tap Food Labels in its Artist Toolbox: one label lists every item on the order with its own ingredients, and one Contains line covers them all. If it is too long for your label size, tap the bigger size it suggests. For a separate label, open Or a Label for Just One Item at the bottom. To add a Nutrition Facts panel, turn on Add Nutrition Facts in the label window and type the servings. It is worked out from the nutrition saved on each ingredient (scanning its barcode fills it in, or copy it from the package in Recipe Box > Ingredients: tap the ingredient, then Nutrition Facts). The panel stays off until every ingredient has nutrition. It is an estimate, so check your local rules before selling with it. Always check a printed label yourself before it goes on a box.",
    "go": {
     "label": "Open Recipe Box",
     "href": "/shop#recipes"

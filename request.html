@@ -153,6 +153,12 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
 @media(max-width:340px){.qmulti{grid-template-columns:1fr}}
 .field>.lbl,.field>label,.qmulti label,.qyes label{text-transform:none!important}
 </style>
+<style>html.dk{--ink:var(--lk-ink);--muted:#b9b1a6;--line:#4a4540;--rose-ink:#f0b9c4;--rose-soft:#2a2422}
+html.dk :is(input,select,textarea){color-scheme:dark}html.dk body,html.dk #app{color:var(--ink)}
+html.dk :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.pic,.rvs,.pick,.pkgc,.mnsz button,.tierpick button,.qmulti label,.bchip span,.tpprices,.tper,.ptc,.cal,.calh button,.adsug,.adsug button,.bfo,.s3d,.rvest){background:#1c1a18;color:var(--ink);border-color:var(--line)}
+html.dk .cd{background:#2a2623;color:var(--ink)}html.dk .cd.past{background:none;color:#7d756c}html.dk .cd.full{background:#4a2222;color:#f3b4b4}
+html.dk :is(.tierpick button,.tper button,.ptc,.cd,.mnsz button).on,html.dk .bchip input:checked+span{background:var(--lk-accent);border-color:var(--lk-accent);color:var(--lk-on)}
+html.dk :is(.ferr,.stepmsg,.req){color:#ff9d94}html.dk .tqn,html.dk .adsug small{color:var(--muted);background:none}html.dk .calk .k{background:#2a2623;border-color:var(--line)}html.dk .calk .k.full{background:#4a2222}html.dk .btn:not(.primary){background:#1c1a18!important;color:var(--ink)!important;border-color:var(--line)!important}html.dk .cal .cd.on{color:#171310}html.dk #testNote{color:#3a1030}html.dk .qmulti label:has(input:checked){color:var(--ink);font-weight:600}html.dk.lk.cardon .req-card{background:#141210;border-color:var(--line);box-shadow:none}html.dk .pic button{background:#1c1a18;color:var(--ink);border:1px solid var(--line)}html.dk .adsug .adkeep{color:var(--rose-ink)!important}html.dk .s3d .ok{color:#8fd8c4}html.dk .sbanner{color:var(--lk-on)}html.dk .dminbox{background:#1c1a18!important;border-color:var(--line)!important}html.dk .dminbox :is(.dmr,.dmr b,.dmh b){color:var(--ink);border-color:var(--line)}html.dk .dminbox :is(.dmr span,.dmh small,.dmd){color:var(--muted)}html.dk .dminbox .dmb.ghost{background:#141210;color:var(--ink);border-color:var(--line)}</style>
 </head>
 <body class="custpage">
 <header class="site-head">
@@ -217,6 +223,8 @@ const app=$('app');
 // shop link: request.html?shop=your-shop (or #shop=your-shop)
 const params=new URLSearchParams(location.search.slice(1)||location.hash.slice(1));
 const slug=(params.get('shop')||'').trim().toLowerCase();
+// &slice= (from a website's Build Your Slice): the flavors the customer picked, like "strawberry cake with lemon curd". It starts the details box.
+const slice=[...(params.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,80).join('').trim(),SLTX=slice?(/^i['’]d (like|love)\b/i.test(slice)?slice:`I'd like ${slice}`).replace(/[.!\s]*$/,'.'):'';
 const like=(params.get('like')||'').slice(0,80),likeImg=params.get('img')||'';
 let info=null,pics=[],busy=false,lastPv='',PVIMG={};
 const PREVIEW=params.get('preview')==='1',EMBED=params.get('embed')==='1'||PREVIEW&&false;
@@ -237,6 +245,10 @@ function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.
 
 function closed(title,text,retry){document.documentElement.classList.add('lkpage');app.innerHTML=`<div class="done"><div class="big">${esc(title)}</div><p class="muted">${esc(text)}</p>${retry?'<p style="margin-top:14px"><button type="button" class="btn primary" onclick="location.reload()">Try Again</button></p>':'<p class="fine" style="margin-top:14px"><a href="index.html">Go to Dream Cake Builder</a></p>'}</div>`}
 
+// What the artist makes (Your Website > What Do You Make?: cookies, cupcakes or treats; blank = cakes). WD turns our own built-in cake words into theirs.
+// Same words as MK and WD in site.html, so keep them in step. Never pass it an artist's own text.
+const MKS={cookies:['Cookie','Cookies'],cupcakes:['Cupcake','Cupcakes'],treats:['Treat','Treats']},mk=()=>{const k=String(info&&info.make||'');return Object.hasOwn(MKS,k)?MKS[k]:null};
+function WD(t){const M=mk();if(!M)return t;const [o,m]=M,as=(c,w)=>c==='c'?w.toLowerCase():w;return String(t).replace(/\bCake Request\b/g,o+' Request').replace(/\ba (c)akes?\b/gi,(x,c)=>as(c,m)).replace(/\b(c)akes?\b/gi,(x,c)=>as(c,m))}
 const F=()=>{const f=(info&&info.form)||{};const d={phone:{on:true,req:false},date:{on:true,req:false},event:{on:true,req:false},servings:{on:true,req:false},budget:{on:false,req:false},handoff:{on:false,req:false},theme:{on:true,req:false},details:{on:true,req:true},photos:{on:true,req:false}};const ff={};for(const k in d)ff[k]=Object.assign({},d[k],(f.f||{})[k]||{});
  let secs=Array.isArray(f.secs)?f.secs:[];if(!Array.isArray(info.questions))info.questions=[];const qs=info.questions;if(ff.theme.on&&!qs.some(q=>q.id==='f_theme'))qs.push({id:'f_theme',q:'Theme',type:'text',sec:'_cake',required:!!ff.theme.req});if(!f.v){secs=qs.length?[{id:'_old',title:'',mode:'always'}]:[];qs.forEach(q=>q.sec=q.sec||'_old')}
  return{...f,f:ff,secs}};
@@ -261,6 +273,7 @@ function applyLook(){const R=document.documentElement,L=(info.form&&info.form.lo
  const fam=[L.font,L.hfont!=='same'?L.hfont:null].filter(x=>x&&x!=='BrandFont'),id='lkfont',href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+encodeURIComponent(f).replace(/%20/g,'+')+':wght@400;500;600;700').join('&')+'&display=swap';
  let ln=document.getElementById(id);if(!ln){ln=document.createElement('link');ln.id=id;ln.rel='stylesheet';document.head.appendChild(ln)}if(ln.href!==href)ln.href=href;
  R.style.setProperty('--lk-accent',L.accent||'#c12c7e');R.style.setProperty('--lk-on',onColor(L.accent||'#c12c7e'));R.style.setProperty('--lk-ink',L.ink||'#3a1030');R.style.setProperty('--lk-bg',L.bg&&L.bg!=='none'?L.bg:'transparent');
+ if(params.get('dark')==='1'&&WEB()){R.classList.add('dk');R.style.setProperty('--lk-ink','#f1ece4');R.style.setProperty('--lk-bg','transparent');const n=parseInt(String(L.accent||'#c12c7e').slice(1),16),y=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;if(y<.55){const m=Math.min(1,(.62-y)/(1-y)),q=k=>Math.round((n>>k&255)+(255-(n>>k&255))*m).toString(16).padStart(2,'0'),h='#'+q(16)+q(8)+q(0);R.style.setProperty('--lk-accent',h)}R.style.setProperty('--lk-on','#171310');if(parent!==window)parent.postMessage({type:'dcb-form-dark'},'*')}
  R.style.setProperty('--lk-font',`"${L.font||'Inter'}",system-ui,sans-serif`);R.style.setProperty('--lk-hfont',L.hfont&&L.hfont!=='same'?`"${L.hfont}",Georgia,serif`:`"${L.font||'Inter'}",system-ui,sans-serif`);
  const P=info.pro?L:{};['bs-solid','bs-outline','bs-soft','bw','ss-line','ss-pill','ss-plain','c1','sp-s','sp-l','cardon','pt-dots','pt-sprinkles','pt-stripes','pt-gingham','pt-hearts','w-n','w-w','al-c','lc-c','calrow'].forEach(c=>R.classList.remove(c));
  if(info.pro){R.classList.add('bs-'+(P.btnStyle||'solid'),'ss-'+(P.secStyle||'line'));if(P.btnWide!==false)R.classList.add('bw');if(+P.cols===1)R.classList.add('c1');if(P.space==='s'||P.space==='l')R.classList.add('sp-'+P.space);if(P.card==='card')R.classList.add('cardon');if(['dots','sprinkles','stripes','gingham','hearts'].includes(P.pat))R.classList.add('pt-'+P.pat);if(P.width==='n'||P.width==='w')R.classList.add('w-'+P.width);if(P.align==='c')R.classList.add('al-c');if(P.labels==='c')R.classList.add('lc-c');if(P.calRow===true||P.calRow==='true')R.classList.add('calrow')}else R.classList.add('bw');
@@ -278,8 +291,8 @@ function form(){
   let tp='';
   return `<div class="rsec" data-sec="${esc(s.id)}" data-mode="${esc(s.mode)}"${s.mode==='delivery'&&handoff()!=='Delivery'?' hidden':''}>${s.title?`<h2 class="sh">${esc(s.title)}</h2>`:''}${tp}${list.map(qField).join('')}</div>`};
  const picks=c.secs.filter(s=>s.mode==='pick'),other=c.secs.filter(s=>s.mode!=='pick');
- app.innerHTML=`${cover}${head}${flogo}${(()=>{const W=k=>!WEB()?true:LK[k]===undefined?LK.heading!==false:LK[k]!==false,sL=c.eyebrowOn!==false&&W('label'),sH=W('heading')&&c.headingOn!==false,sI=W('intro')&&c.introOn!==false;return `<div class="rtop"${!sL&&!sH&&!sI&&!c.instr?' hidden':''} style="text-align:${c.align==='center'?'center':'left'}">${sL?`<span class="eyebrow">${esc(c.eyebrow||'Cake Request')}</span>`:''}${sH?`<h1>${esc(c.title||`Order a cake from ${info.business}`)}</h1>`:''}
- ${sI?`<p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>`:''}${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}${c.startp&&+c.startp.n>0?`<p class="startp">${esc(String(c.startp.t||'').trim()||'Custom cakes start at')} <b>$${(+c.startp.n).toLocaleString('en-US',{minimumFractionDigits:+c.startp.n%1?2:0,maximumFractionDigits:2})}</b></p>`:''}</div>`})()}
+ app.innerHTML=`${cover}${head}${flogo}${(()=>{const W=k=>!WEB()?true:LK[k]===undefined?LK.heading!==false:LK[k]!==false,sL=c.eyebrowOn!==false&&W('label'),sH=W('heading')&&c.headingOn!==false,sI=W('intro')&&c.introOn!==false;return `<div class="rtop"${!sL&&!sH&&!sI&&!c.instr?' hidden':''} style="text-align:${c.align==='center'?'center':'left'}">${sL?`<span class="eyebrow">${esc(c.eyebrow||WD('Cake Request'))}</span>`:''}${sH?`<h1>${esc(c.title||`${WD('Order a cake')} from ${info.business}`)}</h1>`:''}
+ ${sI?`<p class="lead">${esc(c.intro||"Tell us about your celebration. You'll get a reply with questions or a quote. This isn't a booking until your quote is accepted.")}</p>`:''}${c.instr?`<p class="instr">${esc(c.instr)}</p>`:''}${c.startp&&+c.startp.n>0?`<p class="startp">${esc(String(c.startp.t||'').trim()||WD('Custom cakes start at'))} <b>$${(+c.startp.n).toLocaleString('en-US',{minimumFractionDigits:+c.startp.n%1?2:0,maximumFractionDigits:2})}</b></p>`:''}</div>`})()}
  ${bfoHtml(c.bfo,'top')}
  <form id="rf" novalidate>
   <h2 class="sh" data-sh="details">${esc(TW('details','Your Details'))}</h2>
@@ -289,22 +302,22 @@ function form(){
   <h2 class="sh" data-sh="event">${esc(TW('event','Your Event'))}</h2>
   <div class="grid2"><div class="field"><label for="f-date">${esc(LB('date','Event Date'))}${req(!WAIT)}</label><input type="date" id="f-date" min="${leadMin()}">${HB('date')}${+c.minDays?`<div class="fine" style="margin-top:4px">Please order at least ${+c.minDays} day${+c.minDays===1?"":"s"} ahead.</div>`:""}<div id="dmsg" class="fine" style="margin-top:4px"></div></div>
   ${f.event.on&&info.event_types.length?`<div class="field"><label for="f-event">${esc(LB('event','Occasion'))}${req(1)}</label><select id="f-event"><option value="">Choose…</option>${info.event_types.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select>${HB('event')}</div>`:''}
-  ${f.servings.on?`<div class="field"><label for="f-serv">${esc(LB('servings','Servings or Guests'))}${req(f.servings.req)}</label><input type="number" id="f-serv" min="0" max="10000" inputmode="numeric">${HB('servings')}<div class="fine" id="servHelp" style="margin-top:4px"></div><details class="fine sgd" style="margin-top:4px"><summary style="cursor:pointer">See the Size Guide</summary><ul style="margin:6px 0 0;padding-left:18px">${SERV.map(x=>`<li>${esc(x[1])}: about ${x[0]} party slices</li>`).join('')}</ul></details></div>`:''}
+  ${f.servings.on?`<div class="field"><label for="f-serv">${esc(LB('servings','Servings or Guests'))}${req(f.servings.req)}</label><input type="number" id="f-serv" min="0" max="10000" inputmode="numeric">${HB('servings')}<div class="fine" id="servHelp" style="margin-top:4px"></div>${mk()?'':`<details class="fine sgd" style="margin-top:4px"><summary style="cursor:pointer">See the Size Guide</summary><ul style="margin:6px 0 0;padding-left:18px">${SERV.map(x=>`<li>${esc(x[1])}: about ${x[0]} party slices</li>`).join('')}</ul></details>`}</div>`:''}
   ${f.budget.on&&byId('f_budget')?budgetField(byId('f_budget')):''}
   ${f.handoff.on&&byId('f_handoff')?qField(byId('f_handoff')):''}</div>
   <div class="grid2">${byId('f_time')?`<div id="tWrap">${qField(byId('f_time'))}</div>`:''}${byId('f_daddr')?`<div id="daWrap"${handoff()!=='Delivery'?' hidden':''}><label class="sameaddr" style="display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:14px;cursor:pointer"><input type="checkbox" id="sameAddr"> Same as My Address Above</label>${qField(byId('f_daddr'))}</div>`:''}</div>
   ${qs.some(q=>q.sec==='_delivery'&&q.id!=='f_daddr')?`<div id="dlvWrap" class="grid2"${handoff()!=='Delivery'?' hidden':''}>${qs.filter(q=>q.sec==='_delivery'&&q.id!=='f_daddr').map(q=>q.type==='long'?`<div style="grid-column:1/-1">${qField(q)}</div>`:qField(q)).join('')}</div><div id="dothWrap" class="grid2" hidden>${qs.filter(q=>q.sec==='_dother').map(qField).join('')}</div>`:''}
   ${f.handoff.on&&byId('f_handoff')&&(c.pickup||c.pickupLater)?`<div class="pknote" id="pkNote" hidden><b>Pickup address</b><span>${c.pickupLater?'Shared once your order is paid.':esc(c.pickup)}</span></div>`:''}
   ${f.handoff.on&&byId('f_handoff')&&byId('f_ptime')&&c.slots?`<div class="field ptwrap" id="ptWrap" hidden><span class="lbl" id="ptLbl">Pickup Time</span><select id="q-f_ptime" data-q="f_ptime" class="calhid" tabindex="-1" aria-hidden="true"><option value="">Choose a time…</option></select><div class="ptchips" id="ptChips" role="radiogroup" aria-labelledby="ptLbl"></div><div class="fine" id="ptMsg" style="margin-top:4px"></div></div>`:''}
-  <h2 class="sh" data-sh="cake">${esc(TW('cake','Your Cake'))}</h2>${!tpDone&&byId('f_tiers')?(tpDone=true,tpHtml()):''}
+  <h2 class="sh" data-sh="cake">${esc(TW('cake',WD('Your Cake')))}</h2>${!tpDone&&byId('f_tiers')?(tpDone=true,tpHtml()):''}
   ${picks.length?`<h2 class="sh">${esc(TW('extras','Add to Your Order'))}</h2><p class="fine" style="margin:-4px 0 8px">Tap anything you'd like.</p><div class="picks">${picks.map(sec).join('')}</div>`:''}
   ${other.map(sec).join('')}
   ${like?`<div class="like">${/^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(likeImg)?`<img src="${esc(likeImg)}" alt="">`:''}<div><b>Something like “${esc(like)}”</b><div class="fine" style="margin:0">From the ${esc(info.business)} gallery</div></div></div>`:''}
-  ${(c.menu||[]).length&&byId('f_menu')?`<h2 class="sh">Our Menu</h2><p class="fine" style="margin:-4px 0 8px">Pick one of our cakes, or skip this and describe your own below.</p><input type="hidden" data-q="f_menu" id="q-f_menu"><div class="pkgs mnus">${c.menu.map((m,k)=>`<label class="pkgc mnu"><input type="radio" name="mnu" value="${k}"><span class="pkgi">${(m.img||[])[0]?`<img data-pkimg="${esc(m.img[0])}" alt="">`:''}</span><span class="pkgb"><b>${esc(m.name)}</b>${(m.sizes||[]).length?`<em>${(m.sizes.length>1?'From ':'')+'$'+Math.min(...m.sizes.map(z=>+z.p||0).filter(Boolean).concat([0]).filter((v,i,a)=>v||a.length===1)).toFixed(2).replace(/\.00$/,'')}</em>`:''}${m.desc?`<span class="fine">${esc(m.desc)}</span>`:''}${(m.sizes||[]).length>1?`<span class="mnsz" hidden>${m.sizes.map((z,j)=>`<button type="button" data-mz="${k}:${j}">${esc(z.n||'Standard')}${z.p?` · $${(+z.p).toFixed(2).replace(/\.00$/,'')}`:''}${z.s?` <small>serves ${esc(z.s)}</small>`:''}</button>`).join('')}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="mnu" value="" checked><span class="pkgb"><b>Something custom</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
+  ${(c.menu||[]).length&&byId('f_menu')?`<h2 class="sh">Our Menu</h2><p class="fine" style="margin:-4px 0 8px">Pick one of our ${WD('cakes')}, or skip this and describe your own below.</p><input type="hidden" data-q="f_menu" id="q-f_menu"><div class="pkgs mnus">${c.menu.map((m,k)=>`<label class="pkgc mnu"><input type="radio" name="mnu" value="${k}"><span class="pkgi">${(m.img||[])[0]?`<img data-pkimg="${esc(m.img[0])}" alt="">`:''}</span><span class="pkgb"><b>${esc(m.name)}</b>${(m.sizes||[]).length?`<em>${(m.sizes.length>1?'From ':'')+'$'+Math.min(...m.sizes.map(z=>+z.p||0).filter(Boolean).concat([0]).filter((v,i,a)=>v||a.length===1)).toFixed(2).replace(/\.00$/,'')}</em>`:''}${m.desc?`<span class="fine">${esc(m.desc)}</span>`:''}${(m.sizes||[]).length>1?`<span class="mnsz" hidden>${m.sizes.map((z,j)=>`<button type="button" data-mz="${k}:${j}">${esc(z.n||'Standard')}${z.p?` · $${(+z.p).toFixed(2).replace(/\.00$/,'')}`:''}${z.s?` <small>serves ${esc(z.s)}</small>`:''}</button>`).join('')}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="mnu" value="" checked><span class="pkgb"><b>Something custom</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
   ${(c.packages||[]).length&&byId('f_pkg')?`<h2 class="sh">Packages</h2><p class="fine" style="margin:-4px 0 8px">Pick a package, or skip this and tell us what you'd like below.</p><input type="hidden" data-q="f_pkg" id="q-f_pkg"><div class="pkgs">${c.packages.map(p=>`<label class="pkgc"><input type="radio" name="pkg" value="${esc(p.name)}"><span class="pkgi">${p.img?`<img data-pkimg="${esc(p.img)}" alt="">`:''}</span><span class="pkgb"><b>${esc(p.name)}</b><em>${esc(p.price)}</em>${p.contents&&p.contents.length?`<span class="pkgl">${p.contents.map(x=>esc(x)).join('<br>')}</span>`:''}${p.desc?`<span class="fine">${esc(p.desc)}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="pkg" value="" checked><span class="pkgb"><b>No package</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
   
   ${f.theme.on&&byId('f_theme')?qField(byId('f_theme')).replace('maxlength="1000">',`maxlength="200">${HB('theme','Like Lion King, garden party or pink and gold')}`):''}
-  <div class="field"><label for="f-details">${esc(LB('details',TW('about','Tell Us About Your Cake')))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea>${HB('details','Flavors, colors, tiers, any writing on the cake and allergies')}</div>
+  <div class="field"><label for="f-details">${esc(LB('details',TW('about',WD('Tell Us About Your Cake'))))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea>${HB('details',mk()?WD('Flavors, colors, any writing on the cake and allergies'):'Flavors, colors, tiers, any writing on the cake and allergies')}</div>
   ${f.photos.on?`<div class="field"><span class="lbl">${esc(LB('photos',TW('photos','Inspiration Photos')))} (up to 8)${req(f.photos.req)}</span>${HB('photos')}<div class="pics" id="pics"></div></div>`:''}
   ${f.photos.on?`<div class="field"><span class="lbl">Your Own Design (Optional, up to 3)</span><p class="fine" style="margin:0 0 6px">Made a design in Canva or another app? Add the finished image here.</p><div class="pics" id="arts"></div></div>`:''}
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
@@ -313,7 +326,7 @@ function form(){
   <p class="fine payline" style="margin:8px 0 0">50% holds your date; final payment due 7 days before pickup.</p>
   <div id="rmsg" role="status" aria-live="polite"></div>
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
-  <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your cake.</p>
+  <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your ${WD('cake')}.</p>
  </form>${bfoHtml(c.bfo,'end')}${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener" title="Sprinkled With Love by Dream Cake Builder" aria-label="Sprinkled With Love by Dream Cake Builder"><img src="/assets/app/icon-192.png" alt="" width="16" height="16" loading="lazy"><span>Sprinkled With Love by <b>Dream Cake Builder</b></span></a></p>`:''}`;
  drawPics();drawArts();sizeUp();draftInit();pkgImgs();formUpgrade();
 }
@@ -326,19 +339,24 @@ const PKURL={};async function pkgImgs(){let els=[...document.querySelectorAll('[
 const DKEY=()=>'dcb-req-draft:'+slug;
 // LINKD: the &date= from a website link that this draft has already used, so a new link date wins but the same link never undoes a change made in the form.
 let LINKD='';
+// LINKS: the same for the &slice= words.
+let LINKS='';
 function draftKey(el){return el.id?'#'+el.id:el.name?'@'+el.name+'='+el.value:''}
 function draftSave(){if(PREVIEW)return;const f=$('rf');if(!f)return;const o={};let any=false;
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
- try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD})):localStorage.removeItem(DKEY())}catch{}}
-function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;LINKD='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
- if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
+ try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD,ls:LINKS})):localStorage.removeItem(DKEY())}catch{}}
+function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;LINKD='';LINKS='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
+ if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
   const pt=$('q-f_ptime');if(pt){ptUpdate();put(pt);ptChipsDraw()}
   if(Object.keys(d.o).length>1){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time.'+(d.n?' Please add your photo'+(d.n===1?'':'s')+' again.':'')+' <button type="button" class="linkish" id="draftClear">Start over</button>';f.prepend(n);
    $('draftClear').onclick=()=>{WAIT=false;try{localStorage.removeItem(DKEY())}catch{};form()}}}
+ linkSlice();
  let tm;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)});f.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)})}
+// A new slice goes first in the details box and takes the place of the last one; what the customer typed stays. The same link never puts back words they took out.
+function linkSlice(){const el=$('f-details');if(!SLTX||!el||LINKS===SLTX)return;const cur=el.value,old=LINKS&&cur.includes(LINKS)?LINKS:'';el.value=(cur.includes(SLTX)?cur:old?cur.replace(old,()=>SLTX):SLTX+(cur.trim()?'\n\n'+cur:'\n')).slice(0,5000);LINKS=SLTX;draftSave()}
 const t12s=t=>{const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 function slotTimes(from,to,step){const st=Math.max(15,+step||60),toM=v=>{const[h,m]=String(v||'').split(':').map(Number);return h*60+(m||0)};const out=[];for(let m=toM(from);m+st<=toM(to)+0.1&&out.length<48;m+=st)out.push(t12s(`${Math.floor(m/60)}:${m%60}`));return out}
 function ptUpdate(){ptUpdate0();tSync()}
@@ -441,7 +459,7 @@ document.addEventListener('submit',async e=>{
  if(DEMO){const val=id=>($(id)&&$(id).value||'').trim(),ev=(info.event_types||[]).find(e=>e.id===val('f-event')),dt=val('f-date'),A=ans.filter(a=>a.a);
   const row=(k,v)=>v?`<div class="dmr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:'';
   app.innerHTML=`<div class="done demo-done"><div class="big">That's it! 🎉</div><p class="muted">On a real website, ${esc(first||'your customer')}'s request goes straight to the cake artist. Nothing was sent, because this is a demo. Here's what the artist sees in Dream Cake Builder:</p>
-   <div class="dminbox"><div class="dmh"><span class="dmdot"></span><b>New Cake Request</b><small>just now</small></div>
+   <div class="dminbox"><div class="dmh"><span class="dmdot"></span><b>New ${WD('Cake Request')}</b><small>just now</small></div>
    ${row('From',[first,last].filter(Boolean).join(' '))}${row('Event',ev&&ev.name)}${row('Date',dt?new Date(dt+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'')}${row('Servings',val('f-serv'))}${A.map(a=>row(a.id==='f_time'?'Time':(info.questions||[]).find(q=>q.id===a.id)?.q||a.id,a.a)).join('')}${arts.length?row('Your Own Design',arts.length+' image'+(arts.length===1?'':'s')):''}${pics.length?row('Inspiration Photos',pics.length+' photo'+(pics.length===1?'':'s')):''}${details?`<p class="dmd">“${esc(details.slice(0,300))}”</p>`:''}
    <div class="dmbtns"><span class="dmb">Make a Quote</span><span class="dmb ghost">Reply</span></div></div>
    <p class="muted" style="font-size:14px">One tap turns it into a quote. Your customer approves and pays online, and the order lands on your calendar.</p>
@@ -490,10 +508,10 @@ const TC_SMALL=new Set(['a','an','the','and','but','for','nor','or','so','yet','
 // Short field names (not questions) show in Title Case: "Cake flavor" → "Cake Flavor". Questions ending in ? stay as written.
 function tcLabel(t){t=String(t||'');if(!t||/[?.!:]\s*$/.test(t)||t.length>48||/https?:/.test(t))return t;const w=t.split(' ');return w.map((x,i)=>{if(!x||/[A-Z]/.test(x.slice(1))||!/^[a-z]/.test(x))return x;if(i>0&&i<w.length-1&&TC_SMALL.has(x.replace(/[^a-z]/g,'')))return x;return x[0].toUpperCase()+x.slice(1)}).join(' ')}
 function labelQs(){(info.questions||[]).forEach(q=>{const k=LBK[q.id];if(k){if(!q._q)q._q=q.q;q.q=LB(k,q._q)}q.q=tcLabel(q.q)})}
-function budgetField(q){q=Object.assign({},q,{required:false,options:(q.options||[]).some(o=>/not sure/i.test(o))?q.options:[...(q.options||[]),'Not Sure Yet']});const lab=`${esc(q.q)}`;return `<div class="field"><span class="lbl">${lab}</span><div class="bchips" role="radiogroup" aria-label="${esc(q.q)}">${(q.options||[]).map(o=>`<label class="bchip"><input type="radio" name="q-f_budget" data-q="f_budget" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>${HB('budget')}</div>`}
+function budgetField(q){const must=!!q.required;q=Object.assign({},q,{required:false,options:(q.options||[]).some(o=>/not sure/i.test(o))?q.options:[...(q.options||[]),'Not Sure Yet']});const lab=`${esc(q.q)}${req(must)}`;return `<div class="field"><span class="lbl">${lab}</span><div class="bchips" role="radiogroup"${must?' aria-required="true"':''} aria-label="${esc(q.q)}">${(q.options||[]).map(o=>`<label class="bchip"><input type="radio" name="q-f_budget" data-q="f_budget" value="${esc(o)}"><span>${esc(o)}</span></label>`).join('')}</div>${HB('budget')}</div>`}
 // Party slices, 1.5 x 2 in, the same chart as Baker's Tools in the Orders app. Tier combos are added up here, never typed in (Dec 14: one said 200 when it was really 130).
 const SERV1={6:8,8:20,9:24,10:28,12:40,14:63},SERV=[...[6,8,9,10,12].map(d=>[SERV1[d],d+'" round']),...[[6,8],[6,10],[8,10],[6,8,10],[6,9,12],[8,10,12],[6,8,10,12],[10,14],[12,14],[6,12,14],[8,12,14],[10,12,14],[8,10,12,14],[6,8,10,12,14]].map(t=>[t.reduce((a,d)=>a+SERV1[d],0),t.length+'-tier '+t.map(d=>d+'"').join('+')])].sort((a,b)=>a[0]-b[0]);
-function servHelp(){const o=$('servHelp'),n=+(($('f-serv')||{}).value||0);if(!o)return;if(!n||F().servHelp===false){o.textContent='';return}const m=SERV.find(x=>x[0]>=n);o.textContent=m?`For about ${n} servings, a ${m[1]} would work (about ${m[0]} party slices).`:'That\'s a big party! We\'ll suggest a size when we reply.';sizeUp()}
+function servHelp(){const o=$('servHelp'),n=+(($('f-serv')||{}).value||0);if(!o)return;if(!n||mk()||F().servHelp===false){o.textContent='';return}const m=SERV.find(x=>x[0]>=n);o.textContent=m?`For about ${n} servings, a ${m[1]} would work (about ${m[0]} party slices).`:'That\'s a big party! We\'ll suggest a size when we reply.';sizeUp()}
 document.addEventListener('input',e=>{if(e.target.id==='f-serv')servHelp()});
 // Format US phone numbers as (555) 555-0123 while typing. Leaves +country numbers alone.
 // Phone dashes come from /assets/dcb-phone.js, the same on every page (601-555-1234).
@@ -515,7 +533,7 @@ function brandFont(){const L=info&&info.pro&&info.form&&info.form.look;let st=$(
  st.textContent=`@font-face{font-family:"BrandFont";src:url(${L.ufont}) format("${fmt}");font-display:swap}`}
 function brandExtras(){const app0=$('app');if(!app0||!$('rf'))return;
  if(BANNER&&!$('sbanner')){const t=app0.querySelector('.rtop');(t||$('rf')).insertAdjacentHTML('beforebegin',`<div class="sbanner" id="sbanner">${esc(BANNER)}</div>`)}
- const pics=Array.isArray(info.showcase)?info.showcase.slice(0,8):[];if(pics.length&&!$('showcase')){const t=app0.querySelector('.rtop');const html=`<div class="showcase" id="showcase" aria-label="Cakes by ${esc(info.business)}">${pics.map(p=>`<img data-pkimg="${esc(p)}" alt="" loading="lazy">`).join('')}</div>`;if(t&&!t.hidden)t.insertAdjacentHTML('afterend',html);else $('rf').insertAdjacentHTML('beforebegin',html);pkgImgs()}}
+ const pics=Array.isArray(info.showcase)?info.showcase.slice(0,8):[];if(pics.length&&!$('showcase')){const t=app0.querySelector('.rtop');const html=`<div class="showcase" id="showcase" aria-label="${WD('Cakes')} by ${esc(info.business)}">${pics.map(p=>`<img data-pkimg="${esc(p)}" alt="" loading="lazy">`).join('')}</div>`;if(t&&!t.hidden)t.insertAdjacentHTML('afterend',html);else $('rf').insertAdjacentHTML('beforebegin',html);pkgImgs()}}
 function confetti(){const L=info&&info.pro&&info.form&&info.form.look;if(!L||L.confetti===false||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99';document.body.appendChild(cv);const x=cv.getContext('2d'),W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio;
  const cols=[L.accent||'#c12c7e','#f77fbd','#ffd458','#77d8cf','#b798e6','#ffad7d'],P=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*16*devicePixelRatio,vy:(-Math.random()*16-4)*devicePixelRatio,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0],w:(4+Math.random()*4)*devicePixelRatio,h:(10+Math.random()*8)*devicePixelRatio}));
@@ -532,7 +550,7 @@ function formUpgrade(){const f=$('rf');if(!f)return;const c=F();
  if(c.steps!==false&&!f.classList.contains('stp'))stepsInit(f);
  estUpdate();sizeUp()}
 // Steps: tag every part of the form with the step it belongs to, then show one step at a time.
-function stepsInit(f){STEPS=[TW('details','Your Details'),TW('event','Your Event'),TW('cake','Your Cake'),TW('review','Review')];let s=1;
+function stepsInit(f){STEPS=[TW('details','Your Details'),TW('event','Your Event'),TW('cake',WD('Your Cake')),TW('review','Review')];let s=1;
  for(const el of [...f.children]){if(el.matches('h2.sh[data-sh="event"]'))s=2;else if(s===2&&el.matches('h2.sh,.rsec,.like,.pkgs,.picks,.s3d'))s=3;if(el.matches('.trap'))s=4;el.dataset.step=s}
  f.insertAdjacentHTML('afterbegin',`<ol class="stepbar" data-step="0" aria-label="Steps">${STEPS.map((t,i)=>`<li data-n="${i+1}"><button type="button" data-go="${i+1}">${t}</button></li>`).join('')}</ol>`);
  for(let n=1;n<=3;n++){const els=f.querySelectorAll(`:scope>[data-step="${n}"]`),last=els[els.length-1];if(!last)continue;
@@ -571,7 +589,7 @@ function stepCheck(n){const cf=F().f,v=id=>($(id)&&$(id).value||'').trim();
   {const dz=dzip();if(!dz.ok)return[`Sorry, we don't deliver to ${dz.zip}. Please choose Pickup.`,document.querySelector('[data-q="f_dzip"]')]}
   {const s=$('f-serv');if(s&&(v('f-serv')||(s.validity&&s.validity.badInput))){const n=Math.ceil(+v('f-serv'));if(!(n>0&&n<=10000))return['Please check the number of servings.',s];if(String(n)!==v('f-serv')){s.value=n;servHelp()}}}
   if(cf.servings.on&&cf.servings.req&&$('f-serv')&&!v('f-serv'))return['Please add how many servings.',$('f-serv')]}
- if(n===3){if(cf.details.req&&!v('f-details'))return['Please tell us about your cake.',$('f-details')];if(cf.photos.on&&cf.photos.req&&!pics.length&&!PBUSY)return['Please add at least one inspiration photo.',null]}
+ if(n===3){if(cf.details.req&&!v('f-details'))return[WD('Please tell us about your cake.'),$('f-details')];if(cf.photos.on&&cf.photos.req&&!pics.length&&!PBUSY)return['Please add at least one inspiration photo.',null]}
  const miss=answers().find(a=>a.required&&!a.a&&stepOf(qEl(a.id))===n);
  return miss?[`Please answer: ${miss.id==='f_time'?timeLabel():miss.q}`,qEl(miss.id)]:null}
 function reviewHtml(){const v=id=>($(id)&&$(id).value||'').trim(),rows=[];
@@ -583,7 +601,7 @@ function reviewHtml(){const v=id=>($(id)&&$(id).value||'').trim(),rows=[];
   TQ.forEach(q=>tq.add(q.id));const st=stepOf(qEl(TQ[0].id));rows.push([st,'Tiers',`${tn} tiers`]);
   for(let k=tn;k>=1;k--){const parts=TQ.map(q=>{const v=val(q,k);return v?`${q.q}: ${v}`:''}).filter(Boolean);if(parts.length)rows.push([st,k===tn?'Top Tier':k===1?'Bottom Tier':'Tier '+k,parts.join('\n')])}}
  answers().filter(a=>a.a&&a.id!=='f_tiers'&&!tq.has(a.id)).forEach(a=>rows.push([stepOf(qEl(a.id)),a.id==='f_time'?timeLabel():a.q,/^\d\d:\d\d$/.test(a.a)?t12s(a.a):a.a]));
- rows.push([3,'About Your Cake',v('f-details')]);if(pics.length||PBUSY)rows.push([3,'Photos',`${pics.length+PBUSY} attached`+(PBUSY?' (still adding)':'')]);
+ rows.push([3,WD('About Your Cake'),v('f-details')]);if(pics.length||PBUSY)rows.push([3,'Photos',`${pics.length+PBUSY} attached`+(PBUSY?' (still adding)':'')]);
  const e=estCalc();
  return rows.filter(r=>r[2]).map(([s,k,val])=>`<div class="rvrow"><span>${esc(k)}</span><b>${esc(val)}</b><button type="button" class="linkish" data-go="${s}">Edit</button></div>`).join('')+(F().estimate!==false&&e.total>0?`<div class="rvest">${e.base?'Estimated total':'Extras so far'}: <b>${money(e.total)}</b><small>An estimate from the listed prices. Your quote has the final price.</small></div>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rf [data-go]');if(!b)return;e.preventDefault();stepGo(+b.dataset.go)});
@@ -671,12 +689,12 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
   if(!info.accepting){const fm=info.form||{},ro=/^\d{4}-\d\d-\d\d$/.test(fm.reopenOn||'')?new Date(fm.reopenOn+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';return closed(`${info.business} isn't taking requests right now`,(fm.pauseMsg||'Please check back soon or contact them directly.')+(ro?` Requests open again on ${ro}.`:''))}
   form();track('open');testFill();
-  if(info.business)document.title='Order a cake from '+info.business;
+  if(info.business)document.title=WD('Order a cake')+' from '+info.business;
   rpc('shop_reviews_public',{p_slug:slug}).then(r=>r.ok?r.json():null).then(j=>{const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(!R.length||!app.querySelector('#rf'))return;
    const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.filter(x=>+x.rating>=4&&x.body).slice(0,2);
    const d=document.createElement('div');d.className='rvs';d.innerHTML=`<p class="rvsum"><span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}</p>${top.map(x=>`<blockquote>“${esc(String(x.body).length>140?String(x.body).slice(0,137).trim()+'…':x.body)}”<cite>${esc(x.name||'')}</cite></blockquote>`).join('')}`;
    const t=app.querySelector('.rtop');(t&&!t.hidden?t:app.querySelector('#rf')).insertAdjacentElement(t&&!t.hidden?'afterend':'beforebegin',d);sizeUp()}).catch(()=>{});
-  if(info.portfolio){const n=document.createElement('p');n.className='fine';n.style.margin='0 0 8px';n.innerHTML=`Looking for ideas? <a href="portfolio.html?shop=${encodeURIComponent(slug)}">See ${esc(info.business)}'s cakes</a>`;const a=app.querySelector('.lead'),rf=app.querySelector('#rf');if(a)a.after(n);else if(rf)rf.before(n);sizeUp()}
+  if(info.portfolio){const n=document.createElement('p');n.className='fine';n.style.margin='0 0 8px';n.innerHTML=`Looking for ideas? <a href="portfolio.html?shop=${encodeURIComponent(slug)}">See ${esc(info.business)}'s ${WD('cakes')}</a>`;const a=app.querySelector('.lead'),rf=app.querySelector('#rf');if(a)a.after(n);else if(rf)rf.before(n);sizeUp()}
  }catch{closed('We couldn’t load the order form','Please check your connection and try again.',true)}
 })();
 }

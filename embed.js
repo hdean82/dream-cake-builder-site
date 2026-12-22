@@ -8,8 +8,10 @@
   var type = me.getAttribute("data-type") || "full";
   var date = (me.getAttribute("data-date") || "").match(/^\d{4}-\d{2}-\d{2}$/);
   var guests = (me.getAttribute("data-guests") || "").match(/^\d{1,4}$/);
+  var slice = (me.getAttribute("data-slice") || "").replace(/\s+/g, " ").trim();
+  slice = Array.from(slice).slice(0, 80).join("");
   var base = me.src.replace(/\/embed\.js.*$/, "");
-  var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + (date ? "&date=" + date[0] : "") + (guests ? "&guests=" + guests[0] : "") + (me.getAttribute("data-dark") === "1" ? "&dark=1" : "") + "&embed=1";
+  var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + (date ? "&date=" + date[0] : "") + (guests ? "&guests=" + guests[0] : "") + (slice ? "&slice=" + encodeURIComponent(slice) : "") + (me.getAttribute("data-dark") === "1" ? "&dark=1" : "") + "&embed=1";
   var SB = "https://gcorvodfcxhumesttwvj.supabase.co", KEY = "sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb";
   function frame(minH) { var f = document.createElement("iframe"); f.src = src; f.title = "Order form"; f.setAttribute("loading", "lazy"); f.style.cssText = "width:100%;min-height:" + minH + ";border:0;display:block"; return f; }
   function listen(f, box) {
@@ -26,7 +28,8 @@
   fetch(SB + "/rest/v1/rpc/shop_form_info2", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: shop, p_form: form }) })
     .then(function (r) { return r.ok ? r.json() : null; }).then(function (i) { if (!i || !i.form) return; var L = i.form.look || {};
       if (/^#[0-9a-f]{6}$/i.test(L.accent || "")) btn.style.background = L.accent;
-      if (i.form.embedBtn && !me.getAttribute("data-text")) btn.textContent = "\uD83C\uDF82 " + i.form.embedBtn; }).catch(function () {});
+      if (i.form.embedBtn && !me.getAttribute("data-text")) btn.textContent = "\uD83C\uDF82 " + i.form.embedBtn;
+      else if (!me.getAttribute("data-text") && /^(cookies|cupcakes|treats)$/.test(i.make || "")) btn.textContent = "Order " + i.make.charAt(0).toUpperCase() + i.make.slice(1); }).catch(function () {});
   btn.onclick = function () {
     var w = document.createElement("div"); w.style.cssText = "position:fixed;inset:0;z-index:2147483001;background:rgba(30,10,25,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px";
     var card = document.createElement("div"); card.style.cssText = "position:relative;background:#fff;border-radius:18px;width:min(720px,100%);margin:auto 0";

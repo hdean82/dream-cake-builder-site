@@ -73,6 +73,8 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  if(!slug)return msg('Page Not Found','Check the link you were given.');
  const F=await rpc('shop_form_info2',{p_slug:slug,p_form:''});
  if(!F)return msg('Page Not Found','Check the link you were given.');
+ // Same words as WD in request.html: our own cake words follow What Do You Make?
+ const MKS={cookies:'Cookies',cupcakes:'Cupcakes',treats:'Treats'},mk=Object.hasOwn(MKS,String(F.make||''))?MKS[F.make]:'',WD=t=>mk?String(t).replace(/\ba (c)akes?\b/gi,(x,c)=>c==='c'?mk.toLowerCase():mk).replace(/\b(c)akes?\b/gi,(x,c)=>c==='c'?mk.toLowerCase():mk):t;
  const form=F.form||{},name=F.business||'Your Cake Artist';look(form.look||{});document.title=`Order · ${name}`;
  const back=`<a class="btn ghost" href="${siteUrl}" style="max-width:320px">Back to ${esc(name)}</a>`;
 
@@ -89,7 +91,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  const M=PM.find(m=>m&&String(m.id)===menuId),sizes=M?(M.sizes||[]).filter(z=>z&&(z.n||+z.p)):[];
  // Holiday pre-order: its own pickup dates, paid in full, until it closes or sells out.
  const PR=isPre&&I&&I.pre?I.pre:null;
- if(isPre&&(!PR||!M||!PR.items.includes(menuId)||!sizes.some(z=>+z.p>0)))return msg('This Pre-Order Is Closed','Pre-orders for this item are closed or sold out. You can still send a custom cake request.',`<a class="btn" href="${formUrl}" style="max-width:320px">Request a Cake</a>${back}`);
+ if(isPre&&(!PR||!M||!PR.items.includes(menuId)||!sizes.some(z=>+z.p>0)))return msg('This Pre-Order Is Closed',`Pre-orders for this item are closed or sold out. You can still send a custom ${mk?'':'cake '}request.`,`<a class="btn" href="${formUrl}" style="max-width:320px">${WD('Request a Cake')}</a>${back}`);
  if(PR&&PR.left===0)return msg('Sold Out','This pre-order is sold out. Thank you for the love!',back);
  if(!M||!sizes.some(z=>+z.p>0)){location.replace(formUrl);return}
  // Card payments off: the same simple page sends an order request instead (no payment); the artist confirms and sends an invoice.
@@ -112,7 +114,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   <div class="two"><label class="f">First Name<input type="text" id="first" autocomplete="given-name" maxlength="60" required></label><label class="f">Last Name<input type="text" id="last" autocomplete="family-name" maxlength="60" required></label></div>
   <label class="f">Email<input type="email" id="email" autocomplete="email" maxlength="160" required></label>
   <label class="f">Phone<input type="tel" id="phone" autocomplete="tel" maxlength="40" required></label>
-  <label class="f">Notes (Optional)<textarea id="notes" maxlength="600" placeholder="Writing on the cake, colors, allergies"></textarea></label></div>
+  <label class="f">Notes (Optional)<textarea id="notes" maxlength="600" placeholder="${WD('Writing on the cake, colors, allergies')}"></textarea></label></div>
  <div class="box"><h2>${REQ?'Your Order':'Payment'}</h2><div class="sum" id="sum"></div><div id="choice" style="display:flex;flex-direction:column;gap:8px"></div>
   <label class="check"><input type="checkbox" id="agree"><span>I agree to ${esc(name)}’s <a href="${siteUrl}#policies" target="_blank" rel="noopener">policies</a>, including the cancellation and refund policy.</span></label>
   <p class="err" id="err" role="alert" hidden></p>

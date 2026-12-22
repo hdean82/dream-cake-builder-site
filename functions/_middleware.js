@@ -53,13 +53,13 @@ async function shopPreview(slug, kind) {
     const r = await fetch(SB + '/rest/v1/rpc/shop_form_info', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(2500), cf: { cacheTtl: 600, cacheEverything: true } });
     if (!r.ok) return null;
     const i = await r.json(); if (!i || typeof i.business !== 'string' || !i.business.trim()) return null;
-    const f = i.form || {}, name = i.business.trim().slice(0, 80);
-    const desc = String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || `Tell ${name} about your celebration and request a custom cake.`;
+    const f = i.form || {}, name = i.business.trim().slice(0, 80), W = makeWord(i.make), w = W.toLowerCase(), cakes = W === 'Cakes';
+    const desc = String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || `Tell ${name} about your celebration and request ${cakes ? 'a custom cake' : 'custom ' + w}.`;
     const img = /^https:\/\//.test(f.logo || '') ? f.logo : '';
-    if (kind === 'portfolio') return { title: `${name} · Cake gallery`, desc: `See cakes by ${name} and request your own.`, img };
+    if (kind === 'portfolio') return { title: `${name} · ${W.slice(0, -1)} gallery`, desc: `See ${w} by ${name} and request your own.`, img };
     if (kind === 'site') return { title: `${name} · Custom ${makeWord(await mk)}`, desc: String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || siteDesc(name, await mk), img };
-    if (kind === 'review') return { title: `Leave a review for ${name}`, desc: `How was your cake? Share a few words with ${name}.`, img };
-    return { title: `Order a cake from ${name}`, desc, img };
+    if (kind === 'review') return { title: `Leave a review for ${name}`, desc: `${cakes ? 'How was your cake' : 'How were your ' + w}? Share a few words with ${name}.`, img };
+    return { title: `Order ${cakes ? 'a cake' : w} from ${name}`, desc, img };
   } catch { return null; }
 }
 // An artist renamed their link: send the old one (printed cards, QR codes, Instagram bios) to the new name.
