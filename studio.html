@@ -607,7 +607,8 @@ aside.left .betacard.inpanel .bcsub{margin:0 0 4px}aside.left .betacard.inpanel 
 
 <aside class="left">
  <nav class="tabs" role="tablist">
-  <button class="tab on" data-tab="tiers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="4" width="10" height="6" rx="1.5"/><rect x="4" y="10" width="16" height="9" rx="1.5"/></svg>Tiers</button>
+  <button class="tab on" data-tab="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Start</button>
+  <button class="tab" data-tab="tiers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="4" width="10" height="6" rx="1.5"/><rect x="4" y="10" width="16" height="9" rx="1.5"/></svg>Tiers</button>
   <button class="tab" data-tab="frost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg>Frost<span class="tlx"> &amp; Pipe</span></button>
   <button class="tab" data-tab="pipe" hidden style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/><circle cx="6" cy="8" r="1.5"/><circle cx="12" cy="8" r="1.5"/><circle cx="18" cy="8" r="1.5"/></svg>Piping</button>
   <button class="tab" data-tab="fx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Effects</button>
@@ -616,8 +617,10 @@ aside.left .betacard.inpanel .bcsub{margin:0 0 4px}aside.left .betacard.inpanel 
   <button class="tab" data-tab="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 5-4 3 2.5 3-3 4 4"/></svg>Images</button>
   <button class="tab" data-tab="scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Scene</button>
   <button class="tab" data-tab="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Layers</button>
+  <button class="tab" data-tab="view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>View</button>
  </nav><div class="findbar"><input type="search" id="findQ" placeholder="Find drip, writing, roses…" aria-label="Find a tool, finish, decoration or theme" autocomplete="off"><div id="findRes" hidden></div></div><div id="fpSwitch" class="fpswitch" hidden role="tablist" aria-label="Frosting or piping"><button type="button" data-fp="frost" role="tab">Frosting</button><button type="button" data-fp="pipe" role="tab">Piping</button></div>
- <section class="pane on" id="p-tiers"></section>
+ <section class="pane on" id="p-start"></section>
+ <section class="pane" id="p-tiers"></section>
  <section class="pane" id="p-frost"></section>
  <section class="pane" id="p-pipe"></section>
  <section class="pane" id="p-fx"></section>
@@ -626,6 +629,7 @@ aside.left .betacard.inpanel .bcsub{margin:0 0 4px}aside.left .betacard.inpanel 
  <section class="pane" id="p-msg"></section>
  <section class="pane" id="p-scene"></section>
  <section class="pane" id="p-layers"></section>
+ <section class="pane" id="p-view"><p class="plabel">Angles</p><div id="vsA"></div><p class="plabel">Zoom and Turn</p><div id="vsB"></div><p class="hint">Drag the cake to turn it. Pinch to zoom in or out.</p></section>
 </aside>
 
 <main>
@@ -5404,7 +5408,7 @@ function cakePts(box){const out=[],v=new V3(),m=new T.Matrix4(),add=()=>out.push
  // Keep only the outermost points by height band and direction, so the fit stays quick.
  const H=box.max.y-box.min.y||1,keep=new Map();for(const q of out){const r=Math.hypot(q.x,q.z),k=Math.min(23,Math.floor((q.y-box.min.y)/H*24))*64+Math.floor((Math.atan2(q.z,q.x)+PI)/(2*PI)*63.99),o=keep.get(k);if(!o||Math.hypot(o.x,o.z)<r)keep.set(k,q)}const L=[...keep.values()];let hi=out[0],lo=out[0];for(const q of out){if(q.y>hi.y)hi=q;if(q.y<lo.y)lo=q}L.push(hi,lo);return L}
 function fitCake(dir,r1){const box=new T.Box3().setFromObject(cake);if(box.isEmpty())return null;const rel=r1-cake.rotation.y,cs=Math.cos(rel),sn=Math.sin(rel),pts=[];let raw=null;if(!window.__thumbFit)try{raw=cakePts(box)}catch(e){}if(raw)for(const q of raw)pts.push(new V3(q.x*cs+q.z*sn,q.y,-q.x*sn+q.z*cs));else for(const x of[box.min.x,box.max.x])for(const y of[box.min.y,box.max.y])for(const z of[box.min.z,box.max.z])pts.push(new V3(x*cs+z*sn,y,-x*sn+z*cs));const d=dir.clone().normalize(),right=new V3(0,1,0).cross(d).normalize(),up=d.clone().cross(right).normalize();const vr=view.getBoundingClientRect(),h=vr.height||1;let topPx=window.DCS_VIEWER?Math.round(h*.1):10,botPx=window.DCS_VIEWER?Math.round(h*.12):10;const chip=document.getElementById('selChip');if(chip){const r=chip.getBoundingClientRect();if(r.height&&r.bottom<vr.top+h*.4)topPx=Math.max(topPx,r.bottom-vr.top+8)}const fb=document.querySelector('.float.bottom');if(fb){const r=fb.getBoundingClientRect();if(r.height&&r.top>vr.top+h*.5)botPx=Math.max(botPx,vr.bottom-r.top+8)}if(!window.DCS_VIEWER&&innerWidth<=820){const gap=Math.max(18,Math.round(h*.07));topPx=Math.max(topPx,gap);botPx=Math.max(botPx+gap,topPx)}let rightPx=0;const wv=vr.width||1;if(!window.__thumbFit&&!window.DCS_VIEWER){const mp=document.getElementById('movePad');if(mp){const r=mp.getBoundingClientRect();if(r.width&&r.height&&!mp.classList.contains('closed')&&r.width>80&&getComputedStyle(mp).display!=='none'&&r.left>vr.left+wv*.5)rightPx=vr.right-r.left+8}}if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}const yTop=1-2*topPx/h,yBot=-1+2*botPx/h,cy=(yTop+yBot)/2,hr=Math.max(.3,(yTop-yBot)/2),xR=1-2*rightPx/wv,xL=-1+2*Math.min(rightPx,12)/wv,cxN=(xL+xR)/2,wr=Math.max(.4,(xR-xL)/2);let ty=Math.tan(cam.fov*PI/360),tx=ty*cam.aspect*wr;if(window.__thumbFit){if(cam.aspect>=4/3)tx=ty*4/3;else ty=tx*3/4}const m=.93;let c=new V3(0,(box.min.y+box.max.y)/2,0),D=20;for(let it=0;it<4;it++){D=0;for(const p of pts){const v=p.clone().sub(c),x=v.dot(right),y=v.dot(up),z=v.dot(d);D=Math.max(D,z+Math.abs(x)/(tx*m),z+Math.abs(y)/(ty*hr*m))}D=Math.min(170,Math.max(6,D));let ymin=1e9,ymax=-1e9,xmin=1e9,xmax=-1e9;for(const p of pts){const v=p.clone().sub(c),z=D-v.dot(d),ny=v.dot(up)/(z*ty),nx=v.dot(right)/(z*tx);ymin=Math.min(ymin,ny);ymax=Math.max(ymax,ny);xmin=Math.min(xmin,nx);xmax=Math.max(xmax,nx)}c.add(up.clone().multiplyScalar((ymin+ymax)/2*D*ty)).add(right.clone().multiplyScalar((xmin+xmax)/2*D*tx))}{let D2=0;for(const p of pts){const v=p.clone().sub(c),x=v.dot(right),y=v.dot(up),z=v.dot(d);D2=Math.max(D2,z+Math.abs(x)/(tx*m),z+Math.abs(y)/(ty*hr*m))}D=Math.min(170,Math.max(6,D2))}const txF=tx/wr;return{tgt:c.clone().sub(up.clone().multiplyScalar(cy*D*ty)).sub(right.clone().multiplyScalar(cxN*D*txF)),dist:D}}
-var lastView='three';window.__refit=()=>{try{goView(lastView||'three',true)}catch(e){}};if(!window.DCS_VIEWER&&new URLSearchParams(location.search).get('theme')){let touched=false;addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#view'))touched=true},true);addEventListener('wheel',()=>touched=true,{passive:true});[1500,4000,9000].forEach(ms=>setTimeout(()=>{if(!touched)try{goView(lastView||'three',true)}catch(e){}},ms))}
+var lastView='three';window.__refit=()=>{try{goView(lastView||'three',true)}catch(e){}};window.__refitAuto=()=>{try{if(autoFit)goView(autoFit,true)}catch(e){}};if(!window.DCS_VIEWER&&new URLSearchParams(location.search).get('theme')){let touched=false;addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#view'))touched=true},true);addEventListener('wheel',()=>touched=true,{passive:true});[1500,4000,9000].forEach(ms=>setTimeout(()=>{if(!touched)try{goView(lastView||'three',true)}catch(e){}},ms))}
 if(window.DCS_VIEWER){[1500,4000,8000,14000].forEach(ms=>setTimeout(()=>{try{goView(lastView||'three',true)}catch(e){}},ms));if(window.DCS_SHOT)window.__dcsFrame=()=>{cake.rotation.y=frontRad();autoFit=null;tween=null;const b=new T.Box3().setFromObject(cake),H=b.max.y-b.min.y,W=Math.max(b.max.x-b.min.x,b.max.z-b.min.z),t=new V3(0,b.min.y+H*.5,0),f=Math.tan(T.MathUtils.degToRad(cam.fov)/2),d=Math.max(H,W/cam.aspect)*.7/f+W*.25,dir=new V3(0,.12,1).normalize();ctl.target.copy(t);cam.position.copy(t).add(dir.multiplyScalar(d));cam.lookAt(t);ctl.update();try{invalidate(2000)}catch(e){}try{render()}catch(e){}return !document.getElementById('loading')};if(window.DCS_SHOT){window.__dcsTurn=deg=>{cake.rotation.y=deg*PI/180;try{render()}catch(e){}return true};window.__dcsCam=v=>{if(v){autoFit=null;tween=null;cam.position.fromArray(v.cam);ctl.target.fromArray(v.tgt);cam.lookAt(ctl.target);ctl.update();try{render()}catch(e){}}return{cam:cam.position.toArray(),tgt:ctl.target.toArray()}}};if(window.DCS_SHOT)window.__dcsBox=()=>{const b=new T.Box3().setFromObject(cake);let x0=1,y0=1,x1=0,y1=0;for(let i=0;i<8;i++){const v=new V3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).project(cam),x=v.x*.5+.5,y=.5-v.y*.5;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return[x0,y0,x1,y1]};if(window.DCS_SHOT)window.__dcsInfo=()=>{const b=new T.Box3().setFromObject(cake);return JSON.stringify({cam:cam.position.toArray().map(v=>+v.toFixed(2)),tgt:ctl.target.toArray().map(v=>+v.toFixed(2)),min:b.min.toArray().map(v=>+v.toFixed(2)),max:b.max.toArray().map(v=>+v.toFixed(2)),aspect:+cam.aspect.toFixed(3),fov:cam.fov,size:[R.domElement.width,R.domElement.height],lastView})};addEventListener('resize',()=>setTimeout(()=>{try{goView(lastView||'three',true)}catch(e){}},200))}
 // The cake's front: the side that faces you in Front, 3/4 and Back views, proofs, photos, theme pictures and the client review. Set it once with "Set as front" and it stays with the design.
 function frontRad(){return((design&&design.front)||0)*PI/180}
@@ -5653,9 +5657,10 @@ function askTopDecor(info){return new Promise(res=>{const ov=document.createElem
 async function addTiersSafely(mut){const info=topDecorInfo(design);let choice='keep';if(info.names.length){choice=await askTopDecor(info);if(!choice)return}commit(d=>{const ti=info.ti,ids=new Set(info.dec.map(x=>x.id)),cids=new Set(info.cus.map(c=>c.id));mut(d);const nt=d.tiers.length-1;if(nt<=ti||choice==='keep')return;const src=d.tiers[ti],dst=d.tiers[nt],moving=(src.decor||[]).filter(x=>ids.has(x.id)),A=src.adj||{},mv={};src.decor=(src.decor||[]).filter(x=>!ids.has(x.id));for(const k of Object.keys(A)){const m=k.match(/^d:([^:]+):/);if(m&&ids.has(m[1])){mv[k]=A[k];delete A[k]}}if(choice==='move'){(dst.decor||(dst.decor=[])).push(...moving);dst.adj={...(dst.adj||{}),...mv};(d.customs||[]).forEach(c=>{if(cids.has(c.id))c.tier=nt})}else d.customs=(d.customs||[]).filter(c=>!cids.has(c.id))});if(choice==='move')toast('Toppers moved up to the new top tier.');else if(choice==='remove')toast('Toppers removed. Side decorations stayed put.')}
 function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.scrollTop;
  // Tiers
- let p=$('#p-tiers');p.innerHTML='';
+ let p=$('#p-start');p.innerHTML='';
  {const sb=p.appendChild(el('<div class="startbar"></div>'));[['New Cake','#newBtn'],['Themes','#themesBtn'],['Cake Box','#designsBtn'],['My Toppers','#topGalBtn']].forEach(([l,id])=>{const b=sb.appendChild(el('<button type="button" class="btn"></button>'));b.textContent=l;b.onclick=()=>id==='#topGalBtn'?openTopGallery():$(id).click()})}
  {const st=p.appendChild(el('<div class="starters"><p class="plabel">Starter Cakes</p><div class="strow"></div><p class="hint">Tap one to start from it, then make it yours. Undo brings your cake back.</p></div>')),row=st.querySelector('.strow');THEMES.filter(th=>th.tag==='Starter Cakes').forEach(th=>{const b=el('<button type="button" class="stcake"><img alt="" loading="lazy"><span></span></button>');b.querySelector('img').src=fixedThumb(th)||'';b.querySelector('span').textContent=th.name;b.title=th.blurb;b.onclick=()=>keepFirst(()=>applyTheme(th));row.appendChild(b)})}
+ aiPhotoCard(p);p=$('#p-tiers');p.innerHTML='';
  p.append(H3('Cake type'));p.appendChild(seg({tiered:'Tiered cake',number:'Number or letter cake'},design.cakeType==='number'?'number':'tiered',v=>commit(d=>{d.cakeType=v==='number'?'number':'tiered';if(v==='number'){d.number={text:(d.number&&d.number.text)||'1',height:12,layers:2,cake:'vanilla',cream:'#fbf7f1',style:'frosted',kissSize:1};d.themeKey=null;d.topper='none';d.tiers=[newTier(8,5,{decor:[]})];sel=0;SEC_OPEN.tiers='number or letters'}})));
  if(design.cakeType==='number'){const N=design.number||{},setN=(k,v,rb=true)=>commit(d=>{d.number={...(d.number||{}),[k]:v}},{rebuild:rb});
   {// Starting styles: tap one to dress this number in a ready-made look, keeping the number or letters typed here.
@@ -5673,7 +5678,7 @@ function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.
   const sb=el('<button class="btn" type="button" style="margin-top:8px">Re-pipe the kisses</button>');sb.onclick=()=>setN('seed',Math.floor(Math.random()*1e5));p.appendChild(sb)}
   boardControls(p,false);
   p.appendChild(el('<p class="hint" style="margin-top:14px">Add macarons, berries, flowers, spheres and more from the Decor tab. They are placed on top of the number.</p>'))}
- else{p.append(H3('Tiers','Select a tier to edit it, or click it in the preview.'));aiPhotoCard(p);tierPicker(p);{const MAXT=8,szFor=n=>n<=3?[8,6,4].slice(0,n):Array.from({length:n},(_,i)=>4+2*(n-1-i)); // + and - never change the tiers already there: - takes off the top tier, + adds one that fits on top (Dec 14). Only an untouched standard stack that already ends at 4" grows as a set, since nothing smaller fits on it.
+ else{p.append(H3('Tiers','Select a tier to edit it, or click it in the preview.'));tierPicker(p);{const MAXT=8,szFor=n=>n<=3?[8,6,4].slice(0,n):Array.from({length:n},(_,i)=>4+2*(n-1-i)); // + and - never change the tiers already there: - takes off the top tier, + adds one that fits on top (Dec 14). Only an untouched standard stack that already ends at 4" grows as a set, since nothing smaller fits on it.
   const setN=n=>{const ds=design.tiers.map(x=>x.d),std=szFor(ds.length).every((w,i)=>w===ds[i]),grow=n>ds.length&&ds[ds.length-1]<=4,asSet=grow&&std;
    (n>ds.length?addTiersSafely:commit)(d=>{n=Math.max(1,Math.min(MAXT,n));if(asSet){const W=szFor(n);d.tiers.forEach((x,i)=>{x.d=W[i]})}d.tiers=d.tiers.slice(0,n);while(d.tiers.length<n){const top=d.tiers[d.tiers.length-1],x=JSON.parse(JSON.stringify(top));x.decor=[];x.adj={};delete x.sk;x.d=Math.max(4,top.d-2);x.h=5;d.tiers.push(x)}sel=Math.min(sel,n-1);d.message.tier=Math.min(d.message.tier||0,n-1);if(asSet)toast('Your tiers are now '+d.tiers.map(x=>dimT(x).replace('"','\u2033')).reverse().join('+')+', so each one fits. Undo puts them back.',5000);if(grow&&!asSet)toast('The new top tier is 4\u2033, the smallest size. Make the tiers below it bigger if you want a step.',5000)})};const N=design.tiers.length;const row=el('<div class="tcount"><span class="tcl">Tiers</span><button type="button" class="tcb" aria-label="One less tier">\u2212</button><b class="tcn"></b><button type="button" class="tcb" aria-label="One more tier">+</button><span class="tcs"></span></div>');row.querySelector('.tcn').textContent=N;row.querySelector('.tcs').textContent=design.tiers.map(x=>dimT(x).replace('"','\u2033')).reverse().join('+');const[mi,pl]=row.querySelectorAll('.tcb');mi.disabled=N<=1;pl.disabled=N>=MAXT;mi.onclick=()=>setN(N-1);pl.onclick=()=>setN(N+1);const tp=p.lastElementChild;p.insertBefore(row,tp)}
  const acts=el('<div class="row" style="flex-wrap:wrap"></div>');const addB=el('<button class="btn">Add tier on top</button>'),delB=el('<button class="btn">Remove selected</button>'),dupB=el('<button class="btn" title="Add an exact copy of the selected tier, with all its frosting and decorations">Duplicate tier</button>'),upB=el('<button class="btn icon" title="Move up" aria-label="Move tier up">↑</button>'),dnB=el('<button class="btn icon" title="Move down" aria-label="Move tier down">↓</button>');
@@ -6217,7 +6222,7 @@ function findDraw(){const i=$('#findQ'),r=$('#findRes'),q=i.value.trim();r.inner
  if(TH.length)r.appendChild(findRow(many(TH.length,'Theme'),TH.slice(0,2).map(x=>x.name).join(', '),done(()=>{$('#themesBtn').click();const s=$('#themeSearch');s.value=q;s.dispatchEvent(new Event('input'))})));
  if(!r.children.length){r.appendChild(el('<p></p>')).textContent='Nothing found for "'+q+'". Try one word, like flower or gold, or have Piper make it.';r.appendChild(findRow('Make a 3D Topper With Piper','Piper toppers ›',done(()=>{window.DECSPEC_OPEN=true;const d=document.querySelector('#p-decor .decspec');if(d)d.open=true;try{tgOpenDecor()}catch(e){showTab('decor')}setTimeout(()=>{const t=document.querySelector('#p-decor .aixbox:not([hidden]) .aixquick textarea');if(t){if(!t.value.trim())t.value=q;t.dispatchEvent(new Event('input',{bubbles:true}));t.scrollIntoView({block:'center',behavior:'smooth'});t.focus({preventScroll:true})}else toast('Open Decor to make a Piper topper.')},250)})))}}
 {const i=$('#findQ');if(i){i.oninput=findDraw;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#findRes .findrow')?.click()}else if(e.key==='Escape'){i.value='';findDraw()}}}}
-function showTab(name){const nav=name==='pipe'?'frost':name;$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===nav));$$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+name));const fp=document.getElementById('fpSwitch');if(fp){fp.hidden=!(name==='frost'||name==='pipe');fp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.fp===name))}}
+function showTab(name){const nav=name==='pipe'?'frost':name;$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===nav));$$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+name));const fp=document.getElementById('fpSwitch');if(fp){fp.hidden=!(name==='frost'||name==='pipe');fp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.fp===name))}try{window.__tray&&window.__tray(name)}catch(e){}}
 $$('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab==='frost'&&$('#p-pipe').classList.contains('on')?'pipe':b.dataset.tab));$$('#fpSwitch button').forEach(b=>b.onclick=()=>{showTab(b.dataset.fp);$('aside.left').scrollTop=0});
 const FOCUS={stencil:['frost','stencil'],seam:['frost','stencil'],custom:['msg','custom'],plaque:['write','plaque'],rosettes:['frost','frost-color'],edibleTop:['msg','edible'],edibleSide:['msg','edible'],number:['tiers','number'],kisses:['tiers','number'],face:['decor','topper'],ganache:['frost','ganache'],surface:['frost','frost-color'],top:['pipe','top','top'],bottom:['pipe','bottom','bottom'],side:['pipe','side','side'],pearl:['pipe','pearl','side'],rope:['pipe','rope','side'],drop:['pipe','drop'],bow:['pipe','bow'],gold:['fx','gold'],topper:['decor','topper'],board:['tiers','board'],message:['write','message']};
 const PART_NAMES={lace:'Edible Lace',sculpt:'Sculpted Details',stencil:'Stencil',seam:'Stencil Seam',custom:'Custom Piece',plaque:'Name Plaque',rosettes:'Rosettes',edibleTop:'Edible Image',edibleSide:'Edible Side Image',number:'Number Cake',kisses:'Cream Kisses',face:'Unicorn Eyes',ganache:'Drip',surface:'Frosting',top:'Top Border',bottom:'Bottom Border',side:'Side Piping',pearl:'Pearls',rope:'Lambeth Rope',drop:'Royal Icing Drops',bow:'Bows',gold:'Gold Leaf',topper:'Topper',board:'Cake Board',message:'Message',piping:'Piping'};
@@ -6556,12 +6561,12 @@ function drawGradTopper(){const c=document.createElement('canvas');c.width=900;c
  x.textAlign='center';x.font='bold 150px Georgia, serif';x.lineWidth=10;x.strokeText('Congrats',450,380);x.fillText('Congrats',450,380);x.font='bold 82px Georgia, serif';x.lineWidth=7;{const _d=new Date(),_y='Class of '+(_d.getFullYear()+(_d.getMonth()>=6?1:0));x.strokeText(_y,450,500);x.fillText(_y,450,500)}return c.toDataURL('image/png')}
 
 const tourOff=()=>!!store.get('dcs-tour')||/(^|; )dcs_tour=1/.test(document.cookie);const setTourOff=v=>{if(v){store.set('dcs-tour',1);try{document.cookie='dcs_tour=1; max-age=315360000; path=/; SameSite=Lax'}catch{}}else{try{localStorage.removeItem('dcs-tour');document.cookie='dcs_tour=; max-age=0; path=/'}catch{}}};function startTour(){if(document.querySelector('.tour'))return;
- const tab=t=>()=>{const b=document.querySelector('.tab[data-tab="'+t+'"]');if(b&&!b.classList.contains('on'))b.click()};
+ const tab=t=>()=>{if(window.__trayPhone&&window.__trayPhone()){window.__trayClose();return}const b=document.querySelector('.tab[data-tab="'+t+'"]');if(b&&!b.classList.contains('on'))b.click()};
  const vis=sel=>{for(const x of sel.split('|')){const e=document.querySelector(x);if(e){const r=e.getBoundingClientRect();if(r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden')return e}}return null};
  const steps=[
-  ['.startbar|#themesBtn','Pick a Starting Point','Open Themes to begin with a finished cake, tap a Starter Cake, or keep the plain cake and build your own.',tab('tiers')],
+  ['.tab[data-tab="start"]|.startbar','Pick a Starting Point','Start has Themes, Starter Cakes and your Cake Box. Piper, our AI helper, can also start a cake from a photo. Or keep the plain cake and build your own.',tab('start')],
   ['.tab[data-tab="tiers"]','Build Your Tiers','Add tiers here and pick the size and shape of each one. Tap a tier on the cake to work on it.',tab('tiers')],
-  ['.tabs','Decorate It','Frosting, drips, piping, decorations and writing each have a tab. Not sure where something is? Type it in the Find box just below, like drip or roses.',tab('decor')],
+  ['.tabs','Decorate It','Frosting, drips, piping, decorations and writing each have a tool. Not sure where something is? Type it in the Find box, like drip or roses.'+(window.__trayPhone&&window.__trayPhone()?' It is under Start.':''),tab('decor')],
   ['#view|main','Move Around the Cake','Drag to turn the cake and scroll or pinch to zoom. Tap a decoration on the cake, then drag it, resize it or turn it.'],
   ['#saveBtn|#moreBtn','Save and Send','Save keeps the cake in your Cake Box. Send puts it on your customer\'s quote or makes a link where they turn it in 3D. To see this again, pick Studio Tutorial in the menu.']
  ];
@@ -7173,6 +7178,102 @@ html body .selbar .selbtns .sgrp button{min-height:32px!important}html body .sel
 @media screen and (min-width:360px) and (max-width:480px){.float.bottom.vbar .vbtn.vbtn.vbtn.vbtn{min-width:33px!important}}
 @media screen and (max-width:359px){.tabs .tab{letter-spacing:-.05em}}
 </style>
+<style id="tray">
+/* Tool Tray layout (Dec 22, owner picked Option 1 of three pictures). Phones: the cake fills the screen, ten tools sit in two rows at the bottom, a tool's panel slides up and the page itself never scrolls. Computers: tools run down the left side, the open tool beside them. Sideways phones keep the older layout. */
+html.tray:not(.client,.viewer,.no3d){--tabh:0px!important}
+html.tray:not(.client,.viewer,.no3d) .tab[data-tab=view]{display:none!important}
+.trayhead{display:none}
+html.tray:not(.client,.viewer,.no3d) .startbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px}
+html.tray:not(.client,.viewer,.no3d) .startbar .btn{justify-content:center;text-align:center;min-height:36px;padding:6px 4px}
+html.tray:not(.client,.viewer,.no3d) #p-start .aicard{margin:14px 0 0}
+html.tray:not(.client,.viewer,.no3d) body header .hgrp #sendBtn.btn.btn.btn{background:var(--rose)!important;border-color:var(--rose)!important;color:#fff!important}
+html.tray:not(.client,.viewer,.no3d) body header .hgrp #photoBtn.btn.btn.btn{background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
+html.tray:not(.client,.viewer,.no3d) .movepad .mptog{display:none!important}
+@media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:561px){
+html.tray:not(.client,.viewer,.no3d),html.tray:not(.client,.viewer,.no3d) body{overflow:hidden!important;overscroll-behavior:none!important;height:100%!important}
+html.tray:not(.client,.viewer,.no3d) body .app{height:100vh!important;height:100dvh!important;min-height:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:56px minmax(0,1fr) auto!important;overflow:hidden!important}
+html.tray:not(.client,.viewer,.no3d).tray-open body .app{grid-template-rows:56px max(150px,min(var(--pv,45dvh),calc(100dvh - 306px))) minmax(0,1fr)!important}
+html.tray:not(.client,.viewer,.no3d) body aside.left{grid-row:3!important;display:flex!important;flex-direction:column;overflow:hidden auto!important;min-height:0;padding:0!important;border-top:1px solid var(--line);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.tray:not(.client,.viewer,.no3d) body aside.left>*{flex:none}
+html.tray:not(.client,.viewer,.no3d) body aside.left>.tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 4px calc(8px + env(safe-area-inset-bottom));position:static;border-bottom:0;min-height:0}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab{min-height:52px;padding:4px 0!important;gap:3px;font-size:13px!important;letter-spacing:0!important;border:1px solid transparent!important;border-radius:9px;color:var(--ink);justify-content:center}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab svg{width:21px;height:21px}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab[data-tab=view]{display:flex!important}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab[hidden]{display:none!important}
+html.tray:not(.client,.viewer,.no3d):not(.tray-open) body aside.left>:not(.tabs):not(.betacard):not(#selBar){display:none!important}
+html.tray:not(.client,.viewer,.no3d):not(.tray-open) body aside.left>#selBar{order:-1}
+html.tray:not(.client,.viewer,.no3d) body #wlCard{bottom:auto;top:62px}
+html.tray:not(.client,.viewer,.no3d):not(.tray-open) body aside.left>.betacard.inpanel:not([hidden]){order:-1;max-height:38dvh;overflow:auto}
+html.tray:not(.client,.viewer,.no3d).tray-open body aside.left>.tabs{display:none!important}
+html.tray:not(.client,.viewer,.no3d).tray-open body aside.left{animation:trayup .18s ease-out}
+html.tray:not(.client,.viewer,.no3d).tray-open body .trayhead{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--panel);padding:8px 12px;border-bottom:1px solid var(--line)}
+html.tray:not(.client,.viewer,.no3d) .trayhead b{flex:1;min-width:0;text-align:center;font:600 18px/1.2 Fraunces,Georgia,serif;color:var(--ink)}
+html.tray:not(.client,.viewer,.no3d) .trayhead .btn{min-height:36px;padding:0 12px;gap:5px;display:inline-flex;align-items:center;font-size:14.5px}
+html.tray:not(.client,.viewer,.no3d) .trayhead svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.tray:not(.client,.viewer,.no3d).tray-open body aside.left:not(:has(#p-start.on))>.findbar{display:none!important}
+html.tray:not(.client,.viewer,.no3d) body .findbar{padding:10px 14px 0!important}
+html.tray:not(.client,.viewer,.no3d) body .pane{padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+html.tray:not(.client,.viewer,.no3d) body .startbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.tray:not(.client,.viewer,.no3d) body #pip,html.tray:not(.client,.viewer,.no3d):not(.tray-open) body #pvHandle{display:none!important}
+html.tray:not(.client,.viewer,.no3d) body .pph-btn.st,html.tray:not(.client,.viewer,.no3d) body .pph-btn.st.up{bottom:10px}
+html.tray:not(.client,.viewer,.no3d) body .selbar{bottom:0!important}
+html.tray:not(.client,.viewer,.no3d) body .dcb-lookbar{bottom:12px}
+html.tray:not(.client,.viewer,.no3d) body header #photoBtn{display:none!important}
+html.tray:not(.client,.viewer,.no3d) body header #projName{flex:1 1 60px;width:auto!important;min-width:48px}
+html.tray:not(.client,.viewer,.no3d) #p-view .vbar{position:static!important;transform:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;background:none!important;border:0!important;padding:0!important;max-width:none!important;width:auto!important;overflow:visible!important;backdrop-filter:none!important;margin:0 0 14px}
+html.tray:not(.client,.viewer,.no3d) #p-view .vbar .vbtn.vbtn.vbtn.vbtn{min-height:54px;min-width:0!important;padding:4px 2px!important;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px!important;gap:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);flex:none!important}
+html.tray:not(.client,.viewer,.no3d) #p-view .vbar .vbtn.vbtn .vl{font-size:13px!important;letter-spacing:0!important}
+html.tray:not(.client,.viewer,.no3d) #p-view .vbar .vbtn.vbtn.vbtn.vbtn.on{background:var(--rose-soft);border-color:#f3bcd8;color:var(--rose-ink)}
+html.tray:not(.client,.viewer,.no3d) #p-view .vbar .vbtn.vbtn.vbtn.vbtn[hidden]{display:none!important}
+html.tray:not(.client,.viewer,.no3d) #p-view .movepad{position:static!important;transform:none!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;margin:0 0 10px}
+html.tray:not(.client,.viewer,.no3d) #p-view .movepad>.mp:not(.mptog){display:flex!important;width:auto!important;height:54px!important;min-width:0!important;border-radius:9px;gap:3px}
+html.tray:not(.client,.viewer,.no3d) #p-view .movepad>.mp[data-w]::after{font-size:13px!important;font-weight:500;color:var(--ink);letter-spacing:0}
+}
+@media (min-width:600px) and (max-width:820px){html.tray:not(.client,.viewer,.no3d) body aside.left>.tabs{grid-template-columns:repeat(10,minmax(0,1fr))}html.tray:not(.client,.viewer,.no3d) #p-view .vbar{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media (min-width:821px) and (min-height:561px){
+html.tray:not(.client,.viewer,.no3d) body .app{--lw:424px;grid-template-columns:var(--lw) minmax(0,1fr) 300px!important}
+html.tray:not(.client,.viewer,.no3d) body .app.nosum{grid-template-columns:var(--lw) minmax(0,1fr)!important}
+html.tray:not(.client,.viewer,.no3d) body aside.left{padding-left:84px!important;display:block;overflow:hidden auto}
+html.tray:not(.client,.viewer,.no3d) body aside.left>.tabs{display:flex!important;flex-direction:column;gap:2px;width:84px;margin-left:-84px;height:calc(100vh - 56px);height:calc(100dvh - 56px);margin-bottom:calc(56px - 100vh);margin-bottom:calc(56px - 100dvh);position:sticky;top:0;z-index:5;box-sizing:border-box;padding:8px 6px;border-bottom:0;border-right:1px solid var(--line);background:var(--panel);min-height:0;overflow:hidden}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab{flex:0 1 62px;min-height:40px;padding:3px 2px!important;gap:3px;font-size:12.5px;line-height:1.15;border:1px solid transparent!important;border-radius:9px;text-align:center;justify-content:center;color:var(--ink)}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab:hover{background:#fff}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab.on{background:var(--rose-soft);border-color:#f3bcd8!important;color:var(--rose-ink)}
+html.tray:not(.client,.viewer,.no3d) body .tabs>.tab svg{width:20px;height:20px}
+html.tray:not(.client,.viewer,.no3d) header :is(#newBtn,#themesBtn,#designsBtn,#topGalBtn){display:none!important}
+html.tray:not(.client,.viewer,.no3d) header .sendwrap{order:9}html.tray:not(.client,.viewer,.no3d) header #photoBtn{order:8}
+html.tray:not(.client,.viewer,.no3d) main .vbar{flex-wrap:wrap!important;justify-content:center;width:max-content;max-width:calc(100% - 170px)!important;overflow:visible!important}
+html.tray:not(.client,.viewer,.no3d) main .vbar .vbtn{padding:5px 6px;min-width:44px}
+html.tray:not(.client,.viewer,.no3d) main .vbar .movepad{position:static!important;transform:none!important;display:flex!important;flex-direction:row!important;align-items:stretch;gap:2px!important;padding:0 0 0 6px!important;margin-left:4px;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+html.tray:not(.client,.viewer,.no3d) main .vbar .movepad>.mp:not(.mptog){display:flex!important;width:auto!important;height:auto!important;min-width:40px;padding:5px 5px;border:0;background:none;border-radius:8px;color:var(--muted);gap:2px;font-size:17px!important;line-height:19px}
+html.tray:not(.client,.viewer,.no3d) main .vbar .movepad>.mp:not(.mptog):hover{color:var(--rose-ink);background:none}
+html.tray:not(.client,.viewer,.no3d) main .vbar .movepad>.mp[data-w]::after{font:500 10.5px/1 Inter,system-ui,sans-serif;color:inherit}
+html.tray:not(.client,.viewer,.no3d) main .selbar{bottom:calc(var(--vbh,48px) + 22px)}
+html.tray:not(.client,.viewer,.no3d) main .dcb-lookbar{bottom:calc(var(--vbh,48px) + 26px)}
+}
+@media (min-width:821px) and (max-width:1180px) and (min-height:561px){html.tray:not(.client,.viewer,.no3d) body .app,html.tray:not(.client,.viewer,.no3d) body .app.nosum{--lw:404px;grid-template-columns:var(--lw) minmax(0,1fr)!important}}
+@media (orientation:landscape) and (max-height:560px){html.tray body aside.left>.tabs.tabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}html.tray body .tabs .tab .tlx{display:none!important}html.tray body .tabs>.tab{min-width:0;flex:none!important}}
+@keyframes trayup{from{transform:translateY(22px);opacity:.5}}
+@media (prefers-reduced-motion:reduce){html.tray:not(.client,.viewer,.no3d).tray-open body aside.left{animation:none}}
+</style>
+<script>
+/* Tool Tray (Dec 22): opens and closes the phone tool panel, puts the view buttons in the View tool on phones and beside the zoom buttons on computers. Nothing here makes 3D objects, so there is nothing to dispose. */
+(()=>{const H=document.documentElement;if(window.DCS_VIEWER||H.classList.contains('viewer')||H.classList.contains('client'))return;
+const $=s=>document.querySelector(s),aside=$('aside.left'),main=$('main'),vbar=$('main .vbar'),pad=$('#movePad'),vsA=$('#vsA'),vsB=$('#vsB');if(!aside||!main||!vbar||!pad||!vsA||!vsB)return;
+H.classList.add('tray');pad.classList.add('closed');
+const PH=matchMedia('(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:561px)'),DK=matchMedia('(min-width:821px) and (min-height:561px)'),live=()=>!H.matches('.client,.viewer,.no3d'),phone=()=>PH.matches&&live();
+const NAMES={start:'Start',tiers:'Tiers',frost:'Frost & Pipe',pipe:'Frost & Pipe',fx:'Effects',decor:'Decor',write:'Writing',msg:'Images',scene:'Scene',layers:'Layers',view:'View'};
+const head=document.createElement('div');head.className='trayhead';head.innerHTML='<button type="button" class="btn" data-x="tools" aria-label="Back to All Tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Tools</button><b>Start</b><button type="button" class="btn primary" data-x="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Done</button>';aside.prepend(head);
+let ft=0;const fit=()=>{clearTimeout(ft);ft=setTimeout(()=>{try{window.__refitAuto&&window.__refitAuto()}catch(e){}},220)};
+const setOpen=o=>{o=!!o;if(H.classList.contains('tray-open')===o)return;H.classList.toggle('tray-open',o);aside.scrollTop=0;fit()};
+const place=()=>{if(phone()){if(vbar.parentNode!==vsA)vsA.append(vbar);if(pad.parentNode!==vsB)vsB.append(pad)}else{if(vbar.parentNode!==main)main.insertBefore(vbar,document.getElementById('pvHandle'));if(DK.matches&&live()){if(pad.parentNode!==vbar)vbar.append(pad)}else if(pad.parentNode!==main)main.insertBefore(pad,vbar);setOpen(false);if($('#p-view.on')){const b=$('.tab[data-tab="start"]');b&&b.click()}}};
+place();[PH,DK].forEach(m=>{try{m.addEventListener('change',place)}catch(e){m.addListener&&m.addListener(place)}});
+try{new MutationObserver(place).observe(H,{attributes:true,attributeFilter:['class']})}catch(e){}
+try{new ResizeObserver(()=>main.style.setProperty('--vbh',(vbar.parentNode===main?vbar.offsetHeight:0)+'px')).observe(vbar)}catch(e){}
+head.addEventListener('click',e=>{if(e.target.closest('[data-x]'))setOpen(false)});
+window.__tray=name=>{head.querySelector('b').textContent=NAMES[name]||'';if(phone())setOpen(true)};
+window.__trayPhone=phone;window.__trayClose=()=>setOpen(false);
+})();
+</script>
 <script src="assets/friend-fx.js?v=fx4" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
 <script>(()=>{const t=document.querySelector('.tabs');if(!t)return;const set=()=>document.documentElement.style.setProperty('--tabh',Math.round(t.getBoundingClientRect().height)+'px');set();try{new ResizeObserver(set).observe(t)}catch(e){addEventListener('resize',set)}})();</script>
 </body>
