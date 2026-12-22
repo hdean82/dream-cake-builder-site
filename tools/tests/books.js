@@ -3,7 +3,7 @@
 const fs=require('fs'),A=require('assert'),L=fs.readFileSync(process.argv[2]||__dirname+'/../../shop.html','utf8').split('\n');
 const at=n=>{const f=['function '+n+'(','async function '+n+'('];let i=L.findIndex(l=>f.some(x=>l.startsWith(x)));if(i<0)i=L.findIndex(l=>l.startsWith('const ')&&(l.startsWith('const '+n+'=')||l.includes(','+n+'=')));return i};
 const grab=n=>{const i=at(n);A.ok(i>=0,'books.js cannot find '+n+' in shop.html');let j=i+1;while(j<L.length&&/^\s/.test(L[j])&&L[j].trim())j++;return L.slice(i,j).join('\n')};
-const want=['cents','itemSub','rateOf','itemTax','totals','ym','monthKey','voucherOf','isCash','soldV','givenAmt','moneyIn','mileRateOf','IRS_MILE','IRS_LAST','irsOn','irsKnown','irsRate','mileRateAt','tripCost','keptOn','taxShare','moneyFor','REP_RANGES','repSpan','repT','reportData','realOrders','TAX_CATS','TAX_GUESS','taxCatOf','recurRun','plData','SCH_C','SCH_NOTE','cashIn','schedC','taxByMonth','taxParts','plMonthsCsv','csvCell','csvText','opRows','taxByRate'];
+const want=['cents','itemSub','rateOf','itemTax','totals','ym','monthKey','voucherOf','isCash','soldV','givenAmt','moneyIn','mileRateOf','IRS_MILE','IRS_LAST','irsOn','irsKnown','irsRate','mileRateAt','tripCost','keptOn','taxShare','moneyFor','REP_RANGES','repSpan','repT','reportData','realOrders','TAX_CATS','TAX_GUESS','taxCatOf','recurRun','plData','SCH_C','SCH_NOTE','cashIn','schedC','taxByMonth','taxParts','plMonthsCsv','csvCell','csvText','opRows','taxByRate','oweNow','bookedOrders','owedSum','valueSum','carWay'];
 const src=[...new Set(want.map(grab))].join('\n').replace(/^const /gm,'var ');
 const pad=n=>String(n).padStart(2,'0');global.isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;global.uid=()=>'u'+(++global.__u);global.__u=0;global.save=global.toast=()=>{};
 global.taxRate=id=>(S.taxes.find(t=>t.id===id)||{}).rate||0;global.evt=()=>null;global.ptype=()=>null;global.isCustom=()=>false;global.depPct=()=>50;global.repRange='custom';global.REP_FROM='2027-02-01';global.REP_TO='2027-02-28';
@@ -23,8 +23,16 @@ let P=plData();near(P.income,1349.99,'P&L income');near(P.cogs,220+129.47,'Cost 
 S.settings.plNoItemCost=true;near(plData().cogs,129.47,'Receipts only');near(+plMonthsCsv()[1][2],129.47,'Receipts only by month');S.settings.plNoItemCost=false;
 const mo=plMonthsCsv()[1];near(+mo[1],P.income,'by month income');near(+mo[6],P.net,'by month net');near(taxByMonth()[0][1].tax,63,'tax by month');near(taxByRate().reduce((a,x)=>a+x[2],0),63,'tax by rate');
 A.ok(P.r.pay.every((x,i,L)=>!i||L[i-1].p.date<=x.p.date),'payments are listed by date');
+// Still Owed is one count everywhere (card 144099e5): booked orders only, done ones too; never quotes, cancelled or sample orders
+near(owedSum(),260+214,'Still Owed on every booked order');near(owedSum(P.r.orders),P.r.owed,'Still Owed on the orders in a report');A.equal(bookedOrders().length,5,'booked = not quotes, cancelled or samples');
+{const x=o('x','2026-12-12',[it(300,1,'none')],[],{status:'Completed'});S.orders.push(x,o('y','2026-12-12',[it(50,1,'none')],[],{sample:true}));near(owedSum(),474+300,'a done order that still owes counts; a sample order never does');S.orders.splice(-2,2)}
+near(valueSum(bookedOrders().filter(x=>x.date<'2027-03')),321+106.99+250+560,'booked value');
+// mileage or real car costs: tax rules allow one, so the Profit & Loss counts what the artist picks, and every copy of it agrees
+{S.expenses.push({date:'2027-02-15',amount:30,category:'Gas'});const b=plData();A.ok(b.both,'mileage and car costs both found');near(b.net,P.net-30,'both counted until a pick');const b0=moneyFor('2027-02');
+ for(const[w,want]of[['miles',P.net],['car',P.net+17.36-30]]){S.settings.plCar=w;const q=plData(),Lc=schedC();near(q.net,want,'pick '+w);near(+plMonthsCsv()[1][6],want,'by month follows pick '+w);near(Lc.slice(2).reduce((a,x)=>a+x[2],0),q.income-q.net,'Schedule C follows pick '+w);const mf=moneyFor('2027-02');near(mf.profit,b0.profit+(w==='miles'?30:b0.mileCost),'Money tab follows pick '+w)}
+ delete S.settings.plCar;S.expenses.pop()}
 // anything that totals money must skip sample orders
-for(const f of ['cashAhead','sideMoney','arHtml','next30','reportData','moneyIn','yearEndCard'])A.ok(/realOrders\(\)|!o\.sample|o\.sample\)/.test(grab(f)),f+' would count sample orders');
+for(const f of ['cashAhead','sideMoney','arHtml','next30','reportData','moneyIn','yearEndCard','sideOrders','sideCalendar','sideToday'])A.ok(/realOrders\(\)|bookedOrders\(\)|owedSum\(|openQuoteList\(\)|!o\.sample|o\.sample\)/.test(grab(f)),f+' would count sample orders');
 A.ok(!/S\.orders/.test(grab('cashAhead'))&&!/S\.orders/.test(grab('sideMoney')),'use realOrders() for money totals');
 // QuickBooks: no minus amounts in the Credit column
 A.ok(/\+p\.amount<0\?\["",n\(-p\.amount\)\]/.test(grab('accountantZip')),'refunds go in Debit');
