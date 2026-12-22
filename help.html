@@ -97,7 +97,7 @@
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/#piper" data-k="ai helper">Meet Piper</a><a href="/studio" data-k="3d design cake">Studio</a><a href="/site-templates" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" aria-current="page" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" data-k="email support message">Contact</a><a href="/beta-board" data-k="feedback idea bug">Give Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
+   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/#piper" data-k="ai helper">Meet Piper</a><a href="/studio" data-k="3d design cake">Studio</a><a href="/site-templates" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" aria-current="page" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" data-k="email support message">Contact</a><a href="/beta-board" data-k="give feedback idea bug board">See All Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
   </details>
  </div>
 </header>
@@ -126,7 +126,7 @@
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
-<script src="assets/dcb-site.js?v=m187" defer></script>
+<script src="assets/dcb-site.js?v=m188" defer></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -175,7 +175,7 @@ function draw(){const q=qi.value.trim().toLowerCase();let rows,head,tag=false;
 function hash(){if(gshow())return;const id=location.hash.slice(1);if(!id)return;const x=items.find(y=>y.id===id);if(!x)return;qi.value='';cur=x.cat;draw();const e=document.getElementById(id);if(e){e.open=true;e.scrollIntoView({block:'center'})}}
 tp.addEventListener('click',e=>{const b=e.target.closest('.ht');if(!b)return;cur=cur===b.dataset.c?'':b.dataset.c;qi.value='';draw();if(cur)lt.scrollIntoView({behavior:'smooth',block:'start'})});
 list.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList&&d.classList.contains('hq'))list.querySelectorAll('.hq[open]').forEach(o=>{if(o!==d)o.open=false})},true);
-fetch('assets/help.json?v=g152').then(r=>r.json()).then(j=>{items=j.items||[];{const sq=new URLSearchParams(location.search).get('q');if(sq)qi.value=sq.slice(0,80)}draw();hash();loadG().then(glinks).catch(()=>{});
+fetch('assets/help.json?v=g153').then(r=>r.json()).then(j=>{items=j.items||[];{const sq=new URLSearchParams(location.search).get('q');if(sq)qi.value=sq.slice(0,80)}draw();hash();loadG().then(glinks).catch(()=>{});
  const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:String(x.a||'').replace(/\s*\n\s*\n\s*/g,' ')}}))});document.head.appendChild(ld)})
  .catch(()=>{list.innerHTML='<p class="muted" style="padding:12px 14px;margin:0">The answers didn’t load. Please refresh, or <a href="/contact">send us a message</a>.</p>'});
 qi.addEventListener('input',draw);addEventListener('hashchange',hash);
