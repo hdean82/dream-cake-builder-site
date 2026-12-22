@@ -547,9 +547,9 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   };
   const apply = () => {
     const on = signedIn();
-    document.querySelectorAll('[data-trial]').forEach(a => swap(a, on, a.matches('.cta, .mpbeta') ? '🧁 My Bake Shop' : 'My Bake Shop'));
+    document.querySelectorAll('[data-trial]').forEach(a => swap(a, on, a.matches('.cta, .mpbeta') ? '🧁 Dream Cake Orders' : 'Dream Cake Orders'));
     // Big Start Free Trial buttons in a page (the home page has five) become one way into the app. Pricing and the trial page keep their own buttons.
-    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="beta#apply"], main a.btn[data-was], #mbar a.btn[href$="beta#apply"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to My Bake Shop'));
+    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="beta#apply"], main a.btn[data-was], #mbar a.btn[href$="beta#apply"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to Dream Cake Orders'));
     document.querySelectorAll('[data-hide-in]').forEach(a => { a.hidden = on && artist(); });
   };
   apply(); window.addEventListener('dcb-auth', apply); window.addEventListener('storage', apply);
@@ -641,7 +641,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       if (n.dataset.app === '1') return;
       // One way into the app: My Bake Shop. Everything else lives in its sidebar.
       const inApp = /shop(\.html)?$/.test(location.pathname);
-      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>🧁 My Bake Shop</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>🧁 Dream Cake Orders</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
       n.dataset.app = '1';
     });
     const mb = document.getElementById('mbar');
