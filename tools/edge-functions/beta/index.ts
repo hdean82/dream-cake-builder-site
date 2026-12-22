@@ -93,7 +93,7 @@ ${row("We're always improving. A <b>Give Feedback</b> button sits in the corner 
 function doneEmail(name: string, id: number, title: string, note: string) {
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">💗 Done${first(name) ? ", " + esc(first(name)) : ""}!</h1></td></tr>
 ${row(`Your report <b>#${id}: ${esc(title)}</b> is completed.`)}${note ? row(`<b>From the team:</b> ${esc(note)}`) : ""}
-<tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See Your Feedback Board")}</td></tr>`);
+<tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See All Feedback")}</td></tr>`);
   return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee your Feedback Board: ${SITE}/beta-board` };
 }
 

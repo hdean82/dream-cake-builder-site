@@ -30,7 +30,7 @@ function welcomeHtml(unsub: string) {
 <tr><td style="padding:16px 24px 4px;font:600 16px Georgia,serif">A Few Cakes Made In The Studio</td></tr>
 <tr><td style="padding:0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cake("golddrip", "Gold Drip Birthday")}${cake("unicorn", "Pastel Unicorn")}${cake("deco", "Art Deco Black And Gold")}</tr></table></td></tr>
 <tr><td style="padding:18px 24px 4px;font-size:15px;line-height:1.55;color:#5d3352">Pick any cake above to make it yours.</td></tr>
-<tr><td style="padding:10px 24px 22px">${btn(SITE + "/beta#apply", "Start 14 Days Free")}&nbsp; ${btn(SITE + "/#gallery", "See More Cakes", false)}</td></tr>
+<tr><td style="padding:10px 24px 22px">${btn(SITE + "/beta#apply", "Start Free Trial")}&nbsp; ${btn(SITE + "/#gallery", "See More Cakes", false)}</td></tr>
 <tr><td style="padding:14px 24px 18px;border-top:1px solid #f3e1eb;font-size:12px;line-height:1.5;color:#8a6a80">Follow along on <a href="https://www.instagram.com/dreamcakebuilder/" style="color:#9a1b5f">Instagram</a> and <a href="https://www.facebook.com/Dreamcakebuilder" style="color:#9a1b5f">Facebook</a> for sneak peeks.<br>You're getting this because you joined the email news list at Dream Cake Builder. <a href="${unsub}" style="color:#9a1b5f">Leave the list</a> anytime.</td></tr>
 </table></td></tr></table></body></html>`;
 }

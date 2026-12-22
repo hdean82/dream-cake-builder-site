@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
     const own: any = (await admin.from("shop_site_domains").select("domain,status").eq("business_id", b.id).maybeSingle()).data;
     const site = own && own.status === "active" ? `https://${own.domain}` : `${SITE}/s/${b.slug}`;
     const go = (v: string) => (own && own.status === "active" ? `${site}/?v=${v}` : `${SITE}/site.html?shop=${b.slug}&v=${v}`);
-    const BTN: Record<string, [string, string]> = { order: ["Request a Cake", go("order")], preorder: ["Pre-Order Now", go("preorder")], gifts: ["Buy a Gift Card", go("gifts")], dates: ["See Open Dates", go("dates")], site: ["Visit My Website", site] };
+    const BTN: Record<string, [string, string]> = { order: ["Request a Cake", go("order")], preorder: ["Pre-Order Now", go("preorder")], gifts: ["Buy a Gift Voucher", go("gifts")], dates: ["See Open Dates", go("dates")], site: ["Visit My Website", site] };
     const button = BTN[String(p.button || "")];
     const replyTo = clean(b.email || u.user.email, 200);
     // Returns how many Resend took. One bad address never blocks the other 99, and a failed batch is tried twice (the key stops doubles).
