@@ -378,6 +378,14 @@ details.pol[open] summary::after{content:"–"}
 .foot .fine{border-top:1px solid rgba(255,255,255,.15);margin-top:30px;padding-top:16px;font-size:13px;opacity:.8;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
 /* saved space while the gallery and the order form load, so the page does not jump */.grid.ld,#formBox.ld{min-height:100vh}
 .msg{max-width:520px;margin:80px auto;padding:0 20px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+/* Page Not Found: one plain look for every wrong bakery link, the same as the top of 404.html (card d735c696) */
+.msg.nf{max-width:440px;margin:0 auto;min-height:100vh;box-sizing:border-box;padding:24px;justify-content:center;gap:0;font:17px/1.5 Inter,system-ui,sans-serif;color:#33262a}
+.msg.nf .nfn{margin:0 0 6px;font-weight:600;min-height:1.5em}.msg.nf h1{font:600 30px/1.2 Fraunces,Georgia,serif;margin:0 0 10px}.msg.nf p{margin:0 0 20px}.msg.nf .nfg{margin-top:-8px}
+.msg.nf .nfg a{color:#33262a;font-weight:600}
+.msg.nf nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.msg.nf nav a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1.5px solid #33262a;border-radius:8px;color:#33262a;font-weight:600;text-decoration:none}
+.msg.nf nav a.p{background:#33262a;color:#fff}.msg.nf a:focus-visible{outline:3px solid #33262a;outline-offset:3px}
+/* a wrong page inside a known bakery's website: same words, inside the bakery's own header and footer */
+.nf404{text-align:center;padding:30px 0 10px}.nf404 h1{margin:0 0 10px}.nf404 .nfb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 
 /* ---- More choices (Dec 15): header, gallery, buttons, corners, background patterns, extra sections ---- */
 @media (min-width:1100px){html.he-center .top .wrap{flex-wrap:wrap;justify-content:center;row-gap:2px;padding:12px 0 4px}html.he-center .brand{flex:1 1 100%;justify-content:center;font-size:28px}html.he-center .top nav{margin-left:0}}
@@ -2924,7 +2932,12 @@ const TPLQ=(new URLSearchParams(location.search).get('tpl')||'').replace(/[^a-z]
 // Template viewer (site-templates.html): ?tpl shows a template, o= tries other choices with it, own=1 keeps the artist's own colors and fonts.
 const OPTQ=TPLQ?(new URLSearchParams(location.search).get('o')||'').replace(/[^A-Za-z0-9:~# ]/g,'').slice(0,300):'',OWNQ=TPLQ&&new URLSearchParams(location.search).get('own')==='1';
 const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);if(OPTQ)s.set('o',OPTQ);if(OWNQ)s.set('own','1');if(DRAFT)s.set('draft','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
-function msg(title,text,req){app.innerHTML=`<div class="msg"><h2>${esc(title)}</h2><p class="muted">${esc(text)}</p>${req?`<a class="btn" href="${reqUrl}">Request a Cake</a>`:`<a href="https://www.dreamcakebuilder.com/">Go to Dream Cake Builder</a>`}</div>`}
+// No website to show (wrong or unpublished link): the same plain Page Not Found look as 404.html, in our usual fonts, never a link to Dream Cake Builder (card d735c696).
+// guess = a published website with a close name ({slug, business}) for "Did you mean".
+function msg(title,text,req,guess,biz){document.title=biz?`${title} · ${biz}`:title;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
+ if(!document.getElementById('nfFont')){const l=document.createElement('link');l.id='nfFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap';document.head.append(l)}
+ const gs=guess&&/^[a-z0-9-]{2,60}$/.test(guess.slug||'')&&guess.slug!==slug?guess:null;
+ app.innerHTML=`<main class="msg nf"><p class="nfn">${esc(biz||'')}</p><h1>${esc(title)}</h1><p>${esc(text)}</p>${gs?`<p class="nfg">Did you mean <a href="${HOME}/s/${gs.slug}">${esc(String(gs.business||gs.slug).slice(0,80))}</a>?</p>`:''}<nav aria-label="Where to go">${req?`<a class="p" href="${reqUrl}">Request a Cake</a>`:''}<a${req?'':' class="p"'} href="${HOME}/find-orders">Find My Cake Orders</a></nav></main>`}
 
 // Policy text is the artist's own rich text: keep plain formatting tags only.
 const OK={B:1,I:1,U:1,STRONG:1,EM:1,BR:1,DIV:1,P:1,UL:1,OL:1,LI:1};
@@ -3004,10 +3017,10 @@ const flavGroup=(g,max)=>{const P=g.p&&typeof g.p==='object'?g.p:{},pl=g.items.f
 const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 
 (async()=>{
- if(!slug)return msg('Website Not Found','Check the link you were given.');
+ if(!slug)return msg('Website Not Found','Check the link you were given. It may be missing a letter.');
  const QP=new URLSearchParams(location.search);
  const [S,F,PF,RV,PO,GL,GIFTON,PRELEFT]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug}),rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:0,p_limit:24}),rpc('shop_site_gift',{p_slug:slug}),rpc('shop_preorder_left',{p_slug:slug})]);
- if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting):msg('Website Not Found','Check the link you were given.');
+ if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting,null,typeof F.business==='string'?F.business.trim().slice(0,80):''):msg('Website Not Found','Check the link you were given. It may be missing a letter.',false,DEMO||OWN?null:await rpc('shop_site_guess',{p_slug:slug}));
  // What the artist makes (site.make: cookies, cupcakes or treats; blank = cakes). WD turns our own built-in cake words into theirs. Never pass it an artist's own text.
  const MK={cookies:['Cookie','Cookies'],cupcakes:['Cupcake','Cupcakes'],treats:['Treat','Treats']}[(S.site||{}).make]||null;
  const WD=t=>{if(!MK)return t;const [o,m]=MK,low=o==='Treat',lc=x=>x.toLowerCase(),as=(c,w)=>c==='c'?lc(w):w;t=String(t);
@@ -3142,17 +3155,21 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const VIEWS={gallery:hasGal,menu:menu.length>0,flavors:flav.length||plist.length,about:!!about,reviews:revs.length||shots.length,faq:faq.length,info:pols.length||payLines.length||showContact||!!pickAt,order:showForm,guides:!MK&&!hide('guides'),dates:S.accepting&&!hide('dates'),servings:!MK&&serv.length>0,orders:!hide('orders'),preorder:preOn,gifts:giftOn};
  let v=String(QP.get('v')||'').toLowerCase(),cat0=String(QP.get('cat')||'').slice(0,80),pgN=Math.trunc(+QP.get('page')||0);
  const oldP=sl(QP.get('p')).slice(0,60);
+ // A wrong page inside a known website (an old page name that matches nothing, a made-up ?v= or a missing ?page=) says Page Not Found with a way home, instead of quietly showing home (card d735c696).
+ let NF=!!(v&&v!=='home'&&!Object.hasOwn(VIEWS,v))||(QP.has('page')&&!(pgN>=1&&pages[pgN-1]));
  if(oldP){const pi=pages.findIndex(g=>sl(g.t)===oldP);
   if(pi>=0)pgN=pi+1;
   else{const al=oldP.replace(/^misc-/,'miscellaneous-'),c=cats.find(c=>{const k=sl(c.name);return k===al||al.startsWith(k+'-')||k.startsWith(al+'-')});
    if(c){v='gallery';cat0=c.name}
-   else v=[[/^(faq|questions)/,'faq'],[/^(contact|privacy|polic|terms)/,'info'],[/^(order|request)/,'order'],[/^(about|meet)/,'about'],[/^(portfolio|gallery|cakes?$)/,'gallery'],[/^(sweet-words|reviews?|testimonials)/,'reviews'],[/^(menu|flavou?r)/,'flavors'],[/^(cake-guides?|guides?|cutting|know-how)/,'guides']].reduce((a,[r,id])=>a||(r.test(oldP)?id:''),'')}}
+   else{v=[[/^(faq|questions)/,'faq'],[/^(contact|privacy|polic|terms)/,'info'],[/^(order|request)/,'order'],[/^(about|meet)/,'about'],[/^(portfolio|gallery|cakes?$)/,'gallery'],[/^(sweet-words|reviews?|testimonials)/,'reviews'],[/^(menu|flavou?r)/,'flavors'],[/^(cake-guides?|guides?|cutting|know-how)/,'guides']].reduce((a,[r,id])=>a||(r.test(oldP)?id:''),'');if(!v&&!/^(index|home)$/.test(oldP))NF=true}}}
  // An extra page that shows [[flavors]] (like a Flavor Shop) is the website's flavors page: the built-in Flavors page steps aside so there is never two.
  const fpI=pages.findIndex(g=>g.menu!==false&&/^\s*\[\[flavors\]\]\s*$/im.test(g.b));
  if(fpI>=0&&v==='flavors'){pgN=fpI+1;v=''}
+ if(NF)pgN=0;
  const pg=pgN>=1&&pages[pgN-1]?pages[pgN-1]:null;
  if(pg)v='';else if(!VIEWS[v])v='';
- if(oldP)try{history.replaceState(null,'',pg?href({page:pgN}):href({v,cat:v==='gallery'?cat0:''}))}catch{}
+ if(NF)v='nf';
+ if(oldP&&!NF)try{history.replaceState(null,'',pg?href({page:pgN}):href({v,cat:v==='gallery'?cat0:''}))}catch{}
 
  const infoDef=showContact?'Contact':pols.length||payLines.length?'Policies':'Find Us';
  const fvHref=fpI>=0?href({page:fpI+1}):href({v:'flavors'});
@@ -3214,7 +3231,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
 
  if(!pg&&!v)document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
  let body='',bcRun=null;
- if(pg){document.title=`${pg.t} · ${name}`;
+ if(NF){document.title=`Page Not Found · ${name}`;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
+  body=`<section class="sec"><div class="wrap narrow"><div class="nf404"><h1>Page Not Found</h1><p class="muted">That page has moved or the link has a typo.</p><div class="nfb">${S.accepting?`<a class="btn" href="${orderHref}">${WD('Request a Cake')}</a>`:''}<a class="btn${S.accepting?' ghost':''}" href="${href()}">Home</a></div></div></div></section>`}
+ else if(pg){document.title=`${pg.t} · ${name}`;
   body=`${pageHead(name,pg.t,'')}<section class="sec"><div class="wrap narrow"><div class="pgbody">${md(pg.b,(k,n)=>{if(k==='prices')return priceHtml();if(k==='menu')return menu.length?`<div style="margin:8px 0 26px">${menuHtml()}</div>`:'';const L=n?flav.filter(g=>sl(g.t)===sl(n)||sl(g.t).endsWith(sl(n))):flav;return (L.length?`<div class="flavs" style="margin:8px 0">${L.map(g=>flavGroup(g)).join('')}</div>`:'')})}</div>${S.accepting?`<div class="btns" style="margin-top:28px"><a class="btn" href="${orderHref}">${WD('Request a Cake')}</a>${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">${WD('See the Cakes')}</a>`:''}</div>`:''}</div></section>`}
  else if(v==='gallery'){document.title=`Gallery · ${name}`;
   body=`${pageHead(nm('gallery','Gallery'),lib?WD(slug==='sprinklemesilly'?'My Cakes & Treats':'Our Cakes & Treats'):'Recent Work',lib?`${G.total.toLocaleString()} ${G.total===1?WD('cake or treat'):WD('cakes and treats')}.${cats.length>1?' Pick a category or search.':''}`:(PF&&PF.intro)||'')}<section class="sec"><div class="wrap">${galTools}</div></section>${ctaBand}`}
@@ -3944,7 +3963,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
  const tplPreview=!!QP.get('tpl');
  const artistHere=(()=>{try{const t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')||'null');const mk='dcb-mine-'+slug;if(location.hash==='#mine'){localStorage.setItem(mk,'1');history.replaceState(null,'',location.pathname+location.search)}return !!(t&&t.access_token)||localStorage.getItem(mk)==='1'}catch{return false}})();
  function hit(keys){if(tplPreview||DEMO||DRAFT||artistHere)return;/* a signed-in artist checking a website is not a visitor */try{fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:keys.slice(0,4)}),keepalive:true}).catch(()=>{})}catch{}}
- {const k=[],vk='dcbv:'+slug+':'+todayS;let fresh=false;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit');fresh=true}}catch{}k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k);
+ {const k=[],vk='dcbv:'+slug+':'+todayS;let fresh=false;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.push('visit');fresh=true}}catch{}if(!NF)k.push('v:'+(pg?'page':v||'home'));if(v==='order')k.push('order');hit(k);
   // Visit details (Dec 15, owner wanted analytics in depth): where the visitor came from, phone or computer, and the hour. No names, no addresses.
   if(fresh){let src='direct';try{const u=String(QP.get('utm_source')||'').toLowerCase(),r=document.referrer?new URL(document.referrer).hostname.toLowerCase():'',t=u||r;
     if(r&&r===location.hostname)src='';else if(/instagram|^ig$/.test(t))src='instagram';else if(/facebook|fb\.|^fb$|messenger/.test(t))src='facebook';else if(/tiktok/.test(t))src='tiktok';else if(/pinterest|pin\.it/.test(t))src='pinterest';else if(/google/.test(t))src='google';else if(/bing|yahoo|duckduckgo|ecosia/.test(t))src='search';else if(/dreamcakebuilder/.test(t))src='dream';else if(t)src='other'}catch{}

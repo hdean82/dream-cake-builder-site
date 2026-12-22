@@ -24,13 +24,21 @@ button[disabled]{opacity:.6;cursor:default}
 .ok{background:#e3f5e8;color:#22703c;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14.5px;line-height:1.45}
 .err{background:#fde2df;color:#b3261e;border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14.5px}
 .fine{font-size:12.5px;margin:14px 0 0}
+/* a small top line with the way home: the bakery's name when we know it, else our name; no menu (customer page, card d735c696) */
+.top{max-width:460px;margin:0 auto;padding:16px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
+.top .home{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:18px;color:#4b103d;text-decoration:none;overflow-wrap:anywhere}
+.top .home span{color:#c12c7e}
+.top .back{font-size:14px;font-weight:600;color:#c12c7e;text-decoration:none;white-space:nowrap;padding:6px 0}
+.fw{padding-top:16px}
+.fine a{color:#79536e}
 </style>
 </head>
 <body>
+<header class="top"><a class="home" id="hm" href="/">Dream <span>Cake</span> Builder</a><a class="back" id="bk" href="/">← Home</a></header>
 <main class="fw">
  <div class="fc">
   <h1>Find My Cake Orders</h1>
-  <p>Enter the email you used with your cake artist. We'll email you a private link to all your quotes, invoices and payments.</p>
+  <p id="lead">Enter the email you used with your cake artist. We'll email you a private link to all your quotes, invoices and payments.</p>
   <form id="f" novalidate>
    <label for="em">Email</label>
    <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
@@ -46,13 +54,17 @@ const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr_
 const slug=String(new URLSearchParams(location.search).get('shop')||new URLSearchParams(location.search).get('s')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,60);
 const f=document.getElementById('f'),em=document.getElementById('em'),go=document.getElementById('go'),msg=document.getElementById('msg');
 const show=(c,t)=>{msg.className=c;msg.textContent=t};
-if(!slug){f.hidden=true;document.querySelectorAll('.fc>p').forEach(x=>x.hidden=true);show('','Open the link in the newest email from your cake artist. If you can’t find it, ask them to send you a new link.')}
+// No bakery in the link (from our own menu): the same email box looks through every cake artist on Dream Cake Builder (card d735c696).
+if(!slug)document.getElementById('lead').textContent='Enter the email you used when you ordered. If you’ve ordered from a cake artist on Dream Cake Builder, we’ll email you a private link to your quotes, invoices and payments.';
+// With a bakery in the link, the top line is the bakery's name and goes back to its website.
+else{const hm=document.getElementById('hm'),bk=document.getElementById('bk');hm.href=bk.href='/s/'+slug;hm.textContent='';bk.textContent='← Back to the Website';
+ fetch(SB+'/rest/v1/rpc/shop_form_info2',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_slug:slug,p_form:''}),signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).then(j=>{const b=j&&typeof j.business==='string'?j.business.trim().slice(0,80):'';if(b){hm.textContent=b;document.title='Find My Cake Orders · '+b}else{hm.href=bk.href='/';hm.innerHTML='Dream <span>Cake</span> Builder';bk.textContent='← Home'}}).catch(()=>{})}
 f.addEventListener('submit',async e=>{
  e.preventDefault();const v=em.value.trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){show('err','Enter a valid email address.');em.focus();return}
  go.disabled=true;go.textContent='Sending…';show('','');
  try{
-  const r=await fetch(SB+'/functions/v1/shop-portal-find',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({slug,email:v}),signal:AbortSignal.timeout(20000)});
+  const r=await fetch(SB+'/functions/v1/shop-portal-find',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(slug?{slug,email:v}:{email:v}),signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw 0;
   show('ok','If that email is on file, your link is on its way. Check your inbox and spam folder.');
  }catch(_e){show('err','Something went wrong. Please try again in a minute.')}
