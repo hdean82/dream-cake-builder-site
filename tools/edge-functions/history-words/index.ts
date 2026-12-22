@@ -56,7 +56,10 @@ async function writeBatch(rows: any[], cards: Map<string, any>) {
   for (const it of items) {
     const row = rows[Number(it.n)];
     if (!row) continue;
-    const site = CATS[it.site] ? it.site : "dcb";
+    const c = row.source_id ? cards.get(row.source_id) : null, text = [c?.title, c?.body, c?.result, row.title, row.found].join(" ");
+    // Garnished Catering only when the job itself names it (the model guessed it once with no reason).
+    let site = CATS[it.site] ? it.site : "dcb";
+    if (site === "garnished" && !/garnish/i.test(text)) site = "dcb";
     const category = CATS[site].includes(it.category) ? it.category : "Other";
     const found = clip(it.found, 160), why = clip(it.why, 160), fix = clip(it.fix, 200);
     if (!found || !fix) continue;
