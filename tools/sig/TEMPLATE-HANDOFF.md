@@ -7,6 +7,7 @@ The owner asked for this handoff on Dec 22, so new ideas are wanted now. Read th
 - The other 18 share one page layout in different outfits: Boutique, Editorial, Modern, Whimsy, Rustic, Minimal, Luxe, Pastel, Garden, Coastal, Retro, Parisian, Bubblegum, Cocoa, Berry, Citrus, Marble, Vintage. Review and ratings, written before Classic and Soft were rebuilt: tools/sim/reports-2026-12-22/clones.md.
 - Hidden and never approved: sunburst, hearth, mocha, lavender, linen. Leave them alone.
 - Nothing is half built.
+- Step 1 below is done (Dec 22): Dollhouse, Cake Carousel and Satin Ribbon were shown as first phone screens (tools/sig/designs/next-ideas). Waiting on the owner's pick.
 
 ## What To Do First
 1. Show 3 different ideas, each as ONE first phone screen, pictures only. The owner picks.
