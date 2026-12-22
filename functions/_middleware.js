@@ -132,6 +132,7 @@ async function artistSite(host, url, request, env, next) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return plain('Not found', 404);
   if (/^\/assets\/painted\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the paintings of the Painted Garden template
   if (/^\/assets\/classic\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the frames, floor and plain cakes of the Classic template
+  if (/^\/assets\/dollhouse\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the painted rooms of the Dollhouse template
   if (/^\/assets\/whipped\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the whipped cream edges of the Whipped template
   if (/^\/assets\/patisserie\/[a-z0-9-]{2,20}\.(webp|svg)$/.test(path)) return next(); // the shopfront art of the Patisserie Window template
   if (/^\/assets\/stock\/[a-z0-9-]{3,34}\.webp$/.test(path)) return next(); // stock photos for premium templates

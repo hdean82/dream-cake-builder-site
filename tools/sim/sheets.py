@@ -2,7 +2,7 @@ import os,sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image,ImageDraw,ImageFont
 Image.MAX_IMAGE_PIXELS=None
-ALL='boutique classic editorial soft modern whimsy rustic minimal luxe pastel garden coastal retro parisian bubblegum cocoa berry citrus marble vintage gingham candy atelier midnight farmhouse painted patisserie whipped'.split()
+ALL='boutique classic editorial soft modern whimsy rustic minimal luxe pastel garden coastal retro parisian bubblegum cocoa berry citrus marble vintage gingham candy atelier midnight farmhouse painted patisserie whipped dollhouse'.split()
 V='home gallery flavors guides about reviews faq servings dates order'.split()
 os.makedirs('sheets',exist_ok=True);F=ImageFont.load_default(22)
 def load(t,v,w):

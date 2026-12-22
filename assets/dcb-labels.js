@@ -86,7 +86,8 @@ const SITE={
  linen:{nm:"Gallery Wall",font:'Karla',hfont:'Cormorant Garamond',accent:'#8c6a4f',ink:'#2b2622',bg:'#f5f1ea',band:'#ece5d9',band2:'#e2d8c8'},
  painted:{nm:"Painted Garden",font:'Figtree',hfont:'Rosarivo',accent:'#41553d',ink:'#41553d',bg:'#fffdf7',band:'#fbefc4',band2:'#f8d9d3'},
  patisserie:{nm:"Patisserie Window",font:'Figtree',hfont:'Federo',accent:'#a5304f',ink:'#16382f',bg:'#fbf5e9',band:'#f5cfd3',band2:'#fff8f3'},
- whipped:{nm:"Whipped",font:'Mulish',hfont:'Gilda Display',accent:'#5c0e2a',ink:'#43162a',bg:'#fffdfb',band:'#f6c8db',band2:'#e4beee'}};
+ whipped:{nm:"Whipped",font:'Mulish',hfont:'Gilda Display',accent:'#5c0e2a',ink:'#43162a',bg:'#fffdfb',band:'#f6c8db',band2:'#e4beee'},
+ dollhouse:{nm:"Dollhouse",font:'Figtree',hfont:'Rosarivo',accent:'#8f1d47',ink:'#4a1328',bg:'#fbf5ec',band:'#f3ddd6',band2:'#e6ebdc'}};
 /* the artist's website: their look, with any colors and fonts they changed */
 function sitePal(site){site=site||{};const base=SITE[site.style]||SITE.classic,c=site.col||{};return Object.assign({},base,{k:SITE[site.style]?site.style:"classic",accent:hex(c.accent)||base.accent,ink:hex(c.ink)||base.ink,bg:hex(c.bg)||base.bg,band:hex(c.band)||base.band,font:site.font||base.font,hfont:site.hfont||base.hfont})}
 
