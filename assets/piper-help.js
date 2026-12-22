@@ -148,7 +148,7 @@ body:has(.modal.on) .pph-greet{display:none}
   const goBtn = ids => { const x = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.go && y.go.label); const gd = (ids || []).map(id => (items || []).find(y => y.id === id)).find(y => y && y.guide); const gl = gd ? ' <a class="pph-go" href="/help#g-' + esc(gd.guide) + '">Step-by-Step Guide &rarr;</a>' : ''; return x ? '<br><button type="button" class="pph-go" data-go="' + esc(x.id) + '">' + esc(x.go.label) + ' &rarr;</button>' + gl : (gl ? '<br>' + gl : ''); };
   function go(id) { const x = (items || []).find(y => y.id === id), g = x && x.go; if (!g) return; const here = location.pathname.replace(/\.html$/, '');
     if (g.tab) { const t = /^\/studio/.test(here) && document.querySelector('.tab[data-tab="' + g.tab + '"]'); if (t) { t.click(); close(); } else location.href = '/studio#tab=' + g.tab; return; }
-    if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { location.hash = hash; close(); } else location.href = g.href; } }
+    if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { if (hash === 'new-order' && location.hash === '#new-order' && window.dcbNewOrder) window.dcbNewOrder(); else location.hash = hash; close(); } else location.href = g.href; } }
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
   // Piper's 60-second tour for new artists: four short steps, written here (no AI call), each with a button that takes them there.
   const TOUR = [
