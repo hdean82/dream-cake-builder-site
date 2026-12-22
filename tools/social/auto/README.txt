@@ -1,0 +1,1 @@
+Auto-filled carousels. Run from a scratch folder holding base.py (batch7), m0.png (batch7/poses/m0.webp as PNG), logo.png (assets/dcb-logo-transparent-609.png) and @fontsource fonts; cap_*.py screenshots a local shop.html copy with window.__e=s=>eval(s) added after let RQ_NEWN=null; (served on :8099 as shop-cap.html, never committed).
