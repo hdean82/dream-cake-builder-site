@@ -218,7 +218,7 @@
   {
    "id": "studio-start",
    "q": "How Do I Start a Cake in the Studio?",
-   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost & Pipe for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
+   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost (Frost & Pipe on a computer) for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
@@ -246,9 +246,9 @@
   {
    "id": "studio-frost",
    "q": "How Do I Change the Frosting, Borders or Drip?",
-   "a": "Open the Frost & Pipe tab. Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
+   "a": "Open the Frost tab (it reads Frost & Pipe on a computer). Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
    "go": {
-    "label": "Open Frost & Pipe",
+    "label": "Open the Frost Tab",
     "tab": "frost"
    },
    "cat": "studio",
@@ -324,9 +324,9 @@
   {
    "id": "studio-fondant",
    "q": "Can the Studio Do Fondant Ruffles and Drapes?",
-   "a": "Yes. In Frost & Pipe, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
+   "a": "Yes. In the Frost tab, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
    "go": {
-    "label": "Open Frost & Pipe",
+    "label": "Open the Frost Tab",
     "tab": "frost"
    },
    "cat": "studio"
