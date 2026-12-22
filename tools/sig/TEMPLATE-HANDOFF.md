@@ -7,7 +7,7 @@ The owner asked for this handoff on Dec 22, so new ideas are wanted now. Read th
 - The other 18 share one page layout in different outfits: Boutique, Editorial, Modern, Whimsy, Rustic, Minimal, Luxe, Pastel, Garden, Coastal, Retro, Parisian, Bubblegum, Cocoa, Berry, Citrus, Marble, Vintage. Review and ratings, written before Classic and Soft were rebuilt: tools/sim/reports-2026-12-22/clones.md.
 - Hidden and never approved: sunburst, hearth, mocha, lavender, linen. Leave them alone.
 - Nothing is half built. Asked, not answered yet: a font and title check of the other 29 templates (pictures first).
-- Dollhouse (Dec 22) is live. Teacake is built on branch claude/teacake-template and waits for a test round and the owner's yes. No template is waiting; start again at step 1 when the owner asks for the next one.
+- Dollhouse and Teacake (Dec 22) are live. No template is waiting; start again at step 1 when the owner asks for the next one.
 
 ## What To Do First
 1. Show 3 different ideas, each as ONE first phone screen, pictures only. The owner picks.

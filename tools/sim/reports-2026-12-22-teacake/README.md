@@ -1,5 +1,5 @@
 # Teacake Test Team, Dec 22, 2026 (SIMULATED)
-Made-up testers, run by Claude. Never use any of this as a real review. Branch claude/teacake-template, not live. Pictures: cards.jpg, pages.jpg, webkit.jpg, name-before-after.jpg, dark-before-after.jpg.
+Made-up testers, run by Claude. Never use any of this as a real review. Published Dec 22. Pictures: cards.jpg, pages.jpg, webkit.jpg, name-before-after.jpg, dark-before-after.jpg.
 
 ## Problems
 | # | Severity | Page, device | Repeat it | Fix | Status |
