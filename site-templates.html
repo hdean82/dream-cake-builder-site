@@ -106,9 +106,10 @@ const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine
  ['lavender','Storybook','Frosting drips, arched photos and headings that stay beside you.',['#efe7f7','#faf7fc','#7b5ea7','#2e2340']],
  ['farmhouse','Farmhouse','Blue and white like a kitchen towel: your name across the whole page, one big photo, and flavors on a striped cloth. Looks best with cakes in a real kitchen.',['#1f3c6e','#5f7fb0','#edf2f9','#fffdf8']],
  ['linen','Gallery Wall','The menu down the side and a wall of cake photos.',['#ece5d9','#f5f1ea','#8c6a4f','#2b2622']],
- ['painted','Painted Garden','A painted garden growing around your cakes: a flower to pick your party color, cakes along a rose vine and flavors blooming in a bed. Looks best with bright, soft daylight.',['#f8d9d3','#d5dfc6','#41553d','#fffdf7']]];
+ ['painted','Painted Garden','A painted garden growing around your cakes: a flower to pick your party color, cakes along a rose vine and flavors blooming in a bed. Looks best with bright, soft daylight.',['#f8d9d3','#d5dfc6','#41553d','#fffdf7']],
+ ['patisserie','Patisserie Window','A green Paris shopfront with your cakes in the window, a glass pastry case, flavors on little cake stands, a guest book and a ribboned box. Looks best with bright photos and a tall cake.',['#1c4435','#a5304f','#f5cfd3','#fbf5e9']]];
 // Full-page templates that come with Business and the free trial (PREM_BIZ, same list in shop.html). The rest are still being redesigned and stay hidden.
-const PREM_BIZ=['atelier','midnight','candy','farmhouse','gingham','painted'],PREM_SALE=[],PREM=['gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen','painted'].filter(k=>!PREM_BIZ.includes(k));
+const PREM_BIZ=['atelier','midnight','candy','farmhouse','gingham','painted','patisserie'],PREM_SALE=[],PREM=['gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen','painted','patisserie'].filter(k=>!PREM_BIZ.includes(k));
 const PS=[['','Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','Libre Baskerville','DM Serif Display','Abril Fatface','Cinzel','Marcellus','Dancing Script','Great Vibes','Pacifico','Lobster','Fredoka','Baloo 2','Quicksand','Nunito','Poppins','Montserrat','Jost','Josefin Sans','Raleway','Inter','Lato','Outfit','Work Sans'].map(f=>[f,f||'Default']);
 const O=[['hero','Top of the Home Page',[['','Default'],['mosaic','Photo Collage'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Photo Behind'],['center','Words Centered'],['text','Words Only'],['fullscreen','Full-Screen Photo'],['slide','Photo Slideshow'],['split','Split Screen'],['arch','Arch Window'],['circle','Circle Photo'],['card','Photo with Card'],['strip','Photo Strip'],['boxed','Centered Box']]],
  ['head','Header',[['','Default'],['center','Name Centered'],['bold','Colored Bar'],['menu','Menu Button Only'],['logo','Big Logo'],['stack','Big Logo on Top'],['split','Logo in the Middle'],['banner','Logo Banner'],['float','Floating Bar'],['badge','Logo Badge']]],['hf','Heading Font',FN],['bf','Text Font',FN],
@@ -143,6 +144,6 @@ oDraw();show(cur);
 </script>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-appnav.js?v=5" data-active="website"></script>
-<script src="assets/dcb-site.js?v=m172" defer></script>
+<script src="assets/dcb-site.js?v=m173" defer></script>
 </body>
 </html>
