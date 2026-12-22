@@ -266,6 +266,16 @@ export async function onRequest({ request, next, env }) {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     return (/^[a-z0-9-]{2,60}$/.test(slug) && await shareImg(slug)) || new Response('Not found', { status: 404 });
   }
+  // Short website links (card afdc4e34): /s/<name> goes straight to the website and keeps ?v=gallery and the rest, so the short
+  // address that site.html puts back in the browser opens the same page when reloaded. Functions win over the old 302 in _redirects.
+  {
+    const sm = /^\/s\/([A-Za-z0-9-]{2,60})\/?$/.exec(path);
+    if (sm && (request.method === 'GET' || request.method === 'HEAD')) {
+      const q = new URLSearchParams(url.search); q.delete('shop');
+      const t = q.toString();
+      return new Response(null, { status: 302, headers: { Location: '/site?shop=' + sm[1].toLowerCase() + (t ? '&' + t : ''), 'Cache-Control': 'no-cache' } });
+    }
+  }
   if (/^\/site(\.html)?\/?$/i.test(path) && request.method === 'GET') {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(slug)) {

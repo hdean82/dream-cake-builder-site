@@ -10,6 +10,25 @@
 <!-- Artists pick their own colors: phones in dark mode must not recolor them (Dec 22). -->
 <meta name="color-scheme" content="only light">
 <link rel="icon" href="/lilac/assets/favicon.svg">
+<script>/* From the first moment (card afdc4e34): the bakery's own name, colors and fonts from a tiny hint saved in this browser on the last visit (dcb-sh),
+   and on our own site the short /s/<name> address stays in the browser (functions/_middleware.js answers /s/<name>?v=... with the same page). */
+(function(){try{
+var L=location,q=new URLSearchParams(L.search),R=document.documentElement,ours=/(^|\.)dreamcakebuilder\.com$|\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(L.hostname),
+ m=/^\/s\/([a-z0-9-]{2,60})\/?$/i.exec(L.pathname),slug=String((m&&m[1])||q.get('shop')||'').trim().toLowerCase(),dm={},
+ cl=function(v){return String(v||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,12)};
+if(ours&&!/^[a-z0-9-]{2,60}$/.test(slug))return;
+if(ours&&slug==='demo')try{dm=JSON.parse(sessionStorage.getItem('dcb-demo')||'{}')||{}}catch(e){}
+var k=(ours?slug:'h:'+L.hostname)+'|'+cl(q.get('tpl')||dm.tpl)+'|'+String(q.get('o')||'').slice(0,300),all={};window.dcbHintKey=k;
+try{all=JSON.parse(localStorage.getItem('dcb-sh')||'{}')||{}}catch(e){}
+var h=all[k]||{},col=/^(#[0-9a-f]{3,8}|(rgba?|color)\([a-z0-9 .,%\/-]{3,80}\))$/i,fam=/^[A-Za-z0-9 ]{1,40}$/,t=document.title,i=t.indexOf(' \u00b7 '),
+ n=i>0?t.slice(0,i):typeof h.n==='string'?h.n.slice(0,80):'';
+if(!n&&slug==='demo'&&ours)n=String(q.get('name')||dm.name||'').replace(/[<>"]/g,'').slice(0,40)||'Sugar & Bloom Cakery';
+if(n){window.dcbHintName=n;if(t==='Custom Cakes')document.title=n}
+if(col.test(h.bg||''))R.style.setProperty('--ph-bg',h.bg);if(col.test(h.ink||''))R.style.setProperty('--ph-ink',h.ink);if(col.test(h.ac||''))R.style.setProperty('--ph-ac',h.ac);
+if(fam.test(h.hf||''))R.style.setProperty('--ph-hf','"'+h.hf+'"');
+if(/^https:\/\/fonts\.googleapis\.com\/css2\?[A-Za-z0-9+&=:;@.,%_~-]{1,400}$/.test(h.fu||'')){var l=document.createElement('link');l.rel='stylesheet';l.href=h.fu;document.head.appendChild(l)}
+if(/(^|\.)dreamcakebuilder\.com$|\.pages\.dev$/.test(L.hostname)&&!m&&window.top===window&&/^\/site(\.html)?\/?$/.test(L.pathname)&&!q.has('draft')){q.delete('shop');var r=q.toString();history.replaceState(history.state,'','/s/'+slug+(r?'?'+r:'')+L.hash)}
+}catch(e){}})()</script>
 <link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co" crossorigin>
 <link rel="preconnect" href="https://www.dreamcakebuilder.com">
 <script>/* Order page: start fetching the order form while the website itself loads. */(function(){try{var q=new URLSearchParams(location.search);if(q.get("v")!=="order")return;var H=/(^|\.)dreamcakebuilder\.com$/.test(location.hostname)?"":"https://www.dreamcakebuilder.com",a=function(r,h,x){var l=document.createElement("link");l.rel=r;l.href=h;if(x)l.as=x;if(x&&H)l.crossOrigin="anonymous";document.head.appendChild(l)};a("preload",H+"/embed.js","script");a("prefetch",H+"/request.html")}catch(e){}})()</script>
@@ -558,6 +577,12 @@ html.bar-hfont .annbar .annt{font-family:var(--hfont);font-size:1.12em;letter-sp
  .aimg,.oimg{margin-left:auto;margin-right:auto}
  html.ap-frame .aimg::after,html.ap-frame .oimg::after{inset:12px -10px -12px 10px}
  html.hp-frame .mosaic button::after{inset:12px -10px -12px 10px}}.sbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;padding:0;margin:16px 0 0}.sbtns a{display:inline-flex;align-items:center;min-height:42px;padding:9px 18px;border:1.5px solid var(--accent);border-radius:var(--rs);color:var(--actx);text-decoration:none;font-weight:600;font-size:14.5px}.sbtns a:hover{background:var(--accent);color:var(--btnink)}html.ga-natural .grid .cake img{min-height:60px;background:var(--band)}
+/* While the website loads (card afdc4e34): the bakery's name in its own heading font and colors, from the hint saved on the last visit. */
+.ldg{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 20px;text-align:center}
+.ldg-n{margin:0;max-width:16em;overflow-wrap:anywhere;font:500 clamp(26px,6vw,44px)/1.15 var(--ph-hf,var(--hfont));color:var(--ph-ink,var(--ink))}.ldg-n:empty{display:none}
+.ldg-d{display:flex;gap:7px}.ldg-d i{width:7px;height:7px;border-radius:50%;background:var(--ph-ac,var(--accent));opacity:.25;animation:ldgp 1.2s ease-in-out infinite}.ldg-d i:nth-child(2){animation-delay:.15s}.ldg-d i:nth-child(3){animation-delay:.3s}
+@keyframes ldgp{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.ldg-d i{animation:none;opacity:.6}}
+html:has(#app>.ldg),html:has(#app>.ldg) body{background:var(--ph-bg,var(--bg))}
 </style>
 <style id="sig">
 /* SIG-BEGIN: per-template signatures (Dec 17). Edit tools/sig/*.css then run tools/sig/build.py */
@@ -2894,7 +2919,8 @@ html.dh .dh-rm .btns{justify-content:center}@media (min-width:700px){html.dh .dh
 </style>
 </head>
 <body>
-<div id="app"><div class="msg" style="margin-top:0;padding-top:80px"><p class="muted">Loading…</p></div></div>
+<div id="app"><div class="ldg" role="status" aria-label="Loading"><p class="ldg-n" id="ldgN"></p><span class="ldg-d" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+<script>try{document.getElementById('ldgN').textContent=window.dcbHintName||''}catch(e){}</script>
 <div class="lb" id="lb" role="dialog" aria-label="Larger photo"><button type="button" class="lbb" id="lbX"><span aria-hidden="true">✕</span> Close</button><img id="lbImg" alt=""><button type="button" id="lbV"><small>For Grown-Up Celebrations</small><b>Tap to View This Cake</b></button><div class="cap" id="lbCap"></div><p class="lbc" id="lbC" aria-live="polite"></p><div class="nav"><button type="button" id="lbP" aria-label="Previous photo">← Previous</button><a id="lbO" href="#" hidden>Order Something Like This</a><button type="button" id="lbN" aria-label="Next photo">Next →</button></div></div>
 <script>
 {
@@ -2938,7 +2964,11 @@ const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 const TPLQ=(new URLSearchParams(location.search).get('tpl')||'').replace(/[^a-z]/g,'').slice(0,12);
 // Template viewer (site-templates.html): ?tpl shows a template, o= tries other choices with it, own=1 keeps the artist's own colors and fonts.
 const OPTQ=TPLQ?(new URLSearchParams(location.search).get('o')||'').replace(/[^A-Za-z0-9:~# ]/g,'').slice(0,300):'',OWNQ=TPLQ&&new URLSearchParams(location.search).get('own')==='1';
-const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);if(OPTQ)s.set('o',OPTQ);if(OWNQ)s.set('own','1');if(DRAFT)s.set('draft','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):'?'+t};
+const SITEP=!OWN&&/^\/s\//.test(location.pathname)?'/site':'';
+const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(TPLQ)s.set('tpl',TPLQ);if(OPTQ)s.set('o',OPTQ);if(OWNQ)s.set('own','1');if(DRAFT)s.set('draft','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):SITEP+'?'+t};
+// Short address (card afdc4e34): the head script shows /s/<name> in the browser, so links go straight to /site (no extra hop) and
+// in-page address changes keep the short form.
+const short=u=>{if(!SITEP)return u;const p=new URLSearchParams(String(u).split('?')[1]||'');p.delete('shop');const t=p.toString();return '/s/'+slug+(t?'?'+t:'')};
 // No website to show (wrong or unpublished link): the same plain Page Not Found look as 404.html, in our usual fonts, never a link to Dream Cake Builder (card d735c696).
 // guess = a published website with a close name ({slug, business}) for "Did you mean".
 // known = a real bakery (own address, or an unpublished one we found): Find My Cake Orders then goes to that bakery (?s=).
@@ -2995,13 +3025,14 @@ const PRESET={
 // Where each template puts its photos when the artist has not picked an arrangement.
 const HERO_OF={boutique:'center',classic:'mosaic',editorial:'mosaic',soft:'mosaic',modern:'center',whimsy:'mosaic',rustic:'right',minimal:'text',luxe:'fullscreen',pastel:'mosaic',garden:'arch',coastal:'split',retro:'card',parisian:'boxed',bubblegum:'circle',cocoa:'right',berry:'left',citrus:'strip',marble:'right',vintage:'mosaic',gingham:'mosaic',candy:'mosaic',sunburst:'mosaic',atelier:'mosaic',hearth:'mosaic',mocha:'mosaic',midnight:'mosaic',lavender:'mosaic',farmhouse:'mosaic',linen:'mosaic',painted:'mosaic',patisserie:'mosaic',whipped:'mosaic',dollhouse:'mosaic'};
 // Each template's own header (he), gallery (ga), hero photo shape (hp) and artist photo shape (ap). The artist's own picks win. Editorial keeps the standard header.
+let FONTP=null,FONTS=[],FONTU='';
 const TSIG={boutique:{hp:'arch',ap:'arch',ga:'square',he:'center'},classic:{},editorial:{ga:'natural'},soft:{},modern:{ga:'tight',he:'bold'},whimsy:{hp:'polaroid',ap:'polaroid',ga:'square'},rustic:{hp:'stack',ap:'stack',ga:'natural'},minimal:{ga:'tight',he:'menu'},luxe:{ga:'featured',he:'float'},pastel:{hp:'blob',ap:'blob',ga:'square'},garden:{ap:'arch',ga:'natural',he:'split'},coastal:{ga:'large'},retro:{ga:'square',he:'banner'},parisian:{ap:'frame',ga:'natural',he:'stack'},bubblegum:{ap:'blob',ga:'square',he:'float'},cocoa:{ga:'large'},berry:{hp:'blob',ap:'blob',ga:'square'},citrus:{ga:'featured'},marble:{hp:'frame',ap:'frame',ga:'square',he:'split'},vintage:{hp:'polaroid',ap:'polaroid',ga:'square',he:'badge'},gingham:{},candy:{},sunburst:{},hearth:{},mocha:{},midnight:{},lavender:{},farmhouse:{he:'split'},linen:{},painted:{},patisserie:{},whipped:{},dollhouse:{he:'split'}};
 function look(L,P,O){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'',font=v=>/^[A-Za-z0-9 ]{1,40}$/.test(v||'')?v:'';
  if(P)L={font:P.font,hfont:P.hfont,accent:P.accent,ink:P.ink,bg:P.bg,btnStyle:P.btn||'solid',corner:'x'};
  let f=font(L.font)||'Inter',hf=L.hfont&&L.hfont!=='same'?font(L.hfont)||f:f;const sf=P&&font(P.sf)||'';
  // Fonts picked for the website itself (Orders > Your Website > Fonts and Arrangement) win over the template.
  if(O&&font(O.font))f=O.font;if(O&&font(O.hfont))hf=O.hfont;
- const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+[...new Set([f,hf,sf].filter(Boolean))].map(x=>'family='+encodeURIComponent(x).replace(/%20/g,'+')+(x==='Bodoni Moda'?':opsz,wght@6..96,400..700':x==='Elsie'?':wght@400;900':':wght@400;500;600;700')).join('&')+'&display=swap';document.head.appendChild(ln);if(hf==='Rosarivo'){const l2=ln.cloneNode();l2.href='https://fonts.googleapis.com/css2?family=Rosarivo:ital@1&display=swap';document.head.appendChild(l2)}
+ const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+[...new Set([f,hf,sf].filter(Boolean))].map(x=>'family='+encodeURIComponent(x).replace(/%20/g,'+')+(x==='Bodoni Moda'?':opsz,wght@6..96,400..700':x==='Elsie'?':wght@400;900':':wght@400;500;600;700')).join('&')+'&display=swap';document.head.appendChild(ln);FONTP=new Promise(r=>{ln.onload=ln.onerror=r});FONTS=[...new Set([f,hf])];FONTU=ln.href;if(hf==='Rosarivo'){const l2=ln.cloneNode();l2.href='https://fonts.googleapis.com/css2?family=Rosarivo:ital@1&display=swap';document.head.appendChild(l2)}
  R.style.setProperty('--font',`"${f}",system-ui,sans-serif`);R.style.setProperty('--sfont',sf?`"${sf}",cursive`:'var(--hfont)');R.style.setProperty('--hfont',`"${hf}",Georgia,serif`);
  if(hex(L.accent))R.style.setProperty('--accent',L.accent);if(hex(L.ink))R.style.setProperty('--ink',L.ink);if(hex(L.bg))R.style.setProperty('--bg',L.bg);
  R.style.setProperty('--r',P?P.r:L.corner==='square'?'0px':L.corner==='pill'?'18px':'10px');
@@ -3177,7 +3208,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const pg=pgN>=1&&pages[pgN-1]?pages[pgN-1]:null;
  if(pg)v='';else if(!VIEWS[v])v='';
  if(NF)v='nf';
- if(oldP&&!NF)try{history.replaceState(null,'',pg?href({page:pgN}):href({v,cat:v==='gallery'?cat0:''}))}catch{}
+ if(oldP&&!NF)try{history.replaceState(null,'',short(pg?href({page:pgN}):href({v,cat:v==='gallery'?cat0:''})))}catch{}
 
  const infoDef=showContact?'Contact':pols.length||payLines.length?'Policies':'Find Us';
  const fvHref=fpI>=0?href({page:fpI+1}):href({v:'flavors'});
@@ -3736,6 +3767,8 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
 
  const signup=!hide('signup')&&v!=='order'?`<section class="signup"><div class="wrap"><div><p class="eyebrow">Get First Dibs</p><h2>Be the First to Know</h2><p class="muted">Holiday dates, pre-orders and new treats, straight to your inbox.</p></div><form id="suF" novalidate><input id="suN" type="text" autocomplete="given-name" placeholder="First Name" maxlength="60" aria-label="First Name"><input id="suE" type="email" autocomplete="email" placeholder="Email" maxlength="200" aria-label="Email" required><button class="btn" type="submit">Sign Me Up</button><p id="suM" role="status" aria-live="polite"></p></form></div></section>`:'';
  const bcT=t=>BC?t.replaceAll('>'+WD('Request a Cake')+'<','>'+WD('Order a Cake')+'<').replace('>Be the First to Know<','>'+WD('First dibs on holiday cakes')+'<'):DH?t.replaceAll('>'+WD('Request a Cake')+'<','>'+WD('Order a Cake')+'<'):t;
+ // Fonts first (card afdc4e34): wait a moment (at most 0.6s) for the website's own fonts, so the words do not flash in a plain font.
+ try{if(FONTP&&document.fonts)await Promise.race([FONTP.then(()=>Promise.all(FONTS.flatMap(x=>['400 1em "'+x+'"','600 1em "'+x+'"']).map(x=>document.fonts.load(x)))),new Promise(r=>setTimeout(r,600))])}catch{}
  app.innerHTML=`${(CM||SDY)&&!pg&&!v&&(AREA||hasGal)?head.replace('<nav class="navl"',()=>AREA?`<span class="fh-c">${esc(AREA)}</span><nav class="navl"`:`<a class="fh-c" href="${href({v:'gallery'})}">${WD('Cakes')}</a><nav class="navl"`):(FH||GD||PW||WH)&&!pg&&!v&&hasGal?head.replace('<nav class="navl"',()=>`<a class="fh-c" href="${href({v:'gallery'})}">${WD('Cakes')}</a><nav class="navl"`):bcT(head)}<main id="top">${bcT(body)}</main>${bcT(signup)}${HZ||FH||BC?bcT(foot).replace('<footer class="foot">',()=>`${FH?'<div class="fh-tw"></div>':''}<footer class="foot"><div class="${FH||BC?'fh-name':'hz-big'}">${esc(name)}</div>`):WH?foot.replace('<footer class="foot">',()=>`<footer class="foot"><div class="wh-fn wh-f${name.length>24?' lg':''}" aria-hidden="true">${String(name).split(/[’']/).map(esc).join('<i class="ap">’</i>')}</div>`):PW?foot.replace('<footer class="foot">',()=>`<footer class="foot"><div class="pw-aw" aria-hidden="true"></div><div class="pw-fn pw-gold" aria-hidden="true">${esc(name)}</div>`):CM||SDY||DH?bcT(foot).replace('<footer class="foot">',()=>`<footer class="foot"><div class="${CM?'cm-fn cm-f':SDY?'sd-fn sd-f':'dh-fn'}" aria-hidden="true">${esc(name)}</div>`):foot}${(MZ||NB||HZ||FH||BC||GD||PW||WH||CM||SDY||DH)&&S.accepting&&v!=='order'?`<a class="mbar" href="${orderHref}">${HZ?WD('<span>Got a date?</span><i>Request a Cake</i>'):BC||DH?WD('Order a Cake'):WD('Request a Cake')}</a>`:''}`;
  if((BC||GD||PW||WH||CM||SDY||DH)&&!v&&!pg&&typeof bcRun==='function')bcRun();
  // Whipped: wherever two sections of different colors meet, whipped cream in the lower one's color is piped over the seam.
@@ -3966,7 +3999,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
  {const f=$('suF');if(f)f.addEventListener('submit',async e=>{e.preventDefault();const em=$('suE').value.trim(),m=$('suM');if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){m.textContent='Type a valid email.';$('suE').focus();return}
   const ok=await rpc('shop_site_signup',{p_slug:slug,p_email:em,p_first:$('suN').value.trim()});m.textContent=ok?'You’re on the list! Thank you.':'Something went wrong. Please try again.';if(ok){f.reset();hit(['v:signup'])}})}
  // For Google: who this business is (schema.org), and a description for each page.
- {const ld={'@context':'https://schema.org','@type':'Bakery',name,url:(OWN?location.origin:location.origin+location.pathname+'?shop='+slug),description:String(C.intro||C.tagline||WD('Custom cakes')).slice(0,300),...(AREA?{areaServed:AREA}:{}),image:(OWN?location.origin+'/share.jpg':location.origin+'/share-img?shop='+slug),...(C.iconImg?{logo:(OWN?location.origin+'/favicon.png':location.origin+'/site-icon?shop='+slug)}:{}),...(phone&&!hide('contact')?{telephone:phone}:{}),...(mailOk&&!hide('contact')?{email}:{}),...(SOC.length?{sameAs:SOC.map(([k])=>C.social[k])}:{}),...(fullDates?{}:{})};
+ {const ld={'@context':'https://schema.org','@type':'Bakery',name,url:(OWN?location.origin:location.origin+'/s/'+slug),description:String(C.intro||C.tagline||WD('Custom cakes')).slice(0,300),...(AREA?{areaServed:AREA}:{}),image:(OWN?location.origin+'/share.jpg':location.origin+'/share-img?shop='+slug),...(C.iconImg?{logo:(OWN?location.origin+'/favicon.png':location.origin+'/site-icon?shop='+slug)}:{}),...(phone&&!hide('contact')?{telephone:phone}:{}),...(mailOk&&!hide('contact')?{email}:{}),...(SOC.length?{sameAs:SOC.map(([k])=>C.social[k])}:{}),...(fullDates?{}:{})};
   const sc=document.createElement('script');sc.type='application/ld+json';sc.textContent=JSON.stringify(ld);document.head.appendChild(sc);
   const md=document.querySelector('meta[name=description]');if(md){const t=(pg?pg.t:document.title.split(' · ')[0])+' · '+String(C.intro||C.tagline||WD('Custom cakes by ')+name);md.content=t.slice(0,160)}}
 
@@ -4115,7 +4148,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
   const printAll=()=>print();
   box.addEventListener('click',e=>{if(e.target.closest('[data-gprint]')){printAll();return}if(e.target.id==='gPortion'){G0.small=!G0.small;paint()}});
   box.addEventListener('change',e=>{if(e.target.id==='gShape'){G0.shape=e.target.value;paint()}if(e.target.id==='gSheet'){G0.sheet=e.target.value;paint()}});
-  tabs.forEach(b=>b.addEventListener('click',()=>{G0.kind=b.dataset.guide;G0.step=0;paint();try{history.replaceState(null,'',href({v:'guides',guide:G0.kind==='cutting'?'':G0.kind}))}catch{}}));
+  tabs.forEach(b=>b.addEventListener('click',()=>{G0.kind=b.dataset.guide;G0.step=0;paint();try{history.replaceState(null,'',short(href({v:'guides',guide:G0.kind==='cutting'?'':G0.kind})))}catch{}}));
   paint()}
  // Open Dates: three months of the artist's calendar; open days start the order form on that date.
  if(v==='dates'){const box=$('cals');let h='';for(let k=0;k<3;k++){const f=new Date(today.getFullYear(),today.getMonth()+k,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
@@ -4253,8 +4286,8 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
   lb.addEventListener('touchend',e=>{if(!t0||e.touches.length)return;const c=e.changedTouches[0],x=c.clientX-t0[0],y=c.clientY-t0[1];t0=null;if(open<0||$('lbN').hidden||Math.abs(x)<50||Math.abs(x)<1.5*Math.abs(y)||(window.visualViewport&&visualViewport.scale>1.05))return;$(x<0?'lbN':'lbP').click()},{passive:true})}
  document.addEventListener('click',async e=>{{const gx=e.target.closest('[data-gx]');if(gx){const k=gx.dataset.gx;if(k==='retry'){if(lib)libLoad(true);else location.reload();return}
   if(k==='q'){const qi=$('gq');if(qi){qi.value='';document.querySelector('.gqx').hidden=true}LB.q=''}else if(lib)LB.cat='';else filt='';
-  if(lib){searchCounts();libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{shown=12;draw()}return}}
-  const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true);try{history.replaceState(null,'',href({v:'gallery',cat:LB.cat}))}catch{}}else{filt=f.dataset.f;shown=12;draw()}return}
+  if(lib){searchCounts();libLoad(true);try{history.replaceState(null,'',short(href({v:'gallery',cat:LB.cat})))}catch{}}else{shown=12;draw()}return}}
+  const f=e.target.closest('.fbtn');if(f){if(lib){LB.cat=f.dataset.f;libLoad(true);try{history.replaceState(null,'',short(href({v:'gallery',cat:LB.cat})))}catch{}}else{filt=f.dataset.f;shown=12;draw()}return}
   if(e.target.id==='more'){if(lib){e.target.disabled=true;await libLoad(false);e.target.disabled=false}else{shown+=12;draw()}return}
   const z=e.target.closest('[data-i]');if(z){from=z;ONE=null;show(+z.dataset.i);return}
   const one=e.target.closest('[data-one]');if(one){from=one;showOne(one.dataset.one,'',true);return}
@@ -4267,6 +4300,9 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
   // Tab stays inside an open photo or an open menu.
   if(e.key==='Tab'){const bx=lb.classList.contains('on')?lb:dr.classList.contains('on')?dr:null;if(bx){const F=[...bx.querySelectorAll('a[href],button')].filter(x=>x.getClientRects().length),a=F[0],z=F[F.length-1],c=document.activeElement;if(a&&(!bx.contains(c)||(e.shiftKey?c===a:c===z))){e.preventDefault();(e.shiftKey?z:a).focus()}}}
   if(lb.classList.contains('on')&&open>=0){if(e.key==='ArrowLeft')show(open-1);if(e.key==='ArrowRight')$('lbN').click()}});
+ // Remember this bakery's name, colors and fonts in this browser, so the next page shows them while it loads (card afdc4e34). Never from an unsaved preview.
+ if(!DRAFT&&!NF)try{const k=window.dcbHintKey;if(k){const pr=document.createElement('i');pr.style.cssText='display:none;color:var(--actx);background-color:var(--bg);border-color:var(--ink)';document.body.appendChild(pr);const cs=getComputedStyle(pr),all=JSON.parse(localStorage.getItem('dcb-sh')||'{}')||{};
+  all[k]={n:String(name).slice(0,80),bg:cs.backgroundColor,ink:cs.borderTopColor,ac:cs.color,hf:FONTS[1]||FONTS[0]||'',fu:FONTU,t:Date.now()};pr.remove();localStorage.setItem('dcb-sh',JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,30))))}}catch{}
 })();
 
 
