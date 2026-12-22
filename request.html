@@ -324,18 +324,20 @@ const PKURL={};async function pkgImgs(){let els=[...document.querySelectorAll('[
   Object.assign(PKURL,u);els.forEach(e=>{if(u[e.dataset.pkimg])e.src=u[e.dataset.pkimg];else (e.closest('.showcase')?e:e.parentElement).remove()});sizeUp()}catch{}}
 // Keep what the customer typed if they leave and come back (this device only; cleared once sent).
 const DKEY=()=>'dcb-req-draft:'+slug;
+// LINKD: the &date= from a website link that this draft has already used, so a new link date wins but the same link never undoes a change made in the form.
+let LINKD='';
 function draftKey(el){return el.id?'#'+el.id:el.name?'@'+el.name+'='+el.value:''}
 function draftSave(){if(PREVIEW)return;const f=$('rf');if(!f)return;const o={};let any=false;
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
- try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length})):localStorage.removeItem(DKEY())}catch{}}
-function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
- if(d&&d.o&&Date.now()-d.t<30*864e5){const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
+ try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD})):localStorage.removeItem(DKEY())}catch{}}
+function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;LINKD='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
+ if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
   const pt=$('q-f_ptime');if(pt){ptUpdate();put(pt);ptChipsDraw()}
   if(Object.keys(d.o).length>1){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time.'+(d.n?' Please add your photo'+(d.n===1?'':'s')+' again.':'')+' <button type="button" class="linkish" id="draftClear">Start over</button>';f.prepend(n);
-   $('draftClear').onclick=()=>{try{localStorage.removeItem(DKEY())}catch{};form()}}}
+   $('draftClear').onclick=()=>{WAIT=false;try{localStorage.removeItem(DKEY())}catch{};form()}}}
  let tm;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)});f.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)})}
 const t12s=t=>{const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 function slotTimes(from,to,step){const st=Math.max(15,+step||60),toM=v=>{const[h,m]=String(v||'').split(':').map(Number);return h*60+(m||0)};const out=[];for(let m=toM(from);m+st<=toM(to)+0.1&&out.length<48;m+=st)out.push(t12s(`${Math.floor(m/60)}:${m%60}`));return out}
@@ -394,6 +396,8 @@ function mnuSet(k,j){const c=F()||{},h=$('q-f_menu');document.querySelectorAll('
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mz]');if(!b)return;e.preventDefault();const[k,j]=b.dataset.mz.split(':').map(Number);mnuSet(k,j)});
 function backLinks(){const k=slug.replace(/[^a-z0-9-]/g,''),f=(params.get('form')||'').replace(/[^a-z0-9-]/g,'').slice(0,30);if(!k||k==='demo')return;document.querySelectorAll('.brandline a,.site-foot a,#app a[href^="index.html"]').forEach(a=>{const h=a.getAttribute('href');if(!h||/[?#]|^mailto/.test(h))return;a.setAttribute('href',h+'?from='+k+(f?'/'+f:''))})}
 function sizeUp(){backLinks();if(EMBED&&parent!==window)requestAnimationFrame(()=>{const w=document.querySelector('.req-wrap')||document.getElementById('app'),h=w?Math.ceil(w.getBoundingClientRect().bottom+scrollY+24):document.documentElement.scrollHeight;parent.postMessage({type:'dcb-form-height',h},'*')});if(PREVIEW&&parent!==window)requestAnimationFrame(()=>{const w=document.querySelector('.req-wrap')||document.getElementById('app');if(!w)return;const h=Math.ceil(w.getBoundingClientRect().bottom+scrollY+12);try{parent.postMessage({type:'dcb-pv-height',h},location.origin)}catch(e){}})}
+// Inside a website the frame is as tall as the form says, so say it again whenever the form's height changes (reviews, fonts, pictures).
+if(EMBED&&parent!==window&&window.ResizeObserver){const w=document.querySelector('.req-wrap')||document.getElementById('app');if(w)new ResizeObserver(()=>sizeUp()).observe(w)}
 if(PREVIEW&&window.ResizeObserver)new ResizeObserver(()=>sizeUp()).observe(document.documentElement);
 // A link from the artist's website menu (…&menu=<id>) arrives with that menu item already picked.
 const wantMenu=(params.get('menu')||'').slice(0,80);
@@ -404,7 +408,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t.name==='mnu'){mnuSe
 const isFull=d=>!!d&&(info.full_dates||[]).includes(d);
 let WAIT=false;
 function dateNote(){const d=$('f-date')&&$('f-date').value,n=$('dmsg');if(!n)return;WAIT=false;if(isFull(d)){n.innerHTML='That date is fully booked. Pick another date, or <button type="button" class="linkish" id="waitBtn">join the waitlist for it</button>.';n.style.color='var(--rose-ink)'}else{n.textContent='';n.style.color=''}}
-document.addEventListener('click',e=>{if(e.target.id!=='waitBtn')return;WAIT=true;const n=$('dmsg');n.textContent='You\'re asking to join the waitlist for this date. Send your request and we\'ll contact you if a spot opens.';n.style.color='var(--ink)'});
+function waitOn(){WAIT=true;const n=$('dmsg');if(!n)return;n.textContent='You\'re asking to join the waitlist for this date. Send your request and we\'ll contact you if a spot opens.';n.style.color='var(--ink)'}
+document.addEventListener('click',e=>{if(e.target.id==='waitBtn')waitOn()});
 document.addEventListener('input',e=>{if(e.target.id==='f-date'){dateNote();ptUpdate()}});document.addEventListener('change',e=>{if(e.target.id==='f-date')ptUpdate()});
 // Big photos take a few seconds to get ready on a phone. They show as waiting tiles, and Send waits for them, so none is left behind.
 let PBUSY=0,PJOB=Promise.resolve();
@@ -609,8 +614,16 @@ function pkDayText(){const d=pkDays();if(!d)return'';const on=DAYN.filter((_,i)=
 function calInit(){const inp=$('f-date');if(!inp||$('cal'))return;inp.classList.add('calhid');inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');
  inp.insertAdjacentHTML('afterend','<div class="cal" id="cal" tabindex="-1"></div>');{const fd=inp.closest('.field');if(fd)fd.classList.add('calfield')}calM=(inp.value||leadMin()).slice(0,7);calDraw();
  inp.addEventListener('input',()=>{if(inp.value)calM=inp.value.slice(0,7);calDraw()});
- // &date=YYYY-MM-DD (from a website's Open Dates calendar) picks that date when it can be ordered.
- const wd=((typeof params!=='undefined'&&params.get('date'))||'').match(/^\d{4}-\d{2}-\d{2}$/);if(wd&&!inp.value&&wd[0]>=leadMin()&&!isFull(wd[0])){inp.value=wd[0];inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}
+ linkDate(inp)}
+// &date=YYYY-MM-DD (from a website's date box or Open Dates calendar) picks that date. It beats a date kept from last time, and says so.
+// A booked day opens with the waitlist on. A day that can't be ordered at all is never picked.
+const dayTxt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+function linkDate(inp){const wd=((params.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/)||[])[0];if(!wd||PREVIEW)return;const rt=new Date(wd+'T12:00Z');if(isNaN(rt)||rt.toISOString().slice(0,10)!==wd)return;const was=inp.value;
+ if(was&&(was===wd||LINKD===wd)){LINKD=wd;if(was===wd&&isFull(wd))waitOn();draftSave();return}
+ const n=$('dmsg'),dn=document.querySelector('.draftnote'),tell=t=>{if(n&&!isFull(inp.value))n.textContent=t;if(dn){const b=document.createElement('b');b.textContent=' '+t;dn.append(b);inp.addEventListener('input',()=>b.remove(),{once:true})}};
+ if(wd<leadMin()){if(was>=leadMin())tell(`${dayTxt(wd)} can't be ordered, so your date is still ${dayTxt(was)}.`);return}
+ LINKD=wd;inp.value=wd;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));if(isFull(wd))waitOn();
+ if(was)tell(`Your date is now ${dayTxt(wd)}, not ${dayTxt(was)}.`)}
 function calDraw(){const box=$('cal'),inp=$('f-date');if(!box||!inp)return;const[y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1),n=new Date(y,m,0).getDate(),min=leadMin(),sel=inp.value,now=new Date(),thisM=now.getFullYear()+'-'+p2(now.getMonth()+1);
  let h=`<div class="calh"><button type="button" data-cm="-1" aria-label="Previous month"${calM<=thisM?' disabled':''}>‹</button><b>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</b><button type="button" data-cm="1" aria-label="Next month">›</button></div><div class="calg">${['S','M','T','W','T','F','S'].map(d=>`<span class="cdow" aria-hidden="true">${d}</span>`).join('')}`;
  for(let i=0;i<first.getDay();i++)h+='<span></span>';
@@ -662,8 +675,8 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   rpc('shop_reviews_public',{p_slug:slug}).then(r=>r.ok?r.json():null).then(j=>{const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(!R.length||!app.querySelector('#rf'))return;
    const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.filter(x=>+x.rating>=4&&x.body).slice(0,2);
    const d=document.createElement('div');d.className='rvs';d.innerHTML=`<p class="rvsum"><span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}</p>${top.map(x=>`<blockquote>“${esc(String(x.body).length>140?String(x.body).slice(0,137).trim()+'…':x.body)}”<cite>${esc(x.name||'')}</cite></blockquote>`).join('')}`;
-   const t=app.querySelector('.rtop');(t&&!t.hidden?t:app.querySelector('#rf')).insertAdjacentElement(t&&!t.hidden?'afterend':'beforebegin',d)}).catch(()=>{});
-  if(info.portfolio){const n=document.createElement('p');n.className='fine';n.style.margin='0 0 8px';n.innerHTML=`Looking for ideas? <a href="portfolio.html?shop=${encodeURIComponent(slug)}">See ${esc(info.business)}'s cakes</a>`;const a=app.querySelector('.lead'),rf=app.querySelector('#rf');if(a)a.after(n);else if(rf)rf.before(n)}
+   const t=app.querySelector('.rtop');(t&&!t.hidden?t:app.querySelector('#rf')).insertAdjacentElement(t&&!t.hidden?'afterend':'beforebegin',d);sizeUp()}).catch(()=>{});
+  if(info.portfolio){const n=document.createElement('p');n.className='fine';n.style.margin='0 0 8px';n.innerHTML=`Looking for ideas? <a href="portfolio.html?shop=${encodeURIComponent(slug)}">See ${esc(info.business)}'s cakes</a>`;const a=app.querySelector('.lead'),rf=app.querySelector('#rf');if(a)a.after(n);else if(rf)rf.before(n);sizeUp()}
  }catch{closed('We couldn’t load the order form','Please check your connection and try again.',true)}
 })();
 }
