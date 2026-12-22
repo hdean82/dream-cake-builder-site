@@ -10,7 +10,7 @@
   var base = me.src.replace(/\/embed\.js.*$/, "");
   var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + (date ? "&date=" + date[0] : "") + "&embed=1";
   var SB = "https://gcorvodfcxhumesttwvj.supabase.co", KEY = "sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb";
-  function frame(minH) { var f = document.createElement("iframe"); f.src = src; f.title = "Cake order form"; f.setAttribute("loading", "lazy"); f.style.cssText = "width:100%;min-height:" + minH + ";border:0;display:block"; return f; }
+  function frame(minH) { var f = document.createElement("iframe"); f.src = src; f.title = "Order form"; f.setAttribute("loading", "lazy"); f.style.cssText = "width:100%;min-height:" + minH + ";border:0;display:block"; return f; }
   function listen(f, box) {
     function m(e) { if (!e.data || e.source !== f.contentWindow) return; if (e.data.type === "dcb-form-height") f.style.height = e.data.h + "px";
       if (e.data.type === "dcb-form-top") { if (box) box.scrollTop = 0; else { var y = f.getBoundingClientRect().top + window.scrollY - 20; if (y < window.scrollY) window.scrollTo({ top: y, behavior: "smooth" }); } } }

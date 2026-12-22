@@ -37,8 +37,19 @@ const betaUi = `dcb_beta_ui=1; Path=/; Max-Age=${60 * 60 * 24 * 30}; Secure; Sam
 
 // Link previews: when an artist shares their order form (iMessage, Instagram, Facebook), show their shop name instead of ours.
 const SB = 'https://gcorvodfcxhumesttwvj.supabase.co', SBKEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+// What the artist makes (Your Website > What Do You Make?): the word in the page title. Same keys as MK in site.html.
+const MAKE = { cookies: 'Cookies', cupcakes: 'Cupcakes', treats: 'Treats' };
+const makeWord = (m) => (Object.hasOwn(MAKE, String(m)) ? MAKE[m] : 'Cakes');
+const siteDesc = (name, m) => (makeWord(m) === 'Cakes' ? `Custom cakes by ${name}. See the gallery and request your cake.` : `Custom ${makeWord(m).toLowerCase()} by ${name}. See the gallery and send a request.`);
+async function siteMake(slug) {
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/shop_site', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(2500), cf: { cacheTtl: 600, cacheEverything: true } });
+    const j = r.ok ? await r.json() : null; return (j && j.site && j.site.make) || '';
+  } catch { return ''; }
+}
 async function shopPreview(slug, kind) {
   try {
+    const mk = kind === 'site' ? siteMake(slug) : '';
     const r = await fetch(SB + '/rest/v1/rpc/shop_form_info', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(2500), cf: { cacheTtl: 600, cacheEverything: true } });
     if (!r.ok) return null;
     const i = await r.json(); if (!i || typeof i.business !== 'string' || !i.business.trim()) return null;
@@ -46,7 +57,7 @@ async function shopPreview(slug, kind) {
     const desc = String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || `Tell ${name} about your celebration and request a custom cake.`;
     const img = /^https:\/\//.test(f.logo || '') ? f.logo : '';
     if (kind === 'portfolio') return { title: `${name} · Cake gallery`, desc: `See cakes by ${name} and request your own.`, img };
-    if (kind === 'site') return { title: `${name} · Custom Cakes`, desc: String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || `Custom cakes by ${name}. See the gallery and request your cake.`, img };
+    if (kind === 'site') return { title: `${name} · Custom ${makeWord(await mk)}`, desc: String(f.intro || '').replace(/\s+/g, ' ').trim().slice(0, 180) || siteDesc(name, await mk), img };
     if (kind === 'review') return { title: `Leave a review for ${name}`, desc: `How was your cake? Share a few words with ${name}.`, img };
     return { title: `Order a cake from ${name}`, desc, img };
   } catch { return null; }
@@ -139,7 +150,7 @@ async function artistSite(host, url, request, env, next) {
   if (path === '/sitemap.xml') {
     let site = {};
     try { const r = await fetch(SB + '/rest/v1/rpc/shop_site', { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: shop.slug }), signal: AbortSignal.timeout(4000) }); const j = r.ok ? await r.json() : null; site = (j && j.site) || {}; } catch {}
-    const hid = new Set(Array.isArray(site.hide) ? site.hide : []), urls = ['/'];
+    const hid = new Set([...(Array.isArray(site.hide) ? site.hide : []), ...(makeWord(site.make) === 'Cakes' ? [] : ['guides', 'servings'])]), urls = ['/'];
     const views = [['gallery', 'gallery'], ['flavors', 'flavors'], ['about', 'about'], ['reviews', 'reviews'], ['faq', 'faq'], ['guides', 'guides'], ['dates', 'dates'], ['servings', 'servings'], ['info', 'policies']];
     for (const [v, k] of views) if (!hid.has(k)) urls.push('/?v=' + v);
     (Array.isArray(site.pages) ? site.pages : []).slice(0, 8).forEach((g, i) => { if (g && g.menu !== false) urls.push('/?page=' + (i + 1)); });
@@ -151,8 +162,8 @@ async function artistSite(host, url, request, env, next) {
   const sv = url.searchParams.get('v') || '', pq = /^[1-8]$/.test(url.searchParams.get('page') || '') ? '?page=' + url.searchParams.get('page') : /^(gallery|menu|flavors|about|reviews|faq|info|order|guides|dates|servings|orders|preorder|gifts)$/.test(sv) ? '?v=' + sv : '';
   const res = await env.ASSETS.fetch(new Request(new URL('/site', url), { headers: { Accept: 'text/html' } }));
   if (!res.ok) return plain('This website is taking a moment. Please try again shortly.', 503);
-  const name = String(shop.business || 'Custom Cakes').slice(0, 80), area = String(shop.area || '').trim().slice(0, 60), title = `${name} · Custom Cakes${area ? ' in ' + area : ''}`;
-  const desc = (String(shop.intro || shop.tagline || '').replace(/\s+/g, ' ').trim() || `Custom cakes by ${name}. See the gallery and request your cake.`).slice(0, 180);
+  const name = String(shop.business || 'Custom Cakes').slice(0, 80), area = String(shop.area || '').trim().slice(0, 60), title = `${name} · Custom ${makeWord(shop.make)}${area ? ' in ' + area : ''}`;
+  const desc = (String(shop.intro || shop.tagline || '').replace(/\s+/g, ' ').trim() || siteDesc(name, shop.make)).slice(0, 180);
   const at = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const out = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
