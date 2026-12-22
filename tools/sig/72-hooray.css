@@ -172,3 +172,4 @@ html.hz .stockph{left:50%;translate:-50% 0;bottom:13%;white-space:nowrap;border-
 @media (max-width:340px){html.hz .mbar span{display:none}html.hz .mbar{padding-left:10px}html.hz .mbar i{flex:1;text-align:center}}
 @media (min-width:861px) and (max-width:1000px){html.hz .hz-end{grid-template-columns:minmax(0,1fr) 340px;gap:26px}html.hz .hz-say{gap:20px}}
 @media (prefers-reduced-motion:reduce){html.hz *{transition:none!important;animation:none!important}}
+@media (min-width:600px) and (max-width:860px){html.hz .hz-end h2{padding-bottom:.16em}}

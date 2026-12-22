@@ -183,3 +183,25 @@ html.st-classic .s-about{border-block:3px double var(--accent)}
  html.st-vintage main>.sec{margin:14px 10px}
  html.st-marble main>.sec{padding-block:70px}
 }
+/* Dark headers (Rustic, Retro, Berry): the Menu button and the Cakes / About buttons follow the header color; the white dropdown keeps dark words; the banner header's light menu strip gets dark words. */
+html.st-rustic .top :is(.mbtn,nav .ddb){color:#f3e7d2!important}html.st-rustic .top .mbtn{border-color:#f3e7d266}
+html.st-retro .top :is(.mbtn,nav .ddb),html.st-berry .top :is(.mbtn,nav .ddb){color:#fff!important}html.st-retro .top .mbtn{border-color:#ffffff88}
+html:is(.st-rustic,.st-retro,.st-berry) .top nav:is(nav) .ddm a{color:var(--ink)!important}
+@media (min-width:1100px){html.he-banner:is(.st-rustic,.st-retro,.st-berry) .top nav:is(nav) :is(a,.ddb){color:var(--ink)!important}}
+/* Small words on hot pink. */
+html.st-bubblegum:not(.hr-full) .hero :is(.lead,.eyebrow){color:#3d0c2c}
+html.st-berry:is(.he-banner,.he-float) .top{background:#35122a}
+/* Bold header: the Close button inside the phone menu sits on the page color, not on the header. */
+html.he-bold:not(.fh,.bc,.hz,.gd,.pw,.wh) .drawer .mbtn:not(#z){color:var(--ink)!important;border-color:var(--line)}
+/* Test round, Dec 22 */
+html.st-coastal .ctaband{--ink:#17324a;--muted:#3f5a6e;--actx:var(--accent);color:#17324a}html.st-coastal .ctaband :is(h2,.muted,p){color:inherit}
+html.st-citrus .s-steps .btn{background:#fff;color:#8f3905;border-color:#fff}
+html.st-modern .s-gal .tile :is(span,.muted){color:#d6d6d6}
+html:is(.st-whimsy,.st-retro) .hero .txt{padding:18px 20px}
+html:is(.hr-center,.hr-text):is(.st-boutique,.st-marble) .hero .btns{justify-content:center}
+html.st-editorial .hero h1{padding-bottom:.12em}
+@media (max-width:699px){html.st-retro.ga-square #grid{gap:20px 18px}html.st-retro.ga-square .cake button{box-shadow:5px 5px 0 var(--accent)}}
+/* Cocoa's brown glow belongs to its own dark page: not behind the words of an artist's light one. */
+html.st-cocoa.ownbg .hero{background-image:none}
+/* On a big photo the words already have a dark shade behind them: no white panel, and a light name. */
+html.hr-full:is(.st-whimsy,.st-retro) .hero .txt{background:none}html.st-retro.hr-full .hero h1{color:#fff}

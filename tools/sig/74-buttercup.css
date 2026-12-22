@@ -128,3 +128,6 @@ html.bc .foot .cols{display:block}html.bc .foot h3{display:none}html.bc .foot .c
 }
 @media (max-width:350px){html.bc :is(.bc-gc h2,.bc-nt h2,.bc-sl h2,.bc-dt>h2,.bc-ch h2,.bc-how h2,.bc-det h2){font-size:46px}html.bc .bc-n{font-size:104px}html.bc .bc-gc .ans{color:inherit}html.bc .bc-gc .ans h3{font-size:21px}}
 @media (prefers-reduced-motion:reduce){html.bc *{transition:none!important;animation:none!important}}
+/* The last menu opens toward the page, not past its edge. */
+html.bc.bc-home .top nav:not(.navl)>.dd:last-of-type .ddm{left:auto;right:-12px}
+@media (max-width:860px){html.bc .bc-pr ul:not(.sm) li b{white-space:normal}html.bc .bc-pr li>:not(b):not(i):last-child{white-space:nowrap}}

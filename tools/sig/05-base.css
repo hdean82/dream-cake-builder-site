@@ -10,3 +10,6 @@
 h1,h2,h3,.top .brand span{overflow-wrap:anywhere}html.st-whimsy .hero .txt,html.st-retro .hero .txt{background:rgba(255,255,255,.88);border-radius:8px}
 
 #formBox.fpanel{background:#fbf8f5;color:#33262a;padding:clamp(14px,3vw,30px);border-radius:var(--rs,8px)}#formBox.fpanel .muted{color:#6d5a5f}
+/* One very long word, such as a web address, must not make the page wider than the phone. */
+@media (max-width:860px){main p{overflow-wrap:anywhere}}.fbtn{max-width:100%;white-space:normal}.fbtn:not(:only-child){overflow-wrap:anywhere}
+.fbtn[aria-pressed="true"] small{opacity:.9}

@@ -92,3 +92,5 @@ html.st-pastel .btn{background:linear-gradient(135deg,var(--accent),color-mix(in
 html.st-pastel .btn.ghost{background:#fff;color:var(--accent);border:2px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
 html.st-pastel .rev,html.st-pastel .plancard{border:3px solid #fff;border-radius:26px;box-shadow:0 10px 26px rgba(143,70,195,.13)}
 html.st-pastel .foot{background:linear-gradient(160deg,#4a3a4f,#3b2d58)}
+/* The last button in Minimal's phone menu was white on white. */
+html.st-minimal .drawer .panel .btn{color:var(--ink)}

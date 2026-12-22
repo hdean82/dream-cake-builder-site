@@ -186,3 +186,7 @@ html.mz .mast{display:none}.mbar{display:none}
 @media (prefers-reduced-motion:reduce){html.mz *{transition:none!important}}
 .stockph{position:absolute;left:12px;bottom:12px;z-index:3;font:500 12.5px/1 system-ui,sans-serif;letter-spacing:0;color:#fff;background:#0007;padding:5px 7px;pointer-events:none}
 @media (max-width:860px){.demobar{transition:bottom .35s}body:has(.mbar.on) .demobar{bottom:66px}.mbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;min-height:56px;padding-bottom:env(safe-area-inset-bottom);font:500 16.5px var(--font);text-decoration:none;background:var(--accent);color:var(--btnink);translate:0 110%;transition:translate .35s;visibility:hidden}.mbar.on{translate:0 0;visibility:visible}html.nb .mbar{background:var(--ink);color:var(--bg);font:400 25px/1 var(--hfont);text-transform:uppercase;letter-spacing:.01em}}
+/* The tails of g and y in the big phone name are not cut off. */
+@media (max-width:860px){html.mz .mz-hero .mast{overflow:visible;overflow-x:clip}html.mz .mz-hero .mast .fl:last-of-type{padding-bottom:.12em}}
+/* Orders closed: the tagline, the notice and See the Cakes each get their own line. */
+@media (max-width:860px){html.mz .mz-hero h1.isname~.ld~.ld{grid-row:2;grid-column:1/-1;margin-top:10px}html.mz .mz-hero .btns .btn.ghost:only-child{display:inline-flex}}
