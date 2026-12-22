@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('fs');
-const ALL='boutique classic editorial soft modern whimsy rustic minimal luxe pastel garden coastal retro parisian bubblegum cocoa berry citrus marble vintage gingham candy atelier midnight farmhouse painted patisserie whipped dollhouse teacake'.split(' ');
+const ALL='boutique classic editorial soft modern whimsy rustic minimal luxe pastel garden coastal retro parisian bubblegum cocoa berry citrus marble vintage gingham candy atelier midnight farmhouse painted patisserie whipped dollhouse teacake tilework'.split(' ');
 const V=['','gallery','flavors','guides','about','reviews','faq','servings','dates','order'];
 const W={390:844,820:1180,1280:900};
 const [sh,n]=[+process.argv[2],+process.argv[3]];
