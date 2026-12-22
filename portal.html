@@ -88,7 +88,7 @@ function draw(P){
  const contact=[P.phone&&`<a href="tel:${esc(P.phone.replace(/[^0-9+]/g,''))}">📞 Call</a>`,P.phone&&`<a href="sms:${esc(P.phone.replace(/[^0-9+]/g,''))}">💬 Text</a>`,P.email&&`<a href="mailto:${esc(P.email)}">✉ Email</a>`,P.slug&&`<a href="o/${encodeURIComponent(P.slug)}">🎂 Order Another Cake</a>`].filter(Boolean).join('');
  document.title=(P.biz?P.biz+' · ':'')+'Your Cake Orders';
  $('app').innerHTML=`<div class="phead">${P.logo?`<img src="${esc(P.logo)}" alt="">`:''}<div><b>${esc(P.biz||'Your Cake Artist')}</b><span>Your quotes, invoices and payments</span></div></div>
- <h1 class="hi">Hi ${esc(P.first||'there')}!</h1><p class="lead">Everything ${esc(P.biz||'your cake artist')} has sent you is here. Bookmark this page to check back anytime.</p>
+ <h1 class="hi">Hi ${P.first?`<span data-notc>${esc(P.first)}</span>`:'There'}!</h1><p class="lead">Everything ${esc(P.biz||'your cake artist')} has sent you is here. Bookmark this page to check back anytime.</p>
  ${up.length?up.map(card).join(''):(past.length?'':`<div class="empty">Nothing here yet. Your quotes and invoices will show up as soon as they're sent.</div>`)}
  ${past.length?`<h2 style="font-size:15px;margin:16px 2px 8px;color:var(--muted)">Past Orders</h2>${past.map(card).join('')}`:''}
  ${contact?`<div class="pfoot">${contact}</div>`:''}

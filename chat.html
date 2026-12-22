@@ -68,7 +68,7 @@ const when=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',
 const thread=()=>{const m=D.messages||[];return m.length?m.map(x=>`<div class="msg ${x.from==='customer'?'customer':'artist'}">${esc(x.body)}<small>${x.from==='customer'?'You':esc(D.business)} · ${esc(when(x.at))}</small></div>`).join(''):'<p class="empty">No messages yet.</p>'};
 // A new message only redraws the messages, so the reply box keeps its words, cursor and keyboard.
 function draw(){const old=document.querySelector('.thread');if(old&&$('reply')){old.innerHTML=thread();return}
- app.innerHTML=`<span class="eyebrow">Your cake request</span><h1>Chat with ${esc(D.business)}</h1>
+ app.innerHTML=`<span class="eyebrow">Your cake request</span><h1>Chat With <span data-notc>${esc(D.business)}</span></h1>
  <p class="muted" style="margin:0">Hi ${esc(D.name||'there')}! Messages about your cake request are all here. Write back below and ${esc(D.business)} gets an email.</p>
  ${D.details?`<div class="sum">${D.event_date?'<b>'+esc(new Date(D.event_date+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric',year:'numeric'}))+'</b>\n':''}${esc(D.details)}</div>`:''}
  <div class="thread" aria-live="polite">${thread()}</div>

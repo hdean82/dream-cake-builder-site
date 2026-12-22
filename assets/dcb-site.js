@@ -364,7 +364,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
     update: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/>',
     tip: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'
   };
-  const KL = { paid: 'Payment received', reply: 'Customer reply', request: 'Cake request', approved: 'Approved', declined: 'Declined', changes: 'Changes asked', message: 'From Dream Cake Builder', update: 'What’s new', tip: 'Tip', stock: 'Running Low', info: 'Info Update' };
+  const KL = { paid: 'Payment Received', reply: 'Customer Reply', request: 'Cake Request', approved: 'Approved', declined: 'Declined', changes: 'Changes Asked', message: 'From Dream Cake Builder', update: 'What’s New', tip: 'Tip', stock: 'Running Low', info: 'Info Update' };
   const ago = d => { const s = (Date.now() - new Date(d)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' hr ago'; if (s < 604800) return Math.floor(s / 86400) + (s < 172800 ? ' day ago' : ' days ago'); return new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
   let D = null, wrap = null, timer = null;
   function css() {
@@ -475,13 +475,16 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 })();
 
 /* Title Case for headings, buttons and labels: major words capitalized; a, an, the, and, but, for, nor, or, so, yet,
-   at, by, in, of, on, to, up stay lowercase unless they are the first or last word. (CSS alone would capitalize every word.) */
+   at, by, in, of, on, to, up stay lowercase unless they are the first or last word. (CSS alone would capitalize every word.)
+   Words an artist or customer typed are never changed: wrap them in data-notc (or class notc), or put them inside
+   [data-artist] (card 08548cdf). The Studio check below only matches /studio.html, so the script still runs in the
+   Studio (its address is /studio); the Studio channel keeps it that way on purpose. */
 (function () {
   if (window.__dcbTitle || /studio\.html$/.test(location.pathname)) return; window.__dcbTitle = true;
   const SEL = '.allclear li b,h1,h2,h3,h4,.btn,.navbtn,.seg button,.tile,label,.lbl,th,.status,.eyebrow,.site-nav a,.menu-panel a,.toggle .t,summary,.pill,.chip,.tag,.tagchip,.cloudchip,.legend span,.mstat .lbl,.tdue,.setup .tb b,.navgroup,.sbhead,.kpis .kpi>span,.kv>span:first-child,.cloudchip span,.cloudchip a,.filters button,.sh,.tplcard .t,.tplgen .t,.prow .pt b,.ptog .pt b,.pjump button,.ptodo-i b,.rqformcard2 b,.tic+.bd .t,.rftabs button,.tycard .t,.back,.linkbtn,[role=tab] b';
-  const SKIP = 'p,blockquote,.fsum,.pkgl,input,textarea,select,option,.note,.hint,.d,.fine,.muted,.jl,.toast,#toast,.fl-al b,.pt small,.pv,.rqform-sum small,.rqst,.ostat,.pays small,.tpill,.cnext,.rfrow,.rfcol,.rfolbl,.rfopt,code,pre,[contenteditable],.notc';
+  const SKIP = 'p,blockquote,.fsum,.pkgl,input,textarea,select,option,.note,.hint,.d,.fine,.muted,.jl,.toast,#toast,.fl-al b,.pt small,.pv,.rqform-sum small,.rqst,.ostat,.pays small,.tpill,.cnext,.rfrow,.rfcol,.rfolbl,.rfopt,code,pre,[contenteditable],.notc,[data-notc],[data-artist]';
   const SMALL = new Set(['a', 'an', 'the', 'and', 'but', 'for', 'nor', 'or', 'so', 'yet', 'at', 'by', 'in', 'of', 'on', 'to', 'up']);
-  const css = document.createElement('style'); css.textContent = '[data-tc]{text-transform:none!important}'; document.head.appendChild(css);
+  const css = document.createElement('style'); css.textContent = '[data-tc],.notc,[data-notc],[data-artist],[data-artist] :is(h1,h2,h3,h4,label,.lbl,summary,button,.btn,a){text-transform:none!important}'; document.head.appendChild(css);
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   function word(w, edge) {
     if (!/[a-z]/i.test(w) || /[@/:\\]|\.\w/.test(w)) return w;                 // emails, links, numbers
@@ -503,9 +506,10 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     if (!nodes.length) return;
     const parts = nodes.map((n) => n.nodeValue.split(/(\s+)/));
     let total = 0; parts.forEach((p) => p.forEach((t) => { if (/[A-Za-z0-9]/.test(t)) total++; }));   // a ✓ or an emoji isn't the first or last word
-    let k = 0;
+    let k = 0, prev = '';
     parts.forEach((p, i) => {
-      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t); k++; return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
+      // "Sign In" and "Log In" keep a capital In even mid-label (Sign In With a Password).
+      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t) || (/^(sign|log)$/.test(prev) && /^(in|up|out)$/i.test(t)); k++; prev = t.toLowerCase(); return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
       if (out !== nodes[i].nodeValue) nodes[i].nodeValue = out;
     });
     el.setAttribute('data-tc', '');
@@ -515,7 +519,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const add = (n) => { if (n) { queue.add(n.nodeType === 1 ? n : n.parentElement); if (!pending) { pending = true; requestAnimationFrame(flush); } } };
   const start = () => { add(document.body); new MutationObserver((ms) => ms.forEach((m) => { if (m.type === 'characterData') add(m.target); else { m.addedNodes.forEach(add); if (m.target.nodeType === 1 && m.target.closest(SEL)) add(m.target); } })).observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  window.DCBTitle = (s) => String(s).split(/(\s+)/).map((t, i, a) => /[A-Za-z]/.test(t) ? word(t, i === 0 || i === a.length - 1) : t).join('');
+  window.DCBTitle = (s) => String(s).split(/(\s+)/).map((t, i, a) => /[A-Za-z]/.test(t) ? word(t, i === 0 || i === a.length - 1 || (i > 1 && /^(sign|log)$/i.test(a[i - 2]) && /^(in|up|out)$/i.test(t))) : t).join('');
 })();
 
 // A "Start Free Trial" button at the top of the phone menu. The pink bar under the header is gone (owner, Dec 17).

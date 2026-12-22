@@ -79,7 +79,7 @@ const okImg=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||''
  if(f.phone)btns.push(`<a class="lk-btn" href="tel:${esc(String(f.phone).replace(/[^\d+]/g,''))}">📞 Call or Text</a>`);
  if(f.email)btns.push(`<a class="lk-btn" href="mailto:${esc(f.email)}">✉️ Email Me</a>`);
  (f.bioLinks||[]).forEach(x=>{if(x&&x.t&&/^(https:\/\/|mailto:|tel:)/.test(x.u||''))btns.push(`<a class="lk-btn" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`)});
- app.innerHTML=`${logo?`<img class="lk-logo" src="${logo}" alt="">`:''}<h1>${esc(info.business)}</h1><p class="lk-sub">Custom cakes made to order</p><p class="lk-stars" id="lkStars"></p><div class="lk-btns">${btns.join('')}</div><div id="lkRev"></div>`;
+ app.innerHTML=`${logo?`<img class="lk-logo" src="${logo}" alt="">`:''}<h1 data-notc>${esc(info.business)}</h1><p class="lk-sub">Custom cakes made to order</p><p class="lk-stars" id="lkStars"></p><div class="lk-btns">${btns.join('')}</div><div id="lkRev"></div>`;
  try{const j=await rpc('shop_reviews_public',{p_slug:slug});const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(R.length){const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length;$('lkStars').innerHTML=`<b>${'★'.repeat(Math.round(avg))}</b> ${avg.toFixed(1)} from ${R.length} review${R.length===1?'':'s'}`;const t=R.find(x=>+x.rating>=4&&x.body);if(t)$('lkRev').innerHTML=`<div class="lk-q"><p>“${esc(String(t.body).slice(0,220))}”</p><small>${esc(t.name||'A happy customer')}</small></div>`}}catch{}
 })();
 }
