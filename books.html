@@ -45,7 +45,7 @@ const dt=d=>d&&d>'0001'?new Date(d+'T00:00').toLocaleDateString(undefined,{month
 const mo=k=>new Date(k+'-01T00:00').toLocaleDateString(undefined,{month:'short',year:'numeric'});
 const tok=new URLSearchParams(location.search).get('t')||'';
 const fail=t=>{app.innerHTML=`<div class="msg">${esc(t)}</div>`};
-if(!/^[0-9a-f-]{36}$/i.test(tok)){fail('This link is not complete. Ask for a new one.');return}
+if(!/^[0-9a-f-]{36}$/i.test(tok)){/* no share link: a signed-in artist meant their own books (Dec 22) */let me=false;try{const t=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token'));me=!!(t&&t.access_token&&(!t.expires_at||t.expires_at*1000>Date.now()-864e5*30))}catch(e){}if(me){location.replace('/shop#money');return}fail('This link is not complete. Ask for a new one.');return}
 const table=(head,rows,num)=>`<div class="tw"><table><tr>${head.map((h,i)=>`<th class="${num.includes(i)?'n':''}">${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${num.includes(i)?'n':''}">${num.includes(i)&&typeof v==='number'?m(v):esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const csv=rows=>rows.map(r=>r.map(v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return /[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}).join(',')).join('\r\n')+'\r\n';
 const dl=(name,rows)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv(rows)],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};

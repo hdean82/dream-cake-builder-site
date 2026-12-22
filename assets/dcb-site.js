@@ -623,7 +623,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(s && s.access_token); } catch (e) { return false; } };
-  const here = h => { const [p, hash] = h.split('#'); const cur = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index'; return p.replace(/\.html$/, '') === cur && (!hash || hash === location.hash.slice(1)); };
+  const here = h => { const [p, hash] = h.split('#'); const cur = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index'; return p.replace(/\.html$/, '') === cur && (!hash || hash === location.hash.slice(1).split('/')[0]); }; // #money/expenses still marks Bakery Books
   const build = () => {
     if (!artist() || !signedIn()) return;
     const inApp = /shop(\.html)?$/.test(location.pathname);
