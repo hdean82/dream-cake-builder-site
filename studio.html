@@ -7313,6 +7313,15 @@ html.tray:not(.client,.viewer,.no3d) body .findbar{padding:12px 14px 0!important
 html.tray:not(.client,.viewer,.no3d) main .vbar{border-radius:12px!important;box-shadow:0 10px 26px -18px rgba(122,38,92,.6)!important;border-color:#f0dbe6!important}
 }
 @media (min-width:821px) and (max-width:1180px) and (min-height:561px){html.tray:not(.client,.viewer,.no3d) body .app,html.tray:not(.client,.viewer,.no3d) body .app.nosum{--lw:380px}}
+
+/* Piper out of the cake's way (owner, Dec 22: "She's in the way"): phones, small on the tray's right edge; computers, at the foot of the tool strip when there is room, else smaller in the corner. Still her animated badge. */
+@media (max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:561px){html.tray:not(.client,.viewer,.no3d) body .pph-btn.st,html.tray:not(.client,.viewer,.no3d) body .pph-btn.st.up{left:auto!important;right:10px!important;bottom:8px!important}
+html.tray:not(.client,.viewer,.no3d) body .pph-btn.st img{width:40px!important;height:40px!important;box-shadow:0 5px 12px -6px #4b103d77}
+html.tray:not(.client,.viewer,.no3d) body .pph-btn.st .pph-hi{left:auto!important;right:0!important;bottom:calc(100% + 8px)!important;border-radius:12px 12px 2px 12px!important}}
+@media (min-width:821px) and (min-height:561px){html.tray:not(.client,.viewer,.no3d) body aside.left>.tabs{overflow:hidden auto;scrollbar-width:none}html.tray:not(.client,.viewer,.no3d) body aside.left>.tabs::-webkit-scrollbar{display:none}
+html.tray:not(.client,.viewer,.no3d) body .pph-btn.st img{width:46px!important;height:46px!important}}
+@media (min-width:821px) and (min-height:770px){html.tray:not(.client,.viewer,.no3d,.sk) body .pph-btn.st,html.tray:not(.client,.viewer,.no3d,.sk) body .pph-btn.st.up{position:fixed!important;left:12px!important;bottom:14px!important;z-index:7}
+html.tray:not(.client,.viewer,.no3d) body .pph-btn.st .pph-hi{left:calc(100% + 8px)!important;right:auto!important;bottom:8px!important}}
 </style>
 <script src="assets/friend-fx.js?v=fx4" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
 <script>(()=>{const t=document.querySelector('.tabs');if(!t)return;const set=()=>document.documentElement.style.setProperty('--tabh',Math.round(t.getBoundingClientRect().height)+'px');set();try{new ResizeObserver(set).observe(t)}catch(e){addEventListener('resize',set)}})();</script>
