@@ -124,7 +124,7 @@ function trialEmail(name: string, kind: "d4" | "d1" | "end") {
   const nm = f ? `, ${esc(f)}` : "";
   const head = kind === "end" ? `Your free 14 days ended${nm}` : kind === "d1" ? `1 day left${nm}` : `4 days left${nm}`;
   const body = kind === "end"
-    ? "Your free trial has ended, so Orders and the Studio are paused. Pick a plan and everything is right back, with all your cakes, orders and customers just as you left them. We keep everything saved for 12 months."
+    ? `Your free trial has ended, so Orders and the Studio are paused. We'll keep your cakes, orders and customers saved until ${keepUntil()}. After that we may remove them. Pick a plan before then and everything is right back, just as you left it.`
     : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.`;
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${head}</h1></td></tr>
 ${row(body)}
@@ -132,39 +132,58 @@ ${row(body)}
 ${row("Not sure which plan fits? The pricing page shows what each one includes. Questions? Just reply to this email.", "10px 24px 22px")}`);
   return { html, text: `${head}\n\n${body}\n\nChoose your plan: ${link}\n\nQuestions? Just reply to this email.` };
 }
-// Trial work is kept for 12 months (terms.html, privacy.html, help.json). One email goes out 11 months after a trial ends.
-// Nothing is deleted by itself: anyone who removes old trial work must check that trial_mail.keep was sent at least 30 days ago.
-function keepEmail(name: string, until: string) {
-  const f = first(name), nm = f ? `, ${esc(f)}` : "", head = `Your cakes are still here${nm}`, link = SITE + "/pricing";
-  const body = `Your free trial ended about 11 months ago, and we've kept your cakes, orders and customers safe since then. We'll keep them until ${until}. After that we may remove them. Pick a plan before then and everything comes right back.`;
+// Saved work is kept for 30 days after a free trial or a paid plan ends (terms.html, privacy.html, help.json).
+// The trial-ended email and this one give the date. Nothing is deleted by itself: anyone who removes old work
+// must check that trial_mail holds an "end" or "plan-end:<subscription>" date at least 30 days old.
+const keepUntil = () => new Date(Date.now() + 30 * 86400000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+function planEndEmail(name: string, until: string) {
+  const f = first(name), head = "Your plan has ended", link = SITE + "/pricing";
+  const body = `Your Dream Cake Builder plan has ended${f ? `, ${f}` : ""}. We'll keep your cakes, orders and customers saved until ${until}. After that we may remove them. Pick a plan before then and everything comes right back.`;
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${head}</h1></td></tr>
-${row(body)}
+${row(esc(body))}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
-${row("Need more time, or want a copy of your work? Just reply to this email.", "10px 24px 22px")}`);
-  return { html, text: `${f ? `Your cakes are still here, ${f}` : "Your cakes are still here"}\n\n${body}\n\nChoose your plan: ${link}\n\nNeed more time, or want a copy of your work? Just reply to this email.` };
+${row("Want a copy of your work, or need more time? Just reply to this email.", "10px 24px 22px")}`);
+  return { html, text: `${head}\n\n${body}\n\nChoose your plan: ${link}\n\nWant a copy of your work, or need more time? Just reply to this email.` };
 }
-async function keepSweep() {
-  const DAY = 86400000;
-  const { data } = await admin.from("beta_testers").select("id,email,name,user_id,trial_ends,trial_mail").not("user_id", "is", null).not("trial_ends", "is", null).lte("trial_ends", new Date(Date.now() - 334 * DAY).toISOString()).is("trial_mail->>keep", null).limit(50);
+// A row for a paying artist who never had one. Its free days are already over: a row without trial_ends means free access for good.
+async function plainRow(user: any) {
+  const email = String(user.email).toLowerCase(), meta = (user.user_metadata || {}) as Record<string, unknown>;
+  const name = clean(String(meta.name || meta.full_name || email.split("@")[0]), 80);
+  const ins = await admin.from("beta_testers").insert({ email, name, code: newCode(), user_id: user.id, trial_ends: new Date().toISOString(), trial_mail: { d4: "has-plan", d1: "has-plan", end: "has-plan" } }).select("*").single();
+  return ins.error ? null : ins.data;
+}
+async function planEndSweep() {
+  const DAY = 86400000, now = Date.now();
+  const { data } = await admin.from("billing_subscriptions").select("user_id,stripe_subscription_id,current_period_end,synced_at").eq("livemode", true).in("status", ["canceled", "unpaid"]).gte("synced_at", new Date(now - 3 * DAY).toISOString()).limit(100);
   let sent = 0;
-  for (const t of (data || []) as any[]) {
-    const mark = (v: string) => admin.from("beta_testers").update({ trial_mail: { ...(t.trial_mail || {}), keep: v } }).eq("id", t.id);
-    // Anyone who ever had a real plan follows the paid plan rule instead (a failed first payment or a test plan doesn't count).
-    // No user_id means the account was deleted or never made, so there is no work to keep.
-    {
-      const { data: sub, error } = await admin.from("billing_subscriptions").select("status").eq("user_id", t.user_id).eq("livemode", true).not("status", "in", "(incomplete,incomplete_expired)").limit(1);
-      if (error) continue;
-      if (sub && sub.length) { await mark("has-plan"); continue; }
+  for (const s of (data || []) as any[]) {
+    // A plan that stopped early (a failed payment) has a period end still to come, so the earlier of the two is when it ended.
+    const ended = Math.min(...[s.current_period_end, s.synced_at].filter(Boolean).map((x: string) => new Date(x).getTime()));
+    if (!s.user_id || !s.stripe_subscription_id || ended < now - 3 * DAY) continue;
+    const key = "plan-end:" + s.stripe_subscription_id;
+    const found = await admin.from("beta_testers").select("id,name,trial_mail").eq("user_id", s.user_id).limit(1).maybeSingle();
+    if (found.error) continue;
+    let t = found.data as any; const past = t?.trial_mail || {};
+    // The trial-ended email just gave them the same date.
+    if (past[key] || now - Date.parse(past.end || "") < 3 * DAY) continue;
+    // Still has access another way (a new plan, free days left or a free account): nothing is ending.
+    const tier = await admin.rpc("dcb_tier_for", { p_user: s.user_id });
+    if (tier.error || Number(tier.data) > 0) continue;
+    // The address they sign in with now. No account means it was deleted: nothing to keep, nobody to email.
+    const u = (await admin.auth.admin.getUserById(s.user_id)).data?.user;
+    if (!u?.email) continue;
+    if (!t) t = await plainRow(u);
+    if (!t) continue;
+    const until = keepUntil(), m = planEndEmail(t.name || "", until);
+    if (await mail([u.email], `Your plan has ended. Your work is saved until ${until}`, m.html, m.text, SUPPORT, `plan-end/${s.stripe_subscription_id}`)) {
+      await admin.from("beta_testers").update({ trial_mail: { ...(t.trial_mail || {}), [key]: new Date().toISOString() } }).eq("id", t.id);
+      await log(t.id, "plan_end", "Plan ended email sent"); sent++;
     }
-    const end = new Date(t.trial_ends); end.setUTCFullYear(end.getUTCFullYear() + 1);
-    const until = new Date(Math.max(end.getTime(), Date.now() + 30 * DAY)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
-    const m = keepEmail(t.name || "", until);
-    if (await mail([t.email], `We're keeping your cakes until ${until}`, m.html, m.text, SUPPORT, `beta-trial/${t.id}/keep`)) { await mark(new Date().toISOString()); await log(t.id, "trial_keep", "Saved work reminder emailed"); sent++; }
   }
   return sent;
 }
 async function trialSweep() {
-  const { data } = await admin.from("beta_testers").select("id,email,name,user_id,trial_ends,trial_mail").eq("active", true).not("trial_ends", "is", null).gte("trial_ends", new Date(Date.now() - 3 * 86400000).toISOString());
+  const { data } = await admin.from("beta_testers").select("id,email,name,user_id,trial_ends,trial_mail").eq("active", true).not("user_id", "is", null).not("trial_ends", "is", null).gte("trial_ends", new Date(Date.now() - 3 * 86400000).toISOString());
   let sent = 0;
   for (const t of (data || []) as any[]) {
     const left = (new Date(t.trial_ends).getTime() - Date.now()) / 86400000;
@@ -173,9 +192,11 @@ async function trialSweep() {
     // Skip anyone who already picked a plan (their billing subscription is active or trialing).
     const { data: sub } = t.user_id ? await admin.from("billing_subscriptions").select("status").eq("user_id", t.user_id).in("status", ["active", "trialing", "past_due"]).limit(1) : { data: [] };
     if (sub && sub.length) { await admin.from("beta_testers").update({ trial_mail: { ...(t.trial_mail || {}), [kind]: "has-plan" } }).eq("id", t.id); continue; }
+    const u = (await admin.auth.admin.getUserById(t.user_id)).data?.user;
+    if (!u?.email) continue;
     const m = trialEmail(t.name || "", kind);
     const subject = kind === "end" ? "Your free 14 days have ended" : kind === "d1" ? "1 day left of your free trial" : "4 days left of your free trial";
-    const ok = await mail([t.email], subject, m.html, m.text, SUPPORT, `beta-trial/${t.id}/${kind}`);
+    const ok = await mail([u.email], subject, m.html, m.text, SUPPORT, `beta-trial/${t.id}/${kind}`);
     if (ok) { await admin.from("beta_testers").update({ trial_mail: { ...(t.trial_mail || {}), [kind]: new Date().toISOString() } }).eq("id", t.id); await log(t.id, "trial_" + kind, "Trial reminder emailed"); sent++; }
   }
   return sent;
@@ -194,12 +215,10 @@ async function tester(req: Request, b: Record<string, unknown>) {
       if (!data && u.user.email) {
         const { data: tier } = await admin.rpc("dcb_tier_for", { p_user: u.user.id });
         if (Number(tier) >= 1) {
-          const email = String(u.user.email).toLowerCase(), meta = (u.user.user_metadata || {}) as Record<string, unknown>;
+          const email = String(u.user.email).toLowerCase();
           const { data: byMail } = await admin.from("beta_testers").select("*").eq("email", email).maybeSingle();
           if (byMail) { if (!byMail.active) return null; await admin.from("beta_testers").update({ user_id: u.user.id }).eq("id", byMail.id); return { ...byMail, user_id: u.user.id }; }
-          const name = clean(String(meta.name || meta.full_name || email.split("@")[0]), 80);
-          const ins = await admin.from("beta_testers").insert({ email, name, code: newCode(), user_id: u.user.id }).select("*").single();
-          if (!ins.error) return ins.data;
+          const row = await plainRow(u.user); if (row) return row;
         }
       }
     }
@@ -256,7 +275,7 @@ Deno.serve(async req => {
   if (action === "trial_sweep") {
     const sec = String(req.headers.get("x-cron-secret") || "");
     if (origin || sec.length < 32 || (await admin.rpc("shop_check_cron_secret", { p_secret: sec })).data !== true) return out(403, { ok: false });
-    return out(200, { ok: true, sent: await trialSweep(), kept: await keepSweep() });
+    return out(200, { ok: true, sent: await trialSweep(), ended: await planEndSweep() });
   }
 
   // ---------- apply ----------

@@ -24,7 +24,7 @@
     out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a>`],
     orders: ['Orders Comes With Studio + Orders', 'Your plan includes the 3D Studio. Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="studio.html">Open the Studio</a>'],
     none: ['Try Everything Free for 14 Days', 'Your account doesn’t have a plan yet. Start your 14 days free, no card needed.', '<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="pricing.html">See Plans</a>'],
-    ended: ['Your 14 Days Free Have Ended', 'Your cakes, orders and customers stay saved for 12 months. Pick a plan and everything comes right back.', '<a class="p" href="pricing.html">See Plans</a><a href="contact.html">Contact Us</a>']
+    ended: ['Orders and the Studio Are Paused', 'Your free trial or plan has ended. Your cakes, orders and customers stay saved for 30 days after that. Pick a plan and everything comes right back.', '<a class="p" href="pricing.html">See Plans</a><a href="contact.html">Contact Us</a>']
   };
   function lock(k) {
     if (document.querySelector('.dcb-pvx')) return;

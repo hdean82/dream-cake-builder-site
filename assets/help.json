@@ -1688,7 +1688,7 @@
   {
    "id": "free-trial",
    "q": "How Does the 14 Day Free Trial Work?",
-   "a": "Tap Start Your 14 Days Free, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. Piper gives you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 12 months and come right back when you choose a plan. The trial is once per artist.",
+   "a": "Tap Start Your 14 Days Free, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. Piper gives you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 30 days and come right back when you choose a plan. The trial is once per artist.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"
@@ -1880,7 +1880,7 @@
   {
    "id": "trial-ends",
    "q": "What Happens When My Free Trial Ends?",
-   "a": "Your cakes, orders, customers and settings stay saved for 12 months after your trial ends. Pick a plan any time in those 12 months and everything comes right back. We email you before anything is removed. We email you 4 days and 1 day before the trial ends.",
+   "a": "Your cakes, orders, customers and settings stay saved for 30 days after your trial ends. Pick a plan in those 30 days and everything comes right back. After that we may remove it. We email you 4 days and 1 day before the trial ends, and again when it ends with the date we keep your work until. It is the same 30 days when a paid plan ends.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"
