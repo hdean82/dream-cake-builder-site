@@ -159,7 +159,12 @@ body:has(.modal.on) .pph-greet{display:none}
     if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { if (hash === 'new-order' && location.hash === '#new-order' && window.dcbNewOrder) window.dcbNewOrder(); else location.hash = hash; close(); } else location.href = g.href; } }
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
   // Piper's 60-second tour for new artists: four short steps, written here (no AI call), each with a button that takes them there.
-  const TOUR = [
+  // In Orders the tour is about Orders, not the Studio (card 700ade7e).
+  const TOUR = /^\/shop/.test(location.pathname) ? [
+    ["Here's the 60-second tour of Orders, fresh out of the oven. Step 1 of 4: Today shows what needs you first: pickups and deliveries, payments due and prep steps. Tap any number to see what's behind it.", ''],
+    ['Step 2 of 4: take the order. Tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order. That\'s the icing on the cake.', 'new-order'],
+    ['Step 3 of 4: let orders come to you. Share your Order Form link or switch on Your Website, and new requests land in Order Requests.', 'your-website'],
+    ["Step 4 of 4: ask me anything. Tap me on any page and type a how-to question, like how do I record a payment. I'm an AI, so I can be wrong, and you can always send the team a message from the Contact page.", '']] : [
     ["Here's the 60-second tour, fresh out of the oven. Step 1 of 4: design a cake in 3D. In the Studio, pick a Starter Cake, start from a blank cake, or hand me a cake photo and I'll pipe up a head start for you to finish.", 'studio-start'],
     ['Step 2 of 4: show your client. Send the design link from the Studio. They spin the cake on their phone and tap Approve Design or Request Changes. No account needed. Easy as pie, and we\'re a cake site.', ''],
     ['Step 3 of 4: take the order. In Orders, tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order. That\'s the icing on the cake.', 'new-order'],
@@ -280,6 +285,9 @@ body:has(.modal.on) .pph-greet{display:none}
       if (document.documentElement.classList.contains('bin')) return; // the welcome page already offers the tour
       // Never on top of something they are already doing (a setup box, a form). Try again in a little while.
       const a = document.activeElement; const busy = /^\/shop/.test(location.pathname) && !/^#?(today|help)?$/.test(location.hash); /* a new artist is often on their first quote by now */ if (busy || document.querySelector('.modal.on') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { setTimeout(greet, 20000); return; }
+      // Only new accounts get the hello (card 700ade7e: it popped up on a weeks-old account signed in on a new device).
+      try { const r = await fetch(URL_ + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + tk } }); if (r.ok) { const u = await r.json(), at = Date.parse((u && u.created_at) || ''); if (at && Date.now() - at > 7 * 864e5) { localStorage.setItem(k, '1'); return; } } } catch (e) {}
+      if (document.querySelector('.pph-greet')) return;
       localStorage.setItem(k, '1');
       const g = document.createElement('div'); g.className = 'pph-greet'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'A hello from Piper');
       g.innerHTML = `<div class="gh"><img src="${FACE}" alt=""><div><b>Hi, I'm Piper!</b><span>Your AI Helper</span></div></div><p>I'm a piping bag full of answers. Ask me how-tos on any page, and in the Studio I can turn a cake photo into a 3D head start. Want a quick look around?</p><div class="gb"><button type="button" class="pri" data-g="tour">Take the 60-Second Tour</button>${inStudio ? '<button type="button" data-g="photo">Start From a Photo</button>' : '<button type="button" data-g="studio">Start a Cake</button>'}<button type="button" class="txt" data-g="no">Not Now</button></div>`;
