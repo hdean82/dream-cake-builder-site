@@ -548,6 +548,10 @@ html:not(.has-ai) #aiBtn,html:not(.has-ai) .msai{display:none!important}.piperbz
 .bcacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.bcacts .btn{text-decoration:none}
 @media(max-width:700px){.betaf{top:46px;left:8px}}@media(max-width:820px){html body .betaf{z-index:9}html body .betacard{max-height:calc(var(--pv,45vh) - 118px);min-height:120px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}
 html.client .betaf{display:none!important}
+/* Phones (Dec 22, owner: "Fix the card"): Things to Try opens inside the tool panel under the tabs, so it never covers the cake or Piper */
+html.client .betacard{display:none!important}
+html body aside.left .betacard.inpanel{width:auto;max-height:none;min-height:0;overflow:visible;margin:8px 12px 2px;box-shadow:none;border-radius:10px;padding:8px 10px 10px;background:#fffafc;scroll-margin-top:calc(var(--tabh,56px) + 8px)}
+aside.left .betacard.inpanel .bcsub{margin:0 0 4px}aside.left .betacard.inpanel .bclist{gap:0}aside.left .betacard.inpanel .bclist label{padding:6px 4px}aside.left .betacard.inpanel .bcacts{margin-top:6px}
 
 /* Phones and tablets: bigger tap targets (Nov 30, 2026) */
 @media (pointer:coarse),(max-width:820px){
@@ -621,7 +625,7 @@ html.client .betaf{display:none!important}
   
  </div>
  <div class="float betaf" id="betaWrap" hidden><button type="button" class="chip betapill" id="betaPill" aria-expanded="false" aria-controls="betaCard"><span class="bpdot"></span>Try Today <b id="betaCount">0/5</b></button>
-  <div class="betacard" id="betaCard" hidden role="dialog" aria-label="Things to try"><div class="bchead"><b>Things to Try</b><button type="button" class="bcx" id="betaClose" aria-label="Close">×</button></div>
+  <div class="betacard" id="betaCard" hidden role="dialog" aria-label="Things to Try"><div class="bchead"><b>Things to Try</b><button type="button" class="bcx" id="betaClose" aria-label="Close">×</button></div>
    <p class="bcsub">New to the Studio? Try these and tick each one off as you go.</p>
    <ul class="bclist" id="betaList"></ul>
    <div class="bcacts"><button type="button" class="btn primary sm" id="betaReport">Report a Problem or Idea</button><a class="btn sm" id="betaBoard" href="https://www.dreamcakebuilder.com/beta-board.html" target="_blank" rel="noopener">Open Feedback Board</a><button type="button" class="btn sm" id="betaHide">Hide for Today</button></div></div></div>
@@ -7085,13 +7089,16 @@ html.client #wlCard{display:none!important}
  if(st.hidden)return;
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
  const draw=()=>{list.innerHTML='';let n=0;ITEMS.forEach((t,i)=>{const li=document.createElement('li'),lb=document.createElement('label'),cb=document.createElement('input'),sp=document.createElement('span');cb.type='checkbox';cb.checked=!!(st.c&&st.c[i]);if(cb.checked)n++;sp.textContent=t;cb.onchange=()=>{st.c=st.c||{};st.c[i]=cb.checked;save();draw()};lb.append(cb,sp);li.append(lb);list.append(li)});cnt.textContent=n+'/'+ITEMS.length;pill.classList.toggle('done',n===ITEMS.length)};
- const open=o=>{card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save();try{localStorage.setItem('dcb-try-opened','1')}catch(e){}}};
- pill.onclick=()=>open(card.hidden);document.getElementById('betaClose').onclick=()=>open(false);
- document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();W.hidden=true};
+ // On phones the card opens inside the tool panel, under the tabs, so it never covers the cake (owner, Dec 22); computers keep it floating by the button.
+ const PH=matchMedia('(max-width:820px)'),place=()=>{const nav=document.querySelector('aside.left > .tabs');if(PH.matches&&nav){if(card.previousElementSibling!==nav)nav.after(card);card.classList.add('inpanel')}else{if(card.parentNode!==W)W.append(card);card.classList.remove('inpanel')}};
+ try{PH.addEventListener('change',place)}catch(e){PH.addListener&&PH.addListener(place)}
+ const open=(o,tap)=>{place();card.hidden=!o;pill.setAttribute('aria-expanded',String(o));if(o){st.seen=1;save();try{localStorage.setItem('dcb-try-opened','1')}catch(e){}if(tap&&PH.matches)requestAnimationFrame(()=>{try{card.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}})}};
+ pill.onclick=()=>open(card.hidden,true);document.getElementById('betaClose').onclick=()=>open(false);
+ document.getElementById('betaReport').onclick=()=>{const r=document.querySelector('.dcb-bug');if(r){open(false);r.click()}else window.open('https://www.dreamcakebuilder.com/beta-board.html','_blank','noopener')};document.getElementById('betaHide').onclick=()=>{st.hidden=1;save();open(false);W.hidden=true};
  const show=()=>{draw();W.hidden=false;let once=null;try{once=localStorage.getItem('dcb-try-opened')}catch(e){}if(!once&&!st.seen&&!document.documentElement.classList.contains('client'))open(true)};
  // The Studio tutorial goes first: Try Today waits until it ends or is skipped, and steps aside if it is replayed (Test Round 8, owner said take it, Dec 21).
  let shown=false,waitT=0,ready=false;const gate=()=>{if(st.hidden)return;if(window.__dcsTourWill===undefined&&!waitT){addEventListener('dcs-tour-state',gate,{once:true});waitT=setTimeout(()=>{if(window.__dcsTourWill===undefined)window.__dcsTourWill=false;gate()},8000);return}
-  if(window.__dcsTourWill||document.querySelector('.tour')){W.hidden=true;return}if(!shown){shown=true;show()}else W.hidden=false};
+  if(window.__dcsTourWill||document.querySelector('.tour')){open(false);W.hidden=true;return}if(!shown){shown=true;show()}else W.hidden=false};
  addEventListener('dcs-tour-start',()=>{open(false);W.hidden=true});addEventListener('dcs-tour-end',()=>{if(ready)setTimeout(gate,300)});
  const go=()=>{ready=true;gate()};if(q.get('betacard')==='1'||window.__dcbBetaReady)go();else addEventListener('dcb-beta-ready',go,{once:true});
 }catch(e){}})()</script>
