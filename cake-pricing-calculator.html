@@ -30,6 +30,9 @@
 details.helper summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--rose-ink)}
 details.helper[open] summary{margin-bottom:10px}
 .res{position:sticky;top:12px}
+.mtot{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px;box-shadow:0 -6px 18px -12px #4b103d55}
+.mtot b{font:600 22px Fraunces,Georgia,serif;color:var(--rose-ink)}.mtot small{margin-left:auto;font-size:15px;font-weight:600;color:var(--rose-ink)}.mtot[hidden]{display:none}
+@media(max-width:760px){.calc{padding-bottom:64px}}
 .res .tot{font:600 36px Fraunces,Georgia,serif;color:var(--rose-ink);margin:2px 0}
 .res .per{font-size:14px;color:var(--muted)}
 .res .kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f3eaf0;font-size:14px}
@@ -151,22 +154,23 @@ details.helper[open] summary{margin-bottom:10px}
    </div>
    <div class="box">
     <h2>2. Your Base Price</h2>
-    <label class="f">Price per Serving ($)<span>For a plain cake in your standard flavors and buttercream.</span><input type="number" id="base" min="0" step="0.25" value="4.50" inputmode="decimal"></label>
+    <label class="f">Price per Serving ($)<span class="notc">For a plain cake in your standard flavors and buttercream.</span><input type="number" id="base" min="0" step="0.25" value="4.50" inputmode="decimal"></label>
     <details class="helper"><summary>Not Sure? Work It Out From Your Costs</summary>
      <div class="r2"><label class="f">Ingredients &amp; Supplies ($)<input type="number" id="hIng" min="0" step="1" placeholder="80" inputmode="decimal"></label><label class="f">Hours of Work<input type="number" id="hHrs" min="0" step="0.5" placeholder="8" inputmode="decimal"></label></div>
-     <div class="r2"><label class="f">Your Hourly Pay ($)<input type="number" id="hRate" min="0" step="1" placeholder="25" inputmode="decimal"></label><label class="f">Overhead (%)<span>Power, fees, equipment</span><input type="number" id="hOver" min="0" step="1" placeholder="15" inputmode="decimal"></label></div>
-     <label class="f">Profit (%)<span>Money for the business, on top of your pay</span><input type="number" id="hProf" min="0" step="1" placeholder="20" inputmode="decimal"></label>
+     <div class="r2"><label class="f">Your Hourly Pay ($)<input type="number" id="hRate" min="0" step="1" placeholder="25" inputmode="decimal"></label><label class="f">Overhead (%)<span class="notc">Power, fees, equipment</span><input type="number" id="hOver" min="0" step="1" placeholder="15" inputmode="decimal"></label></div>
+     <label class="f">Profit (%)<span class="notc">Money for the business, on top of your pay</span><input type="number" id="hProf" min="0" step="1" placeholder="20" inputmode="decimal"></label>
      <p class="sub" id="hOut" style="margin:0 0 8px"></p>
      <button type="button" class="btn sm" id="hUse" hidden>Use This Price</button>
     </details>
    </div>
    <div class="box">
     <h2>3. Extras</h2>
-    <div class="r2"><label class="f">Premium Flavor or Filling<span>$ per serving</span><input type="number" id="prem" min="0" step="0.25" value="0" inputmode="decimal"></label><label class="f">Fondant or Special Finish<span>$ per serving</span><input type="number" id="fin" min="0" step="0.25" value="0" inputmode="decimal"></label></div>
-    <div class="r2"><label class="f">Decorations<span>Flowers, toppers, figures ($)</span><input type="number" id="deco" min="0" step="1" value="0" inputmode="decimal"></label><label class="f">Delivery &amp; Setup ($)<input type="number" id="dlv" min="0" step="1" value="0" inputmode="decimal"></label></div>
-    <label class="f">Your Minimum Price ($)<span>Optional. The total never goes below this.</span><input type="number" id="minp" min="0" step="1" value="0" inputmode="decimal"></label>
+    <div class="r2"><label class="f">Premium Flavor or Filling<span class="notc">$ per serving</span><input type="number" id="prem" min="0" step="0.25" value="0" inputmode="decimal"></label><label class="f">Fondant or Special Finish<span class="notc">$ per serving</span><input type="number" id="fin" min="0" step="0.25" value="0" inputmode="decimal"></label></div>
+    <div class="r2"><label class="f">Decorations<span class="notc">Flowers, toppers, figures ($)</span><input type="number" id="deco" min="0" step="1" value="0" inputmode="decimal"></label><label class="f">Delivery &amp; Setup ($)<input type="number" id="dlv" min="0" step="1" value="0" inputmode="decimal"></label></div>
+    <label class="f">Your Minimum Price ($)<span class="notc">Optional. The total never goes below this.</span><input type="number" id="minp" min="0" step="1" value="0" inputmode="decimal"></label>
    </div>
   </div>
+  <a class="mtot" id="mTot" href="#rTitle" hidden><span>Total</span><b id="mTotV">$0.00</b><small>See Details</small></a>
   <aside class="box res" aria-live="polite">
    <h2 id="rTitle">Your Cake</h2>
    <div class="tot" id="rTot">$0.00</div>
@@ -185,7 +189,7 @@ details.helper[open] summary{margin-bottom:10px}
  <h2 style="margin-top:0">How to Price a Tiered Cake</h2>
  <p class="lead">Price by the serving, then add for the design, the delivery and your time.</p>
 <h2>Start With Servings, Not Inches</h2>
- <p>Clients think in guests, so price in servings. Most cake artists use the <a href="https://wilton.com/baking-inspiration/cake-baking-serving-guide/" target="_blank" rel="noopener">Wilton serving chart</a> as a starting point. It counts a wedding serving as a 1" × 2" slice and a party serving as a bigger 1.5" × 2" slice, both from a tier about 4" tall.</p>
+ <p>Clients think in guests, so price in servings. Most cake artists use the <a href="https://wilton.com/baking-inspiration/cake-baking-serving-guide/" target="_blank" rel="noopener">Wilton serving chart</a> as a starting point. It counts a wedding serving as a 1" × 2" slice and a party serving as a bigger 1.5" × 2" slice, both from a tier about 4" tall. This calculator matches Wilton's numbers for every size but two small party tiers: a 4" counts as 4 party slices and a 6" as 8 (Wilton lists 8 and 12), because that is how many 1.5" × 2" slices really fit in a tier that small.</p>
  <div class="tblwrap"><table class="gtbl"><thead><tr><th>Round Tier</th><th>Wedding Servings</th><th>Party Servings</th></tr></thead><tbody>
   <tr><td>6"</td><td>12</td><td>8</td></tr><tr><td>8"</td><td>24</td><td>20</td></tr><tr><td>10"</td><td>38</td><td>28</td></tr><tr><td>12"</td><td>56</td><td>40</td></tr><tr><td>14"</td><td>78</td><td>63</td></tr>
  </tbody></table></div>
@@ -243,7 +247,7 @@ function calc(){const sv=tiers.reduce((a,s)=>a+CH[s][style],0),base=num("base"),
  let tot=rows.reduce((a,r)=>a+r[1],0);const hit=minp>tot&&tot>0;if(hit)tot=minp;
  const name=tiers.slice().reverse().map(s=>s+'"').join("+");
  $("rTitle").textContent=name+" Round · "+sv+" "+(style==="wedding"?"Wedding":"Party")+" Servings";
- $("rTot").textContent=money(tot);$("rPer").textContent=sv?money(tot/sv)+" per serving":"";
+ $("rTot").textContent=money(tot);$("mTotV").textContent=money(tot);$("rPer").textContent=sv?money(tot/sv)+" per serving":"";
  $("rRows").innerHTML=rows.map(r=>`<div class="kv"><span>${r[0]}</span><span>${money(r[1])}</span></div>`).join("");
  $("rMin").innerHTML=hit?`<div class="minhit">Raised to your minimum of ${money(minp)}.</div>`:"";
  window.__sum=[$("rTitle").textContent,...rows.map(r=>r[0]+" = "+money(r[1])),hit?"Minimum price applied":"","Total: "+money(tot)].filter(Boolean).join("\n")}
@@ -260,6 +264,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.id==="hUse"){$("base").value=b.dataset.v;calc()}
  if(b.id==="copy"){const t=window.__sum||"";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$("copied").textContent="Copied. Paste it into your quote.").catch(()=>$("copied").textContent="Couldn't copy on this browser.")}});
 drawTiers();calc();
+// Phones (card da304b85): the total sits under the whole form, so a small bar keeps it in sight until the result box scrolls into view.
+{const bar=$("mTot"),res=document.querySelector(".res"),mq=matchMedia("(max-width:760px)");let seen=false;const set=()=>{bar.hidden=!mq.matches||seen};
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{seen=es[0].isIntersecting;set()}).observe(res);mq.addEventListener?mq.addEventListener("change",set):mq.addListener(set);set()}
 })();
 </script>
 <footer class="site-foot" data-mkt>
