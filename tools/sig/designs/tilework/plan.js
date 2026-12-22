@@ -6,18 +6,18 @@ const now=[
 ['About','Photo on the left, words on the right, on every inside page. An oval, a door or an arch on some home pages.','The photo is turned on its corner and the words follow its slanted edge.'],
 ['Gallery','Search box, category tabs and a photo grid on every inside page. Home pages use frames, plates, vines, arches, a staircase.','A checkerboard of photos and name tiles that flips on every row, beside a list of categories. On phones, just the cakes, in two columns set a half step apart.'],
 ['Cakes and Treats','Price cards, a price board, a tray or plinths.','Large price lines that slide open to a photo and an order link.'],
-['Flavors','Lists in cards. Jars, hills, a flower bed, cake stands, a cut cake, a slice to build.','Pick a cake, filling and frosting, and a tiled floor is laid in those three patterns and colors.'],
-['Sizes','A chart, plinths, suns, a guest counter.','One tile is one slice, so 12 and 60 can be compared by eye. A guest count points to the right size.'],
-['How to Order','Four cards, birthday candles, a floor plan, a sun path.','A flight of tiled stairs, each step wider than the last.'],
-['Lead Times','Only inside the FAQ or steps.','Bars on one ruler, from cupcakes to weddings.'],
-['Open Dates','A month calendar.','Six weeks at once. Open days are tiled, and a tap starts the order.'],
-['Policies','A plain text page.','Four panes that meet at a diamond with the deposit.'],
+['Flavors','Lists in cards. Jars, hills, a flower bed, cake stands, a cut cake, a slice to build.','Three short lists, each flavor with its own small tile. One line sums up the pick and carries it to the order form.'],
+['Sizes','A chart, plinths, suns, a guest counter.','A chart with every cake drawn to scale beside its servings and price. A guest count fills in the right size.'],
+['How to Order','Four cards, birthday candles, a floor plan, a sun path.','One tile per step, joined by a line.'],
+['Lead Times','Only inside the FAQ or steps.','One line that counts down from weddings to cupcakes.'],
+['Open Dates','A month calendar.','Six weeks at once. Open days are filled in, and a tap starts the order.'],
+['Policies','A plain text page.','The deposit in large type beside the four answers.'],
 ['Delivery','A line of text or a sign.','Rings of color around the kitchen, one for each distance and fee.'],
 ['Allergens and Care','No sections of their own.','A bold plaque for allergens. Care tips led by one large word or number.'],
 ['FAQ','Lines that open. Bells, signs, a chat and an audio guide on some home pages.','Questions on the left and one large answer on the right. On phones it opens in place.'],
 ['Reviews','Three cards. A wreath, a guest book, thank-you notes, a fireplace.','One review set large, the rest stepping down beside it. No cards.'],
 ['Order Form','One shared step-by-step form on every template, with a date box leading to it on many.','One page with a panel beside it. Every answer lays a tile, and an inspiration photo becomes one of them.'],
-['Footer','Three link columns on all of them, with the name larger on some.','A bakery doorstep: the name set large in the floor, with a tiled border all the way around.']];
+['Footer','Three link columns on all of them, with the name larger on some.','A bakery doorstep: a row of large tiles, the name set big, then contact, hours and links in three groups.']];
 const full=[
 ['Classic','A cake museum','Clear bar over the painted wall','Gold frames','A wall label','An empty frame with a brass plate','Old Standard TT, Albert Sans'],
 ['Soft','One day, sunrise to sunset','Clear bar over the sky','Photos at noon','Rolling hills','A sentence at sunset','Gowun Batang, Mulish'],
@@ -36,7 +36,7 @@ const H=['Template','Idea','Header','Gallery','Flavors','Order Ending','Fonts'],
 const C=DCBTile;document.getElementById('plan').style.setProperty('--pl',C.uri(0,'#ffffff','#12464b','#f0b13c','#f4cfc3'));
 document.getElementById('plan').innerHTML=`<div class="hd"><h2>Tilework: an old bakery’s painted tile floor</h2><p>Cement tiles are made one at a time with a metal stencil, much like a decorated cake. The patterns are drawn in code from the artist’s own colors, so their brand reaches every page, button and form.</p></div><div class="in">
 <h3>How Each Section Is Different</h3><p>No layout repeats inside Tilework, and none is taken from a template you already have.</p>${tb(H1,now.map(r=>tr(r,H1)).join(''))}
-<h3>Your Full-Page Templates</h3><p>Each has its own home page. Their inside pages, order form and footer columns are shared.</p>${tb(H,full.map(r=>tr(r,H)).join('')+tr(['Tilework','A painted tile floor','Tiled lintel','Checkerboard','A floor you lay','A panel laid by each answer','Rufina, Commissioner, Corinthia'],H,1),'sm')}
+<h3>Your Full-Page Templates</h3><p>Each has its own home page. Their inside pages, order form and footer columns are shared.</p>${tb(H,full.map(r=>tr(r,H)).join('')+tr(['Tilework','A painted tile floor','Tiled lintel','Checkerboard','Three lists and a pick','A panel laid by each answer','Rufina, Commissioner, Corinthia'],H,1),'sm')}
 <h3>The 18 That Share One Layout</h3><p>All have a top bar, welcome, category photos, plan and step cards, artist, flavor cards, three reviews and questions. Colors, shapes and fonts change.</p>${tb(['Template','Fonts'],shared.map(r=>tr(r,['Template','Fonts'])).join(''))}
 <p>Five more are hidden and were left out: Diner Poster, The Journal, Bento Box, Storybook and Gallery Wall. None uses these fonts.</p>
 <h3>The Fonts</h3><p><b>Rufina</b> for titles: its letters have the small breaks of a stencil, the tool used to make cement tiles. <b>Commissioner</b> for everything you read, 15px or larger. <b>Corinthia</b> for one short handwritten line only.</p>

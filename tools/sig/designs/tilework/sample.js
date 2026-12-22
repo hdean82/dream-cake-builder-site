@@ -24,5 +24,5 @@ const sample=()=>{const s=blank();s.sample=true;Object.assign(s.biz,{name:'Sugar
  S.allergens={title:'',body:'Everything is baked in one kitchen that uses the ingredients below, so no cake can be promised free of them. Please tell me about any allergy before you order.',has:['Wheat','Eggs','Milk','Tree Nuts','Peanuts','Soy']};
  S.care.items=[{n:'Flat',b:'Carry the box level on the car floor, never on a seat or a lap.'},{n:'Cool',b:'Keep it in the fridge until the day, away from strong smells.'},{n:'2 hours',b:'Take it out about two hours before you cut it, so the butter softens.'},{n:'3 days',b:'Leftovers keep about three days, wrapped and chilled.'}];
  S.faq.items=[{q:'How much do custom cakes cost?',a:'Birthday cakes start at $75 and tiered cakes at $165. Size, flavors and design set the final price.'},{q:'Can you match a photo I found?',a:"I'd love to see it. Add it to your order form and I'll make it your own."},{q:'Do you make gluten-free cakes?',a:'Not right now. My kitchen uses wheat flour every day.'},{q:'Can I change my order later?',a:'Yes, small changes are fine until 14 days before your event.'}];
- S.order.intro='Answer what you can. Each answer lays a tile, and the last one finishes the floor.';return s};
+ S.order.intro='Answer what you can. You will get your exact price by email.';return s};
 return{blank,sample,brand}})();
