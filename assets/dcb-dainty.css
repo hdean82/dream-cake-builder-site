@@ -259,7 +259,7 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 #main .cnext,#main .cins .chip,#main .custcard .mktag{border-radius:5px!important}
 #main .custcard{border-radius:10px!important;box-shadow:none!important}
 #main .custcard .t{font-weight:500!important}
-.cptabs{display:flex;gap:18px;border-bottom:1px solid #f0e3ea;margin:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.cptabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid #f0e3ea;margin:2px 0 10px;overflow:visible}
 .cptabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 2px 9px;font-size:14.5px;color:#7a5a6c;border-bottom:2px solid transparent;margin-bottom:-1px}
 .cptabs button svg{width:15px;height:15px}
 .cptabs button.on{color:#a01e65;border-bottom-color:#d6337f;font-weight:500}
@@ -312,7 +312,7 @@ body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!importa
 #main .card .gacts{display:flex!important;justify-content:flex-start!important}
 #main .card .gacts .btn.sm{min-height:30px!important;height:30px!important;padding:0 10px!important;font-size:12.5px!important;border-radius:6px!important}
 #main .card>.cardhead:has(.gacts)>*{flex:none!important;min-height:0!important}
-#main .card .gacts{width:100%!important;max-width:none!important;flex-wrap:nowrap!important;overflow-x:auto}
+#main .card .gacts{width:100%!important;max-width:none!important;flex-wrap:wrap!important;row-gap:4px!important;overflow:visible!important}
 /* option lists inside Build Your Own: one hairline list instead of a box per row */
 #main .optlist{border:1px solid #ecdbe5;border-radius:8px;background:#fff;overflow:hidden;margin-top:6px}
 #main .optlist .drow{margin:0!important;gap:0!important;border-bottom:1px solid #f4e8ee}

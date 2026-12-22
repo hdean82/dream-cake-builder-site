@@ -1,9 +1,9 @@
 /* Shared pieces the templates switch on */
-.marq{overflow:hidden;white-space:nowrap;padding:14px 0;background:var(--ink);color:var(--bg);font-family:var(--hfont);font-size:clamp(18px,2.4vw,30px);font-weight:700;letter-spacing:.02em;line-height:1.1}
-.marq .mq{display:inline-flex;gap:22px;align-items:center;animation:mq 38s linear infinite;padding-left:22px}
+/* Word strip under the hero: it sits still and wraps (owner, Dec 22: no sideways-scrolling rows) */
+.marq{overflow:hidden;padding:14px 16px;background:var(--ink);color:var(--bg);font-family:var(--hfont);font-size:clamp(18px,2.4vw,30px);font-weight:700;letter-spacing:.02em;line-height:1.2;text-align:center}
+.marq .mq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 22px;max-width:1100px;margin:0 auto}
 .marq i{font-style:normal;color:var(--accent);font-size:.7em}
-@keyframes mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.marq .mq{animation:none}}
+@media (max-width:600px){.marq{padding:12px 14px}.marq .mq{gap:4px 14px}.marq .mq>:nth-child(n+6){display:none}}
 .foot[data-n]::after{display:none}
 
 /* Sim R2 W2, W4: long words wrap, and busy backgrounds stay behind the text */

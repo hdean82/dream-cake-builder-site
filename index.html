@@ -225,7 +225,7 @@ body.hp{background-color:#fffaf9}
 .hw.auto .hwtabs button.on .bar{animation:hwbar var(--hwt,7s) linear forwards}
 .hw.paused .hwtabs button.on .bar{animation-play-state:paused}
 @keyframes hwbar{to{width:100%}}
-@media(max-width:899px){.hwtabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}.hwtabs button{flex:1 0 0;min-width:0;padding:10px 12px;align-items:center}.hwtabs .tx span{display:none}.hwtabs .tx b{font-size:15px}.hwtabs button.on{transform:none}.hwtabs .n{width:28px;height:28px;font-size:14px}}
+@media(max-width:899px){.hwtabs{flex-direction:row;flex-wrap:wrap}.hwtabs button{flex:1 0 0;min-width:0;padding:10px 12px;align-items:center}.hwtabs .tx span{display:none}.hwtabs .tx b{font-size:15px}.hwtabs button.on{transform:none}.hwtabs .n{width:28px;height:28px;font-size:14px}}
 /* phone: plain numbered tabs instead of framed boxes */
 @media(max-width:899px){.hwtabs{gap:6px;border-bottom:2px solid #f1dbe5;padding-bottom:0}.hwtabs button{border:0;background:transparent;border-radius:0;padding:8px 4px 12px;box-shadow:none;justify-content:center;gap:8px}.hwtabs button.on{box-shadow:none;transform:none}.hwtabs button:hover{border-color:transparent}.hwtabs .bar{height:3px;bottom:-2px}.hwtabs button.on .tx b{color:var(--rose-ink)}.hw:not(.auto) .hwtabs button.on .bar{width:100%}}
 .hwstage{position:relative;aspect-ratio:5/4;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#fde3ee 100%);box-shadow:0 30px 60px -34px #4b103d66}
@@ -293,9 +293,9 @@ body.hp{background-color:#fffaf9}
 .picker button.on{border-color:var(--rose)}
 /* gallery */
 .ghead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
-.row{display:grid;grid-auto-flow:column;grid-auto-columns:min(62vw,240px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin-top:36px;padding:0 20px 8px;scrollbar-width:thin}
-@media(min-width:1160px){.row{padding-left:calc((100vw - 1080px)/2)}}
-.row a{scroll-snap-align:start;text-decoration:none;color:var(--ink)}
+/* no sideways-scrolling rows (owner, Dec 22): the photos wrap */
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:1080px;margin:36px auto 0;padding:0 20px 8px}
+.row a{text-decoration:none;color:var(--ink)}
 .row .im{display:block;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#efe6e8}
 .row .im img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .row a:hover .im img{transform:scale(1.04)}
