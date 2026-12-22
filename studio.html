@@ -5615,7 +5615,7 @@ function renderPanels(){const t=T_(),asideEl=$('aside.left'),keepScroll=asideEl.
    if(KS.length){p.append(H3('Start From a Style','Tap a look to start from it. Your number or letters stay the same.'));const row=p.appendChild(el('<div class="numstarts"></div>'));
     KS.forEach(th=>{const b=el('<button type="button" class="numst"><span class="nsimg"></span><span class="nsn"></span></button>');b.querySelector('.nsn').textContent=th.name.replace(/ Number( Cake)?$/,'').replace(/^Plain /,'');if(fixedThumb(th))b.querySelector('.nsimg').style.backgroundImage='url("'+fixedThumb(th)+'")';if(design.themeKey===th.key)b.classList.add('on');
      b.onclick=()=>keepFirst(()=>{const keep=(design.number&&design.number.text)||'1';applyTheme(th);commit(d=>{if(d.number)d.number={...d.number,text:keep}});CLEAN=workOf(design);renderPanels()});row.appendChild(b)})}}
-  p.append(H3('Number or letters','Up to 3 characters, for example 1, 30, 18 or AB.','number'));const ni=el('<input type="text" maxlength="3" aria-label="Candle Numbers or Letters" placeholder="1">');ni.value=N.text||'1';ni.dataset.focus='number';ni.onchange=()=>setN('text',(ni.value||'1').toUpperCase().slice(0,3));p.appendChild(ni);
+  p.append(H3('Number or letters','Up to 3 characters, for example 1, 30, 18 or AB.','number'));const ni=el('<input type="text" maxlength="3" aria-label="Number or Letters" placeholder="1">');ni.value=N.text||'1';ni.dataset.focus='number';ni.onchange=()=>setN('text',(ni.value||'1').toUpperCase().slice(0,3));p.appendChild(ni);
   p.append(H3('Size'));p.appendChild(slider('Height',N.height||12,8,18,1,v=>v+'" tall',v=>setN('height',v)));
   p.append(H3('Layers'));p.appendChild(seg({1:'1 layer',2:'2 layers'},String(N.layers===1?1:2),v=>setN('layers',+v)));
   p.append(H3('Cake'));p.appendChild(seg(NUM_CAKE_LABELS,N.cake||'golden',v=>setN('cake',v)));
@@ -7099,20 +7099,23 @@ html.client #wlCard{display:none!important}
 <style id="phonePolish">
 /* Phone polish (Dec 22): on phones every word is at least 12px, every tap area at least 32px and every field 16px, so an iPhone does not zoom in. Computers keep their sizes. */
 @media screen and (max-width:820px){
-:is(.libtile,.textile,.dpat,.stcake,.fpo,.tstyle,.vbtn,.decstyle,.catopt,.libtag,.libfold>summary,.decspec>summary,.fptabs>button,.lname,.pnm,.tgmeta,.sgrp,.aixpic,.rb-ref,.numst,.ctopt,.findrow,.selinfo,.tstrip) :is(span,small,em,b):not(.favstar,.aixpic>*),.tabs .tab,.tabs .tab span,.stylegrid .seg button.ico,.stylegrid .seg button.ico span,.fptabs button,.subwrap .chip,.subchips .chip,#selChip,#selChip :is(b,span),#selChip .tpn,#selChip .tpc,:is(#frontBtn,#sketchBtn,#spinBtn,#sizeBtn).vbtn .vl,#moveHelpBtn .mhi,#pip .piplbl,.tgc,.fxst,.fxgrp,.addonh,.tsub,.libhint,.libhead,.refhint,.tcs,.tpsec,.tchar,.ttag,.tgtag,.tgplan,.tglib,.pcfine,.libtag,.opt,.tstudio,.rvstat,.tourstep,.aixplnote,.selhint,.lshow,.ai2beta,.mhpop .mhh,.catcur .cl,#p-decor .catcur .cl,[id^="p-"] .pbody :is(.plabel,.hint),.pieceseg button,.decadd>.hint,.charwarn,.charwarn b,.selrot :is(label,output,.hint),.selbtns button.tb,.piperbz .aiload .ailt,.dcb-sitemenu .here{font-size:12px!important}
+:is(.libtile,.textile,.dpat,.stcake,.fpo,.tstyle,.vbtn,.decstyle,.catopt,.libtag,.libfold>summary,.decspec>summary,.fptabs>button,.lname,.pnm,.tgmeta,.sgrp,.aixpic,.rb-ref,.numst,.ctopt,.findrow,.selinfo,.tstrip) :is(span,small,em):not(.favstar,.aixpic>*),.tabs .tab,.tabs .tab span,.stylegrid .seg button.ico,.stylegrid .seg button.ico span,.fptabs button,.subwrap .chip,.subchips .chip,#selChip,#selChip :is(b,span),#selChip .tpn,#selChip .tpc,:is(#frontBtn,#sketchBtn,#spinBtn,#sizeBtn).vbtn .vl,#moveHelpBtn .mhi,#pip .piplbl,.tgc,.fxst,.fxgrp,.addonh,.tsub,.libhint,.libhead,.refhint,.tcs,.tpsec,.tchar,.ttag,.tgtag,.tgplan,.tglib,.pcfine,.libtag,.opt,.tstudio,.rvstat,.tourstep,.aixplnote,.selhint,.lshow,.ai2beta,.mhpop .mhh,.catcur .cl,#p-decor .catcur .cl,[id^="p-"] .pbody :is(.plabel,.hint),.pieceseg button,.decadd>.hint,.charwarn,.charwarn b,.selrot :is(label,output,.hint),.selbtns button.tb,.piperbz .aiload .ailt,.dcb-sitemenu .here{font-size:12px!important}
 .movepad .mp[data-w]::after,.selbar .sacts button[data-w]::after,summary h3[data-on]::after{font-size:12px!important}.movepad .mp[data-w]{min-width:40px}.movepad .mp[data-w]::after{letter-spacing:-.03em}
 /* the bigger words still sit on the lines they had */
-.tabs .tab,.vbar .vbtn .vl,.libtile .tnm,.textile .ttl,.stcake span{letter-spacing:-.02em}.float.bottom.vbar.vbar{gap:0;padding-left:2px;padding-right:2px}.float.bottom.vbar .vbtn.vbtn.vbtn{padding-left:0!important;padding-right:0!important;min-width:0!important;flex:1 1 auto!important}.float.bottom.vbar .vbtn.vbtn .vl{letter-spacing:-.03em}
+.tabs .tab,.vbar .vbtn .vl,.libtile .tnm,.textile .ttl,.stcake span{letter-spacing:-.02em}.float.bottom.vbar.vbar{gap:0;padding-left:2px;padding-right:2px}@media(max-width:480px){.float.bottom.vbar .vbtn.vbtn.vbtn{padding-left:0!important;padding-right:0!important;min-width:0!important;flex:1 1 auto!important}}.float.bottom.vbar .vbtn.vbtn .vl{letter-spacing:-.03em}
 #projName{font-size:16px!important;letter-spacing:-.03em}
 .stcake.stcake span{letter-spacing:-.045em}
-:is(aside,.modal,.pop,main):not(#x) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea){font-size:16px!important}
+:is(aside,.modal,.pop,main):not(#x) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],.cptext),select,textarea){font-size:16px!important}
 .stylegrid .seg button.ico span{white-space:normal;letter-spacing:-.02em}
-.ptb{position:relative}.ptb::after{content:"";position:absolute;inset:-3px 0}
-#themeTags button{min-height:32px!important}
+.ptb{position:relative}.ptb::after{content:"";position:absolute;inset:-4px 0}
+html body #themeTags button{min-height:32px!important}
+.tphd button{position:relative}.tphd button::after{content:"";position:absolute;inset:-6px}
+html body .selbar .selbtns .sgrp button{min-height:32px!important}html body .selbar .selbtns .sgrp em{letter-spacing:-.03em;padding:0;margin:0 -4px;pointer-events:none}
+.selbar button{position:relative}.selbar .seldone::before{content:"";position:absolute;inset:-3px 0}
 .optcard>summary{position:relative}.optcard>summary::before{content:"";position:absolute;inset:-4px 0}
 .hint>a{position:relative}.hint>a::after{content:"";position:absolute;inset:-9px 0}
 }
-@media screen and (min-width:360px) and (max-width:820px){.float.bottom.vbar .vbtn.vbtn.vbtn.vbtn{min-width:33px!important}}
+@media screen and (min-width:360px) and (max-width:480px){.float.bottom.vbar .vbtn.vbtn.vbtn.vbtn{min-width:33px!important}}
 @media screen and (max-width:359px){.tabs .tab{letter-spacing:-.05em}}
 </style>
 <script src="assets/friend-fx.js?v=fx4" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
