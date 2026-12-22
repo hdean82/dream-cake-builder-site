@@ -3411,6 +3411,18 @@ html.twk .tw .btn{border-radius:2px;font-size:16px}html.twk .tw .btn:not(.ghost,
 .tw .annbar{font-size:15px;background:var(--s);color:var(--os)}.tw .annbar a{font-size:15px;color:inherit;font-weight:700}
 :where(.tw) .tw-own{font-size:17px}:where(.tw) .tw-own .eyebrow{font-size:15px;letter-spacing:0;text-transform:none}:where(.tw) .tw-own .muted{font-size:max(15px,1em);color:inherit;opacity:.85}
 .tw .tw-hd[data-ek]{position:sticky}
+/* test round: a crowded computer menu moves to a second line instead of running together, and the name keeps its longest word whole */
+@container tw (min-width:900px){:where(.tw) .tw-hd .br>nav{gap:0 clamp(12px,calc(3.6cqw - 32px),26px);flex:1 1 0;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:0;padding:4px 0}.tw .tw-hd .br>nav a{flex:none;white-space:nowrap}:where(.tw) .tw-hd .br>.nm,:where(.tw) .tw-hd .br>.or{flex:none}.tw .tw-hd .br>.nm{min-width:min-content}
+ .tw .tw-hd .br.two{flex-wrap:wrap;row-gap:0;padding-top:6px}.tw .tw-hd .br.two>nav{order:1;flex:1 0 100%;justify-content:space-between;padding:0}.tw .tw-hd .br.two>.nm{margin-right:auto;max-width:60%}
+ :where(.tw) .tw-ab.np{min-height:0}}
+/* a long bakery name wraps; the Menu button keeps its size */
+.tw .tw-hd .br>.mb{flex:none}:where(.tw) .tw-hd .br>.nm{overflow-wrap:break-word}
+/* a lone photo and its name fill the gallery row */
+@container tw (min-width:560px){:where(.tw) .ck:has(>figure:only-child){grid-template-columns:1fr 1fr}}
+/* taller tap area on the At a Glance links, same look */
+:where(.tw) .tw-gl dd a{display:inline-block;padding:8px 0;margin:-8px 0}
+/* a flavor name never runs into its description */
+.tw .tw-fl li b{min-width:min-content}
 /* ============ SHOWPIECE INNER PAGES (card b7f6f398, Dec 22) ============
    Dollhouse, Patisserie Window, Whipped and Maison carry their home page look onto the gallery, flavors, about, servings and order pages.
    site.html puts html.pv-<page> on those four templates' inner pages (pv-gallery, pv-flavors, pv-about, pv-servings, pv-order, ...; pv-page for the artist's own pages).
@@ -3807,7 +3819,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const TK=style==='teacake';if(TK)document.documentElement.classList.add('tk');
  // Tilework (tilework, Dec 22): an old bakery's painted cement tiles, small and quiet. It has eight pages of its own, drawn by assets/dcb-tilework.js (loaded only
  // for this template) from the artist's data in TWS below. Styles: tools/sig/82-tilework.css. If the file can't load, the plain page still shows.
- const TW=style==='tilework'&&await new Promise(r=>{if(window.DCBTile)return r(true);const x=document.createElement('script');x.src=HOME+'/assets/dcb-tilework.js?v=1';if(HOME)x.crossOrigin='anonymous';x.onload=()=>r(!!window.DCBTile);x.onerror=()=>r(false);document.head.append(x)});if(TW)document.documentElement.classList.add('twk');
+ const TW=style==='tilework'&&await new Promise(r=>{if(window.DCBTile)return r(true);const x=document.createElement('script');x.src=HOME+'/assets/dcb-tilework.js?v=2';if(HOME)x.crossOrigin='anonymous';x.onload=()=>r(!!window.DCBTile);x.onerror=()=>r(false);document.head.append(x)});if(TW)document.documentElement.classList.add('twk');
  const PL=PREMIUM.includes(style)&&!MZ&&!NB&&!HZ&&!FH&&!BC&&!GD&&!PW&&!WH&&!DH&&!TK&&!TW;if(PL)document.documentElement.classList.add('pl','pl-'+style);
  const LOGO=/^[0-9a-f-]{36}\/portfolio\/site-logo-[0-9a-z-]+\.png$/.test(C.logoImg||'')?C.logoImg:'',heroImg=String(C.heroImg||''),aboutImg=String(C.aboutImg||'');
  const name=S.business||WD('Custom Cakes'),logo=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(L.logo||form.logo||'')?(L.logo||form.logo):'';
@@ -5058,6 +5070,7 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
  const fill=()=>{document.querySelectorAll('[data-mimg],[data-cover]').forEach(im=>{const k=im.dataset.mimg||im.dataset.cover,u=urls[k];if(u){im.src=u;im.style.visibility='';if(im.matches('.hlogo,.herologo,.footlogo'))plate(im)}else if(im.dataset.mimg)im.parentNode.remove()})};
  const mimgs=[...document.querySelectorAll('[data-mimg]')].map(i=>i.dataset.mimg),covers=[...document.querySelectorAll('[data-cover]')].map(i=>i.dataset.cover);
   if(TW){const pg1=async(c,o)=>{if(lib)return rpc('shop_gallery_page',{p_slug:slug,p_cat:c,p_q:'',p_offset:o,p_limit:24});const L=TWS.gallery.all.filter(x=>!c||x.cat===c);return{items:L.slice(o,o+24),found:L.length}},root=document.querySelector('.tw');
+   root.querySelectorAll('img[src^="data:"]:is(.hlogo,.footlogo)').forEach(plate); /* a dark logo on a dark color gets the small light card */
    DCBTile.run(root,TWS,{page:pg1,fill:()=>{const P=[...root.querySelectorAll('[data-cover]')].map(i=>i.dataset.cover);fill();sign(P).then(()=>{fill();stockTag()})}});
    if(TWS.u.cat&&lib&&TWP[v]==='cakes'){const b=root.querySelector('[data-cat][aria-pressed="true"]');TWS.u.err=true;if(b)b.click()}}
 
