@@ -54,7 +54,7 @@ const words=t=>String(t||"").trim().split(/\s+/);
 
 /* ---------- the website looks (copied from site.html PRESET; editorial uses the site's defaults) ---------- */
 const SITE={
- classic:{nm:"Classic",font:'Albert Sans',hfont:'Old Standard TT',accent:'#7a2a21',ink:'#231a18',bg:'#f7eee0',band:'#e6c987',band2:'#c8973d'},
+ classic:{nm:"Classic",font:'Albert Sans',hfont:'Old Standard TT',accent:'#7a2a21',ink:'#231a18',bg:'#e4e3e6',band:'#c8973d',band2:'#263f4b'},
  editorial:{nm:"Editorial",font:'Inter',hfont:'Fraunces',accent:'#33262a',ink:'#1d1d1f',bg:'#ffffff',band:'#f4f1ee',band2:'#e9e2dc'},
  soft:{nm:"Soft",font:'Mulish',hfont:'Gowun Batang',accent:'#4b2f3f',ink:'#4b2f3f',bg:'#fdecd2',band:'#f6bfae',band2:'#e9a0a4'},
  boutique:{nm:"Boutique",font:'Jost',hfont:'Cormorant Garamond',accent:'#775b29',ink:'#33262a',bg:'#fffaf9',band:'#fdf1f3',band2:'#f7d9de'},
