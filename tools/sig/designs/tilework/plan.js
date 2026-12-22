@@ -1,10 +1,10 @@
 {
 const now=[
-['Header','A logo and links in one bar. The full-page templates drop the name or lay the bar over the photo. All use a drawer menu.','A tiled lintel: logo set in a patterned tile, one grouted cell per page. On phones the menu opens as a wall of tiles.'],
+['Header','A logo and links in one bar. The full-page templates drop the name or lay the bar over the photo. All use a drawer menu.','A thin row of tiles over the shop’s own name or logo, like the lintel of a bakery door. On phones the menu fills the screen in large type.'],
 ['Welcome','Photo beside or above words, arches, collages, full-screen photos, painted scenes.','The photo is cut like a staircase and loose tiles fill the steps.'],
 ['At a Glance','Not on any template.','One sentence with the next open date, lowest price and service area. It writes itself.'],
 ['About','Photo on the left, words on the right, on every inside page. An oval, a door or an arch on some home pages.','The photo is turned on its corner and the words follow its slanted edge.'],
-['Gallery','Search box, category tabs and a photo grid on every inside page. Home pages use frames, plates, vines, arches, a staircase.','A checkerboard of photos and name tiles that flips on every row, beside a list of categories.'],
+['Gallery','Search box, category tabs and a photo grid on every inside page. Home pages use frames, plates, vines, arches, a staircase.','A checkerboard of photos and name tiles that flips on every row, beside a list of categories. On phones, just the cakes, in two columns set a half step apart.'],
 ['Cakes and Treats','Price cards, a price board, a tray or plinths.','Large price lines that slide open to a photo and an order link.'],
 ['Flavors','Lists in cards. Jars, hills, a flower bed, cake stands, a cut cake, a slice to build.','Pick a cake, filling and frosting, and a tiled floor is laid in those three patterns and colors.'],
 ['Sizes','A chart, plinths, suns, a guest counter.','One tile is one slice, so 12 and 60 can be compared by eye. A guest count points to the right size.'],

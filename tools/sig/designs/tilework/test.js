@@ -8,14 +8,14 @@ const srv=http.createServer((q,r)=>{const f=path.join(__dirname,q.url==='/'?'ind
  await p.locator('[data-open=welcome]').click();await p.fill('#e-sec-welcome-title','Hazel & Fig');await p.waitForTimeout(900);ok('title typed shows live',(await T()).includes('Hazel & Fig'));
  await p.click('[data-close]');
  for(const k of['reviews','glance']){await p.locator(`label.sw:has(#on-${k})`).click();await p.waitForTimeout(80)}
- await site.locator('.tw-hd [data-go=about]').click();ok('section off is gone',!(await T()).includes('Sample Review'));
+ await site.locator('.br [data-go=about]').click();ok('section off is gone',!(await T()).includes('Sample Review'));
  await p.click('#undo');await p.click('#undo');await p.waitForTimeout(80);ok('undo brings it back',(await T()).includes('Sample Review'));
  await p.locator('[data-ord=reviews][data-d="-1"]').click();ok('sections move',await site.locator('[data-sec]').first().getAttribute('data-sec')==='reviews');
  await p.click('#blank');await p.waitForTimeout(150);let t=await T();ok('blank site shows no sample words',!/Sugar|Maya|Sample|Lemon/.test(t),JSON.stringify(t.slice(0,200)));
  await p.screenshot({path:out+'/t-blank.png'});
  await p.fill('#e-biz-name','The Marigold Lane Celebration Cake Company');await p.fill('#e-biz-email','a@b.example');await p.waitForTimeout(900);t=await T();ok('name fills site',t.includes('Marigold'));await p.screenshot({path:out+'/t-name.png'});
- ok('empty pages leave the menu',await site.locator('.tw-hd nav a').count()<4,await site.locator('.tw-hd nav').innerText().catch(()=>''));
- await p.click('[data-tab=sections]');await p.click('[data-open=gallery]');await p.click('[data-add]');await p.setInputFiles('details[open] input[type=file]',__dirname+'/img/sheet.webp');await p.waitForTimeout(500);await p.fill('details[open] input[type=text]','One Cake');await p.waitForTimeout(900);await site.locator('.tw-hd [data-go=cakes]').click();ok('uploaded photo in gallery',await site.locator('.ck img').count()===1);await p.screenshot({path:out+'/t-one.png'});
+ ok('empty pages leave the menu',await site.locator('.br nav a').count()<4,await site.locator('.br nav').innerText().catch(()=>''));
+ await p.click('[data-tab=sections]');await p.click('[data-open=gallery]');await p.click('[data-add]');await p.setInputFiles('details[open] input[type=file]',__dirname+'/img/sheet.webp');await p.waitForTimeout(500);await p.fill('details[open] input[type=text]','One Cake');await p.waitForTimeout(900);await site.locator('.br [data-go=cakes]').click();ok('uploaded photo in gallery',await site.locator('.ck img').count()===1);await p.screenshot({path:out+'/t-one.png'});
  await p.click('[data-close]');await p.click('[data-open=sizes]');await p.click('[data-add]');await p.fill('details[open] input[type=text]','6"+8"');await p.locator('details[open] input[type=number]').first().focus();await p.waitForTimeout(150);ok('slices fill in',await p.locator('details[open] input[type=number]').first().inputValue()==='32');
  await p.reload({waitUntil:'networkidle'});ok('saved after reload',(await T()).includes('Marigold'));
  await p.click('#sample');await p.click('[data-tab=brand]');await p.click('[data-set="5"]');await p.selectOption('#e-hfont','Vidaloka');await p.setInputFiles('#e-logo',__dirname+'/img/slice.webp');await p.waitForTimeout(700);await p.screenshot({path:out+'/t-night.png'});ok('logo in header and footer',await site.locator('.tw-hd .mk img').count()===1&&await site.locator('.tw-ft img').count()===1);
