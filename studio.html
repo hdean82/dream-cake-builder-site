@@ -413,7 +413,7 @@ html.client .dcb-sitemenu>summary{cursor:default;background:none!important}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.loading,.loading span,.ldcake i{animation:none!important}}
 @media print{.dcb-drip{display:none!important}.dcb-sitemenu:not([open]) .dcb-menu-panel{display:none!important}.dcb-sitemenu[open] .dcb-menu-panel{display:flex!important}}
 .dcb-menu-panel{max-height:calc(100dvh - 76px);overflow-y:auto;min-width:240px}
-.dcb-menu-panel .mp-sec{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}
+.dcb-menu-panel .mp-sec{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600;color:#7a5a70;margin:10px 12px 4px}
 .dcb-menu-panel .mp-sec:first-child{margin-top:4px}
 .dcb-menu-panel a{padding:8px 12px}
 button,.selbar,.movepad,.sgrp,.sacts,nav,header,.float,.chip,.optchip,label,.swatch,.sw,.swcustom,.tabs,#selRot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button,.selbar,.movepad{touch-action:manipulation}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
@@ -741,9 +741,9 @@ html.client .betaf{display:none!important}
 <script>(function(){if(new URLSearchParams(location.search).get('view')!=='1')return;document.documentElement.classList.add('viewer');window.DCS_VIEWER=1;if(new URLSearchParams(location.search).get('shot')==='1')window.DCS_SHOT=1;if(window.DCS_SHOT||new URLSearchParams(location.search).get('wm')==='1')window.DCS_WM=1;try{document.cookie='dcs_tour=1; max-age=31536000; path=/; SameSite=Lax'}catch(e){}var o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('dcs-')===0)return;return o.call(this,k,v)}})()</script>
 <style>html.viewer,html.viewer body{background:transparent!important;overflow:hidden}html.viewer body>*:not(.app){display:none!important}html.viewer .app>*:not(main){display:none!important}html.viewer .app{display:block!important;height:100vh}html.viewer main{position:fixed!important;inset:0!important}html.viewer main>*:not(#view){display:none!important}html.viewer #view{position:absolute;inset:0;width:100%!important;height:100%!important}</style>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-site.js?v=m179" defer></script>
+<script src="assets/dcb-site.js?v=m180" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
-<script src="assets/dcb-trial.js?v=7" defer></script>
+<script src="assets/dcb-trial.js?v=8" defer></script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -6520,10 +6520,12 @@ const tourOff=()=>!!store.get('dcs-tour')||/(^|; )dcs_tour=1/.test(document.cook
   const r=e.getBoundingClientRect(),pad=6;ring.style.display='block';Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
   const bh=box.offsetHeight||170,below=r.bottom+14,above=r.top-14-bh;let top=below+bh<innerHeight-8?below:above>8?above:Math.max(8,innerHeight-bh-8);
   if(r.height>innerHeight*.5)top=Math.max(8,Math.min(innerHeight-bh-8,r.top+r.height/2-bh/2));b.classList.add('pinned');b.style.top=top+'px'};
+ // The header and panels can still move after a step opens (account buttons, fonts), so keep the ring on its button.
+ const watch=setInterval(place,200);
  const draw=()=>{const st=steps[i];if(st[3])st[3]();b.querySelector('.tourstep').textContent='Step '+(i+1)+' of '+steps.length;b.querySelector('b').textContent=st[1];b.querySelector('p').textContent=st[2];
   b.querySelector('[data-t=next]').textContent=i===steps.length-1?'Done':'Next';b.querySelector('[data-t=back]').style.visibility=i?'visible':'hidden';
   b.querySelector('.tourdots').innerHTML=steps.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('');setTimeout(place,80)};
- const end=()=>{b.remove();ring.remove();removeEventListener('resize',place);setTourOff(true);window.__dcsTourWill=false;dispatchEvent(new Event('dcs-tour-end'))};
+ const end=()=>{clearInterval(watch);b.remove();ring.remove();removeEventListener('resize',place);setTourOff(true);window.__dcsTourWill=false;dispatchEvent(new Event('dcs-tour-end'))};
  b.querySelector('[data-t=skip]').onclick=end;b.querySelector('[data-t=x]').onclick=end;b.querySelector('[data-t=back]').onclick=()=>{if(i>0){i--;draw()}};
  b.querySelector('[data-t=next]').onclick=()=>{if(++i>=steps.length)end();else draw()};addEventListener('resize',place);addEventListener('keydown',function k(e){if(!b.isConnected){removeEventListener('keydown',k);return}if(e.key==='Escape')end();else if(e.key==='ArrowRight')b.querySelector('[data-t=next]').click();else if(e.key==='ArrowLeft')b.querySelector('[data-t=back]').click()});draw()}
 window.__dcsTour=startTour;
