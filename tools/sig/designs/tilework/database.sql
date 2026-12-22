@@ -1,4 +1,4 @@
--- Tilework: the database change. NOT APPLIED until the owner says yes.
+-- Tilework: the database change. APPLIED Dec 22, 2026 with the owner's yes (migration tilework_template_and_good_to_know).
 -- 1) clean_know tidies the new "Good to Know" settings. 2) clean_site accepts the tilework template and keeps those settings.
 -- 3) one row opens the template to Business and the free trial. A website without the new settings is saved exactly as before.
 
@@ -39,7 +39,7 @@ as $fn$
                            where jsonb_typeof(x) = 'object' and coalesce(trim(x->>'d'),'') <> '' and coalesce(trim(x->>'h'),'') <> '' limit 8) a)
   )) o) z
 $fn$;
-revoke all on function shop_private.clean_know(jsonb) from public, anon, authenticated;
+-- same permissions as clean_site on purpose: clean_site runs as whoever calls it, so a tighter helper would block saves
 
 -- edits the live clean_site in place, so nothing another chat added to it is lost; stops if it doesn't look as expected
 do $do$
