@@ -201,3 +201,5 @@
 @container tw (min-width:900px) and (max-width:1200px){.br>nav{gap:12px}.br>nav a{font-size:15px;white-space:normal;text-align:center;line-height:1.2}.tw-hd .br{padding:0 20px}.tw-hd .nm{font-size:20px;max-width:170px}}
 /* phone gallery: just the cakes, two across, the second column set half a step down */
 @container tw (max-width:559.9px){.x-gallery .ck{margin:0;gap:18px 12px;padding-bottom:58px}.ck figure:is(:nth-child(n)){display:block;grid-column:auto}.ck figure:nth-child(even){transform:translateY(26px)}.ck figure button:is(button){aspect-ratio:4/5;height:auto}.x-gallery .ck figure figcaption{aspect-ratio:auto;height:auto;background:none;color:inherit;padding:8px 0 0;gap:0}.ck figure figcaption b{font-size:18px}}
+/* cakes and treats: a plain, open list on paper with hairlines */
+.x-menu{background:var(--p);color:var(--ink)}.tw-mn,.tw-mn .r{border-color:color-mix(in srgb,var(--ink) 16%,var(--p));border-width:0}.tw-mn .r+.r{border-top:1px solid color-mix(in srgb,var(--ink) 16%,var(--p))}.tw-mn .r button span{font-weight:500}.tw-mn .op button b{color:var(--mp)}
