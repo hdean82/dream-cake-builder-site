@@ -1,6 +1,6 @@
 # More Website Template Designs: Handoff (Dec 22)
 
-The owner asked for this handoff on Dec 22, so new ideas are wanted now. Read the Handoff section of CLAUDE.md too; it holds the detail on each finished template.
+The owner asked for this handoff on Dec 22, so new ideas are wanted now. The detail on each finished template is in tools/notes/history.md: search the template name.
 
 ## Where It Stands
 - 30 templates are offered. 12 are full-page designs of their own: Classic (cake museum), Soft (sunrise to sunset), Maison, Noir Bakehouse, Hooray, Farmhouse, Buttercup, Painted Garden, Patisserie Window, Whipped, Dollhouse, Teacake.

@@ -3,7 +3,7 @@ Owner's words: "test all the websites again for errors, bugs, things not working
 
 READ-ONLY ROUND. Do not edit the repo, push, publish, sign in, send any form, pay, email anyone, or write to any database. Report only.
 
-What it is: one page, /home/user/dream-cake-builder-site/site.html, draws a cake artist's website in 28 looks. CSS per look: tools/sig/*.css. Notes: CLAUDE.md Handoff, lines 55-80 (long; grep for your template). Fixed or decided things are listed there: don't re-report decisions (Retro's square grid, "Stock Photo" labels, photo-guessed colors on Painted Garden, Noir's light order form panel waiting on another chat, request.html booked-date and slice links waiting on another chat).
+What it is: one page, /home/user/dream-cake-builder-site/site.html, draws a cake artist's website in 28 looks. CSS per look: tools/sig/*.css. Notes: tools/notes/history.md (long; grep for your template). Fixed or decided things are listed there: don't re-report decisions (Retro's square grid, "Stock Photo" labels, photo-guessed colors on Painted Garden, Noir's light order form panel waiting on another chat, request.html booked-date and slice links waiting on another chat).
 - 20 standard: boutique classic editorial soft modern whimsy rustic minimal luxe pastel garden coastal retro parisian bubblegum cocoa berry citrus marble vintage
 - 8 full-page: gingham=Buttercup candy=Hooray atelier=Maison midnight=Noir farmhouse=Farmhouse painted=Painted Garden patisserie=Patisserie Window whipped=Whipped
 Live address: https://www.dreamcakebuilder.com/site?shop=demo&tpl=KEY&o=zz:1 plus &v=gallery|flavors|guides|about|reviews|faq|servings|dates|order (add nothing for home). A sample bakery; the 8 full-page ones each have their own demo words.
