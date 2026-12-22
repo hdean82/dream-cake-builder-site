@@ -620,7 +620,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     const mb = document.getElementById('mbar');
     // Signed in: no phone bar at all (owner, Dec 11: My Bake Shop is already in the menu).
     if (mb && mb.dataset.app !== '1') { mb.innerHTML = ''; mb.hidden = true; mb.style.display = 'none'; mb.dataset.app = '1'; document.documentElement.classList.add('dcb-nombar'); }
-    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '#x{}.menu-panel a.dcb-studiobtn{background:linear-gradient(135deg,#c12c7e,#9b4fd1)!important;color:#fff!important;border-radius:12px;font-weight:600;margin:4px 0 6px}.menu-panel a.dcb-studiobtn svg{color:#fff}.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
+    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '#x{}.menu-panel a.dcb-studiobtn{background:linear-gradient(135deg,#c12c7e,#9b4fd1)!important;color:#fff!important;border-radius:12px;font-weight:600;margin:4px 0 6px}.menu-panel a.dcb-studiobtn svg{color:#fff}.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600;color:#7a5a70;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -737,7 +737,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 .dcb-mx a{display:flex!important;align-items:center;gap:12px}
 .dcb-mx a>svg{width:19px;height:19px;flex:none;color:#b0457f}
 .dcb-mx a[aria-current=page]>svg,.dcb-mx a:hover>svg{color:inherit}
-.dcb-mx .mp-sec,.dcb-mx .dcb-ms{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#a27f97;margin:12px 12px 4px;padding:0}
+.dcb-mx .mp-sec,.dcb-mx .dcb-ms{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600;color:#7a5a70;margin:12px 12px 4px;padding:0}
 .dcb-mx .dcb-msearch+.mp-sec,.dcb-mx .dcb-msearch+.dcb-mnone+.mp-sec,.dcb-mx .mpbeta+.mp-sec{margin-top:8px}
 .dcb-msearch{display:flex;align-items:center;gap:8px;margin:2px 2px 6px;padding:0 12px;border:1px solid #eed3e3;border-radius:12px;background:#fff;color:#8a6a80;cursor:text}
 .dcb-msearch svg{width:16px;height:16px;flex:none}
