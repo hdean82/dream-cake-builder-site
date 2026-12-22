@@ -4074,7 +4074,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
   else{const all=filt?items.filter(x=>x.event===filt):items;$('more').hidden=all.length<=shown;$('count').textContent=''}
   document.querySelectorAll('#filters .fbtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===(lib?LB.cat:filt))))};
  // Next page (or a new category or search) of the big gallery, asked from the server 24 at a time.
- async function libLoad(reset){const my=++LB.seq;if(reset){LB.list=[];LB.found=0;grid.innerHTML='<p class="muted">Loading…</p>';$('more').hidden=true;$('count').textContent=''}
+ async function libLoad(reset){const my=++LB.seq;if(reset){LB.list=[];LB.found=0;if(v==='gallery')grid.classList.add('ld');grid.innerHTML='<p class="muted">Loading…</p>';$('more').hidden=true;$('count').textContent=''}
   const r=await rpc('shop_gallery_page',{p_slug:slug,p_cat:LB.cat,p_q:LB.q,p_offset:LB.list.length,p_limit:24});if(my!==LB.seq)return;
   if(!r){draw();return}LB.found=r.found;const add=r.items||[];await sign(add.map(x=>x.thumb||x.path));if(my!==LB.seq)return;LB.list=LB.list.concat(add);draw()}
  if(grid&&!homeGrid){
