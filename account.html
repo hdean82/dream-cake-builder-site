@@ -14,7 +14,7 @@
 <style>
 .acc{max-width:440px;margin:0 auto;padding:0 16px}.acc.wide2{max-width:620px}
 .acc .card+.card{margin-top:14px}.acc h2{font-family:Fraunces,Georgia,serif;font-size:18px;margin:0 0 4px}.acc .sub{color:var(--muted);font-size:13.5px;margin:0 0 8px}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.g2.gname{grid-template-columns:repeat(2,minmax(0,1fr))}.g2.gname>.field:nth-child(n+3){grid-column:1/-1}}
 .rowbtn{display:flex;justify-content:flex-end;margin-top:6px}
 .acc .card{padding:20px 22px}
 .acc h1{font-size:clamp(26px,4vw,32px);margin:4px 0 6px}
@@ -108,7 +108,7 @@ function mfaCard(st){
 async function signedIn(s,st){
  const n=next();if(n){location.replace(n);return}
  let u=s.user||{};try{u=await A.getUser()}catch{}
- const md=u.user_metadata||{},email=u.email||'your account',name=md.name||'',nFirst=md.first_name!=null?md.first_name:name.split(' ')[0]||'',nLast=md.last_name!=null?md.last_name:name.split(' ').slice(1).join(' ');
+ const md=u.user_metadata||{},email=u.email||'your account',name=md.name||'',nm0=name.trim().replace(/\s+/g,' '),cut=nm0.lastIndexOf(' '),nFirst=md.first_name!=null?md.first_name:cut>0?nm0.slice(0,cut):nm0,nLast=md.last_name!=null?md.last_name:cut>0?nm0.slice(cut+1):'';
  $('accWrap').classList.add('wide2');
  app.innerHTML=`<span class="eyebrow">Your account</span><h1>Account Settings</h1><div class="who"><span class="avatar">${esc((name||email)[0].toUpperCase())}</span><span><b>${esc(name||email)}</b><span id="fbWho"></span><span class="muted" style="font-size:13px">${esc(name?email:'Signed in on this device')}</span></span></div>
  <div class="access" id="acc"><div><span>Checking your access…</span></div></div>
@@ -118,7 +118,7 @@ async function signedIn(s,st){
  <div class="card" id="billingPanel" hidden></div>
  <div class="card" id="aiPacks" hidden></div>
  <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Business Settings.</p>
-  <form id="pfDetails" novalidate><div class="g2"><div class="field"><label for="d-first">First Name</label><input type="text" id="d-first" autocomplete="given-name" maxlength="60" value="${esc(nFirst)}"></div><div class="field"><label for="d-last">Last Name</label><input type="text" id="d-last" autocomplete="family-name" maxlength="60" value="${esc(nLast)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
+  <form id="pfDetails" novalidate><div class="g2 gname"><div class="field"><label for="d-first">First Name</label><input type="text" id="d-first" autocomplete="given-name" maxlength="60" value="${esc(nFirst)}"></div><div class="field"><label for="d-last">Last Name</label><input type="text" id="d-last" autocomplete="family-name" maxlength="60" value="${esc(nLast)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
   <div class="rowbtn"><button class="btn primary" type="submit">Save Details</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card"><h2>Email</h2><p class="sub">You sign in with <b>${esc(email)}</b>. ${u.new_email?`Waiting for you to confirm <b>${esc(u.new_email)}</b>. Check that inbox.`:'To change it, we email a link to the new address and the change happens when you click it.'}</p>
   <form id="pfEmail" novalidate><div class="field"><label for="e-new">New Email</label><input type="email" id="e-new" autocomplete="email" maxlength="254"></div>
