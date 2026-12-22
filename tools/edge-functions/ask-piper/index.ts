@@ -187,7 +187,7 @@ async function guest(req: Request, reply: (status: number, data: unknown) => Res
   while (hist0.length && hist0[0].role !== "user") hist0.shift();
   const messages = [...hist0.filter((m: any, i: number, a: any[]) => i === 0 || a[i - 1].role !== m.role), { role: "user", content: `PAGE: ${page || "(unknown)"}\nQUESTION (untrusted):\n"""${q}"""` }];
   if (messages.length > 1 && messages[messages.length - 2].role === "user") messages.splice(messages.length - 2, 1);
-  let out: any = null;
+  let out: any = null, paid = false;
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", signal: AbortSignal.timeout(30000),
@@ -195,6 +195,7 @@ async function guest(req: Request, reply: (status: number, data: unknown) => Res
       body: JSON.stringify({ model: MODEL, max_tokens: 1500, output_config: { effort: "low" }, system: [{ type: "text", text: GUEST_SYSTEM }, { type: "text", text: `HELP ANSWERS\n${helpText}` }], messages }),
     });
     const j = await r.json();
+    paid = r.ok;
     if (!r.ok) console.error("ask-piper guest api", r.status, JSON.stringify(j).slice(0, 300));
     { const u = j.usage || {}; console.log("ask-piper guest usage in", u.input_tokens, "out", u.output_tokens); }
     const text = String((j.content || []).map((c: any) => c.text || "").join(""));
@@ -203,7 +204,8 @@ async function guest(req: Request, reply: (status: number, data: unknown) => Res
     if (ans && j.stop_reason !== "refusal") out = { answer: ans, ids: (idm?.[1] || "").split(",").map((x: string) => x.trim().replace(/^\[|\]$/g, "")), handoff: /^y/i.test(hom?.[1] || "") };
   } catch (e) { console.error("ask-piper guest", String((e as any)?.message || e)); }
   const answer = clean(out?.answer, 900);
-  if (!answer) { await giveBack(); return reply(502, { error: "I couldn't answer just now. Please try again." }); }
+  // Hand the question back only when the AI call itself failed. An answer that was paid for but came back empty still counts, so nobody can steer empty answers into free unlimited calls.
+  if (!answer) { if (!paid) await giveBack(); return reply(502, { error: "I couldn't answer just now. Please try again." }); }
   const known = new Set(fit.map((x: any) => String(x.id)));
   const ids = (out.ids as string[]).filter((x) => known.has(x)).slice(0, 3);
   try { await admin.from("piper_questions").insert({ user_id: null, page, q, answered: !out.handoff, ids: [...ids, "guest"] }); } catch (_) { /* logging is best effort */ }
