@@ -2,7 +2,7 @@
 // Run: node tools/tests/schedule.js   (run before publishing changes to payments)
 const fs=require('fs'),A=require('assert'),L=fs.readFileSync(process.argv[2]||__dirname+'/../../shop.html','utf8').split('\n');
 const grab=s=>{const i=L.findIndex(l=>l.startsWith(s));A.ok(i>=0,'schedule.js cannot find '+s);let j=i+1;while(/^\s/.test(L[j])&&L[j].trim())j++;return L.slice(i,j).join('\n').replace(/^const /,'var ')};
-globalThis.S={settings:{depositPct:50,finalDays:7},orders:[]};globalThis.draft=null;
+globalThis.S={settings:{autoDep:'1',depositPct:50,finalDays:7},orders:[]};globalThis.draft=null;
 globalThis.itemSub=i=>+i.price||0;globalThis.itemTax=()=>0;let n=0;globalThis.uid=()=>'u'+(++n);
 (0,eval)(['const cents=','function depPct(','function totals(','function todayISO(','const isoD=','const addDays=','function payDays(','const isCustom=','const schedLabel=','const schedWhen=','function schedAmts(','function schedFix(','function schedFix2(','function schedMatched(','function schedCustom(','function schedule(','const schedDue=','function payDue('].map(grab).join('\n'));
 const day=d=>addDays(todayISO(),d),ord=(x)=>({id:uid(),kind:'Order',status:'Confirmed',items:[{price:400}],payments:[],issued:todayISO(),date:day(30),...x});
@@ -15,6 +15,9 @@ for(const plan of [0,1,2,3,4]){S.settings.instalments=4;const r=rows(ord({plan})
 {const r=rows(ord({deposit:'0'}));A.equal(r.length,1);A.equal(r[0].label,'Balance');A.equal(r[0].amt,400)}
 A.equal(isCustom(ord({plan:'c',sched:[]})),false,'an empty schedule is no schedule');
 A.equal(rows(ord({items:[]})).length,0);
+
+// No deposit unless the artist adds one (owner, Dec 22)
+{S.settings.autoDep='';A.equal(totals(ord({})).dep,0);A.equal(totals(ord({deposit:'75'})).dep,75);A.equal(totals(ord({payFull:true})).dep,400);S.settings.autoDep='1'}
 
 // 2. A schedule the artist made: plain amounts, and money paid fills it from the top. Nothing is picked (owner, Dec 20: too complicated).
 const mk=x=>ord({plan:'c',schedV:2,sched:[{id:'r1',value:'100',due:day(0)},{id:'r2',value:'150',due:day(10)},{id:'r3',value:'150',due:day(23)}],...x});
