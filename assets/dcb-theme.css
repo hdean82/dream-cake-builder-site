@@ -21,12 +21,23 @@ body>.site-foot{flex-shrink:0}
 body{
   color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
   background-color:var(--bg);
-  background-image:url("sprinkles.svg"),
+  background-image:
     radial-gradient(at 9% 12%,#f7d2edaa,transparent 38%),
     radial-gradient(at 88% 20%,#c9f0ebbd,transparent 42%),
     linear-gradient(125deg,#fff5e4,#f9e1f2 36%,#e5ddf8 62%,#d8f4ec 84%,#fff0c9);
-  background-size:340px 270px,cover,cover,cover;background-attachment:fixed;
+  background-size:cover;background-attachment:fixed;
 }
+/* Sprinkles stay on the edges, never over words (queue card d1b1fdfb, Dec 22): their own fixed layer behind
+   the page, faded out over the middle column where text sits. Phones and iPads keep a thin strip at each side.
+   Pages with their own plain background turn it off with body::before{content:none}. */
+body::before{
+  content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;
+  background:url("sprinkles.svg") 0 0/340px 270px repeat;
+  --spr-mask:linear-gradient(90deg,#000 0,#000 max(6px,calc(50% - 640px)),transparent max(16px,calc(50% - 598px)),transparent min(calc(100% - 16px),calc(50% + 598px)),#000 min(calc(100% - 6px),calc(50% + 640px)),#000 100%);
+  -webkit-mask-image:var(--spr-mask);mask-image:var(--spr-mask);
+}
+body[style*="background-image"]::before{content:none}
+@media print{body::before{content:none}}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--rose-ink)}
 img{max-width:100%;display:block}

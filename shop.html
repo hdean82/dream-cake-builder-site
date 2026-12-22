@@ -134,7 +134,7 @@ html.wspbtn .wspfab{display:inline-flex;align-items:center;gap:6px;position:fixe
    LAYOUT: studio grid: 56px header, section #nav, work area, live summary panel */
 :root{color-scheme:light;--bg:#fff4ed;--panel:#fffaf5;--ink:#4b103d;--muted:#79536e;--line:#eed3e3;--rose:#c12c7e;--rose-soft:#fde3f0;--rose-ink:#9a1b5f;--teal:#177d79;--ok:#2f7d5b;--ok-soft:#e5f2ec;--radius:12px}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}html body::before{content:none}/* Orders keeps its own sprinkles */
 button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr);height:calc(100vh - 56px);height:calc(100dvh - 56px)}
 .spacer{flex:1}

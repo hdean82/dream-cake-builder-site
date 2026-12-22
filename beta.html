@@ -20,7 +20,7 @@
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/dcb-theme.css?v=tab3">
+<link rel="stylesheet" href="assets/dcb-theme.css?v=tab4">
 <style>
 h1,h2,h3,label,.btn,summary{text-transform:none}
 .bwrap{max-width:1040px;margin:0 auto;padding:68px 20px 72px}
@@ -147,7 +147,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   <form id="bForm" class="fgrid" novalidate>
    <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div>
    <label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-   <label>Business Name<input name="business" maxlength="120" autocomplete="organization" required></label>
+   <label>Business Name<i>Bake as a hobby? Your own name is fine.</i><input name="business" maxlength="120" autocomplete="organization" required></label>
    <label>Instagram or Website (Optional)<input name="social" maxlength="200" placeholder="@yourbakery"></label>
    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
    <p class="note">By starting, you agree to our <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a> page, and you're at least 18.</p>
@@ -205,7 +205,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
  f.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(f),d=Object.fromEntries(fd);d.action='apply';
   if(!(d.first||'').trim())return say('Add your first name.','bad'),f.first.focus();if(!(d.last||'').trim())return say('Add your last name.','bad'),f.last.focus();d.name=(d.first.trim()+' '+d.last.trim()).trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()))return say('Check your email address.','bad'),f.email.focus();
-  if(!d.business.trim())return say('Add your business name.','bad'),f.business.focus();
+  if(!d.business.trim())return say('Add your business name. Your own name is fine.','bad'),f.business.focus();
   btn.disabled=true;say('Setting up your account…');
   try{if(window.DCBGuard)d.pass=await DCBGuard.pass('beta');const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
    if(r.ok&&j.ok){f.reset();say("You're in! Check your email for a link to create your password. If you don't see it in a few minutes, look in spam.",'good')}else say(j.error||"Your account couldn't be set up. Please email support@dreamcakebuilder.com.",'bad')}
