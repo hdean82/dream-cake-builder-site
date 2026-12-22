@@ -413,7 +413,7 @@
    "mins": 2,
    "cat": "money",
    "go": {
-    "label": "Open Orders",
+    "label": "Open Orders & Quotes",
     "href": "/shop#orders"
    },
    "steps": [
@@ -709,7 +709,7 @@
    "mins": 4,
    "cat": "setup",
    "go": {
-    "label": "Open Orders",
+    "label": "Open Orders & Quotes",
     "href": "/shop#orders"
    },
    "steps": [

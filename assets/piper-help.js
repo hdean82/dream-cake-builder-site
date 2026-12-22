@@ -1,6 +1,6 @@
 /* Ask Piper: the site's AI helper, on every Dream Cake Builder page (loaded by dcb-site.js; never on pages an artist's customers see).
    Signed-in people get answers written by Piper (edge function ask-piper, which only uses assets/help.json).
-   Signed-out visitors get the matching Quick Answers, found by plain word matching, and are told so. */
+   Signed-out visitors get the matching Help answers, found by plain word matching, and are told so. */
 (function () {
   if (window.PiperHelp) return;
   const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
@@ -125,7 +125,7 @@ body:has(.modal.on) .pph-greet{display:none}
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g145').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g146').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -199,7 +199,7 @@ body:has(.modal.on) .pph-greet{display:none}
     if (!html && /\b(f+u+c*k+\w*|sh[i1]t+\w*|damn\w*|bitch\w*|crap\w*|wtf|stfu|a+ss+(hole)?|hell+|piss\w*|dick\w*|bs)\b/i.test(q) && !match(q).length) html = esc(["Whoa, that word isn't on the menu! But I hear you. Tell me what's going on and I'll help.", "Language! You'll curdle my buttercream. What can I help fix?", "I've been squeezed harder than that. What are we working on?"][Math.floor(Math.random() * 3)]);
     if (!html) {
       const m = match(q);
-      html = m.length ? 'Here is what my Quick Answers say:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + goBtn(m.map(x => x.id)) + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
+      html = m.length ? 'Here is what Help says:<br><br>' + m.map(x => '<b>' + esc(x.q) + '</b><br>' + esc(x.a)).join('<br><br>') + goBtn(m.map(x => x.id)) + '<br><br>I matched this by keywords. <a href="/account">Sign in</a> and I can answer in my own words.'
         : "I don't have a Quick Answer for that one yet. <a href=\"/contact\">Send Us a Message</a> and we'll reply by email.";
     }
     clearTimeout(slow); wait.innerHTML = html;

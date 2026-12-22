@@ -212,9 +212,9 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
       const place = () => {
         const menus = document.querySelectorAll('.menu-panel, .dcb-menu-panel, #nav');
         menus.forEach(m => { if (!m.querySelector('.dcb-fbk') && (m.id !== 'nav' || m.children.length)) { const at = m.querySelector(':scope > .dcb-privm, :scope > .dcb-out'); m.insertBefore(m.id === 'nav' ? item('button', 'dcb-fbk') : item('a', 'dcb-fbk'), at);
-          // Feedback Board link right under Give Feedback (owner, Dec 21); the private menus already have their own copy.
-          if (!/\/beta-board/.test(location.pathname)) { const a = document.createElement('a'); a.className = 'dcb-fbk dcb-fbb'; a.href = '/feedback'; a.textContent = 'Feedback Board'; m.insertBefore(a, at); } } });
-        // the public menu's own Feedback Board row would repeat it (it may be drawn after this runs)
+          // See All Feedback link (the board page) right under Give Feedback (owner, Dec 21; one name, Give Feedback, Dec 22); the private menus already have their own copy.
+          if (!/\/beta-board/.test(location.pathname)) { const a = document.createElement('a'); a.className = 'dcb-fbk dcb-fbb'; a.href = '/feedback'; a.textContent = 'See All Feedback'; m.insertBefore(a, at); } } });
+        // the public menu's own Give Feedback (board) row would repeat it (it may be drawn after this runs)
         menus.forEach(m => { if (m.querySelector('.dcb-fbb')) m.querySelectorAll('a[href*="beta-board"]:not(.navpriv)').forEach(x => { if (!x.closest('.dcb-privm') && !x.dataset.dup) { x.dataset.dup = '1'; x.style.setProperty('display', 'none', 'important'); } }); });
         const end = document.querySelector('.dcb-fbk-end');
         if (!menus.length && !end) document.body.appendChild(item('button', 'dcb-fbk-end')); else if (menus.length && end) end.remove();
@@ -278,7 +278,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
       try {
         const j = await call('report', { kind: f.kind.value, title: f.title.value, area: f.area.value, what: f.what.value, expected: f.expected.value, page, device });
         reportsCache = null;
-        s.innerHTML = 'Thank you! Report #' + j.id + ' is on its way. Follow it on your <a href="/beta-board">Feedback Board</a>.'; s.className = 's good';
+        s.innerHTML = 'Thank you! Report #' + j.id + ' is on its way. Follow it under <a href="/beta-board">See All Feedback</a>.'; s.className = 's good';
         f.querySelectorAll('input[type=text],textarea').forEach(x => x.value = ''); dup.hidden = true;
         window.dispatchEvent(new CustomEvent('dcb-beta-sent', { detail: { id: j.id } }));
         setTimeout(close, 2600);
@@ -317,7 +317,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
 
 // Owner and team devices: a "Private" menu with every locked page, so they're one tap away from anywhere on the site.
 (() => {
-  const LINKS = [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'Feedback Board'], ['queue', 'Work Queue'], ['social', 'Social Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
+  const LINKS = [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'See All Feedback'], ['queue', 'Work Queue'], ['social', 'Social Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
   function add() {
     if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
@@ -518,7 +518,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   window.DCBTitle = (s) => String(s).split(/(\s+)/).map((t, i, a) => /[A-Za-z]/.test(t) ? word(t, i === 0 || i === a.length - 1) : t).join('');
 })();
 
-// A "Start Your 14 Days Free" button at the top of the phone menu. The pink bar under the header is gone (owner, Dec 17).
+// A "Start Free Trial" button at the top of the phone menu. The pink bar under the header is gone (owner, Dec 17).
 (() => {
   const page = (location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index').split('/').pop() || 'index';
   if (!['index', 'contact', 'pricing', 'privacy', 'terms', 'community', 'account', '404', 'coming-soon', 'leave-list'].includes(page)) return;
@@ -528,7 +528,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     const head = document.querySelector('.site-head .head-in'), menu = head && head.querySelector('.menu');
     if (!head || !menu || document.querySelector('.mbeta,.mpbeta')) return;
     const panel = menu.querySelector('.menu-panel');
-    if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/beta#apply'; b.textContent = '★ Start Your 14 Days Free'; panel.prepend(b); }
+    if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/beta#apply'; b.textContent = '★ Start Free Trial'; panel.prepend(b); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
@@ -586,13 +586,13 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 (() => {
   const MENU = [
     ['', [['studio.html', 'Open the Studio']]],
-    ['Today', [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#new-order', 'New Order'], ['shop.html#requests', 'Inbox']]],
+    ['Today', [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#new-order', 'New Order'], ['shop.html#messages', 'Messages']]],
     ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
     ['Grow', [['shop.html#website', 'Your Website'], ['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
-    ['Business', [['shop.html#money', 'Money']]],
+    ['Business', [['shop.html#money', 'Bakery Books']]],
     ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
     ['Settings', [['shop.html#preferences', 'Business Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
-    ['Help', [['shop.html#help', 'Help & Guides'], ['index.html', 'Home'], ['contact.html', 'Contact']]],
+    ['Help', [['shop.html#help', 'Help'], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(s && s.access_token); } catch (e) { return false; } };
@@ -680,7 +680,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const PUBLIC = [['index.html', 'Home'], ['index.html#everything', 'Everything It Does'], ['index.html#how-it-works', 'How It Works'], ['studio.html', 'Studio'], ['pricing.html', 'Pricing'], ['site-templates.html', 'Website Templates'],
     ['cake-pricing-calculator.html', 'Cake Pricing Calculator'], ['cake-deposit-policy.html', 'Cake Deposit Policies'],
     ['community.html', 'Community'], ['story.html', 'Share Your Story'],
-    ['account.html', 'Sign In'], ['beta', 'Start Your 14 Days Free'], ['beta-board.html', 'Feedback Board'], ['find-orders.html', 'Find My Cake Orders'], ['index.html#launch-list', 'Get Email News'],
+    ['account.html', 'Sign In'], ['beta', 'Start Free Trial'], ['beta-board.html', 'Give Feedback'], ['find-orders.html', 'Find My Cake Orders'], ['index.html#launch-list', 'Get Email News'],
     ['help.html', 'Help'], ['contact.html', 'Contact'], ['status.html', 'Status'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms']];
   const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; if (h === '' ) return 'index.html'; if (/^#/.test(h)) return 'index.html' + h; if (!/\.html(?=#|$)/.test(h) && !/^beta(#|$)/.test(h) && /^[a-z0-9-]+(#|$)/.test(h)) h = h.replace(/^([a-z0-9-]+)/, '$1.html'); return h; };
   const group = p => {
@@ -772,8 +772,8 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/free-trial', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
   if (!OURS.includes(p) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=166'; s.defer = true; document.head.appendChild(s);
-  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=2'; i.defer = true; document.head.appendChild(i); }
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=167'; s.defer = true; document.head.appendChild(s);
+  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=3'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
 

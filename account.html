@@ -53,7 +53,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
    <a href="/shop#calendar" data-team>Calendar</a>
    <a href="/contact">Contact</a>
    <a href="/account" data-acct aria-current="page">Sign In</a>
-   <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Start Free Trial</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
@@ -75,8 +75,8 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
-<script src="assets/dcb-billing.js?v=15" defer></script>
-<script src="assets/dcb-site.js?v=m180" defer></script>
+<script src="assets/dcb-billing.js?v=16" defer></script>
+<script src="assets/dcb-site.js?v=m181" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -95,7 +95,7 @@ function signedOut(){
   <p id="amsg" class="msg" role="status" aria-live="polite" hidden></p>
  </form>
  <div class="alt">${mode!=='password'?`<button class="linkbtn" data-mode="password">Sign In With a Password</button>`:`<button class="linkbtn" data-mode="code">Email Me a Code Instead</button><button class="linkbtn" data-mode="reset">Forgot Password?</button>`}</div>
- <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">New here? <a href="beta#apply">Start Your 14 Days Free</a>, no card needed.</p>`;
+ <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">New here? <a href="beta#apply">Start Free Trial</a>, no card needed.</p>`;
 }
 function idleCard(){let v;try{v=localStorage.getItem('dcb-idle-min')}catch{}v=v===null||v===undefined?'0':v;const o=[['15','15 Minutes'],['30','30 Minutes'],['60','1 Hour'],['240','4 Hours'],['0','Never']];return `<div class="card" id="idleCard"><h2>Sign Out When Idle</h2><p class="sub">Signs this device out after no taps or typing for a while. Great for a shared iPad at the counter. You get a 1-minute warning first. This setting is just for this device.</p><div class="field" style="max-width:240px"><label for="idle-min">Sign Me Out After</label><select id="idle-min">${o.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></div><p class="msg ok" id="idleMsg" hidden>Saved for this device.</p></div>`}
 document.addEventListener('change',e=>{if(e.target.id!=='idle-min')return;try{localStorage.setItem('dcb-idle-min',e.target.value);localStorage.setItem('dcb-last-act',String(Date.now()))}catch{}const m=document.getElementById('idleMsg');if(m){m.hidden=false;setTimeout(()=>{m.hidden=true},2000)}});

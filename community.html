@@ -125,7 +125,7 @@
    <a href="/community" data-team aria-current="page">Community</a>
    <a href="/contact">Contact</a>
    <a href="/account" data-acct>Sign In</a>
-   <a class="btn primary sm cta" href="beta#apply">★ 14 Days Free</a>
+   <a class="btn primary sm cta" href="beta#apply">★ Start Free Trial</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
@@ -145,8 +145,8 @@
  </div>
 </footer>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-appnav.js?v=5" data-active="community"></script>
-<script src="assets/dcb-site.js?v=m180" defer></script>
+<script src="assets/dcb-appnav.js?v=6" data-active="community"></script>
+<script src="assets/dcb-site.js?v=m181" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script>
 (()=>{
@@ -173,7 +173,7 @@ async function boot(){
  if(!s){app.innerHTML=`<div class="gate"><h1>Cake Artist Community</h1><p>Share your cakes, swap tips and get help from other Dream Cake Builder artists.</p><p><a class="btn primary" href="/account?next=community.html">Sign In to Join</a></p></div>`;return}
  ST.uid=(s.user&&s.user.id)||'';
  let ok=false;try{ok=await rpc('dcb_has_artist_access')===true}catch{}
- if(!ok){app.innerHTML=`<div class="gate"><h1>Cake Artist Community</h1><p>The community is for Dream Cake Builder artists. Join as an artist and you can post your cakes, ask questions and remix other artists' Studio designs.</p><p><a class="btn primary" href="/pricing">See Artist Plans</a> <a class="btn" href="beta#apply">Start Your 14 Days Free</a></p></div>`;return}
+ if(!ok){app.innerHTML=`<div class="gate"><h1>Cake Artist Community</h1><p>The community is for Dream Cake Builder artists. Join as an artist and you can post your cakes, ask questions and remix other artists' Studio designs.</p><p><a class="btn primary" href="/pricing">See Artist Plans</a> <a class="btn" href="beta#apply">Start Free Trial</a></p></div>`;return}
  try{ST.admin=await rpc('is_site_admin')===true}catch{}
  route()}
 // Custom board icons (Dec 15, owner): same pink line style as Add a Section, replacing emoji.
@@ -205,7 +205,7 @@ const SIDE=()=>`<aside class="cmside" aria-label="Community shortcuts">
   <button type="button" class="sbi" data-a="newin" data-t="help"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#fcd6e6"/><circle cx="16" cy="16" r="5" fill="#fff"/><path d="M8.3 8.3l4.2 4.2M23.7 8.3l-4.2 4.2M8.3 23.7l4.2-4.2M23.7 23.7l-4.2-4.2"/></svg></span><span><b>Ask for Help</b><small>Stuck on something? Ask here</small></span></button>
   <button type="button" class="sbi" data-a="newin" data-t="pricing"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15V7a2 2 0 0 1 2-2h8l12 12-10 10z" fill="#fcd6e6"/><circle cx="10.5" cy="10.5" r="1.8" fill="#fff"/><path d="M19.5 16.5c-.6-.9-1.7-1.3-2.8-1-1.2.3-1.6 1.6-.7 2.3.8.6 2.3.6 3 1.3.9.8.4 2.1-.8 2.4-1.1.3-2.3-.1-2.9-1M17.6 13.7l.4 1M19.4 21l.4 1"/></svg></span><span><b>Get a Price Check</b><small>What would you charge?</small></span></button>
   <button type="button" class="sbi" data-a="newin" data-t="tips"><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16h14l-2 10H11z" fill="#fcd6e6"/><path d="M13 16l1 10M19 16l-1 10"/><path d="M8 16c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5z" fill="#fff"/><path d="M16 9.5V7"/><circle cx="16" cy="6" r="1.3" fill="currentColor"/></svg></span><span><b>Share a Tip</b><small>A recipe, method or shortcut</small></span></button></div></div>
- <div class="box sbx"><div class="boxh">Need an Answer Now?</div><div class="sbp"><p>Piper knows Dream Cake Builder inside out. Ask her anything about the app, any time.</p><p><a href="/help">Help &amp; Guides</a> · <a href="/contact">Message the Team</a></p></div></div>
+ <div class="box sbx"><div class="boxh">Need an Answer Now?</div><div class="sbp"><p>Piper knows Dream Cake Builder inside out. Ask her anything about the app, any time.</p><p><a href="/help">Help</a> · <a href="/contact">Message the Team</a></p></div></div>
  <div class="box sbx"><div class="boxh">House Rules</div><ul class="sbr"><li>Be kind. Every artist started somewhere.</li><li>Share your own cakes and photos.</li><li>No selling or spam.</li><li>Keep customer names and details private.</li></ul></div></aside>`;
 async function loadBoards(){const el=$('boards');if(!el)return;let B={};try{B=await rpc('community_boards')||{}}catch{}
  el.innerHTML=TOPICS.map(([k,l])=>{const b=B[k]||{threads:0,replies:0},L=b.last;
