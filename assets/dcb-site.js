@@ -741,7 +741,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 .dcb-mx .dcb-msearch+.mp-sec,.dcb-mx .dcb-msearch+.dcb-mnone+.mp-sec,.dcb-mx .mpbeta+.mp-sec{margin-top:8px}
 .dcb-msearch{display:flex;align-items:center;gap:8px;margin:2px 2px 6px;padding:0 12px;border:1px solid #eed3e3;border-radius:12px;background:#fff;color:#8a6a80;cursor:text}
 .dcb-msearch svg{width:16px;height:16px;flex:none}
-.dcb-msearch input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:9px 0!important;font:inherit;font-size:15px;color:#3a1030}
+.dcb-msearch input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:9px 0!important;font:inherit;font-size:16px;color:#3a1030}
 .dcb-msearch:focus-within{border-color:#c12c7e;box-shadow:0 0 0 3px #c12c7e22}
 .dcb-mnone{padding:10px 12px;color:#8a6a80;font-size:14px}
 .dcb-mnone[hidden]{display:none}
