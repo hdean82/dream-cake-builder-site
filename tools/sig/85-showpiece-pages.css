@@ -1,0 +1,107 @@
+/* ============ SHOWPIECE INNER PAGES (card b7f6f398, Dec 22) ============
+   Dollhouse, Patisserie Window, Whipped and Maison carry their home page look onto the gallery, flavors, about, servings and order pages.
+   site.html puts html.pv-<page> on those four templates' inner pages (pv-gallery, pv-flavors, pv-about, pv-servings, pv-order, ...; pv-page for the artist's own pages).
+   Only art that is already in assets is used. Prices are untouched: they still follow Show My Starting Prices. */
+
+/* all four: flavor cards stack in columns, so a short list never sits in a tall, mostly empty card beside a long one */
+html:is(.dh,.pw,.wh,.mz)[class*=" pv-"] .flavs{display:block;columns:2 300px;column-gap:24px}
+html:is(.dh,.pw,.wh,.mz)[class*=" pv-"] .flavs>.flav{break-inside:avoid;margin:0 0 24px}
+
+/* ---------- DOLLHOUSE: every inner page is a room of the house, with its name on the beam under the title ---------- */
+html.dh[class*=" pv-"]{--wall:#e7cba4 url(/assets/dollhouse/sprig.webp) 0 0/900px auto;--wk:var(--hs1);--rmn:"The Hallway"}
+html.dh.pv-gallery{--rmn:"The Staircase"}
+html.dh:is(.pv-flavors,.pv-menu,.pv-preorder){--wall:#dfd3bf url(/assets/dollhouse/bead.webp) 50% 0/var(--w) 100%;--wk:var(--hk);--rmn:"The Kitchen"}
+html.dh.pv-faq{--wall:#dfd3bf url(/assets/dollhouse/bead.webp) 50% 0/var(--w) 100%;--wk:var(--hk);--rmn:"The Bell Board"}
+html.dh.pv-about{--wall:#bcd3e0 url(/assets/dollhouse/stripe.webp) 50% 0/var(--w) 100%;--wk:var(--hw);--rmn:"The Workroom"}
+html.dh.pv-reviews{--wall:#97a184;--wk:var(--hp);--rmn:"The Parlor"}
+html.dh.pv-servings{--wall:#8c1f33 url(/assets/dollhouse/damask.webp) 50% 0/1500px auto;--wk:#fbe9dc;--rmn:"The Dining Room"}
+html.dh.pv-order{--wall:#e8d2c8;--wk:var(--sgc);--rmn:"The Front Door"}
+html.dh[class*=" pv-"] .pagehead{background:var(--wall);color:var(--wk);padding:44px 0 0}
+html.dh[class*=" pv-"] .pagehead::after{content:var(--rmn);position:relative;z-index:2;display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:36px;padding:4px 20px;box-sizing:border-box;background:#efe9e4 url(/assets/dollhouse/beam.webp) 0 0/100% 100%;font:650 17px/1.2 var(--font);color:#6b1637;box-shadow:0 5px 9px -3px #3a101f66}
+html.dh[class*=" pv-"] main>.sec{background:var(--wall);color:#4a1328;--ink:#4a1328;--muted:#4a1328;--actx:#7a1c3f;--card:#fffaf2;--line:#c9973f88}
+html.dh.pv-reviews main>.sec{color:#26331f;--ink:#26331f;--muted:#26331f}html.dh.pv-reviews .rev{color:#4a1328}
+/* the staircase: every photo hangs in a gold frame */
+html.dh[class*=" pv-"] .grid{gap:22px 16px}
+html.dh[class*=" pv-"] .grid .cake button{position:relative;box-sizing:border-box;border:9px solid transparent;border-image:url(/assets/dollhouse/frame.webp) 20 stretch;border-radius:0;background-color:#b9b2a8;box-shadow:0 9px 16px #5a1c2c50;overflow:hidden}
+html.dh[class*=" pv-"] .grid .cake figcaption{text-align:center;align-items:center;font:600 16px/1.3 var(--font)}html.dh[class*=" pv-"] .grid .cake figcaption .muted{font-weight:500;font-size:14.5px}
+/* the kitchen: a jar beside each list */
+html.dh[class*=" pv-"] .flav h3{display:flex;align-items:center;gap:10px}html.dh[class*=" pv-"] .flav h3::before{content:"";flex:none;width:28px;height:38px;background:url(/assets/dollhouse/jar.webp) 50% 50%/contain no-repeat}
+/* the workroom: the artist in a gold frame */
+html.dh.pv-about .aimg{box-sizing:border-box;border:13px solid transparent;border-image:url(/assets/dollhouse/frame.webp) 20 stretch;border-radius:0;background-color:#b9b2a8;box-shadow:0 9px 16px #5a1c2c50}
+html.dh.pv-about .about{color:#2b2f45}
+/* the dining room: the size finder is a menu card on the table, with the three painted cakes on top */
+html.dh.pv-servings main>.sec .wrap{position:relative;box-sizing:border-box;width:min(calc(100% - 32px),620px);max-width:none;margin:0 auto;padding:22px 22px 26px;background:linear-gradient(#fffaf2,#f7ecdd);color:#4a1328;box-shadow:0 0 0 2px #c9973f,0 0 0 8px #fffaf2,0 14px 22px #0005}
+html.dh.pv-servings main>.sec .wrap::before{content:"";display:block;height:128px;margin:0 0 16px;background:url(/assets/dollhouse/cake1.webp) 24% 100%/auto 60% no-repeat,url(/assets/dollhouse/cake2.webp) 50% 100%/auto 82% no-repeat,url(/assets/dollhouse/cake3.webp) 76% 100%/auto 100% no-repeat;border-bottom:1px solid #c9973f88}
+html.dh.pv-servings .servrow{box-shadow:none;border:1px solid #c9973f88}html.dh.pv-servings .servrow b{color:var(--cdh)}
+/* the front door: the order form in a cream panel */
+html.dh.pv-order #formBox{background:#fffaf2;color:#4a1328;padding:clamp(12px,3vw,28px);box-shadow:0 0 0 2px #c9973f,0 0 0 8px #fffaf2,0 14px 22px #5a1c2c40}
+html.dh.pv-order .omain>.muted,html.dh.pv-order .osteps{color:#4a1328}
+/* frames never show the words of a photo that could not load */
+html.dh :is(.dh-fr,.dh-hero .ph,.grid .cake button,.aimg) img{color:transparent;font-size:0}html.dh :is(.dh-fr,.dh-hero .ph,.grid .cake button,.aimg) .stockph{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}html.dh .dh-fr{overflow:hidden}
+/* Dollhouse home fixes (card b7f6f398): the header stands above the roof, not on it, and stays in reach, and the three-tier cake is never cut at the edge */
+html.dh.dh-home .top{position:sticky;top:0;left:auto;right:auto;background:#e7d2c9;box-shadow:0 1px 0 #4a13281f}
+html.dh .dh-din .ck li{display:flex;flex-direction:column;align-items:center}html.dh .dh-din .ck li.t3{flex-grow:1.25}html.dh .dh-din .ck li.t1{flex-grow:.85}
+html.dh .dh-din .ck img{max-width:calc(100% + 8px);object-fit:contain;object-position:50% 100%}
+@media (min-width:700px){
+ html.dh[class*=" pv-"] .pagehead{padding-top:60px}html.dh[class*=" pv-"] .pagehead::after{min-height:52px;margin-top:48px;font-size:clamp(20px,calc(25*var(--d)),27px)}
+ html.dh[class*=" pv-"] .grid{gap:34px 26px}
+ html.dh.pv-about .aimg{border-width:17px}
+ html.dh.pv-servings main>.sec .wrap{padding:30px 40px 34px}html.dh.pv-servings main>.sec .wrap::before{height:170px}
+}
+
+/* ---------- PATISSERIE WINDOW: the shop. Photos in shop windows, flavors on labels, sizes on a receipt, the artist at the door ---------- */
+html.pw[class*=" pv-"] .pagehead h1{text-shadow:0 1px 0 #7d5a1f,0 2px 3px #0008}
+html.pw[class*=" pv-"] .pagehead .wrap::after{content:"";display:block;width:72px;height:2px;margin-top:20px;background:var(--au)}
+html.pw[class*=" pv-"] .grid{gap:22px 14px}
+html.pw[class*=" pv-"] .grid .cake button{position:relative;box-sizing:border-box;border:7px solid var(--gr);border-radius:12px 12px 4px 4px;box-shadow:0 0 0 2px var(--au),0 16px 24px -16px #12302a88;background-color:#e9d9c4}
+html.pw[class*=" pv-"] .grid .cake button::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 10px 20px #0c211966;background:linear-gradient(112deg,transparent 12%,#ffffff2e 13%,#ffffff17 25%,transparent 26%,transparent 31%,#ffffff1f 32%,transparent 37%)}
+html.pw[class*=" pv-"] .grid .cake figcaption{padding-top:6px}html.pw[class*=" pv-"] .grid .cake figcaption strong{font:400 21px/1.15 var(--hfont)}
+html.pw[class*=" pv-"] .flav{border:0;padding-top:0;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--au),0 10px 20px -14px #12302a66}
+html.pw[class*=" pv-"] .flav h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -22px 4px;padding:12px 22px;background:var(--gr);color:#efcf8b;text-shadow:0 1px 0 #7d5a1f,0 2px 3px #0008}
+html.pw[class*=" pv-"] .flav h3::after{content:"";flex:none;width:40px;height:40px;background:url(/assets/patisserie/cake.webp) 50% 50%/contain no-repeat;filter:drop-shadow(0 2px 2px #0006)}
+html.pw.pv-about .aimg{box-sizing:border-box;border:10px solid var(--gr);border-radius:220px 220px 6px 6px;box-shadow:0 0 0 2px var(--au),0 18px 28px -18px #12302a99}
+html.pw.pv-servings main>.sec{background:var(--gr)}
+html.pw.pv-servings main>.sec .wrap{box-sizing:border-box;width:min(calc(100% - 32px),480px);max-width:none;margin:0 auto;padding:30px 24px 46px;background:#fffefb;color:var(--iw);--ink:var(--iw);--muted:var(--iw);font-variant-numeric:tabular-nums;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/16px 100%}
+html.pw.pv-servings .servlist{gap:0}html.pw.pv-servings .servrow{background:none;border:0;border-bottom:1px dashed #b9b3a4;border-radius:0;padding:12px 0}html.pw.pv-servings .servrow:first-child{border-top:1px dashed #b9b3a4}html.pw.pv-servings .servrow.best b{color:var(--ir)}
+html.pw.pv-order .pagehead{padding-right:calc(var(--g) + 110px)}html.pw.pv-order .pagehead::after{content:"";position:absolute;right:var(--g);bottom:18px;width:104px;height:104px;background:url(/assets/patisserie/box.webp) 50% 100%/contain no-repeat;filter:drop-shadow(0 6px 8px #0006)}
+html.pw.pv-order #formBox{background:#fffefb;padding:clamp(12px,3vw,28px);border-radius:var(--r,5px);box-shadow:inset 0 0 0 1.5px var(--au),0 16px 26px -18px #12302a88}
+@media (min-width:861px){
+ html.pw[class*=" pv-"] .grid{gap:34px 24px}html.pw[class*=" pv-"] .grid .cake button{border-width:10px}
+ html.pw.pv-servings main>.sec .wrap{rotate:-1deg;padding:40px 38px 54px}
+ html.pw.pv-order .pagehead{padding-right:calc(var(--g) + 200px)}html.pw.pv-order .pagehead::after{width:170px;height:170px;bottom:26px}
+}
+
+/* ---------- WHIPPED: photos in cream arches, flavors and sizes on cake slices with whipped cream on top ---------- */
+html.wh[class*=" pv-"] .grid{gap:26px 14px}
+html.wh[class*=" pv-"] .grid .cake button{box-sizing:border-box;border:4px solid #fffdfb;border-radius:999px 999px 8px 8px;background-color:#fffdfb;box-shadow:0 14px 24px -14px #8a174066}
+html.wh[class*=" pv-"] .grid .cake figcaption{text-align:center;align-items:center}html.wh[class*=" pv-"] .grid .cake figcaption strong{font:400 21px/1.2 var(--hfont);color:var(--sl)}
+html.wh[class*=" pv-"] :is(.flav,.calc,#servOut,#formBox){position:relative}
+html.wh[class*=" pv-"] .flavs{padding-top:44px}html.wh[class*=" pv-"] .flavs>.flav{margin-bottom:84px}
+html.wh[class*=" pv-"] .flav,html.wh.pv-servings main>.sec .wrap,html.wh.pv-order #formBox{background:#fffdfb;color:var(--ink);border:0;border-radius:0 0 12px 12px;box-shadow:0 16px 26px -12px #8a174066}
+html.wh[class*=" pv-"] .flav::before,html.wh.pv-servings main>.sec .wrap::before,html.wh.pv-order #formBox::before{content:"";position:absolute;left:0;right:0;top:-46px;height:58px;pointer-events:none;background:url(/assets/whipped/cream-white.webp) 0 0/max(560px,100%) auto no-repeat}
+html.wh[class*=" pv-"] .flav h3{font:400 26px/1.15 var(--hfont);color:var(--sp)}
+html.wh.pv-about .aimg{box-sizing:border-box;border:5px solid #fffdfb;border-radius:999px 999px 10px 10px;box-shadow:0 16px 26px -14px #8a174066}
+html.wh.pv-servings main>.sec .wrap{position:relative;box-sizing:border-box;width:min(calc(100% - 28px),600px);max-width:none;margin:60px auto 0;padding:22px 22px 26px}
+html.wh.pv-servings .servrow{background:none;border:0;border-bottom:1px solid #d9b67988;border-radius:0;padding:12px 0}html.wh.pv-servings .servrow.best b{color:var(--sp)}
+html.wh.pv-order #formBox{margin-top:56px;padding:clamp(12px,3vw,28px)}
+@media (min-width:861px){html.wh[class*=" pv-"] .grid{gap:40px 26px}html.wh[class*=" pv-"] .grid .cake button{border-width:6px}html.wh.pv-servings main>.sec .wrap{padding:30px 40px 34px}}
+
+/* ---------- MAISON: the lookbook. No ornaments: staggered photos with numbers, hairlines and the one big display face ---------- */
+html.mz[class*=" pv-"] .pagehead .wrap::after{content:"";display:block;height:1px;margin-top:clamp(30px,4vw,60px);background:var(--hair)}
+html.mz.pv-gallery:not([class*=" ga-"]) .grid{counter-reset:lk;gap:56px 14px;padding-bottom:36px}
+html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake{counter-increment:lk}html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake:nth-child(2n){translate:0 36px}
+html.mz.pv-gallery .grid .cake figcaption{padding-top:10px;gap:3px}html.mz.pv-gallery .grid .cake figcaption strong{font:400 21px/1.15 var(--hfont);letter-spacing:-.01em}
+html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake figcaption strong::before{content:counter(lk,decimal-leading-zero);display:block;margin-bottom:4px;font:500 12.5px/1 var(--font);letter-spacing:.16em;color:var(--soft)}
+html.mz[class*=" pv-"] .flav{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:22px 0 0;box-shadow:none}
+html.mz[class*=" pv-"] .flav h3{font:400 clamp(30px,3vw,44px)/1.05 var(--hfont);letter-spacing:-.02em}
+html.mz[class*=" pv-"] .flav .checks li{border-color:var(--hair);font-size:16.5px;padding:10px 0}
+html.mz.pv-about .aimg{max-width:none;border-radius:0}html.mz.pv-about .about{color:var(--ink);font:400 clamp(19px,1.5vw,23px)/1.6 var(--font)}
+html.mz.pv-servings .calc{max-width:420px}html.mz.pv-servings .calc input{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;padding:6px 0;font:400 clamp(34px,4vw,52px)/1.1 var(--hfont)}
+html.mz.pv-servings .servlist{gap:0}html.mz.pv-servings .servrow{background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:18px 0}html.mz.pv-servings .servrow:first-child{border-top:1px solid var(--ink)}html.mz.pv-servings .servrow b{font:400 clamp(24px,2.4vw,32px)/1.1 var(--hfont);letter-spacing:-.01em}
+html.mz.pv-order main>.sec .wrap{border-top:1px solid var(--ink);padding-top:clamp(28px,4vw,56px)}
+@media (min-width:760px){html.mz.pv-about .aboutwrap.hasimg{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,110px);align-items:start}}
+@media (min-width:700px){
+ html.mz.pv-gallery:not([class*=" ga-"]) .grid{gap:110px clamp(18px,2.4vw,40px);padding-bottom:70px}
+ html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake:nth-child(2n){translate:none}html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake:nth-child(3n+2){translate:0 70px}
+}
+@media (min-width:1000px){html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake:nth-child(3n+2){translate:none}html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake:nth-child(4n+2),html.mz.pv-gallery:not([class*=" ga-"]) .grid .cake:nth-child(4n+4){translate:0 70px}}
