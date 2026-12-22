@@ -533,6 +533,33 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
 
+// One menu, header and footer on every marketing page (card f2904fd9). tools/site-chrome.py writes the same HTML into every page;
+// this keeps the words right once someone is signed in: no Start Free Trial for people who already have an account.
+(() => {
+  const head = document.querySelector('header.site-head[data-mkt]'), foot = document.querySelector('footer.site-foot[data-mkt]');
+  if (!head && !foot) return;
+  const signedIn = () => { try { const t = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(t && t.access_token && (!t.expires_at || t.expires_at * 1000 > Date.now() - 864e5 * 30)); } catch (e) { return false; } };
+  const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
+  const page = (location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index').split('/').pop() || 'index';
+  const swap = (a, on, text) => {
+    if (!a.dataset.was) { a.dataset.was = a.textContent; a.dataset.wasHref = a.getAttribute('href'); }
+    a.textContent = on ? text : a.dataset.was; a.setAttribute('href', on ? '/shop#today' : a.dataset.wasHref);
+  };
+  const apply = () => {
+    const on = signedIn();
+    document.querySelectorAll('[data-trial]').forEach(a => swap(a, on, a.matches('.cta, .mpbeta') ? '🧁 My Bake Shop' : 'My Bake Shop'));
+    // Big Start Free Trial buttons in a page (the home page has five) become one way into the app. Pricing and the trial page keep their own buttons.
+    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="beta#apply"], main a.btn[data-was], #mbar a.btn[href$="beta#apply"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to My Bake Shop'));
+    document.querySelectorAll('[data-hide-in]').forEach(a => { a.hidden = on && artist(); });
+  };
+  apply(); window.addEventListener('dcb-auth', apply); window.addEventListener('storage', apply);
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  // Opening the phone menu never moves the page (testers saw it jump to the top when opened low on a page).
+  const menu = head && head.querySelector('details.menu');
+  if (menu) { let y = 0; menu.querySelector('summary').addEventListener('click', () => { y = scrollY; }, true);
+    menu.addEventListener('toggle', () => { const keep = y; y = 0; if (!menu.open || !keep) return; const back = () => { if (Math.abs(scrollY - keep) > 2) scrollTo(0, keep); }; back(); requestAnimationFrame(back); }); }
+})();
+
 // Two-step sign-in: a signed-in account that has it turned on must enter its code before using the site.
 (() => {
   if (/\/account(\.html)?$/.test(location.pathname)) return;
@@ -660,6 +687,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     globe: S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>'),
   };
   const RULES = [
+    [/site-templates|^demo$/, 'globe'], [/calculator/, 'coin'], [/deposit-policy/, 'doc'], [/#piper/, 'chat'], [/^help$/, 'help'], [/find-orders/, 'cake'], [/^story$/, 'star'],
     [/#today\b/, 'sun'], [/#new-order/, 'plus'], [/#orders|^orders$/i, 'list'], [/#calendar|calendar/i, 'cal'], [/#customers/, 'user'],
     [/#requests|requests?$/i, 'inbox'], [/#messages/, 'chat'], [/#reqform|order form/i, 'form'], [/studio\.html|^studio$/i, 'cube'],
     [/#website/, 'globe'], [/portfolio/i, 'pic'], [/#bake|#kitchen/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
@@ -712,17 +740,24 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     inp.addEventListener('input', () => {
       const q = inp.value.trim().toLowerCase();
       let sec = null, any = false; const secs = [];
+      let named = false;
       [...p.querySelectorAll('a, .mp-sec, .dcb-privm small')].forEach(el => {
+        if (el.closest('.dcb-mnone')) return;
         if (el.matches('.mp-sec, .dcb-privm small')) { sec = { el, n: 0 }; secs.push(sec); return; }
         if (el.matches('.dcb-out')) return;
-        const hit = !q || el.textContent.toLowerCase().includes(q);
-        el.toggleAttribute('data-mhide', !hit); if (hit && sec) sec.n++; if (hit) any = true;
+        const byName = !q || el.textContent.toLowerCase().includes(q), hit = byName || (q.length > 2 && (el.dataset.k || '').includes(q));
+        el.toggleAttribute('data-mhide', !hit); if (hit && sec) sec.n++; if (hit) any = true; if (byName) named = true;
       });
       secs.forEach(s => { s.el.toggleAttribute('data-mhide', !!q && !s.n); });
-      let e = p.querySelector('.dcb-mnone'); if (!e) { e = document.createElement('div'); e.className = 'dcb-mnone'; e.textContent = 'Nothing Matches'; w.after(e); }
-      e.hidden = any;
+      let e = p.querySelector('.dcb-mnone'); if (!e) { e = document.createElement('div'); e.className = 'dcb-mnone'; w.after(e); }
+      // Marketing menu (card f2904fd9): a search the menu can't answer gets a next step, Help's answers and Ask Piper.
+      if (p.closest('[data-mkt]') && q) {
+        e.innerHTML = '<span>Not in the menu.</span><a class="dcb-mgo" href="/help?q=' + encodeURIComponent(inp.value.trim()) + '">' + IC.help + 'Search Help for “' + inp.value.trim().replace(/[&<>"]/g, '') + '”</a>' + (window.PiperHelp ? '<a class="dcb-mgo" href="#" data-mpiper>' + IC.chat + 'Ask Piper</a>' : '');
+        const pp = e.querySelector('[data-mpiper]'); if (pp) pp.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); const d = p.closest('details'); if (d) d.open = false; window.PiperHelp.open(inp.value.trim()); };
+        e.hidden = named;
+      } else { e.textContent = 'Nothing Matches'; e.hidden = any; }
     });
-    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const a = [...p.querySelectorAll('a')].find(x => !x.hasAttribute('data-mhide') && !x.matches('.dcb-out')); if (a) a.click(); } });
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const a = [...p.querySelectorAll('a')].find(x => !x.hasAttribute('data-mhide') && !x.matches('.dcb-out') && !x.closest('[hidden]')); if (a) a.click(); } });
   };
   const deco = () => {
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
@@ -745,6 +780,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 .dcb-msearch:focus-within{border-color:#c12c7e;box-shadow:0 0 0 3px #c12c7e22}
 .dcb-mnone{padding:10px 12px;color:#8a6a80;font-size:14px}
 .dcb-mnone[hidden]{display:none}
+.dcb-mnone{display:flex;flex-direction:column;gap:2px}.dcb-mnone>span{padding:0 0 4px}.dcb-mx .dcb-mnone a.dcb-mgo{padding:9px 12px;border-radius:9px;color:var(--rose-ink,#9a1b5f);font-weight:500;text-decoration:none;background:#fff7fb;border:1px solid #f3d6e5}
 .dcb-mx [data-mhide],.dcb-mx .mpbeta[data-mhide]{display:none!important}
 @media(max-width:900px){
 details.menu[open]::before{content:"";position:fixed;inset:0;z-index:89;background:#2a0f2447;animation:dcb-scrim .2s ease-out}
@@ -770,10 +806,11 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
 (function () {
   const p = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index';
   const OURS = ['/index', '/help', '/guides', '/contact', '/beta', '/free-trial', '/beta-board', '/pricing', '/account', '/studio', '/shop', '/community', '/story', '/status', '/coming-soon', '/cake-pricing-calculator', '/cake-deposit-policy', '/privacy', '/terms'];
-  if (!OURS.includes(p) || window.PiperHelp) return;
+  // Every marketing page (header marked data-mkt by tools/site-chrome.py) gets Ask Piper too, so the top bar is the same everywhere (card f2904fd9).
+  if ((!OURS.includes(p) && !document.querySelector('header.site-head[data-mkt]')) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
   const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=170'; s.defer = true; document.head.appendChild(s);
-  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=3'; i.defer = true; document.head.appendChild(i); }
+  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=4'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
 

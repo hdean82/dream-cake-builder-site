@@ -327,7 +327,7 @@ body.hp{background-color:#fffaf9}
 /* phone quick bar, shown after the hero */
 .mbar{display:none}
 @media(max-width:700px){.mbar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:45;gap:8px;padding:8px;background:#fffaf9f2;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #4b103d2e;transform:translateY(130%);transition:transform .3s}.mbar.on{transform:none}.mbar .btn{flex:1 1 0;min-width:0;min-height:46px;border-radius:12px;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:15px;justify-content:center}
-body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp .site-foot{padding-bottom:90px}}
+body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}/* no extra space under the footer: the quick bar is already hidden there (card f2904fd9) */}
 @media(prefers-reduced-motion:reduce){.row .im img,.mbar,.faq summary::after{transition:none}}
 
 .after .wrap{display:grid;gap:34px;align-items:center}
@@ -414,24 +414,21 @@ body:has(.mbar.on) .dcb-bug{bottom:calc(84px + env(safe-area-inset-bottom))}.hp 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who is it for?", "acceptedAnswer": {"@type": "Answer", "text": "Cake artists who want to show clients exactly what their cake will look like and get a clear yes before baking."}}, {"@type": "Question", "name": "Do my clients need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. They open the link you send, turn the cake in 3D and tap Approve or Request changes. You're told either way."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Studio runs in your browser on a phone, tablet or computer. There's nothing to download."}}, {"@type": "Question", "name": "Can it run my orders too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Dream Cake Orders handles requests, quotes, deposits, your calendar and bake sheets, and sends the reminder emails for you. Your first 14 days are free."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Your first 14 days are free, with no card needed. After that, Studio + Orders is $24 a month and Business is $39 a month."}}, {"@type": "Question", "name": "Who is Piper?", "acceptedAnswer": {"@type": "Answer", "text": "Piper is our AI helper, a friendly little pink piping bag with a star tip. She answers how-to questions and general cake questions on any page, turns a cake photo into a 3D head start in the Studio, designs 3D toppers in the Studio from a description, and can change the cake on your screen when you ask. She is an AI and still learning, so she can be wrong or miss details. Her cake drafts are a starting point, not a finished design, and for anything she cannot help with, you can send us a message on the Contact page. Her friends Dot, Rosie and Penny are piping bags too, and you'll see them around the site, but Piper is the one you talk to."}}]}</script>
 </head>
 <body class="hp">
-<header class="site-head">
+<header class="site-head" data-mkt>
  <div class="head-in">
-  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
+  <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="/lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="/" aria-current="page">Home</a>
-   <a href="#how-it-works">How It Works</a>
-   <a href="#piper">Meet Piper</a>
    <a href="/studio">Studio</a>
+   <a href="/site-templates">Templates</a>
    <a href="/pricing">Pricing</a>
-   <a href="/shop#orders" data-team>Orders</a>
-   <a href="/shop#calendar" data-team>Calendar</a>
-   <a href="/contact">Contact</a>
+   <a href="/cake-pricing-calculator">Calculator</a>
+   <a href="/help">Help</a>
    <a href="/account" data-acct>Sign In</a>
-   <a class="btn primary sm cta" href="beta#apply">★ Start Free Trial</a>
+   <a class="btn primary sm cta" href="/beta#apply" data-trial>★ Start Free Trial</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a href="/" aria-current="page">Home</a><a href="#how-it-works">How It Works</a><a href="#piper">Meet Piper</a><a href="/studio">Studio</a><a href="/shop#orders" data-team>Orders</a><a href="/shop#calendar" data-team>Calendar</a><a href="/contact">Contact</a><a href="/account" data-acct>Sign In</a><a href="#launch-list">Get Email News</a></div>
+   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/" aria-current="page">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/#piper" data-k="ai helper">Meet Piper</a><a href="/studio" data-k="3d design cake">Studio</a><a href="/site-templates" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" data-k="email support message">Contact</a><a href="/beta-board" data-k="feedback idea bug">Give Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
   </details>
  </div>
 </header>
@@ -673,11 +670,11 @@ new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(!v.src
 </main>
 <script>(()=>{const open=()=>{const d=document.getElementById("newsBox");if(d)d.open=true};if(location.hash==="#launch-list")open();addEventListener("hashchange",()=>{if(location.hash==="#launch-list")open()});document.addEventListener("click",e=>{if(e.target.closest("[data-open-news]"))open()})})();</script>
 
-<footer class="site-foot">
+<footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made by a cake artist in Mississippi.</span>
-  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/pricing">Pricing</a><a href="/help">Help</a><a data-team href="/shop#orders">Orders</a><a href="/contact">Contact</a><a href="/free-trial">Free Trial</a><a href="/cake-deposit-policy">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>

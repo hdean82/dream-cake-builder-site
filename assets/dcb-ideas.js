@@ -61,7 +61,7 @@
   window.DCBIdeas = { open, welcome };
   document.addEventListener('click', e => { const a = e.target.closest('[data-share-idea]'); if (a) { e.preventDefault(); open('idea'); } });
   const start = () => {
-    const nav = document.querySelector('.site-foot nav'); if (nav && !nav.querySelector('[data-share-idea]')) { const a = document.createElement('a'); a.href = '/contact'; a.setAttribute('data-share-idea', ''); a.textContent = 'Share an Idea'; nav.prepend(a); }
+    const nav = document.querySelector('.site-foot nav'); if (nav && !nav.querySelector('[data-share-idea]')) { const a = document.createElement('a'); a.href = '#'; a.setAttribute('role', 'button'); a.setAttribute('data-share-idea', ''); /* opens the idea form here; it no longer looks like a second Contact link (card f2904fd9) */ a.textContent = 'Share an Idea'; nav.prepend(a); }
     const was = get(KEY); if (!home || location.hash || /[?&](embed|kiosk)=/.test(location.search) || was === 'sent' || +was && Date.now() - +was < DAYS * 864e5) return;
     // Wait until they have looked around: halfway down the page or 30 seconds in (sim round, Dec 20: it covered the top on phones).
     let fired = false; const fire = () => { if (fired) return; if (box || document.querySelector('.dcb-bugd,.menu[open]') || [...document.querySelectorAll('[role=dialog][aria-modal=true]')].some(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden')) return; fired = true; removeEventListener('scroll', onScroll); clearTimeout(tm); welcome(); };

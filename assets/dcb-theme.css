@@ -120,6 +120,15 @@ p{margin:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+/* One header and footer on every marketing page (card f2904fd9; the HTML comes from tools/site-chrome.py).
+   Page styles never restyle them: one page's .tag pill turned the tagline into a badge, and another page's button style changed the trial button. */
+.site-head[data-mkt] .brand .tag{background:none;padding:0;border:0;border-radius:0}
+.site-head[data-mkt] .site-nav a.cta{background:var(--rose);background-image:none;border:1px solid var(--rose);color:#fff;border-radius:10px;text-transform:none}
+.site-head[data-mkt] .site-nav a.cta:hover{background:#a92470;border-color:#a92470;color:#fff}
+/* Phones: the header stays at the top while scrolling. A page-wide overflow-x:hidden on body made it scroll away and left a blank bar (clip keeps the
+   no-sideways-drift fix without that). */
+@media (max-width:820px){body:has(>header.site-head[data-mkt]){overflow-x:clip}}
+
 /* Title Case for headings, buttons and labels */
 h1,h2,h3,h4,.btn,.eyebrow,.site-nav a,.menu-panel a,label,.lbl,.filters button,summary{text-transform:capitalize}
 .note,.hint,.fine,.muted,input,textarea,select,option{text-transform:none}
