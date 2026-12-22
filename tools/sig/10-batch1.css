@@ -6,6 +6,11 @@ html.st-boutique .head{justify-content:center;text-align:center;flex-direction:c
 html.st-boutique .head>div{align-items:center}
 html.st-boutique .head h2::after{content:"";display:block;width:64px;height:1px;background:var(--accent);margin:14px auto 0}
 html.st-boutique .eyebrow::before{content:"\2726\00a0\00a0"}html.st-boutique .eyebrow::after{content:"\00a0\00a0\2726"}
+/* Sprinkle Me Silly only (owner, Dec 22): no small label above the home sections, no sparkles, the name on one line on phones, Request a Cake in the phone header */
+html.s-sprinklemesilly.st-boutique :is(.sec .head,.ctaband,.signup) .eyebrow{display:none}html.s-sprinklemesilly.st-boutique .aboutteaser .eyebrow{font:600 clamp(26px,3.4vw,36px)/1.15 var(--hfont);letter-spacing:0;text-transform:none;color:var(--ink)}html.s-sprinklemesilly.st-boutique .aboutteaser .eyebrow::before,html.s-sprinklemesilly.st-boutique .aboutteaser .eyebrow::after{content:none}html.s-sprinklemesilly.st-boutique .hero .eyebrow::before,html.s-sprinklemesilly.st-boutique .hero .eyebrow::after{content:none}
+@media (max-width:430px){html.s-sprinklemesilly.st-boutique .hero h1{font-size:min(40px,10vw)}}
+@media (max-width:480px){html.s-sprinklemesilly .top .cta .lg{display:block;width:min-content;min-width:56px}html.s-sprinklemesilly .top .cta .sm{display:none}html.s-sprinklemesilly .top .cta{white-space:normal;line-height:1.15;padding:4px 7px;font-size:12.5px}html.s-sprinklemesilly .top .mbtn svg{display:none}html.s-sprinklemesilly .top .wrap{gap:8px}html.s-sprinklemesilly .top .brand{gap:7px;font-size:16.5px;flex:1 1 0}}
+@media (max-width:350px){html.s-sprinklemesilly .top .brand{font-size:14.5px;gap:5px}html.s-sprinklemesilly .top .brand img.hlogo{height:30px}html.s-sprinklemesilly .top .cta{margin-left:0}html.s-sprinklemesilly .top .mbtn{padding:8px 9px}}
 html.st-boutique .tile{text-align:center;align-items:center}
 html.st-boutique .tile .ph{border-radius:999px 999px 4px 4px;aspect-ratio:3/4;padding:7px;background:#fff;border:1px solid var(--line);width:100%}
 html.st-boutique .tile .ph img{border-radius:999px 999px 2px 2px}
