@@ -44,6 +44,7 @@ Recipe Tin, Moonlit Party, First Class (postage stamps), the first 10 premium lo
 - Brand new only: the count (29 now) in index.html, pricing.html, shop.html, site-templates.html and assets/help.json. Also assets/dcb-labels.js (SITE) and the lists in tools/sim.
 - Rebuilding a look that artists already use: check which live websites use it first. No artist's page may change until that artist picks the template again.
 - Test with little data too: no photos, 1 photo, no reviews, a long name, a dark logo, the artist's own colors, a cookie shop.
+- Fonts and words: follow the FONTS AND WORDS rule in CLAUDE.md. Show the owner the first screen with the real fonts and real titles, and check forced dark mode.
 - python3 tools/check-names.py takes over 2 minutes: run it in the background, publish only when it says OK.
 
 ## Not Tested on Any Template Yet
