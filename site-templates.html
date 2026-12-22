@@ -15,14 +15,14 @@
 :root{--pink:#c12c7e;--ink:#3a2433;--muted:#6f5a68;--line:#f0dbe5;--bg:#fff8fb}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}html body::before{content:none}
-.tphead{padding:16px 16px 8px;max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.tphead{padding:16px 16px 8px;max-width:1480px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .tphead h1{font:600 clamp(24px,4vw,30px)/1.15 Fraunces,Georgia,serif;margin:0;color:var(--ink)}
 .tphead{padding-top:22px}
 @media(min-width:901px){body.dcbnav-on .tphead,body.dcbnav-on .wrap{width:calc(100% - 230px);box-sizing:border-box}}
 .tphead p{margin:0;color:var(--muted);font-size:14px;flex-basis:100%}
 .back{margin-left:auto;color:var(--pink);font-weight:600;text-decoration:none;font-size:14px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px 30px;display:grid;gap:14px}
-@media (min-width:980px){.wrap{grid-template-columns:300px 1fr;align-items:start}}
+.wrap{max-width:1480px;margin:0 auto;padding:0 16px 30px;display:grid;gap:14px}
+@media (min-width:980px){.wrap{grid-template-columns:280px 1fr;align-items:start}.stage{position:sticky;top:72px}}
 .list{display:none}.pick{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}.pick button,.pick select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font:500 16px Inter,system-ui;color:var(--ink);padding:0 10px;min-width:0}
 @media (min-width:980px){.list{display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;position:sticky;top:72px;padding-right:4px}.pick{display:none}}
 .opts{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px}.opts summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center}.opts summary::-webkit-details-marker{display:none}.opts summary small{font-weight:400;color:var(--muted)}.og{max-height:270px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:2px 0 14px}@media(min-width:760px){.og{grid-template-columns:repeat(3,1fr)}}.og label{display:block;font-size:13px;font-weight:600;min-width:0}.og select{display:block;width:100%;min-height:42px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:#fff;font:400 16px system-ui;color:var(--ink);padding:0 8px}.full{grid-column:1/-1}.cols{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cols button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);cursor:pointer;padding:0}.cols button[aria-pressed=true]{border-color:var(--ink)}.ck{display:flex!important;gap:8px;align-items:center;font-size:14px!important}.ck input{width:18px;height:18px}.rst{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:40px;padding:0 14px;font:600 14px Inter,system-ui;color:var(--ink);cursor:pointer}.bizt{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}.bizt.prem{color:#a3245e;border-color:#e58fb9;background:#fff3f8}.premnote{margin:6px 0 0;font-size:14px;color:var(--muted)}.premnote b{color:#a3245e}
@@ -39,11 +39,24 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .use{border:0;background:var(--pink);color:#fff;border-radius:6px;padding:9px 14px;font:600 14px Inter,system-ui;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .frame{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;margin:0 auto;width:100%}
-.frame.phone{width:390px;max-width:100%;height:740px}
+.frame.phone{width:390px;max-width:100%;height:min(740px,calc(100dvh - 24px));min-height:520px}
 .frame iframe.nx{visibility:hidden}.frame.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.frame.desk{height:720px}
-.frame.desk iframe{position:absolute;top:0;left:0;width:1280px;height:calc(720px / var(--k));border:0;transform:scale(var(--k));transform-origin:0 0}
+.frame.desk{height:min(720px,calc(100dvh - 24px));min-height:420px}
+/* Wide screens: the preview fits the window beside the list, so the page itself hardly scrolls (card 389fbe85). */
+@media (min-width:980px){.frame.phone,.frame.desk{height:calc(100dvh - 215px);min-height:480px}.frame.phone{max-height:860px}}
+.frame.desk iframe{position:absolute;top:0;left:0;width:1280px;height:calc(100% / var(--k));border:0;transform:scale(var(--k));transform-origin:0 0}
 .note{font-size:13px;color:var(--muted);text-align:center}
+/* Loading sign while the next look loads behind the one on screen. */
+.frame iframe{transition:opacity .2s}.frame.busy iframe:not(.nx){opacity:.55}
+.ld{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:600 13px Inter,system-ui;color:var(--ink);box-shadow:0 2px 8px rgba(58,36,51,.12);white-space:nowrap}
+.frame.busy .ld{display:flex}.ld i{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--pink);border-radius:50%;animation:tpspin .8s linear infinite}
+@keyframes tpspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ld i{animation:none}}
+/* Plan marks: All Plans = Studio + Orders and Business; Business = Business only; the free trial has every template. */
+.pkey{font-size:13.5px!important}.pkey b{color:var(--ink)}
+.bizt.all{color:#a3245e;border-color:#e58fb9;background:#fff3f8}.bizt.cur{color:#fff;background:var(--pink);border-color:var(--pink)}
+/* Under 980 the list is a dropdown: show the picked template's colors, plan and description under it. */
+.mi{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px}.mi small{color:var(--muted);font-size:13px;line-height:1.4}.mi .bizt{margin-left:0;margin-right:6px}
+@media (min-width:980px){.mi{display:none}}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=78">
@@ -69,11 +82,11 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   </details>
  </div>
 </header>
-<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p></div>
+<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p><p class="pkey"><b>All Plans:</b> Classic, Editorial and Soft come with Studio + Orders and with Business. <b>Business:</b> every other template comes with the Business plan. Your 14-day free trial has them all.</p></div>
 <div class="wrap"><div class="list" id="list"></div>
-<div class="stage"><div class="pick"><button type="button" data-step="-1" aria-label="Template before">‹</button><select id="pick" aria-label="Template"></select><button type="button" data-step="1" aria-label="Next template">›</button></div><div class="bar"><b id="name"></b><div class="seg"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="desk" aria-pressed="false">Computer</button></div><a class="use" id="use" href="#">Use This Template</a></div>
+<div class="stage"><div class="pick"><button type="button" data-step="-1" aria-label="Template before">‹</button><select id="pick" aria-label="Template"></select><button type="button" data-step="1" aria-label="Next template">›</button></div><div class="mi" id="mi"></div><div class="bar"><b id="name"></b><div class="seg"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="desk" aria-pressed="false">Computer</button></div><a class="use" id="use" href="#">Use This Template</a></div>
 <details class="opts" id="opts"><summary><span>Try Other Options</span><small id="oN">Layout, fonts, colors and shapes</small></summary><div class="og" id="og"></div></details>
-<div class="frame phone" id="frame"><iframe id="f" title="Template preview"></iframe></div><p class="note">Tap around inside the preview. It works like the real website.</p></div></div>
+<div class="frame phone" id="frame"><span class="ld" id="ld" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="ldT">Loading</span></span><iframe id="f" title="Template preview"></iframe></div><p class="note">Tap around inside the preview. It works like the real website.</p></div></div>
 <script>
 {
 const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine bakery.',['#fdf1f3','#f7d9de','#775b29','#33262a']],
@@ -95,7 +108,7 @@ const T=[['boutique','Boutique','Blush pink and gold, elegant serif. Like a fine
  ['berry','Berry','Deep plum on top, raspberry buttons.',['#f3e2ec','#e6c9dc','#8c1d4f','#35122a']],
  ['citrus','Citrus','Sunny lemon, orange and a little lime.',['#fff0b8','#dcefc2','#b84a08','#2d3220']],
  ['marble','Marble','White marble, fine gold lines, quiet and grand.',['#ffffff','#e5e4e2','#80632f','#26262a']],
- ['vintage','Vintage','Powder blue with piped scallops, like a Lambeth cake.',['#dfeef2','#f8dfe0','#3f6f86','#2c3540']],
+ ['vintage','Vintage','Powder blue with piped scallops and frilly borders, like an old-fashioned piped cake.',['#dfeef2','#f8dfe0','#3f6f86','#2c3540']],
  ['gingham','Buttercup','Pink gingham and butter yellow, with cakes on plates, a slice to build and a guest counter. Looks best with soft daylight and pastel backdrops.',['#fbe9a6','#f9c6d3','#8d1c45','#fffaf3']],
  ['candy','Hooray','A party: fat round letters, one bright color card for every cake, flavor circles and birthday number candles. Looks best with bright photos on a plain backdrop.',['#ffa0c9','#fdd239','#87cbfc','#c91d0a']],
  ['sunburst','Diner Poster','Everything centered, a sunburst behind round photos, ticket cards.',['#ffe3b3','#fff4e0','#d7263d','#2b1d16']],
@@ -123,27 +136,42 @@ const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>(
 const mine=(new URLSearchParams(location.search).get('shop')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),shop=mine||'demo'; // opened without a shop: preview with the demo bakery
 for(let i=T.length;i--;)if(PREM.includes(T[i][0])&&!PREM_SALE.includes(T[i][0]))T.splice(i,1);
 const OUT=document.documentElement.classList.contains('out');
-let cur=T.some(x=>x[0]===new URLSearchParams(location.search).get('tpl'))?new URLSearchParams(location.search).get('tpl'):T[0][0],mode='phone';
+// Opened from Your Website, ?cur= names the artist's template now: start on it and mark it (card 389fbe85).
+const QS=new URLSearchParams(location.search),has=k=>T.some(x=>x[0]===k),NOW=mine&&has(QS.get('cur'))?QS.get('cur'):'';
+let cur=has(QS.get('tpl'))?QS.get('tpl'):NOW||T[0][0],mode='phone';
+try{const m=localStorage.getItem('dcb-tpl-mode');mode=m==='desk'||m==='phone'?m:innerWidth>=980?'desk':'phone'}catch{mode=innerWidth>=980?'desk':'phone'}
+const mark=k=>(k===NOW?'<span class="bizt cur">Your Template</span>':'')+(PREM.includes(k)?'<span class="bizt prem">Premium $19</span>':LITE.includes(k)?'<span class="bizt all">All Plans</span>':'<span class="bizt">Business</span>');
 const oStr=()=>Object.entries(V).filter(x=>x[1]).map(([k,v])=>k+':'+v).join('~');
 function oDraw(){$('og').innerHTML=O.map(([k,l,L])=>`<label>${l}<select data-o="${k}">${L.map(([v,t])=>`<option value="${v}"${(V[k]||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')+`<div class="full"><label>Main Color</label><div class="cols">${COLS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${(V.color||'')===c}" aria-label="${c?'Color '+c:'Template color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div></div>`+(mine?`<label class="full ck"><input type="checkbox" id="own"${own?' checked':''}> Keep the colors, fonts and layout I have now</label>`:'')+`<div class="full"><button type="button" class="rst" id="rst">Back to the Template's Look</button></div>`;oCount()}
 function oCount(){const n=Object.values(V).filter(Boolean).length;$('oN').textContent=n?`${n} changed`:'Layout, fonts, colors and shapes'}
 const again=()=>{oCount();show(cur)};
-$('pick').innerHTML=T.map(([k,n])=>`<option value="${k}">${esc(n)}${PREM.includes(k)?' · Premium $19':LITE.includes(k)?'':' · Business Plan'}</option>`).join('');
+$('pick').innerHTML=T.map(([k,n])=>`<option value="${k}">${esc(n)}${k===NOW?' · Your Template':''}${PREM.includes(k)?' · Premium $19':LITE.includes(k)?' · All Plans':' · Business'}</option>`).join('');
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pick')show(t.value);else if(t.dataset.o){V[t.dataset.o]=t.value;again()}else if(t.id==='own'){own=t.checked;again()}});
-$('list').innerHTML=T.map(([k,n,d,c])=>`<button type="button" class="t" data-t="${k}" aria-pressed="false"><b>${esc(n)}${PREM.includes(k)?'<span class="bizt prem">Premium $19</span>':LITE.includes(k)?'':'<span class="bizt">Business</span>'}</b><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><small>${esc(d)}</small></button>`).join('');
+$('list').innerHTML=T.map(([k,n,d,c])=>`<button type="button" class="t" data-t="${k}" aria-pressed="false"><b>${esc(n)}${mark(k)}</b><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><small>${esc(d)}</small></button>`).join('');
 function fit(){if(mode!=='desk')return;const w=$('frame').clientWidth;$('frame').style.setProperty('--k',String(Math.min(1,w/1280)))}
-// The next look loads behind the one on screen and takes its place when it is ready, so the page never blinks or dims.
-let SW=0;function swap(u){const n=++SW,old=$('f');if(!old.src||old.src==='about:blank'){old.src=u;return}document.querySelectorAll('#frame iframe.nx').forEach(x=>x.remove());const f=document.createElement('iframe');f.title='Template preview';f.className='nx';const done=()=>{if(n!==SW||!f.isConnected)return;old.remove();f.id='f';f.classList.remove('nx')};f.onload=()=>setTimeout(done,700);setTimeout(done,6000);f.src=u;$('frame').appendChild(f)}
+// The next look loads behind the one on screen (dimmed a little) and takes its place when it is ready, so the page never blinks.
+// A small Loading sign shows at once, and the page is held where it was while the preview loads (a loading page could pull it down).
+let SW=0,G=null,userAt=0;['wheel','touchstart','keydown','mousedown'].forEach(ev=>addEventListener(ev,()=>{userAt=Date.now()},{passive:true,capture:true}));
+addEventListener('scroll',()=>{if(G&&Date.now()<G.until&&userAt<G.t0&&Math.abs(scrollY-G.y)>2)scrollTo(scrollX,G.y)},{passive:true});
+function busy(on,nm){$('frame').classList.toggle('busy',on);if(on)$('ldT').textContent='Loading '+nm}
+function swap(u,nm){const n=++SW,old=$('f'),fr=$('frame'),first=!old.src||old.src==='about:blank';G=first?null:{y:scrollY,t0:Date.now(),until:Date.now()+8000};busy(true,nm);
+ const end=()=>{busy(false);if(G)G.until=Date.now()+800};
+ if(first){old.onload=()=>{if(n===SW)end()};old.src=u;setTimeout(()=>{if(n===SW)end()},6000);return}
+ document.querySelectorAll('#frame iframe.nx').forEach(x=>x.remove());const f=document.createElement('iframe');f.title='Template preview';f.className='nx';
+ const done=()=>{if(n!==SW||!f.isConnected)return;old.remove();f.id='f';f.classList.remove('nx');end()};f.onload=()=>setTimeout(done,300);setTimeout(done,6000);f.src=u;fr.appendChild(f)}
 function show(k){cur=k;const t=T.find(x=>x[0]===k);$('name').textContent=t[1];$('pick').value=k;const q='tpl='+k+'&o='+encodeURIComponent(oStr())+(own?'&own=1':'');
  document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===k)));
- swap(`/site?shop=${encodeURIComponent(shop)}&${q}`);$('use').href=OUT?'/beta#apply':`/shop.html?${q}#website`}
+ $('mi').innerHTML=`<span>${mark(k)}</span><span class="sw">${t[3].map(x=>`<i style="background:${x}"></i>`).join('')}</span><small>${esc(t[2])}</small>`;
+ swap(`/site?shop=${encodeURIComponent(shop)}&${q}`,t[1]);const same=!OUT&&k===NOW&&!oStr()&&!own;
+ $('use').href=OUT?'/beta#apply':same?'/shop.html#website':`/shop.html?${q}#website`;if(!OUT)$('use').textContent=same?'Your Current Template':'Use This Template'}
 document.addEventListener('click',e=>{const sp=e.target.closest('[data-step]');if(sp){const i=T.findIndex(x=>x[0]===cur);show(T[(i+ +sp.dataset.step+T.length)%T.length][0]);return}const cb=e.target.closest('[data-c]');if(cb){V.color=cb.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',String(x===cb)));again();return}if(e.target.id==='rst'){V={};own=false;oDraw();show(cur);return}
  const b=e.target.closest('.t');if(b){show(b.dataset.t);if(innerWidth<980)$('frame').scrollIntoView({behavior:'smooth',block:'start'});return}
- const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===m)));$('frame').className='frame '+mode;fit()}});
+ const m=e.target.closest('[data-m]');if(m)setMode(m.dataset.m)});
+function setMode(m,keep){mode=m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===m)));const fr=$('frame');fr.classList.toggle('phone',m==='phone');fr.classList.toggle('desk',m==='desk');if(!keep)try{localStorage.setItem('dcb-tpl-mode',m)}catch{}fit()}
 addEventListener('resize',fit);
-if(OUT){$('use').textContent='★ Start Free Trial';$('intro').textContent=`See all ${T.length} templates on a sample bakery. Pick one, then try the colors, fonts and layouts. Classic, Editorial and Soft come with both plans, every template comes with Business, and you can try them all free for 14 days.`}
+if(OUT){$('use').textContent='★ Start Free Trial';$('intro').textContent=`See all ${T.length} templates on a sample bakery. Pick one, then try the colors, fonts and layouts.`}
 else if(!mine)$('intro').textContent='Every template shown with our demo bakery. Try one and change the options. Open this from Orders, Your Website, to see them with your own cakes.';
-oDraw();show(cur);
+setMode(mode,true);oDraw();show(cur);{const b=document.querySelector(`.t[data-t="${cur}"]`);if(b&&innerWidth>=980)$('list').scrollTop=Math.max(0,b.offsetTop-8)}
 }
 </script>
 <footer class="site-foot" data-mkt>
