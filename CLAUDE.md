@@ -52,6 +52,8 @@ KEEP THIS FILE UNDER 40 KB. Every chat loads it, so every extra line costs usage
 - Social posts: always make at least 5 variations per request, creative, modern, funny and detailed about the real product (generic posts were rejected). Each gets a feed image, a story and captions. Show real site or Studio pieces; real-vs-Studio cake pairs are in assets/home/real and assets/home/cakes/sig_*.
 - No false advertising. The Sprinkle Me Silly cakes were rebuilt in the Studio, not designed there first.
 
+- NO AUTOMATIC DEPOSIT (owner, Dec 22): orders and quotes get no deposit or schedule unless she adds one (setting autoDep, off by default, gates depPct in shop.html and shop-notify). The deposit percent still drives the website and public order form. Don't bring back automatic lines.
+
 ## Where Things Live
 - Old handoffs and feature details, newest first: tools/notes/history.md. Website templates: tools/sig/TEMPLATE-HANDOFF.md. Test tools: tools/sim/README.md.
 - Supabase project: gcorvodfcxhumesttwvj. Edge function sources: tools/edge-functions/. Deploy with a one-line index.ts importing from raw.githubusercontent at a commit hash, verify_jwt false.

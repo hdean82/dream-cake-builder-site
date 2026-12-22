@@ -112,7 +112,7 @@ function firstName(o: any, d: any) {
 }
 function vars(o: any, d: any, link: string) {
   const st = d.settings || {}, t = withTax(o, d.taxes || []);
-  const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
+  const pct = st.payFull ? 100 : !st.autoDep ? 0 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
   const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
@@ -207,7 +207,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const sub = (o.items || []).reduce((a: number, it: any) => a + line(it), 0);
   const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * (it.taxRate != null ? +it.taxRate || 0 : rate(it.tax)) / 100, 0);
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
-  const pct = st.payFull ? 100 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
+  const pct = st.payFull ? 100 : !st.autoDep ? 0 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
   const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
   // An invoice before the event asks for what is left of the deposit, the same as the email around it.
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), left = cents(dep - t.paid);
