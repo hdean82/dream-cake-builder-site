@@ -10,8 +10,10 @@
   var guests = (me.getAttribute("data-guests") || "").match(/^\d{1,4}$/);
   var slice = (me.getAttribute("data-slice") || "").replace(/\s+/g, " ").trim();
   slice = Array.from(slice).slice(0, 80).join("");
+  var like = Array.from((me.getAttribute("data-like") || "").replace(/\s+/g, " ").trim()).slice(0, 80).join("");
+  var img = like && /^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(me.getAttribute("data-img") || "") ? me.getAttribute("data-img") : "";
   var base = me.src.replace(/\/embed\.js.*$/, "");
-  var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + (date ? "&date=" + date[0] : "") + (guests ? "&guests=" + guests[0] : "") + (slice ? "&slice=" + encodeURIComponent(slice) : "") + (me.getAttribute("data-dark") === "1" ? "&dark=1" : "") + "&embed=1";
+  var src = base + "/request.html?shop=" + encodeURIComponent(shop) + (form ? "&form=" + encodeURIComponent(form) : "") + (date ? "&date=" + date[0] : "") + (guests ? "&guests=" + guests[0] : "") + (slice ? "&slice=" + encodeURIComponent(slice) : "") + (like ? "&like=" + encodeURIComponent(like) : "") + (img ? "&img=" + encodeURIComponent(img) : "") + (me.getAttribute("data-dark") === "1" ? "&dark=1" : "") + "&embed=1";
   var SB = "https://gcorvodfcxhumesttwvj.supabase.co", KEY = "sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb";
   function frame(minH) { var f = document.createElement("iframe"); f.src = src; f.title = "Order form"; f.setAttribute("loading", "lazy"); f.style.cssText = "width:100%;min-height:" + minH + ";border:0;display:block"; return f; }
   function listen(f, box) {
