@@ -189,9 +189,9 @@ details.helper[open] summary{margin-bottom:10px}
  <h2 style="margin-top:0">How to Price a Tiered Cake</h2>
  <p class="lead">Price by the serving, then add for the design, the delivery and your time.</p>
 <h2>Start With Servings, Not Inches</h2>
- <p>Clients think in guests, so price in servings. Most cake artists use the <a href="https://wilton.com/baking-inspiration/cake-baking-serving-guide/" target="_blank" rel="noopener">Wilton serving chart</a> as a starting point. It counts a wedding serving as a 1" × 2" slice and a party serving as a bigger 1.5" × 2" slice, both from a tier about 4" tall. This calculator matches Wilton's numbers for every size but two small party tiers: a 4" counts as 4 party slices and a 6" as 8 (Wilton lists 8 and 12), because that is how many 1.5" × 2" slices really fit in a tier that small.</p>
+ <p>Clients think in guests, so price in servings. Most cake artists use the <a href="https://wilton.com/baking-inspiration/cake-baking-serving-guide/" target="_blank" rel="noopener">Wilton serving chart</a> as a starting point. It counts a wedding serving as a 1" × 2" slice and a party serving as a bigger 1.5" × 2" slice, both from a tier about 4" tall. This calculator uses Wilton's numbers for every size, the same chart Dream Cake Builder uses.</p>
  <div class="tblwrap"><table class="gtbl"><thead><tr><th>Round Tier</th><th>Wedding Servings</th><th>Party Servings</th></tr></thead><tbody>
-  <tr><td>6"</td><td>12</td><td>8</td></tr><tr><td>8"</td><td>24</td><td>20</td></tr><tr><td>10"</td><td>38</td><td>28</td></tr><tr><td>12"</td><td>56</td><td>40</td></tr><tr><td>14"</td><td>78</td><td>63</td></tr>
+  <tr><td>6"</td><td>12</td><td>12</td></tr><tr><td>8"</td><td>24</td><td>20</td></tr><tr><td>10"</td><td>38</td><td>28</td></tr><tr><td>12"</td><td>56</td><td>40</td></tr><tr><td>14"</td><td>78</td><td>63</td></tr>
  </tbody></table></div>
  <p>Add up the tiers to get the cake's total. A 6"+8"+10" cake is 12 + 24 + 38 = 74 wedding servings. Square tiers give more servings than round tiers of the same size, so look those up separately. Whatever chart you use, use the same one every time and say on your quote which serving size you mean.</p>
 
@@ -238,7 +238,7 @@ details.helper[open] summary{margin-bottom:10px}
 </main>
 <script>
 (()=>{
-const CH={4:{wedding:8,party:4},6:{wedding:12,party:8},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
+const CH={4:{wedding:8,party:8},6:{wedding:12,party:12},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
 const $=id=>document.getElementById(id),num=id=>Math.max(0,parseFloat($(id).value)||0),money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 let style="wedding",tiers=[10,8,6];// bottom first
 function drawTiers(){const n=tiers.length;$("tiers").innerHTML=tiers.map((sz,i)=>({sz,i})).reverse().map(({sz,i})=>{const nm=n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":"Middle Tier";return `<div class="tier"><b>${nm}</b><select data-i="${i}" aria-label="${nm} size">${Object.keys(CH).map(k=>`<option value="${k}"${+k===sz?" selected":""}>${k}" Round</option>`).join("")}</select><span class="sv">${CH[sz][style]} servings</span>${n>1?`<button type="button" data-rm="${i}" aria-label="Remove ${nm}">Remove</button>`:"<span></span>"}</div>`}).join("");$("addT").hidden=n>=5}

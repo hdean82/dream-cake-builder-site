@@ -3185,8 +3185,9 @@ function sitePrices(){const out=[];(S.types||[]).filter(t=>t&&t.on!==false).forE
   (t.combos||[]).forEach(c=>{const p=+(c&&c.price);const z=(c&&c.sizes||[]).map(x=>String(x).trim()).filter(Boolean);if(p>0&&z.length)rows.push({n:z.slice().sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)).join("+").slice(0,60),p:Math.round(p*100)/100})});
   if(rows.length&&out.length<6)out.push({t:String(t.name||"").trim().slice(0,60),rows:rows.slice(0,24),u:t.tiers?"":(t.dozen!=null?t.dozen:DOZEN_RX.test(t.name))?"dozen":""})});return out}
 // How Much Cake calculator data: each cake size and tier combo the artist offers with about how many party servings (1½" x 2" pieces), and its price when starting prices are on.
-// Servings on the website use the same chart as Baker's Tools (SERV), party slices 1.5 x 2 in. One chart for the whole site (Dec 14).
-function servOf(n){const t=String(n).toLowerCase(),m=t.match(/(\d+(?:\.\d+)?)\s*(?:x|×)\s*(\d+(?:\.\d+)?)/);if(m)return Math.floor(+m[1]/1.5)*Math.floor(+m[2]/2);
+// Servings on the website use the same chart as Baker's Tools (SERV), party slices 1.5 x 2 in. One chart for the whole site (Dec 14), the industry (Wilton) chart (Dec 22).
+const SHEET_P={"7x11":24,"9x13":36,"11x15":54,"12x18":72}; // Wilton party servings for its sheet pans (owner, Dec 22: use the industry chart)
+function servOf(n){const t=String(n).toLowerCase(),m=t.match(/(\d+(?:\.\d+)?)\s*(?:x|×)\s*(\d+(?:\.\d+)?)/);if(m){const a=Math.min(+m[1],+m[2]),b=Math.max(+m[1],+m[2]);return SHEET_P[a+"x"+b]||Math.floor(+m[1]/1.5)*Math.floor(+m[2]/2)}
  if(/quarter sheet/.test(t))return 36;if(/half sheet/.test(t))return 72;if(/full sheet/.test(t))return 144;const i=parseFloat(t);if(!i||i>30)return 0;return servingsFor(/square/.test(t)?"square":"round",Math.round(i),4,"p")}
 function siteServ(){const W=siteCfg(),out=[];(S.types||[]).filter(t=>t&&t.on!==false&&t.tiers).slice(0,1).forEach(t=>{const sg=sizeGrp(t);
   (sg&&sg.items||[]).forEach(n=>{const s=servOf(n);if(s>0&&out.length<24){const p=W.prices&&sg.prices?+sg.prices[n]:0;out.push({n:String(n).trim().slice(0,40),s,...(p>0?{p}:{})})}});
@@ -7768,7 +7769,8 @@ function vLists(){const today=isoD(new Date()),end=addDays(today,LISTDAYS),live=
 }
 function sideLists(){return`<div class="card"><h3>Lists</h3><p class="hint">Cancelled orders are left out. Print any list or save it as a PDF to share with your team or driver.</p></div>`}
 /* ---------- Baker's tools ---------- */
-const SERV={round:{w:{4:8,5:10,6:12,7:16,8:24,9:28,10:38,11:42,12:56,13:64,14:78,16:100,18:127},p:{4:4,5:6,6:8,7:12,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100}},square:{w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162},p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108}}};
+// Industry (Wilton) chart, 4" tall tiers (owner, Dec 22). Published sizes: rounds 4,6,8,9,10,12,14,16 and squares 6,8,10,12,14,16. The other sizes are not on Wilton's chart and keep their earlier numbers. Keep shop.html SERV and request.html SVC identical.
+const SERV={round:{w:{4:8,5:10,6:12,7:16,8:24,9:32,10:38,11:42,12:56,13:64,14:78,16:100,18:127},p:{4:8,5:6,6:12,7:12,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100}},square:{w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162},p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108}}};
 function servingsFor(shape,d,h,kind){const tb=(SERV[shape==="square"?"square":"round"])[kind];const base=tb[d]??Math.round((shape==="square"?d*d:Math.PI*d*d/4)/(kind==="w"?2:3));return Math.round(base*(+h||4)/4)}
 const panArea=(shape,a,b)=>shape==="square"?a*a:shape==="rect"?a*(+b||a):shape==="heart"?.82*a*a:Math.PI*a*a/4;
 let TOOL=null;try{TOOL=JSON.parse(localStorage.getItem("dcb-tools")||"null")}catch(e){}
