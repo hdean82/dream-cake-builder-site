@@ -36,9 +36,17 @@ function covers(w,root){
   while(t=T.nextNode()){if(!t.textContent.trim()||w.contains(t)||t.parentNode.closest('script,style,header,nav,dialog'))continue;g=document.createRange();g.selectNodeContents(t);L=g.getClientRects();
     for(i=0;i<L.length;i++){q=L[i];if(Math.min(q.right,r.right)-Math.max(q.left,r.left)>3&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>3)return true}}
   return false}
+/* Small friends, Piper's round face and Piper's own chat pieces hop instead (card c1a77cbe: owner rule, animated wherever they appear). */
+function hopCss(){ if(document.getElementById('ffx-hop-css'))return; var st=document.createElement('style'); st.id='ffx-hop-css';
+  st.textContent='img.ffx-hop{transform-origin:50% 92%;animation:ffxhop 2.8s ease-in-out infinite}@keyframes ffxhop{0%,55%,100%{transform:translateY(0) rotate(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.94)}22%{transform:translateY(-3px) rotate(-6deg) scale(.97,1.03)}34%{transform:translateY(0) rotate(5deg)}44%{transform:translateY(-1px) rotate(-2deg)}}@media(prefers-reduced-motion:reduce){img.ffx-hop{animation:none}}';
+  (document.head||document.documentElement).appendChild(st); }
+function hop(img){ hopCss(); img.classList.add('ffx-hop'); }
 function add(img){
-  if(seen.has(img))return; var k=key(img.getAttribute('src')); if(!k)return;
-  var h=img.getBoundingClientRect().height; if(!img.complete||h<44)return; seen.add(img);
+  if(seen.has(img))return; var src=img.getAttribute('src')||'';
+  if(img.classList.contains('ffx-hop')||/friends\/3d\/piper_face\.webp/.test(src)){ seen.add(img); hop(img); return; }
+  var k=key(src); if(!k)return;
+  var h=img.getBoundingClientRect().height, ah=parseFloat(img.getAttribute('height'))||0; if(!img.complete)return;
+  if(h<44){ if(h>0||(ah&&ah<44)){ seen.add(img); hop(img); } return; } seen.add(img);
   var p=img.parentNode; if(!p||p.querySelector&&p.querySelector(':scope>.ffx-wrap[data-for="'+k+'"]'))return;
   if(!/_big\.webp/.test(img.getAttribute('src')||'')&&anim(img,k))return;
   if(getComputedStyle(p).position==='static')p.style.position='relative';

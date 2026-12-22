@@ -112,25 +112,25 @@
   {
    "id": "piper",
    "q": "Who Is Piper?",
-   "a": "Piper is Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. She does four things. She answers how-to questions and general cake questions on any page: tap her and type or say your question. She reads a cake photo in the Studio and builds a 3D head start you finish yourself. She designs 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio she can change the cake on your screen when you ask. She is an AI and still learning, so she can be wrong or miss details. In Orders, when a quote or order is open, she can see its dates, items and amounts so she can answer questions about it, but never your customer's name or contact details. She cannot change your orders or your account. For anything she cannot help with, send us a message on the Contact page and we reply by email, usually within 1 business day. Her friends Dot, Rosie and Penny are piping bags too.",
+   "a": "I'm Piper, Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. I do four things. I answer how-to questions and general cake questions on any page: tap me and type or say your question. I read a cake photo in the Studio and build a 3D head start you finish yourself. I design 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio I can change the cake on your screen when you ask. I'm an AI and still learning, so I can be wrong or miss details. In Orders, when a quote or order is open, I can see its dates, items and amounts so I can answer questions about it, but never your customer's name or contact details. I can't change your orders or your account. For anything I can't help with, send us a message on the Contact page and the team replies by email, usually within 1 business day. My friends Dot, Rosie and Penny are piping bags too.",
    "cat": "piper"
   },
   {
    "id": "piper-friends",
    "q": "Who Are Dot, Rosie and Penny?",
-   "a": "They are Piper's friends, and they are piping bags too. Dot is the mint one with polka dots and a round tip, and she pipes dots. Rosie is lavender with a gold tip, and she pipes swirls. Penny is yellow, wears glasses and pipes the lettering. You will see them in pictures around the site. Piper, the pink one with the star tip, is the AI helper you talk to.",
+   "a": "They are my friends, and they are piping bags too. Dot is the mint one with polka dots and a round tip, and she pipes dots. Rosie is lavender with a gold tip, and she pipes swirls. Penny is yellow, wears glasses and pipes the lettering. You will see them in pictures around the site. I'm Piper, the pink one with the star tip, and I'm the AI helper you talk to.",
    "cat": "piper"
   },
   {
    "id": "ask-piper",
    "q": "What Can Piper Help Me With?",
-   "a": "Tap Piper (the little bouncing piping bag) on any Dream Cake Builder page and type a how-to question about the Studio or Orders, a general cake question, or a question about running your cake business (captions, customer messages, pricing strategy, slow seasons). She answers in her own words, using these Help answers. Before you sign in, she answers 5 questions a day about Dream Cake Builder itself; signed in, she also helps with cake and business questions. She is an AI, so she can be wrong, she cannot change your orders or your account. In the Studio she gets a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, she gets its dates, items and amounts, never your customer's name or contact details. For billing, account or anything she does not know, send us a message on the Contact page and we reply by email, usually within 1 business day. Signed in, you can ask her 30 questions a day.",
+   "a": "Tap me, Piper (the little bouncing piping bag), on any Dream Cake Builder page and type a how-to question about the Studio or Orders, a general cake question, or a question about running your cake business (captions, customer messages, pricing strategy, slow seasons). I answer in my own words, using these Help answers. Before you sign in, I answer 5 questions a day about Dream Cake Builder itself; signed in, I also help with cake and business questions. I'm an AI, so I can be wrong, and I can't change your orders or your account. In the Studio I get a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, I get its dates, items and amounts, never your customer's name or contact details. For billing, account or anything I don't know, send us a message on the Contact page and the team replies by email, usually within 1 business day. Signed in, you can ask me 30 questions a day.",
    "cat": "piper"
   },
   {
    "id": "piper-smart",
    "q": "What Kinds of Questions Can I Ask Piper?",
-   "a": "Three kinds. Ask how to do anything in Dream Cake Builder and she answers from Help. Ask a cake question, like how many dowels a three-tier needs, how much buttercream to make or how far ahead to bake, and she gives general cake advice like an experienced decorator. Or ask about running your cake business: Instagram captions, post ideas, how to word a reply to a tricky customer, raising your prices, slow-season ideas or working with event planners, and she gives practical business tips. She is an AI, so treat her numbers as starting points, and for taxes, licenses or contracts she will point you to a local professional.",
+   "a": "Three kinds. Ask me how to do anything in Dream Cake Builder and I answer from Help. Ask a cake question, like how many dowels a three-tier needs, how much buttercream to make or how far ahead to bake, and I give general cake advice like an experienced decorator. Or ask about running your cake business: Instagram captions, post ideas, how to word a reply to a tricky customer, raising your prices, slow-season ideas or working with event planners, and I give practical business tips. I'm an AI, so treat my numbers as starting points, and for taxes, licenses or contracts I'll point you to a local professional.",
    "cat": "piper"
   },
   {
@@ -142,7 +142,7 @@
   {
    "id": "piper-photo",
    "q": "How Do I Start a Cake From a Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. Piper, our AI helper, reads the picture tier by tier and shows Piper's Cake Notes with what she saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Studio + Orders, 30 with Business, and 5 in your free trial.",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Studio + Orders, 30 with Business, and 5 in your free trial.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -153,19 +153,19 @@
   {
    "id": "piper-notes",
    "q": "What Are Piper's Cake Notes?",
-   "a": "After Piper reads a photo she lists what she saw: each tier, its colors and finish, the decorations, anything she could only approximate, and anything the Studio has no part for. You can pick which figure to use, add a note and rebuild, then tap Build This Cake. To see her last notes again, tap Piper's Cake Notes on the Tiers tab.",
+   "a": "After I read a photo I list what I saw: each tier, its colors and finish, the decorations, anything I could only approximate, and anything the Studio has no part for. You can pick which figure to use, add a note and rebuild, then tap Build This Cake. To see my last notes again, tap Piper's Cake Notes on the Tiers tab.",
    "cat": "piper"
   },
   {
    "id": "piper-sculpted",
    "q": "Why Does Piper Say My Cake Is Mostly Hand-Sculpted?",
-   "a": "Some cakes are carved or covered in hand work, like a shaped animal, big drapes or sculpted figures. Piper cannot copy those, so she says so up front, sets up the tiers, sizes and colors, and lists the hand work for you to add. Her draft is a head start, not an exact copy.",
+   "a": "Some cakes are carved or covered in hand work, like a shaped animal, big drapes or sculpted figures. I can't copy those, so I say so up front, set up the tiers, sizes and colors, and list the hand work for you to add. My draft is a head start, not an exact copy.",
    "cat": "piper"
   },
   {
    "id": "piper-wrong",
    "q": "Piper Got My Cake Wrong. What Do I Do?",
-   "a": "That happens, she is an AI. Everything she builds is a normal Studio piece, so you can change or remove it. In Piper's Cake Notes you can also type a short note about what to fix and rebuild. Photos with one clear cake, good light and the whole cake in view work best.",
+   "a": "That happens, I'm an AI. Everything I build is a normal Studio piece, so you can change or remove it. In Piper's Cake Notes you can also type a short note about what to fix and rebuild. Photos with one clear cake, good light and the whole cake in view work best.",
    "cat": "piper"
   },
   {
@@ -181,7 +181,7 @@
   {
    "id": "piper-toppers",
    "q": "How Do I Make a 3D Topper With Piper?",
-   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, say what you want in your own words (like dino, green, razor back) and tap See Piper's Plan. Piper writes it up as a full description with a name. You can edit the words, tap Change It to ask her for a change, or Start Over; writing a plan is free. When it looks right, tap Make It and she makes a digital 3D topper you can place on your cake design (it is not a physical topper). Only Make It uses a topper. Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
+   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, say what you want in your own words (like dino, green, razor back) and tap See Piper's Plan. I write it up as a full description with a name. You can edit the words, tap Change It to ask me for a change, or Start Over; writing a plan is free. When it looks right, tap Make It and I make a digital 3D topper you can place on your cake design (it is not a physical topper). Only Make It uses a topper. Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
    "go": {
     "label": "Open the Decor Tab",
     "tab": "decor"
@@ -201,14 +201,14 @@
   {
    "id": "piper-doit",
    "q": "Can Piper Change My Cake for Me?",
-   "a": "Yes, for simple changes. In the Studio, tap Piper and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. She tells you what will change and shows a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. She can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and she plans the changes together. She cannot place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in her chat and say it out loud. She can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and her friend Rosie helps place it.",
+   "a": "Yes, for simple changes. In the Studio, tap me and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. I tell you what will change and show a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. I can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and I plan the changes together. I can't place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in my chat and say it out loud. I can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and my friend Rosie helps place it.",
    "cat": "piper",
    "guide": "piper"
   },
   {
    "id": "piper-ready",
    "q": "What Are Dot's Ready Check and Pickup Check?",
-   "a": "Open any quote in Orders and you will see Dot's Ready Check (Dot is Piper's detail-checking friend, the little mint piping bag). It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Dot's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Those lists follow simple rules and show right away. After you save, Dot also takes a closer look on her own: she checks your calendar for that day and week, your menu prices, what you charged for similar items and that customer's past orders, then adds anything worth knowing with a Dot's Closer Look tag (for example a price that looks like a typo, a day that is already full, or an allergy next to a filling that contains it). She is an AI helper, she only flags things and never changes your order, and she can be wrong, so give her notes a quick check. You can turn closer looks off at the bottom of her card. On quotes, Piper also adds up your own menu prices for each cake's sizes and options; when the price on the quote is different, she shows the total with a Use button. She never makes prices up.",
+   "a": "Open any quote in Orders and you will see Dot's Ready Check (Dot is my detail-checking friend, the little mint piping bag). It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Dot's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Those lists follow simple rules and show right away. After you save, Dot also takes a closer look on her own: she checks your calendar for that day and week, your menu prices, what you charged for similar items and that customer's past orders, then adds anything worth knowing with a Dot's Closer Look tag (for example a price that looks like a typo, a day that is already full, or an allergy next to a filling that contains it). She is an AI helper, she only flags things and never changes your order, and she can be wrong, so give her notes a quick check. You can turn closer looks off at the bottom of her card. On quotes, I also add up your own menu prices for each cake's sizes and options; when the price on the quote is different, I show the total with a Use button. I never make prices up.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -439,7 +439,7 @@
   {
    "id": "cancel-order",
    "q": "How Do I Cancel an Order?",
-   "a": "Open the order and change its Status to Cancelled. Pick a reason (if you pick Other, write what happened), and add a private note that only you see. You can email the customer a cancellation and add a note on the invoice. Next time you make a quote for that customer, a Past Cancellations card shows their earlier reasons and notes, and their customer page shows how many times they cancelled. To bring an order back, change the status again. Cancelled orders are left out of your lists and reports. Piper cannot advise on refunds; follow your own policy.",
+   "a": "Open the order and change its Status to Cancelled. Pick a reason (if you pick Other, write what happened), and add a private note that only you see. You can email the customer a cancellation and add a note on the invoice. Next time you make a quote for that customer, a Past Cancellations card shows their earlier reasons and notes, and their customer page shows how many times they cancelled. To bring an order back, change the status again. Cancelled orders are left out of your lists and reports. I can't advise on refunds; follow your own policy.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -592,7 +592,7 @@
   {
    "id": "sales-tax",
    "q": "How Do I Charge Sales Tax?",
-   "a": "Open Business Settings, then Quotes & Payments, then Tax Rates. Add a rate for each place you sell, like a state, county or city: give it a name, like Texas, and type the percent (any rate from 0 to 30). Pick your usual one as the Default Rate for New Items; you can change the rate on any item. Each quote and invoice then shows the tax. New rates are for new orders, and booked orders keep the rate they were booked with; Use Today's Rates on Upcoming Unpaid Orders updates the ones not paid yet. The same list is in Bakery Books > Settings. Piper can't tell you which rate applies to you, so check with your state or local tax office.",
+   "a": "Open Business Settings, then Quotes & Payments, then Tax Rates. Add a rate for each place you sell, like a state, county or city: give it a name, like Texas, and type the percent (any rate from 0 to 30). Pick your usual one as the Default Rate for New Items; you can change the rate on any item. Each quote and invoice then shows the tax. New rates are for new orders, and booked orders keep the rate they were booked with; Use Today's Rates on Upcoming Unpaid Orders updates the ones not paid yet. The same list is in Bakery Books > Settings. I can't tell you which rate applies to you, so check with your state or local tax office.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"
@@ -623,7 +623,7 @@
   {
    "id": "money",
    "q": "Can I Track Income, Expenses and Mileage?",
-   "a": "Yes. The Bakery Books page shows how your cake business is doing: payments received, spending by category and profit for the month, plus files for your bookkeeping. Log mileage and it turns the distance into a cost on your reports. Payments come from what you record on each order. Piper cannot give tax advice, so check with a tax professional about what to claim. Both plans include Bakery Books. Business adds Full Books: Profit & Loss with tax categories, a Schedule C tax worksheet, bills, budgets, bank imports and an accountant download with a QuickBooks import file.",
+   "a": "Yes. The Bakery Books page shows how your cake business is doing: payments received, spending by category and profit for the month, plus files for your bookkeeping. Log mileage and it turns the distance into a cost on your reports. Payments come from what you record on each order. I can't give tax advice, so check with a tax professional about what to claim. Both plans include Bakery Books. Business adds Full Books: Profit & Loss with tax categories, a Schedule C tax worksheet, bills, budgets, bank imports and an accountant download with a QuickBooks import file.",
    "go": {
     "label": "Open Bakery Books",
     "href": "/shop#money"
@@ -633,7 +633,7 @@
   {
    "id": "pricing-help",
    "q": "How Much Should I Charge for a Cake?",
-   "a": "Try our free Cake Pricing Calculator at dreamcakebuilder.com/cake-pricing-calculator. Pick your tiers and it works out servings and a price from your per-serving rate, extras and minimum, with a Copy for a Quote button. Piper cannot tell you what to charge, since that depends on your costs and your market.",
+   "a": "Try our free Cake Pricing Calculator at dreamcakebuilder.com/cake-pricing-calculator. Pick your tiers and it works out servings and a price from your per-serving rate, extras and minimum, with a Copy for a Quote button. I can't tell you what to charge, since that depends on your costs and your market.",
    "go": {
     "label": "Open the Pricing Calculator",
     "href": "/cake-pricing-calculator"
@@ -674,7 +674,7 @@
   {
    "id": "billing",
    "q": "I Have a Billing or Refund Question",
-   "a": "Piper cannot see or change billing, so please send us a message on the Contact page with the email you sign in with and what happened. We reply by email, usually within 1 business day. You are never charged during your 14 free days.",
+   "a": "I can't see or change billing, so please send us a message on the Contact page with the email you sign in with and what happened. We reply by email, usually within 1 business day. You are never charged during your 14 free days.",
    "go": {
     "label": "Send Us a Message",
     "href": "/contact"
@@ -773,8 +773,8 @@
    "q": "Can I Bring in My Existing Customers?",
    "a": "Yes. In Orders, open Customers and choose Import Customers, then pick a CSV or Excel (.xlsx) file from your old software or a spreadsheet. The same window also brings in supplies and recipes: tap the one you want at the top. For past orders, open Orders and choose Import Past Orders. If your old software gives you an order list, the items and the payments as separate files, choose them all together: they are matched up by order number, with the sales tax, delivery, payment dates and payment methods kept. Expired quotes stay quotes, and no emails are sent.",
    "go": {
-    "label": "Open Customers",
-    "href": "/shop#customers"
+    "label": "Import Customers",
+    "href": "/shop#import=customers"
    },
    "cat": "movein",
    "guide": "movein-customers"
@@ -784,8 +784,8 @@
    "q": "Can I Bring in My Recipes, Ingredients or Past Orders?",
    "a": "Yes, from a spreadsheet: Excel (.xlsx) and CSV files both work (in Google Sheets, use File, then Download). In Orders, open Recipe Box and tap Import Recipes. For recipes, use one row per ingredient with the recipe name repeated on each row. Amounts like 1 1/2 are fine. In the same window you can switch to Customers, Past Orders & Invoices, or Supplies & Ingredients. Check that each column matches, then tap Import.",
    "go": {
-    "label": "Open the Recipe Box",
-    "href": "/shop#recipes"
+    "label": "Import Recipes",
+    "href": "/shop#import=recipes"
    },
    "cat": "movein",
    "guide": "movein-menu"
@@ -1035,7 +1035,7 @@
   {
    "id": "biz-help",
    "q": "Can Piper Help With Marketing and Running My Business?",
-   "a": "Yes. Ask Piper for Instagram or Facebook captions, post ideas for a holiday, how to word a reply to a customer who wants a discount, how to raise your prices, ideas for a slow month, or how to work with event planners. She gives practical tips you can use right away. For taxes, licenses, cottage food rules or contracts she will tell you what to ask and suggest a local professional, since rules vary by state.",
+   "a": "Yes. Ask me for Instagram or Facebook captions, post ideas for a holiday, how to word a reply to a customer who wants a discount, how to raise your prices, ideas for a slow month, or how to work with event planners. I give practical tips you can use right away. For taxes, licenses, cottage food rules or contracts I'll tell you what to ask and suggest a local professional, since rules vary by state.",
    "cat": "piper"
   },
   {
@@ -1071,7 +1071,7 @@
   {
    "id": "what-to-charge",
    "q": "What Should I Charge for a Cake?",
-   "a": "Open Kitchen, then Tools, and use What Should I Charge? at the top. Piper asks five quick questions: the tier sizes and slice size (so she can count servings), what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see a price per serving, the cost per serving, the true cost and a suggested price for the whole cake. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
+   "a": "Open Kitchen, then Tools, and use What Should I Charge? at the top. I ask five quick questions: the tier sizes and slice size (so I can count servings), what goes into the cake, how long it takes you and your hourly rate, what your kitchen costs each month, and how much profit the business should keep. Then you see a price per serving, the cost per serving, the true cost and a suggested price for the whole cake. It only adds up the numbers you type, so treat it as a starting point and adjust for your design and your area.",
    "go": {
     "label": "Open Baker's Tools",
     "href": "/shop#tools"
@@ -1091,7 +1091,7 @@
   {
    "id": "servings-count",
    "q": "How Does It Count Servings?",
-   "a": "Servings use standard slice sizes for 4 inch tall tiers: wedding slices are 1 by 2 inches and party slices are 1.5 by 2 inches. Tools in the Kitchen shows the count for any tier sizes, and in the Studio you can ask Piper how many servings the cake on your screen makes.",
+   "a": "Servings use standard slice sizes for 4 inch tall tiers: wedding slices are 1 by 2 inches and party slices are 1.5 by 2 inches. Tools in the Kitchen shows the count for any tier sizes, and in the Studio you can ask me how many servings the cake on your screen makes.",
    "go": {
     "label": "Open Baker's Tools",
     "href": "/shop#tools"
@@ -1213,7 +1213,7 @@
   {
    "id": "piper-write",
    "q": "Can Penny (Piper's Friend) Write My Customer Emails?",
-   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Penny at the top (Penny is Piper's writing friend, part of our AI helper). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Penny only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send. Before she writes, Penny checks which emails you already sent that customer and whether they have ordered before, so a second reminder reads like a gentle follow-up instead of a copy of the first. A short note under her box says what she noticed. She never sends anything herself.",
+   "a": "Yes. Open an order, tap Email to open the message, and use Write It With Penny at the top (Penny is my writing friend, part of your AI helper). Leave the box empty to make the message friendlier and clearer, or say what you want, like remind her the balance is due Friday. Penny only uses the facts on that order, keeps your links, and never invents prices or dates; your customer's name, email and phone are not sent to her. Read it before you send. Before she writes, Penny checks which emails you already sent that customer and whether they have ordered before, so a second reminder reads like a gentle follow-up instead of a copy of the first. A short note under her box says what she noticed. She never sends anything herself.",
    "cat": "piper",
    "go": {
     "label": "Open Orders & Quotes",
@@ -1324,11 +1324,11 @@
   {
    "id": "import-expenses",
    "q": "Can I Bring in Expenses From My Bank, Card or QuickBooks?",
-   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out. On the Check Before Adding list you can tap Let Piper Tidy This List: she cleans up store names (they are saved as Paid To), picks a category for each row using how you filed the same stores before, and unticks rows that are not business costs, such as transfers, card payments, refunds and things that look personal. Rows she is not sure about are marked. Nothing is added until you tap Add. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
+   "a": "Yes. Download a CSV from your bank, card, PayPal, QuickBooks or a spreadsheet, then go to Bakery Books > Expenses > Bring In Expenses and choose the file. Money going out is listed with a guessed category you can change, and anything that matches what you already have is unticked. Money coming in is listed separately and starts unticked, because most deposits are order payments you already record; tick only things like a class and they go to Income. Nothing is saved until you tap Add, and Undo Last Import takes a whole import back out. On the Check Before Adding list you can tap Let Piper Tidy This List: I clean up store names (they are saved as Paid To), pick a category for each row using how you filed the same stores before, and untick rows that are not business costs, such as transfers, card payments, refunds and things that look personal. Rows I'm not sure about are marked. Nothing is added until you tap Add. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
    "cat": "books",
    "go": {
-    "label": "Open Bakery Books",
-    "href": "/shop#money"
+    "label": "Open Expenses",
+    "href": "/shop#money/expenses"
    }
   },
   {
@@ -1364,7 +1364,7 @@
   {
    "id": "tax-aside",
    "q": "How Much Should I Set Aside for Taxes?",
-   "a": "In Bakery Books > Settings > Tax Set-Aside, enter the percent of profit you want to put away and the Overview shows the amount each month. Piper can't tell you the right percent; ask your tax professional. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
+   "a": "In Bakery Books > Settings > Tax Set-Aside, enter the percent of profit you want to put away and the Overview shows the amount each month. I can't tell you the right percent; ask your tax professional. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1404,7 +1404,7 @@
   {
    "id": "quarterly-tax",
    "q": "Will It Remind Me About Quarterly Taxes?",
-   "a": "If you set a Tax Set-Aside percent in Bakery Books > Settings, the Overview shows a reminder 30 days before the usual US quarterly estimated tax dates (April 15, June 15, September 15, January 15) with your set-aside for that stretch. Turn it off with Remind Me Before Quarterly Tax Dates. Piper can't tell you what you owe; ask your tax professional. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
+   "a": "If you set a Tax Set-Aside percent in Bakery Books > Settings, the Overview shows a reminder 30 days before the usual US quarterly estimated tax dates (April 15, June 15, September 15, January 15) with your set-aside for that stretch. Turn it off with Remind Me Before Quarterly Tax Dates. I can't tell you what you owe; ask your tax professional. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1454,7 +1454,7 @@
   {
    "id": "receipt-read",
    "q": "Can Piper Read My Receipts?",
-   "a": "Yes. On Bakery Books > Expenses, tap Let Piper Read a Receipt and take or pick a photo. Piper, our AI helper, fills in the amount, date, store, what it was and a category, and keeps the photo as the receipt. Check the boxes, then tap Add Expense. Nothing is saved until you do. Each read counts as one of your daily Piper questions. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
+   "a": "Yes. On Bakery Books > Expenses, tap Let Piper Read a Receipt and take or pick a photo. I fill in the amount, date, store, what it was and a category, and keeps the photo as the receipt. Check the boxes, then tap Add Expense. Nothing is saved until you do. Each read counts as one of your daily questions for me. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1464,7 +1464,7 @@
   {
    "id": "books-ask",
    "q": "Can I Ask Piper About My Money?",
-   "a": "Yes. Open Bakery Books, then ask Piper things like How much did I make this month? or What did I spend the most on this year? While Bakery Books is open she sees a summary of your own figures to answer from. She won't give tax advice.",
+   "a": "Yes. Open Bakery Books, then ask me things like How much did I make this month? or What did I spend the most on this year? While Bakery Books is open I see a summary of your own figures to answer from. I won't give tax advice.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1544,7 +1544,7 @@
   {
    "id": "helpers-1099",
    "q": "Do I Need to Send a 1099 to Someone I Paid?",
-   "a": "Bakery Books > Reports > Helpers You Paid lists people you pay for work: anyone you mark as a helper, plus expenses in a Contract Labor category. It flags anyone paid enough that a form 1099-NEC is usually needed ($600 for 2025, $2,000 for 2026), leaving out money sent by card or payment app. Piper can't give tax advice, so check with your tax professional. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
+   "a": "Bakery Books > Reports > Helpers You Paid lists people you pay for work: anyone you mark as a helper, plus expenses in a Contract Labor category. It flags anyone paid enough that a form 1099-NEC is usually needed ($600 for 2025, $2,000 for 2026), leaving out money sent by card or payment app. I can't give tax advice, so check with your tax professional. Bakery Books comes with both plans; this part is in Full Books, on the Business plan and in the free trial.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1612,8 +1612,8 @@
    "q": "How Do I Move in From Another App?",
    "a": "You can bring your customers, past orders with their payments, menu, recipes and supplies from a CSV or Excel file. Export each list from your old app, then import in this order: Customers, Menu, Recipes and Supplies, then Past Orders. After each import you get a report, and Undo Import takes it back. Photos don't come across, and no emails are sent. If a file looks different, email support@dreamcakebuilder.com and we'll help.",
    "go": {
-    "label": "Open Customers",
-    "href": "/shop#customers"
+    "label": "Import Customers",
+    "href": "/shop#import=customers"
    },
    "guide": "movein",
    "cat": "movein"
@@ -1701,7 +1701,7 @@
   {
    "id": "free-trial",
    "q": "How Does the 14 Day Free Trial Work?",
-   "a": "Tap Start Free Trial, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. Piper gives you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 30 days and come right back when you choose a plan. The trial is once per artist.",
+   "a": "Tap Start Free Trial, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. I give you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 30 days and come right back when you choose a plan. The trial is once per artist.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"
@@ -1767,7 +1767,7 @@
   {
    "id": "piper-sketch",
    "q": "Can Piper Build a Cake From My Drawing?",
-   "a": "Yes. Open Upload Cake Photo, tap Sketch Your Cake and draw the cake on the blank page. Add a few words if you like, such as colors or sizes, then tap Read. Piper shows what she saw tier by tier, and Build This Cake makes it in 3D, ready for you to edit.",
+   "a": "Yes. Open Upload Cake Photo, tap Sketch Your Cake and draw the cake on the blank page. Add a few words if you like, such as colors or sizes, then tap Read. I show what I saw tier by tier, and Build This Cake makes it in 3D, ready for you to edit.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
@@ -1872,7 +1872,7 @@
   {
    "id": "contact-support",
    "q": "How Do I Contact Support?",
-   "a": "Send us a message on the Contact page. The team replies by email, usually within 1 business day. Signed-in artists can also tap Piper on any page and ask her first, since she can answer most how-to questions right away. When she can't, she shows Send This to the Team, and the question comes to us only if you tap it.",
+   "a": "Send us a message on the Contact page. The team replies by email, usually within 1 business day. Signed-in artists can also tap me, Piper, on any page and ask me first, since I can answer most how-to questions right away. When I can't, I show Send This to the Team, and the question comes to the team only if you tap it.",
    "go": {
     "label": "Send Us a Message",
     "href": "/contact"
@@ -2148,7 +2148,7 @@
   {
    "id": "log-mileage",
    "q": "How Do I Log My Mileage?",
-   "a": "Open Bakery Books, then Mileage. Under Log a Trip, type the distance, date and purpose, tick Round Trip to double it, and link an order if you like. Your trips for the month and their cost are listed below.\n\nSet your rate in the box on the Mileage tab, in Bakery Books > Settings > Mileage (miles or kilometers), or turn on Use the IRS Business Rate. Delivery orders log themselves: type the Round-Trip Miles on the order, and a trip is added when it's completed. To stop that, turn off Log delivery trips automatically in Settings (tap Show Everything first if you only see four tabs).\n\nMileage is in Bakery Books on both plans. Use mileage or your real car costs, not both. Piper can't give tax advice, so check with your tax professional about what to claim.",
+   "a": "Open Bakery Books, then Mileage. Under Log a Trip, type the distance, date and purpose, tick Round Trip to double it, and link an order if you like. Your trips for the month and their cost are listed below.\n\nSet your rate in the box on the Mileage tab, in Bakery Books > Settings > Mileage (miles or kilometers), or turn on Use the IRS Business Rate. Delivery orders log themselves: type the Round-Trip Miles on the order, and a trip is added when it's completed. To stop that, turn off Log delivery trips automatically in Settings (tap Show Everything first if you only see four tabs).\n\nMileage is in Bakery Books on both plans. Use mileage or your real car costs, not both. I can't give tax advice, so check with your tax professional about what to claim.",
    "go": {
     "label": "Open Mileage",
     "href": "/shop#money/mileage"
@@ -2167,7 +2167,7 @@
   {
    "id": "taxes-what",
    "q": "Does Dream Cake Builder Do My Taxes?",
-   "a": "No. It keeps your records ready for whoever does them. Bakery Books tracks income, expenses, receipt photos and mileage on both plans. Full Books, on the Business plan and in the free trial, adds a Profit & Loss with tax categories, a Schedule C tax worksheet, Sales Tax by Rate, a Tax Set-Aside with quarterly reminders, and an accountant download and link.\n\nIt doesn't file anything for you or tell you what you owe. Piper can't give tax advice, so check with your tax professional.",
+   "a": "No. It keeps your records ready for whoever does them. Bakery Books tracks income, expenses, receipt photos and mileage on both plans. Full Books, on the Business plan and in the free trial, adds a Profit & Loss with tax categories, a Schedule C tax worksheet, Sales Tax by Rate, a Tax Set-Aside with quarterly reminders, and an accountant download and link.\n\nIt doesn't file anything for you or tell you what you owe. I can't give tax advice, so check with your tax professional.",
    "go": {
     "label": "Open Bakery Books",
     "href": "/shop#money"

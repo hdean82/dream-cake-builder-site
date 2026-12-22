@@ -116,7 +116,6 @@ async function signedIn(s,st){
  <button class="btn wide" data-out style="margin-top:10px">Sign Out</button>`;
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
  <div class="card" id="billingPanel" hidden></div>
- <div class="card" id="aiPacks" hidden></div>
  <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Business Settings.</p>
   <form id="pfDetails" novalidate><div class="g2 gname"><div class="field"><label for="d-first">First Name</label><input type="text" id="d-first" autocomplete="given-name" maxlength="60" value="${esc(nFirst)}"></div><div class="field"><label for="d-last">Last Name</label><input type="text" id="d-last" autocomplete="family-name" maxlength="60" value="${esc(nLast)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
   <div class="rowbtn"><button class="btn primary" type="submit">Save Details</button></div><p class="msg" data-msg hidden></p></form></div>
@@ -125,7 +124,8 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit">Change Email</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card"><h2>Password</h2><p class="sub">At least 8 characters. Other devices stay signed in until they sign out.</p>
   <form id="pfPass" novalidate><div class="g2"><div class="field"><label for="p-new">New Password</label><input type="password" id="p-new" autocomplete="new-password" minlength="8"></div><div class="field"><label for="p-new2">Type It Again</label><input type="password" id="p-new2" autocomplete="new-password" minlength="8"></div></div>
-  <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>${mfaCard(st)}${idleCard()}<details class="card" id="delCard"><summary style="cursor:pointer;font-weight:600">Delete My Account</summary>
+  <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>
+ <div class="card" id="aiPacks" hidden></div>${mfaCard(st)}${idleCard()}<details class="card" id="delCard"><summary style="cursor:pointer;font-weight:600">Delete My Account</summary>
   <p class="sub" style="margin-top:10px">This permanently deletes your login, orders, customers, designs, photos and website. Your customers' quote and invoice links stop working. It can't be undone. First save anything you want to keep: a backup in Business Settings under Your Data, and your books from Bakery Books, then Reports.</p>
   <p class="sub">If you pay for a plan, cancel it first under Manage Billing above.</p>
   <form id="pfDelete" novalidate><div class="field"><label for="del-email">Type Your Email to Confirm</label><input type="email" id="del-email" autocomplete="off" placeholder="${esc(email)}"></div>
