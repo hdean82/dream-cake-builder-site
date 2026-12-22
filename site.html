@@ -17,7 +17,8 @@ var L=location,q=new URLSearchParams(L.search),R=document.documentElement,ours=/
  m=/^\/s\/([a-z0-9-]{2,60})\/?$/i.exec(L.pathname),slug=String((m&&m[1])||q.get('shop')||'').trim().toLowerCase(),dm={},
  cl=function(v){return String(v||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,12)};
 if(ours&&!/^[a-z0-9-]{2,60}$/.test(slug))return;
-if(ours&&slug==='demo')try{dm=JSON.parse(sessionStorage.getItem('dcb-demo')||'{}')||{}}catch(e){}
+/* Try It choices count only on the demo itself or its Try It preview, never in the Templates page previews (card 80ae96f9) */
+if(ours&&slug==='demo')try{if(window.parent===window||window.parent.dcbTryHost)dm=JSON.parse(sessionStorage.getItem('dcb-demo')||'{}')||{}}catch(e){}
 var k=(ours?slug:'h:'+L.hostname)+'|'+cl(q.get('tpl')||dm.tpl)+'|'+String(q.get('o')||'').slice(0,300),all={};window.dcbHintKey=k;
 try{all=JSON.parse(localStorage.getItem('dcb-sh')||'{}')||{}}catch(e){}
 var h=all[k]||{},col=/^(#[0-9a-f]{3,8}|(rgba?|color)\([a-z0-9 .,%\/-]{3,80}\))$/i,fam=/^[A-Za-z0-9 ]{1,40}$/,t=document.title,i=t.indexOf(' \u00b7 '),
@@ -3056,11 +3057,15 @@ const DEMO=!OWN&&slug==='demo';let DEMOD=null;
 // gets a small Edit button that opens its setting in Orders (parent.dcbSiteEdit). Anywhere else ?draft=1 does nothing.
 let ORDV=null;
 const DRAFT=(()=>{if(OWN||DEMO||!/[?&]draft=1\b/.test(location.search)||window.parent===window)return null;try{return typeof window.parent.dcbSiteDraft==='function'?window.parent:null}catch{return null}})();
-const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={};try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['tpl','hero','hf','bf','name','color','fpic'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});o.name=String(o.name||'').replace(/[<>"]/g,'').slice(0,40);if(!/^#[0-9a-f]{6}$/i.test(o.color||''))delete o.color;try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
+// Template names people type (tpl=buttercup, tpl=maison) find their template instead of quietly showing another one (card 80ae96f9).
+function tplKey(v){v=String(v||'').toLowerCase().replace(/[^a-z]/g,'');return({buttercup:'gingham',hooray:'candy',popshop:'candy',maison:'atelier',noir:'midnight',noirbakehouse:'midnight',dinerposter:'sunburst',journal:'hearth',thejournal:'hearth',bento:'mocha',bentobox:'mocha',storybook:'lavender',gallerywall:'linen',paintedgarden:'painted',patisseriewindow:'patisserie'})[v]||v.slice(0,12)}
+// Try It choices (dcb-demo, this tab only) are read on the demo itself and inside its Try It preview, never in the Templates page previews,
+// so a color tried here can't tint the templates there (card 80ae96f9). Only the demo page itself saves them.
+const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={},top=window.parent===window;let mine=top;try{mine=top||!!window.parent.dcbTryHost}catch{}if(mine)try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['tpl','hero','hf','bf','name','color','fpic'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});if(o.tpl)o.tpl=tplKey(o.tpl);o.name=String(o.name||'').replace(/[<>"]/g,'').slice(0,40);if(!/^#[0-9a-f]{6}$/i.test(o.color||''))delete o.color;if(top)try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
 const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());const d=JSON.parse(JSON.stringify(DEMOD));
  {const X=d[{atelier:'maison',midnight:'noir',candy:'hooray',farmhouse:'farmhouse',gingham:'buttercup',painted:'painted',patisserie:'patisserie',whipped:'whipped',classic:'classic',soft:'soft',dollhouse:'dollhouse'}[TPLQ||DS.tpl]];if(X){/* no made-up booked days on demo calendars (card b2b6e585): the demo order form has none, so dates agree */d.gallery=X.gallery;if(X.business)d.shop_site.business=X.business;if(X.reviews&&d.shop_reviews_public)d.shop_reviews_public.reviews=X.reviews;Object.assign(d.shop_site.site,X.site)}}
  if(fn==='shop_gallery_page'){const g=d.gallery,q=String(body.p_q||'').toLowerCase().trim(),f=g.filter(x=>(!body.p_cat||x.cat===body.p_cat)&&(!q||(x.title+' '+x.cat).toLowerCase().includes(q)));const cats=[];g.forEach(x=>{let c=cats.find(c=>c.name===x.cat);if(!c)cats.push(c={name:x.cat,n:0,cover:x.thumb});c.n++});return{total:g.length,found:f.length,cats,items:f.slice(body.p_offset||0,(body.p_offset||0)+(body.p_limit||24))}}
- if(fn==='shop_site'){const c=d.shop_site.site;if(DS.name){d.shop_site.business=DS.name;c.about=c.about.replace(/Sugar & Bloom/g,DS.name)}if(DS.hero)c.hero=DS.hero;if(DS.fpic)c.fpic=DS.fpic;if(DS.hf)c.hfont=DS.hf;if(DS.bf)c.font=DS.bf;c.lay=Object.assign({},c.lay||{});['head','gal','pat','hph','aph'].forEach(k=>{if(DS[k])c.lay[k]=DS[k]});return d.shop_site}
+ if(fn==='shop_site'){const c=d.shop_site.site;if(DS.name){d.shop_site.business=DS.name;/* the visitor's own bakery name: the sample baker Maya steps out, so names never mix */c.about=c.about.replace(/Sugar & Bloom( Cakery)?/g,()=>DS.name).replace(/(I[’']m) Maya, (the baker behind)/g,'$1 $2').replace(/\b(Hi|Hello), I[’']m Maya\.\s*/g,'$1! ')}if(DS.hero)c.hero=DS.hero;if(DS.fpic)c.fpic=DS.fpic;if(DS.hf)c.hfont=DS.hf;if(DS.bf)c.font=DS.bf;c.lay=Object.assign({},c.lay||{});['head','gal','pat','hph','aph'].forEach(k=>{if(DS[k])c.lay[k]=DS[k]});return d.shop_site}
  if(fn==='shop_site_signup')return true;
  return fn in d?d[fn]:null};
 const rpc=(fn,body)=>DRAFT&&fn==='shop_site'?Promise.resolve().then(()=>DRAFT.dcbSiteDraft()).catch(()=>null):DEMO?demoRpc(fn,body).catch(()=>null):fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -3068,7 +3073,7 @@ const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
 // Shops with online checkout switched on send Menu Items to the pay page; it falls back to the order form by itself.
 const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 // Links inside the website: /?v=gallery on an own address, ?shop=name&v=gallery on ours.
-const TPLQ=(new URLSearchParams(location.search).get('tpl')||'').replace(/[^a-z]/g,'').slice(0,12);
+const TPLQ=tplKey(new URLSearchParams(location.search).get('tpl'));
 // Template viewer (site-templates.html): ?tpl shows a template, o= tries other choices with it, own=1 keeps the artist's own colors and fonts.
 const OPTQ=TPLQ?(new URLSearchParams(location.search).get('o')||'').replace(/[^A-Za-z0-9:~# ]/g,'').slice(0,300):'',OWNQ=TPLQ&&new URLSearchParams(location.search).get('own')==='1';
 const SITEP=!OWN&&/^\/s\//.test(location.pathname)?'/site':'';
@@ -3177,7 +3182,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};FP=C.prices===true;
  if(TPLQ&&QP.has('o')){if(!OWNQ){const side=C.lay&&C.lay.side;C.font='';C.hfont='';C.hero='';C.col={};C.lay=side?{side}:{}}C.lay=Object.assign({},C.lay);OPTQ.split('~').forEach(p=>{const i=p.indexOf(':'),k=p.slice(0,i),v=p.slice(i+1);if(i<1||!v)return;if(k==='hero')C.hero=v;else if(k==='hf')C.hfont=v;else if(k==='bf')C.font=v;else if(k==='color'){if(/^#[0-9a-f]{6}$/i.test(v))C.col=Object.assign({},C.col,{accent:v})}else if(['head','gal','btn','corner','pat','hph','aph'].includes(k))C.lay[k]=v})}
  if(!OWN&&C.iconImg){const li=document.querySelector('link[rel="icon"]');if(li){li.removeAttribute('type');li.href='/site-icon?shop='+encodeURIComponent(slug)}}
- const tq=String(QP.get('tpl')||(DEMO&&DS.tpl)||'').toLowerCase(),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
+ const tq=tplKey(QP.get('tpl')||(DEMO&&DS.tpl)||''),style=TEMPLATES.includes(tq)?tq:TEMPLATES.includes(C.style)?C.style:'classic';
  document.documentElement.classList.add('st-'+style);
  look(L,PRESET[style],C);
  // More choices (Dec 15): the artist's own layout, colors and background pattern win over the template.
@@ -4416,47 +4421,103 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
   if(e.key==='Tab'){const bx=lb.classList.contains('on')?lb:dr.classList.contains('on')?dr:null;if(bx){const F=[...bx.querySelectorAll('a[href],button')].filter(x=>x.getClientRects().length),a=F[0],z=F[F.length-1],c=document.activeElement;if(a&&(!bx.contains(c)||(e.shiftKey?c===a:c===z))){e.preventDefault();(e.shiftKey?z:a).focus()}}}
   if(lb.classList.contains('on')&&open>=0){if(e.key==='ArrowLeft')show(open-1);if(e.key==='ArrowRight')$('lbN').click()}});
  // Remember this bakery's name, colors and fonts in this browser, so the next page shows them while it loads (card afdc4e34). Never from an unsaved preview.
- if(!DRAFT&&!NF)try{const k=window.dcbHintKey;if(k){const pr=document.createElement('i');pr.style.cssText='display:none;color:var(--actx);background-color:var(--bg);border-color:var(--ink)';document.body.appendChild(pr);const cs=getComputedStyle(pr),all=JSON.parse(localStorage.getItem('dcb-sh')||'{}')||{};
+ /* nor from the demo with Try It choices, so a tried color never sticks in this browser (card 80ae96f9) */if(!DRAFT&&!NF&&!(DEMO&&Object.entries(DS).some(([k,x])=>x&&k!=='tpl')))try{const k=window.dcbHintKey;if(k){const pr=document.createElement('i');pr.style.cssText='display:none;color:var(--actx);background-color:var(--bg);border-color:var(--ink)';document.body.appendChild(pr);const cs=getComputedStyle(pr),all=JSON.parse(localStorage.getItem('dcb-sh')||'{}')||{};
   all[k]={n:String(name).slice(0,80),bg:cs.backgroundColor,ink:cs.borderTopColor,ac:cs.color,hf:FONTS[1]||FONTS[0]||'',fu:FONTU,t:Date.now()};pr.remove();localStorage.setItem('dcb-sh',JSON.stringify(Object.fromEntries(Object.entries(all).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,30))))}}catch{}
 })();
 
 
-// Demo website: a bar across the bottom ("Demo Website · Made With Dream Cake Builder") and a Try It panel that
-// switches the template, welcome arrangement and fonts, so visitors can see what their own website could look like.
+// Demo website: a slim bar along the bottom ("Demo Website · Made With Dream Cake Builder") and a Try It panel that switches the
+// template, welcome arrangement, fonts and more, so visitors can see what their own website could look like.
+// Card 80ae96f9: the bar is a full-width strip with its own space kept at the end of the page (.demospace), it tucks away while the
+// visitor scrolls down on a phone and while the phone keyboard is open, it sits under the phone menu and photo viewer, and the phone
+// order bar (.mbar) stands on top of it instead of under it. Try It never reloads the page: the new look loads in a frame behind the
+// one on screen (like the Templates page) and takes its place when ready. Its names, fonts and colors match the Templates page.
+// Inside a frame (the Templates page previews, or Try It's own preview) there is no bar.
 if(typeof DEMO!=='undefined'&&DEMO){
  const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.appendChild(m);
- const st=document.createElement('style');st.textContent=`.demobar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);padding:8px 10px 8px 14px;border-radius:12px;background:#2e1a26;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);font:500 13.5px/1.3 system-ui,sans-serif}
-.demobar b{font-weight:700}.demobar a,.demobar button{font:600 13px system-ui,sans-serif;border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}.demobar .go{background:#c12c7e;border-color:#c12c7e}
-.demopanel{position:fixed;right:12px;bottom:76px;z-index:61;width:min(320px,calc(100% - 24px));max-height:70vh;overflow:auto;padding:14px;border-radius:12px;background:#fff;color:#2e1a26;border:1px solid #ead7df;box-shadow:0 10px 30px rgba(0,0,0,.2);font:14px system-ui,sans-serif}
-.demopanel[hidden]{display:none}.demopanel h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}.demopanel p{margin:0 0 10px;color:#7a5f6c;font-size:12.5px}.demopanel label{display:block;margin:10px 0 4px;font-weight:600;font-size:12.5px}.demopanel select{width:100%;padding:8px;border:1px solid #e3cfd8;border-radius:8px;font:14px system-ui,sans-serif;background:#fff}
-.demopanel .row{display:flex;gap:6px;margin-top:12px}.demopanel .row button{flex:1;padding:8px;border-radius:8px;border:1px solid #e3cfd8;background:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
+ if(window.parent!==window){
+  // Try It's own preview: links that leave the demo (Start Free Trial, the main site) open in the whole window.
+  let tf=false;try{tf=!!window.parent.dcbTryHost}catch{}
+  if(tf)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target)return;let u;try{u=new URL(a.href,location.href)}catch{return}if(u.origin!==location.origin||!/^\/(site(\.html)?|request(\.html)?|demo|s\/demo\/?)$/.test(u.pathname))a.target='_top'},true);
+ }else{
+ window.dcbTryHost=true;
+ const R=document.documentElement;
+ const st=document.createElement('style');st.textContent=`:root{--dbh:0px;--dbv:0px}
+.demospace{height:var(--dbh)}
+.demobar{position:fixed;left:0;right:0;bottom:0!important;z-index:55;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:#2e1a26;color:#fff;border-top:1px solid rgba(255,255,255,.14);font:500 13px/1.3 system-ui,sans-serif;transition:translate .25s ease}
+.demobar .t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.demobar b{font-weight:700}.demobar .bt{display:flex;gap:6px;flex:none}
+.demobar a,.demobar button{display:inline-flex;align-items:center;min-height:34px;font:600 13px/1 system-ui,sans-serif;border-radius:6px;padding:0 12px;cursor:pointer;text-decoration:none;white-space:nowrap;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}.demobar .go{background:#c12c7e;border-color:#c12c7e}
+.demobar :focus-visible,.demopanel :focus-visible{outline:2px solid #f6b6d6;outline-offset:2px}
+html.dbh-off .demobar{translate:0 110%}body:has(#drawer.on,#lb.on) .demobar{visibility:hidden}
+.mbar{bottom:var(--dbv)!important}
+.demofr{position:fixed;left:0;top:0;width:100%;height:calc(100% - var(--dbv));border:0;z-index:50;background:#fff;transition:opacity .2s}.demofr.nx{opacity:0;pointer-events:none}
+html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar):not(.demopanel):not(.demofr){display:none!important}
+.demopanel{position:fixed;right:12px;bottom:calc(var(--dbh) + 8px);z-index:61;width:min(330px,calc(100% - 24px));max-height:calc(100vh - var(--dbh) - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;border-radius:8px;background:#fff;color:#2e1a26;border:1px solid #ead7df;box-shadow:0 8px 24px rgba(0,0,0,.18);font:14px system-ui,sans-serif}
+.demopanel[hidden]{display:none}.demopanel h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}.demopanel p{margin:0 0 8px;color:#7a5f6c;font-size:12.5px}.demopanel p.dno{color:#8a1d4f;font-weight:600}.demopanel p.dst{min-height:1.3em;margin:6px 0 0;color:#8a1d4f}
+.demopanel label{display:block;margin:10px 0 4px;font-weight:600;font-size:12.5px}.demopanel select,.demopanel input[type=text]{width:100%;padding:8px;border:1px solid #e3cfd8;border-radius:6px;font:14px system-ui,sans-serif;background:#fff;color:#2e1a26}
+.demopanel .cols{display:flex;gap:6px;flex-wrap:wrap}.demopanel .cols button{width:30px;height:30px;padding:0;border-radius:6px;cursor:pointer;border:2px solid #e3cfd8}.demopanel .cols button[aria-pressed=true]{border-color:#2e1a26;box-shadow:0 0 0 2px #fff inset}
+.demopanel .row{display:flex;gap:6px;margin-top:12px}.demopanel .row button{flex:1;padding:8px;border-radius:6px;border:1px solid #e3cfd8;background:#fff;color:#2e1a26;font:600 13px system-ui,sans-serif;cursor:pointer}
 .demoform{padding:28px 22px;border:1px dashed var(--line,#e3cfd8);border-radius:var(--rs,8px);text-align:center;background:var(--card,#fff)}.demoform h3{font-family:var(--hfont);font-size:26px;margin:4px 0 8px}.demoform p{max-width:520px;margin:0 auto 16px}
 @media(max-width:860px){.demopanel :is(select,input){font-size:16px!important}}
-@media(max-width:600px){.demobar{flex-wrap:nowrap;gap:6px;padding:6px 6px 6px 10px;bottom:8px;font-size:12px}.demobar span.t b{display:block}.demobar span.t span{display:none}.demobar a,.demobar button{padding:7px 9px;font-size:12px;white-space:nowrap}}`;document.head.appendChild(st);
- const TN={boutique:'Boutique (Blush & Gold)',classic:'Classic',editorial:'Editorial (Big Photo)',soft:'Soft',modern:'Modern (Bold & Bright)',whimsy:'Whimsy (Sprinkles)',rustic:'Rustic (Warm & Cozy)',minimal:'Minimal (Clean & Quiet)',luxe:'Luxe (Black & Gold)',pastel:'Pastel (Candy Colors)',garden:'Garden (Sage & Petals)',coastal:'Coastal (Navy & Sand)',retro:'Retro (Diner Checks)',parisian:'Parisian (Awning Stripes)',bubblegum:'Bubblegum (Bold Pink)',cocoa:'Cocoa (Chocolate & Caramel)',berry:'Berry (Plum & Raspberry)',citrus:'Citrus (Lemon & Orange)',marble:'Marble (White & Gold)',vintage:'Vintage (Piped Scallops)',gingham:'Buttercup',candy:'Hooray',sunburst:'Diner Poster',atelier:'Maison',hearth:'The Journal',mocha:'Bento Box',midnight:'Noir Bakehouse',lavender:'Storybook',farmhouse:'Farmhouse',linen:'Gallery Wall',painted:'Painted Garden',patisserie:'Patisserie Window',whipped:'Whipped',dollhouse:'Dollhouse'};
- const HM=[['','Template Default'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Full Photo'],['center','Centered Words'],['mosaic','Photo Collage'],['text','Words Only'],['fullscreen','Full-Screen Photo'],['slide','Photo Slideshow'],['split','Split Screen'],['arch','Arch Window'],['circle','Circle Photo'],['card','Photo with Card'],['strip','Photo Strip'],['boxed','Centered Box']];
- const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','DM Serif Display','Great Vibes','Pacifico','Fredoka','Quicksand','Jost','Inter','Nunito','Poppins','Montserrat'];
- const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('');
- const bar=document.createElement('div');bar.className='demobar';bar.innerHTML='<span class="t">✨ <b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><button type="button" id="demoTry">🎨 Try It</button><a class="go" href="https://www.dreamcakebuilder.com/beta#apply">Start Free Trial</a>';
- const pn=document.createElement('div');pn.className='demopanel';pn.hidden=true;pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Business extra, like star reviews, menu checkout and holiday pre-orders.</p>
-  <label for="dName">Your Bakery Name</label><input id="dName" type="text" maxlength="40" placeholder="Sugar & Bloom Cakery" value="${(DS.name||'').replace(/"/g,'')}" style="width:100%;padding:8px;border:1px solid #e3cfd8;border-radius:8px;font:14px system-ui,sans-serif">
-  <label for="dColor">Main Color</label><div style="display:flex;gap:6px;flex-wrap:wrap">${['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#c0392b','#1d1d1f'].map(c=>`<button type="button" data-dc="${c}" aria-label="${c?'Color '+c:'Template color'}" style="width:30px;height:30px;padding:0;border-radius:6px;cursor:pointer;border:2px solid ${(DS.color||'')===c?'#2e1a26':'#e3cfd8'};background:${c||'linear-gradient(135deg,#fff 45%,#e3cfd8 45%)'}"></button>`).join('')}</div>
-  <label for="dTpl">Template</label><select id="dTpl">${opt(Object.entries(TN).filter(([k])=>!['sunburst','hearth','mocha','lavender','linen'].includes(k)||k===DS.tpl),DS.tpl||'boutique')}</select>
-  <label for="dHero">Top of the Home Page</label><select id="dHero">${opt(HM,DS.hero)}</select>
-  <label for="dHf">Heading Font</label><select id="dHf">${opt(FN.map(f=>[f,f||'Template Default']),DS.hf)}</select>
-  <label for="dBf">Text Font</label><select id="dBf">${opt(FN.map(f=>[f,f||'Template Default']),DS.bf)}</select>
-   <label for="dHead">Header</label><select id="dHead">${opt([['','Template Default'],['center','Name Centered, Menu Below'],['bold','Colored Header Bar'],['menu','Menu Button Only'],['logo','Big Logo'],['stack','Big Logo on Top'],['split','Logo in the Middle'],['banner','Logo Banner'],['float','Floating Bar'],['badge','Logo Badge']],DS.head)}</select>
-   <label for="dGal">Gallery Photos</label><select id="dGal">${opt([['','Template Default'],['square','Square Tiles'],['natural','Masonry Wall'],['large','Big Photos'],['tight','Photo Wall'],['carousel','Carousel'],['featured','Featured + Grid'],['film','Filmstrip']],DS.gal)}</select>
-   <label for="dHph">Home Page Photo Style</label><select id="dHph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.hph)}</select>
-   <label for="dAph">About Photo Style</label><select id="dAph">${opt([['','Template Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']],DS.aph)}</select>
-   <label for="dPat">Background Pattern</label><select id="dPat">${opt([['','None'],['dots','Polka Dots'],['sprinkles','Sprinkles'],['stripes','Stripes'],['gingham','Gingham'],['hearts','Hearts']],DS.pat)}</select>
+@media(max-width:600px){.demobar{gap:6px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));font-size:12.5px}.demobar .t span{display:none}.demobar a,.demobar button{min-height:32px;padding:0 10px;font-size:12.5px}
+ .demopanel{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100vh - var(--dbh) - 16px);max-height:calc(100dvh - var(--dbh) - 16px)}}
+@media(max-width:340px){.demobar .t i{display:none}.demobar a,.demobar button{padding:0 8px}}`;document.head.appendChild(st);
+ // Same names, fonts and colors as the Templates page (site-templates.html), and the same plan marks.
+ const TN=[['boutique','Boutique'],['classic','Classic'],['editorial','Editorial'],['soft','Soft'],['modern','Modern'],['whimsy','Whimsy'],['rustic','Rustic'],['minimal','Minimal'],['luxe','Luxe'],['pastel','Pastel'],['garden','Garden'],['coastal','Coastal'],['retro','Retro'],['parisian','Parisian'],['bubblegum','Bubblegum'],['cocoa','Cocoa'],['berry','Berry'],['citrus','Citrus'],['marble','Marble'],['vintage','Vintage'],['gingham','Buttercup'],['candy','Hooray'],['sunburst','Diner Poster'],['atelier','Maison'],['hearth','The Journal'],['mocha','Bento Box'],['midnight','Noir Bakehouse'],['lavender','Storybook'],['farmhouse','Farmhouse'],['linen','Gallery Wall'],['painted','Painted Garden'],['patisserie','Patisserie Window'],['whipped','Whipped'],['dollhouse','Dollhouse']];
+ const HIDDEN=['sunburst','hearth','mocha','lavender','linen'],LITE=['classic','editorial','soft'];
+ const HM=[['','Default'],['mosaic','Photo Collage'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Photo Behind'],['center','Words Centered'],['text','Words Only'],['fullscreen','Full-Screen Photo'],['slide','Photo Slideshow'],['split','Split Screen'],['arch','Arch Window'],['circle','Circle Photo'],['card','Photo with Card'],['strip','Photo Strip'],['boxed','Centered Box']];
+ const HD=[['','Default'],['center','Name Centered'],['bold','Colored Bar'],['menu','Menu Button Only'],['logo','Big Logo'],['stack','Big Logo on Top'],['split','Logo in the Middle'],['banner','Logo Banner'],['float','Floating Bar'],['badge','Logo Badge']];
+ const GL=[['','Default'],['square','Square Tiles'],['natural','Masonry Wall'],['large','Big Photos'],['tight','Photo Wall'],['carousel','Carousel'],['featured','Featured + Grid'],['film','Filmstrip']];
+ const PS=[['','Default'],['arch','Arch'],['circle','Circle'],['blob','Soft Blob'],['polaroid','Polaroid'],['frame','Offset Frame'],['stack','Stacked Card']];
+ const PT=[['','None'],['dots','Polka Dots'],['sprinkles','Sprinkles'],['stripes','Stripes'],['gingham','Gingham'],['hearts','Hearts']];
+ const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','Libre Baskerville','DM Serif Display','Abril Fatface','Cinzel','Marcellus','Dancing Script','Great Vibes','Pacifico','Lobster','Fredoka','Baloo 2','Quicksand','Nunito','Poppins','Montserrat','Jost','Josefin Sans','Raleway','Inter','Lato','Outfit','Work Sans'].map(f=>[f,f||'Default']);
+ const COLS=['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#5c7148','#c0392b','#1d1d1f'];
+ const E=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${E(l)}</option>`).join('');
+ const SEL=[['dTpl','tpl','Template'],['dHero','hero','Top of the Home Page',HM],['dHead','head','Header',HD],['dHf','hf','Heading Font',FN],['dBf','bf','Text Font',FN],['dGal','gal','Gallery Photos',GL],['dPat','pat','Background Pattern',PT],['dHph','hph','Home Page Photo Style',PS],['dAph','aph','About Photo Style',PS]];
+ const tplList=()=>TN.filter(([k])=>!HIDDEN.includes(k)||k===DS.tpl).map(([k,n])=>[k,n+(LITE.includes(k)?' · All Plans':' · Business')]);
+ // A template name we don't know: say so, rather than quietly showing another template.
+ const asked=new URLSearchParams(location.search).get('tpl'),bad=asked&&!TEMPLATES.includes(tplKey(asked))?String(asked).replace(/[^\w -]/g,'').slice(0,30):'';
+ if(bad){delete DS.tpl;try{sessionStorage.setItem('dcb-demo',JSON.stringify(DS))}catch{}}
+ const space=document.createElement('div');space.className='demospace';space.setAttribute('aria-hidden','true');
+ const bar=document.createElement('div');bar.className='demobar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Demo Website');
+ bar.innerHTML='<span class="t"><i aria-hidden="true">✨ </i><b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><span class="bt"><button type="button" id="demoTry" aria-expanded="false" aria-controls="demoPanel"><span aria-hidden="true">🎨&nbsp;</span>Try It</button><a class="go" href="https://www.dreamcakebuilder.com/beta#apply">Start Free Trial</a></span>';
+ const pn=document.createElement('div');pn.className='demopanel';pn.id='demoPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Make It Yours');
+ pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Business extra, like star reviews, menu checkout and holiday pre-orders.</p>${bad?`<p class="dno">We couldn’t find a template called “${E(bad)}”, so this is Boutique. Pick one below.</p>`:''}
+  <label for="dName">Your Bakery Name</label><input id="dName" type="text" maxlength="40" placeholder="Sugar & Bloom Cakery" autocomplete="off" value="${E(DS.name||'')}">
+  <label id="dColL">Main Color</label><div class="cols" role="group" aria-labelledby="dColL">${COLS.map(c=>`<button type="button" data-dc="${c}" aria-pressed="${(DS.color||'')===c}" aria-label="${c?'Color '+c:'Template Color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div>
+  ${SEL.map(([id,k,l,L])=>`<label for="${id}">${l}</label><select id="${id}">${k==='tpl'?opt(tplList(),DS.tpl||'boutique'):opt(L,DS[k])}</select>`).join('')}
+  <p class="dst" id="dSt" role="status" aria-live="polite"></p>
   <div class="row"><button type="button" id="dReset">Start Over</button><button type="button" id="dClose">Close</button></div>`;
- document.body.append(bar,pn);
- const go=(col)=>{const o={name:pn.querySelector('#dName').value.trim().slice(0,40),color:col!==undefined?col:(DS.color||''),tpl:pn.querySelector('#dTpl').value,hero:pn.querySelector('#dHero').value,hf:pn.querySelector('#dHf').value,bf:pn.querySelector('#dBf').value,head:pn.querySelector('#dHead').value,gal:pn.querySelector('#dGal').value,pat:pn.querySelector('#dPat').value,hph:pn.querySelector('#dHph').value,aph:pn.querySelector('#dAph').value};try{sessionStorage.setItem('dcb-demo',JSON.stringify(o));sessionStorage.setItem('dcb-demo-open','1')}catch{}const u=new URL(location.href);['tpl','hero','hf','bf'].forEach(k=>u.searchParams.delete(k));location.replace(u.href)};
- pn.addEventListener('change',()=>go());pn.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>go(b.dataset.dc));
- bar.querySelector('#demoTry').onclick=()=>{pn.hidden=!pn.hidden};pn.querySelector('#dClose').onclick=()=>{pn.hidden=true;try{sessionStorage.removeItem('dcb-demo-open')}catch{}};
- pn.querySelector('#dReset').onclick=()=>{try{sessionStorage.removeItem('dcb-demo')}catch{}const u=new URL(location.href);['tpl','hero','hf','bf'].forEach(k=>u.searchParams.delete(k));location.replace(u.href)};
- try{if(sessionStorage.getItem('dcb-demo-open')){pn.hidden=false;sessionStorage.removeItem('dcb-demo-open')}}catch{}
+ document.body.append(space,bar,pn);
+ const $d=id=>pn.querySelector('#'+id),tb=bar.querySelector('#demoTry');
+ // Bar height kept as page space (--dbh); --dbv is 0 while the bar is tucked away, so the phone order bar drops back down.
+ let hideS=false,lastY=scrollY,maxH=innerHeight,lastW=innerWidth;
+ const coarse=matchMedia('(pointer:coarse)'),kbOpen=()=>{if(!coarse.matches)return false;if(innerWidth!==lastW){lastW=innerWidth;maxH=innerHeight}maxH=Math.max(maxH,innerHeight);const vv=window.visualViewport,h=vv&&vv.scale<1.05?Math.min(innerHeight,vv.height):innerHeight;return maxH-h>150};
+ const paint=()=>{const h=bar.offsetHeight,off=kbOpen()||(hideS&&pn.hidden&&!R.classList.contains('dtry'));R.style.setProperty('--dbh',h+'px');R.style.setProperty('--dbv',off?'0px':h+'px');R.classList.toggle('dbh-off',off)};
+ paint();if(window.ResizeObserver)new ResizeObserver(paint).observe(bar);addEventListener('resize',paint);if(window.visualViewport)visualViewport.addEventListener('resize',paint);
+ addEventListener('scroll',()=>{const y=scrollY,dy=y-lastY;if(Math.abs(dy)<8)return;const end=innerHeight+y>=document.documentElement.scrollHeight-4;const was=hideS;hideS=innerWidth<=860&&dy>0&&y>120&&!end;lastY=y;if(was!==hideS)paint()},{passive:true});
+ // Try It: the new look loads in a frame behind the one on screen and swaps in when it is ready, so the page never blinks or reloads.
+ const KEYS=['tpl','hero','hf','bf','name','color','fpic'];let fr=null,seq=0;
+ const here=()=>{let h=location.href;try{if(fr)h=fr.contentWindow.location.href}catch{}const u=new URL(h);KEYS.forEach(k=>u.searchParams.delete(k));return u};
+ const sync=()=>{try{const w=fr.contentWindow,u=new URL(w.location.href);if(u.origin!==location.origin)return;KEYS.forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+u.hash);if(w.document.title)document.title=w.document.title}catch{}};
+ const status=t=>{$d('dSt').textContent=t};
+ const view=u=>{const n=++seq,f=document.createElement('iframe');f.className='demofr nx';f.title='Demo Website';status('Changing the look…');
+  const done=()=>{if(n!==seq||!f.isConnected||!f.classList.contains('nx'))return;if(fr&&fr!==f)fr.remove();fr=f;f.classList.remove('nx');R.classList.add('dtry');status('');paint();sync();setTimeout(sync,1500)};
+  f.addEventListener('load',()=>{if(f.classList.contains('nx'))setTimeout(done,250);else if(f===fr){sync();setTimeout(sync,1500)}});setTimeout(done,9000);
+  document.querySelectorAll('.demofr.nx').forEach(x=>x.remove());f.src=u.pathname+u.search+u.hash;document.body.appendChild(f)};
+ const save=o=>{try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}Object.keys(DS).forEach(k=>delete DS[k]);Object.assign(DS,o)};
+ const go=col=>{const o={name:$d('dName').value.replace(/[<>"]/g,'').trim().slice(0,40),color:col!==undefined?col:(DS.color||'')};SEL.forEach(([id,k])=>{o[k]=$d(id).value});if(DS.fpic)o.fpic=DS.fpic;if(!/^#[0-9a-f]{6}$/i.test(o.color))delete o.color;
+  save(o);pn.querySelectorAll('[data-dc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dc===(o.color||''))));view(here())};
+ pn.addEventListener('change',e=>{if(e.target.closest('select,input'))go()});pn.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>go(b.dataset.dc));
+ $d('dName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+ const openP=(on,f=true)=>{pn.hidden=!on;tb.setAttribute('aria-expanded',String(on));paint();if(f)(on?$d('dName'):tb).focus({preventScroll:true})};
+ tb.onclick=()=>openP(pn.hidden);$d('dClose').onclick=()=>openP(false);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pn.hidden)openP(false)});
+ // Start Over: back to the demo exactly as it came (Boutique, our name, colors and fonts).
+ $d('dReset').onclick=()=>{try{sessionStorage.removeItem('dcb-demo')}catch{}save({});$d('dName').value='';SEL.forEach(([id,k])=>{const s=$d(id);if(k==='tpl'){s.innerHTML=opt(tplList(),'boutique')}else s.value=''});pn.querySelectorAll('[data-dc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dc==='')));{const nb=pn.querySelector('.dno');if(nb)nb.remove()}view(here())};
+ if(bad)openP(true,false);
+ }
 }
 }
 </script>

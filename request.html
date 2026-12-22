@@ -274,7 +274,8 @@ function siteLook(){if(!SLK||!info)return;if(!info.form||typeof info.form!=='obj
 // Demo order form (shop=demo): Sugar & Bloom Cakery from the demo website. Nothing is sent; Send shows what the artist would get.
 const DEMO=(new URLSearchParams(location.search).get('shop')||'').trim().toLowerCase()==='demo';
 const demoRes=v=>({ok:true,json:async()=>v,clone(){return demoRes(v)}});
-const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());if(fn==='shop_form_info2')return demoRes(d.shop_form_info2);if(fn==='shop_reviews_public')return demoRes({reviews:[]});return demoRes(null)};
+// Inside the demo website the form wears the look picked there (card 80ae96f9): its own look starts from ours, so siteLook() can take the website's fonts and color.
+const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());if(fn==='shop_form_info2'){const L=d.shop_form_info2.form&&d.shop_form_info2.form.look;if(SLK&&L)Object.assign(L,{font:'Inter',hfont:'Fraunces',accent:'#c12c7e',ink:'#3a1030'});return demoRes(d.shop_form_info2)}if(fn==='shop_reviews_public')return demoRes({reviews:[]});return demoRes(null)};
 const rpc=(fn,body,ms)=>DEMO?demoRpc(fn):fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms||15000)});
 const arts=[];
 // Photos on a weak signal: each one gets three tries, and one that made it is never sent again.
