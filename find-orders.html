@@ -46,7 +46,7 @@ const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr_
 const slug=String(new URLSearchParams(location.search).get('shop')||new URLSearchParams(location.search).get('s')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,60);
 const f=document.getElementById('f'),em=document.getElementById('em'),go=document.getElementById('go'),msg=document.getElementById('msg');
 const show=(c,t)=>{msg.className=c;msg.textContent=t};
-if(!slug){f.hidden=true;document.querySelectorAll('.fc>p').forEach(x=>x.hidden=true);show('err','Open the link in the newest email from your cake artist. If you can’t find it, ask them to send you a new link.')}
+if(!slug){f.hidden=true;document.querySelectorAll('.fc>p').forEach(x=>x.hidden=true);show('','Open the link in the newest email from your cake artist. If you can’t find it, ask them to send you a new link.')}
 f.addEventListener('submit',async e=>{
  e.preventDefault();const v=em.value.trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){show('err','Enter a valid email address.');em.focus();return}
