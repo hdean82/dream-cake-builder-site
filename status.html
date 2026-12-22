@@ -42,12 +42,12 @@
 </style>
 <style>.prose h2{font-size:20px;margin:22px 0 6px}.prose p,.prose li{line-height:1.65;color:#5d3352}.prose ul{padding-left:20px;margin:6px 0}.prose li{margin:4px 0}</style>
 <style>
-.st-list{display:grid;gap:8px;margin:16px 0 8px}
+.st-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 8px}
 .st-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.st-row b{display:block;font-weight:600}.st-row small{display:block;color:var(--muted);font-size:13px}
+.st-row>*{min-width:0}.st-row small{overflow-wrap:anywhere}.st-row b{display:block;font-weight:600}.st-row small{display:block;color:var(--muted);font-size:13px}
 .st-dot{width:12px;height:12px;border-radius:50%;flex:none;background:#d9c7d1}
 .st-row[data-s=ok] .st-dot{background:#1f9d6b}.st-row[data-s=bad] .st-dot{background:#d23b3b}.st-row[data-s=slow] .st-dot{background:#e0a100}
-.st-word{margin-left:auto;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.st-word{margin-left:auto;flex:none;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 .st-row[data-s=ok] .st-word{color:#17724f}.st-row[data-s=bad] .st-word{color:#b02a2a}.st-row[data-s=slow] .st-word{color:#8a6200}
 .st-sum{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;background:var(--rose-soft);color:var(--rose-ink);font-weight:600;margin-top:10px}
 .st-sum[data-s=ok]{background:#e3f5ec;color:#17724f}.st-sum[data-s=bad]{background:#fde6e6;color:#b02a2a}
@@ -96,7 +96,7 @@
   <span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
-<script src="assets/dcb-site.js?v=m174" defer></script>
+<script src="assets/dcb-site.js?v=m175" defer></script>
 <script>
 (function(){
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';

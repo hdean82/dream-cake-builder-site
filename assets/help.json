@@ -1016,7 +1016,16 @@
    "id": "branded-labels",
    "q": "Can I Print Branded Labels and Box Seals With My Logo?",
    "a": "Yes, with the Business plan. Open Kitchen, Print, Branded Labels (or the Branded Label tab in any food label). Pick Matches My Website, which uses your website's look, colors and fonts, or one of 10 hand-painted designs like Watercolor Bloom, Gold Foil Badge, Vintage Stamp or Holiday Wreath. Each starts with its painted look; under Colors you can switch to a drawn version in other color sets, and picking your own main color uses the drawn version too. Change the main color, your name, a little line and small print, and show or hide your logo, website, Instagram and phone. Under Arrange, drag any line or your logo on the preview (or use the arrows), and change its font, size and color; Reset puts it back. Round and long labels keep their own layout. Add a Logo puts a logo on your labels only, and Remove White Background clears a white box around it. Save up to 10 designs. Labels print on real label sheets: Avery 5163, 5164, 5168, round 5294, 5293, 5295, 5160 stickers, or plain paper with cut lines. Use Start At Label for a part-used sheet, Test Page to check the fit, and Line It Up to move the print in 1/32 inch steps. In the print window choose Actual Size or 100%, not Fit to Page. Food labels print on the same sheets, and can share a sheet with branded labels.",
-   "kw": ["branded label", "box seal", "sticker", "avery", "label sheet", "logo label", "label font", "move label text"],
+   "kw": [
+    "branded label",
+    "box seal",
+    "sticker",
+    "avery",
+    "label sheet",
+    "logo label",
+    "label font",
+    "move label text"
+   ],
    "go": {
     "label": "Open Print",
     "href": "/shop#kprint"
@@ -1871,6 +1880,47 @@
    ]
   },
   {
+   "id": "cancel-plan",
+   "q": "How Do I Cancel My Plan?",
+   "a": "Cancel any time from your Account page, under Manage Billing. Your plan stays on until the end of the month or year you've paid for, then it stops and you won't be billed again. We don't give partial refunds for unused days, except where the law requires it. Save anything you want to keep before the plan ends.",
+   "go": {
+    "label": "Open My Account",
+    "href": "/account"
+   },
+   "cat": "start",
+   "kw": [
+    "cancel anytime",
+    "cancel any time",
+    "cancel my plan",
+    "cancel the plan",
+    "cancel my subscription",
+    "cancel subscription",
+    "stop my plan",
+    "cancel my account",
+    "if i cancel",
+    "can i cancel",
+    "can i get a refund",
+    "do you give refunds",
+    "refund my plan"
+   ]
+  },
+  {
+   "id": "how-many-templates",
+   "q": "How Many Website Templates Are There?",
+   "a": "There are 28. Studio + Orders includes three (Classic, Editorial and Soft). Business includes all 28, and so do your first 14 days.",
+   "go": {
+    "label": "See the Templates",
+    "href": "/site-templates"
+   },
+   "cat": "start",
+   "kw": [
+    "how many templates",
+    "how many website templates",
+    "number of templates",
+    "how many designs"
+   ]
+  },
+  {
    "id": "own-domain",
    "q": "Can I Use My Own Web Address for My Website?",
    "a": "Yes, on the Business plan. In Orders, open Your Website, then Your Own Web Address, type your address (like www.yourbakery.com) and add the one record we show you at your domain company. Studio + Orders websites use our /s/ link. Both plans include a website.",
@@ -1932,7 +1982,15 @@
     "href": "/shop#today"
    },
    "cat": "customers",
-   "kw": "change address phone email update details customer info portal"
+   "kw": [
+    "change my address",
+    "change my phone",
+    "change my email",
+    "customer moved",
+    "new phone number",
+    "update my info",
+    "change their address"
+   ]
   },
   {
    "id": "holidays",
@@ -1943,7 +2001,14 @@
     "href": "/shop#calendar"
    },
    "cat": "kitchen",
-   "kw": "holiday christmas thanksgiving easter valentines closed hours"
+   "kw": [
+    "holiday",
+    "christmas",
+    "thanksgiving",
+    "easter",
+    "valentine",
+    "holiday hours"
+   ]
   }
  ]
 }

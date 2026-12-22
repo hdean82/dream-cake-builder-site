@@ -54,6 +54,10 @@ def _guards():
     for f in list(root.glob('*.html')):
         for m in re.finditer(r"c\.getContext\(['\"]2d['\"]\)\.drawImage\((?:img|im),0,0,c\.width,c\.height\)(.{0,160})", f.read_text(encoding='utf8'), re.S):
             if 'image/jpeg' in m.group(1): bad.append(f'{f.name}: a photo is saved as JPEG without a white background, so see-through pictures turn black')
+    # Dec 22: two help answers had kw as plain text instead of a list, and Piper stopped answering every signed-out visitor.
+    import json
+    for x in json.loads((root / 'assets/help.json').read_text(encoding='utf8'))['items']:
+        if not isinstance(x.get('kw', []), list): bad.append(f"help.json: kw of {x.get('id')} must be a list, or Piper stops answering")
     # Round 49 and the two-device merge: the math and merge tests.
     if shutil.which('node'):
         for n in ('books.js', 'merge-random.js', 'allergy.js', 'social.js','studio-find.js','schedule.js'):
