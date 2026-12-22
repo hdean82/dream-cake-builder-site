@@ -19,6 +19,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(__dirname,q.url==='/'?'ind
  await p.click('[data-close]');await p.click('[data-open=sizes]');await p.click('[data-add]');await p.fill('details[open] input[type=text]','6"+8"');await p.locator('details[open] input[type=number]').first().focus();await p.waitForTimeout(150);ok('slices fill in',await p.locator('details[open] input[type=number]').first().inputValue()==='32');
  await p.reload({waitUntil:'networkidle'});ok('saved after reload',(await T()).includes('Marigold'));
  await p.click('#sample');await p.click('[data-tab=brand]');await p.click('[data-set="5"]');await p.selectOption('#e-hfont','Vidaloka');await p.setInputFiles('#e-logo',__dirname+'/img/slice.webp');await p.waitForTimeout(700);await p.screenshot({path:out+'/t-night.png'});ok('logo in header and footer',await site.locator('.tw-hd .mk img').count()===1&&await site.locator('.tw-ft img').count()===1);
+ for(const v of['petals','dots','plain']){const was=await site.locator('.tw-ft').getAttribute('style');await p.click(`label:has(#e-pat-${v})`);await p.waitForTimeout(120);ok('pattern '+v,was!==await site.locator('.tw-ft').getAttribute('style'));await p.screenshot({path:out+`/p-${v}.png`})}
+ await p.click('#undo');await p.click('#undo');await p.click('#undo');
  await p.click('[data-tab=business]');await p.click('label:has(#e-plan-orders)');await p.waitForTimeout(100);ok('Dream line on Studio + Orders',/Dream Cake Builder/.test(await T()));await p.click('label:has(#e-plan-business)');await p.waitForTimeout(100);ok('no Dream line on Business',!/Dream/.test(await T()));
  await p.click('#check');await p.screenshot({path:out+'/t-check.png'});await p.click('#chk .pri');
  await p.close();

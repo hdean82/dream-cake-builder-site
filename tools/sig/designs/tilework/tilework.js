@@ -14,7 +14,7 @@ const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(v+
 const on=(bg,dark)=>con(bg,'#ffffff')>=4.5||con(bg,'#ffffff')>=con(bg,dark)?'#ffffff':dark;
 /* move a color toward dark or light until it can be read on the ground behind it */
 const read=(c,bg,min=4.5)=>{const to=lum(bg)>.35?'#000000':'#ffffff';let x=c;for(let i=0;i<20&&con(x,bg)<min;i++)x=mix(x,to,.1);return x};
-function colors(B){const ink0='#17292b',m=B.main,s=B.second,f=B.soft,p=B.paper,ink=con(ink0,p)>=7?ink0:read(ink0,p,7);
+function colors(B){STYLE=STY[B.pattern]?B.pattern:'tile';const ink0='#17292b',m=B.main,s=B.second,f=B.soft,p=B.paper,ink=con(ink0,p)>=7?ink0:read(ink0,p,7);
  return{m,s,f,p,ink,om:on(m,ink0),os:on(s,ink0),of:on(f,ink0),mp:read(m,p),mf:read(m,f),sm:read(s,m),line:mix(ink,p,.78),b:con(m,p)>=1.6?m:ink}}
 /* ---------- patterns: one 40 by 40 tile each, in four colors ---------- */
 const c=(x,y,r,f)=>`<circle cx='${x}' cy='${y}' r='${r}' fill='${f}'/>`,d=(p,f)=>`<path d='${p}' fill='${f}'/>`,cor=(r,f)=>c(0,0,r,f)+c(40,0,r,f)+c(0,40,r,f)+c(40,40,r,f);
@@ -27,8 +27,32 @@ const PAT=[
  (a,b,e)=>c(20,11,9,a)+c(29,20,9,a)+c(20,29,9,a)+c(11,20,9,a)+d('M20 13l7 7-7 7-7-7z',b)+d('M0 0h9L0 9zM40 0v9l-9-9zM40 40h-9l9-9zM0 40v-9l9 9z',e),
  (a,b,e,g)=>c(20,0,14,a)+c(40,20,14,a)+c(20,40,14,a)+c(0,20,14,a)+c(20,0,7,g)+c(40,20,7,g)+c(20,40,7,g)+c(0,20,7,g)+c(20,20,5,b)+cor(4,e),
  (a,b,e)=>d('M14 0h12v14h14v12H26v14H14V26H0V14h14z',a)+c(20,20,6,b)+cor(9,e)];
+/* the artist picks the decoration: painted tiles, petals, dots or plain blocks. Same four colors, same layout. */
+const el=(rx,ry,rot,f,x=20,y=20)=>`<ellipse cx='${x}' cy='${y}' rx='${rx}' ry='${ry}' fill='${f}' transform='rotate(${rot} 20 20)'/>`,ring=(n,r,pr,f,x=20,y=20)=>Array.from({length:n},(_,i)=>c((x+r*Math.cos(i*2*Math.PI/n-Math.PI/2)).toFixed(1),(y+r*Math.sin(i*2*Math.PI/n-Math.PI/2)).toFixed(1),pr,f)).join(''),bx=f=>`<rect x='3' y='3' width='34' height='34' fill='${f}'/>`;
+const leaf=(x,y,f)=>d(`M20 20Q${x} 20 ${x} ${y}Q20 ${y} 20 20`,f);
+const STY={tile:PAT,
+ petals:[
+  (a,b,e)=>el(5.500,13,0,a,20,9)+el(5.500,13,90,a,20,9)+el(5.500,13,180,a,20,9)+el(5.500,13,270,a,20,9)+cor(5,e)+c(20,20,4.500,b),
+  (a,b,e)=>[0,45,90,135,180,225,270,315].map(r=>el(3.600,8,r,a,20,10)).join('')+c(20,20,5,b)+cor(3.500,e),
+  (a,b,e)=>leaf(2,2,a)+leaf(38,38,a)+leaf(38,2,e)+leaf(2,38,e)+c(20,20,4,b),
+  (a,b,e,g)=>ring(5,8,6.500,a)+c(20,20,4.500,b)+cor(6,e)+cor(2.500,g),
+  (a,b,e)=>ring(6,10,5,e)+ring(6,10,2.200,a)+c(20,20,6,a)+c(20,20,2.500,b),
+  (a,b,e)=>el(4.500,11,45,a,20,8)+el(4.500,11,135,a,20,8)+el(4.500,11,225,a,20,8)+el(4.500,11,315,a,20,8)+el(3,7,0,e,20,8)+el(3,7,90,e,20,8)+el(3,7,180,e,20,8)+el(3,7,270,e,20,8)+c(20,20,3.500,b),
+  (a,b,e)=>ring(5,5,4,a,12,12)+c(12,12,2.500,b)+ring(5,5,4,e,28,28)+c(28,28,2.500,b)+c(30,9,2.200,a)+c(10,31,2.200,e),
+  (a,b,e,g)=>ring(8,13,4.500,a)+c(20,20,9,e)+ring(8,6,2,g)+c(20,20,3,b)],
+ dots:[
+  (a,b,e)=>c(20,20,11,a)+cor(6,e)+c(20,20,3.500,b),
+  (a,b,e)=>c(10,10,5.500,a)+c(30,30,5.500,a)+c(30,10,5.500,e)+c(10,30,5.500,e)+c(20,20,2.500,b),
+  (a,b,e,g)=>c(20,20,14,a)+c(20,20,9,g)+c(20,20,4,b),
+  (a,b,e)=>c(20,20,11,e)+c(20,20,5.500,a)+cor(3,b),
+  (a,b,e)=>c(9,11,6,a)+c(29,8,3.500,e)+c(31,27,7,a)+c(13,30,4.500,e)+c(21,19,2.500,b),
+  (a,b,e,g)=>cor(14,a)+cor(8,g)+cor(3.500,b)+c(20,20,4,e),
+  (a,b,e)=>c(13,20,7.500,a)+c(27,20,7.500,e)+c(20,20,2.500,b),
+  (a,b,e)=>ring(8,12,3.200,a)+c(20,20,5.500,e)+c(20,20,2,b)],
+ plain:[0,1,2,3,4,5,6,7].map(i=>(a,b,e)=>bx([a,e,a,b][i%4]))};
+let STYLE='tile';
 const memo={};
-const uri=(i,g,a,b,e)=>{const k=[i%8,g,a,b,e].join();return memo[k]||(memo[k]=`url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='${g}'/>${PAT[i%8](a,b,e,g)}<path d='M0 .4H40M.4 0V40' stroke='${mix(g,'#000000',.22)}' stroke-width='.8' opacity='.5'/></svg>`).replace(/'/g,'%27')}')`)};
+const uri=(i,g,a,b,e)=>{const k=[STYLE,i%8,g,a,b,e].join();return memo[k]||(memo[k]=`url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='${g}'/>${STY[STYLE][i%8](a,b,e,g)}${STYLE==='tile'?`<path d='M0 .4H40M.4 0V40' stroke='${mix(g,'#000000',.22)}' stroke-width='.8' opacity='.5'/>`:''}</svg>`).replace(/'/g,'%27')}')`)};
 /* flavor words to a color; anything unknown is vanilla */
 const FC=[[/choc|fudge|cocoa|ganache|oreo|cookie/i,'#5a3324'],[/red velvet/i,'#a3262b'],[/straw|pink|champ|rose/i,'#ee9fa8'],[/rasp|berr|cherry/i,'#b52a54'],[/lemon|citrus|lime/i,'#f6d43c'],[/orange|apricot|peach|mango/i,'#f19a3e'],[/caramel|coffee|mocha|maple|butterscotch|peanut|hazel/i,'#c07c38'],[/carrot|spice|pumpkin|cinnamon/i,'#cf7434'],[/pistach|mint|matcha/i,'#9dbb77'],[/lavender|ube|grape|blue/i,'#8d7bb8'],[/funfetti|confetti|sprinkle/i,'#f28aa9'],[/coconut|white|cream cheese|fondant/i,'#f4f1ea'],[/almond|butter|vanilla/i,'#f5e2a6']];
 const tint=n=>(FC.find(x=>x[0].test(n))||[0,'#f5e2a6'])[1];
