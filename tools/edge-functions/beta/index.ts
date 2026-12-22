@@ -10,7 +10,7 @@ const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
 const SUPPORT = "support@dreamcakebuilder.com";
 const KINDS = ["bug", "works", "idea", "question"];
-const AREAS = ["Studio", "Orders", "Calendar", "Client review link", "Home page", "Account and sign-in", "Emails", "Something else"];
+const AREAS = ["Studio", "Orders", "Calendar", "Website", "Client Review Link", "Home Page", "Account and Sign-In", "Emails", "Something Else"];
 const STATUSES = ["sent", "reviewing", "in_progress", "completed", "wontfix"];
 const CAKES = ["Wedding", "Birthday", "Kids and baby", "Sculpted and 3D", "Cupcakes and treats", "Cookies", "Holiday and seasonal", "Something else"];
 const DEVICES = ["Phone", "Tablet", "Computer", "A mix"];
@@ -94,7 +94,7 @@ function doneEmail(name: string, id: number, title: string, note: string) {
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">💗 Done${first(name) ? ", " + esc(first(name)) : ""}!</h1></td></tr>
 ${row(`Your report <b>#${id}: ${esc(title)}</b> is completed.`)}${note ? row(`<b>From the team:</b> ${esc(note)}`) : ""}
 <tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See All Feedback")}</td></tr>`);
-  return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee your Feedback Board: ${SITE}/beta-board` };
+  return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee All Feedback: ${SITE}/beta-board` };
 }
 
 
@@ -373,10 +373,10 @@ Deno.serve(async req => {
       return out(200, { ok: true, voted: !v });
     }
     // report
-    const kind = KINDS.includes(String(b.kind)) ? String(b.kind) : "", title = clean(b.title, 140), area = clean(b.area, 60), what = clean(b.what, 4000), expected = clean(b.expected, 2000), page = clean(b.page, 500), device = clean(b.device, 500);
+    const kind = KINDS.includes(String(b.kind)) ? String(b.kind) : "", title = clean(b.title, 140), area = AREAS.find(a => a.toLowerCase() === clean(b.area, 60).toLowerCase()) || "", what = clean(b.what, 4000), expected = clean(b.expected, 2000), page = clean(b.page, 500), device = clean(b.device, 500);
     if (!kind) return out(400, { ok: false, error: "Pick what kind of report this is." });
     if (title.length < 4) return out(400, { ok: false, error: "Give your report a short title." });
-    if (!AREAS.includes(area)) return out(400, { ok: false, error: "Pick where it happened." });
+    if (!area) return out(400, { ok: false, error: "Pick where it happened." });
     if (what.length < 10) return out(400, { ok: false, error: "Tell us a little more about what happened." });
     if (kind !== "works" && expected.length < 3) return out(400, { ok: false, error: kind === "bug" ? "Tell us what you expected to happen." : "Tell us what would make it better." });
     const ih = await ipHash(req);

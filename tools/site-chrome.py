@@ -26,7 +26,7 @@ GROUPS = [
                     ('/cake-deposit-policy', 'Cake Deposit Policies', 'deposit refund cancel policy')]),
     ('Community', [('/community', 'Community', 'artists'), ('/story', 'Share Your Story', 'story')]),
     ('Help & Account', [('/help', 'Help', 'questions answers guides payments venmo paypal stripe square cash app'),
-                        ('/contact', 'Contact', 'email support message'), ('/beta-board', 'Give Feedback', 'feedback idea bug'),
+                        ('/contact', 'Contact', 'email support message'), ('/beta-board', 'See All Feedback', 'give feedback idea bug board'),
                         ('/find-orders', 'Find a Cake I Ordered', 'customer my order'), ('/account', 'Sign In', 'account log in password')]),
 ]
 

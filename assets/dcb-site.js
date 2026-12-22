@@ -132,7 +132,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
 // and a light activity trail (pages visited) so the team can see what testers tried. Shared with the Beta board via window.DCBBeta.
 (() => {
   const FN = 'https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/beta';
-  const AREAS = ['Studio', 'Orders', 'Calendar', 'Client review link', 'Home page', 'Account and sign-in', 'Emails', 'Something else'];
+  const AREAS = ['Studio', 'Orders', 'Calendar', 'Website', 'Client Review Link', 'Home Page', 'Account and Sign-In', 'Emails', 'Something Else'];
   const STOP = new Set('the a an and or but to of in on at for with is it its this that was were be are i my me we you when what how why can cant cannot dont doesnt not no from as by up out so just get got have has had do does did after before then than there their into onto would should could will about'.split(' '));
   const code = () => { try { return localStorage.getItem('dcb-beta-code') || ''; } catch (e) { return ''; } };
   const authToken = async () => { try { if (window.DCBAuth) { const s = await window.DCBAuth.session(); if (s && s.access_token) return s.access_token; } } catch (e) {} try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); if (s && s.access_token && (!s.expires_at || s.expires_at > Date.now() / 1000 + 30)) return s.access_token; } catch (e) {} return ''; };
@@ -150,11 +150,11 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
     return reports.map(r => { const w = new Set(words(r.title + ' ' + r.what + ' ' + r.area)); let hit = 0; q.forEach(x => { if (w.has(x)) hit++; else if ([...w].some(y => y.length > 3 && (y.startsWith(x) || x.startsWith(y)))) hit += .6; }); return { r, score: hit / q.length }; })
       .filter(x => x.score >= .34).sort((a, b) => b.score - a.score).slice(0, n || 4).map(x => x.r);
   }
-  const STEPS = [['sent', 'Sent'], ['reviewing', 'Reviewing'], ['in_progress', 'In progress'], ['completed', 'Completed']];
+  const STEPS = [['sent', 'Sent'], ['reviewing', 'Reviewing'], ['in_progress', 'In Progress'], ['completed', 'Completed']];
   const heart = (sz = 18) => `<svg class="dcb-heart" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" fill="#f472b6"/><path d="M8.2 12.4l2.6 2.6 5-5.2" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const statusLabel = s => s === 'wontfix' ? 'Not planned' : (STEPS.find(x => x[0] === s) || STEPS[0])[1];
-  const guessArea = () => { const p = location.pathname; if (/studio/.test(p)) return 'Studio'; if (/shop/.test(p)) return /calendar/.test(location.hash) ? 'Calendar' : 'Orders'; if (/view|review|share/.test(p)) return 'Client review link'; if (/account/.test(p)) return 'Account and sign-in'; if (p === '/' || /index/.test(p)) return 'Home page'; return ''; };
+  const statusLabel = s => s === 'wontfix' ? 'Not Planned' : (STEPS.find(x => x[0] === s) || STEPS[0])[1];
+  const guessArea = () => { const p = location.pathname; if (/studio/.test(p)) return 'Studio'; if (/shop/.test(p)) return /calendar/.test(location.hash) ? 'Calendar' : /website/.test(location.hash) ? 'Website' : 'Orders'; if (/^\/site(-templates)?(\.html)?$/.test(p)) return 'Website'; if (/view|review|share/.test(p)) return 'Client Review Link'; if (/account/.test(p)) return 'Account and Sign-In'; if (p === '/' || /index/.test(p)) return 'Home Page'; return ''; };
   let reportsCache = null, built = false, isTester = null;
   async function tester() {
     if (isTester !== null) return isTester;
