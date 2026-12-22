@@ -225,7 +225,16 @@ const params=new URLSearchParams(location.search.slice(1)||location.hash.slice(1
 const slug=(params.get('shop')||'').trim().toLowerCase();
 // &slice= (from a website's Build Your Slice): the flavors the customer picked, like "strawberry cake with lemon curd". It starts the details box.
 const slice=[...(params.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,80).join('').trim(),SLTX=slice?(/^i['’]d (like|love)\b/i.test(slice)?slice:`I'd like ${slice}`).replace(/[.!\s]*$/,'.'):'';
-const like=(params.get('like')||'').slice(0,80),likeImg=params.get('img')||'';
+const like=(params.get('like')||'').slice(0,80),likeImg=/^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(params.get('img')||'')?params.get('img'):'';
+// The gallery cake they liked is its own part of the request: its name and photo go with it even when they rewrite the sentence, unless they tap Remove.
+let LIKED=!!like,LIKEP=null;const likeLine=n=>`I'd love something like "${n||like}" from your gallery.`;
+// LIKEK = the liked cake this draft already holds, LIKEU = the one they removed. Both are kept in the draft.
+let LIKEK=like,LIKEU='',LIKEJ=null;const likeLoad=()=>LIKEJ=(async()=>{if(!LIKED||!likeImg||PREVIEW||LIKEP)return;try{const r=await fetch(likeImg,{signal:AbortSignal.timeout(20000)});if(r.ok)LIKEP=await shrink(await r.blob())}catch{}})();
+// Their own photos come first: with 8 already there, only the liked cake's name goes along.
+const likePics=()=>LIKED&&LIKEP&&arts.length+pics.length<8?[LIKEP]:[];
+function likeDraft(d){const t=$('f-details'),was=String(d.lk||'');LIKEU=String(d.lu||'');if(!like){LIKEK=was;return}if(LIKEU===like){LIKED=false;const c=document.querySelector('.like');if(c)c.remove();return}
+ if(t&&was!==like){const old=was?likeLine(was):'';t.value=old&&t.value.includes(old)?t.value.replace(old,()=>likeLine()):t.value.includes(likeLine())?t.value:likeLine()+(t.value.trim()?'\n\n'+t.value:'\n\n')}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-unlike]'))return;LIKED=false;LIKEU=like;const c=document.querySelector('.like'),t=$('f-details');if(c)c.remove();if(t){t.value=t.value.replace(likeLine(),'').replace(/^\s+/,'');draftSave()}if(STEP===4)stepShow(4,true);sizeUp()});
 let info=null,pics=[],busy=false,lastPv='',PVIMG={};
 const PREVIEW=params.get('preview')==='1',EMBED=params.get('embed')==='1'||PREVIEW&&false;
 if(params.get('embed')==='1')document.documentElement.classList.add('embed');
@@ -237,7 +246,7 @@ const demoRpc=async fn=>{const d=await fetch('/assets/demo/demo-site.json',{cach
 const rpc=(fn,body,ms)=>DEMO?demoRpc(fn):fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(ms||15000)});
 const arts=[];
 // Photos on a weak signal: each one gets three tries, and one that made it is never sent again.
-async function sendPics(say){let bad=0;const all=[...arts.map(p=>(p.art=1,p)),...pics];for(let i=0;i<all.length;i++){const p=all[i];if(p.path)continue;say(i+1,all.length);
+async function sendPics(say){let bad=0;const all=[...arts.map(p=>(p.art=1,p)),...pics,...likePics()];for(let i=0;i<all.length;i++){const p=all[i];if(p.path)continue;say(i+1,all.length);
  for(let k=0;k<3&&!p.path;k++){if(k)await new Promise(r=>setTimeout(r,k*1500));const path=`${info.shop_id}/requests/${p.art?'art-':''}${crypto.randomUUID()}.jpg`;try{const r=await fetch(`${SUPABASE_URL}/storage/v1/object/shop-files/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:p.blob,signal:AbortSignal.timeout(90000)});if(r.ok)p.path=path}catch(e){}}
  if(!p.path)bad++}return bad}
 
@@ -312,12 +321,12 @@ function form(){
   <h2 class="sh" data-sh="cake">${esc(TW('cake',WD('Your Cake')))}</h2>${!tpDone&&byId('f_tiers')?(tpDone=true,tpHtml()):''}
   ${picks.length?`<h2 class="sh">${esc(TW('extras','Add to Your Order'))}</h2><p class="fine" style="margin:-4px 0 8px">Tap anything you'd like.</p><div class="picks">${picks.map(sec).join('')}</div>`:''}
   ${other.map(sec).join('')}
-  ${like?`<div class="like">${/^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(likeImg)?`<img src="${esc(likeImg)}" alt="">`:''}<div><b>Something like “${esc(like)}”</b><div class="fine" style="margin:0">From the ${esc(info.business)} gallery</div></div></div>`:''}
+  ${LIKED?`<div class="like">${likeImg?`<img src="${esc(likeImg)}" alt="">`:''}<div style="flex:1;min-width:0"><b>Something like “${esc(like)}”</b><div class="fine" style="margin:0">From the ${esc(info.business)} gallery. We'll send it with your request.</div></div><button type="button" class="linkish" data-unlike>Remove</button></div>`:''}
   ${(c.menu||[]).length&&byId('f_menu')?`<h2 class="sh">Our Menu</h2><p class="fine" style="margin:-4px 0 8px">Pick one of our ${WD('cakes')}, or skip this and describe your own below.</p><input type="hidden" data-q="f_menu" id="q-f_menu"><div class="pkgs mnus">${c.menu.map((m,k)=>`<label class="pkgc mnu"><input type="radio" name="mnu" value="${k}"><span class="pkgi">${(m.img||[])[0]?`<img data-pkimg="${esc(m.img[0])}" alt="">`:''}</span><span class="pkgb"><b>${esc(m.name)}</b>${(m.sizes||[]).length?`<em>${(m.sizes.length>1?'From ':'')+'$'+Math.min(...m.sizes.map(z=>+z.p||0).filter(Boolean).concat([0]).filter((v,i,a)=>v||a.length===1)).toFixed(2).replace(/\.00$/,'')}</em>`:''}${m.desc?`<span class="fine">${esc(m.desc)}</span>`:''}${(m.sizes||[]).length>1?`<span class="mnsz" hidden>${m.sizes.map((z,j)=>`<button type="button" data-mz="${k}:${j}">${esc(z.n||'Standard')}${z.p?` · $${(+z.p).toFixed(2).replace(/\.00$/,'')}`:''}${z.s?` <small>serves ${esc(z.s)}</small>`:''}</button>`).join('')}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="mnu" value="" checked><span class="pkgb"><b>Something custom</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
   ${(c.packages||[]).length&&byId('f_pkg')?`<h2 class="sh">Packages</h2><p class="fine" style="margin:-4px 0 8px">Pick a package, or skip this and tell us what you'd like below.</p><input type="hidden" data-q="f_pkg" id="q-f_pkg"><div class="pkgs">${c.packages.map(p=>`<label class="pkgc"><input type="radio" name="pkg" value="${esc(p.name)}"><span class="pkgi">${p.img?`<img data-pkimg="${esc(p.img)}" alt="">`:''}</span><span class="pkgb"><b>${esc(p.name)}</b><em>${esc(p.price)}</em>${p.contents&&p.contents.length?`<span class="pkgl">${p.contents.map(x=>esc(x)).join('<br>')}</span>`:''}${p.desc?`<span class="fine">${esc(p.desc)}</span>`:''}</span></label>`).join('')}<label class="pkgc none"><input type="radio" name="pkg" value="" checked><span class="pkgb"><b>No package</b><span class="fine">I'll describe what I'd like</span></span></label></div>`:''}
   
   ${f.theme.on&&byId('f_theme')?qField(byId('f_theme')).replace('maxlength="1000">',`maxlength="200">${HB('theme','Like Lion King, garden party or pink and gold')}`):''}
-  <div class="field"><label for="f-details">${esc(LB('details',TW('about',WD('Tell Us About Your Cake'))))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000">${like?esc(`I'd love something like "${like}" from your gallery.\n\n`):''}</textarea>${HB('details',mk()?WD('Flavors, colors, any writing on the cake and allergies'):'Flavors, colors, tiers, any writing on the cake and allergies')}</div>
+  <div class="field"><label for="f-details">${esc(LB('details',TW('about',WD('Tell Us About Your Cake'))))}${req(f.details.req)}</label><textarea id="f-details" maxlength="5000">${LIKED?esc(likeLine()+'\n\n'):''}</textarea>${HB('details',mk()?WD('Flavors, colors, any writing on the cake and allergies'):'Flavors, colors, tiers, any writing on the cake and allergies')}</div>
   ${f.photos.on?`<div class="field"><span class="lbl">${esc(LB('photos',TW('photos','Inspiration Photos')))} (up to 8)${req(f.photos.req)}</span>${HB('photos')}<div class="pics" id="pics"></div></div>`:''}
   ${f.photos.on?`<div class="field"><span class="lbl">Your Own Design (Optional, up to 3)</span><p class="fine" style="margin:0 0 6px">Made a design in Canva or another app? Add the finished image here.</p><div class="pics" id="arts"></div></div>`:''}
   <label class="trap" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
@@ -328,7 +337,7 @@ function form(){
   ${PREVIEW?'':'<div id="cfReq" class="cfbox"></div>'}<button class="btn primary submit" type="submit"${PREVIEW?' disabled':''}>${esc(LK.btn||'Send My Request')}${PREVIEW?' (preview)':''}</button>
   <p class="fine">Your details go only to ${esc(info.business)} so they can reply about your ${WD('cake')}.</p>
  </form>${bfoHtml(c.bfo,'end')}${BRANDED()&&info.brand!==false?`<p class="brandline"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener" title="Sprinkled With Love by Dream Cake Builder" aria-label="Sprinkled With Love by Dream Cake Builder"><img src="/assets/app/icon-192.png" alt="" width="16" height="16" loading="lazy"><span>Sprinkled With Love by <b>Dream Cake Builder</b></span></a></p>`:''}`;
- drawPics();drawArts();sizeUp();draftInit();pkgImgs();formUpgrade();
+ drawPics();drawArts();sizeUp();draftInit();likeLoad();pkgImgs();formUpgrade();
 }
 // Package photos come from the artist's portfolio; signed links let the customer's browser load them.
 const PKURL={};async function pkgImgs(){let els=[...document.querySelectorAll('[data-pkimg]')];if(!els.length)return;els.forEach(e=>{if(PKURL[e.dataset.pkimg])e.src=PKURL[e.dataset.pkimg]});els=els.filter(e=>!PKURL[e.dataset.pkimg]);if(!els.length)return;
@@ -341,19 +350,22 @@ const DKEY=()=>'dcb-req-draft:'+slug;
 let LINKD='';
 // LINKS: the same for the &slice= words.
 let LINKS='';
+// LINKG: the same for &guests= (How Much Cake on the website).
+let LINKG='';const guests=/^\d{1,4}$/.test(params.get('guests')||'')&&+params.get('guests')>0?String(+params.get('guests')):'';
+function linkGuests(){const el=$('f-serv');if(!guests||!el||LINKG===guests)return;if(!el.value||el.value===LINKG){el.value=guests;servHelp()}LINKG=guests;draftSave()}
 function draftKey(el){return el.id?'#'+el.id:el.name?'@'+el.name+'='+el.value:''}
 function draftSave(){if(PREVIEW)return;const f=$('rf');if(!f)return;const o={};let any=false;
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
- try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD,ls:LINKS})):localStorage.removeItem(DKEY())}catch{}}
-function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;LINKD='';LINKS='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
- if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
+ try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD,ls:LINKS,lg:LINKG,lk:LIKEK,lu:LIKEU})):localStorage.removeItem(DKEY())}catch{}}
+function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;LINKD='';LINKS='';LINKG='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
+ if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');LINKG=String(d.lg||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
   const pt=$('q-f_ptime');if(pt){ptUpdate();put(pt);ptChipsDraw()}
   if(Object.keys(d.o).length>1){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time.'+(d.n?' Please add your photo'+(d.n===1?'':'s')+' again.':'')+' <button type="button" class="linkish" id="draftClear">Start over</button>';f.prepend(n);
    $('draftClear').onclick=()=>{WAIT=false;try{localStorage.removeItem(DKEY())}catch{};form()}}}
- linkSlice();
+ if(d&&d.o&&Date.now()-d.t<30*864e5)likeDraft(d);linkSlice();linkGuests();
  let tm;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)});f.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)})}
 // A new slice goes first in the details box and takes the place of the last one; what the customer typed stays. The same link never puts back words they took out.
 function linkSlice(){const el=$('f-details');if(!SLTX||!el||LINKS===SLTX)return;const cur=el.value,old=LINKS&&cur.includes(LINKS)?LINKS:'';el.value=(cur.includes(SLTX)?cur:old?cur.replace(old,()=>SLTX):SLTX+(cur.trim()?'\n\n'+cur:'\n')).slice(0,5000);LINKS=SLTX;draftSave()}
@@ -446,7 +458,7 @@ document.addEventListener('submit',async e=>{
  // Enter or Go on a phone keyboard moves to the next step. Only the Send button on the review step sends.
  if(e.target.classList.contains('stp')&&STEP<4){stepGo(STEP+1);return}
  const m=$('rmsg'),btn=e.target.querySelector('button[type=submit]');m.className='';m.textContent='';
- const first=$('f-first').value.trim(),last=$('f-last').value.trim(),name=[first,last].filter(Boolean).join(' '),email=$('f-email').value.trim(),details=(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+$('f-details').value.trim();
+ const first=$('f-first').value.trim(),last=$('f-last').value.trim(),name=[first,last].filter(Boolean).join(' '),email=$('f-email').value.trim(),details=(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+(LIKED&&!$('f-details').value.includes(likeLine())?`Something like "${like}" from your gallery.\n\n`:'')+$('f-details').value.trim();
  if($('f-web').value)return;
  const cf=F().f;if(!first||!last||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg';m.textContent='Please add your first name, last name and a valid email.';(!first?$('f-first'):!last?$('f-last'):$('f-email')).focus();return}
  {const ba=$('f-bfo');if(ba&&!ba.checked){m.className='msg';m.textContent='Please read '+((F().bfo||{}).pos!=='top'&&((F().bfo||{}).pols||[]).length?'the policies below the form':((F().bfo||{}).t||'Before You Order'))+' and tick the box above the Send button.';ba.focus();return}}
@@ -460,7 +472,7 @@ document.addEventListener('submit',async e=>{
   const row=(k,v)=>v?`<div class="dmr"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:'';
   app.innerHTML=`<div class="done demo-done"><div class="big">That's it! 🎉</div><p class="muted">On a real website, ${esc(first||'your customer')}'s request goes straight to the cake artist. Nothing was sent, because this is a demo. Here's what the artist sees in Dream Cake Builder:</p>
    <div class="dminbox"><div class="dmh"><span class="dmdot"></span><b>New ${WD('Cake Request')}</b><small>just now</small></div>
-   ${row('From',[first,last].filter(Boolean).join(' '))}${row('Event',ev&&ev.name)}${row('Date',dt?new Date(dt+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'')}${row('Servings',val('f-serv'))}${A.map(a=>row(a.id==='f_time'?'Time':(info.questions||[]).find(q=>q.id===a.id)?.q||a.id,a.a)).join('')}${arts.length?row('Your Own Design',arts.length+' image'+(arts.length===1?'':'s')):''}${pics.length?row('Inspiration Photos',pics.length+' photo'+(pics.length===1?'':'s')):''}${details?`<p class="dmd">“${esc(details.slice(0,300))}”</p>`:''}
+   ${row('From',[first,last].filter(Boolean).join(' '))}${row('Event',ev&&ev.name)}${row('Date',dt?new Date(dt+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'')}${row('Servings',val('f-serv'))}${A.map(a=>row(a.id==='f_time'?'Time':(info.questions||[]).find(q=>q.id===a.id)?.q||a.id,a.a)).join('')}${LIKED?row('Something Like',like):''}${arts.length?row('Your Own Design',arts.length+' image'+(arts.length===1?'':'s')):''}${pics.length?row('Inspiration Photos',pics.length+' photo'+(pics.length===1?'':'s')):''}${details?`<p class="dmd">“${esc(details.slice(0,300))}”</p>`:''}
    <div class="dmbtns"><span class="dmb">Make a Quote</span><span class="dmb ghost">Reply</span></div></div>
    <p class="muted" style="font-size:14px">One tap turns it into a quote. Your customer approves and pays online, and the order lands on your calendar.</p>
    <p><a class="btn primary" href="https://www.dreamcakebuilder.com/beta#apply" target="_top">Start Your 14 Days Free</a></p></div>`;
@@ -468,9 +480,10 @@ document.addEventListener('submit',async e=>{
   busy=false;STEP=1;sizeUp();return}
  try{
   if(PBUSY){btn.textContent='Adding Your Photos…';await PJOB;btn.textContent='Sending…'}
+  if(LIKED&&likeImg&&!LIKEP){await LIKEJ;if(!LIKEP)await likeLoad()}
   const bad=e.target.dataset.skip?0:await sendPics((a,b)=>{btn.textContent=b>1?`Sending Photo ${a} of ${b}…`:'Sending Your Photo…'});
   if(bad){m.className='msg';m.innerHTML=`${bad===1?'One photo':bad+' photos'} didn't go through. Everything you typed is still here. Tap Send to try again, or <button type="button" class="linkish" id="skipPics">send it without ${bad===1?'that photo':'them'}</button>.`;btn.disabled=false;btn.textContent=sendLbl();$('skipPics').onclick=()=>{e.target.dataset.skip='1';m.className='';m.textContent='';e.target.requestSubmit()};return}
-  delete e.target.dataset.skip;const paths=[...arts,...pics].map(p=>p.path).filter(Boolean).slice(0,8);btn.textContent='Sending…';
+  delete e.target.dataset.skip;const paths=[...arts,...pics,...likePics()].map(p=>p.path).filter(Boolean).slice(0,8);btn.textContent='Sending…';
   let pass=null;try{pass=window.DCBGuard?await DCBGuard.pass('request'):null}catch(ge){throw ge}
   const body={p_pass:pass,p_slug:slug,p_name:name,p_email:email,p_phone:($('f-phone')&&$('f-phone').value.trim())||null,p_event_date:(WAIT?null:$('f-date').value)||null,p_event_type_id:($('f-event')&&$('f-event').value)||null,p_servings:$('f-serv')&&+$('f-serv').value>0?Math.min(10000,Math.ceil(+$('f-serv').value)):null,p_details:(details||'(No details given)')+($('f-bfo')&&$('f-bfo').checked?'\n\n✓ Read and agreed to '+((F().bfo||{}).t||'Before You Order')+'.':''),p_image_paths:paths,p_answers:ans.filter(a=>a.a).map(a=>({id:a.id,a:a.a})).concat([{id:'_first',a:first.slice(0,60)},{id:'_last',a:last.slice(0,60)},{id:'f_baddr',a:(($('f-addr')&&$('f-addr').value)||'').trim().slice(0,200)}]).concat(info.form_name?[{id:'f_form',a:String(info.form_name).slice(0,60)}]:[])};
   // The shop keeps one copy if the same request arrives twice, so trying again after a weak signal is safe.
@@ -601,7 +614,7 @@ function reviewHtml(){const v=id=>($(id)&&$(id).value||'').trim(),rows=[];
   TQ.forEach(q=>tq.add(q.id));const st=stepOf(qEl(TQ[0].id));rows.push([st,'Tiers',`${tn} tiers`]);
   for(let k=tn;k>=1;k--){const parts=TQ.map(q=>{const v=val(q,k);return v?`${q.q}: ${v}`:''}).filter(Boolean);if(parts.length)rows.push([st,k===tn?'Top Tier':k===1?'Bottom Tier':'Tier '+k,parts.join('\n')])}}
  answers().filter(a=>a.a&&a.id!=='f_tiers'&&!tq.has(a.id)).forEach(a=>rows.push([stepOf(qEl(a.id)),a.id==='f_time'?timeLabel():a.q,/^\d\d:\d\d$/.test(a.a)?t12s(a.a):a.a]));
- rows.push([3,WD('About Your Cake'),v('f-details')]);if(pics.length||PBUSY)rows.push([3,'Photos',`${pics.length+PBUSY} attached`+(PBUSY?' (still adding)':'')]);
+ if(LIKED)rows.push([3,'Something Like',`${like} (from the gallery)`]);rows.push([3,WD('About Your Cake'),v('f-details')]);if(pics.length||PBUSY)rows.push([3,'Photos',`${pics.length+PBUSY} attached`+(PBUSY?' (still adding)':'')]);
  const e=estCalc();
  return rows.filter(r=>r[2]).map(([s,k,val])=>`<div class="rvrow"><span>${esc(k)}</span><b>${esc(val)}</b><button type="button" class="linkish" data-go="${s}">Edit</button></div>`).join('')+(F().estimate!==false&&e.total>0?`<div class="rvest">${e.base?'Estimated total':'Extras so far'}: <b>${money(e.total)}</b><small>An estimate from the listed prices. Your quote has the final price.</small></div>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rf [data-go]');if(!b)return;e.preventDefault();stepGo(+b.dataset.go)});
