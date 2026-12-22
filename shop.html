@@ -7390,7 +7390,7 @@ function taxBox(){const s=S.settings;return `<div class="field" style="margin-to
 function taxAddF(f){const I=f.querySelectorAll("input"),nm=I[0].value.trim().replace(/\s+/g," ").slice(0,40),rv=I[1].value.trim(),rt=Math.round(+rv*1000)/1000;
  if(!nm){toast("Name the rate, like Texas");I[0].focus();return}
  if(rv===""||!(rt>=0&&rt<=30)){toast("Type the rate as a percent between 0 and 30");I[1].focus();return}
- let t=S.taxes.find(x=>lc(x.name)===lc(nm)&&Math.abs((+x.rate||0)-rt)<1e-9);const had=!!t;if(!t){t={id:uid(),name:nm,rate:rt};S.taxes.push(t)}
+ {const o=S.taxes.find(x=>lc(x.name||"")===lc(nm)&&Math.abs((+x.rate||0)-rt)>=1e-9);if(o){toast(`${o.name} is already in the list at ${o.rate}%. Change it there or pick another name`);I[0].focus();return}}let t=S.taxes.find(x=>lc(x.name||"")===lc(nm)&&Math.abs((+x.rate||0)-rt)<1e-9);const had=!!t;if(!t){t={id:uid(),name:nm,rate:rt};S.taxes.push(t)}
  if(f.dataset.into==="item"&&M&&M.item){if(M.item.tax!==t.id){unlockTax(M.item);M.item.tax=t.id}save();renderItem();toast(had?`Using ${t.name} (${t.rate}%)`:`${t.name} (${t.rate}%) added and used on this item`);return}
  if(had){toast("You already have that rate");return}save();render();toast(`${t.name} (${t.rate}%) added`);const nf=document.querySelector('form[data-a="taxAddF"] input');if(nf)nf.focus()}
 function vPrefs(){
@@ -8750,7 +8750,7 @@ document.addEventListener("input",e=>{
   if(el.dataset.pk||el.dataset.pki){const p=S.packages.find(x=>x.id===editPkg);if(!p)return;if(el.dataset.pk){const k=el.dataset.pk;p[k]=el.type==="checkbox"?el.checked:el.value;if(k==="name"){const h=document.querySelector("main h1");if(h)h.textContent=el.value||"New package"}}else{const[i,k]=el.dataset.pki.split(":");p.items[+i][k]=k==="qty"?Math.max(1,+el.value||1):el.value;if(k==="typeId"){persist();render();return}}persist();return}
  if(el.dataset.op){const[gi,ii]=el.dataset.op.split(":").map(Number);const gr=ptype(editType).groups[gi];gr.prices=gr.prices||{};const v=gr.items[ii];if(el.value==="")delete gr.prices[v];else gr.prices[v]=+el.value;save();return}
  if(el.dataset.en){S.events[+el.dataset.en].name=el.value;save();side();return}
- if(el.dataset.tx){const[i,k]=el.dataset.tx.split(":");S.taxes[+i][k]=k==="rate"?(+el.value||0):el.value;save();side();return}
+ if(el.dataset.tx){const[i,k]=el.dataset.tx.split(":");if(k==="rate"){const r=Math.round((+el.value||0)*1000)/1000;if(r<0||r>30){toast("Use a rate from 0 to 30%");return}S.taxes[+i].rate=r}else{const nm=el.value.trim();if(!nm||S.taxes.some((t,j)=>j!==+i&&lc(t.name||"")===lc(nm))){toast(nm?"That name is already in the list":"Give the rate a name");return}S.taxes[+i].name=nm}save();side();return}
  if(el.dataset.tp){const tp=S.tpls.find(x=>x.id===editTpl);tp[el.dataset.tp]=el.value;save();if($("mailPrev"))$("mailPrev").innerHTML=mailHtml(tp);return}
  if(el.id==="search"){search=el.value;const pos=el.selectionStart;vOrders();const s=$("search");s.focus();s.setSelectionRange(pos,pos)}
 });
