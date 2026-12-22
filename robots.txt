@@ -8,5 +8,7 @@ Disallow: /account
 Disallow: /staff
 Disallow: /leave-list.html
 Disallow: /unsubscribe
+Disallow: /rest/
+Disallow: /functions/
 
 Sitemap: https://www.dreamcakebuilder.com/sitemap.xml
