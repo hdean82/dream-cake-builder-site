@@ -15,15 +15,15 @@ Made-up testers, run by Claude. Never use any of this as a real review. Branch c
 | 9 | Low | Many pages | Words of 11 to 14.5 px | 15 px or more | Fixed, retested |
 | 10 | Low | Price note, treat shops | Empty hole where the cake drawing goes | Words use the full width | Fixed, retested |
 | 11 | Low | Galleries of 1 to 3 photos, iPad | One tall column | Two columns | Fixed in the code, no picture checked |
-| 12 | Low | Screen reader, every card | Cards after Start have no main heading, and Start skips a heading level | Correct heading levels | Open |
-| 13 | Low | Gallery, computer | 8 photos leave one alone in the last row | Center it | Open |
+| 12 | Low | Screen reader, every card | Cards after Start have no main heading, and Start skips a heading level | Correct heading levels | Fixed, retested |
+| 13 | Low | Gallery, computer | 8 photos leave one alone in the last row | Center it | Fixed, retested |
 | 14 | Low | Gallery, all templates | Photo file names such as "butterfly" show as captions | Ask for a name on upload | Open, not only Teacake |
 
-## Design Questions For The Owner
-1. Phones show 1 to 3 tabs; the rest are behind the bakery name at the bottom. Add a Menu word?
-2. Order, Write Your Cake and Request a Cake are three names for one thing.
-3. A bakery that sells other treats gets "Write Your Treats".
-4. The sentence starts with 24 guests and the first flavor and filling, so an untouched sentence sends choices nobody made.
+## Design Questions, Answered By The Owner And Built
+1. The word Menu is under the bakery name on phones and small tablets.
+2. One name everywhere: Request a Cake (the photo viewer says Request a Cake Like This).
+3. Treat shops say Request Treats, cookie shops Request Cookies.
+4. The sentence starts blank; only what was picked is sent. One more order went to the Test Client (Blank Simulated Sentence): no guest count, and the words "a cake with chocolate ganache".
 
 ## What The Testers Said (simulated)
 - June, new baker: the guide was enough; 3 photos made a full site.
