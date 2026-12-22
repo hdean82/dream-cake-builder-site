@@ -27,7 +27,7 @@
   }
   if (type === "full") { var f = frame("420px"); me.parentNode.insertBefore(f, me); listen(f, null); return; }
   var btn = document.createElement("button"); btn.type = "button";
-  btn.style.cssText = (type === "float" ? "position:fixed;right:18px;bottom:18px;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.2);" : "") + "background:#c12c7e;color:#fff;border:0;border-radius:999px;padding:14px 22px;font:600 16px system-ui,sans-serif;cursor:pointer";
+  btn.style.cssText = (type === "float" ? "position:fixed;right:18px;bottom:18px;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.2);" : "") + "background:#c12c7e;color:#fff;border:0;border-radius:8px;padding:14px 22px;font:600 16px system-ui,sans-serif;cursor:pointer";
   btn.textContent = "\uD83C\uDF82 " + (me.getAttribute("data-text") || "Order a Cake");
   if (type === "float") document.body.appendChild(btn); else me.parentNode.insertBefore(btn, me);
   // Live button words and color from the artist's settings.

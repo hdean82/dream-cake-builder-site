@@ -14,7 +14,7 @@
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{border-color:var(--cc-field);border-radius:10px;transition:border-color .15s,box-shadow .15s}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,select:focus,textarea:focus{border-color:var(--rose,#c12c7e);box-shadow:0 0 0 3px var(--rose-soft,#fde3f0);outline:none}
 input::placeholder,textarea::placeholder{color:#b896a8}
-.seg button{border-color:var(--cc-field);border-radius:999px;background:#fff;color:var(--rose-ink,#9a1b5f)}
+.seg button{border-color:var(--cc-field);border-radius:8px;background:#fff;color:var(--rose-ink,#9a1b5f)}
 .seg button:hover{background:#fff4f8}
 .seg button.on,.seg button[aria-pressed=true]{background:var(--rose,#c12c7e);border-color:var(--rose,#c12c7e);color:#fff}
 .seg button.on::before,.seg button[aria-pressed=true]::before{content:"";width:6px;height:6px;border-radius:50%;background:#fac775;flex:none}
