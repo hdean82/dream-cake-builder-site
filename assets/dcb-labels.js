@@ -83,7 +83,8 @@ const SITE={
  midnight:{nm:"Noir Bakehouse",font:'Hanken Grotesk',hfont:'League Gothic',accent:'#e9e7e2',ink:'#e9e7e2',bg:'#050505',band:'#0d0d0d',band2:'#171717'},
  lavender:{nm:"Storybook",font:'Nunito',hfont:'Playfair Display',accent:'#7b5ea7',ink:'#2e2340',bg:'#faf7fc',band:'#efe7f7',band2:'#e2d4f0'},
  farmhouse:{nm:"Farmhouse",font:'Libre Caslon Text',hfont:'Libre Caslon Display',accent:'#1f3c6e',ink:'#1f3c6e',bg:'#fffdf8',band:'#edf2f9',band2:'#dfe8f4'},
- linen:{nm:"Gallery Wall",font:'Karla',hfont:'Cormorant Garamond',accent:'#8c6a4f',ink:'#2b2622',bg:'#f5f1ea',band:'#ece5d9',band2:'#e2d8c8'}};
+ linen:{nm:"Gallery Wall",font:'Karla',hfont:'Cormorant Garamond',accent:'#8c6a4f',ink:'#2b2622',bg:'#f5f1ea',band:'#ece5d9',band2:'#e2d8c8'},
+ painted:{nm:"Painted Garden",font:'Figtree',hfont:'Rosarivo',accent:'#41553d',ink:'#41553d',bg:'#fffdf7',band:'#fbefc4',band2:'#f8d9d3'}};
 /* the artist's website: their look, with any colors and fonts they changed */
 function sitePal(site){site=site||{};const base=SITE[site.style]||SITE.classic,c=site.col||{};return Object.assign({},base,{k:SITE[site.style]?site.style:"classic",accent:hex(c.accent)||base.accent,ink:hex(c.ink)||base.ink,bg:hex(c.bg)||base.bg,band:hex(c.band)||base.band,font:site.font||base.font,hfont:site.hfont||base.hfont})}
 
