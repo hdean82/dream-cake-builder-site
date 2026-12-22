@@ -19,3 +19,7 @@ def cake(L):
     return c
 for L in ([6],[8],[4,6],[6,8],[4,6,8]): c=cake(L);c.save(O+'c'+'-'.join(map(str,L))+'.webp',quality=88);print(L,c.size)
 f=Image.open(G+'floor2.png').convert('RGB');y=next(y for y in range(100,600) if f.getpixel((640,y))[2]>120);print('skirting',y,f.size);f.crop((0,y+1,1280,720)).save(O+'step.webp',quality=90)
+# The website stacks its own cakes, so it gets one picture per tier size (assets/classic/t4.webp to t16.webp).
+W=O+'../../../../../assets/classic/'
+for d in range(4,17):
+    im,t,b=tier(d);im=im.resize((round(im.width*.7),round(im.height*.7)),Image.LANCZOS);im.save(W+f't{d}.webp',quality=86)
