@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tilework website template</title>
+<meta name="claude:search" content="Working preview of Tilework, a website template for cake artists that looks like an old bakery's painted cement tile floor. Edit every section in a side panel, turn sections on or off, change logo, colors and fonts, and see the customer website on phone or computer, with an order form that takes inspiration photos. Includes a plan comparing it with other templates. Uses a sample bakery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=Corinthia:wght@700&family=Rufina:wght@700&display=swap">
+<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="tilework.css">
+</head>
+<body data-view="edit" data-pane="stage">
+<div class="app">
+<header class="top0"><h1>Tilework</h1>
+<div class="seg vw" role="group" aria-label="View"><button type="button" data-view-to="edit">Edit My Site</button><button type="button" data-view-to="site">Customer View</button><button type="button" data-view-to="plan">The Plan</button></div>
+<div class="seg ed dev" role="group" aria-label="Preview size"><button type="button" data-mode="phone">Phone</button><button type="button" data-mode="desk">Computer</button></div>
+<button type="button" class="bt ed" id="undo">Undo</button><button type="button" class="bt ed" id="redo">Redo</button>
+<span id="saved" class="ed" role="status"></span>
+<button type="button" class="bt ed" id="sample">Sample Shop</button><button type="button" class="bt ed" id="blank">Start Blank</button><button type="button" class="bt pri ed" id="check">Check My Site</button></header>
+<div class="work"><aside class="side" aria-label="Edit"><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="sections">Sections</button><button type="button" role="tab" data-tab="brand">Brand</button><button type="button" role="tab" data-tab="business">Business</button></div><div id="panel"></div></aside>
+<div id="stage"><div id="site" class="tw"><div class="tw-in"></div></div></div></div>
+<div id="plan"></div>
+<div class="switch"><button type="button" data-pane="panel" aria-pressed="false">Edit</button><button type="button" data-pane="stage" aria-pressed="true">See It</button></div>
+</div>
+<dialog id="see" class="tw-see" aria-label="Cake photo"></dialog><dialog id="chk" aria-label="Check my site"></dialog><div id="toast" role="status" hidden></div>
+<script src="tilework.js"></script><script src="sample.js"></script><script src="plan.js"></script><script src="editor.js"></script>
+</body>
+</html>
