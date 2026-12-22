@@ -52,13 +52,14 @@ html.st-marble .foot{border-top:1px solid var(--ink)}
 
 /* ===== VINTAGE: scallops, tickets, flourishes ===== */
 html.st-vintage .eyebrow{display:inline-block;border:1.5px dashed var(--accent);padding:3px 14px;letter-spacing:.14em;border-radius:3px}
-html.st-vintage .head h2::after{content:"\2766";display:block;font-size:22px;color:var(--accent);margin-top:6px;font-weight:400}
-html.st-vintage .center .head h2::after{text-align:center}
+/* Dec 22, blind beta: the flourish sat alone on its own line at 500px. A no-break space keeps it beside the last word. */
+html.st-vintage .head h2::after{content:"\a0\2766";font-size:.72em;color:var(--accent);font-weight:400;vertical-align:.08em}
 html.st-vintage .tile .ph,html.st-vintage .cake button{border:12px solid #fff;border-radius:2px;box-shadow:0 0 0 1px var(--accent),0 10px 24px rgba(90,60,30,.22);transform:rotate(-1.4deg)}
 html.st-vintage .tile:nth-child(even) .ph{transform:rotate(1.2deg)}
 html.st-vintage .tile b{text-align:center;font-style:italic}html.st-vintage .tile small{text-align:center}
 html.st-vintage .rev,html.st-vintage .plancard{border:2px dotted var(--accent);border-radius:6px;background:#fffdf6;position:relative}
-html.st-vintage .rev::before{content:"\275D";position:absolute;top:2px;left:14px;font-size:44px;color:var(--accent);opacity:.35;line-height:1}
+/* Dec 22, blind beta: the quote mark covered the stars; it sits on the right. */
+html.st-vintage .rev::before{content:"\275D";position:absolute;top:2px;right:14px;font-size:44px;color:var(--accent);opacity:.35;line-height:1}
 html.st-vintage .btn{border-radius:4px;border:2px solid color-mix(in srgb,var(--btnink) 30%,transparent);outline:1px dotted var(--btnink);outline-offset:-6px;letter-spacing:.08em}
 html.st-vintage .sec.band::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;background:var(--band);-webkit-mask:@svg(scallop) repeat-x top/24px 12px;mask:@svg(scallop) repeat-x top/24px 12px;transform:scaleY(-1)}
 html.st-vintage .ctaband{border:6px double var(--accent);margin:26px 14px;background:#fffdf6}
