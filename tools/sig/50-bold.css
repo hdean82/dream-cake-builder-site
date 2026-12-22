@@ -205,3 +205,5 @@ html.st-editorial .hero h1{padding-bottom:.12em}
 html.st-cocoa.ownbg .hero{background-image:none}
 /* On a big photo the words already have a dark shade behind them: no white panel, and a light name. */
 html.hr-full:is(.st-whimsy,.st-retro) .hero .txt{background:none}html.st-retro.hr-full .hero h1{color:#fff}
+/* Modern and Minimal keep their tight photo wall, with each cake's name under it (owner, Dec 22). */
+html:is(.st-modern,.st-minimal).ga-tight .cake figcaption{display:flex;padding:10px 4px 0}html:is(.st-modern,.st-minimal).ga-tight .grid{row-gap:26px!important}

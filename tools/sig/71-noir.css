@@ -158,3 +158,5 @@ html.nb .nb-fr:not(:last-child){margin-bottom:42vh}
 @media (prefers-reduced-motion:reduce){html.nb *{transition:none!important}html.nb .nb-fr{position:relative;margin-bottom:0!important}}
 html.nb .stockph{bottom:auto;top:12px}html.nb .nb-hero .stockph{top:92px;left:auto;right:var(--g)}@media (max-width:860px){html.nb .nb-hero .stockph{top:66px;left:14px;right:auto}}
 @media (max-width:860px){html.nb main :is(li,b,h2,h3){overflow-wrap:anywhere}}
+/* The order form says when it can draw itself in light words on a dark panel; until then it keeps the light one. */
+html.nb #formBox.dpanel{background:var(--band);color:var(--ink);padding:clamp(14px,3vw,30px);border-radius:var(--rs,0)}html.nb #formBox.dpanel .muted{color:var(--muted)}

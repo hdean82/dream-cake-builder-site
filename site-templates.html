@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Website Templates · Dream Cake Builder</title>
-<meta name="robots" content="noindex">
+<meta name="description" content="See all 28 website templates for cake artists, live on a sample bakery. Try the colors, fonts and layouts, then start free for 14 days.">
+<link rel="canonical" href="https://www.dreamcakebuilder.com/site-templates">
+<script>/* Signed-out visitors get the public page: normal menu, Start Your 14 Days Free, footer. */try{const t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token"));if(!(t&&t.access_token))throw 0;document.documentElement.classList.add("in")}catch{document.documentElement.classList.add("out")}</script>
 <link rel="icon" href="/lilac/assets/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dcb-theme.css?v=tab3">
@@ -45,7 +47,7 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=2">
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=78">
-<style>/* Phone / Computer switch stays a squared segmented control (candy rounds .seg buttons into pills). */.seg button{border-radius:0!important}.seg{border-radius:8px}</style>
+<style>/* Phone / Computer switch stays a squared segmented control (candy rounds .seg buttons into pills). */.seg button{border-radius:0!important}.seg{border-radius:8px}html.out .back,html.in .site-foot{display:none}html.out .site-foot{margin-top:20px}html.out :is(.tphead,.wrap){width:100%}</style>
 </head>
 <body>
 <header class="site-head">
@@ -121,6 +123,7 @@ const COLS=['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#5c7
 const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mine=(new URLSearchParams(location.search).get('shop')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),shop=mine||'demo'; // opened without a shop: preview with the demo bakery
 for(let i=T.length;i--;)if(PREM.includes(T[i][0])&&!PREM_SALE.includes(T[i][0]))T.splice(i,1);
+const OUT=document.documentElement.classList.contains('out');
 let cur=T.some(x=>x[0]===new URLSearchParams(location.search).get('tpl'))?new URLSearchParams(location.search).get('tpl'):T[0][0],mode='phone';
 const oStr=()=>Object.entries(V).filter(x=>x[1]).map(([k,v])=>k+':'+v).join('~');
 function oDraw(){$('og').innerHTML=O.map(([k,l,L])=>`<label>${l}<select data-o="${k}">${L.map(([v,t])=>`<option value="${v}"${(V[k]||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')+`<div class="full"><label>Main Color</label><div class="cols">${COLS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${(V.color||'')===c}" aria-label="${c?'Color '+c:'Template color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div></div>`+(mine?`<label class="full ck"><input type="checkbox" id="own"${own?' checked':''}> Keep the colors, fonts and layout I have now</label>`:'')+`<div class="full"><button type="button" class="rst" id="rst">Back to the Template's Look</button></div>`;oCount()}
@@ -134,17 +137,26 @@ function fit(){if(mode!=='desk')return;const w=$('frame').clientWidth;$('frame')
 let SW=0;function swap(u){const n=++SW,old=$('f');if(!old.src||old.src==='about:blank'){old.src=u;return}document.querySelectorAll('#frame iframe.nx').forEach(x=>x.remove());const f=document.createElement('iframe');f.title='Template preview';f.className='nx';const done=()=>{if(n!==SW||!f.isConnected)return;old.remove();f.id='f';f.classList.remove('nx')};f.onload=()=>setTimeout(done,700);setTimeout(done,6000);f.src=u;$('frame').appendChild(f)}
 function show(k){cur=k;const t=T.find(x=>x[0]===k);$('name').textContent=t[1];$('pick').value=k;const q='tpl='+k+'&o='+encodeURIComponent(oStr())+(own?'&own=1':'');
  document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===k)));
- swap(`/site?shop=${encodeURIComponent(shop)}&${q}`);$('use').href=`/shop.html?${q}#website`}
+ swap(`/site?shop=${encodeURIComponent(shop)}&${q}`);$('use').href=OUT?'/beta#apply':`/shop.html?${q}#website`}
 document.addEventListener('click',e=>{const sp=e.target.closest('[data-step]');if(sp){const i=T.findIndex(x=>x[0]===cur);show(T[(i+ +sp.dataset.step+T.length)%T.length][0]);return}const cb=e.target.closest('[data-c]');if(cb){V.color=cb.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',String(x===cb)));again();return}if(e.target.id==='rst'){V={};own=false;oDraw();show(cur);return}
  const b=e.target.closest('.t');if(b){show(b.dataset.t);if(innerWidth<980)$('frame').scrollIntoView({behavior:'smooth',block:'start'});return}
  const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===m)));$('frame').className='frame '+mode;fit()}});
 addEventListener('resize',fit);
-if(!mine)$('intro').textContent='Every template shown with our demo bakery. Try one and change the options. Open this from Orders, Your Website, to see them with your own cakes.';
+if(OUT){$('use').textContent='★ Start Your 14 Days Free';$('intro').textContent=`See all ${T.length} templates on a sample bakery. Pick one, then try the colors, fonts and layouts. Classic, Editorial and Soft come with both plans, every template comes with Business, and you can try them all free for 14 days.`}
+else if(!mine)$('intro').textContent='Every template shown with our demo bakery. Try one and change the options. Open this from Orders, Your Website, to see them with your own cakes.';
 oDraw();show(cur);
 }
 </script>
+<footer class="site-foot">
+ <div class="foot-in">
+  <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
+  <span>Made by a cake artist in Mississippi.</span>
+  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/pricing">Pricing</a><a href="/help">Help</a><a data-team href="/shop#orders">Orders</a><a href="/contact">Contact</a><a href="/free-trial">Free Trial</a><a href="/cake-deposit-policy">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+ </div>
+</footer>
 <script src="assets/dcb-auth.js"></script>
-<script src="assets/dcb-appnav.js?v=5" data-active="website"></script>
-<script src="assets/dcb-site.js?v=m176" defer></script>
+<script>if(document.documentElement.classList.contains("in"))document.write('<script src="assets/dcb-appnav.js?v=5" data-active="website"><\/script>')</script>
+<script src="assets/dcb-site.js?v=m177" defer></script>
 </body>
 </html>

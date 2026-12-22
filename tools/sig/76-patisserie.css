@@ -132,3 +132,5 @@ html.pw .mbar{background:var(--accent);color:var(--btnink);font:600 18px/1 var(-
  html.pw .pw-hero .ac{padding:0;background:none}html.pw .pw-hero .ac .btn{position:absolute;top:calc(722*var(--d));height:calc(54*var(--d));min-height:44px;width:calc(330*var(--d));left:calc(119*var(--d))}html.pw .pw-hero .ac .b2:not(.only){left:calc(989*var(--d));border-color:transparent}
 }
 @media (prefers-reduced-motion:reduce){html.pw :is(.bay img,.mg .pw-ck){transition:none}}
+/* Booked days are clearly pink with a line through, not cream on cream (owner, Dec 22). */
+html.pw .cd.full{background:color-mix(in srgb,var(--accent) 24%,var(--bg));color:var(--ink);text-decoration-thickness:2px;font-weight:600}html.pw .calkey .k.full{background:color-mix(in srgb,var(--accent) 24%,var(--bg))}

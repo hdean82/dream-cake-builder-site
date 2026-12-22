@@ -131,3 +131,5 @@ html.bc .foot .cols{display:block}html.bc .foot h3{display:none}html.bc .foot .c
 /* The last menu opens toward the page, not past its edge. */
 html.bc.bc-home .top nav:not(.navl)>.dd:last-of-type .ddm{left:auto;right:-12px}
 @media (max-width:860px){html.bc .bc-pr ul:not(.sm) li b{white-space:normal}html.bc .bc-pr li>:not(b):not(i):last-child{white-space:nowrap}}
+/* No welcome words yet: keep room between the name and the button. */
+html.bc .bc-hero h1+.btn{margin-top:clamp(20px,2.4vw,34px)}
