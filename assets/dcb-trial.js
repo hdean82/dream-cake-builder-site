@@ -18,20 +18,23 @@
 .dcb-pvx .acts a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid #eed3e3;color:#4b103d}
 .dcb-pvx .acts a.p{background:#c12c7e;border-color:#c12c7e;color:#fff}.dcb-pvx .wait{margin:12px 0 0;padding:10px 12px;border:1px solid #f0c9da;border-radius:12px;background:#fff3f8;color:#4b103d;font-weight:600}.dcb-pvx .small{font-size:13.5px;margin-top:10px}.dcb-pvx .small a{color:#9a1b5f}`;
   document.head.appendChild(css);
-  const back = encodeURIComponent('/studio.html' + location.search);
+  const back = encodeURIComponent('/studio' + location.search);
   const SAY = {
-    look: ['Start Your 14 Days Free to Design', 'Looking around is free. To change a cake, save it or send it to a customer, start your 14 days free. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a><a href="#" data-keep>Keep Looking</a>`],
-    out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="account.html?next=${back}">Sign In</a>`],
-    orders: ['Orders Comes With Studio + Orders', 'Your plan includes the 3D Studio. Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="studio.html">Open the Studio</a>'],
-    none: ['Try Everything Free for 14 Days', 'Your account doesn’t have a plan yet. Start your 14 days free, no card needed.', '<a class="p" href="beta#apply">★ Start Your 14 Days Free</a><a href="pricing.html">See Plans</a>'],
+    look: ['Start Free Trial to Design', 'Looking around is free. To change a cake, save it or send it to a customer, start your free trial. It’s 14 days, no card needed.', `<a class="p" href="beta#apply">★ Start Free Trial</a><a href="account.html?next=${back}">Sign In</a><a href="#" data-keep>Keep Looking</a>`],
+    out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Free Trial</a><a href="account.html?next=${back}">Sign In</a>`],
+    orders: ['Dream Cake Orders Comes With Studio + Orders', 'Your plan includes the 3D Studio. Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="studio.html">Open the Studio</a>'],
+    none: ['Try Everything Free for 14 Days', 'Your account doesn’t have a plan yet. Start your free trial, 14 days with no card needed.', '<a class="p" href="beta#apply">★ Start Free Trial</a><a href="pricing.html">See Plans</a>'],
     ended: ['Orders and the Studio Are Paused', 'Your free trial or plan has ended. Your cakes, orders and customers stay saved for 30 days after that. Pick a plan and everything comes right back.', '<a class="p" href="pricing.html">See Plans</a><a href="contact.html">Contact Us</a>']
   };
-  function lock(k) {
+  // What they tapped decides the first line, so Save talks about saving (Dec 22 beta test).
+  const WHY = { save: ['Start Free Trial to Save Cakes', 'Looking around is free. Saving cakes to your Cake Box comes with your free trial, along with changing them and sending them to customers. It’s 14 days, no card needed.'], send: ['Start Free Trial to Send Cakes', 'Looking around is free. Sending a cake to a customer for a quote or a review comes with your free trial. It’s 14 days, no card needed.'], photo: ['Start Free Trial to Save Pictures', 'Looking around is free. Saving a picture of your cake comes with your free trial. It’s 14 days, no card needed.'], piper: ['Start Free Trial to Use Piper', 'Looking around is free. Piper, our AI helper, builds cakes from photos and answers questions once your free trial starts. It’s 14 days, no card needed.'] };
+  const whyOf = t => { const id = (t && t.id) || ''; return id === 'saveBtn' || id === 'designsBtn' ? 'save' : id === 'photoBtn' ? 'photo' : (id === 'aiBtn' || (t && t.closest && t.closest('.pph-btn,[data-bh="aiBtn"]'))) ? 'piper' : /^(sendBtn|proofBtn|reviewBtn|sendShopBtn|sendQuoteAct|shopLink)$/.test(id) ? 'send' : ''; };
+  function lock(k, why) {
     if (document.querySelector('.dcb-pvx')) return;
     const x = document.createElement('div'); x.className = 'dcb-pvx';
     if (k === 'look') {
       // Look-around mode: a card that can be closed again, nothing stays frozen.
-      x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${SAY.look[0]}</h2><p>${SAY.look[1]}</p><div class="acts">${SAY.look[2]}</div></div></div>`;
+      x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${(WHY[why] || SAY.look)[0]}</h2><p>${(WHY[why] || SAY.look)[1]}</p><div class="acts">${SAY.look[2]}</div></div></div>`;
       const close = () => x.remove();
       x.addEventListener('click', e => { if (e.target === x || e.target.closest('[data-keep]')) { e.preventDefault(); close(); } });
       document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
@@ -63,11 +66,11 @@
     const st = document.createElement('style');
     st.textContent = `.dcb-lookbar{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:6px 6px 6px 12px;background:#fff;border:1px solid #eed3e3;border-radius:12px;box-shadow:0 6px 18px -12px #4b103d;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#4b103d}.dcb-lookbar a{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:9px;background:#c12c7e;color:#fff;text-decoration:none}@media(max-width:820px){.dcb-lookbar{bottom:64px;width:max-content;max-width:calc(100% - 140px);padding:3px 3px 3px 10px;font-size:12px;white-space:nowrap}.dcb-lookbar .more{display:none}.dcb-lookbar a{min-height:32px;padding:0 10px}}`;
     document.head.appendChild(st);
-    const put = () => { const v = document.getElementById('view'); if (!v) return false; if (v.querySelector('.dcb-lookbar')) return true; const b = document.createElement('div'); b.className = 'dcb-lookbar'; b.innerHTML = '<span>Just Looking?<span class="more"> Spin It and Browse Themes</span></span><a href="beta#apply">Start Free</a>'; v.appendChild(b); return true; };
+    const put = () => { const v = document.getElementById('view'); if (!v) return false; if (v.querySelector('.dcb-lookbar')) return true; const b = document.createElement('div'); b.className = 'dcb-lookbar'; b.innerHTML = '<span>Just Looking?<span class="more"> Spin It and Browse Themes</span></span><a href="beta#apply">Start Free Trial</a>'; v.appendChild(b); return true; };
     if (!put()) document.addEventListener('DOMContentLoaded', put);
     // Buttons that save, send, upload or use Piper ask first.
     const ASK = '#saveBtn,#sendBtn,#photoBtn,#aiBtn,#designsBtn,#topGalBtn,#sketchBtn,#proofBtn,#reviewBtn,#sendShopBtn,#sendQuoteAct,#shopLink,#sumBtn,input[type=file],label:has(input[type=file]),.pph-btn,[data-bh="aiBtn"]';
-    document.addEventListener('click', e => { const t = e.target.closest && e.target.closest(ASK); if (!t || t.closest('.dcb-pvx')) return; e.preventDefault(); e.stopPropagation(); lock('look'); }, true);
+    document.addEventListener('click', e => { const t = e.target.closest && e.target.closest(ASK); if (!t || t.closest('.dcb-pvx')) return; e.preventDefault(); e.stopPropagation(); lock('look', whyOf(t)); }, true);
   }
   async function start() {
     if (!signedIn()) { if (!ORDERS) look(); return; }
