@@ -5616,7 +5616,7 @@ function ingMergeDlg(ids){const L=ids.map(ingById).filter(Boolean);if(L.length<2
  <div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="ingMerge" data-g="${esc(L.map(g=>g.id).join(","))}">Merge</button></div>`;$("modal").classList.add("on")}
 // Folds each other ingredient into the kept one. Nothing the artist typed is thrown away: a blank on the kept one is filled, a second price becomes another store, and stock is added when the units match.
 function ingMerge(keepId,ids){const keep=ingById(keepId);if(!keep)return;const drops=ids.filter(id=>id!==keepId).map(ingById).filter(Boolean);if(!drops.length)return;
- const was={ing:clone(S.ingredients),rec:clone(S.recipes),extra:clone(S.shopExtra||[])},blank=v=>v==null||v===""||Array.isArray(v)&&!v.length||typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length;
+ const was={ing:clone(S.ingredients),rec:clone(S.recipes),extra:clone(S.shopExtra||[]),last:S.shopLast?clone(S.shopLast):S.shopLast},blank=v=>v==null||v===""||Array.isArray(v)&&!v.length||typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length;
  drops.forEach(d=>{const ku=UNITS[keep.unit],du=UNITS[d.unit],same=!!(ku&&du&&ku[0]===du[0]),cv=v=>same?+(+v*du[1]/ku[1]).toFixed(4):+v;
   if(same&&+d.packPrice&&+d.packSize){if(!(+keep.packPrice&&+keep.packSize)){keep.packSize=String(cv(d.packSize));keep.packPrice=d.packPrice;if(!keep.store&&d.store)keep.store=d.store}else{keep.alts=Array.isArray(keep.alts)?keep.alts:[];keep.alts.push({store:d.store||"Other Store",size:String(cv(d.packSize)),price:d.packPrice})}}
   if(same&&Array.isArray(d.alts))d.alts.forEach(a=>{keep.alts=Array.isArray(keep.alts)?keep.alts:[];keep.alts.push({store:a.store||"",size:a.size?String(cv(a.size)):"",price:a.price})});
@@ -5627,9 +5627,10 @@ function ingMerge(keepId,ids){const keep=ingById(keepId);if(!keep)return;const d
   S.recipes.forEach(r=>(r.lines||[]).forEach(l=>{if(l.ingId===d.id)l.ingId=keep.id}));
   S.ingredients.forEach(x=>{if(x.flavorOf===d.id)x.flavorOf=keep.id});
   (S.shopExtra||[]).forEach(x=>{if(x.g===d.id)x.g=keep.id});
+  if(S.shopLast){const sl=S.shopLast;if(Array.isArray(sl.extra))sl.extra.forEach(x=>{if(x&&x.g===d.id)x.g=keep.id});if(sl.added&&typeof sl.added==="object"&&sl.added[d.id]!=null){if(same)sl.added[keep.id]=+((+sl.added[keep.id]||0)+cv(sl.added[d.id])).toFixed(4);delete sl.added[d.id]}}
   S.ingredients.splice(S.ingredients.indexOf(d),1)});
  if(keep.flavorOf===keep.id)delete keep.flavorOf;
- closeM();save();render();toastUndo(`Merged into ${keep.name}.${DIRTY?" Tap Save when you're done.":""}`,()=>{S.ingredients=was.ing;S.recipes=was.rec;S.shopExtra=was.extra;save();render();return "Put back"})}
+ closeM();save();render();toastUndo(`Merged into ${keep.name}.${DIRTY?" Tap Save when you're done.":""}`,()=>{S.ingredients=was.ing;S.recipes=was.rec;S.shopExtra=was.extra;S.shopLast=was.last;save();render();return "Put back"})}
 function stockHtml(){const L=lowStock(),nm=S.ingredients.filter(alMissing).length,dups=ingDups();
  const top=`<form class="addbar" data-a="ingAdd"><input type="text" placeholder="Add an ingredient, e.g. Cake flour" aria-label="New ingredient"><button class="btn primary" type="submit">Add</button></form>
  <div class="stkhd"><button type="button" class="btn sm" data-a="scanOpen">${SCAN_IC}Scan a Barcode</button>${S.ingredients.length?`<select id="ingShow" aria-label="Show"><option value="">All Ingredients (${S.ingredients.length})</option><option value="low"${ING_SHOW==="low"?" selected":""}>Running Low (${L.length})</option><option value="miss"${ING_SHOW==="miss"?" selected":""}>Missing Nutrition Info (${nm})</option></select>`:""}${stkFind()}</div>${dups.map(D=>`<div class="ingdup"><span class="ingdupt"><b>Same Ingredient Twice?</b><span class="note">${D.map(g=>esc(g.name)).join(" · ")}</span></span><span class="ingdupb"><button type="button" class="btn sm" data-a="ingMergeDlg" data-g="${esc(D.map(g=>g.id).join(","))}">Merge</button><button type="button" class="btn sm ghost" data-a="ingKeepBoth" data-g="${esc(D.map(g=>g.id).join(","))}">Keep Both</button></span></div>`).join("")}`;
