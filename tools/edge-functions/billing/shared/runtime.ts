@@ -69,7 +69,7 @@ async function syncPacks({stripe,store,admin,customer,live}:any){if(!customer)re
  for(const s of list.data){const pack=s.metadata?.dcb_pack;if(!pack||s.mode!=='payment'||s.payment_status!=='paid'||s.livemode!==live)continue;
   const r=await admin.rpc('dcb_ai_pack_grant',{p_user:owner,p_live:live,p_session:s.id,p_pack:pack,p_cents:s.amount_total||0,p_refunded:s.payment_intent?.latest_charge?.refunded===true});if(r.error)throw new BillingError('Billing could not be updated. Please try again.',503);}}
 
-// Premium website templates (Dec 21, owner: $29 each, one-time, Business only). Same pattern as AI packs: Checkout in payment mode
+// Premium website templates (Dec 21; not sold: every template comes with Business). Same pattern as AI packs: Checkout in payment mode
 // with the price from public.site_templates_premium; every paid checkout with metadata.dcb_template is granted once, a full refund switches it off.
 async function syncTemplates({stripe,store,admin,customer,live}:any){if(!customer)return;const owner=await store.customerOwner(customer,live);if(!owner)return;
  let list:any;try{list=await stripe.checkout.sessions.list({customer,status:'complete',limit:100,expand:['data.payment_intent.latest_charge']});}catch{list=await stripe.checkout.sessions.list({customer,status:'complete',limit:100});}

@@ -1113,7 +1113,7 @@ html.st-cocoa.ownbg .hero{background-image:none}
 html.hr-full:is(.st-whimsy,.st-retro) .hero .txt{background:none}html.st-retro.hr-full .hero h1{color:#fff}
 /* Modern and Minimal keep their tight photo wall, with each cake's name under it (owner, Dec 22). */
 html:is(.st-modern,.st-minimal).ga-tight .cake figcaption{display:flex;padding:10px 4px 0}html:is(.st-modern,.st-minimal).ga-tight .grid{row-gap:26px!important}
-/* ============ PREMIUM TEMPLATES (Business, $29 each) ============
+/* ============ FULL-PAGE TEMPLATES (Business and the free trial) ============
    Owner, Dec 21: "they don't look alike at all ... high end premium bakery websites".
    Each one has its own page build, not only its own colors. html.st-<key> = colors, type and sections (always);
    html.pl-<key> = the page build (header, welcome, gallery), only while the artist keeps the template's own welcome.
@@ -3091,7 +3091,7 @@ function richHtml(h){const d=document.createElement('div');clean(new DOMParser()
 
 // Editorial dresses in the artist's own Form look; the others bring their own fonts and colors.
 const TEMPLATES=['boutique','classic','editorial','soft','modern','whimsy','rustic','minimal','luxe','pastel','garden','coastal','retro','parisian','bubblegum','cocoa','berry','citrus','marble','vintage','gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen','painted','patisserie','whipped','dollhouse'];
-// Premium templates (Dec 21): Business only, $19 each, shown on the live website only once bought (shop_private.site checks).
+// Full-page templates (Dec 21): come with Business and the free trial; five still being redesigned stay hidden (shop_private.site checks).
 const PREMIUM=['gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen','painted','patisserie','whipped','dollhouse'];
 // Drawn as pages of their own, with their own header, gallery and photo shapes: every premium template, and Classic and Soft (Dec 22).
 const FULLK=[...PREMIUM,'classic','soft'];
@@ -4438,7 +4438,7 @@ if(typeof DEMO!=='undefined'&&DEMO){
  const FN=['','Cormorant Garamond','Playfair Display','Fraunces','Lora','DM Serif Display','Great Vibes','Pacifico','Fredoka','Quicksand','Jost','Inter','Nunito','Poppins','Montserrat'];
  const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('');
  const bar=document.createElement('div');bar.className='demobar';bar.innerHTML='<span class="t">✨ <b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><button type="button" id="demoTry">🎨 Try It</button><a class="go" href="https://www.dreamcakebuilder.com/beta#apply">Start Free Trial</a>';
- const pn=document.createElement('div');pn.className='demopanel';pn.hidden=true;pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in.</p>
+ const pn=document.createElement('div');pn.className='demopanel';pn.hidden=true;pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Business extra, like star reviews, menu checkout and holiday pre-orders.</p>
   <label for="dName">Your Bakery Name</label><input id="dName" type="text" maxlength="40" placeholder="Sugar & Bloom Cakery" value="${(DS.name||'').replace(/"/g,'')}" style="width:100%;padding:8px;border:1px solid #e3cfd8;border-radius:8px;font:14px system-ui,sans-serif">
   <label for="dColor">Main Color</label><div style="display:flex;gap:6px;flex-wrap:wrap">${['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#c0392b','#1d1d1f'].map(c=>`<button type="button" data-dc="${c}" aria-label="${c?'Color '+c:'Template color'}" style="width:30px;height:30px;padding:0;border-radius:6px;cursor:pointer;border:2px solid ${(DS.color||'')===c?'#2e1a26':'#e3cfd8'};background:${c||'linear-gradient(135deg,#fff 45%,#e3cfd8 45%)'}"></button>`).join('')}</div>
   <label for="dTpl">Template</label><select id="dTpl">${opt(Object.entries(TN).filter(([k])=>!['sunburst','hearth','mocha','lavender','linen'].includes(k)||k===DS.tpl),DS.tpl||'boutique')}</select>

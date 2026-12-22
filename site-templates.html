@@ -82,7 +82,7 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   </details>
  </div>
 </header>
-<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p><p class="pkey"><b>All Plans:</b> Classic, Editorial and Soft come with Studio + Orders and with Business. <b>Business:</b> every other template comes with the Business plan. Your 14-day free trial has them all.</p></div>
+<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p><p class="pkey"><b>All Plans:</b> Classic, Editorial and Soft come with Studio + Orders and with Business. <b>Business:</b> every other template comes with the Business plan, and so do star reviews, menu checkout and holiday pre-orders shown in the previews. Your 14-day free trial has them all.</p></div>
 <div class="wrap"><div class="list" id="list"></div>
 <div class="stage"><div class="pick"><button type="button" data-step="-1" aria-label="Template before">‹</button><select id="pick" aria-label="Template"></select><button type="button" data-step="1" aria-label="Next template">›</button></div><div class="mi" id="mi"></div><div class="bar"><b id="name"></b><div class="seg"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="desk" aria-pressed="false">Computer</button></div><a class="use" id="use" href="#">Use This Template</a></div>
 <details class="opts" id="opts"><summary><span>Try Other Options</span><small id="oN">Layout, fonts, colors and shapes</small></summary><div class="og" id="og"></div></details>
@@ -140,12 +140,12 @@ const OUT=document.documentElement.classList.contains('out');
 const QS=new URLSearchParams(location.search),has=k=>T.some(x=>x[0]===k),NOW=mine&&has(QS.get('cur'))?QS.get('cur'):'';
 let cur=has(QS.get('tpl'))?QS.get('tpl'):NOW||T[0][0],mode='phone';
 try{const m=localStorage.getItem('dcb-tpl-mode');mode=m==='desk'||m==='phone'?m:innerWidth>=980?'desk':'phone'}catch{mode=innerWidth>=980?'desk':'phone'}
-const mark=k=>(k===NOW?'<span class="bizt cur">Your Template</span>':'')+(PREM.includes(k)?'<span class="bizt prem">Premium $19</span>':LITE.includes(k)?'<span class="bizt all">All Plans</span>':'<span class="bizt">Business</span>');
+const mark=k=>(k===NOW?'<span class="bizt cur">Your Template</span>':'')+(LITE.includes(k)?'<span class="bizt all">All Plans</span>':'<span class="bizt">Business</span>');
 const oStr=()=>Object.entries(V).filter(x=>x[1]).map(([k,v])=>k+':'+v).join('~');
 function oDraw(){$('og').innerHTML=O.map(([k,l,L])=>`<label>${l}<select data-o="${k}">${L.map(([v,t])=>`<option value="${v}"${(V[k]||'')===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')+`<div class="full"><label>Main Color</label><div class="cols">${COLS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${(V.color||'')===c}" aria-label="${c?'Color '+c:'Template color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div></div>`+(mine?`<label class="full ck"><input type="checkbox" id="own"${own?' checked':''}> Keep the colors, fonts and layout I have now</label>`:'')+`<div class="full"><button type="button" class="rst" id="rst">Back to the Template's Look</button></div>`;oCount()}
 function oCount(){const n=Object.values(V).filter(Boolean).length;$('oN').textContent=n?`${n} changed`:'Layout, fonts, colors and shapes'}
 const again=()=>{oCount();show(cur)};
-$('pick').innerHTML=T.map(([k,n])=>`<option value="${k}">${esc(n)}${k===NOW?' · Your Template':''}${PREM.includes(k)?' · Premium $19':LITE.includes(k)?' · All Plans':' · Business'}</option>`).join('');
+$('pick').innerHTML=T.map(([k,n])=>`<option value="${k}">${esc(n)}${k===NOW?' · Your Template':''}${LITE.includes(k)?' · All Plans':' · Business'}</option>`).join('');
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pick')show(t.value);else if(t.dataset.o){V[t.dataset.o]=t.value;again()}else if(t.id==='own'){own=t.checked;again()}});
 $('list').innerHTML=T.map(([k,n,d,c])=>`<button type="button" class="t" data-t="${k}" aria-pressed="false"><b>${esc(n)}${mark(k)}</b><span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><small>${esc(d)}</small></button>`).join('');
 function fit(){if(mode!=='desk')return;const w=$('frame').clientWidth;$('frame').style.setProperty('--k',String(Math.min(1,w/1280)))}

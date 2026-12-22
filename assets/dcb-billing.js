@@ -121,11 +121,11 @@
       line = `Everything is on until ${day(p.grant_ends)}. Pick a plan before then so nothing pauses. You keep the rest of your free days.`;
       chips.push('<span class="ok">Free Trial</span>');
     } else if (p.grant) {
-      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Everything is on, free.';
+      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Every Business feature is on, free.';
       chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Free Access') + '</span>');
     } else line = p.free_trial_ended ? 'Your 14 days free have ended. Your cakes, orders and customers stay saved for 30 days and come right back when you pick a plan.' : 'No plan yet. Pick one on the Pricing page.';
     if (p.test) chips.push('<span class="warn">Test Mode</span>');
-    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? 'Free Trial' : 'Everything') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
+    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? 'Free Trial' : 'Business') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
       <div class="planbtns"><a class="btn${has ? '' : ' primary'}" href="pricing.html">${has ? 'Change Plan' : 'See Plans'}</a>${p.status ? '<button class="btn" type="button" data-billportal>Manage Billing</button>' : ''}</div></div>
       <p class="msg" id="billMsg" hidden></p>`;
     if (q.get('billing') === 'success') toast(p.status === 'trialing' ? 'Your free trial has started.' : 'Your plan is on.');
