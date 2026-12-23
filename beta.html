@@ -209,7 +209,7 @@ h1,h2,h3,label,.btn,summary{text-transform:none}
   if(!d.business.trim())return say('Add your business name. Your own name is fine.','bad'),f.business.focus();
   btn.disabled=true;say('Setting up your account…');
   try{if(window.DCBGuard)d.pass=await DCBGuard.pass('beta');const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
-   if(r.ok&&j.ok){f.reset();say("You're in! Check your email for a link to create your password. If you don't see it in a few minutes, look in spam.",'good')}else say(j.error||"Your account couldn't be set up. Please email support@dreamcakebuilder.com.",'bad')}
+   if(r.ok&&j.ok){f.reset();say("You're in! Check your email for a link to create your password. If you don't see it in a few minutes, look in spam.",'good');st.scrollIntoView({behavior:'smooth',block:'center'})}else say(j.error||"Your account couldn't be set up. Please email support@dreamcakebuilder.com.",'bad')}
   catch(err){say(err&&/robot/i.test(err.message||'')?err.message:"Your account couldn't be set up. Check your connection and try again.",'bad')}btn.disabled=false});
 })();
 </script>

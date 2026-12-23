@@ -51,7 +51,7 @@
     if ((d.allergens || []).length) { y += 4; text('Allergy & Intolerance Alert: ' + d.allergens.join(', '), { b: 1, c: '#a3324f' }); }
     rule();
     (d.items || []).forEach(it => { need(34); const y0 = y; font(10.5, 1); pdf.text(clean(it.total || ''), R, y0 + 10.5, { align: 'right' }); text((it.title || 'Item') + (+it.qty > 1 ? ' × ' + it.qty : ''), { b: 1, w: IN - 100 }); (it.lines || []).forEach(l => text(l, { s: 9.5, c: '#4d3846', x: M + 10, w: IN - 120 })); y += 4; });
-    rule(); pair('Subtotal', d.sub); pair('Tax', d.tax); pair('Delivery', d.fee); pair('Total', d.total, 1); pair('Paid', d.paid); if (!d.full) pair(d.depLabel || 'Deposit', d.dep); pair('Balance Due', d.bal, 1);
+    rule(); pair('Subtotal', d.sub); pair('Tax', d.tax); pair('Delivery', d.fee); pair('Total', d.total, 1); pair('Paid', d.paid); if (!d.full && /[1-9]/.test(d.dep || '')) pair(d.depLabel || 'Deposit', d.dep); pair('Balance Due', d.bal, 1);
     if (!(d.sched || []).length && d.balBy) text('Balance due by ' + new Date(d.balBy + 'T00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), { s: 9.5, c: '#4d3846' });
     if ((d.sched || []).length > ((d.sched || []).some(x => x.got != null) ? 0 : 1)) { head('Payment Schedule'); d.sched.forEach((x, i) => text(`${x.label}: $${((+x.amt || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${i === 0 && d.kind === 'quote' ? ', to book your date' : x.due ? ', by ' + new Date(x.due + 'T00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}`)); }
     if (d.notes) { head('Notes'); rich(d.notes); }

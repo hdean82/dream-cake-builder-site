@@ -13,6 +13,8 @@ const S={
  code:{q:Q({},{needs_contract:true}),act:async p=>{await p.click('[data-sg=type]');await p.check('#a-terms');await p.click('[data-act=approve]');await p.waitForSelector('#cIn')}},
  design:{q:Q({design:DES,images:['p1','p2'],contract:null,addons:[{name:'Sparkler Candles',price:'$8.00'},{name:'Gold Cake Topper',price:'$15.00'}],allergens:['Tree Nuts','Eggs'],notes:'Party theme: Movie Night',msgs:[{at:'2026-12-18T15:00:00Z',ch:'Email',text:'Can we do popcorn on top?'}]},{last_msg:{at:'2026-12-19T15:00:00Z',msg:'Could the stars be gold?'}})},
  again:{q:Q({design:DES,total:'$325.00'},{again:true,needs_contract:true,terms:{total:'$301.00',date:'Friday, January 15, 2027'}})},
+ nodep:{q:Q({dep:'$0.00',bal:'$301.00'})},
+ nodep_yes:{q:Q({dep:'$0.00',bal:'$301.00'},YES)},
  approved:{q:Q({},YES),pay:{enabled:true,deposit:15050,balance:30100}},
  approved_sched:{q:Q({...INV,paid:'$150.50',bal:'$150.50',sched:SCH,payNote:'Card, Zelle or cash.',paypal:'sugarbloom'},YES),pay:{enabled:true,balance:15050,tips:true}},
  paid:{q:Q({...INV,paid:'$301.00',bal:'$0.00',dep:'$0.00'},YES),pay:{enabled:false}},
