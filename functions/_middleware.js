@@ -31,7 +31,7 @@ const FORM = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <body><form method="post" action="/team"><h1>Team sign-in</h1><input type="password" name="key" placeholder="Team password" autocomplete="current-password" autofocus required><button>Unlock this device</button></form></body></html>`;
 const clear = ['dcb_team=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_team_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax'];
 const BETA_OPEN = /^\/(shop|calendar)(\.html)?\/?$/i;
-const betaFor = env => teamKey(env) ? sha256('dcb-beta|' + teamKey(env)) : Promise.resolve('');
+const betaFor = env => teamKey(env) ? sha256((CLOSED ? 'dcb-closed|' : 'dcb-beta|') + teamKey(env)) : Promise.resolve('');
 const betaCookie = tok => `dcb_beta=${tok}; Path=/; Max-Age=${60 * 60 * 24 * 30}; Secure; HttpOnly; SameSite=Lax`;
 const betaUi = `dcb_beta_ui=1; Path=/; Max-Age=${60 * 60 * 24 * 30}; Secure; SameSite=Lax`;
 
@@ -182,15 +182,50 @@ async function artistSite(host, url, request, env, next) {
   return out;
 }
 
+// CLOSED FOR THE REDESIGN (owner, Dec 23: "No one but me"). To open again: set CLOSED to false. Notes: tools/notes/closed.md
+// While closed, everyone sees closed.html as the front page and every other page of ours sends them there. Still open: this list,
+// which is what a bakery's customers use (order, quote, pay, their website), the sign-in page and the legal pages.
+const CLOSED = true;
+const STAY_OPEN = /^\/(account|site|request|order|quote|portal|review|links|voucher|portfolio|find-orders|confirm|book|chat|books|unsubscribe|leave-list|privacy|terms|sms-consent|offline|closed|canva-review-6d8ad9bc2b54)(\.html)?\/?$/i;
+const isPage = p => !/\.[a-z0-9]{2,12}$/i.test(p) || /\.html$/i.test(p);
+async function closedTo(request, env, url) {
+  if (!CLOSED || !['GET', 'HEAD'].includes(request.method)) return false;
+  const p = url.pathname, q = url.searchParams;
+  if (!isPage(p) || /^\/(team(\/.*)?|s\/.+|app-version|site-icon|share-img)$/i.test(p) || p === '/team/') return false;
+  // a customer looking at a cake: a review link, a cake on a quote, or designing one from an order form
+  if (/^\/studio(\.html)?\/?$/i.test(p) && (q.has('review') || q.get('view') === '1' || q.get('attach') === '1')) return false;
+  if (STAY_OPEN.test(p) && !(/^\/site/i.test(p) && /^demo$/i.test(q.get('shop') || 'demo'))) return false;
+  if (p === '/') return true;
+  const tok = await tokenFor(env);
+  return !(tok && (same(cookie(request, 'dcb_team'), tok) || same(cookie(request, 'dcb_beta'), await betaFor(env))));
+}
+// Our own test accounts, and the account the Canva reviewers use, all sit on our own email address.
+async function ownAccount(token) {
+  const r = await fetch(SB + '/auth/v1/user', { headers: { apikey: SBKEY, Authorization: 'Bearer ' + token } }).catch(() => null);
+  const u = r && r.ok ? await r.json().catch(() => null) : null;
+  return !!(u && u.email_confirmed_at && /@dreamcakebuilder\.com$/i.test(u.email || ''));
+}
+// On an artist's own web address only these paths are handled here; the rest are plain files, as before.
+const ARTIST_PATHS = new Set(["/", "/.gitignore", "/AGENTS.md", "/CLAUDE.md", "/README.md", "/about", "/about-heather", "/about-heather.html", "/about.html", "/app-version", "/apple-touch-icon.png", "/beta-admin", "/beta-admin.html", "/beta-admin/", "/cake-guides", "/cake-guides.html", "/cake-pops", "/cake-pops.html", "/calendar", "/calendar.html", "/contact", "/contact.html", "/cookies", "/cookies.html", "/cupcakes", "/cupcakes.html", "/faq", "/faq.html", "/favicon.ico", "/favicon.png", "/flavor-shop", "/flavor-shop.html", "/flavors", "/flavors.html", "/gallery", "/gallery.html", "/index", "/index.html", "/links", "/links.html", "/lollipops", "/lollipops.html", "/menu", "/menu.html", "/misc-designs", "/misc-designs.html", "/order", "/order.html", "/party-cakes", "/party-cakes.html", "/portfolio", "/portfolio.html", "/pretzels", "/pretzels.html", "/pricing", "/pricing.html", "/pricing/", "/privacy-policy", "/privacy-policy.html", "/quote", "/quote.html", "/request", "/request.html", "/reviews", "/reviews.html", "/rice-krispie-treats", "/rice-krispie-treats.html", "/robots.txt", "/sculpted-cakes", "/sculpted-cakes.html", "/share-img", "/share.jpg", "/shop", "/shop.html", "/shop/", "/site", "/site-icon", "/site.html", "/site.webmanifest", "/sitemap.xml", "/sweet-words", "/sweet-words.html", "/team", "/team/", "/team/auth", "/team/out", "/wedding-cakes", "/wedding-cakes.html"]);
+const artistPath = p => ARTIST_PATHS.has(p) || ["/tools/", "/scripts/", "/.github/", "/.claude/", "/s/"].some(x => p.startsWith(x));
+
 export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);
   const path = url.pathname;
 
   const host = url.hostname.toLowerCase();
-  if (!OURS.test(host)) return artistSite(host, url, request, env, next);
+  if (!OURS.test(host)) return artistPath(path) ? artistSite(host, url, request, env, next) : next();
 
   // Build files (scripts, tools, workflows) live in the repo but are not part of the website.
   if (/^\/(tools|scripts|\.github)(\/|$)/i.test(path) || /^\/(README\.md|CLAUDE\.md|AGENTS\.md|\.gitignore)$/i.test(path) || /^\/\.claude(\/|$)/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
+
+  if (await closedTo(request, env, url)) {
+    if (path !== '/') return go('/', ...clear, 'dcb_beta=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax');
+    const page = await env.ASSETS.fetch(new Request(new URL('/closed', url), { headers: { Accept: 'text/html' } }));
+    const out = new Response(request.method === 'HEAD' ? null : page.body, { status: page.ok ? 200 : 503, headers: page.headers });
+    out.headers.delete('ETag'); out.headers.set('Cache-Control', 'no-store');
+    return out;
+  }
 
   // Signed in with a site admin account: unlock this device without the team password.
   if (path === '/team/auth') {
@@ -210,7 +245,7 @@ export async function onRequest({ request, next, env }) {
       const r2 = await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/dcb_has_orders_access', {
         method: 'POST', headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}'
       }).catch(() => null);
-      if (r2 && r2.ok && (await r2.json().catch(() => false)) === true) {
+      if (r2 && r2.ok && (await r2.json().catch(() => false)) === true && (!CLOSED || await ownAccount(token))) {
         const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
         h.append('Set-Cookie', betaCookie(await betaFor(env))); h.append('Set-Cookie', betaUi);
         return new Response(JSON.stringify({ ok: true, beta: true }), { status: 200, headers: h });
