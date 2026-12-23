@@ -306,3 +306,7 @@
 @media(max-width:380px){#ov#ov #main .mtabs{gap:4px 12px!important}}
 #ov#ov #main .cvshort>.btn>svg{flex:none!important}#ov#ov #main .cvshort>.btn{padding-left:10px!important;padding-right:10px!important;white-space:nowrap}
 @media(max-width:900px){#ov#ov #main .rfprevbar>span{display:none}#ov#ov #main .rfprevbar .seg{flex-wrap:nowrap!important}}
+/* customer page top on phones, and the quiet gray behind papers (Dec 23) */
+#ov#ov #main .ctop svg{flex:none!important}#ov#ov #main .cav.big{flex:none!important;font-size:18px!important}
+@media(max-width:700px){#ov#ov #main .ctop{flex-wrap:wrap!important;row-gap:10px!important}#ov#ov #main .ctop .back{flex:1 0 100%!important;text-align:left!important}#ov#ov #main .ctop .sp{display:none!important}}
+#ov#ov #dialog .dbody:is(:has(>.doc),:has(>.cakecard)){background:#f4f3f6!important}
