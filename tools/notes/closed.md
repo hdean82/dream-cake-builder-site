@@ -46,4 +46,4 @@ Done Dec 23: our own emails wear The First Day look (tools/notes/email-demos.md)
 ## Next jobs, in order (Dec 23)
 1. DONE Dec 23, LIVE: confirm.html in Violet and Timeless with the cut-open cake (history.md, CONFIRM PAGE).
 2. DONE Dec 23, LIVE: delivery orders say delivery (history.md, DELIVERY WORDS).
-3. Buying a bakery number inside Dream: BUILT Dec 23, live in practice mode for Junie only. Read tools/notes/bakery-number.md. Waiting on the owner (look, Twilio, who pays for a second try). No Twilio sign-up or purchase.
+3. Buying a bakery number inside Dream: BUILT Dec 23, live in practice mode for Junie only. Read tools/notes/bakery-number.md. Waiting on Twilio's answers (tools/notes/twilio-message.md). No Twilio sign-up or purchase.
