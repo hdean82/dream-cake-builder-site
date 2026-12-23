@@ -27,5 +27,13 @@ Owner approved the drawings and rules Dec 23. Drawings: `tools/sim/texts/number-
 
 ## Before it is real (ask first)
 - Not decided: who pays if a declined sign-up is sent again (Twilio may charge about $15).
-- Twilio must approve Dream itself as a reseller. Not confirmed whether that works without an EIN. The message to send is tools/notes/twilio-message.md. From Twilio's own pages (a web search, Dec 23): a Sole Proprietor sign-up is only for people with no EIN, and gets one number; an LLC can't use it; a reseller makes its own business profile first. Nothing found says if the reseller needs an EIN. A number has to stay active while it moves. twilio.com is blocked in this environment.
+- Twilio must approve Dream itself as a reseller. Not confirmed whether that works without an EIN. The message to send is tools/notes/twilio-message.md. From Twilio's own pages (read through search summaries on Dec 23, the owner sent the link; not the full pages):
+  - Sole Proprietor: US or Canada, no EIN. Anyone with an EIN, and every LLC, must use the Standard or Low-Volume sign-up. There is a reseller (ISV) version of it.
+  - Fees: $4 once, $15 once for the review, $2 a month. Whether the $15 is charged again after a decline is not stated.
+  - One number and one campaign each, 1 text a second, about 1,000 a day to T-Mobile. Plenty for us.
+  - The YES text must be answered in 24 hours and can be sent again. The cell must be a real US or Canadian cell; internet numbers (VoIP, Twilio) are refused. One cell works for 3 sign-ups at most, one email or address for 10.
+  - Review: Twilio says 5 to 10 days on one page, under a week on another.
+  - A reseller makes its own business profile first. Not stated: if that needs an EIN, and how a number is moved away.
+  - Suggested, waiting for the owner's yes: under Your Cell Number, say it must be a real cell phone, not an internet number.
+  twilio.com is blocked in this environment.
 - Connect Stripe and Twilio, the emails, and a daily run of number_tick. Deleting an account deletes the sign-up row, so the 30-day hold and giving up the number must be handled before that.
