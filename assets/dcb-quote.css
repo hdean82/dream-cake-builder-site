@@ -21,8 +21,9 @@ html:root{color-scheme:only light!important}
 .custpage td{font-size:17px;border-bottom:1px solid var(--line)!important;padding:14px 4px}
 .custpage td:first-child,.custpage th:first-child{padding-left:0}.custpage td:last-child,.custpage th:last-child{padding-right:0}
 .custpage tr.hasdl td{border-bottom:0!important;padding-bottom:2px}
-.custpage .tierb{background:none!important;border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;font-size:15.5px!important;padding:2px 0 2px 14px}
-.custpage .tierb b{font-size:16px!important;color:var(--ink)!important}
+.custpage .tiergrid{background:none!important;border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;padding:0 0 0 14px}
+.custpage .tierb{font-size:15.5px!important;padding:7px 0}.custpage .tierb:first-child{padding-top:2px}.custpage .tierb:last-child{padding-bottom:2px}.custpage .tierb+.tierb{border-top:1px solid var(--line)!important}
+.custpage .tierb b{font-size:16px!important;min-width:130px;color:var(--ink)!important}
 .custpage .dtot{max-width:340px;font-size:17px}.custpage .kv{padding:6px 0}
 .custpage .kv.tot{border-top:1px solid var(--line)!important;padding-top:10px}
 .custpage .dtot .kv.tot:last-child span:last-child{font:500 27px/1.1 var(--d)!important;font-variant-numeric:lining-nums!important}

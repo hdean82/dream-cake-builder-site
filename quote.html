@@ -39,7 +39,7 @@
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 4px}
 td{padding:8px 4px;border-bottom:1px solid #f3e6ee;vertical-align:top}
-tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-bottom:12px}.tiergrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.tierb{border:1px solid #f3e6ee;background:#fffafc;border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.5;break-inside:avoid}.tierb b{display:block;font-size:12.5px;margin-bottom:2px;color:var(--rose-ink,#a3235f)}.tierb span{color:var(--muted);margin-right:5px}.tierb span::after{content:":"}
+tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-bottom:12px}.tiergrid{border:1px solid #f3e6ee;background:#fffafc;border-radius:10px;padding:0 11px}.tierb{display:flex;flex-wrap:wrap;gap:0 14px;padding:8px 0;font-size:12.5px;line-height:1.5;break-inside:avoid}.tierb+.tierb{border-top:1px solid #f3e6ee}.tierb b{flex:0 0 auto;min-width:104px;font-size:12.5px;color:var(--rose-ink,#a3235f)}.tierb>div{flex:1 1 130px;min-width:0}.tierb span{color:var(--muted);margin-right:5px}.tierb span::after{content:":"}
 .n{text-align:right;white-space:nowrap}
 .dtot{margin:10px 0 0 auto;max-width:300px;font-size:14px}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.kv.tot{font-weight:600;border-top:1px solid var(--line);margin-top:4px;padding-top:6px}
@@ -117,7 +117,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <main class="band"><div class="q-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m157" defer></script>
-<script src="assets/dcb-signed.js?v=6" defer></script>
+<script src="assets/dcb-signed.js?v=7" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -126,8 +126,15 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Tier blocks: a heading line (4" Tier) followed by labelled lines (Flavor: Vanilla). Keep matching shop.html.
 const TIER_HEAD=/^(?:.{1,14} Tier|Tier \d+)$/;
-function docLinesHtml(lines){const loose=[],bl=[];(lines||[]).forEach(l=>{if(TIER_HEAD.test(l))bl.push({h:l,l:[]});else if(bl.length)bl[bl.length-1].l.push(l);else loose.push(l)});
- return loose.map(l=>`<div class="note">${esc(l)}</div>`).join('')+(bl.length?`<div class="tiergrid">${bl.map(b=>`<div class="tierb"><b>${esc(b.h)}</b>${b.l.map(l=>{const k=l.indexOf(': ');return k>0?`<div><span>${esc(l.slice(0,k))}</span>${esc(l.slice(k+2))}</div>`:`<div>${esc(l)}</div>`}).join('')}</div>`).join('')}</div>`:'')}
+// One cake, one frame: what every tier shares is said once (4"+6"+8" Tiers), then only what differs, tier by tier. Same copy in shop.html and quote.html.
+function cakeRows(bl){const name=g=>g.length===1?g[0].h:g.every(b=>/^\d.* Tier$/.test(b.h))?g.map(b=>b.h.slice(0,-5)).join("+")+" Tiers":g.length===bl.length?"All Tiers":g.map(b=>b.h).join(", ");
+ const all=bl.length>1?bl[0].l.filter(x=>bl.every(b=>b.l.includes(x))):[],rows=all.length?[{h:name(bl),l:all}]:[],by=new Map();
+ bl.forEach(b=>{const l=b.l.filter(x=>!all.includes(x)),k=l.join("\n");if(all.length&&!l.length)return;if(!by.has(k))by.set(k,{g:[],l});by.get(k).g.push(b)});
+ by.forEach(x=>rows.push({h:name(x.g),l:x.l}));return rows}
+function cakeSplit(lines){const loose=[],bl=[];(lines||[]).forEach(l=>{if(TIER_HEAD.test(l))bl.push({h:l,l:[]});else if(bl.length)bl[bl.length-1].l.push(l);else loose.push(l)});return{loose,rows:cakeRows(bl)}}
+function cakeLines(lines){const c=cakeSplit(lines);return[...c.loose,...c.rows.flatMap(r=>[r.h,...r.l])]}
+function docLinesHtml(lines){const{loose,rows}=cakeSplit(lines);
+ return loose.map(l=>`<div class="note">${esc(l)}</div>`).join("")+(rows.length?`<div class="tiergrid">${rows.map(b=>`<div class="tierb"><b>${esc(b.h)}</b><div>${b.l.map(l=>{const k=l.indexOf(": ");return k>0?`<div><span>${esc(l.slice(0,k))}</span>${esc(l.slice(k+2))}</div>`:`<div>${esc(l)}</div>`}).join("")}</div></div>`).join("")}</div>`:"")}
 // Artist-written text with simple styling (bold, italic, underline, lists, links). Anything else is removed.
 function richClean(html){const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');
  const walk=n=>{let out='';n.childNodes.forEach(c=>{if(c.nodeType===3){out+=esc(c.textContent).replace(/\n/g,'<br>');return}if(c.nodeType!==1)return;const t=c.tagName,inner=walk(c);
@@ -390,7 +397,7 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
 }
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
-<link rel="stylesheet" href="assets/dcb-quote.css?v=1">
+<link rel="stylesheet" href="assets/dcb-quote.css?v=2">
 <script>/* Tap a photo on the invoice or quote to see it big (owner, Dec 21: "The ability to enlarge photos on the invoice"). Tap the big photo for full size, tap outside, ✕ or Escape to close. */(function(){let box=null;const close=()=>{if(box){box.remove();box=null;document.documentElement.style.overflow=''}};document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.doc .dpics img,.doc .proof>img');if(!im||box)return;const src=im.currentSrc||im.src;if(!src||!/^(https?:|data:image\/|blob:)/.test(src)||/^data:image\/svg/.test(src))return; /* an svg is the loading placeholder, not a photo */e.preventDefault();box=document.createElement('div');box.className='dzoom';box.setAttribute('role','dialog');box.setAttribute('aria-label','Photo');const big=document.createElement('img');big.src=src;big.alt=im.alt||'Photo';const x=document.createElement('button');x.type='button';x.className='dzx';x.textContent='✕ Close';box.append(x,big);box.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===big){box.classList.toggle('big');return}close()});document.documentElement.style.overflow='hidden';document.body.appendChild(box);x.focus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){e.stopPropagation();close()}},true)})()</script>
 </body>
 </html>
