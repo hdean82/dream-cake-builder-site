@@ -121,6 +121,7 @@ Copied from older entries on Dec 22. Check that an item is still open before rai
 - Not checked anywhere yet: a real iPhone and Safari for the newest templates and Studio layout.
 
 ## Handoff (Update Each Session)
+- SIM WEEKLY ROUND (Dec 23, scheduled; name check OK). Done: shop.html .pstep input flex-shrink:0 (Production checkboxes no longer shrink). Tested: 19 public pages locally and 15 customer pages live at 390/820/1280, all Orders routes with made-up data, Studio, Books, order form (violet/form.js): no errors, nothing off the side, no pills, names split. Current state: no database change. Next step: two Sim Weekly cards (old pink look on 5 customer pages; Production table cut off on iPad and step-name casing). Not covered: signed-in live, Safari, a real iPhone.
 - IDEA BOARD (Dec 23, LIVE). Done: queue.html has two tabs, Work Queue and Idea Board. Current state: dev_queue status also allows 'idea'; automatic runs take only 'queued'. Next step: the owner tries it. Not checked: signed in on the live site, a real iPhone.
 - START HERE, ORDERS CHAT: GETTING READY TO OPEN (Dec 23). Site CLOSED, posts all drafts. Finish one job and get the owner's yes before the next.
   - Done, LIVE (history.md): violet signing page, NEW ARTIST TEST, TURN ON AUTOMATIC EMAILS STEP (owner: yes), and job 2, VIOLET EVERYWHERE CUSTOMERS LOOK: quote preview in Orders, order form, My Cakes, all customer emails, times as 11:00 AM (owner: happy).
