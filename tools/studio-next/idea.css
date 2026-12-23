@@ -4,7 +4,7 @@
 :is(#nxIdea,#nxHi) .nib{width:min(1180px,100%);margin:auto;padding:0 56px 60px;box-sizing:border-box}
 :is(#nxIdea,#nxHi) .nih{display:flex;align-items:center;justify-content:space-between;padding:26px 0 22px;border-bottom:1px solid #e9e5ee;margin-bottom:34px}
 :is(#nxIdea,#nxHi) :is(h1,h2,h3){font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.015em;margin:0;color:#221d29}:is(#nxIdea,#nxHi) h1{font-size:36px;line-height:1.1}:is(#nxIdea,#nxHi) h2{font-size:25px;margin-bottom:12px}#nxIdea h3{font-size:21px}
-:is(#nxIdea,#nxHi) p{margin:8px 0 0;color:#625c6b;font-size:17px}#nxIdea #niMsg:empty{display:none}#nxIdea #niMsg{color:#221d29;font-weight:600}#nxIdea #niMsg.bad{color:#a3262f}
+:is(#nxIdea,#nxHi) p{margin:8px 0 0;color:#625c6b;font-size:17px}#nxIdea :is(#niMsg,#niLeft):empty{display:none}#nxIdea #niMsg{color:#221d29;font-weight:600}#nxIdea #niMsg.bad{color:#a3262f}
 #nxIdea .nix{width:44px;height:44px;border:0;background:none;font-size:20px;color:#221d29;cursor:pointer;margin-right:-12px}
 #nxIdea .nig{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"a f" "b f" "c f";gap:36px 72px;align-items:start}
 #nxIdea .ni1{grid-area:a}#nxIdea .ni2{grid-area:b}#nxIdea .ni3{grid-area:c}#nxIdea .nif2{grid-area:f;min-width:0}#nxIdea figure{margin:0}

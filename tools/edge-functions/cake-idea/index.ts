@@ -1,13 +1,13 @@
 // cake-idea: makes one cake picture from a customer's words, for A Customer's Idea in the new Studio (tools/studio-next/idea.js).
 // LIVE since Dec 23 (the owner said yes): each picture costs about 5 cents on the fal.ai account (Gemini's picture model, google/nano-banana-3, 1K size; fal-ai/nano-banana-pro is the 15 cent one used before, and takes the same request), plus the words Claude reads.
-// Who: site admins only for now, DAILY pictures a day, counted in the user's app_metadata.cake_idea (no table needed, same way as cake-from-photo).
+// Who: every plan and the free trial (owner, Dec 23: 5 in the trial, 15 a month on Orders, 40 on Business). The numbers live in dcb_ai_base ('ideas'); dcb_idea_start checks them and keeps one row per picture in ai_idea_pictures, one at a time per person, so two taps can't pass the limit. A picture that fails or an idea Piper turns down is not counted, but 20 tries a day is the most for anyone.
 // Piper (Claude, RULES below) first turns the words into a full design a cake artist could really make in buttercream or fondant, and refuses licensed characters, brands and unsafe ideas before anything is charged.
 // Actions: status; create {words, tiers 1-5 or empty, finish Buttercream|Fondant or empty, photo: an inspiration picture as jpeg base64, or empty}, answers with her plan for the artist; edit {change, photo: the finished picture, plan: her plan so far}, changes only what was asked and keeps the rest of the picture (tested Dec 23: about 5 cents, nothing else moved), answers with the updated plan; poll {id}. A change counts as one picture. The finished picture goes back in the reply (nothing is stored here). Deploy with verify_jwt off: the function checks the user itself.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
-const MODEL = "google/nano-banana-3", DAILY = 20;
+const MODEL = "google/nano-banana-3";
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status, plain: true });
 const clean = (t: unknown, n: number) => String(t || "").replace(/[\u0000-\u001f<>{}\[\]`]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const anthropicKey = () => { const env = Deno.env.toObject(); const n = Object.keys(env).find((k) => /^anthropic[_-]?api[_-]?key$/i.test(k)) || Object.keys(env).find((k) => /anthropic|claude/i.test(k)); return n ? env[n] : ""; };
@@ -143,7 +143,7 @@ async function fal(url: string, body?: unknown) {
   const key = Deno.env.get("FAL_KEY"); if (!key) throw fail(503, "Pictures are not set up here yet.");
   const r = await fetch(url, { method: body === undefined ? "GET" : "POST", headers: { Authorization: "Key " + key, "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(20000) });
   const j: any = await r.json().catch(() => ({}));
-  if (!r.ok) { console.error("fal", r.status, JSON.stringify(j).slice(0, 200)); throw fail(r.status === 403 && /balance/i.test(JSON.stringify(j)) ? 503 : 502, r.status === 403 && /balance/i.test(JSON.stringify(j)) ? "The AI account is out of credits right now." : "The picture did not come out. Try again."); }
+  if (!r.ok) { console.error("fal", r.status, JSON.stringify(j).slice(0, 200)); const dry = r.status === 403 && /balance/i.test(JSON.stringify(j)); throw Object.assign(fail(dry ? 503 : 502, dry ? "The AI account is out of credits right now." : "The picture did not come out. Try again."), { answered: r.status === 400 || r.status === 422 }); }
   return j;
 }
 const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
@@ -162,35 +162,41 @@ Deno.serve(async (req) => {
     if (!auth.startsWith("Bearer ")) return reply(401, { error: "Sign in required" });
     const { data: u, error: ue } = await admin.auth.getUser(auth.slice(7));
     if (ue || !u.user) return reply(401, { error: "Sign in required" });
-    const uid = u.user.id, { data: isAdmin } = await admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle();
-    if (b.action === "status") return reply(200, { ready: !!isAdmin && !!Deno.env.get("FAL_KEY") && !!anthropicKey() });
-    if (!isAdmin) return reply(403, { error: "Cake pictures are not open yet." });
-    const day = today(), kept: any = u.user.app_metadata?.cake_idea, st = kept?.day === day ? kept : { day, n: 0, jobs: [] };
-    const save = (cake_idea: unknown) => admin.auth.admin.updateUserById(uid, { app_metadata: { cake_idea } });
+    const uid = u.user.id, left = async () => { const { data, error } = await admin.rpc("dcb_idea_left", { p_user: uid }); if (error) { console.error("left", error.message); throw fail(502, "Something went wrong. Try again."); } return data as any; };
+    const on = !!Deno.env.get("FAL_KEY") && !!anthropicKey();
+    if (b.action === "status") { const l = await left(); return reply(200, { ready: on && l.limit > 0, ...l }); }
+    const mark = async (id: string, row: Record<string, unknown>) => { const { error } = await admin.from("ai_idea_pictures").update(row).eq("id", id).eq("user_id", uid); if (error) console.error("mark", error.message); return !error; };
 
     if (b.action === "create" || b.action === "edit") {
       const edit = b.action === "edit", words = clean(edit ? b.change : b.words, edit ? 400 : 900), photo = typeof b.photo === "string" ? b.photo : "";
       if (photo && !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo)) return reply(400, { error: "That picture could not be read. Try a JPG or PNG." });
       if (edit && (!photo || words.length < 3)) return reply(400, { error: "Type what to change first." });
       if (!photo && words.length < 8) return reply(400, { error: "Type what the customer told you first." });
-      if (st.n >= DAILY) return reply(429, { error: `That is ${DAILY} pictures today. More tomorrow.` });
-      let plan: Record<string, unknown>, ask: Record<string, unknown>;
-      if (edit) { const e = await reword(words, photo, b.plan); plan = e.plan; ask = { prompt: changed(e.change), image_urls: ["data:image/jpeg;base64," + photo], aspect_ratio: "auto" }; }
-      else { const d = await describe(words, TIERS.has(Number(b.tiers)) ? Number(b.tiers) : 0, FINISH.has(b.finish) ? b.finish : "", photo), prompt = painted(d); plan = { ...d.plan, prompt }; ask = { prompt, aspect_ratio: "3:4" }; }
-      // counted before the picture starts, so a failed save can never mean free runs
-      const { error: se } = await save({ ...st, n: st.n + 1 }); if (se) { console.error("count", se.message); return reply(502, { error: "Something went wrong. Try again." }); }
-      const t = await fal("https://queue.fal.run/" + MODEL + (edit ? "/edit" : ""), { ...ask, num_images: 1, resolution: "1K", output_format: "jpeg" });
-      const id = crypto.randomUUID();
-      const { error: je } = await save({ day, n: st.n + 1, jobs: [{ id, s: t.status_url, r: t.response_url }, ...(st.jobs || [])].slice(0, 3) });
-      if (je) { console.error("job", je.message); return reply(502, { error: "Something went wrong. Try again." }); }
-      return reply(200, { id, status: "working", plan });
+      if (!on) return reply(503, { error: "Pictures are not set up here yet." });
+      // counted first, so nothing paid ever starts without a place in the count; given back below if no picture comes of it
+      const { data: go, error: ge } = await admin.rpc("dcb_idea_start", { p_user: uid }); if (ge) { console.error("start", ge.message); return reply(502, { error: "Something went wrong. Try again." }); }
+      if (!go.id) return reply(go.why === "plan" ? 403 : 429, { ...go, error: go.why === "plan" ? "Cake pictures come with every plan." : go.why === "day" ? "That is all the tries for today. More tomorrow." : go.kind === "trial" ? `You have used all ${go.limit} cake pictures in your free trial. Pick a plan to make more.` : `You have used all ${go.limit} cake pictures for this month. More on the 1st.` });
+      const id = go.id as string;
+      let plan: Record<string, unknown>, ask: Record<string, unknown>, t: any;
+      try {
+        if (edit) { const e = await reword(words, photo, b.plan); plan = e.plan; ask = { prompt: changed(e.change), image_urls: ["data:image/jpeg;base64," + photo], aspect_ratio: "auto" }; }
+        else { const d = await describe(words, TIERS.has(Number(b.tiers)) ? Number(b.tiers) : 0, FINISH.has(b.finish) ? b.finish : "", photo), prompt = painted(d); plan = { ...d.plan, prompt }; ask = { prompt, aspect_ratio: "3:4" }; }
+        t = await fal("https://queue.fal.run/" + MODEL + (edit ? "/edit" : ""), { ...ask, num_images: 1, resolution: "1K", output_format: "jpeg" });
+      } catch (e) { await mark(id, { status: "failed" }); throw e; }
+      // from here on it is paid for, so it stays counted
+      if (!await mark(id, { status: "working", s: t.status_url, r: t.response_url })) return reply(502, { error: "Something went wrong. Try again." });
+      return reply(200, { id, status: "working", plan, ...(await left().catch(() => ({}))) });
     }
     if (b.action === "poll") {
-      const job = (kept?.jobs || []).find((x: any) => x.id === b.id); if (!job) return reply(404, { error: "That picture is gone. Make a new one." });
+      const { data: job } = /^[0-9a-f-]{36}$/.test(String(b.id)) ? await admin.from("ai_idea_pictures").select("id,status,s,r").eq("id", b.id).eq("user_id", uid).in("status", ["working", "ready"]).maybeSingle() : { data: null };
+      if (!job?.s) return reply(404, { error: "That picture is gone. Make a new one." });
       if ((await fal(job.s)).status !== "COMPLETED") return reply(200, { id: job.id, status: "working" });
-      const url = (await fal(job.r))?.images?.[0]?.url;
+      // the picture maker answers with an error or no picture when it could not make one: that one is not counted
+      const made = await fal(job.r).catch((e) => { if (e?.answered) return null; throw e; }), url = made?.images?.[0]?.url;
+      if (!url && job.status === "working") await mark(job.id, { status: "failed" });
       if (!url || !/^https:\/\/(?:[a-z0-9-]+\.)*fal\.media\//.test(url)) return reply(502, { error: "The picture did not come out. Try again." });
       const img = await fetch(url, { signal: AbortSignal.timeout(30000) }); if (!img.ok) return reply(502, { error: "The picture did not come out. Try again." });
+      await mark(job.id, { status: "ready" });
       return reply(200, { id: job.id, status: "ready", image: "data:image/jpeg;base64," + b64(new Uint8Array(await img.arrayBuffer())) });
     }
     return reply(400, { error: "Unknown action" });
