@@ -133,7 +133,6 @@ html.vio .tier{grid-template-columns:92px minmax(0,1fr) auto auto}html.vio .r2{a
 html.vio[data-p=site-templates] :is(.head-in,.foot-in){max-width:1400px}
 html.vio .tphead{position:relative;border-bottom:0}html.vio .tphead::after{content:"";order:9;flex-basis:100%;border-bottom:1px solid var(--line);margin:18px 0 0}html.vio .tphead{padding-bottom:0;margin-bottom:28px}html.vio .tphead p{max-width:46em}
 /* the signed-in side menu on Templates */
-html.vio .dcbnav{background:#fff;border-color:var(--line);font:400 16px/1.45 var(--r)}html.vio .dcbnav .navstudio{background:var(--rose);border-radius:6px}html.vio .dcbnav .navsec{text-transform:none;letter-spacing:0;font-size:15px;color:var(--muted)}html.vio .dcbnav .navbtn{color:var(--ink);font-weight:400;border-radius:6px}html.vio .dcbnav .navbtn:hover{background:var(--bg2,#faf8fc)}html.vio .dcbnav .navbtn.on{background:var(--rose-soft);color:var(--rose-ink);font-weight:600}html.vio .dcbnav .navfoot :is(a,span){color:var(--muted);font-size:15px}html.vio .dcbnav-btn{border-color:#d5cee0;border-radius:6px;color:var(--ink);font:600 16px var(--r)}
 @media(min-width:960px) and (min-height:960px){html.vio .bform{position:sticky;top:100px}}
 @media(max-width:760px){html.vio .askfirst{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 16px!important;padding-top:20px!important}html.vio .askfirst .btn{justify-self:start;margin:14px 0 22px}
 html.vio .hgh h2,html.vio .hlt{font-size:26px!important}html.vio .pr .end{display:block}html.vio .pr .end div{margin-top:20px!important}
@@ -299,10 +298,10 @@ html.vio[data-p=community] :is(.head-in,.foot-in){max-width:1420px}html.vio[data
 /* small fixes after looking at every page at 1440 and 390 */
 html.vio.vio main :is(.srch,.sbox) input:not([type=checkbox]):not([type=radio]){border:0!important;min-height:46px!important;padding:0!important;background:none!important;outline:0!important}html.vio :is(.srch,.sbox):focus-within{outline:3px solid #3b74e0;outline-offset:2px}
 html.vio main.bb{max-width:1240px!important;width:100%;box-sizing:border-box}html.vio .acc .lead{text-wrap:balance}html.vio .pack :is(b,small){color:var(--ink)!important}html.vio .pack small{color:var(--muted)!important}
-html.vio #delCard>summary{font:500 23px var(--d)!important}html.vio #idle-min{min-width:220px;padding:0 12px}html.vio .bst b{display:inline!important}html.vio .cm .gate .btn{margin-top:10px}
+html.vio #delCard>summary{font:500 23px var(--d)!important}html.vio #idle-min{min-width:220px;padding:0 12px}html.vio .bst b{display:inline!important;margin-right:5px}html.vio .cm .gate .btn{margin-top:10px}
 html.vio[data-p=community] .palrow{margin-right:0!important}
 @media(min-width:900px){html.vio .nf{align-items:stretch}html.vio .nfa{display:flex;flex-direction:column;justify-content:space-between}}
-@media(max-width:900px){html.vio body:not(.dcbnav-open) .dcbnav{box-shadow:none}html.vio[data-p=community] .site-head :is(.brand,.brand .bn){font-size:17.5px!important}html.vio[data-p=community] .site-head .brand{gap:6px}}
+@media(max-width:900px){html.vio[data-p=community] .site-head :is(.brand,.brand .bn){font-size:17.5px!important}html.vio[data-p=community] .site-head .brand{gap:6px}}
 @media(max-width:859px){html.vio .sy:has(#gate:not([hidden])){display:flex;flex-direction:column}html.vio .sy:has(#gate:not([hidden]))>.syf{order:9;margin-top:44px!important}html.vio .wide2 [data-out]{width:auto!important}}
 @media(max-width:959px){html.vio[data-p=cake-deposit-policy] .art.card{display:flex;flex-direction:column;align-items:flex-start}html.vio .art>:is(.when,.artb,.copyside,.cta){width:100%;box-sizing:border-box}html.vio .art>.copyside{order:1;margin-top:50px}html.vio .art>.cta{order:2;margin-top:10px!important}html.vio .art>.more{order:3}}
 html.vio[data-p=story] .row2:has(#fFirst){display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}

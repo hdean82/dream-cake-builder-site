@@ -1,7 +1,7 @@
 /* The look of the public pages: Violet and Timeless (owner said it works, Dec 23, 2026). On for the pages in PAGES; ?look=old shows the old look once.
    Never list the Studio or a page an artist's customers see. Notes: tools/notes/new-look.md */
 (function () {
-  var LIVE = true, V = '6';
+  var LIVE = true, V = '7';
   var PAGES = ['pricing', 'site-templates', 'cake-pricing-calculator', 'help', 'contact', 'beta',
     'story', 'community', 'account', 'status', 'privacy', 'terms', 'cake-deposit-policy', '404', 'sms-consent', 'leave-list', 'beta-board'];
   var page = location.pathname.replace(/\.html$/, '').replace(/\/$/, '').slice(1), ask = (/[?&]look=(violet|old)\b/.exec(location.search) || [])[1], on = LIVE;

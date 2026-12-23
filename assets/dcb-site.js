@@ -208,14 +208,14 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
       b.addEventListener('click', () => open());
       // Feedback lives in the menus, never floating over the page (owner, Dec 20).
       const item = (tag, cls) => { const x = document.createElement(tag); x.className = cls; x.textContent = 'Give Feedback'; if (tag === 'a') x.href = '#'; else x.type = 'button';
-        x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); document.querySelectorAll('details.menu[open]').forEach(m => m.open = false); document.body.classList.remove('navopen'); open(); }); return x; };
+        x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); document.querySelectorAll('details.menu[open]').forEach(m => m.open = false); document.body.classList.remove('navopen', 'dcbnav-open'); open(); }); return x; };
       const place = () => {
-        const menus = document.querySelectorAll('.menu-panel, .dcb-menu-panel, #nav');
-        menus.forEach(m => { if (!m.querySelector('.dcb-fbk') && (m.id !== 'nav' || m.children.length)) { const at = m.querySelector(':scope > .dcb-privm, :scope > .dcb-out'); m.insertBefore(m.id === 'nav' ? item('button', 'dcb-fbk') : item('a', 'dcb-fbk'), at);
+        const menus = document.querySelectorAll('.menu-panel, .dcb-menu-panel, #nav, .dcbnav');
+        menus.forEach(m => { if (!m.querySelector('.dcb-fbk') && (m.id !== 'nav' || m.children.length)) { const at = m.querySelector(m.matches('.dcbm') ? ':scope > .navfoot' : ':scope > .dcb-privm, :scope > .dcb-out'); m.insertBefore(m.id === 'nav' ? item('button', 'dcb-fbk') : item('a', 'dcb-fbk'), at);
           // See All Feedback link (the board page) right under Give Feedback (owner, Dec 21; one name, Give Feedback, Dec 22); the private menus already have their own copy.
           if (!/\/beta-board/.test(location.pathname)) { const a = document.createElement('a'); a.className = 'dcb-fbk dcb-fbb'; a.href = '/feedback'; a.textContent = 'See All Feedback'; m.insertBefore(a, at); } } });
         // the public menu's own Give Feedback (board) row would repeat it (it may be drawn after this runs)
-        menus.forEach(m => { if (m.querySelector('.dcb-fbb')) m.querySelectorAll('a[href*="beta-board"]:not(.navpriv)').forEach(x => { if (!x.closest('.dcb-privm') && !x.dataset.dup) { x.dataset.dup = '1'; x.style.setProperty('display', 'none', 'important'); } }); });
+        menus.forEach(m => { if (m.querySelector('.dcb-fbb')) m.querySelectorAll('a[href*="beta-board"]:not(.navpriv)').forEach(x => { if (!x.closest('.dcb-privm, .navprivg') && !x.dataset.dup) { x.dataset.dup = '1'; x.style.setProperty('display', 'none', 'important'); } }); });
         const end = document.querySelector('.dcb-fbk-end');
         if (!menus.length && !end) document.body.appendChild(item('button', 'dcb-fbk-end')); else if (menus.length && end) end.remove();
       };
@@ -336,7 +336,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
       document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') d.open = false; });
     }
-    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => { const m = document.createElement('div'); m.className = 'dcb-privm'; m.innerHTML = '<small>Private Pages</small>' + html; p.insertBefore(m, p.querySelector('.dcb-out')); });
+    document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => { if (p.dataset.who) return; const m = document.createElement('div'); m.className = 'dcb-privm'; m.innerHTML = '<small>Private Pages</small>' + html; p.insertBefore(m, p.querySelector('.dcb-out')); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
   new MutationObserver(add).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -628,14 +628,25 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return !!(s && s.access_token); } catch (e) { return false; } };
   const here = h => { const [p, hash] = h.split('#'); const cur = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index'; return p.replace(/\.html$/, '') === cur && (!hash || hash === location.hash.slice(1).split('/')[0]); }; // #money/expenses still marks Bakery Books
+  // The Studio is held back (Dec 23): outside the Studio itself, only our team and dreamcakebuilder.com accounts (the Canva reviewer) see the way in. Same rule as studioOk() in shop.html.
+  const studioOk = () => { if (/^\/studio/.test(location.pathname) || document.documentElement.classList.contains('team') || /(?:^|; )dcb_team_ui=/.test(document.cookie)) return true; try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')); return /@dreamcakebuilder\.com$/i.test((s && s.user && s.user.email) || ''); } catch (e) { return false; } };
+  // Pages in the new look get the same menu as Orders (assets/dcb-appnav.js). It is redrawn once if our team is recognized later.
+  const vio = document.documentElement.classList.contains('vio');
+  const appMenu = p => {
+    const A = window.DCBAppMenu, t = A.team() ? 't' : 'a'; if (p.dataset.who === t) return;
+    p.innerHTML = A.html(); p.dataset.who = t; p.dataset.app = '1'; p.classList.add('dcbm');
+    window.dispatchEvent(new Event('dcb-menu'));
+  };
+  let asked = false, waiting = false;
   const build = () => {
     if (!artist() || !signedIn()) return;
-    const inApp = /shop(\.html)?$/.test(location.pathname);
+    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=7'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
+    if (vio && window.DCBAppMenu) document.querySelectorAll('.menu-panel').forEach(appMenu);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
-      if (p.dataset.app === '1') return;
+      if (p.dataset.app === '1' || waiting) return;
       // The same app menu on every page, so it looks and works the same everywhere.
       const keep = [...p.querySelectorAll('.mp-tour, .dcb-privm, .dcb-out')];
-      p.innerHTML = MENU.map(([sec, links]) => (sec ? `<div class="mp-sec dcb-ms">${sec}</div>` : '') + links.map(([h, l]) => `<a href="${dcbClean(h)}"${h === 'studio.html' ? ' class="dcb-studiobtn"' : ''}${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
+      p.innerHTML = (studioOk() ? '' : '<div class="dcb-soon">Cake Design Studio, Coming Soon</div>') + MENU.slice(studioOk() ? 0 : 1).map(([sec, links]) => (sec ? `<div class="mp-sec dcb-ms">${sec}</div>` : '') + links.map(([h, l]) => `<a href="${dcbClean(h)}"${h === 'studio.html' ? ' class="dcb-studiobtn"' : ''}${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')).join('');
       const st = p.querySelector('a.dcb-studiobtn');
       keep.forEach(k => { if (k.classList.contains('mp-tour')) { if (st) st.after(k); } else p.appendChild(k); });
       p.dataset.app = '1';
@@ -645,13 +656,13 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       if (n.dataset.app === '1') return;
       // One way into the app: My Bake Shop. Everything else lives in its sidebar.
       const inApp = /shop(\.html)?$/.test(location.pathname);
-      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>🧁 Dream Cake Orders</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>${vio ? '' : '🧁 '}Dream Cake Orders</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
       n.dataset.app = '1';
     });
     const mb = document.getElementById('mbar');
     // Signed in: no phone bar at all (owner, Dec 11: My Bake Shop is already in the menu).
     if (mb && mb.dataset.app !== '1') { mb.innerHTML = ''; mb.hidden = true; mb.style.display = 'none'; mb.dataset.app = '1'; document.documentElement.classList.add('dcb-nombar'); }
-    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '#x{}.menu-panel a.dcb-studiobtn{background:linear-gradient(135deg,#c12c7e,#9b4fd1)!important;color:#fff!important;border-radius:12px;font-weight:600;margin:4px 0 6px}.menu-panel a.dcb-studiobtn svg{color:#fff}.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600;color:#7a5a70;margin:10px 12px 4px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
+    if (!document.getElementById('dcb-ms-css')) { const c = document.createElement('style'); c.id = 'dcb-ms-css'; c.textContent = '#x{}.menu-panel a.dcb-studiobtn{background:linear-gradient(135deg,#c12c7e,#9b4fd1)!important;color:#fff!important;border-radius:12px;font-weight:600;margin:4px 0 6px}.menu-panel a.dcb-studiobtn svg{color:#fff}.menu-panel .dcb-ms{text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600;color:#7a5a70;margin:10px 12px 4px}.menu-panel .dcb-soon{font-size:15px;line-height:1.3;color:#7a5a70;margin:8px 12px}.menu-panel .dcb-ms:first-child{margin-top:4px}.menu-panel[data-app="1"]{max-height:calc(100dvh - 80px);overflow-y:auto;min-width:230px}'; document.head.appendChild(c); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -766,7 +777,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const deco = () => {
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       group(p);
-      p.querySelectorAll('a').forEach(a => { if (a.querySelector('svg') || a.matches('.mpbeta')) return; a.insertAdjacentHTML('afterbegin', pick(a)); });
+      p.querySelectorAll('a').forEach(a => { if (a.querySelector('svg') || a.matches('.mpbeta') || p.dataset.who) return; a.insertAdjacentHTML('afterbegin', pick(a)); });
       search(p);
       p.classList.add('dcb-mx');
     });
@@ -801,6 +812,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details')) { deco(); if (e.target.open) { const i = e.target.querySelector('.dcb-msearch input'); if (i && i.value) { i.value = ''; i.dispatchEvent(new Event('input')); } } } }, true);
   window.addEventListener('dcb-auth', run);
+  window.addEventListener('dcb-menu', run);
   setTimeout(deco, 1700);
   // Phone drawer: tapping the dimmed area closes it, and the page behind doesn't scroll.
   document.addEventListener('click', e => { const d = e.target.closest && e.target.closest('details.menu[open]'); if (d && e.target === d) d.open = false; }, true);
