@@ -39,7 +39,8 @@ Pricing, Free Trial (beta.html), Templates, Calculator, Help and Contact wear th
 - PIPING BAGS (owner, Dec 23): back to the drawn bags, no 3D ones. Files assets/friends/piper, dot, rosie, penny .svg (they pipe on their own, no script) and -still.svg copies, all 390 tall: widths 267, 265, 258, 321. Raise their ?v= when build.py changes them. Older lines here about data-k and piperslim pictures are out of date. The Studio, studio-next and Piper's chat on Studio pages still show the 3D ones until the Studio channel changes them.
 - Community and signed-in menus done (Dec 23): assets/dcb-appnav.js draws both, one list of links; dcb-site.js uses it on our pages. studioOk() decides who sees Open the Studio.
 - Help guides done (Dec 23): 18 pictures retaken by tools/guides/shoot.js (made-up orders, writes the number spots into guides.json), steps rewritten for the new screens, violet frames with the number on the right corner. The Studio and Piper guides stay hidden with old pictures until the Studio is back.
-- Still to do: opening the site.
+- Home page pieces kept from the old page (Dec 23, owner said yes): Switching, extras list, full quote, phone buttons, price line. Left out: the pop-up and everything about the Studio.
+- Still to do: opening the site (closed.md).
 
 # The first try (REJECTED by the owner, Dec 23; switched off)
 

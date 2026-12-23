@@ -15,9 +15,15 @@ To open again: set CLOSED to false in functions/_middleware.js. The new home pag
 44 Dream Cake Builder posts went from scheduled to draft in public.social_posts. Their dates were kept, and error says "Paused Dec 23 while the site is closed." The two posts that only go to the Sprinkle Me Silly pages (47 Texts, Dec 27) are still scheduled: they point to the bakery's own site.
 When the site opens: do not just switch them back. A post more than 2 hours past its time is marked failed. Give the owner new dates to approve first; leave out the Christmas ones (Santa's Quote, Night Before Pickup, Sorry We're Merry), and check the pictures still match the new look.
 
-## Opening list (Dec 23, proposed; nothing here is done or approved)
-1. Home: run tools/home-switch.py --go, then CLOSED = false in functions/_middleware.js.
-2. /studio becomes reachable by address the moment CLOSED is false, and sitemap.xml lists it. Add a middleware rule that keeps it closed except customer links (review, view=1, attach=1) and the team and our own accounts, and take it out of the sitemap. No Studio file changes.
-3. Emails that still sell the Studio: launch-welcome, the trial emails in beta, the old application email in dcb-mail. Reword first.
-4. Checkout: DCB_BILLING_MODE has been live since Dec 20 and the live prices are on, so real buying opens with the site. Still unchecked: that Business is $39 and $390 in Stripe, and one real checkout.
-5. Posts: 44 paused = 22 posts + 22 Stories. Drop 3 Christmas ones. Hold 2 about the Studio (Reel Swirly Not Too Swirly, I Got Some Work Done). 17 left, and every carousel and three of the four reels (Nuts, Ghosted, Fridge Retired) show the old pink site, so retake their pictures first. Proposed: open Tue Jan 5, 2027; build-up Dec 28 to Jan 4; then one post and its Story a day at 10 AM Central, Jan 6 to 22, Remind Me Next Year first. All dates move with opening day.
+## Opening list (Dec 23; only on the owner's "open it")
+1. Home: run `python3 tools/home-switch.py --go`. It makes home-next.html the home page.
+2. CLOSED = false in functions/_middleware.js. Run `node tools/sim/gate/gate.mjs` before and after (it checks closed and open).
+3. Checkout: DCB_BILLING_MODE has been live since Dec 20, so real buying opens with the site. Unchecked: Business $39 and $390 in Stripe, and one real purchase.
+4. Posts: give the owner dates to approve. Proposed: open Tue Jan 5, 2027; build-up Dec 28 to Jan 4 (not made yet, card 742594b5); then one post and its Story a day at 10 AM Central, Jan 6 to 22, Remind Me Next Year first. All dates move with opening day. Drop the 3 Christmas posts, hold the 2 Studio ones.
+
+Ready since Dec 23 (LIVE, nothing shows while closed):
+- The Studio stays closed after opening: STUDIO_HELD = true in functions/_middleware.js sends /studio and /studio-next to the home page. Still open: customers' links (review, view=1, attach=1), the team, our own accounts. Artists with old Studio designs can't open them until STUDIO_HELD is false. /studio is out of sitemap.xml; put it back then.
+- Emails no longer sell the Studio: the update list welcome, the trial emails, the footers. The second "thanks for applying to the beta" email to new trials is off.
+- 13 carousels and 3 reels retaken with the violet screens (tools/social/batch10), files *-2026-12-23*, links changed on the draft rows, still draft with their old dates.
+
+Still says the Studio is there: Ask Piper (SYSTEM and GUEST_SYSTEM in tools/edge-functions/ask-piper/index.ts). The trial emails still wear the old pink look. Neither was asked for; suggest them.

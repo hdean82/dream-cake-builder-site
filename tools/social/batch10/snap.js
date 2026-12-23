@@ -1,0 +1,7 @@
+// Takes the pictures of the pages build.py wrote: node snap.js <pages.json>. Shrinks a slide that is too full and says so.
+const {chromium}=require('playwright'),fs=require('fs');
+(async()=>{const L=JSON.parse(fs.readFileSync(process.argv[2])),b=await chromium.launch({args:['--allow-file-access-from-files']});
+await Promise.all([0,1,2,3].map(async k=>{const g=await b.newPage();for(let i=k;i<L.length;i+=4){const n=L[i],h=/story/.test(n)?1920:1350;await g.setViewportSize({width:1080,height:h});await g.goto('file://'+process.cwd()+'/pages/'+n+'.html');await g.evaluate(()=>document.fonts.ready);await g.waitForTimeout(150);
+const o=await g.evaluate(()=>{const m=document.querySelector('main'),K=[...m.children].filter(e=>getComputedStyle(e).position!=='absolute'),H=m.clientHeight;let z=1;const need=()=>K.reduce((a,e)=>a+(e.classList.contains('rows')?[...e.children].reduce((x,c)=>x+Math.max(84,c.scrollHeight)+14,0):e.getBoundingClientRect().height),0)+24*(K.length-1);while(need()>H&&z>.6){z-=.02;K.forEach(e=>e.style.zoom=z)}
+const w=K.map((e,i)=>[i,e.getBoundingClientRect(),e.scrollWidth-e.clientWidth]).filter(([i,r,x])=>r.right>1075||r.left<5||x>6).map(x=>'wide'+x[0]),bad=[...document.images].filter(i=>!i.naturalWidth).map(i=>'MISSING '+i.getAttribute('src'));return(z<.9?'zoom'+z.toFixed(2)+' ':'')+w.concat(bad).join()});
+if(o)console.log('CHECK',n,o);await g.screenshot({path:'out/'+n+'.jpg',type:'jpeg',quality:93})}}));await b.close()})()
