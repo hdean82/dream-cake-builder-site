@@ -32,11 +32,11 @@ def btn(full=False,s=''):
     return t('width="100%"' if full else '',s)+f'<tr><td class="btn" bgcolor="{VIO}" align="center" style="background:{VIO};border-radius:6px"><a href="{GO}" style="display:block;padding:15px 26px;font-family:{SANS};font-size:18px;line-height:22px;font-weight:600;color:#ffffff;text-decoration:none">{W["btn"]}</a></td></tr></table>'
 def name(px=50,z=24):
     return t()+f'<tr><td width="{px+12}" valign="middle"><a href="{S}"><img src="{I}mascot.png" width="{px}" height="{px}" alt=""></a></td><td valign="middle"><a href="{S}" class="ink" style="font-family:{SERIF};font-size:{z}px;line-height:1.1;font-weight:500;color:{INK};text-decoration:none">Dream Cake Builder</a></td></tr></table>'
-def foot(line=True,studio=True):
+def foot(line=True,studio=True,you=None):
     a=lambda u,x:f'<a href="{u}" class="mut" style="color:{MUT};text-decoration:underline;text-underline-offset:3px">{x}</a>'
     b=f'border-top:1px solid {LINE};padding-top:18px;' if line else ''
     st=f'<b class="ink" style="color:{INK};font-weight:600">{W["studio"]}</b><br>' if studio else ''
-    return f'<div class="ln mut" style="{b}margin-top:28px;font-family:{SANS};font-size:15px;line-height:1.65;color:{MUT}">{st}{W["you"]}<br>{a(S,"Home")} &nbsp; {a(S+"/help","Help")} &nbsp; {a("https://www.instagram.com/dreamcakebuilder","Instagram")} &nbsp; {a("https://www.tiktok.com/@dreamcakebuilder","TikTok")}<br>Dream Cake Builder, 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</div>'
+    return f'<div class="ln mut" style="{b}margin-top:28px;font-family:{SANS};font-size:15px;line-height:1.65;color:{MUT}">{st}{W["you"] if you is None else you}{"" if you=="" else "<br>"}{a(S,"Home")} &nbsp; {a(S+"/help","Help")} &nbsp; {a("https://www.instagram.com/dreamcakebuilder","Instagram")} &nbsp; {a("https://www.tiktok.com/@dreamcakebuilder","TikTok")}<br>Dream Cake Builder, 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</div>'
 def page(body,w=600,m='',pad='34px 40px 44px'):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Your 14 Days Free Start Now</title><style>{CSS.replace('%s',m)}</style></head>
 <body class="bg" bgcolor="#ffffff" style="background:#ffffff;-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden">{W['card']} Create your password and open Orders.</div>
@@ -112,5 +112,25 @@ def weeks():
      +'<div style="height:26px;line-height:26px">&nbsp;</div>'+t('width="100%"')+f'<tr><td class="stack" width="262" valign="top">{btn()}</td><td class="stack gap" valign="top" style="padding-left:20px">{p(W["how"],"mut","margin:0")}</td></tr></table>'
      +h(W['first'],27,'padding:36px 0 16px','h2')+t('width="100%"')+''.join(ag(days[i],*T[i]) for i in range(5))+ag('Tue 5','Day 14',W['plan'])+'</table>'
      +f'<div class="ln" style="border-top:1px solid {LINE};padding-top:18px">{p(W["fb"],"mut","margin:0")}</div>'+foot(),640,'.cell{padding:7px 2px 8px 6px!important}.dot{width:80px!important}')
-for i,(n,f) in enumerate([('letter',letter),('ticket',ticket),('big14',big),('firstday',day),('magazine',mag),('twoweeks',weeks)],1):
+
+# THE FIRST DAY on our other emails (owner picked it Dec 23). Words are the live ones; names and the code are samples.
+def fd(title,rest,z=46,**k):
+    return page(t('width="100%"')+f'<tr><td class="ln" style="border-bottom:1px solid {LINE};padding-bottom:18px">{name()}</td></tr></table><div style="height:30px;line-height:30px">&nbsp;</div>'+h(title,z,'padding-bottom:14px')+rest+foot(studio=False,**k),640,'.scr{width:300px!important}')
+def b2(href,label): return btn().replace(GO,href).replace(W['btn'],label)
+def code():
+    return fd('Your Sign-In Code',p('Type this code on the sign-in page. It works once and expires soon.','ink','font-size:19px;margin-bottom:24px')
+     +f'<div class="vi" style="font-family:{SANS};font-size:62px;line-height:1.05;letter-spacing:.1em;font-weight:600;color:{VIO};padding:0 0 28px">482913</div>'
+     +p('On this same device? You can tap the button instead.','ink','margin-bottom:16px')+b2(S+'/account','Sign Me In')
+     +f'<div class="ln" style="border-top:1px solid {LINE};margin-top:32px;padding-top:20px">'+p('Didn&rsquo;t ask for this? You can ignore this email. Never share this code with anyone, including someone saying they&rsquo;re from Dream Cake Builder.','mut','margin:0')+'</div>',you='Questions? Reply to this email.')
+def request():
+    R=[('From','Pearl Sample<br>pearl@example.com<br>(555) 201-3344'),('Date','1/9/2027, Birthday'),('Servings','24'),('Flavor','Strawberry'),('Photos','2 attached')]
+    row=lambda a,b:f'<tr><td class="ln mut" width="130" valign="top" style="border-top:1px solid {LINE};padding:13px 0;font-family:{SANS};font-size:17px;line-height:1.5;color:{MUT}">{a}</td><td class="ln ink" valign="top" style="border-top:1px solid {LINE};padding:13px 0;font-family:{SANS};font-size:18px;line-height:1.5;font-weight:600;color:{INK}">{b}</td></tr>'
+    return fd('New Cake Request From Pearl Sample',p('&ldquo;A cow cake with pink bows, please. She turns one!&rdquo;','ink','font-size:19px;margin-bottom:22px')+b2(S+'/shop','See the Request')
+     +'<div style="height:30px;line-height:30px">&nbsp;</div>'+t('width="100%"')+''.join(row(*x) for x in R)+'</table>',you='Turn these emails off in Orders, under Business Settings, Notifications.')
+def ending():
+    left=(h('4 Days Left, Ruby',46,'padding-bottom:14px')+p('Your free trial ends in 4 days. Pick a plan any time before then so nothing pauses.','ink','font-size:19px;margin-bottom:22px')+b2(S+'/pricing','Choose My Plan')
+     +'<div style="height:26px;line-height:26px">&nbsp;</div>'+p('Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.')+p('Not sure which plan fits? The pricing page shows what each one includes.','mut','margin:0'))
+    return page(t('width="100%"')+f'<tr><td class="ln" style="border-bottom:1px solid {LINE};padding-bottom:18px">{name()}</td></tr></table><div style="height:30px;line-height:30px">&nbsp;</div>'
+     +t('width="100%"')+f'<tr><td class="stack" valign="top">{left}</td><td class="stack gap" width="242" valign="top" style="padding-left:34px"><img class="scr" src="{I}screen.png" width="242" alt="The Today page in Orders, with sample orders" style="width:242px;height:auto"></td></tr></table>'+foot(studio=False,you='Questions? Just reply to this email.'),640,'.scr{width:300px!important}')
+for i,(n,f) in enumerate([('letter',letter),('ticket',ticket),('big14',big),('firstday',day),('magazine',mag),('twoweeks',weeks),('code',code),('request',request),('ending',ending)],1):
     s=f(); (OUT/f'{i}-{n}.html').write_text(s,encoding='utf8'); print(i,n,len(s)//1024,'KB')
