@@ -34,7 +34,7 @@ renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n
 decIcon:k=>decIcon(k),decName:k=>decName(k),decFam:k=>decFam(k),decorFind:q=>decorFind(q),dead:k=>deadModel(k),fixedThumb:t=>fixedThumb(t),applyTheme:t=>applyTheme(t),keepFirst:f=>keepFirst(f),addTiers:f=>addTiersSafely(f),itemCenter:i=>itemCenter(i),screenOf:(x,y,z)=>screenOf(x,y,z),surfaceAt:(e,t,b)=>surfaceAt(e,t,b),servings:t=>servings(t),dimT:t=>dimT(t),tierNo:i=>tierNo(i),findDraw:()=>findDraw(),toast:(m,t)=>toast(m,t),msgStart:(d,w)=>msgStart(d,w),topGallery:()=>openTopGallery(),makeTopper:()=>tgOpenDecor(),tour:()=>startTour(),snap:()=>snap(),
 type:v=>{hist.push(snap());if(hist.length>80)hist.shift();fut.length=0;const w=design.message.text;design.message.text=v;msgStart(design,w);store.set('dcs-autosave',design);afterChange(true)},retype:v=>{design.message.text=v;store.set('dcs-autosave',design);afterChange(true)},
 quiet:f=>{f(design);store.set('dcs-autosave',design);afterChange(true)},
-addDecor:k=>{const d=DECOR[k];if(!d)return;const nm=decName(k);"""+add+"""}};
+wordsOf:dc=>wordsOf(dc),setWords:(dc,v)=>setWords(dc,v),addDecor:k=>{const d=DECOR[k];if(!d)return;const nm=decName(k);"""+add+"""}};
 """
 sw("function finishGroup()",bridge+"function finishGroup()")
 # the tour points at the new screens
@@ -60,11 +60,11 @@ sw("const k=p.color+'|'+p.finish;if(!by.has(k))","const k=p.color+'|'+p.finish+'
 sw(".map(({p,g})=>[dmat(p.color,p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6}),mg(g)])",".map(({p,g})=>{const o=p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6};return p.marble?[aiMarbMat(p,o),aiMarbUV(mg(g),dc)]:[dmat(p.color,o),mg(g)]})")
 # Piper's exact spots, figures that face the front, and a whole-cake picture for her double-check (piper.js)
 # new building blocks: soft panels, pleated fringe, raised patterns, gold balls, board trim, whole-pillow tiers
-sw("const PIPER_SHAPES=['sphere',",rd(HERE/'parts.js')+"const PIPER_SHAPES=['panel','bow','sphere',")
-sw("grass:'Piped Grass'};","grass:'Piped Grass',fringe:'Pleated Fringe',cap:'Smooth Fondant Cap'};")
-sw("const BORDER_ICONS={","const BORDER_ICONS={cap:ic('<path d=\"M4 5h40v9q-5 4-10 1t-10 1-10-1-10 1z\"/>'),fringe:ic('<path d=\"M4 6h40M7 6v12M12 6v12M17 6v12M22 6v12M27 6v12M32 6v12M37 6v12M42 6v12\"/>'),")
-sw("   else if(type==='grass')grassRing(","   else if(type==='cap'){if(top)capBand({R_at,add,mat,Rr,s,yTop:y+h,A0:0,AS:2*PI})}\n   else if(type==='fringe')fringeRing({R_at,add,mat,Rr,yy,s,top,yTop:y+h,A0:AR?PI/2+(AR.center||0)*PI/180-AR.span*PI/360:0,AS:AR?AR.span*PI/180:2*PI});\n   else if(type==='grass')grassRing(")
-sw("if(t.top!=='none'&&(!next||exposedTop>.6))","if(t.top!=='none'&&(!next||exposedTop>.6||t.top==='fringe'||t.top==='cap'))")
+sw("const PIPER_SHAPES=['sphere',",rd(HERE/'parts.js')+rd(HERE/'pieces.js')+"const PIPER_SHAPES=['panel','bow','sphere',")
+sw("grass:'Piped Grass'};","grass:'Piped Grass',fringe:'Pleated Fringe',cap:'Smooth Fondant Cap',jflowers:'Jeweled Flower Trim'};")
+sw("const BORDER_ICONS={","const BORDER_ICONS={jflowers:ic('<g>'+[8,24,40].map(x=>[0,1,2,3,4,5].map(k=>'<circle cx=\"'+(x+4.6*Math.cos(k*Math.PI/3)).toFixed(1)+'\" cy=\"'+(12+4.6*Math.sin(k*Math.PI/3)).toFixed(1)+'\" r=\"2.2\"/>').join('')+'<circle cx=\"'+x+'\" cy=\"12\" r=\"2.6\"/>').join('')+'</g>'),cap:ic('<path d=\"M4 5h40v9q-5 4-10 1t-10 1-10-1-10 1z\"/>'),fringe:ic('<path d=\"M4 6h40M7 6v12M12 6v12M17 6v12M22 6v12M27 6v12M32 6v12M37 6v12M42 6v12\"/>'),")
+sw("   else if(type==='grass')grassRing(","   else if(type==='cap'){if(top)capBand({R_at,add,mat,Rr,s,yTop:y+h,A0:0,AS:2*PI})}\n   else if(type==='fringe')fringeRing({R_at,add,mat,Rr,yy,s,top,yTop:y+h,A0:AR?PI/2+(AR.center||0)*PI/180-AR.span*PI/360:0,AS:AR?AR.span*PI/180:2*PI});\n   else if(type==='jflowers')jewelRing({R_at,add,color:(top?t.topColor:t.bottomColor)||t.pipe||'#d4ae5a',yy:top?yy:y,s,top,yTop:y+h,inArc});\n   else if(type==='grass')grassRing(")
+sw("if(t.top!=='none'&&(!next||exposedTop>.6))","if(t.top!=='none'&&(!next||exposedTop>.6||t.top==='fringe'||t.top==='cap'||t.top==='jflowers'))")
 sw("reps=Math.max(2,Math.round(circ/tile)),H=","reps=ST.pattern==='harlequin'&&ST.color2?2*Math.max(1,Math.round(circ/tile/2)):Math.max(2,Math.round(circ/tile)),H=")
 sw("vreps=H/(circ/reps),seam=PI/2+PI+(ST.seam||0)*PI/180;","vreps=ST.pattern==='harlequin'&&ST.color2?Math.max(1,Math.round(H/(circ/reps)/(ST.tall||1))):H/(circ/reps)/(ST.pattern==='harlequin'&&ST.tall||1),seam=PI/2+PI+(ST.seam||0)*PI/180;if(ST.pattern==='harlequin'&&ST.color2){harlequinTwo(ST,ctx,reps,vreps,yb,H);return}")
 sw("add(fm,g,'stencil')}add(mat,g,'stencil');","add(fm,g,'stencil')}add(ST.raise?raisedMat(col,ST.pattern,ST.img,tex):mat,g,'stencil');if(ST.raise)for(let k=1;k<=5;k++){const g2=g.clone(),A=g2.attributes.position;for(let i=0;i<A.count;i++){const x=A.getX(i),z=A.getZ(i),l=Math.hypot(x,z)||1,q=1+k*.011/l;A.setX(i,x*q);A.setZ(i,z*q)}add(raisedMat(col,ST.pattern,ST.img,tex),g2,'stencil')}if(ST.studs&&ST.pattern==='harlequin'&&SPAN===2*PI)harlequinStuds(ST,ctx,reps,vreps,yb,H);")
@@ -91,12 +91,13 @@ sw("aiRecipe({name:x.recipe.name,parts:f.parts})","aiRecipe({...x.recipe,parts:f
 sw("h:AI_NUM(t.h,3,7,4.2)}","h:AI_NUM(t.h,1.5,9,4.2)}")
 sw("AI_PROF=['half','pillow',","AI_PROF=['cushionBase','cushionTop','half','pillow',")
 sw("color:AI_HEX(st.color)||AI_HEX(t.pipe)||'#d4ae5a'};","color:AI_HEX(st.color)||AI_HEX(t.pipe)||'#d4ae5a',...(aiN(st.repeat,.1,6)?{size:aiTile(st.pattern,aiN(st.repeat,.1,6))}:{}),...(st.raised===true?{raise:true}:{}),...(st.pattern==='harlequin'&&AI_HEX(st.balls)?{studs:AI_HEX(st.balls)}:{}),...(st.pattern==='harlequin'&&AI_HEX(st.color2)?{color2:AI_HEX(st.color2)}:{}),...(st.pattern==='harlequin'&&aiN(st.tall,.6,2.6)?{tall:aiN(st.tall,.6,2.6)}:{})};")
-sw("if(tiers[i].d>=tiers[i-1].d)tiers[i].d=","if(tiers[i].d>=tiers[i-1].d&&!(tiers[i].prof==='cushionTop'&&tiers[i-1].prof==='cushionBase'))tiers[i].d=")
+sw("if(tiers[i].d>=tiers[i-1].d)tiers[i].d=","if(tiers[i].d>=tiers[i-1].d&&!tiers[i].lid&&!(tiers[i].prof==='cushionTop'&&tiers[i-1].prof==='cushionBase'))tiers[i].d=")
 sw("boardColor:AI_HEX(j.boardColor)||'#fbf7f1',topper:'none',message:{text:String(j.message","boardColor:AI_HEX(j.boardColor)||'#fbf7f1',...aiBoard(j),...(bsz?{boardSize:bsz}:{}),topper:'none',message:{text:String(j.message")
 sw("pillow = soft bulging sides,","pillow = soft bulging sides, cushionBase = the lower half of one big pillow (opens out up to the seam), cushionTop = the upper half of a pillow (rounds in from the seam to a smaller top),")
 sw("let AI_CUSTOM=0;const AI_SIDE=",rd(HERE/'piper.js')+"let AI_CUSTOM=0;const AI_SIDE=")
+sw("function aiToTheme(j,req){AI_CUSTOM=0;","function aiToTheme(j,req){AI_CUSTOM=0;aiBlankBrands(j);")
 sw("...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});","...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});aiPlace(o,t);")
-sw(" if(!tiers.length)throw new Error('empty');\n"," if(!tiers.length)throw new Error('empty');aiLetters(j,tiers);aiOneBorder(j,tiers);const bsz=aiBoardSpots({tiers});\n")
+sw(" if(!tiers.length)throw new Error('empty');\n"," if(!tiers.length)throw new Error('empty');aiLids(j,tiers);aiLetters(j,tiers);aiJewels(j,tiers);aiOneBorder(j,tiers);aiStrands(j,tiers);aiSprays(j,tiers);const bsz=aiBoardSpots({tiers});\n")
 # a plain helmet and one-color suit for the astronaut, when that is what the photo shows
 sw("function animalParts(kind,c){","function animalParts(kind,c,dc){const PV=dc&&dc.visor,TR=dc&&dc.trim;")
 sw("make:(q,c)=>animalParts(k,c||col)","make:(q,c,mode,dc)=>animalParts(k,c||col,dc)")
@@ -146,6 +147,38 @@ sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternativ
 # the first-time tour waits for the welcome and the idea window (html.ni)
 sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")
 sw("const maybeTour=()=>{if(!tourOff()","const maybeTour=()=>{if(document.documentElement.matches('.ni')){setTimeout(maybeTour,1500);return}if(!tourOff()")
+# Dec 23: strands of pearls, sprays that cross tiers, figures with their own colors, pattern sizes, ruffle bands, lids (pieces.js)
+sw(" if(Array.isArray(dc.fixedTop)){const [x,z]=dc.fixedTop;"," if(def.strand)return placeStrand(dc,ctx,TADJ);\n if(Array.isArray(dc.fixedTop)){const [x,z]=dc.fixedTop;")
+sw(" const put=(a,yy,d)=>{const key='d:'+dc.id+':'+(itemN++),aj=TADJ[key];"," const put=(a,yy,d)=>{const key='d:'+dc.id+':'+(itemN++),aj=sprayAdj(dc,itemN-1,TADJ[key]);")
+sw("const sh=dc.boardRing?0:seatRigid(","const sh=dc.boardRing||aj?.free?0:seatRigid(")
+sw("ctx.nr,ctx.BY,ctx.BR,ctx.R0,design.character,design.cakeType,design.themeKey,ROUND_PLACED","ctx.nr,ctx.BY,ctx.BR,ctx.R0,design.character,design.cakeType,design.themeKey,DECOR[dc.type]?.strand?design.tiers.slice(0,ctx.i).map(x=>({...x,decor:0,adj:0})):0,ROUND_PLACED")
+sw("return e.pieces[pi].map(([m,g])=>[c?tintMat(m,c):m,g.clone()])}return e.parts.map(([m,g],pi)=>{const pc=","if(wantsAuto(dc))return autoTint('m_'+k+'|'+pi,e.pieces[pi],c);return e.pieces[pi].map(([m,g])=>[c?tintMat(m,c):m,g.clone()])}if(wantsAuto(dc))return autoTint('m_'+k,e.parts,c);return e.parts.map(([m,g],pi)=>{const pc=",2)
+sw("const out=e.parts.map(([m,g])=>[o.tint?mkMat('mxt|'","const out=!o.tint&&wantsAuto(dc)?autoTint(id,e.parts,c):e.parts.map(([m,g])=>[o.tint?mkMat('mxt|'")
+sw("diamond:{rows:150,segs:400,make:(r,h,q)=>{const Nd=Math.max(8,Math.round(2*PI*r/.75));return(a,yy)=>{const ui=a/(2*PI)*Nd,vi=yy/.75;return .06*(","diamond:{rows:150,segs:400,make:(r,h,q,t)=>{const zz=.75*(t&&t.quiltSize||100)/100,Nd=Math.max(t&&t.quiltSize?4:8,Math.round(2*PI*r/zz)),dd=.06*Math.min(1.5,Math.sqrt(zz/.75));return(a,yy)=>{const ui=a/(2*PI)*Nd,vi=yy/zz;return dd*(")
+sw("t.printColors,t.finish,t.texture,R,H,seed,LITE])","t.printColors,t.finish,t.texture,R,H,seed,LITE,...(t.printSize&&t.printSize!==100?[t.printSize]:[])])")
+sw("  x.setTransform(W/C,0,0,-hh/H,0,hh);\n  try{drawPrint(x,t.print,C,H,","  const PZ=t.print==='bands'||t.print==='cookie'?1:Math.max(.3,Math.min(5,(t.printSize||100)/100));x.setTransform(W/C*PZ,0,0,-hh/H*PZ,0,hh);\n  try{drawPrint(x,t.print,C/PZ,H/PZ,")
+sw("Math.max(8,Math.round(C/.75)),cu=C/N,cs=Array","Math.max(4,Math.round(C/.75)),cu=C/N,cs=Array")
+sw("if(kind==='stripesH'){const rows=Math.max(3,Math.round(H/.6))","if(kind==='stripesH'){const rows=Math.max(1,Math.round(H/.6))")
+sw("}else if(t.print&&t.print!=='none'){p.appendChild(el('<p class=\"plabel\">Pattern color</p>'));","}else if(t.print&&t.print!=='none'){if(CANVAS_PRINTS.has(t.print)&&t.print!=='cookie'){p.appendChild(el('<p class=\"plabel\">Pattern Size</p>'));p.appendChild(slider('Pattern Size',t.printSize||100,30,500,10,v=>Math.round(v)+'%',v=>setT('printSize',Math.round(v))))}p.appendChild(el('<p class=\"plabel\">Pattern color</p>'));")
+sw(" if(t.texture==='rosettes'){p.appendChild(el('<p class=\"plabel\">Piping tip</p>'));"," if(t.texture==='diamond'){p.appendChild(el('<p class=\"plabel\">Diamond Size</p>'));p.appendChild(slider('Diamond Size',t.quiltSize||100,50,400,10,v=>Math.round(v)+'%',v=>setT('quiltSize',Math.round(v))))}\n if(t.texture==='rosettes'){p.appendChild(el('<p class=\"plabel\">Piping tip</p>'));")
+sw("function fFrill(G,q,a,y0,Rw,ps,up){","function fFrill(G,q,a,y0,Rw,ps,up,nu=30,nv=7){")
+sw("base=nrm.clone().multiplyScalar(Rw+.005).setY(y0),sp=1.15+q()*.35;\n G.push(fSheet(30,7,","base=nrm.clone().multiplyScalar(Rw+.005).setY(y0),sp=1.15+q()*.35;\n G.push(fSheet(nu,nv,")
+sw(" else if(t.side==='ffrills'){const n="," else if(t.side==='ffrills'&&(t.sidePack||t.sideFrom||t.sideTo!=null))frillBand(t,{...C,y:yS},G,q);\n else if(t.side==='ffrills'){const n=")
+sw("if(t.side==='fruffles'){const rows=Math.max(2,","if(t.side==='fruffles'&&(t.sideFrom||t.sideTo!=null)){const f=Math.min(.9,t.sideFrom||0),e=Math.max(f+.1,Math.min(1,t.sideTo??1)),{sideFrom,sideTo,...t2}=t;return fondantSide(t2,{...C,y:y+h*f,h:h*(e-f)})}\n if(t.side==='fruffles'){const rows=Math.max(2,")
+sw("b.appendChild(slider('Size',Math.round((t.sideScale??1)*100),50,160,5,pc,sizeSet('sideScale')));","b.appendChild(slider('Size',Math.round((t.sideScale??1)*100),t.side==='ffrills'?30:50,160,5,pc,sizeSet('sideScale')));if((t.side==='ffrills'&&t.sideLay!=='cascade')||t.side==='fruffles'){label(b,'Starts At');b.appendChild(slider('Starts At',Math.round((t.sideFrom||0)*100),0,80,5,v=>v?Math.round(v)+'% up':'Bottom Edge',v=>setT('sideFrom',v/100)));label(b,'Ends At');b.appendChild(slider('Ends At',Math.round((t.sideTo??1)*100),20,100,5,v=>v<100?Math.round(v)+'% up':'Top Edge',v=>setT('sideTo',v/100)));if(t.side==='ffrills')b.appendChild(toggle('Pack Them Close',!!t.sidePack,v=>setT('sidePack',v?1:0)))}")
+sw("const servings=t=>design.cakeType==='number'?","const servings=t=>t.lid?0:design.cakeType==='number'?")
+sw("(D.name?' \"'+D.name+'\"':'')+' ('+D.tiers.length+' tier'+(D.tiers.length>1?'s':'')","(D.name?' \"'+D.name+'\"':'')+' ('+tierCount(D)+' tier'+(tierCount(D)>1?'s':'')")
+sw("lines.push('Tier '+tierNo(i)+': '+dimT(t)","lines.push('Tier '+tierNo(i)+(t.lid?' (the lid)':'')+': '+dimT(t)")
+sw("x.fillText(D.tiers.length+' tier'+(D.tiers.length>1?'s':'')+' · '+hgt","x.fillText(tierCount(D)+' tier'+(tierCount(D)>1?'s':'')+' · '+hgt")
+sw("slices')+'). Tiers: '+D.tiers.length+'. Height: '","slices')+'). Tiers: '+tierCount(D)+(tierCount(D)<D.tiers.length?' and a lid':'')+'. Height: '")
+sw(" const dow=D.tiers.slice(0,-1).reduce((n,t)=>n+(t.d>=10?4:3),0);wrap('Cake Boards: '+D.tiers.length+' (one per tier)."," const dow=D.tiers.filter(t=>!t.lid).slice(0,-1).reduce((n,t)=>n+(t.d>=10?4:3),0);wrap('Cake Boards: '+tierCount(D)+' (one per tier).")
+sw("sec('What Piper Saw',true,tiers.length+' tier'+(tiers.length>1?'s':'')","sec('What Piper Saw',true,tierCount({tiers})+' tier'+(tierCount({tiers})>1?'s':'')")
+# words on a blank plaque, the strand's own sliders, and low lids keep their height
+sw("b=>{if(dc.recipe&&dc.type==='piperpiece'&&!dc.saved)ppSaveRow(b,dc);","b=>{panelWords(b,dc);strandTools(b,dc,set);if(dc.recipe&&dc.type==='piperpiece'&&!dc.saved)ppSaveRow(b,dc);")
+sw("slider('Height',t.h,design.themeKey==='sig_moneybag'?.75:2.5,9,.01,v=>v+'\"',v=>setT('h',v)));","slider('Height',t.h,design.themeKey==='sig_moneybag'?.75:t.lid?.5:2.5,9,.01,v=>v+'\"',v=>setT('h',v)));if(sel>0&&(t.lid||t.h<=3))p.appendChild(toggle('This Tier Is a Lid',!!t.lid,v=>setT('lid',v)));")
+sw("if(Number.isFinite(+f.count)&&f.count!=null){x.count=","if(Number.isFinite(+f.count)&&f.count!=null&&!x.spray&&!x.pts){x.count=")
+# a black board is black: the white glow that softens a pale board turned a dark one gray
+sw("clearcoat:.3,clearcoatRoughness:.2,sheen:.3,sheenColor:new T.Color(1,1,1)}))}","...(boardDark(tint)?{clearcoat:.12,clearcoatRoughness:.4,sheen:0,roughness:.6}:{clearcoat:.3,clearcoatRoughness:.2,sheen:.3,sheenColor:new T.Color(1,1,1)})}))}",2)
 # a calm loading screen: Piper small, the website's colors. In the head, so she never shows big first
 sw('<img src="/assets/friends/piper.svg?v=2" alt="" width="95" height="138"></div><span>Preheating','<img src="/assets/friends/piper.svg?v=2" alt="" width="27" height="40"></div><span>Preheating')
 s=s.replace("</head>","<style>html body .loading{position:fixed;inset:0;z-index:60;background:#fff;gap:10px;font:400 18px 'Source Sans 3',system-ui,sans-serif}html body .loading span{color:#625c6b;animation:none}html body .loading .ldstuck button{background:#6d4bb5!important;border-radius:6px!important;font-size:17px!important}\n"+rd(HERE/'idea.css')+"</style>\n</head>",1)
