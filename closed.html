@@ -7,10 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <title>Dream Cake Builder · Beta Update</title>
-<meta name="description" content="The Dream Cake Builder beta is closed for now while we redesign it. We'll open it again when it's ready.">
+<meta name="description" content="The Dream Cake Builder beta is over. We heard you, and we're making changes. Back soon.">
 <link rel="canonical" href="https://www.dreamcakebuilder.com/">
 <meta property="og:title" content="Dream Cake Builder · Beta Update">
-<meta property="og:description" content="The beta is closed for now while we redesign it.">
+<meta property="og:description" content="The beta is over. We heard you, and we're making changes. Back soon.">
 <meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
 <link rel="icon" href="/lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,11 +21,14 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 44%;font:400 19px/1.55 "Source Sans 3",system-ui,sans-serif;color:#2a1c1e;background:#fefcfb;-webkit-font-smoothing:antialiased}
 .l{display:flex;flex-direction:column;padding:38px clamp(28px,6vw,96px) 32px}
 .logo,h1{font-family:"Playfair Display",Georgia,serif;font-weight:500}.logo{font-size:23px;letter-spacing:-.01em}
-main{margin:auto 0;padding:56px 0;max-width:600px}
+main{margin:auto 0;padding:32px 0;max-width:600px}
 .tag{margin:0 0 14px;color:#96505e;font-weight:600}
 h1{font-size:clamp(39px,4.7vw,66px);line-height:1.08;letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
-p{margin:0 0 14px;max-width:31em;color:#5f5355}a{color:#96505e;font-weight:600;text-underline-offset:3px}a:focus-visible{outline:3px solid #3b74e0;outline-offset:3px}
-.c a{white-space:nowrap}.c{margin-top:30px;padding-top:24px;border-top:1px solid #eee2e1}
+p{margin:0 0 14px;text-wrap:pretty;max-width:31em;color:#5f5355}a{color:#96505e;font-weight:600;text-underline-offset:3px}a:focus-visible{outline:3px solid #3b74e0;outline-offset:3px}
+/* Piper and her friends stand on the line and pipe on it. Sizes are the picture sizes times --k; Dot is the small one. */
+main{container-type:inline-size;width:100%}.crew{--k:min(.44,calc((100cqw - 6px)/945px));display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px;border-bottom:1px solid #dccdcc}.crew img{display:block;width:calc(var(--w)*var(--k)*1px);height:auto;margin-bottom:-2px}.crew .dot{--w:158}
+.crew.wait img{opacity:0}.crew img.on{opacity:1!important}
+.c{padding-top:20px}.c a{white-space:nowrap}
 footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:#5f5355;font-weight:400;text-decoration:none;padding:6px 0}footer a:hover{color:#96505e}
 .pic{position:relative;min-height:100%;background:#e9dfdd}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 30%}
 #mine{display:none;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #eee2e1;font-size:17px}.team #mine{display:block}#mine nav{display:flex;flex-wrap:wrap;gap:2px 22px}#mine a{padding:5px 0}.team .in{display:none}
@@ -39,14 +42,23 @@ footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:
 <main>
 <p class="tag">Beta Update</p>
 <h1>We&rsquo;re Closed for a Redesign</h1>
-<p>The beta is taking a break while we make it better. Thank you to everyone who tried it and told us what they thought.</p>
-<p>Your saved cakes and orders are safe. We&rsquo;ll open again when it&rsquo;s ready.</p>
-<div class="c"><p>Ordering a cake from a bakery? Your order, quote and payment links still work. <a href="/find-orders">Find My Order</a></p>
+<p>The beta is over. We heard you, and we&rsquo;re making changes. Thank you to everyone who tried it.</p>
+<p>Your saved cakes and orders are safe. We&rsquo;ll be back soon.</p>
+<div class="crew" id="crew" role="img" aria-label="Piper, a pink piping bag, and her friends Dot, Rosie and Penny, each piping her own frosting">
+<img src="/assets/friends/3d/piper_rest.webp?v=2" data-k="piper" style="--w:219" width="219" height="366" alt=""><img class="dot" src="/assets/friends/3d/dot_rest.webp?v=2" data-k="dot" width="192" height="388" alt=""><img src="/assets/friends/3d/rosie_rest.webp?v=2" data-k="rosie" style="--w:248" width="248" height="411" alt=""><img src="/assets/friends/3d/penny_rest.webp?v=2" data-k="penny" style="--w:320" width="320" height="374" alt="">
+</div>
+<div class="c"><p>Piper, our AI helper, will be back too, with her friends Dot, Rosie and Penny.</p><p>Ordering a cake from a bakery? Your order, quote and payment links still work. <a href="/find-orders">Find My Order</a></p>
 <p>Questions? <a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a></p></div>
 </main>
 <footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a class="in" href="/account">Owner Sign In</a></footer>
 </div>
 <div class="pic"><img src="/assets/home/sms/heather-frosting.webp" alt="Heather, who built Dream Cake Builder, frosting a cake" width="800" height="1067"></div>
-<script>if(/(?:^|; )dcb_team_ui=/.test(document.cookie))document.documentElement.classList.add('team')</script>
+<script>if(/(?:^|; )dcb_team_ui=/.test(document.cookie))document.documentElement.classList.add('team');
+// Each friend pipes her frosting once, one after another, then hops on it. Slow connection or reduced motion: they simply stand there.
+(()=>{const c=document.getElementById('crew');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+c.classList.add('wait');const A=[...c.children],F=(i,t)=>'/assets/friends/3d/'+i.dataset.k+'_'+t+'.webp?v=2',get=u=>new Promise((y,n)=>{const p=new Image();p.onload=()=>y(u);p.onerror=n;p.src=u});
+const late=new Promise(y=>setTimeout(y,3500,''));
+A.forEach(async(i,n)=>{const u=await Promise.race([get(F(i,'pipe')).catch(()=>''),late]);if(u){await new Promise(y=>setTimeout(y,n*350));i.src=u;await i.decode().catch(()=>{});}i.classList.add('on');
+const d=await get(F(i,'idle')).catch(()=>'');if(d)setTimeout(()=>{i.src=d},u?4400:0)})})()</script>
 </body>
 </html>
