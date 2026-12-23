@@ -3,7 +3,7 @@
    Every answer is kept in OUT, and AGAIN=1 plays the kept answers back for free. */
 const L=require('./lib'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),{PIC,OUT,RELAY,KEY,AGAIN}=process.env,ROOT=path.join(__dirname,'../../..');
 let code=execFileSync(process.env.ESBUILD||'esbuild',[ROOT+'/tools/edge-functions/cake-from-photo/index.ts','--loader:.ts=ts'],{encoding:'utf8',maxBuffer:1e8}).replace(/import \{ createClient \} from "[^"]+";/,'');
-const none=()=>{const o={then:f=>f({data:[],error:null})};for(const k of['select','eq','neq','limit','update','insert'])o[k]=()=>o;return o};
+const none=()=>{const o={then:f=>f({data:[],error:null})};for(const k of['select','eq','neq','limit','update','insert','delete','gt'])o[k]=()=>o;return o};
 const createClient=()=>({auth:{getUser:async()=>({data:{user:{id:'x',app_metadata:{}}}}),admin:{updateUserById:async()=>({})}},from:none,rpc:async()=>({data:{kind:'plan',photos:30}})});
 let H,n=0,cost=0;const Deno={env:{get:()=>'x',toObject:()=>({ANTHROPIC_API_KEY:'a'})},serve:f=>H=f};
 const ask=async(u,o)=>{n++;const f=OUT+'/answer-'+n+'.json';fs.writeFileSync(OUT+'/ask-'+n+'.json',o.body);const b=JSON.parse(o.body);console.log('ask',n,b.model,b.max_tokens,Math.round(o.body.length/1024)+' KB');

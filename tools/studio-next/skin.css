@@ -132,7 +132,8 @@ html.nxph #nxFoot .row{box-sizing:border-box;height:60px;padding:4px 0 6px;margi
 html.nxph #nxCur{font-size:21px;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:46px}
 html.nxph #nxL,html.nxph #nxR,html.nxph #nxPip2{display:none}
 html.nx.nxph.nxdeep.nx.nx body aside.left{left:16px!important;right:16px!important;width:auto!important;top:auto!important;bottom:var(--foot,82px)!important;height:calc(var(--pan) - 48px)!important}
-html.nxph.nxdeep #nxPanel{overflow:hidden}
+/* the panel is only the title behind the full controls: one layer under them, or its white covers them */
+html.nxph.nxdeep #nxPanel{overflow:hidden;z-index:3}
 html.nx.nxph.nx.nx body .toast{top:auto!important;bottom:calc(var(--foot) + var(--pan) + 8px)!important;max-width:calc(100vw - 40px)!important}
 /* computer */
 html.nxpc #nxTop{height:92px;padding:0 56px;gap:4px}

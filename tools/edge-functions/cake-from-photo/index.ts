@@ -12,7 +12,7 @@ const MODEL = "claude-sonnet-5-5";
 // The new Studio (pieces: 6) reads with the stronger model, so the first build is right (owner, Dec 23). The live Studio keeps the one above.
 const SHARP = "claude-opus-5-6";
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com", "https://dream-cake-builder-app.hdean82.chatgpt.site"]);
-const MAX_BODY = 3_000_000; // about 2 MB of photo after base64
+const MAX_BODY = 6_000_000; // two pictures, about 4.5 MB together after base64
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const clean = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n) : "";
 // Read the first complete JSON object in the model's reply. The reply sometimes has a stray brace or a second object after it,
@@ -147,7 +147,7 @@ const BIG = `- Fondant work is BUILT, not left out. Carved, draped, quilted or s
 - BOW is one more part shape: a full fondant bow facing the viewer, with w, h, d, color and finish. Use it for every bow with two loops, instead of ribbons and a knot; add "ribbon" parts only for tails that hang down.
 - BIG PIECES: a custom piece may be up to 9 inches and 28 parts when you give it "big":true (a piece with a panel is always big). Two fields turn the whole piece where it lies: "lean" (only for a piece standing on top of a tier or on the board: 0 stands upright, 80 lies nearly flat on its back; a piece in "spots" follows the wall or the slope of its tier by itself and needs no lean) and "turn" (degrees, positive turns it to the left as you see it, counterclockwise). A big piece on the front of a tier gets one entry in "spots"; its "up" may be below 0 or above 1 when it hangs past its tier. Put it on the tier that carries most of it. Words that lie on a big piece belong to its panel, not to sideletters or "message".
 - PROPS look like the real thing at a glance: a nail polish bottle is a rounded shiny body as tall as it is wide with a slim black cap about as tall as the body; a makeup palette is a flat dark disc with colored discs on it; a brush is a thin tube with a tip; a slice of cucumber or lemon is a disc with a darker rim. Things standing on a tray or disc share its piece, each standing on top of it, not sunk into it.
-- KEEP THE ANSWER SHORT. Leave out every field that is null, false, empty, 0, or "normal": a missing field means the same. Never repeat a recipe: copies share one custom piece with several "spots". Use one part that does the job (panel, bow, sideletters, a listed decoration) before several small ones. Keep each "look" line under 40 words, and "understood" and "approximated" to at most 4 short entries each. Never leave out a piece of the cake to be short.
+- KEEP THE ANSWER SHORT. Leave out every field that is null, false, empty, 0, or "normal": a missing field means the same. FOUR FIELDS ARE NEVER LEFT OUT: every tier always has "texture", "top", "bottom" and "side". Before you write each one, look at that exact place in the photo (the upper edge, the seam where the tier meets the board or the tier below, the wall between them), and write "none" only when you looked and it is bare. Never repeat a recipe: copies share one custom piece with several "spots". Use one part that does the job (panel, bow, sideletters, a listed decoration) before several small ones. Keep each "look" line under 40 words, and "understood" and "approximated" to at most 4 short entries each. Never leave out a piece of the cake to be short.
 - "missed": one entry for each thing in "unmatched" and "handwork": {"group":"animal"|"person"|"character"|"cake body"|"topper"|"flower"|"fabric"|"words"|"cut-out"|"pattern"|"border"|"board"|"food"|"object","thing":"one or two plain lowercase words, singular, what it is, with no color, size, name or place, such as dog, crown, open book, shoe"}. Leave it out when nothing was missed.
 `;
 const line = (t: string, a: string) => { const i = t.indexOf(a), j = t.indexOf("\n", i); return i < 0 ? "" : t.slice(i, j + 1); };
@@ -156,6 +156,26 @@ const SIX_SYSTEM = [["- Be honest about hand-sculpted cakes.", ""], ["- The arti
 const CHECK_SPOTS = `- MISSING OR WRONG SHAPE (these win over "you cannot add new pieces"): first look at the two pictures side by side from far away. Is something large in the photo not in the draft at all? Add it: "add":[{"tier":number, "name", "parts", "places" or "spots", "big", "lean", "turn", "where"}], at most 3, the largest first, with the same part fields as the DRAFT's custom pieces plus the part shape "panel" (a padded fondant sheet: "outline":"mask"|"rect"|"oval"|"heart", w, h, d, "quilt":"diamond"|"square"|null, "edge":"#hex" ruffle, "edgeWidth", "text", "textColor", "textWide", "font", "frame", "frameWidth", "fold") and "bow" (a full bow facing the viewer: w, h, d, color). Never add people, animals or licensed characters. Is a tier clearly too wide, too narrow, too tall or too low next to the others? In its "tiers" entry give "d" and "h" in inches. Are the shapes of a lattice or diamond pattern clearly too big or too small? Give "patternRepeat", the inches one shape is wide. A big piece may also get new "lean" and "turn" in its decor entry.
 - EXACT SPOTS: a piece with "at" in the DRAFT is pressed on the side wall at that spot. across runs from -1 (left edge of its tier) through 0 (middle) to 1 (right edge) as seen in the picture, up from 0 (bottom edge) to 1 (top edge). To move one, add "across" and "up" to its decor entry with the numbers read from the real photo, and leave "place" null. Compare each copy with its own twin in the photo. The spots were measured from the photo, so move a piece only when it is clearly off, and change its size only when it is clearly wrong. Words (sideletters) are fixed the same way with across, up and size. Never move two pieces to the same spot or so close that they touch when they do not touch in the photo, and leave a piece alone when it is already close. A part with "marble" is marbled fondant in two colors: keep "marble" whenever you send new "parts", and add it ("marble":"#hex", the second color) when a piece is marbled in the photo and plain in the draft.
 `;
+// What she has learned from earlier cakes (piper_signals, added up by dcb_piper_lessons): fixed sentences filled in with a piece's key and a number, so nothing anyone typed can get in.
+const LEARN = { fields: /^(size|color|count|height|width|up|kept|picked|border|texture)$/, dirs: /^(bigger|smaller|lighter|darker|other|more|fewer|taller|lower|wider|narrower|higher|removed|added|changed)$/ };
+const SUBJECTS: Record<string, string> = { tier: "tiers", frosting: "the frosting", custom: "custom pieces", border_top: "the top border", border_bottom: "the bottom border" };
+function lessonLines(rows: any[], keys: string): string {
+  const have = new Set(keys.match(/[a-z0-9_]{2,30}/g) || []), out: string[] = [];
+  for (const r of rows || []) {
+    const s = String(r?.subject || ""), f = String(r?.field || ""), d = String(r?.dir || ""), n = Number(r?.cakes) || 0, pct = Number(r?.amount) || 0;
+    if (!LEARN.fields.test(f) || !LEARN.dirs.test(d) || (!Object.hasOwn(SUBJECTS, s) && !have.has(s))) continue;
+    const it = Object.hasOwn(SUBJECTS, s) ? SUBJECTS[s] : s, by = pct && Math.abs(pct - 100) > 5 ? `, to about ${pct}% of what you first measured` : "";
+    const say = f === "kept" ? "was taken off again: use it only when you clearly see it"
+      : f === "picked" ? (d === "added" ? "was missing and had to be added: look for it" : "was the wrong pick: compare it with the photo once more")
+      : f === "color" ? (d === "other" ? "came out in the wrong color: sample it again" : `had to be made ${d}: sample its color where the light is even`)
+      : f === "count" ? `needed ${d}: count again` : f === "up" ? `had to move ${d}: measure up again`
+      : f === "border" ? (d === "added" ? "was missing: look along that edge" : d === "removed" ? "was not really there: look along that edge" : "was the wrong kind: look at its shape again")
+      : f === "texture" ? "was the wrong texture: look at how smooth it really is" : `had to be made ${d}${by}: measure again`;
+    out.push(`  - ${it} ${say} (${n} cakes).`);
+    if (out.length === 12) break;
+  }
+  return out.length ? "- WHAT YOU LEARNED FROM EARLIER CAKES. These are habits to watch, not facts about this cake: the photo always wins.\n" + out.join("\n") + "\n" : "";
+}
 // The same thing worded two ways counts as one: Piper names a group and a plain thing, and each counts once per cake.
 function missedKinds(plan: any): { kind: string; sample: string }[] {
   const tidy = (v: unknown) => String(v || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\b(a|an|the|small|large|big|little|tiny|fondant|sugar)\b/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
@@ -226,6 +246,24 @@ Deno.serve(async (req) => {
     // A double-check belongs to a build already counted, so it only has its own cap below.
     if (action !== "check" && used >= limit && !extra) return reply(429, { more: trial ? "plan" : "pack", error: trial ? `You've used all ${limit} photo builds in your free trial. Pick a plan to build more.` : `You've used all ${limit} photo builds for this month. Get a Photo Pack, or wait for more on the 1st.` });
 
+    // After a build, the page says what had to change: the kind of piece, the change and its size. Each send replaces the last one for that cake.
+    if (action === "learn") {
+      const src = body.source === "artist" ? "artist" : "self", bid = clean(body.build, 20);
+      if (!/^[a-z0-9]{6,20}$/.test(bid) || !pc) return reply(400, { error: "Nothing to learn from." });
+      const seen = new Set<string>(), rows: any[] = [];
+      for (const g of (Array.isArray(body.signals) ? body.signals : []).slice(0, 24)) {
+        const subject = clean(g?.s, 30), field = clean(g?.f, 12), dir = clean(g?.d, 12), a = Math.round(Number(g?.a));
+        if (!/^[a-z0-9_]{2,30}$/.test(subject) || !LEARN.fields.test(field) || !LEARN.dirs.test(dir) || seen.has(subject + field)) continue;
+        seen.add(subject + field);
+        rows.push({ user_id: uid, build: bid, source: src, subject, field, dir, amount: a >= 1 && a <= 1000 ? a : null });
+      }
+      const { count } = await admin.from("piper_signals").select("id", { count: "exact", head: true }).eq("user_id", uid).gt("created_at", new Date(Date.now() - 864e5).toISOString());
+      if ((count || 0) > 1500) return reply(200, { ok: true });
+      await admin.from("piper_signals").delete().eq("user_id", uid).eq("build", bid).eq("source", src);
+      const { error } = rows.length ? await admin.from("piper_signals").insert(rows) : { error: null };
+      if (error) console.error("cake-from-photo learn", error.message);
+      return reply(200, { ok: !error });
+    }
     if (action === "check") {
       const a = typeof body.image === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : "";
       const b = typeof body.image2 === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image2) ? body.image2 : "";
@@ -248,6 +286,7 @@ Deno.serve(async (req) => {
         if (r.ok) {
           const j = await r.json();
           const out = (j.content || []).map((c: any) => c.text || "").join("");
+          console.log("cake-from-photo check used", j.stop_reason, j.usage?.input_tokens, j.usage?.output_tokens);
           const i0 = out.indexOf("{"), i1 = out.lastIndexOf("}");
           if (i0 >= 0 && i1 > i0) fix = readJson(out);
         } else console.error("cake-from-photo check ai", r.status);
@@ -288,7 +327,9 @@ Deno.serve(async (req) => {
     const setUsed = (n: number, p = packUsed) => admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n, p, c: pc && pc.m === mk ? Number(pc.c) || 0 : 0 } } });
     if (packId) await setUsed(used, packUsed + 1); else await setUsed(used + 1);
     let plan: any = null, status = 0;
-    const system = build ? (six ? SIX_SYSTEM : BUILD_SYSTEM) : SYSTEM, t0 = Date.now();
+    let lessons = "";
+    if (build && six) try { lessons = lessonLines((await admin.rpc("dcb_piper_lessons")).data || [], L("decor", 9000) + " " + L("models", 9000)); } catch (e) { console.error("cake-from-photo lessons", String((e as any)?.message || e)); }
+    const system = build ? (six ? SIX_SYSTEM.replace(LAST, () => lessons + LAST) : BUILD_SYSTEM) : SYSTEM, t0 = Date.now();
     const tries: any[] = six && build ? [{ model: SHARP, max_tokens: 20000, output_config: { effort: "medium" } }, { model: MODEL, max_tokens: 12000 }] : [{ model: MODEL, max_tokens: build ? 9000 : 2500 }];
     for (const how of tries) {
       const left = (six ? 138000 : 55000) - (Date.now() - t0); if (left < 45000) break; // the second one only steps in when the first says no quickly
