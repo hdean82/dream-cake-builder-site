@@ -155,6 +155,7 @@ function mailFit(str: string, m: Fit) {
     if (m.past && /see you (soon|on)\b/i.test(l)) return null;
     if (m.expired && /held until \{\{QUOTE_EXPIRY\}\}/i.test(l)) return null;
     if (m.shipped) { if (/^\s*see you soon/i.test(l)) return null; l = l.replace(/pickup address: \{\{PICKUP_ADDRESS\}\}/i, "Shipping to: {{DELIVERY_ADDRESS}}").replace(/balance due at pickup/i, "Balance due before it ships").replace(/ at \{\{PICKUP_TIME\}\}/, ""); }
+    if (m.shipped) l = l.replace(/(\b(?:delivery|shipping|ship)\s*(?:or|and|\/|&)\s*)?\b(p)ick[- ]?up time\b/gi, (a, j, p) => j ? a : p === "P" ? "Ship time" : "ship time");
     if (m.delivered) l = l.replace(/(\bdelivery\s*(?:or|and|\/|&)\s*)?\b(p)ick[- ]?up time\b/gi, (a, j, p) => j ? a : p === "P" ? "Delivery time" : "delivery time");
     if (m.order) l = l.replace(/along with your quote/i, "along with your invoice");
     if (m.quote) l = l.replace(/\border #\{\{ORDER_NUMBER\}\}/g, "quote #{{ORDER_NUMBER}}");
