@@ -209,3 +209,8 @@ html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range
 #nx .lk{white-space:nowrap;flex:none}
 #nx .row>div,#nx .fd input{min-width:0}
 #nx .fx .grp h2{padding-top:12px}
+/* Piper's double-check card: under the top bar, over the middle, never cut off */
+html.nx .piperbz{left:50%;transform:translateX(-50%);top:92px;white-space:nowrap;max-width:calc(100% - 24px)}
+html.nx .piperbz .pbzt,html.nx .piperbz .aiload,html.nx .piperbz .aiload *{font-size:15px;line-height:1.35}
+html.nx.nxph .piperbz{top:6px}
+html.nx.nxfull .piperbz{top:16px}

@@ -50,15 +50,47 @@ s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:
 sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
 if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n</head>",1)
 assert 'Source+Sans+3' in s
-# Piper may put up to 6 handmade pieces on a tier, 10 on a cake (the live Studio stops at 3 and 4)
-sw(".slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return",".slice(0,6).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=10)return")
+# Piper's own pieces go through aiCustom (piper.js): up to 8 on a tier, 12 on a cake, and big ones such as a blanket or sleep mask
+a0="  (Array.isArray(t.custom)?t.custom:[]).slice(0,3).forEach(cu=>{const R=aiRecipe(cu);"
+i0=s.index(a0);i1=s.index("AI_NUM(cu.count,1,8,1),ex))});\n",i0)+len("AI_NUM(cu.count,1,8,1),ex))});\n");assert s.count(a0)==1 and i1-i0<2500,i1-i0
+s=s[:i0]+"  (Array.isArray(t.custom)?t.custom:[]).slice(0,8).forEach(cu=>aiCustom(cu,o));aiShiny(o,String((j.look||[])[i]||''));\n"+s[i1:]
 # marbled fondant on Piper's own pieces: a part may carry "marble", its second color
 sw("finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',w:N(","finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',...(/^#?[0-9a-f]{6}$/i.test(String(p.marble||''))&&p.finish!=='metal'?{marble:'#'+String(p.marble).replace('#','').toLowerCase()}:{}),w:N(")
 sw("const k=p.color+'|'+p.finish;if(!by.has(k))","const k=p.color+'|'+p.finish+'|'+(p.marble||'');if(!by.has(k))")
 sw(".map(({p,g})=>[dmat(p.color,p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6}),mg(g)])",".map(({p,g})=>{const o=p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6};return p.marble?[aiMarbMat(p,o),aiMarbUV(mg(g),dc)]:[dmat(p.color,o),mg(g)]})")
 # Piper's exact spots, figures that face the front, and a whole-cake picture for her double-check (piper.js)
+# new building blocks: soft panels, pleated fringe, raised patterns, gold balls, board trim, whole-pillow tiers
+sw("const PIPER_SHAPES=['sphere',",rd(HERE/'parts.js')+"const PIPER_SHAPES=['panel','sphere',")
+sw("grass:'Piped Grass'};","grass:'Piped Grass',fringe:'Pleated Fringe'};")
+sw("const BORDER_ICONS={","const BORDER_ICONS={fringe:ic('<path d=\"M4 6h40M7 6v12M12 6v12M17 6v12M22 6v12M27 6v12M32 6v12M37 6v12M42 6v12\"/>'),")
+sw("   else if(type==='grass')grassRing(","   else if(type==='fringe')fringeRing({R_at,add,mat,Rr,yy,s,top,yTop:y+h,A0:AR?PI/2+(AR.center||0)*PI/180-AR.span*PI/360:0,AS:AR?AR.span*PI/180:2*PI});\n   else if(type==='grass')grassRing(")
+sw("if(t.top!=='none'&&(!next||exposedTop>.6))","if(t.top!=='none'&&(!next||exposedTop>.6||t.top==='fringe'))")
+sw("add(fm,g,'stencil')}add(mat,g,'stencil');","add(fm,g,'stencil')}add(ST.raise?raisedMat(col,ST.pattern,ST.img,tex):mat,g,'stencil');if(ST.raise)for(let k=1;k<=5;k++){const g2=g.clone(),A=g2.attributes.position;for(let i=0;i<A.count;i++){const x=A.getX(i),z=A.getZ(i),l=Math.hypot(x,z)||1,q=1+k*.011/l;A.setX(i,x*q);A.setZ(i,z*q)}add(raisedMat(col,ST.pattern,ST.img,tex),g2,'stencil')}if(ST.studs&&ST.pattern==='harlequin'&&SPAN===2*PI)harlequinStuds(ST,ctx,reps,vreps,yb,H);")
+sw("   posSlider(p,'Pattern size',ST.size||1.6,","   p.appendChild(toggle('Raised, like cut fondant',!!ST.raise,v=>setS('raise',v)));if(ST.pattern==='harlequin')p.appendChild(toggle('Gold balls where the diamonds meet',!!ST.studs,v=>setS('studs',v?'#d4ae5a':null)));\n   posSlider(p,'Pattern size',ST.size||1.6,")
+sw(" if(standH){cake.children.forEach(o=>{o.position.y+=standH});"," {const bt=boardTrimMesh(D,boardR,boardZ,bh);if(bt)cake.add(bt)}\n if(standH){cake.children.forEach(o=>{o.position.y+=standH});")
+sw(" mini('Stand');p.appendChild("," mini('Edge Trim');p.appendChild(seg(BOARD_TRIMS,(design.boardTrim||{}).style||'none',v=>commit(d=>{if(v==='none')delete d.boardTrim;else d.boardTrim={color:'#d4ae5a',...(d.boardTrim||{}),style:v}})));if(design.boardTrim)p.appendChild(swatches(['#d4ae5a','#c9ccd2','#d9a08a','#fbf7f1','#f29bb4','#b3122d','#9fc0d6','#9db59a','#8f6fc0','#1f2a44','#2f2a2c'],design.boardTrim.color,v=>commit(d=>{d.boardTrim={...d.boardTrim,color:v}})));\n mini('Stand');p.appendChild(")
+sw("boardTint:'Board Color',","boardTint:'Board Color',boardTrim:'Board Edge Trim',")
+sw("if(t.prof)P.push(({half:'dome shape',","if(t.prof)P.push(({cushionBase:'lower half of a pillow',cushionTop:'upper half of a pillow',half:'dome shape',")
+sw("if(t.prof)P.push({half:'Dome',pillow:'Pillow Sides',bucket:'Bucket Shape',roundSack:'Sack Shape'}[t.prof]||'Shaped Sides');","if(t.prof)P.push(PROF_NAMES[t.prof]||'Shaped Sides');")
+# a panel makes several materials, may be big, and may lean back or lie over the edge of a tier
+sw("const by=new Map();for(const p of R.parts){const k=p.color","const by=new Map(),panels=R.parts.filter(p=>p.shape==='panel').flatMap(p=>{try{return ppPanel(p)}catch(e){console.error(e);return[]}});for(const p of R.parts){if(p.shape==='panel')continue;const k=p.color")
+sw("// A piece pressed on the side wall is a flat fondant cut-out","out.push(...panels);if(R.lean||R.turn)aiLean(R,out);\n // A piece pressed on the side wall is a flat fondant cut-out")
+sw("if(dc&&dc.layout==='band'&&out.length){const bb","if(dc&&dc.layout==='band'&&out.length&&!R.big){const bb")
+sw("for(const p of raw.parts.slice(0,16)){","const big=!!raw.big||raw.parts.some(p=>p&&p.shape==='panel'),M=big?10:4,XZ=big?6:3;for(const p of raw.parts.slice(0,big?28:16)){")
+sw("w:N(p.w,.05,4,.5),h:N(p.h,.05,4,.5),d:N(p.d,.05,4,N(p.w,.05,4,.5)),x:N(p.x,-3,3,0),y:N(p.y,0,5,.25),z:N(p.z,-3,3,0),","w:N(p.w,.05,M,.5),h:N(p.h,.05,M,.5),d:N(p.d,.05,M,N(p.w,.05,M,.5)),x:N(p.x,-XZ,XZ,0),y:N(p.y,0,big?9:5,.25),z:N(p.z,-XZ,XZ,0),")
+sw("const L=parts[parts.length-1];if(p.shape==='ribbon'","const L=parts[parts.length-1];if(p.shape==='panel')aiPanel(p,L);if(p.shape==='ribbon'")
+sw(".map(a=>[N(a[0],-4,4,0),N(a[1],0,5,0),N(a[2],-4,4,0)])",".map(a=>[N(a[0],-XZ-1,XZ+1,0),N(a[1],0,big?9:5,0),N(a[2],-XZ-1,XZ+1,0)])")
+sw("const top=piperH({parts});if(top>PIPER_MAXH){const k=PIPER_MAXH/top;","const top=piperH({parts}),MH=big?9:PIPER_MAXH;if(top>MH){const k=MH/top;")
+sw(".slice(0,40),parts}:null}",".slice(0,40),parts,...(big?{big:1}:{}),...(N(raw.lean,-20,80,0)?{lean:N(raw.lean,-20,80,0)}:{}),...(N(raw.turn,-180,180,0)?{turn:N(raw.turn,-180,180,0)}:{})}:null}")
+sw("aiRecipe({name:x.recipe.name,parts:f.parts})","aiRecipe({...x.recipe,parts:f.parts,...(f.lean!=null?{lean:f.lean}:{}),...(f.turn!=null?{turn:f.turn}:{})})")
+# tiers: whole-pillow shapes, low tiers, lattice size, gold balls, raised patterns, board trim
+sw("h:AI_NUM(t.h,3,7,4.2)}","h:AI_NUM(t.h,1.5,9,4.2)}")
+sw("AI_PROF=['half','pillow',","AI_PROF=['cushionBase','cushionTop','half','pillow',")
+sw("color:AI_HEX(st.color)||AI_HEX(t.pipe)||'#d4ae5a'};","color:AI_HEX(st.color)||AI_HEX(t.pipe)||'#d4ae5a',...(aiN(st.repeat,.1,6)?{size:aiTile(st.pattern,aiN(st.repeat,.1,6))}:{}),...(st.raised===true?{raise:true}:{}),...(st.pattern==='harlequin'&&AI_HEX(st.balls)?{studs:AI_HEX(st.balls)}:{})};")
+sw("if(tiers[i].d>=tiers[i-1].d)tiers[i].d=","if(tiers[i].d>=tiers[i-1].d&&!(tiers[i].prof==='cushionTop'&&tiers[i-1].prof==='cushionBase'))tiers[i].d=")
+sw("boardColor:AI_HEX(j.boardColor)||'#fbf7f1',topper:'none',message:{text:String(j.message","boardColor:AI_HEX(j.boardColor)||'#fbf7f1',...aiBoard(j),topper:'none',message:{text:String(j.message")
+sw("pillow = soft bulging sides,","pillow = soft bulging sides, cushionBase = the lower half of one big pillow (opens out up to the seam), cushionTop = the upper half of a pillow (rounds in from the seam to a smaller top),")
 sw("let AI_CUSTOM=0;const AI_SIDE=",rd(HERE/'piper.js')+"let AI_CUSTOM=0;const AI_SIDE=")
-sw("piperSizeCap(ex);if(pls.length)pls.forEach(","piperSizeCap(ex);const sps=ex.where?[]:(Array.isArray(cu.spots)?cu.spots:[]).filter(z=>z&&aiN(z.across,-1,1)!=null).slice(0,8);if(sps.length)sps.forEach(z=>o.decor.push(aiSpot(DC('piperpiece','band',1,{...ex,recipe:JSON.parse(JSON.stringify(R))}),z,o)));else if(pls.length)pls.forEach(")
 sw("...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});","...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});aiPlace(o,t);")
 sw(" if(!tiers.length)throw new Error('empty');\n"," if(!tiers.length)throw new Error('empty');aiLetters(j,tiers);aiOneBorder(j,tiers);\n")
 # a plain helmet and one-color suit for the astronaut, when that is what the photo shows
@@ -69,6 +101,12 @@ sw("kind==='astro'){","kind==='astro'&&PV){const S=c,W=TR||c,yH=1.06,R=0.23;sph(
 # Piper's letters are thick and rounded, like cut from fondant
 sw("NUM_FONT.generateShapes(txt,.9,ff);if(!sh.length)return[];const g=new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelThickness:.02,bevelSize:.015,bevelSegments:2,curveSegments:6});g.computeBoundingBox();const b=g.boundingBox,k=","NUM_FONT.generateShapes(txt,.9,ff);if(!sh.length)return[];const g=new T.ExtrudeGeometry(sh,dc&&dc.puff?{depth:.05,bevelEnabled:true,bevelThickness:.065,bevelSize:.034,bevelSegments:5,curveSegments:8}:{depth:.07,bevelEnabled:true,bevelThickness:.02,bevelSize:.015,bevelSegments:2,curveSegments:6});g.computeBoundingBox();const b=g.boundingBox,k=")
 sw("g.aiFit=1;if(k>1.18||k<.85)","g.aiFit=1;if(k>1.18||k<.85||g.type==='sideletters')")
+sw("if(photo&&spec.sculpted!==true)aiSelfCheck(photo);","if(photo)aiSelfCheck(photo);")
+sw("n++}});rm.forEach(([t,x])=>{t.decor=","n++}});n+=aiCheckMore(fx,d,round);rm.forEach(([t,x])=>{t.decor=")
+sw("color:t.color,texture:TEXTURES[t.texture]||t.texture,print:t.print&&","color:t.color,shape:(SHAPES[t.shape||'round']||'')+(t.prof?', '+(PROF_NAMES[t.prof]||''):''),pattern:t.stencil?(STENCILS[t.stencil.pattern]||'')+', one shape about '+((t.stencil.size||1.6)/(STEN_ACROSS[t.stencil.pattern]||1)).toFixed(1)+' inches wide':undefined,texture:TEXTURES[t.texture]||t.texture,print:t.print&&")
+sw("parts:x.recipe?x.recipe.parts:undefined","parts:x.recipe?x.recipe.parts:undefined,big:x.recipe&&x.recipe.big?true:undefined,lean:x.recipe&&x.recipe.lean||undefined,turn:x.recipe&&x.recipe.turn||undefined")
+# a blanket keeps its place over the edge of the tier instead of being pushed out in front of it
+sw("g.rotateY((dc.lean||0)*PI/180)});backZ(parts);const roll=","g.rotateY((dc.lean||0)*PI/180)});if(!(dc.recipe&&dc.recipe.parts.some(p=>p.fold)))backZ(parts);const roll=(dc.recipe&&dc.recipe.big?0:1)*",2)
 # her double-check: measured borders keep their size, a second look never undoes the first, pieces stay apart
 sw("let n=0;\n   commit(d=>{(Array.isArray(fx.tiers)","let n=0;const was=new Map();design.tiers.forEach(t=>(t.decor||[]).forEach(x=>was.set(x.id,x.size||100)));\n   commit(d=>{(Array.isArray(fx.tiers)")
 sw("if(t[e]&&t[e]!=='none'&&SZ[f[e+'Size']]&&","if(t[e]&&t[e]!=='none'&&!t.aiBead&&!(round&&f[e+'Size']==='normal')&&SZ[f[e+'Size']]&&")
