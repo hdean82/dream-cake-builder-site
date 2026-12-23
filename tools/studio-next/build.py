@@ -49,9 +49,9 @@ new="""  ['#nxPanel|#nxL','Pick a Starting Point','Start with the blank cake, a 
   ['#nxNext|#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the proof. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
 """
 s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:]
-sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,SOFT,wght@9..144,50,600&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
-if 'Familjen+Grotesk' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,SOFT,wght@9..144,50,600&display=swap\">\n</head>",1)
-assert 'Familjen+Grotesk' in s
+sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
+if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n</head>",1)
+assert 'Source+Sans+3' in s
 k=s.rindex("</body>")
 s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
 (ROOT/'studio-next.html').write_text(s,encoding='utf8',newline='\n')

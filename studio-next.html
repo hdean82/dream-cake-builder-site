@@ -592,7 +592,7 @@ aside.left .betacard.inpanel .bcsub{margin:0 0 4px}aside.left .betacard.inpanel 
 @media(max-width:600px){.tabs .tab .tlx{display:none}}
 /* Keyboard: every header control shows where focus is. */header .hgrp :is(button,a,select,input):focus-visible,header :is(button,a):focus-visible{outline:2px solid #c12c7e!important;outline-offset:2px!important}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,SOFT,wght@9..144,50,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap">
 </head>
 <body>
 <div class="app">
@@ -7546,7 +7546,7 @@ html.tray:not(.client,.viewer,.no3d) body aside.left #p-start .strow.strow{grid-
 <style id="nxcss">
 /* The Labeled Cake (Look 1). Only acts under html.nx, which skin.js puts on for artists on phones held upright and on computers. */
 #nx{display:none}
-html.nx{--ink9:#4b103d;--mut9:#79536e;--link9:#96520c;--page:radial-gradient(90% 70% at 50% 34%,#fffdf9 0,#fdf5ec 55%,#f7e8da 100%);background:#fdf5ec!important}
+html.nx{--ink9:#2a1c1e;--mut9:#6b5f61;--link9:#96505e;--act9:#96505e;--line9:#eee2e1;--page:radial-gradient(90% 70% at 50% 34%,#f0ece9 0,#f8f5f2 55%,#fefcfb 100%);background:#fefcfb!important}
 html.nx.nx.nx body{background:var(--page) fixed!important;overflow:hidden!important;margin:0!important;color:var(--ink9)}
 html.nx.nx.nx body .app{display:block!important;height:auto!important;background:none!important}
 html.nx.nx.nx body .app>header,html.nx.nx.nx body aside.right,html.nx.nx.nx body main>.float,html.nx.nx.nx body main>.vbar,html.nx.nx.nx body #movePad,html.nx.nx.nx body #selBar,html.nx.nx.nx body #tapEdit,html.nx.nx.nx body #studioBar:not(.x),html.nx.nx.nx body .pph-btn.st,html.nx.nx.nx body #pvHandle,html.nx.nx.nx body #wlCard,html.nx.nx.nx body #blankHint{display:none!important}
@@ -7554,15 +7554,15 @@ html.nx.nx.nx body main{position:fixed!important;display:block!important;margin:
 html.nx.nx.nx body #view{position:absolute!important;inset:0!important;height:auto!important;width:auto!important;min-height:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 html.nx.nx.nx body #view canvas{display:block}
 /* words */
-html.nx #nx{display:block;font-family:'Familjen Grotesk',system-ui,sans-serif;color:var(--ink9);-webkit-font-smoothing:antialiased;font-size:18px;line-height:1.3}
+html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink9);-webkit-font-smoothing:antialiased;font-size:18px;line-height:1.3}
 #nx *{box-sizing:border-box}
 #nx button,#nx input,#nx select{font:inherit;color:inherit;letter-spacing:0}
 #nx button{background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;min-height:0;box-shadow:none;border-radius:4px;text-transform:none}
 #nx button:focus-visible,#nx input:focus-visible,#nx select:focus-visible{outline:2.5px solid var(--link9)!important;outline-offset:3px}
-#nx h1{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 50;font-weight:600;font-size:38px;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink9)}
+#nx h1{font-family:'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums;font-weight:500;font-size:38px;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink9)}
 #nx p{margin:0;color:var(--mut9);font-size:17px;line-height:1.4}
 #nx .lk{color:var(--link9);font-weight:600;font-size:18px;min-height:36px;display:inline-flex;align-items:center;gap:7px}
-#nx .bt{background:var(--ink9);color:#fff;font-weight:600;font-size:17px;height:46px;padding:0 20px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+#nx .bt{background:var(--act9);color:#fff;font-weight:600;font-size:17px;height:46px;padding:0 20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
 #nx .bt[hidden]{display:none}
 #nx .ib{width:44px;height:44px;display:inline-grid;place-items:center;flex:none}
 #nx .ib:disabled{opacity:.35;cursor:default}
@@ -7573,32 +7573,32 @@ html.nx #nx{display:block;font-family:'Familjen Grotesk',system-ui,sans-serif;co
 #nx .hd .r:has(.ib){gap:2px}
 /* parts */
 #nx .sw{display:grid;gap:11px}
-#nx .sw button,#nx .sw label{display:block;width:100%!important;min-width:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;height:46px;border-radius:7px;box-shadow:inset 0 0 0 1px #4b103d24;position:relative}
-#nx .on9{outline:2.5px solid var(--ink9);outline-offset:3px}
+#nx .sw button,#nx .sw label{display:block;width:100%!important;min-width:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;height:46px;border-radius:6px;box-shadow:inset 0 0 0 1px #2a1c1e24;position:relative}
+#nx .on9{outline:2px solid var(--act9);outline-offset:3px}
 #nx .sw label{background:conic-gradient(#d9574a,#efcf7c,#a9bf9b,#8fb0c4,#8a4a78,#d9574a);cursor:pointer;overflow:hidden}
 #nx .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #nx .tl{display:grid;gap:12px}
 #nx .tl button{display:block;font-size:16px;line-height:1.25;color:var(--mut9);min-width:0}
-#nx .tl button img,#nx .tl .ft{display:block;width:100%;border-radius:7px;margin-bottom:6px;aspect-ratio:1.785;object-fit:cover;background:#fffdf9}
+#nx .tl button img,#nx .tl .ft{display:block;width:100%;border-radius:6px;margin-bottom:6px;aspect-ratio:1.785;object-fit:cover;background:#ffffff}
 #nx .tl button[aria-pressed=true]{color:var(--ink9);font-weight:700}
-#nx .tl button[aria-pressed=true]>:first-child{outline:2.5px solid var(--ink9);outline-offset:3px}
-#nx .tl .ft{display:grid;place-items:center;aspect-ratio:auto;height:52px;box-shadow:inset 0 0 0 1px #4b103d1f;color:var(--ink9);font-weight:400;overflow:hidden;white-space:nowrap}
+#nx .tl button[aria-pressed=true]>:first-child{outline:2px solid var(--act9);outline-offset:3px}
+#nx .tl .ft{display:grid;place-items:center;aspect-ratio:auto;height:52px;box-shadow:inset 0 0 0 1px #2a1c1e1f;color:var(--ink9);font-weight:400;overflow:hidden;white-space:nowrap}
 #nx .dc{display:grid;gap:10px 8px}
 #nx .dc button{display:grid;justify-items:center;align-content:start;gap:4px;font-size:16px;font-weight:500;text-align:center;line-height:1.2;touch-action:pan-y;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #nx .dc .pic{width:78px;height:78px;display:grid;place-items:center;pointer-events:none}
 #nx .dc .pic>*{width:78px!important;height:78px!important;max-width:none}
 #nx .dc .pic .dthumb{display:block;border-radius:8px;mix-blend-mode:multiply}
-.nxghost{position:fixed;z-index:900;width:78px;height:78px;margin:-70px 0 0 -39px;pointer-events:none;filter:drop-shadow(0 9px 9px #4b103d40)}
+.nxghost{position:fixed;z-index:900;width:78px;height:78px;margin:-70px 0 0 -39px;pointer-events:none;filter:drop-shadow(0 9px 9px #2a1c1e40)}
 .nxghost>*{width:78px!important;height:78px!important}.nxghost .dthumb{display:block;mix-blend-mode:multiply}
 #nx .sh{display:grid}
 #nx .sh button{display:grid;justify-items:center;gap:3px;font-size:16px;color:var(--mut9)}
 #nx .sh button svg{fill:none;stroke:var(--ink9);stroke-width:1.3}
-#nx .sh button[aria-pressed=true]{color:var(--ink9);font-weight:700}#nx .sh button[aria-pressed=true] svg{fill:#f9dc93;stroke-width:1.9}
+#nx .sh button[aria-pressed=true]{color:var(--ink9);font-weight:700}#nx .sh button[aria-pressed=true] svg{fill:#f8ebec;stroke:var(--act9);stroke-width:1.9}
 #nx .sl{display:block}#nx .sl span{display:flex;justify-content:space-between;font-weight:500}#nx .sl em{font-style:normal;color:var(--mut9)}
-#nx .sl input{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--ink9),var(--ink9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#d9c3cf,#d9c3cf) 0 50%/100% 2px no-repeat;display:block;border:0;padding:0;box-shadow:none;min-height:0;touch-action:pan-y}
-#nx .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink9);box-shadow:none;margin:0}
-#nx .sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink9)}
-#nx .fd{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink9);height:46px;color:var(--mut9)}
+#nx .sl input{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--act9),var(--act9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#ddcfce,#ddcfce) 0 50%/100% 2px no-repeat;display:block;border:0;padding:0;box-shadow:none;min-height:0;touch-action:pan-y}
+#nx .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--act9);box-shadow:none;margin:0}
+#nx .sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--act9)}
+#nx .fd{display:flex;align-items:center;gap:10px;border-bottom:1px solid #cdbcbc;height:46px;color:var(--mut9)}
 #nx .fd input{flex:1;min-width:0;border:0;background:none;outline:0!important;padding:0;height:42px;font-size:18px;color:var(--ink9);box-shadow:none;border-radius:0}
 #nx .fd input::placeholder{color:var(--mut9);opacity:1}
 #nx .fd.big input{font-size:21px;font-weight:500}
@@ -7607,9 +7607,9 @@ html.nx #nx{display:block;font-family:'Familjen Grotesk',system-ui,sans-serif;co
 #nx .lb{display:block;width:100%}#nx .lb b{display:block;font-weight:600;font-size:21px;line-height:1.2;letter-spacing:-.01em}#nx .lb span{display:block;font-size:17px;color:var(--mut9);line-height:1.35;margin-top:2px}
 #nx .lb.cur b{color:var(--link9)}
 #nx .ic2{display:flex;gap:13px;align-items:flex-start}#nx .ic2>svg{flex:none;margin-top:1px}
-#nx .list button{display:flex;align-items:center;width:100%;min-height:54px;border-bottom:1px solid #4b103d26;border-radius:0;gap:14px}
+#nx .list button{display:flex;align-items:center;width:100%;min-height:54px;border-bottom:1px solid #2a1c1e26;border-radius:0;gap:14px}
 #nx .list button b{font-size:20px;font-weight:600}#nx .list button span{margin-left:auto;font-size:17px;color:var(--mut9);text-align:right}#nx .list button.cur b{color:var(--link9);font-weight:700}
-#nx .grp h2{font:600 21px Fraunces,serif;margin:0 0 4px;color:var(--ink9)}
+#nx .grp h2{font:500 21px 'Playfair Display',Georgia,serif;margin:0 0 4px;color:var(--ink9)}
 #nx .grp button,#nx .grp a{display:flex;align-items:center;min-height:38px;font-size:18px;font-weight:500;color:var(--ink9);text-decoration:none;width:100%}
 #nx .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 #nx .fine{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}
@@ -7622,12 +7622,12 @@ html.nx #nx{display:block;font-family:'Familjen Grotesk',system-ui,sans-serif;co
 #nxTop .sp{flex:1;pointer-events:none}
 #nxSaved{color:var(--mut9);font-size:16px;white-space:nowrap}
 #nxLines{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
-#nxLines .ld{fill:none;stroke:#4b103d;stroke-width:1.4}#nxLines .lq{fill:none;stroke:#a98a9f;stroke-width:1.2}
-#nxLines .dt{fill:#4b103d}#nxLines .dq{fill:#fff;stroke:#a98a9f;stroke-width:1.2}
-#nxLines .ot{fill:none;stroke:#4b103d;stroke-width:2.4;stroke-linejoin:round}
-#nxLines .hd{fill:#fff;stroke:#4b103d;stroke-width:2.4;pointer-events:auto;cursor:ew-resize;touch-action:none}
+#nxLines .ld{fill:none;stroke:#96505e;stroke-width:1.4}#nxLines .lq{fill:none;stroke:#b79a9d;stroke-width:1.2}
+#nxLines .dt{fill:#96505e}#nxLines .dq{fill:#fff;stroke:#b79a9d;stroke-width:1.2}
+#nxLines .ot{fill:none;stroke:#96505e;stroke-width:2.4;stroke-linejoin:round}
+#nxLines .hd{fill:#fff;stroke:#96505e;stroke-width:2.4;pointer-events:auto;cursor:ew-resize;touch-action:none}
 #nxLines .hh{fill:transparent;pointer-events:auto;cursor:ew-resize;touch-action:none}
-#nxLines text{font:600 22px 'Familjen Grotesk',sans-serif;fill:#4b103d}
+#nxLines text{font:600 22px 'Source Sans 3',sans-serif;fill:#96505e}
 #nxTags{position:fixed;z-index:3;pointer-events:none}
 #nxTags>div{position:absolute;max-width:46%}#nxTags b{display:block;font-size:19px;font-weight:600;line-height:1.2}#nxTags span{display:block;font-size:17px;color:var(--mut9)}
 #nxTags .tr,#nxTags .br{right:0;text-align:right}#nxTags .tl9,#nxTags .tr{top:0}#nxTags .bl,#nxTags .br{bottom:0}#nxTags .tl9,#nxTags .bl{left:0}
@@ -7635,29 +7635,29 @@ html.nx #nx{display:block;font-family:'Familjen Grotesk',system-ui,sans-serif;co
 #nxFoot svg.rl{display:block;overflow:visible}
 /* deep tools: the full panels, in the new colors */
 html.nx.nx.nx body aside.left{display:none!important}
-html.nx.nx.nx.nxdeep body aside.left{display:block!important;position:fixed!important;z-index:4;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important;overflow:hidden auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0 4px 20px!important;font-family:'Familjen Grotesk',sans-serif!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--pink:#4b103d;--accent:#4b103d;--line:#e4d3dc;--muted:#79536e;--ink:#4b103d;--soft:#f9efe4;scrollbar-width:thin;scrollbar-color:#a98a9f transparent}
+html.nx.nx.nx.nxdeep body aside.left{display:block!important;position:fixed!important;z-index:4;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important;overflow:hidden auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0 4px 20px!important;font-family:'Source Sans 3',sans-serif!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--pink:#96505e;--accent:#96505e;--line:#eee2e1;--muted:#6b5f61;--ink:#2a1c1e;--soft:#f8f0ee;scrollbar-width:thin;scrollbar-color:#b79a9d transparent}
 html.nx.nx.nx body aside.left>.tabs.tabs.tabs,html.nx.nx.nx body aside.left>.trayhead,html.nx.nx.nx body aside.left>.findbar,html.nx.nx.nx body aside.left #fpSwitch.fpswitch{display:none!important}
 html.nx.nx.nx body aside.left .pane{padding:4px 2px 24px!important;background:none!important}
-html.nx.nx.nx body aside.left :is(button,input,select,textarea,summary,label,p,span,b,small){font-family:'Familjen Grotesk',sans-serif}
-html.nx.nx.nx body aside.left .pane :is(.btn,.seg button){border-radius:7px!important;border:1px solid #d9c3cf!important;background:#fffdf9!important;color:#4b103d!important;box-shadow:none!important;font-size:15.5px!important;font-weight:500!important;min-height:42px}
-html.nx.nx.nx body aside.left .pane :is(.btn.primary,.seg button.on,.btn.on){background:#4b103d!important;color:#fff!important;border-color:#4b103d!important}
+html.nx.nx.nx body aside.left :is(button,input,select,textarea,summary,label,p,span,b,small){font-family:'Source Sans 3',sans-serif}
+html.nx.nx.nx body aside.left .pane :is(.btn,.seg button){border-radius:6px!important;border:1px solid #ddcfce!important;background:#ffffff!important;color:#2a1c1e!important;box-shadow:none!important;font-size:15.5px!important;font-weight:500!important;min-height:42px}
+html.nx.nx.nx body aside.left .pane :is(.btn.primary,.seg button.on,.btn.on){background:#96505e!important;color:#fff!important;border-color:#96505e!important}
 html.nx.nx.nx body aside.left .pane .seg button.on svg{color:#fff}
-html.nx.nx.nx body aside.left .pane details:is(.sec,.fxsec,.texgrp,.addon,.pcard),html.nx.nx.nx body aside.left .pane .pcard{border-color:#e4d3dc!important;background:#fffdf9b8!important;box-shadow:none!important;border-radius:8px!important}
-html.nx.nx.nx body aside.left .pane summary,html.nx.nx.nx body aside.left .pane summary *{color:#4b103d!important}
+html.nx.nx.nx body aside.left .pane details:is(.sec,.fxsec,.texgrp,.addon,.pcard),html.nx.nx.nx body aside.left .pane .pcard{border-color:#eee2e1!important;background:#ffffffb8!important;box-shadow:none!important;border-radius:8px!important}
+html.nx.nx.nx body aside.left .pane summary,html.nx.nx.nx body aside.left .pane summary *{color:#2a1c1e!important}
 html.nx.nx.nx body aside.left .pane summary{font-size:16.5px!important;font-weight:600!important;min-height:44px;background:none!important}
-html.nx.nx.nx body aside.left .pane :is(.hint,.plabel,p){font-size:15px!important;color:#79536e!important;text-transform:none!important;letter-spacing:0!important;line-height:1.4!important}
-html.nx.nx.nx body aside.left .pane :is(h3,h4){color:#4b103d!important;font-size:18px!important;letter-spacing:0!important;text-transform:none!important}
-html.nx.nx.nx body aside.left .pane input:is([type=text],[type=search],[type=number]),html.nx.nx.nx body aside.left .pane :is(select,textarea){font-size:17px!important;border:1px solid #d9c3cf!important;border-radius:7px!important;background:#fffdf9!important;color:#4b103d!important;min-height:44px}
-html.nx.nx.nx body aside.left .pane input[type=range]{accent-color:#4b103d}
-html.nx.nx.nx body aside.left .pane :is(.linkbtn,a){color:#96520c!important}
-html.nx.nx.nx body aside.left .pane :is(.ttl,.tnm,.ttl *,.tnm *,.stcake span,label,output){font-size:15px!important;color:#4b103d!important;letter-spacing:0!important}
+html.nx.nx.nx body aside.left .pane :is(.hint,.plabel,p){font-size:15px!important;color:#6b5f61!important;text-transform:none!important;letter-spacing:0!important;line-height:1.4!important}
+html.nx.nx.nx body aside.left .pane :is(h3,h4){color:#2a1c1e!important;font-size:18px!important;letter-spacing:0!important;text-transform:none!important}
+html.nx.nx.nx body aside.left .pane input:is([type=text],[type=search],[type=number]),html.nx.nx.nx body aside.left .pane :is(select,textarea){font-size:17px!important;border:1px solid #ddcfce!important;border-radius:6px!important;background:#ffffff!important;color:#2a1c1e!important;min-height:44px}
+html.nx.nx.nx body aside.left .pane input[type=range]{accent-color:#96505e}
+html.nx.nx.nx body aside.left .pane :is(.linkbtn,a){color:#96505e!important}
+html.nx.nx.nx body aside.left .pane :is(.ttl,.tnm,.ttl *,.tnm *,.stcake span,label,output){font-size:15px!important;color:#2a1c1e!important;letter-spacing:0!important}
 html.nx.nx.nx body aside.left .pane :is(.textile,.libtile,.stcake){background:none!important;border-color:transparent!important;box-shadow:none!important}
-html.nx.nx.nx body aside.left .pane .textile.on .tth{outline:2.5px solid #4b103d!important;outline-offset:2px}
+html.nx.nx.nx body aside.left .pane .textile.on .tth{outline:2.5px solid #96505e!important;outline-offset:2px}
 html.nx.nx.nx body aside.left .pane :is(.textiles,.libgrid,.lib){grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html.nx.nx.nx body .toast{background:#4b103d!important;color:#fff!important;border-radius:7px!important;font:500 16px/1.35 'Familjen Grotesk',sans-serif!important}
-html.nx.nx.nx body .dcb-lookbar{bottom:auto!important;top:4px!important;border-color:#d9c3cf!important;border-radius:7px!important;background:#fffdf9!important;font:600 15px/1.25 'Familjen Grotesk',sans-serif!important;box-shadow:none!important}
-html.nx.nx.nx body .dcb-lookbar a{background:#4b103d!important;border-radius:6px!important}
-html.nx.nx.nx body .tourring{border-color:#e5a72c!important}
+html.nx.nx.nx body .toast{background:#96505e!important;color:#fff!important;border-radius:6px!important;font:500 16px/1.35 'Source Sans 3',sans-serif!important}
+html.nx.nx.nx body .dcb-lookbar{bottom:auto!important;top:4px!important;border-color:#ddcfce!important;border-radius:6px!important;background:#ffffff!important;font:600 15px/1.25 'Source Sans 3',sans-serif!important;box-shadow:none!important}
+html.nx.nx.nx body .dcb-lookbar a{background:#96505e!important;border-radius:6px!important}
+html.nx.nx.nx body .tourring{border-color:#96505e!important}
 /* phone */
 html.nxph #nxTop{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0 20px}
 html.nxph #nx #nxName{font-size:20px;width:0;flex:1 1 0}
@@ -7680,7 +7680,7 @@ html.nxpc #nx #nxName{font-size:22px;width:270px}
 html.nxpc #nxTop #nxMenuBtn{margin-right:12px}html.nxpc #nxTop #nxPip{display:none}
 html.nx.nxpc.nx.nx body main{left:0!important;right:0!important;top:0!important;bottom:96px!important}
 html.nxpc #nxPanel{display:none}
-html.nxpc #nxL,html.nxpc #nxR{position:fixed;z-index:4;top:104px;max-height:calc(100vh - 104px - 118px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9c3cf transparent;padding:6px 5px 8px}
+html.nxpc #nxL,html.nxpc #nxR{position:fixed;z-index:4;top:104px;max-height:calc(100vh - 104px - 118px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ddcfce transparent;padding:6px 5px 8px}
 html.nxpc #nxL{left:51px;width:calc(var(--lw) + 10px)}html.nxpc #nxR{right:51px;width:calc(var(--rw) + 10px)}
 html.nxpc #nxFoot{height:96px;padding:0 56px}
 html.nxpc #nxSteps{position:relative;height:50px;margin-top:8px}
@@ -7694,32 +7694,56 @@ html.nx.nxpc.nx.nx body .toast{bottom:112px!important}
 @media (max-width:1180px){html.nxpc #nxTop{padding:0 28px}html.nxpc #nxL{left:23px}html.nxpc #nxR{right:23px}html.nxpc #nxPip2{right:24px}html.nxpc #nx h1{font-size:30px}html.nx.nxpc.nxdeep.nx.nx body aside.left{right:18px!important}html.nxpc #nx #nxName{width:190px}}
 /* the site's own styles color every slider and small button pink; keep these plain */
 html.nx #nx button.lk.lk{color:var(--link9)}
-html.nx.nx body #nx .sl input[type=range]{background:linear-gradient(var(--ink9),var(--ink9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#d9c3cf,#d9c3cf) 0 50%/100% 2px no-repeat!important;height:32px!important;border:0!important;box-shadow:none!important;accent-color:var(--ink9)}
+html.nx.nx body #nx .sl input[type=range]{background:linear-gradient(var(--act9),var(--act9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#ddcfce,#ddcfce) 0 50%/100% 2px no-repeat!important;height:32px!important;border:0!important;box-shadow:none!important;accent-color:var(--act9)}
 html.nx.nx body #nx .sl input[type=range]::-webkit-slider-runnable-track{background:none!important;height:24px;border:0}
 html.nx.nx body #nx .sl input[type=range]::-moz-range-track{background:none!important}
-html.nx.nx body #nx .sl input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin:1px 0 0!important;background:#fff!important;border:2px solid var(--ink9)!important;box-shadow:none!important}
+html.nx.nx body #nx .sl input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin:1px 0 0!important;background:#fff!important;border:1.5px solid var(--act9)!important;box-shadow:none!important}
 /* the old tray hides every panel until its own tray opens; here the open panel shows in the deep screens */
 html.nx.nx.nx.nxdeep body aside.left>.pane.on:not(#_){display:block!important}
 html.nx.nx.nx.nxdeep body aside.left>.pane.on:not(#_):has(>details:is(.sec,.fxsec)){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-content:start!important}
 /* the Studio's own panels, windows and Sketch buttons in plum instead of pink, with words big enough to read */
-html.nx.nx{--bg:#fdf5ec;--panel:#fffdf9;--line:#e4d3dc;--rose:#4b103d;--rose-soft:#f8ead2;--rose-ink:#4b103d}
-html.nx.nx.nx body aside.left .pane input[type=range]:not(#_){height:32px!important;border:0!important;box-shadow:none!important;background:linear-gradient(#d9c3cf,#d9c3cf) 0 50%/100% 2px no-repeat!important}
+html.nx.nx{--bg:#fefcfb;--panel:#ffffff;--line:#eee2e1;--rose:#96505e;--rose-soft:#f8ebec;--rose-ink:#96505e}
+html.nx.nx.nx body aside.left .pane input[type=range]:not(#_){height:32px!important;border:0!important;box-shadow:none!important;background:linear-gradient(#ddcfce,#ddcfce) 0 50%/100% 2px no-repeat!important}
 html.nx.nx.nx body aside.left .pane input[type=range]:not(#_)::-webkit-slider-runnable-track{background:none!important;height:24px;border:0;box-shadow:none}
 html.nx.nx.nx body aside.left .pane input[type=range]:not(#_)::-moz-range-track{background:none!important}
-html.nx.nx.nx body aside.left .pane input[type=range]:not(#_)::-webkit-slider-thumb{width:22px;height:22px;margin:1px 0 0!important;background:#fff!important;border:2px solid #4b103d!important;box-shadow:none!important}
+html.nx.nx.nx body aside.left .pane input[type=range]:not(#_)::-webkit-slider-thumb{width:22px;height:22px;margin:1px 0 0!important;background:#fff!important;border:2px solid #96505e!important;box-shadow:none!important}
 html.nx.nx.nx body aside.left .pane .tstrip{background:none!important;border:0!important;padding:2px 0!important}
 html.nx.nx.nx body aside.left .pane .tstrip>span{text-transform:none!important;letter-spacing:0!important;font-size:15px!important}
-html.nx.nx.nx body aside.left .pane .tstrip button{border-radius:7px!important;font-size:15px!important;min-height:40px!important;border-color:#d9c3cf!important}
-html.nx.nx.nx body aside.left .pane .tstrip button.on{background:#4b103d!important;color:#fff!important;border-color:#4b103d!important}
+html.nx.nx.nx body aside.left .pane .tstrip button{border-radius:6px!important;font-size:15px!important;min-height:40px!important;border-color:#ddcfce!important}
+html.nx.nx.nx body aside.left .pane .tstrip button.on{background:#96505e!important;color:#fff!important;border-color:#96505e!important}
 html.nx.nx.nx body aside.left .pane :is(button,span,b,small,em,label,select,input,summary,p,div):not(.favstar,.favstar *,svg *,i,#_){font-size:max(15px,1em)!important}
-html.nx.nx.nx body aside.left .pane :is(button,summary,.linkbtn):not(.on,.primary){color:#4b103d}
-html.nx.nx.nx body aside.left .pane .favstar{color:#a98a9f!important}
+html.nx.nx.nx body aside.left .pane :is(button,summary,.linkbtn):not(.on,.primary){color:#2a1c1e}
+html.nx.nx.nx body aside.left .pane .favstar{color:#b79a9d!important}
 html.nx.nx.nx body aside.left .pane .tstrip button.on *{color:#fff!important}
-html.nx.nx.nx body aside.left .pane :is(button,span,b,small,em,label,select,input,textarea,summary,p,div,h3,h4):not(.ico,svg *,i,#_){font-family:'Familjen Grotesk',sans-serif!important}
+html.nx.nx.nx body aside.left .pane :is(button,span,b,small,em,label,select,input,textarea,summary,p,div,h3,h4):not(.ico,svg *,i,#_){font-family:'Source Sans 3',sans-serif!important}
 /* phones that force dark mode must not repaint the page: frosting colors would show wrong */
 :root,html,body{color-scheme:only light!important}
 html.nx.nx.nx body aside.left #p-decor .libhead>:is(.browseby,.browseby+.libbar):not(#_){grid-column:1/-1!important}
 html.nx.nx.nx body aside.left #p-decor .libbar input[type=search]:not(#_){height:42px!important}
+/* one look with the new website: hairlines, sample pictures in plain icing instead of pink, and the site's name on computers */
+#nx .tl button img{filter:grayscale(1) sepia(.14) brightness(.9) contrast(1.22)}
+#nx .dc button>span:last-child{text-wrap:balance}
+html.nxph #nxPanel .tl .ft{height:44px}
+#nxLogo{font:500 23px 'Playfair Display',Georgia,serif;letter-spacing:-.01em;color:var(--ink9);text-decoration:none;white-space:nowrap}
+html.nxph #nxLogo{display:none}
+html.nxph #nx #nxName{font-size:17.5px}
+html.nxph #nxTop{border-bottom:1px solid var(--line9);background:#fefcfb}
+html.nxph #nxPanel{background:#fefcfb;border-top:1px solid var(--line9);padding-top:8px}
+html.nxph #nxFoot{background:#fefcfb}
+html.nxph #nxPanel.nxmore{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),#0000);mask-image:linear-gradient(#000 calc(100% - 34px),#0000)}
+html.nxpc #nxTop{height:76px;border-bottom:1px solid var(--line9);background:#fefcfb;gap:6px}
+html.nxpc #nx #nxName{font-size:18px;font-weight:600;margin-left:26px;padding-left:26px;border-left:1px solid var(--line9);border-radius:0;height:30px}
+html.nxpc #nxR{background:none}
+@media(max-width:1000px){html.nxpc #nxLogo{font-size:19px}html.nxpc #nx #nxName{margin-left:14px;padding-left:14px;width:150px}}
+/* pop-up windows (Themes, Cake Box, Summary and the rest) in the same look */
+html.nx.nx body .modal{font-family:'Source Sans 3',system-ui,sans-serif;color:#2a1c1e;--ink:#2a1c1e;--muted:#6b5f61;--line:#eee2e1;--pink:#96505e;--accent:#96505e}
+html.nx.nx.nx body .modal :is(button,input,select,textarea,p,label,summary,small,a,.btn,.hint):not(.ico,svg *,#_){font-family:'Source Sans 3',system-ui,sans-serif!important}
+html.nx.nx.nx body .modal :is(h1,h2,h3,h4){font-family:'Playfair Display',Georgia,serif!important;font-weight:500!important;font-variant-numeric:lining-nums;color:#2a1c1e!important;letter-spacing:-.01em!important}
+html.nx.nx.nx body .modal :is(p,.hint,label){color:#6b5f61!important}
+html.nx.nx.nx body .modal :is(button,.btn):not(.primary,.on,.sw *,[style*=background],#_){color:#2a1c1e!important}
+html.nx.nx.nx body .modal :is(input,textarea)::placeholder{color:#7a6d6f!important}
+html.nx.nx.nx body .modal .btn{border-radius:6px!important;font-weight:600!important}
+html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){border-color:#ddcfce!important;border-radius:6px!important}
 </style>
 <script id="nxjs">
 /* The Labeled Cake (Look 1): the new screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -7740,7 +7764,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let N=null,on=false,ph=false,step=0,mode='start',part='top',kind='msg',deep='',cat='',q='',shown=36,swap=false,dirty=false,drag=false,lastTap='',LD=[],started=false,menuQ='',typing=false,noTray=0,lastSel=null;
 // ---- the frame of the page
 const root=document.createElement('div');root.id='nx';root.setAttribute('data-notc','');
-root.innerHTML=`<div id="nxTop"><input id="nxName" aria-label="Cake Name" autocomplete="off" maxlength="80"><span id="nxSaved" aria-live="polite"></span><span class="sp"></span><button type="button" class="ib" id="nxPip" data-a="piper" aria-label="Ask Piper, Our AI Helper"><img src="/assets/piper-wave.svg" alt="" height="34"></button><button type="button" class="ib" id="nxUndo" data-a="undo" aria-label="Undo">${ic('undo',26)}</button><button type="button" class="ib" id="nxRedo" data-a="redo" aria-label="Redo">${ic('redo',26)}</button><button type="button" class="ib" id="nxMenuBtn" data-a="menu" aria-label="Menu">${ic('menu',26)}</button><button type="button" class="bt" id="nxShow" data-a="go:5">Show Customer</button></div>
+root.innerHTML=`<div id="nxTop"><a id="nxLogo" href="/">Dream Cake Builder</a><input id="nxName" aria-label="Cake Name" autocomplete="off" maxlength="80"><span id="nxSaved" aria-live="polite"></span><span class="sp"></span><button type="button" class="ib" id="nxPip" data-a="piper" aria-label="Ask Piper, Our AI Helper"><img src="/assets/piper-wave.svg" alt="" height="34"></button><button type="button" class="ib" id="nxUndo" data-a="undo" aria-label="Undo">${ic('undo',26)}</button><button type="button" class="ib" id="nxRedo" data-a="redo" aria-label="Redo">${ic('redo',26)}</button><button type="button" class="ib" id="nxMenuBtn" data-a="menu" aria-label="Menu">${ic('menu',26)}</button><button type="button" class="bt" id="nxShow" data-a="go:5">Show Customer</button></div>
 <div id="nxTags"></div><div id="nxL"></div><div id="nxR"></div><div id="nxPanel"></div><button type="button" id="nxPip2" data-a="piper" aria-label="Ask Piper, Our AI Helper"><img src="/assets/piper-wave.svg" alt="" width="44"></button><div id="nxFoot"></div><svg id="nxLines" aria-hidden="true"></svg>`;
 document.body.appendChild(root);
 const E=id=>document.getElementById(id),L=E('nxL'),R=E('nxR'),P=E('nxPanel'),F=E('nxFoot'),TG=E('nxTags'),LN=E('nxLines');
@@ -7756,7 +7780,7 @@ const sl=(id,n,v,lo,hi,st,fmt)=>`<label class="sl"><span>${n}<em>${fmt(v)}</em><
 const FM={w:v=>inch(v)+' in',h:v=>inch(v)+' in',s:v=>Math.round(v*100)+'%',rot:v=>Math.round(v)+'°',tz:v=>Math.round(v)+'°',ms:v=>Math.round(v*100)+'%',ps:v=>Math.round(v*100)+'%',nh:v=>v+' in'};
 const pics=(list,cols,gap,x='')=>`<div class="tl" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}">${list.map(([a,src,n,o])=>btn(a,`<img src="${src}" alt="" ${x}>${n}`,'',`aria-pressed="${!!o}"`)).join('')}</div>`;
 const shapes=(list,cols,cur)=>`<div class="sh" style="grid-template-columns:repeat(${cols},1fr);gap:14px 6px">${list.map(k=>btn('shape:'+k,`<svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">${SH[k]}</svg>${N.SHAPES[k]}`,'',`aria-pressed="${k===cur}"`)).join('')}${cols===5?lk('deep:tiers:shape of','See All'):''}</div>`;
-const decs=(list,cols)=>`<div class="dc" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(k=>btn('dec:'+k,`<span class="pic">${N.decIcon(k)}</span>${esc(cap(N.decName(k)))}`,'',`data-dec="${k}"`)).join('')}</div>`;
+const decs=(list,cols)=>`<div class="dc" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(k=>btn('dec:'+k,`<span class="pic">${N.decIcon(k)}</span><span>${esc(cap(N.decName(k)))}</span>`,'',`data-dec="${k}"`)).join('')}</div>`;
 const find=(id,v,t='Find anything')=>`<div class="fd">${ic('search')}<input type="search" id="${id}" value="${esc(v)}" placeholder="${t}" aria-label="${t}" autocomplete="off"></div>`;
 const thumb=k=>N.TEX_THUMB+k+'.webp?v=2',pt=()=>({top:'Top Border',bottom:'Bottom Border',side:'Side Piping'}[part]);
 const finName=t=>{const f=N.FAM_OF[t.texture];return f?f.n:N.TEXTURES[t.texture]||'Smooth'};
@@ -7815,11 +7839,11 @@ const V={
   return{L:'',R:`<h1 data-ld="sel" data-on style="${pname().length>16?'font-size:30px':''}">${esc(p.h)}</h1><p>${esc(p.sub)}</p>${p.size?`<div style="display:grid;gap:14px;padding:22px 0 16px">${p.size}${p.turn}${p.tilt}</div>`:''}${p.b||''}${p.col?`<div style="padding:4px 4px 16px">${p.col}</div>`:''}<div class="hd" style="justify-content:flex-start;gap:22px">${p.copy?btn('n:dup',ic('copy')+'Copy','lk'):''}${p.deco&&!N.SELG?btn('swap',ic('swap')+'Swap','lk'):''}${N.SELM||N.GP?'':btn('n:hide',ic('trash')+'Delete','lk')}</div><div style="display:grid;gap:4px;justify-items:start;padding:8px 0 16px">${N.SELM||N.GP?lk('justone','Back to One Piece'):(p.same>1?lk('n:match','Pick All '+p.same):'')+lk('more','Move, Group and More')}</div>${btn('done','Done','bt')}`}},
  more(){const b=`<p style="padding:2px 0 10px">${ph?'':'Or drag it on the cake.'}</p>${fineGrid()}<div style="padding-top:8px">${lk('pieceall','All Settings for This Piece')}</div>`;return ph?{P:`<h1 style="font-size:24px;padding-top:6px">${esc(pname())}</h1>${b}`}:{L:'',R:`<h1>${esc(pname())}</h1>${b}<div style="padding-top:14px">${btn('done','Done','bt')}</div>`}},
  4(){const m=D().message||{},ty=`<div class="fd big"><input id="nxText" maxlength="40" value="${esc(m.text)}" placeholder="Happy Birthday Ruth" aria-label="Words on the Cake" autocomplete="off" enterkeyhint="done">${m.text?ib('cleartext','x','Clear the Words'):''}</div>`,cols=sw(INKS.slice(0,5),m.color,'mcol',6,{mix:1});
-  if(ph)return{P:`<div class="hd" ${m.text?'data-ld="msg" data-on':''}><span class="pk"><h1 style="font-size:26px">Piped Message</h1>${ic('down',22)}<select data-kind aria-label="Kind of Writing">${KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select></span></div>${ty}<div style="padding:12px 4px 12px">${letters(3,'10px 12px')}</div><div style="padding:0 4px 2px">${cols}</div>${lk('deep:write:piped message','Size and More')}`};
+  if(ph)return{P:`<div class="hd" ${m.text?'data-ld="msg" data-on':''}><span class="pk"><h1 style="font-size:26px">Piped Message</h1>${ic('down',22)}<select data-kind aria-label="Kind of Writing">${KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select></span></div>${ty}<div style="padding:12px 4px 12px">${cols}</div><div style="padding:0 4px 6px">${letters(3,'10px 12px')}</div>${lk('deep:write:piped message','Size and More')}`};
   return{L:`<h1>Writing</h1><p>What should it say?</p><div style="display:grid;gap:28px;padding-top:32px">${KINDS.map(([k,a,s])=>lab('kind:'+k,a,k==='msg'&&m.text?'“'+esc(m.text)+'”':s,k==='msg'&&m.text?'msg':'',k==='msg')).join('')}</div>`,
    R:`<h1 ${m.text?'data-ld="msg" data-on':''}>Piped Message</h1><div style="padding:10px 0 20px">${ty}</div><div style="padding:0 4px">${letters(2,'12px 18px')}</div><div style="padding:8px 0 10px">${lk('deep:write:piped message','See All Lettering')}</div>${sl('ms','Size',+m.size||1,.4,1.8,.05,FM.ms)}<div style="padding:14px 4px 4px">${cols}</div>`}},
  5(){const nm=cust(),A=[['click:sendShopBtn','order','Order','Make It an Order','Size, colors and pieces come along'],['click:proofBtn','print','Proof','Print the Proof','One page, with a line to sign'],['click:photoBtn','photo','Picture','Save a Picture','To post or text']];
-  if(ph)return{P:`<h1 style="padding:6px 0 6px">Show It to ${esc(nm)}</h1><p>They turn the cake, then tap Approve or ask for a change.</p><div style="padding:16px 0 14px">${btn('click:reviewBtn',ic('send')+'Send Review Link','bt','style="width:100%;height:54px;font-size:18px"')}</div><div style="display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between">${A.map(([a,i,b])=>btn(a,ic(i,26)+b,'','style="display:flex;gap:8px;align-items:center;font-size:18px;font-weight:600;min-height:44px"')).join('')}</div><div class="hd" style="padding-top:4px">${lk('click:sumBtn','Servings and Details')}</div>`};
+  if(ph)return{P:`<h1 style="padding:6px 0 6px">Show It to ${esc(nm)}</h1><p>They turn it in 3D, then approve it.</p><div style="padding:12px 0 8px">${btn('click:reviewBtn',ic('send')+'Send Review Link','bt','style="width:100%;height:54px;font-size:18px"')}</div><div style="display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between">${A.map(([a,i,b])=>btn(a,ic(i,26)+b,'','style="display:flex;gap:8px;align-items:center;font-size:18px;font-weight:600;min-height:44px"')).join('')}</div><div>${lk('click:sumBtn','Servings and Details')}</div>`};
   return{L:`<div style="display:grid;gap:34px">${showTags().map(([a,b,k])=>lab('',a,b,k)).join('')}</div>`,R:`<h1>Show It to<br>${esc(nm)}</h1><p style="padding-top:10px">They see the cake in 3D, turn it around, then tap Approve or ask for a change.</p><div style="padding:24px 0 26px">${btn('click:reviewBtn',ic('send')+'Send Review Link','bt','style="height:56px;font-size:19px;padding:0 26px"')}</div><div style="display:grid;gap:22px">${A.map(([a,i,,b,s])=>btn(a,ic(i,28)+`<span class="lb"><b>${b}</b><span>${s}</span></span>`,'ic2')).join('')}</div><div style="padding-top:18px">${lk('click:sumBtn','Servings and Details')}</div>`}},
  menu(){const G=[['This Cake',[['click:saveBtn','Save'],['click:designsBtn','Cake Box'],['new','New Cake'],['click:themesBtn','Themes'],['deep:layers','Layers'],['click:sumBtn','Servings and Details']]],['Photos and Pieces',[['tool:refs','Inspiration Photos'],['deep:msg','Pictures and Toppers'],['click:topGalBtn','My Toppers'],['click:aiBtn','Cake From a Photo'],['deep:fx','Special Effects']]],['Look at It',[['views','Views and Zoom'],['view:spinBtn','Spin'],['view:sizeBtn','Show Sizes'],['view:center','Center the Cake'],['deep:scene','Light and Background']]],['Help',[['piper','Ask Piper, Our AI Helper'],['tour','Take the Tour'],['url:/help','Help'],['click:betaReport','Report a Problem']]]];
   const g=G.map(([t,a])=>`<div class="grp"><h2>${t}</h2>${a.map(([k,n])=>k.startsWith('url:')?`<a href="${k.slice(4)}">${n}</a>`:btn(k,n)).join('')}</div>`).join(''),b=`<div class="row" style="padding-top:14px;justify-content:flex-start;gap:24px;flex-wrap:wrap">${H.classList.contains('teaser')?'':'<a class="lk" style="text-decoration:none" href="/shop#orders">Orders</a>'}<a class="lk" style="text-decoration:none" href="/account">Account</a><a class="lk" style="text-decoration:none" href="/">Home</a>${lk('click:designsBtn','Back Up')}</div>`,f=`<div style="padding-bottom:14px">${find('nxTool',menuQ,'Find a tool')}<div id="nxRes" class="grp"></div></div>`;
@@ -7836,11 +7860,11 @@ const showTags=()=>{const d=D(),A=[],top=d.tiers.length-1;let best=null;d.tiers.
 const cur=()=>{if(mode==='menu'||mode==='jump'||mode==='views'||mode==='own')return mode;if(mode==='all'||mode==='deep')return mode;if(N.SELI)return mode==='more'?'more':'pick';if(num()&&step<3)return'num';if(mode==='start'&&step===0)return'start';return String(step)};
 // ---- draw
 const put=(e,h)=>{if(e.__h===h)return false;const st=e.scrollTop,k=e.__k;e.innerHTML=h;e.__h=h;e.scrollTop=k===e.__n?st:0;e.__k=e.__n;return true};
-function foot(c){const canNext=step<5;let h;if(ph){const w=innerWidth-40,dx=w/6;h=`<svg class="rl" width="${w}" height="16" aria-hidden="true"><path d="M0 13H${w}" stroke="#4b103d" stroke-width="1.3"/>${Array.from({length:37},(_,i)=>`<path d="M${i*w/36} 13v${i%6?-5:-12}" stroke="#4b103d" stroke-width="1.1" opacity="${i%6?.5:1}"/>`).join('')}<path d="M0 13H${dx*(step+1)}" stroke="#e5a72c" stroke-width="5"/></svg>`;
+function foot(c){const canNext=step<5;let h;if(ph){const w=innerWidth-40,dx=w/6;h=`<svg class="rl" width="${w}" height="16" aria-hidden="true"><path d="M0 13H${w}" stroke="#2a1c1e" stroke-width="1.3"/>${Array.from({length:37},(_,i)=>`<path d="M${i*w/36} 13v${i%6?-5:-12}" stroke="#2a1c1e" stroke-width="1.1" opacity="${i%6?.5:1}"/>`).join('')}<path d="M0 13H${dx*(step+1)}" stroke="#96505e" stroke-width="4"/></svg>`;
   const back=['all','deep','menu','views','own','more'].includes(c),b=c==='pick'?btn('done','Done','bt','id="nxNext"'):back?btn('back',c==='more'?'Done':'Back to Cake','bt','id="nxNext"'):canNext?btn('go:'+(step+1),step===4?'Next: Show':'Next: '+STEPS[step+1],'bt','id="nxNext"'):btn('click:reviewBtn','Show Customer','bt','id="nxNext"');
   h+=`<div class="row"><button type="button" id="nxCur" data-a="jump" aria-label="${STEPS[step]}. Jump to Any Step" aria-expanded="${c==='jump'}">${STEPS[step]}${ic(c==='jump'?'down':'up',20)}</button>${b}</div>`}
- else{const w=F.clientWidth-parseFloat(getComputedStyle(F).paddingLeft)*2,x0=w*.1,dx=w*.78/5;let t='';for(let i=-5;i<=47;i++){const X=x0+i*dx/8;if(X<0||X>w)continue;const g=i%8===0&&i<=40&&i>=0,m=i%4===0;t+=`<path d="M${X} 18v${g?-16:m?-9:-5}" stroke="#4b103d" stroke-width="${g&&i/8===step?4:1.2}" opacity="${g?1:.55}"/>`}
-  h=`<svg class="rl" width="${w}" height="22" aria-hidden="true"><path d="M0 18H${w}" stroke="#4b103d" stroke-width="1.3"/>${t}${step?`<path d="M${x0} 18H${x0+dx*step}" stroke="#e5a72c" stroke-width="4.5"/>`:''}</svg><div id="nxSteps">${STEPS.map((s,i)=>`<button type="button" data-a="go:${i}" class="${i===step?'cu':i===step+1?'nx1':''}" ${i===step?'aria-current="step"':''} ${i===step+1?'id="nxNext"':''} style="left:${x0+dx*i}px">${i===step+1?'Next: '+s:s}</button>`).join('')}</div>`}
+ else{const w=F.clientWidth-parseFloat(getComputedStyle(F).paddingLeft)*2,x0=w*.1,dx=w*.78/5;let t='';for(let i=-5;i<=47;i++){const X=x0+i*dx/8;if(X<0||X>w)continue;const g=i%8===0&&i<=40&&i>=0,m=i%4===0;t+=`<path d="M${X} 18v${g?-16:m?-9:-5}" stroke="#2a1c1e" stroke-width="${g&&i/8===step?4:1.2}" opacity="${g?1:.55}"/>`}
+  h=`<svg class="rl" width="${w}" height="22" aria-hidden="true"><path d="M0 18H${w}" stroke="#2a1c1e" stroke-width="1.3"/>${t}${step?`<path d="M${x0} 18H${x0+dx*step}" stroke="#96505e" stroke-width="4.5"/>`:''}</svg><div id="nxSteps">${STEPS.map((s,i)=>`<button type="button" data-a="go:${i}" class="${i===step?'cu':i===step+1?'nx1':''}" ${i===step?'aria-current="step"':''} ${i===step+1?'id="nxNext"':''} style="left:${x0+dx*i}px">${i===step+1?'Next: '+s:s}</button>`).join('')}</div>`}
  F.__n='f';put(F,h)}
 let lastPan=0,lastIns='';
 function draw(){dirty=false;if(!on||!N||drag)return;if(H.classList.contains('sk')){/* Sketch fills the screen with its own buttons */window.__nxInsets=null;lastIns='';LN.innerHTML='';return}
@@ -7854,13 +7878,14 @@ function draw(){dirty=false;if(!on||!N||drag)return;if(H.classList.contains('sk'
  foot(c);const v=V[c]();const key=c+(c==='all'?cat+q:c==='deep'?deep:'');
  // never redraw a box someone is typing in
  const ae=document.activeElement,hold=ae&&ae.matches&&ae.matches('#nx input[type=search],#nxText,#nxNum');
- if(ph){P.__n=key;if(!(hold&&P.contains(ae)))put(P,v.P);let hgt;P.style.height='auto';const nat=P.scrollHeight;P.style.height='';const av=innerHeight-F.offsetHeight-56;hgt=c==='deep'?av*.62:v.tall?Math.min(nat,av*(c==='jump'?.66:.74)):Math.min(nat,av*.54);hgt=Math.round(hgt);if(hold&&P.contains(ae))hgt=lastPan||hgt;if(hgt!==lastPan){lastPan=hgt;H.style.setProperty('--pan',hgt+'px')}H.style.setProperty('--foot',F.offsetHeight+'px')}
+ if(ph){P.__n=key;if(!(hold&&P.contains(ae)))put(P,v.P);let hgt;P.style.height='auto';const nat=P.scrollHeight;P.style.height='';const av=innerHeight-F.offsetHeight-56;hgt=c==='deep'?av*.62:v.tall?Math.min(nat,av*(c==='jump'?.66:.74)):Math.min(nat,av*.58);hgt=Math.round(hgt);if(hold&&P.contains(ae))hgt=lastPan||hgt;if(hgt!==lastPan){lastPan=hgt;H.style.setProperty('--pan',hgt+'px')}more();H.style.setProperty('--foot',F.offsetHeight+'px')}
  else{const W=innerWidth,lw=Math.round(Math.max(200,Math.min(300,W*.2))),rw=Math.round(Math.max(270,Math.min(330,W*.235)));H.style.setProperty('--lw',lw+'px');H.style.setProperty('--rw',(v.wide?Math.min(480,Math.max(rw,Math.round(W*.36))):c==='deep'?Math.max(rw,370):rw)+'px');L.__n=R.__n=key;if(!(hold&&L.contains(ae)))put(L,v.L||'');if(!(hold&&R.contains(ae)))put(R,v.R||'');L.hidden=!v.L}
  const tags=ph&&c==='5'?showTags().slice(0,4):[];put(TG,tags.map((t,i)=>`<div class="${['tl9','tr','bl','br'][i]}" data-tag="${t[2]}"><b>${t[0]}</b><span>${esc(t[1])}</span></div>`).join(''));
- const look=Q('#view .dcb-lookbar')?52:0,ins=ph?{top:(c==='start'?56:tags.length?72:14)+look,bottom:tags.length>2?66:c==='start'?22:12,left:20,right:20}:{top:92+look,bottom:24,left:(v.L?Math.round(parseFloat(H.style.getPropertyValue('--lw'))):0)+(v.L?120:70),right:parseFloat(H.style.getPropertyValue('--rw'))+(innerWidth>1180?110:70)};
+ const look=Q('#view .dcb-lookbar')?52:0,ins=ph?{top:(c==='start'?56:tags.length?46:14)+look,bottom:tags.length>2?44:c==='start'?22:12,left:20,right:20}:{top:92+look,bottom:24,left:(v.L?Math.round(parseFloat(H.style.getPropertyValue('--lw'))):0)+(v.L?120:70),right:parseFloat(H.style.getPropertyValue('--rw'))+(innerWidth>1180?110:70)};
  window.__nxInsets=ins;const is=JSON.stringify([ins,lastPan,innerWidth,innerHeight]);if(is!==lastIns){lastIns=is;clearTimeout(refT);refT=setTimeout(refit,60)}
  if(ph){const m=Q('main').getBoundingClientRect();Object.assign(TG.style,{left:'20px',right:'20px',top:m.top+4+look+'px',bottom:innerHeight-m.bottom+6+'px'})}
  LD=[...QA('#nx [data-ld]'),...QA('#nxTags [data-tag]')];lines=true;window.__nxFrame()}
+const more=()=>P.classList.toggle('nxmore',ph&&P.scrollHeight-P.scrollTop-P.clientHeight>10);
 let refT=0,lines=true;const refit=()=>{try{N.resize();window.__refitAuto()}catch(e){}lines=true};
 const ask=()=>{if(dirty)return;dirty=true;requestAnimationFrame(draw)};
 // ---- lines from the words to the cake
@@ -7892,7 +7917,7 @@ window.__tray=n=>{if(!on)return oT&&oT(n);if(N&&N.SELI&&noTray<performance.now()
 window.__trayPhone=()=>on||!!(oP&&oP());window.__trayClose=()=>on?(mode='',ask()):oC&&oC();
 window.__nxDraw=()=>{lines=true;selC={};decC={};ask()};window.__nxOn=()=>on;
 window.__nxGo=(i,m)=>{step=i;mode=m||'';if(N.SELI)N.nudge('close');if(m==='start'&&!fresh())mode='';ask()};
-window.__nxBg=(x,w,h)=>{if(!on||shoot)return false;const b=N?N.view.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},k=w/(b.width||1),W=innerWidth*k,HH=innerHeight*k;x.save();x.translate(-b.left*k,-b.top*k);x.translate(W*.5,HH*.34);x.scale(W*.9,HH*.7);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#fffdf9');g.addColorStop(.55,'#fdf5ec');g.addColorStop(1,'#f7e8da');x.fillStyle=g;x.fillRect(-3,-3,6,6);x.restore();return true};
+window.__nxBg=(x,w,h)=>{if(!on||shoot)return false;const b=N?N.view.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},k=w/(b.width||1),W=innerWidth*k,HH=innerHeight*k;x.save();x.translate(-b.left*k,-b.top*k);x.translate(W*.5,HH*.34);x.scale(W*.9,HH*.7);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#f0ece9');g.addColorStop(.55,'#f8f5f2');g.addColorStop(1,'#fefcfb');x.fillStyle=g;x.fillRect(-3,-3,6,6);x.restore();return true};
 let shoot=false;const oldScene=f=>{shoot=true;try{N.makeBackground();f()}finally{shoot=false;N.makeBackground();lines=true}};
 // ---- what every button does
 const tset=(k,v)=>N.commit(d=>{const t=d.tiers[N.sel];if(v===undefined)delete t[k];else t[k]=v});
@@ -7947,7 +7972,7 @@ function fitMode(){const ok=!H.matches('.client,.viewer,.no3d'),p=ok&&PHQ.matche
 [PHQ,PCQ].forEach(m=>m.addEventListener('change',fitMode));let wt=0;addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(()=>{if(on){lastPan=0;F.__h=null;ask()}},80)});
 let hc='',skOn=false;new MutationObserver(()=>{const k=H.classList.contains('sk');if(k!==skOn){skOn=k;ask();if(k)setTimeout(refit,120)}const c=['client','viewer','no3d'].map(x=>H.classList.contains(x)).join();if(c!==hc){hc=c;fitMode()}}).observe(H,{attributes:true,attributeFilter:['class']});
 const sv=Q('#saveState');if(sv)new MutationObserver(()=>{E('nxSaved').textContent=sv.textContent}).observe(sv,{childList:true,characterData:true,subtree:true});
-P.addEventListener('scroll',()=>lines=true,{passive:true});L.addEventListener('scroll',()=>lines=true,{passive:true});R.addEventListener('scroll',()=>lines=true,{passive:true});
+P.addEventListener('scroll',()=>{lines=true;more()},{passive:true});L.addEventListener('scroll',()=>lines=true,{passive:true});R.addEventListener('scroll',()=>lines=true,{passive:true});
 fitMode();const wait=setInterval(()=>{if(!window.__nx)return;clearInterval(wait);N=window.__nx;fitMode();[300,1200,3000].forEach(t=>setTimeout(()=>{lastIns='';ask()},t));document.fonts&&document.fonts.ready.then(()=>{lastPan=0;ask()})},30);
 })();
 </script>
