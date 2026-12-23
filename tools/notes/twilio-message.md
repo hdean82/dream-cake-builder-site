@@ -1,4 +1,4 @@
-# Message for Twilio (written Dec 23, not sent; the owner sends it)
+# Message for Twilio (written Dec 23; HOLD: "I just got my EIN" is not true for Dream until the owner says which business owns it)
 
 Subject: Signing up as a reseller for small bakeries
 

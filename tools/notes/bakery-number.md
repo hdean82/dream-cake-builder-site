@@ -28,9 +28,9 @@ Owner approved the drawings and rules Dec 23. Drawings: `tools/sim/texts/number-
 
 ## Before it is real (ask first)
 - Not decided: who pays if a declined sign-up is sent again (Twilio may charge about $15).
-- Twilio must approve Dream itself as a reseller. The owner got an EIN on Dec 23 (never write the number anywhere), so the no-EIN question is gone. The message to send is tools/notes/twilio-message.md. From Twilio's own pages (read through search summaries on Dec 23, the owner sent the link; not the full pages):
+- Twilio must approve Dream itself as a reseller. The EIN letter the owner showed on Dec 23 is for a different LLC, not Dream. Asked which business owns Dream. Until answered, Dream has no EIN. Never write an EIN anywhere. The message to send is tools/notes/twilio-message.md. From Twilio's own pages (read through search summaries on Dec 23, the owner sent the link; not the full pages):
   - With an EIN: Low-Volume Standard sign-up. About $4.50 once, $15 review, $1.50 a month (pricing page, search summary). The legal name must match the IRS letter (CP 575 or 147C) exactly. A new EIN can fail at first: one page says wait a few weeks, an older one 30 to 90 days; Twilio support can check the IRS letter by hand, usually 5 to 7 business days.
-  - Sprinkle Me Silly probably cannot use the Sole Proprietor sign-up now. Depends on whose name the EIN is in: asked the owner Dec 23.
+  - If the owner gets an EIN as a sole owner, Sprinkle Me Silly probably cannot use the Sole Proprietor sign-up and would need the Low-Volume one.
   - Sole Proprietor: US or Canada, no EIN. Anyone with an EIN, and every LLC, must use the Standard or Low-Volume sign-up. There is a reseller (ISV) version of it.
   - Fees: $4 once, $15 once for the review, $2 a month. Whether the $15 is charged again after a decline is not stated.
   - One number and one campaign each, 1 text a second, about 1,000 a day to T-Mobile. Plenty for us.
