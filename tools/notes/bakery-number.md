@@ -10,18 +10,22 @@ Owner approved the drawings and rules Dec 23. Drawings: `tools/sim/texts/number-
 - Past texts stay in Messages while they have an account. The $25 isn't returned. After the 30 days: new number, new review, another $25.
 - Check and Pay says: "Cancel anytime. We hold your number for 30 days, and you can take it with you." The cancel button shows the last day first. Tell them to take the old number off cards and their website.
 
-## Built so far (Dec 23)
-Database only: table `shop_number_signups` and `shop_number_act(p_action, p)`, plus `shop_private.number_tick` for the dates. Not tested yet. The table is empty and no screen uses it, so nobody sees anything. No row = feature hidden; test=false is refused.
-- States: start, code, review, texts, fix, ready, live, ending, late, held, gone.
-- Actions: numbers {area}, pay / resubmit {kind,first,last,bakery,cell,address,number,agree}, resend, on, off, cancel, keep, back, payfix, move. Practice buttons: p_yes, p_old, p_ok, p_no, p_late, p_time.
+## Built (Dec 23, LIVE in practice mode, Junie Marlowe Cakes only)
+- Database: table `shop_number_signups`, `shop_number_act(p_action, p)`, `shop_private.number_tick` for the dates. No row = feature hidden for that bakery; test=false is refused. The database decides, the screens only show the row.
+- Screens: shop.html, everything named NB or nb, on Email Templates (`tlSection`, `nbCard`, `vNumber`, `nbBody`). Styles at the end of assets/dcb-orders.css.
+- States: start, code, review, texts, fix, ready, live, ending, late, held, gone. Actions: numbers, pay, resubmit, resend, on, off, cancel, keep, back, payfix, move, look (only moves the dates along). Practice buttons: p_yes, p_old, p_ok, p_no, p_late, p_time.
+- Fixed while testing: fixing a payment no longer turns texts back on when the artist had them off; Off works while a payment is late; in practice the month rolls on by itself.
+- Rules in the words: bringing a number back in the 30 days costs one month, no $25. Texts off still costs $9 a month, and the page says so. Canceling while a payment is late ends it that day.
+- Tests: tools/sim/texts/number.js (phone and computer, DARK=1 for dark mode), screens.js, sender.mjs. 40 database checks passed. Walked through live as Junie: buy, declined, approved, on, off, payment failed, cancel, taking it, held, given up. The order form box went on and off with the texts. No text sent, nothing charged.
+- Junie is back at the first screen, and her practice texts are off until she goes through the steps again. Sign in as her with Email Me a Code; the code goes to hello@.
 
 ## Next
-1. Test every action in the database.
-2. Screens in shop.html, on Email Templates by `tlSection()`: load the row in `tlLoad` (its own catch), a card when there is a row, the steps, waiting, declined, manage and cancel. Styles in assets/dcb-orders.css, starting with `#ov`; raise its ?v.
-3. Test phone and computer; add to tools/sim/texts. Existing texting tests must stay OK.
-4. Add Junie's row (test true). Junie's old practice line in shop_text_lines is still ON: set it to off first so the walk-through starts clean. Walk through live, show the owner pictures.
+1. The owner looks and says what to change.
+2. The owner sends tools/notes/twilio-message.md and answers who pays for a second try. Then put that price on the One Thing to Fix page (now it says nothing about cost).
+3. No help.json answer yet: add it when it is real.
+- Seen, not changed: on phones the Dream Cake Builder name breaks into three lines when Back, the message count and the bell all show.
 
 ## Before it is real (ask first)
 - Not decided: who pays if a declined sign-up is sent again (Twilio may charge about $15).
-- Twilio must approve Dream itself as a reseller. Not confirmed whether that works without an EIN. Write the owner a message to send Twilio, and ask it too how a number is moved away. twilio.com is blocked in this environment.
+- Twilio must approve Dream itself as a reseller. Not confirmed whether that works without an EIN. The message to send is tools/notes/twilio-message.md. From Twilio's own pages (a web search, Dec 23): a Sole Proprietor sign-up is only for people with no EIN, and gets one number; an LLC can't use it; a reseller makes its own business profile first. Nothing found says if the reseller needs an EIN. A number has to stay active while it moves. twilio.com is blocked in this environment.
 - Connect Stripe and Twilio, the emails, and a daily run of number_tick. Deleting an account deletes the sign-up row, so the 30-day hold and giving up the number must be handled before that.
