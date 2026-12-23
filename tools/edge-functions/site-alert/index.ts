@@ -4,6 +4,7 @@
 //  - POST {mode:"daily"} once a morning: only emails when there's a NEW problem to look at.
 // The same problem is never emailed twice in a row: urgent ones at most every 12 hours, daily ones at most once a week.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { dcbGap, dcbLines, dcbMail, dcbP } from "../_shared/dcb.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const SB = Deno.env.get("SUPABASE_URL")!, SITE = "https://www.dreamcakebuilder.com", TO = "support@dreamcakebuilder.com";
@@ -67,10 +68,9 @@ Deno.serve(async (req) => {
   const send = all.filter((x) => keys.includes(x.key));
   if (!send.length) return Response.json({ ok: true, sent: 0, known: all.length });
   const subject = isUrgent ? `🚨 Needs your help now: ${send[0].title}${send.length > 1 ? ` (+${send.length - 1} more)` : ""}` : `Dream Cake Builder: ${send.length} new thing${send.length === 1 ? "" : "s"} to check`;
-  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="text-align:center;margin:0 0 14px"><a href="https://www.dreamcakebuilder.com"><img src="https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png" width="200" alt="Dream Cake Builder" style="display:inline-block;width:200px;max-width:70%;height:auto;border:0"></a></div><div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55">
-<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:${isUrgent ? "#b3261e" : "#c12c7e"};margin-bottom:10px">${isUrgent ? "Something Needs Your Help" : "New Things to Check"}</div>
-${send.map((x) => `<div style="border-top:1px solid #eed3e3;padding:10px 0"><b>${esc(x.title)}</b><br>${esc(x.detail)}<br><span style="color:#79536e;font-size:13.5px">What to do: ${esc(x.fix)}</span></div>`).join("")}
-<p style="margin:12px 0 0;color:#79536e;font-size:12.5px">You'll only hear about this problem again if it's still happening ${isUrgent ? "12 hours" : "a week"} from now.</p></div></body></html>`;
+  const html = dcbMail({ pre: send[0].title, title: isUrgent ? "Something Needs Your Help" : "New Things to Check",
+    body: dcbGap(4) + dcbLines(send.map((x) => ({ main: `<b>${esc(x.title)}</b><br>${esc(x.detail)}`, sub: `What to do: ${esc(x.fix)}` }))) +
+      dcbP(`You'll only hear about this problem again if it's still happening ${isUrgent ? "12 hours" : "a week"} from now.`, "mut"), help: false });
   const text = send.map((x) => `${x.title}\n${x.detail}\nWhat to do: ${x.fix}`).join("\n\n");
   await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
     headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" },

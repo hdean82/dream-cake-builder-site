@@ -4,7 +4,7 @@
 // The browser then checks the code with Supabase Auth itself (POST /auth/v1/verify {type:"email", email, token}).
 // Limits: 3 emails per address per 15 minutes, 10 per visitor per hour.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { dcbBox, dcbMail } from "../_shared/dcb.ts";
+import { dcbBox, dcbLead, dcbMail, dcbP, SANS, VIO } from "../_shared/dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -43,13 +43,13 @@ Deno.serve(async (req) => {
   const code = String(p.email_otp), link = String(p.action_link || "");
   const html = dcbMail({
     pre: `Your Dream Cake Builder sign-in code is ${code}.`,
-    kicker: "Your Ideas Are Calling.",
     title: "Your Sign-In Code",
-    body: `<p style="margin:0 0 6px">Type this code on the sign-in page. It works once and expires soon.</p>
-<div style="margin:16px 0 4px;padding:16px;border:1px solid #eed3e3;border-radius:10px;background:#fff4ed;text-align:center;font-size:34px;line-height:1.1;letter-spacing:8px;font-weight:bold;color:#4b103d;font-family:'Courier New',monospace">${code}</div>
-<p style="margin:14px 0 0">On this same device? You can tap the button instead.</p>`,
+    body: dcbLead("Type this code on the sign-in page. It works once and expires soon.") +
+      `<div class="vi" style="font-family:${SANS};font-size:${code.length > 6 ? 50 : 62}px;line-height:1.05;letter-spacing:.1em;font-weight:600;color:${VIO};padding:0 0 28px">${code}</div>` +
+      (link ? dcbP("On this same device? You can tap the button instead.") : ""),
     button: link ? ["Sign Me In", link] : undefined,
     after: dcbBox("Didn't ask for this? You can ignore this email. Never share this code with anyone, including someone saying they're from Dream Cake Builder."),
+    foot: "Questions? Reply to this email.",
   });
   const text = `Your Dream Cake Builder sign-in code: ${code}\n\nType it on the sign-in page. It works once and expires soon.${link ? `\n\nOr sign in on this device: ${link}` : ""}\n\nDidn't ask for this? You can ignore this email. Never share this code with anyone.`;
   const r = await fetch("https://api.resend.com/emails", {

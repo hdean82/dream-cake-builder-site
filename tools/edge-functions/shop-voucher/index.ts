@@ -9,6 +9,7 @@
 // its Gift Vouchers list. Emails: the gift goes to the recipient (if given), a receipt to the buyer, and a note to the artist.
 import Stripe from "npm:stripe@22.6.0";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { dcbLead, dcbMail, dcbP } from "../_shared/dcb.ts";
 
 const SITES = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
 const env = (k: string) => Deno.env.get(k) || "";
@@ -114,7 +115,8 @@ async function record(s: any, biz: any, live: boolean) {
     }
     const to = EMAIL.test(st.email || "") ? st.email : EMAIL.test(biz.email || "") ? biz.email : "";
     if (to && st.alerts !== false) {
-      const html = wrap(accent, `<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:${accent};margin-bottom:10px">🎁 A gift voucher was bought</div><p style="margin:0 0 10px"><b>${esc(row.buyer_name || "A customer")}</b> bought a <b>${amt}</b> voucher (${esc(row.code)})${who ? ` for <b>${esc(who)}</b>` : ""}.</p><p style="margin:0;color:#79536e;font-size:14px">It's paid to your Stripe account and will show in Orders under Money &gt; Gift Vouchers the next time you open it.</p>`, "Dream Cake Builder");
+      const html = dcbMail({ pre: `${row.buyer_name || "A customer"} bought a ${amt} gift voucher.`, title: "A Gift Voucher Was Bought", body: dcbLead(`<b>${esc(row.buyer_name || "A customer")}</b> bought a <b>${amt}</b> voucher (${esc(row.code)})${who ? ` for <b>${esc(who)}</b>` : ""}.`) +
+        dcbP("It's paid to your Stripe account and will show in Orders under Money &gt; Gift Vouchers the next time you open it.", "mut"), help: false, foot: "Turn these emails off in Orders, under Business Settings, Notifications." });
       await sendMail(to, `${row.buyer_name || "A customer"} bought a ${amt} gift voucher`, html, `${row.buyer_name || "A customer"} bought a ${amt} gift voucher (${row.code}).`, "", "Dream Cake Builder <hello@dreamcakebuilder.com>", `voucher-alert/${s.id}`);
     }
     if (emailed) await admin.from("shop_voucher_sales").update({ emailed_at: new Date().toISOString() }).eq("id", row.id);

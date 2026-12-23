@@ -3,6 +3,7 @@
 // POST {email} with x-cron-secret (called by a database trigger)  -> sends the welcome email
 // POST ?u=<email>&t=<token>  (one-click unsubscribe / leave-list.html) -> removes the email from the list
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { dcbBeside, dcbBtn, dcbGap, dcbH2, dcbLead, dcbLines, dcbP, dcbShell, dcbTitle, MUT } from "../_shared/dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const FN = Deno.env.get("SUPABASE_URL") + "/functions/v1/launch-welcome";
@@ -15,26 +16,16 @@ async function token(email: string) {
 }
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type" } });
 
-// The new look (Violet and Timeless, Dec 23): white, violet, titles left. No Studio words or pictures while it is held back.
-function welcomeHtml(unsub: string) {
-  const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif", SANS = "'Source Sans 3','Segoe UI',Helvetica,Arial,sans-serif";
-  const a = (href: string, t: string) => `<a href="${href}" style="color:#6d4bb5">${t}</a>`;
-  const item = (t: string, d: string) => `<tr><td style="padding:13px 0;border-top:1px solid #e9e5ee;font-size:17px;line-height:1.5;color:#625c6b"><b style="color:#221d29">${t}</b><br>${d}</td></tr>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="supported-color-schemes" content="light"><style>:root{color-scheme:only light;supported-color-schemes:light}</style></head>
-<body bgcolor="#ffffff" style="margin:0;background:#ffffff;font-family:${SANS};color:#221d29">
-<div style="display:none;max-height:0;overflow:hidden">Thanks for joining our email news. Here is what Dream Cake Builder does.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff"><tr><td align="center" style="padding:28px 20px 40px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;text-align:left">
-<tr><td style="padding:0 0 22px;font-family:${SERIF};font-size:21px"><a href="${SITE}" style="color:#221d29;text-decoration:none">Dream Cake Builder</a></td></tr>
-<tr><td><img src="${SITE}/assets/home-next/share.jpg" width="560" alt="Dream Cake Builder: cake orders, quotes and books in one place" style="width:100%;height:auto;border:0;border-radius:6px;display:block"></td></tr>
-<tr><td style="padding:28px 0 0"><h1 style="margin:0;font-family:${SERIF};font-size:34px;line-height:1.15;font-weight:500">You&rsquo;re on the List</h1></td></tr>
-<tr><td style="padding:12px 0 22px;font-size:18px;line-height:1.55;color:#625c6b">Thank you for joining our email news. Dream Cake Builder is made by a cake artist, for cake artists. It keeps your whole order in one place, from the first message to pickup.</td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${item("Take requests", "Your order form asks the date, size, flavors and allergies.")}${item("Send quotes", "They sign and pay from their phone, with no account.")}${item("Know your profit", "Every order keeps its own costs.")}</table></td></tr>
-<tr><td style="padding:22px 0 6px;border-top:1px solid #e9e5ee"><a href="${SITE}/beta#apply" style="display:inline-block;background:#6d4bb5;color:#ffffff;text-decoration:none;padding:14px 26px;border-radius:6px;font-weight:600;font-size:17px">Start Free Trial</a></td></tr>
-<tr><td style="padding:6px 0 30px;font-size:16px;line-height:1.5;color:#625c6b">Free for 14 days, no card needed.</td></tr>
-<tr><td style="padding:18px 0 0;border-top:1px solid #e9e5ee;font-size:15px;line-height:1.6;color:#625c6b">You&rsquo;re getting this because you joined the email news at Dream Cake Builder. ${a(unsub, "Leave the list")} any time.<br>${a("https://www.instagram.com/dreamcakebuilder/", "Instagram")} &nbsp; ${a("https://www.facebook.com/Dreamcakebuilder", "Facebook")}<br>Dream Cake Builder, 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</td></tr>
-</table></td></tr></table></body></html>`;
-}
+// Same look as every email of ours: _shared/dcb.ts (The First Day). No Studio words or pictures while it is held back.
+const welcomeHtml = (unsub: string) => dcbShell(dcbTitle("You're on the List") +
+  dcbLead("Thank you for joining our email news. Dream Cake Builder is made by a cake artist, for cake artists. It keeps your whole order in one place, from the first message to pickup.") +
+  dcbBtn(`${SITE}/beta#apply`, "Start Free Trial") + dcbGap(12) + dcbP("Free for 14 days, no card needed.", "mut", "margin-bottom:34px") +
+  dcbBeside(dcbH2("What It Does for You", "padding-bottom:20px") + dcbLines([
+    { main: "<b>Take requests</b>", sub: "Your order form asks the date, size, flavors and allergies." },
+    { main: "<b>Send quotes</b>", sub: "They sign and pay from their phone, with no account." },
+    { main: "<b>Know your profit</b>", sub: "Every order keeps its own costs." }])),
+  { pre: "Thanks for joining our email news. Here is what Dream Cake Builder does.", title: "You're on the List",
+    foot: `You're getting this because you joined the email news at Dream Cake Builder. <a href="${unsub.replace(/&/g, "&amp;")}" class="mut" style="color:${MUT};text-decoration:underline">Leave the list</a> any time.` });
 const welcomeText = (unsub: string) => `You're on the List
 
 Thank you for joining our email news. Dream Cake Builder is made by a cake artist, for cake artists. It keeps your whole order in one place, from the first message to pickup.

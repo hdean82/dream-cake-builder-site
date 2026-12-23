@@ -3,7 +3,7 @@
 //  POST {kind:"contact_thanks", id}  someone used the contact form: let them know we got it
 // Needs the x-cron-secret header. Each email goes out once (idempotency key).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { dcbBox, dcbMail } from "./dcb.ts";
+import { dcbGap, dcbLead, dcbMail, dcbP, dcbQuote } from "../_shared/dcb.ts";
 const SITE = "https://www.dreamcakebuilder.com";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -34,11 +34,10 @@ Deno.serve(async (req) => {
     const quote = esc(String(m.message || "").slice(0, 600)) + (String(m.message || "").length > 600 ? "…" : "");
     const html = dcbMail({
       pre: "We got your message and will reply soon.",
-      kicker: "Message Received", title: `Thanks for Reaching Out, ${f}`,
-      body: `<p style="margin:0 0 12px">Your message made it to our team. A real person reads every one, and we usually reply within one business day.</p>
-<p style="margin:0">Need to add something? Just reply to this email and it comes straight to us.</p>`,
-      after: dcbBox(`<b>${esc(m.topic || "Your message")}</b><br><span style="white-space:pre-wrap">${quote}</span>`),
-      foot: "Dream Cake Builder · You're getting this because you used our contact form",
+      title: `Thanks for Reaching Out, ${f}`,
+      body: dcbLead("Your message made it to our team. A real person reads every one, and we usually reply within one business day.") + dcbP("Need to add something? Just reply to this email and it comes straight to us.", "mut"),
+      after: dcbGap(14) + dcbP(`<b>${esc(m.topic || "Your message")}</b>`, "ink", "margin-bottom:8px") + dcbQuote(quote),
+      foot: "You're getting this because you used our contact form.",
     });
     const text = `Thanks for reaching out, ${f}!\n\nYour message made it to our team. A real person reads every one, and we usually reply within one business day. Need to add something? Just reply to this email.\n\nYour message (${m.topic}):\n${String(m.message || "").slice(0, 600)}`;
     return Response.json({ ok: await send(m.email, "We got your message 💌", html, text, "contact-thanks/" + id) });

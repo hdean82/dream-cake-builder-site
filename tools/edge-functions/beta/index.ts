@@ -4,7 +4,7 @@
 //           setup = choose a password the first time they open their invite link (only while their account has none)
 // Admin:    admin_*                    (signed in as a site admin)
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { dcbShell, dcbFirst } from "./dcb.ts";
+import { dcbBtn, dcbBeside, dcbBox, dcbFirst, dcbGap, dcbH2, dcbLead, dcbMail, dcbP, dcbQuote, dcbRows, dcbShell, dcbSteps, dcbTitle } from "../_shared/dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -24,15 +24,13 @@ const Q = {
   time: ["About 15 minutes", "About 30 minutes", "An hour or more"],
 };
 const QL: Record<string, string> = { place: "Where", tech: "With apps", orders: "Takes orders by", wants: "Wants most", show: "Shows designs with", volume: "Cakes a month", time: "Feedback time a week", app: "Other app" };
-// What we'd love beta artists to try (same list as the beta page).
+// The welcome email's five steps (the owner approved these words with the look, Dec 23).
 const TESTS: [string, string][] = [
-  ["Bring what you already have", "Import your customers, past orders, menu and recipes from a spreadsheet. You can undo it."],
-  ["Take a cake request", "Share your order form link or put it on your website, then send a test request."],
-  ["Turn it into a quote and an order", "Add the cake, flavors and price, then save it as an order."],
-  ["Send the quote or invoice link", "See what your client sees. If you connect Square or Stripe, try a small payment."],
-  ["Run a busy week", "Use the Calendar and the Bake Sheet to plan baking and pickups."],
-  ["Try every device you use", "Phone, tablet and computer. Tell us where it feels slow or cramped."],
-  ["Tell us what's missing", "Anything you still do on paper or in another app is worth a report."],
+  ["Bring What You Already Have", "Import your customers, past orders, menu and recipes from a spreadsheet. You can undo it."],
+  ["Take a Cake Request", "Share your order form link, then send a test request."],
+  ["Turn It Into a Quote and an Order", "Add the cake, flavors and price, then save it as an order."],
+  ["Send the Quote Link", "See what your client sees."],
+  ["Run a Busy Week", "Use the Calendar and the Bake Sheet to plan baking and pickups."],
 ];
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
@@ -66,33 +64,26 @@ async function mail(to: string[], subject: string, html: string, text: string, r
   return !!(r && r.ok);
 }
 const log = (tester_id: number | null, kind: string, detail = "", report_id: number | null = null) => admin.from("beta_activity").insert({ tester_id, kind, detail: detail.slice(0, 500), report_id });
-const table = (rows: [string, string][]) => `<table style="font-size:15px">${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#8a6a80;vertical-align:top">${k}</td><td style="padding:4px 0">${v}</td></tr>`).join("")}</table>`;
-const LIGHT = `<head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head>`;
-// Same look as every Dream email (_shared/dcb.ts: pink sprinkle header with the mascot, frosting drips, sprinkle footer).
-const shell = (inner: string) => dcbShell(inner.replace(/<td style="padding:/g, '<td bgcolor="#fffaf9" style="background:#fffaf9;padding:'));
-const btn = (href: string, label: string) => `<a href="${href}" style="display:inline-block;background:#c12c7e;color:#fff;text-decoration:none;padding:13px 24px;border-radius:10px;font-weight:600;font-size:15px">${label}</a>`;
-const row = (h: string, pad = "10px 28px 0") => `<tr><td style="padding:${pad};font-size:15.5px;line-height:1.65;color:#79536e">${h}</td></tr>`;
+// Same look as every email of ours: _shared/dcb.ts (The First Day).
+const JUST_REPLY = "Questions? Just reply to this email.";
 
 function inviteEmail(name: string, code: string, trial = false) {
   const link = `${SITE}/beta?code=${code}`, f = first(name);
-  const tests = `<ol style="margin:6px 0 0;padding-left:22px">${TESTS.map(([a, b]) => `<li style="margin:0 0 6px"><b>${esc(a)}.</b> ${esc(b)}</li>`).join("")}</ol>`;
   const open = trial
-    ? "<b>Your 14 days free start now.</b> No card needed. Use everything: orders and quotes, your calendar, recipes, Bakery Books and your own website. We'll email you before day 14 so you can pick a plan."
+    ? "<b>Your 14 days free start now.</b> No card needed. Use everything: orders and quotes, your calendar, recipes, Bakery Books and your own website."
     : "<b>You have free access to everything:</b> orders and quotes, your calendar, recipes, Bakery Books and your own website.";
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 30px/1.16 Fraunces,Georgia,serif">${f ? `Welcome, ${esc(f)}!` : "Welcome to Dream Cake Builder!"}</h1></td></tr>
-${row(open)}
-<tr><td style="padding:16px 24px 6px">${btn(link, "Create Your Password")}</td></tr>
-${row("That button takes you to choose a password for your Dream Cake Builder account (it uses this email address). Once it's set, you're signed in and can open Orders right away. Next time, sign in from the Account page with your email and password.")}
-${row(`<b style="color:#4b103d;font-size:17px">Good First Things to Try</b>${tests}`, "16px 24px 0")}
-${row("We're always improving. <b>Give Feedback</b> is in the menu, so tell us what works and what doesn't. We read everything. While you're getting started, keep your own copy of important order details.")}
-<tr><td style="padding:16px 24px 20px;font-size:12px;color:#8a6a80">This link is just for you, so please don't share it. Questions? Reply to this email.</td></tr>`);
-  const text = `${f ? `Welcome, ${f}!` : "Welcome!"}\n\n${open.replace(/<[^>]+>/g, "")}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nGive Feedback is in the menu. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
+  const later = trial ? "We'll email you before day 14 so you can pick a plan." : "";
+  const html = dcbShell(dcbTitle(f ? `Welcome, ${f}` : "Welcome to Dream Cake Builder") + dcbLead(open) + dcbBtn(link, "Create Your Password") + dcbGap(14) +
+    dcbP("That button takes you to choose a password for this email address. Then you're signed in and can open Orders right away. Next time, sign in from the Account page.", "mut", "max-width:560px;margin-bottom:34px") +
+    dcbBeside(dcbH2("Good First Things to Try", "padding-bottom:22px") + dcbSteps(TESTS), 272) +
+    dcbBox(`${later ? later + " " : ""}Give Feedback is in the menu, and we read everything. While you're getting started, keep your own copy of important order details.`),
+    { pre: trial ? "No card needed. Create your password and open Orders." : "Create your password and open Orders.", title: "Welcome to Dream Cake Builder", studio: true, foot: "This link is just for you, so please don't share it. Questions? Reply to this email." });
+  const text = `${f ? `Welcome, ${f}!` : "Welcome!"}\n\n${open.replace(/<[^>]+>/g, "")}${later ? " " + later : ""}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nGive Feedback is in the menu. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
   return { html, text };
 }
 function doneEmail(name: string, id: number, title: string, note: string) {
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">💗 Done${first(name) ? ", " + esc(first(name)) : ""}!</h1></td></tr>
-${row(`Your report <b>#${id}: ${esc(title)}</b> is completed.`)}${note ? row(`<b>From the team:</b> ${esc(note)}`) : ""}
-<tr><td style="padding:16px 24px 20px">${btn(SITE + "/beta-board", "See All Feedback")}</td></tr>`);
+  const html = dcbMail({ pre: "Your report is done.", title: `Done${first(name) ? ", " + first(name) : ""}`,
+    body: dcbLead(`Your report <b>#${id}: ${esc(title)}</b> is completed.`) + (note ? dcbP("From the team:", "mut", "margin-bottom:8px") + dcbQuote(esc(note)) : ""), button: ["See All Feedback", SITE + "/beta-board"], foot: JUST_REPLY });
   return { html, text: `Done! Your report #${id}: ${title} is completed.${note ? "\n\nFrom the team: " + note : ""}\n\nSee All Feedback: ${SITE}/beta-board` };
 }
 
@@ -120,15 +111,17 @@ async function inviteTester(email: string, nameIn: string, appId: number | null,
 // Trial reminders (hourly, from the database cron): 4 days left, 1 day left, and once after it ends.
 function trialEmail(name: string, kind: "d4" | "d1" | "end") {
   const f = first(name), link = SITE + "/pricing";
-  const nm = f ? `, ${esc(f)}` : "";
-  const head = kind === "end" ? `Your free 14 days ended${nm}` : kind === "d1" ? `1 day left${nm}` : `4 days left${nm}`;
-  const body = kind === "end"
-    ? `Your free trial has ended, so Orders is paused. We'll keep your cakes, orders and customers saved until ${keepUntil()}. After that we may remove them. Pick a plan before then and everything is right back, just as you left it.`
-    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.`;
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${head}</h1></td></tr>
-${row(body)}
-<tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
-${row("Not sure which plan fits? The pricing page shows what each one includes. Questions? Just reply to this email.", "10px 24px 22px")}`);
+  const nm = f ? `, ${f}` : "";
+  const head = kind === "end" ? `Your Free 14 Days Ended${nm}` : kind === "d1" ? `1 Day Left${nm}` : `4 Days Left${nm}`;
+  const lead = kind === "end"
+    ? `Your free trial has ended, so Orders is paused. We'll keep your cakes, orders and customers saved until ${keepUntil()}.`
+    : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses.`;
+  const more = kind === "end"
+    ? "After that we may remove them. Pick a plan before then and everything is right back, just as you left it."
+    : "Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.";
+  const body = `${lead} ${more}`;
+  const html = dcbShell(dcbBeside(dcbTitle(head) + dcbLead(lead) + dcbBtn(link, "Choose My Plan") + dcbGap(26) + dcbP(more) + dcbP("Not sure which plan fits? The pricing page shows what each one includes.", "mut", "margin:0")),
+    { pre: lead, title: head, foot: JUST_REPLY });
   return { html, text: `${head}\n\n${body}\n\nChoose your plan: ${link}\n\nQuestions? Just reply to this email.` };
 }
 // Saved work is kept for 30 days after a free trial or a paid plan ends (terms.html, privacy.html, help.json).
@@ -136,12 +129,9 @@ ${row("Not sure which plan fits? The pricing page shows what each one includes. 
 // must check that trial_mail holds an "end" or "plan-end:<subscription>" date at least 30 days old.
 const keepUntil = () => new Date(Date.now() + 30 * 86400000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
 function planEndEmail(name: string, until: string) {
-  const f = first(name), head = "Your plan has ended", link = SITE + "/pricing";
+  const f = first(name), head = "Your Plan Has Ended", link = SITE + "/pricing";
   const body = `Your Dream Cake Builder plan has ended${f ? `, ${f}` : ""}. We'll keep your cakes, orders and customers saved until ${until}. After that we may remove them. Pick a plan before then and everything comes right back.`;
-  const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${head}</h1></td></tr>
-${row(esc(body))}
-<tr><td style="padding:16px 24px 6px">${btn(link, "Choose My Plan")}</td></tr>
-${row("Want a copy of your work, or need more time? Just reply to this email.", "10px 24px 22px")}`);
+  const html = dcbMail({ pre: `Your work is saved until ${until}.`, title: head, body: dcbLead(esc(body)), button: ["Choose My Plan", link], after: dcbBox("Want a copy of your work, or need more time? Just reply to this email.") });
   return { html, text: `${head}\n\n${body}\n\nChoose your plan: ${link}\n\nWant a copy of your work, or need more time? Just reply to this email.` };
 }
 // A row for a paying artist who never had one. Its free days are already over: a row without trial_ends means free access for good.
@@ -303,7 +293,7 @@ Deno.serve(async req => {
           const a = await accountFor(had), link = a?.needs ? `${SITE}/beta?code=${had.code}` : `${SITE}/account`, label = a?.needs ? "Create Your Password" : "Sign In";
           const line = a?.needs ? "Your account is ready and waiting. Choose a password and you're in, piping bag in hand." : "Good news: you already have a Dream Cake Builder account with this email, so your cakes and orders are right where you left them. Sign in below, or tap Forgot Password on that page if it slipped your mind.";
           await log(had.id, "resent", "Asked to sign up again");
-          await mail([email], "Your Dream Cake Builder account", shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${first(had.name, email) ? `Welcome back, ${esc(first(had.name, email))}!` : "Welcome back!"}</h1></td></tr>${row(line)}<tr><td style="padding:16px 24px 22px">${btn(link, label)}</td></tr>`), `${line}\n\n${link}`, SUPPORT);
+          await mail([email], "Your Dream Cake Builder account", dcbMail({ pre: "Here is your way back in.", title: first(had.name, email) ? `Welcome Back, ${first(had.name, email)}` : "Welcome Back", body: dcbLead(line), button: [label, link], foot: JUST_REPLY }), `${line}\n\n${link}`, SUPPORT);
         }
       }
       return out(200, { ok: true });
@@ -312,7 +302,9 @@ Deno.serve(async req => {
     if (error) return out(500, { ok: false, error: "Your account couldn't be set up. Please email " + SUPPORT + "." });
     const extra = ansText(answers);
     await mail([SUPPORT], `New artist: ${name} (${business})`,
-      `<div style="font-family:Helvetica,Arial,sans-serif;color:#4b103d"><h2 style="font:600 20px Georgia,serif">New Artist on a Free Trial</h2>${table([["Name", esc(name)], ["Email", esc(email)], ["Business", esc(business)], ...(social ? [["Instagram or website", esc(social)] as [string, string]] : []), ...extra.map(([k, v]) => [k, esc(v)] as [string, string])])}<p style="color:#8a6a80;font-size:13px">Their 14 days started by themselves, so there's nothing to do. See everyone at ${SITE}/beta-admin.</p></div>`,
+      dcbMail({ pre: `${name} started 14 days free.`, title: "New Artist on a Free Trial",
+        body: dcbRows([["Name", esc(name)], ["Email", esc(email)], ["Business", esc(business)], ...(social ? [["Instagram or website", esc(social)] as [string, string]] : []), ...extra.map(([k, v]) => [k, esc(v)] as [string, string])]) +
+          dcbGap(22) + dcbP("Their 14 days started by themselves, so there's nothing to do.", "mut"), button: ["See Everyone", SITE + "/beta-admin"], help: false }),
       `New artist on a free trial\n\n${name} <${email}>\n${business}${social ? "\n" + social : ""}\n\nTheir 14 days started by themselves. See everyone at ${SITE}/beta-admin`, email, "beta-apply/" + r.id);
     // Open sign-up: everyone who applies gets in at once with 14 days free.
     const inv = await inviteTester(email, name, r.id, true, false);
@@ -385,7 +377,9 @@ Deno.serve(async req => {
     await log(t.id, "report", `Sent #${r.id}: ${title}`, r.id);
     const label = ({ bug: "problem", works: "what's working", idea: "idea", question: "question" } as Record<string, string>)[kind];
     await mail([SUPPORT], `Beta ${label} #${r.id}: ${title}`,
-      `<div style="font-family:Helvetica,Arial,sans-serif;color:#4b103d;line-height:1.55"><h2 style="font:600 20px Georgia,serif">Beta ${label} #${r.id}: ${esc(title)}</h2>${table([["From", `${esc(t.name || "")} &lt;${esc(t.email)}&gt;`], ["Where", esc(area)], ["Page", esc(page)], ["Device", esc(device)]])}<div style="margin-top:12px;padding:12px 14px;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;white-space:pre-wrap">${esc(what)}</div>${expected ? `<p><b>${kind === "bug" ? "They expected" : kind === "works" ? "Why it helps" : "What would help"}:</b> ${esc(expected)}</p>` : ""}<p style="color:#8a6a80;font-size:13px">Update its status at ${SITE}/beta-admin.</p></div>`,
+      dcbMail({ pre: title, title: `New ${kind === "works" ? "Note on What's Working" : label.replace(/^./, (c) => c.toUpperCase())}: ${title}`,
+        body: dcbQuote(esc(what)) + (expected ? dcbP(`<b>${kind === "bug" ? "They expected" : kind === "works" ? "Why it helps" : "What would help"}:</b> ${esc(expected)}`) : "") +
+          dcbRows([["Report", "#" + r.id], ["From", `${esc(t.name || "")} &lt;${esc(t.email)}&gt;`], ["Where", esc(area)], ["Page", esc(page)], ["Device", esc(device)]]) + dcbGap(22), button: ["Update Its Status", SITE + "/beta-admin"], help: false }),
       `Beta ${label} #${r.id}: ${title}\nFrom: ${t.name} <${t.email}>\nWhere: ${area}\nPage: ${page}\n\n${what}\n\nExpected: ${expected}`, t.email, "beta-report/" + r.id);
     return out(200, { ok: true, id: r.id });
   }

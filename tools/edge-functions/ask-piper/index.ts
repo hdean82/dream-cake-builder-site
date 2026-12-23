@@ -8,6 +8,7 @@
 // Each question is logged in public.piper_questions (admin read) so the help answers can grow where she had to say "I don't know".
 // Key: the Supabase secret ANTHROPIC_API_KEY (any spelling). Deployed as "ask-piper", verify_jwt off (the function checks the user itself).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { dcbLead, dcbMail, dcbP, dcbQuote, dcbRows } from "../_shared/dcb.ts";
 
 const MODEL = "claude-haiku-5-5"; // how-to questions on every page
 const MODEL_STUDIO = "claude-sonnet-5-5"; // in the Studio, where she plans cake changes and does cake math (owner said yes Dec 11, 2026)
@@ -256,7 +257,8 @@ Deno.serve(async (req) => {
       const q = String(row.q || ""), page = String(row.page || ""), guess = String(body.guess || "").slice(0, 3000);
       const tried = (row.ids || []).filter((x: string) => !/^(craft|banter|biz|order|books|shop|escalated)$/.test(x)).join(", ") || "no matching help answer";
       const text = `Piper could not answer this from the help answers. The artist tapped Send This to the Team.\n\nFrom: ${user.email}\nPage: ${page}\n\nQuestion:\n${q}\n\nHelp answers considered: ${tried}\n\nPiper's best guess:\n${guess}`;
-      const html = `<p><b>Piper could not answer this from the help answers.</b> The artist tapped Send This to the Team.</p><p>From: ${esc(user.email || "")}<br>Page: ${esc(page)}</p><p><b>Question</b><br>${esc(q).replace(/\n/g, "<br>")}</p><p><b>Help answers considered:</b> ${esc(tried)}</p><p><b>Piper's best guess</b><br>${esc(guess).replace(/\n/g, "<br>")}</p>`;
+      const html = dcbMail({ pre: q.slice(0, 120), title: "Piper Needs a Human", body: dcbLead("Piper could not answer this from the help answers. The artist tapped Send This to the Team.") + dcbQuote(esc(q)) +
+        dcbP("<b>Piper's Best Guess</b>", "ink", "margin-bottom:8px") + dcbP(esc(guess).replace(/\n/g, "<br>") || "None", "mut") + dcbRows([["From", esc(user.email || "")], ["Page", esc(page)], ["Help answers considered", esc(tried)]]), help: false, foot: "Reply to this email to answer the artist." });
       let ok = false;
       try { const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(12000), headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" }, body: JSON.stringify({ from: "Dream Cake Builder <hello@dreamcakebuilder.com>", to: ["support@dreamcakebuilder.com"], reply_to: user.email, subject: ("Piper Needs a Human: " + q).slice(0, 120).replace(/\s+/g, " "), html, text }) }); ok = r.ok; } catch (_) { /* reported below */ }
       if (!ok) return reply(502, { error: "I couldn't send it just now. You can send us a message on the Contact page." });

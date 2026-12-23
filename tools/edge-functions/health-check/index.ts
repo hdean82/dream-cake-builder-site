@@ -5,6 +5,7 @@
 //  - card payments that never reached an order, request alerts that never went out
 //  - emails that bounced or were marked as spam
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { dcbH2, dcbLead, dcbMail, dcbP, MUT } from "../_shared/dcb.ts";
 import { robotChecks, securitySweep } from "./robot.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -131,7 +132,7 @@ Deno.serve(async (req) => {
   if ((h.access || []).length) { issues.push(`<li><b>Lost database access:</b> ${esc(h.access.join(", "))}. Customers or artists can't use these right now.</li>`); text.push("Lost database access: " + h.access.join(", ")); }
   if (+h.error_total > 0) {
     issues.push(`<li><b>${h.error_total} browser error${h.error_total === 1 ? "" : "s"} in the last day:</b><ul>${(h.errors || []).map((e: any) =>
-      `<li>${esc(e.page)}: ${esc(e.message)} <span style="color:#79536e">(${e.hits}×${e.new ? ", new" : ""}${e.signed_in ? ", signed-in artist" : ""})</span></li>`).join("")}</ul></li>`);
+      `<li>${esc(e.page)}: ${esc(e.message)} <span class="mut" style="color:${MUT}">(${e.hits}×${e.new ? ", new" : ""}${e.signed_in ? ", signed-in artist" : ""})</span></li>`).join("")}</ul></li>`);
     text.push(`${h.error_total} browser errors:\n` + (h.errors || []).map((e: any) => `- ${e.page}: ${e.message} (${e.hits}x)`).join("\n"));
   }
   if (+h.unapplied_payments > 0) { issues.push(`<li><b>${h.unapplied_payments} card payment${h.unapplied_payments === 1 ? "" : "s"}</b> older than 3 days haven't reached an order yet (the artist hasn't opened Orders since).</li>`); text.push(`${h.unapplied_payments} card payments not on an order yet`); }
@@ -175,16 +176,15 @@ Deno.serve(async (req) => {
   let walk = "";
   if (monday || body.journey) {
     const steps = await journey(), bad = steps.filter((x) => !x[1]);
-    walk = `<p style="margin:14px 0 6px"><b>Weekly walk-through on the Test Client:</b> ${steps.length - bad.length} of ${steps.length} passed</p><ul style="padding-left:18px;margin:0">${steps.map(([n, ok, d]) => `<li>${ok ? "✅" : "❌"} ${esc(n)}${d ? ` <span style="color:#79536e">(${esc(d)})</span>` : ""}</li>`).join("")}</ul>`;
+    walk = `<div style="height:22px;line-height:22px">&nbsp;</div>${dcbH2("Weekly Walk-Through")}${dcbP(`${steps.length - bad.length} of ${steps.length} passed on the Test Client`, "mut")}<ul style="padding-left:18px;margin:0">${steps.map(([n, ok, d]) => `<li>${ok ? "✅" : "❌"} ${esc(n)}${d ? ` <span class="mut" style="color:${MUT}">(${esc(d)})</span>` : ""}</li>`).join("")}</ul>`;
     if (bad.length) { issues.push(`<li><b>Weekly walk-through failed:</b> ${esc(bad.map((x) => x[0] + " (" + x[2] + ")").join("; "))}</li>`); text.push("Walk-through failed: " + bad.map((x) => x[0] + " - " + x[2]).join("; ")); }
     text.push("Walk-through: " + steps.map(([n, ok]) => (ok ? "OK " : "FAIL ") + n).join(", "));
   }
   if (!issues.length && !monday && !body.force && !body.journey) return Response.json({ ok: true, issues: 0 });
   const subject = issues.length ? `⚠️ Dream Cake Builder: ${issues.length} thing${issues.length === 1 ? "" : "s"} to check` : "✅ Dream Cake Builder: all clear this week";
-  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="text-align:center;margin:0 0 14px"><a href="https://www.dreamcakebuilder.com"><img src="https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png" width="200" alt="Dream Cake Builder" style="display:inline-block;width:200px;max-width:70%;height:auto;border:0"></a></div><div style="max-width:600px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55">
-<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:#c12c7e;margin-bottom:10px">Daily Health Check</div>
-${issues.length ? `<ul style="padding-left:18px;margin:0">${issues.join("")}</ul>` : `<p style="margin:0">Nothing needs a look. Pages, payments, alerts and emails all checked out.</p>`}
-${walk}<p style="margin:14px 0 0;color:#79536e;font-size:13px">${sec ? esc(sec) + " · " : ""}${+h.saves_24h || 0} shop${+h.saves_24h === 1 ? "" : "s"} saved work in the last day.</p></div></body></html>`;
+  const html = dcbMail({ pre: text[0] || "All clear.", title: "Daily Health Check",
+    body: (issues.length ? `<ul style="padding-left:20px;margin:0">${issues.map((x) => x.replace(/^<li>/, '<li style="margin:0 0 12px">')).join("")}</ul>` : dcbLead("Nothing needs a look. Pages, payments, alerts and emails all checked out.")) + walk +
+      `<div style="height:18px;line-height:18px">&nbsp;</div>` + dcbP(`${sec ? esc(sec) + " · " : ""}${+h.saves_24h || 0} shop${+h.saves_24h === 1 ? "" : "s"} saved work in the last day.`, "mut"), help: false });
   await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
     headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json", "Idempotency-Key": "health/" + new Date().toISOString().slice(0, 10) + (body.force || body.journey ? "/" + Date.now() : "") },
     body: JSON.stringify({ from: "Dream Cake Builder <hello@dreamcakebuilder.com>", to: [TO], subject, html, text: text.join("\n\n") || "All clear." }) });

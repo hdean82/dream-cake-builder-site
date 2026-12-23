@@ -1,7 +1,7 @@
-// Pictures of the demo emails: node tools/email/demos/shots.js [folder for the pictures]. Our www pictures come from this repo, so nothing has to be live.
+// Pictures of the demo emails: node tools/email/demos/shots.js [folder for the pictures] [folder of emails]. Our www pictures come from this repo, so nothing has to be live.
 // phone/desk = Apple Mail fonts; -dark = our dark colors; -backup = Georgia and Arial (Gmail, Outlook); -gmaildark = an app that flips colors by itself.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const R=path.resolve(__dirname,'../../..'),IN=path.join(__dirname,'out'),O=path.resolve(process.argv[2]||path.join(R,'assets/email/demos'));
+const R=path.resolve(__dirname,'../../..'),IN=path.resolve(process.argv[3]||path.join(__dirname,'out')),O=path.resolve(process.argv[2]||path.join(R,'assets/email/demos'));
 const T={'.png':'image/png','.jpg':'image/jpeg'};
 (async()=>{const a=await chromium.launch(),f=await chromium.launch({args:['--blink-settings=forceDarkModeEnabled=true']});
 const K=[['phone',a,390,'light',0],['phone-dark',a,390,'dark',0],['desk',a,760,'light',0],['desk-dark',a,760,'dark',0],['phone-backup',a,390,'light',1],['desk-backup',a,760,'light',1],['phone-gmaildark',f,390,'light',2]];

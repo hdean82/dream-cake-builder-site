@@ -1,6 +1,7 @@
 // contact-message: the website contact form. Saves the message and emails it to support.
 // Public endpoint (no sign-in), so it validates everything, ignores bots and limits how often one visitor can send.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { dcbGap, dcbMail, dcbP, dcbQuote, dcbRows } from "../_shared/dcb.ts";
 
 const ORIGINS = ["https://www.dreamcakebuilder.com", "https://dreamcakebuilder.com"];
 const TOPICS = ["A question about the Studio", "A problem with my account", "Something isn't working", "An idea or request", "Business or press", "Something else"];
@@ -44,9 +45,8 @@ Deno.serve(async req => {
   if ((count ?? 0) >= 5) return out(429, { ok: false, error: "You've sent several messages in the last hour. Please email support@dreamcakebuilder.com instead." });
   const { data: row, error } = await admin.from("contact_messages").insert({ name, email, topic, page: page || null, account_email: account || null, message, ip_hash: ih }).select("id").single();
   if (error) return out(500, { ok: false, error: "Your message couldn't be sent. Please email support@dreamcakebuilder.com." });
-  const rows = [["From", `${esc(name)} &lt;${esc(email)}&gt;`], ["About", esc(topic)], ["Page", esc(page || "Not given")], ["Signs in with", esc(account || "Not given")]]
-    .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#8a6a80">${k}</td><td style="padding:4px 0">${v}</td></tr>`).join("");
-  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#4b103d"><div style="text-align:center;margin:0 0 14px"><a href="https://www.dreamcakebuilder.com"><img src="https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png" width="200" alt="Dream Cake Builder" style="width:200px;max-width:60%;height:auto;border:0"></a></div><div style="max-width:600px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.5"><h2 style="font:600 20px Georgia,serif;margin:0 0 10px;color:#c12c7e">New Message From the Contact Form</h2><table>${rows}</table><div style="margin-top:14px;padding:12px 14px;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;white-space:pre-wrap">${esc(message)}</div><p style="color:#8a6a80;font-size:13px">Reply to this email to answer ${esc(name)} directly. Message #${row.id}.</p></div></body></html>`;
+  const rows: [string, string][] = [["From", `${esc(name)} &lt;${esc(email)}&gt;`], ["About", esc(topic)], ["Page", esc(page || "Not given")], ["Signs in with", esc(account || "Not given")]];
+  const html = dcbMail({ pre: message.slice(0, 120), title: "New Message From the Contact Form", body: dcbQuote(esc(message)) + dcbRows(rows) + dcbGap(22) + dcbP(`Reply to this email to answer ${esc(name)} directly. Message #${row.id}.`, "mut"), help: false });
   const text = `New message from the contact form\n\nFrom: ${name} <${email}>\nAbout: ${topic}\nPage: ${page || "Not given"}\nSigns in with: ${account || "Not given"}\n\n${message}\n\nReply to this email to answer ${name} directly. Message #${row.id}.`;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",

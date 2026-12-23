@@ -6,7 +6,7 @@
 //  removes rows that have no foreign key to the shop, and finally deletes the login. Every other table cascades from the login or the shop.
 //  Sends one short goodbye email. Nothing is kept except a line in the function log (no names, no contents).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { dcbMail } from "../_shared/dcb.ts";
+import { dcbLead, dcbMail, dcbP } from "../_shared/dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
     const html = dcbMail({
       pre: "Your Dream Cake Builder account has been deleted.",
       title: "Your Account Is Deleted",
-      body: `<p style="margin:0 0 10px">As you asked, we deleted your Dream Cake Builder account, your orders, customers, designs, photos and website. This can't be undone.</p><p style="margin:0">Thank you for baking with us. If this wasn't you, please reply to this email right away.</p>`,
+      body: dcbLead("As you asked, we deleted your Dream Cake Builder account, your orders, customers, designs, photos and website. This can't be undone.") + dcbP("Thank you for baking with us. If this wasn't you, please reply to this email right away."),
     });
     await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(10000),

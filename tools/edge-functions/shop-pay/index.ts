@@ -12,6 +12,7 @@
 // line on Stripe Checkout and is stored apart from the order's payments so balances and sales stay accurate.
 import Stripe from "npm:stripe@22.6.0";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { dcbLead, dcbMail, dcbP } from "../_shared/dcb.ts";
 
 const SITES = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -107,7 +108,8 @@ async function notifyPaid(businessId: string, token: string, what: string, amoun
     const label = what === "deposit" ? "deposit" : "payment";
     const subject = `${who} paid ${usd(amount)} (${label})${no ? " on" + no : ""}${tip ? ` + ${usd(tip)} tip` : ""}`;
     const site = "https://www.dreamcakebuilder.com";
-    const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55"><div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:#c12c7e;margin-bottom:10px">💳 You got paid</div><p style="margin:0 0 10px"><b>${esc(who)}</b> paid <b>${usd(amount)}</b> by card${what === "deposit" ? " for their deposit" : ""}${no ? ` on ${esc(no.trim())}` : ""}${tip ? `, plus a <b>${usd(tip)}</b> tip` : ""}.</p><p style="margin:0;color:#79536e;font-size:14px">It goes to your Stripe account, and it's added to the order the next time you open Orders.</p><p style="margin:18px 0 0"><a href="${site}/shop.html#orders" style="background:#c12c7e;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600;display:inline-block">Open Orders</a></p></div><p style="text-align:center;font-size:11px;color:#79536e;margin:14px 0 0">Dream Cake Builder · Turn these emails off in Orders → Preferences → Notifications</p></body></html>`;
+    const html = dcbMail({ pre: subject, title: "You Got Paid", body: dcbLead(`<b>${esc(who)}</b> paid <b>${usd(amount)}</b> by card${what === "deposit" ? " for their deposit" : ""}${no ? ` on ${esc(no.trim())}` : ""}${tip ? `, plus a <b>${usd(tip)}</b> tip` : ""}.`) +
+      dcbP("It goes to your Stripe account, and it's added to the order the next time you open Orders.", "mut", "margin-bottom:22px"), button: ["Open Orders", site + "/shop.html#orders"], help: false, foot: "Turn these emails off in Orders, under Business Settings, Notifications." });
     const text = `${who} paid ${usd(amount)} by card${what === "deposit" ? " for their deposit" : ""}${no ? " on" + no : ""}${tip ? `, plus a ${usd(tip)} tip` : ""}.\n\nOpen Orders: ${site}/shop.html#orders`;
     await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": `paid/${ref}` },

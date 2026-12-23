@@ -6,7 +6,7 @@
 // The AI only uses the help answers (assets/help.json) and escalates anything they don't cover. It never promises refunds,
 // discounts or dates and never touches payments or accounts. The key is a Supabase secret named ANTHROPIC_API_KEY (any spelling works).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
-import { dcbMail } from "../_shared/dcb.ts";
+import { dcbBtn, dcbGap, dcbLead, dcbMail, dcbP, dcbQuote } from "../_shared/dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -82,7 +82,7 @@ async function draft(id: number) {
   const { data: ex } = await admin.from("support_drafts").select("id").eq("message_id", id).maybeSingle();
   if (ex) return { ok: true, skipped: true };
   const from = `${esc(m.name)} &lt;${esc(m.email)}&gt;`;
-  const orig = `<p style="margin:0 0 4px"><b>From:</b> ${from}<br><b>About:</b> ${esc(m.topic)}</p><div style="background:#fff8e8;border:1px solid #eed3e3;border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap">${esc(m.message)}</div>`;
+  const orig = dcbP(`<b>From:</b> ${from}<br><b>About:</b> ${esc(m.topic)}`, "ink", "margin-bottom:12px") + dcbQuote(esc(m.message));
   const origText = `From: ${m.name} <${m.email}>\nAbout: ${m.topic}\n\n${m.message}`;
 
   let reply = "", note = "";
@@ -101,14 +101,14 @@ async function draft(id: number) {
   await admin.from("support_drafts").insert({ message_id: id, token: t, draft: reply, status: reply ? "pending" : "escalated", note });
   if (!apiKey()) return { ok: true, off: true }; // no key yet: the normal contact email already reached support@
   if (!reply) {
-    const html = dcbMail({ pre: "Needs you", kicker: "Support", title: "This One Needs You", help: false,
-      body: `<p style="margin:0 0 8px">${esc(note)}</p>${orig}<p style="margin:8px 0 0">Reply to this email to answer ${esc(m.name)} directly.</p>` });
+    const html = dcbMail({ pre: "Needs you", title: "This One Needs You", help: false,
+      body: dcbLead(esc(note)) + orig + dcbP(`Reply to this email to answer ${esc(m.name)} directly.`, "mut") });
     await resend("support@dreamcakebuilder.com", `Needs you: ${m.topic} (${m.name})`.slice(0, 150), html, `${note}\n\n${origText}`, `support-needs/${id}`, m.email);
     return { ok: true, escalated: true };
   }
   const link = `${SITE}/support-draft?t=${t}`;
-  const html = dcbMail({ pre: "A reply is ready to approve", kicker: "Support", title: "Reply Ready To Approve", help: false, button: ["Review And Send", link],
-    body: `${orig}<p style="margin:12px 0 4px"><b>Drafted reply</b></p><div style="background:#f5edfb;border:1px solid #e6c7df;border-radius:12px;padding:10px 12px;white-space:pre-wrap">${esc(reply)}</div><p style="margin:12px 0 0;font-size:13px">Nothing is sent until you tap Review And Send, check the wording and approve it.</p>` });
+  const html = dcbMail({ pre: "A reply is ready to approve", title: "Reply Ready to Approve", help: false,
+    body: orig + dcbP("<b>Drafted Reply</b>", "ink", "margin-bottom:8px") + dcbQuote(esc(reply)) + dcbBtn(link, "Review and Send") + dcbGap(14) + dcbP("Nothing is sent until you tap Review and Send, check the wording and approve it.", "mut") });
   await resend("support@dreamcakebuilder.com", `Reply ready: ${m.topic} (${m.name})`.slice(0, 150), html, `Reply ready to approve: ${link}\n\n${origText}\n\nDrafted reply:\n${reply}`, `support-draft/${id}`, m.email);
   return { ok: true, drafted: true };
 }
@@ -156,8 +156,8 @@ Deno.serve(async (req) => {
       const claim = await admin.from("support_drafts").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", x.d.id).eq("status", "pending").select("id");
       if (!claim.data?.length) return out(409, { ok: false, error: "This one was already handled." });
       const text = body + FOOTER;
-      const html = dcbMail({ pre: "A reply from Dream Cake Builder", title: `Hi ${esc(x.m.name.split(/\s+/)[0])}`, help: false,
-        body: `<div style="white-space:pre-wrap">${esc(text.replace(/^Hi [^,\n]*,\n*/i, ""))}</div>` });
+      const html = dcbMail({ pre: "A reply from Dream Cake Builder", title: `Hi ${x.m.name.split(/\s+/)[0]}`, help: false,
+        body: `<div class="ink" style="white-space:pre-wrap">${esc(text.replace(/^Hi [^,\n]*,\n*/i, ""))}</div>` });
       const ok = await resend(x.m.email, "Re: " + x.m.topic, html, text, `support-send/${x.d.id}`, "support@dreamcakebuilder.com");
       if (!ok) { await admin.from("support_drafts").update({ status: "pending", sent_at: null }).eq("id", x.d.id); return out(502, { ok: false, error: "The email didn't send. Please try again." }); }
       return out(200, { ok: true });

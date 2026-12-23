@@ -3,7 +3,7 @@
 //  check  {code}              staff invite link: who is this for, do they still need a password?
 //  setup  {code,password}     staff invite link: choose a password the first time (only while none is set)
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { dcbMail, dcbBox } from "./dcb.ts";
+import { dcbBox, dcbLead, dcbMail, dcbP } from "../_shared/dcb.ts";
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -54,10 +54,10 @@ Deno.serve(async (req) => {
     if (r.error) return out(500, { ok: false, error: "Couldn't save them. Please try again." });
     const link = `${SITE}/staff?code=${code}`, f = name.split(/\s+/)[0];
     const what = role === "kitchen" ? "see the Bake Sheet and tick off what's done" : "ring up sales at the Counter, keep the display case counts and see the Bake Sheet";
-    const html = dcbMail({ pre: `${biz.name} added you as staff on Dream Cake Builder.`, kicker: "Staff Login", title: `Welcome to the Team, ${f}!`,
-      body: `<p style="margin:0 0 12px"><b>${esc(biz.name)}</b> added you as staff on Dream Cake Builder, so you can ${what}.</p><p style="margin:0">Tap the button to choose your password. After that, sign in any time at dreamcakebuilder.com/staff with this email address.</p>`,
+    const html = dcbMail({ pre: `${biz.name} added you as staff on Dream Cake Builder.`, title: `Welcome to the Team, ${f}`,
+      body: dcbLead(`<b>${esc(biz.name)}</b> added you as staff on Dream Cake Builder, so you can ${what}.`) + dcbP("Tap the button to choose your password. After that, sign in any time at dreamcakebuilder.com/staff with this email address.", "mut", "margin-bottom:22px"),
       button: ["Set Up My Login", link], after: dcbBox("This link is just for you, so please don't share it. Not expecting this? You can ignore this email."),
-      foot: `Dream Cake Builder · Sent for ${esc(biz.name)}` });
+      foot: `Sent for ${esc(biz.name)}` });
     const text = `${biz.name} added you as staff on Dream Cake Builder.\n\nSet up your login: ${link}\n\nAfter that, sign in at ${SITE}/staff with this email address.`;
     const m = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" },

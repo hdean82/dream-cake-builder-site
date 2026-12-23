@@ -16,7 +16,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 import { careCardPdf, cleanCard, cleanDoc, docPdf, fileAttachments } from "./attach.ts";
-import { dcbMail } from "./dcb.ts";
+import { dcbH2, dcbLead, dcbLines, dcbMail, dcbP, dcbQuote, dcbRows, dcbWarn, dcbGap, VIO } from "../_shared/dcb.ts";
 import { nudgeDays, prettyDate, yearlyDue } from "../_shared/yearly.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
@@ -35,9 +35,10 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 });
 
 // Alerts to artists use Dream Cake Builder's own email look.
-function shell(title: string, inner: string, button?: [string, string]) {
-  return dcbMail({ pre: title, title, body: inner, button, help: false,
-    foot: "Dream Cake Builder · Turn these emails off in Orders → Business Settings → Notifications" });
+const ALERT_FOOT = "Turn these emails off in Orders, under Business Settings, Notifications.";
+function shell(title: string, inner: string, button?: [string, string], foot = ALERT_FOOT) {
+  return dcbMail({ pre: title, title, body: (inner.startsWith("<h2") ? dcbGap(12) : "") + inner, button, help: false,
+    foot });
 }
 
 async function recipient(businessId: string) {
@@ -540,7 +541,7 @@ async function confirmAnswer(p: any) {
   // A yes waits quietly in Orders. Only a change is worth an email.
   if (!ok && who.to && who.settings.alerts !== false) {
     const subject = `${o.customer || "Your customer"} asked to change details on order #${o.no}`;
-    await send(who.to, subject, shell(subject, `<p style="margin:0 0 10px"><b>${esc(o.customer || "Your customer")}</b> checked the details for ${esc(longDate(o.date))} and asked for a change:</p><blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px;white-space:pre-wrap">${esc(change)}</blockquote>`, ["Open the Order", SITE + "/shop.html#today"]),
+    await send(who.to, subject, shell(subject, dcbLead(`<b>${esc(o.customer || "Your customer")}</b> checked the details for ${esc(longDate(o.date))} and asked for a change:`) + dcbQuote(esc(change)), ["Open the Order", SITE + "/shop.html#today"]),
       `${subject}:\n\n"${change}"\n\nOpen Orders: ${SITE}/shop.html#today`, `confirm/${p.token}/${row.answers + 1}`).catch(() => false);
   }
   return { ok: true, view: await confirmView(p.token) };
@@ -571,23 +572,24 @@ async function digest() {
       const due = live.map((o) => ({ o, t: withTax(o, d.taxes || []) })).filter((x) => x.t.bal > 0.005 && x.o.date <= plus(3))
         .sort((a, b) => a.o.date.localeCompare(b.o.date));
       if (due.length) {
-        parts.push(`<p style="margin:0 0 6px"><b>Balances due soon</b></p>` + due.map((x) =>
-          `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #eed3e3;padding:6px 0"><span>${esc(x.o.date < day ? "Overdue · " : "")}${esc(prettyDay(x.o.date))} · ${esc(x.o.customer)} (#${esc(x.o.no)})</span><b>${money(x.t.bal)}</b></div>`).join(""));
+        parts.push(dcbH2("Balances Due Soon") + dcbLines(due.map((x) =>
+          ({ main: `<b>${esc(x.o.customer)}</b> (#${esc(x.o.no)})`, sub: `${esc(x.o.date < day ? "Overdue · " : "")}${esc(prettyDay(x.o.date))}`, right: money(x.t.bal) }))));
         texts.push("Balances due soon:\n" + due.map((x) => `${x.o.date < day ? "Overdue · " : ""}${prettyDay(x.o.date)} · ${x.o.customer} #${x.o.no}: ${money(x.t.bal)}`).join("\n"));
       }
     }
     if (st.report && monday) {
       const week = live.filter((o) => o.date >= day && o.date <= plus(6)).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
-      parts.push(`<p style="margin:14px 0 6px"><b>Your week ahead</b> · ${week.length} order${week.length === 1 ? "" : "s"}</p>` + (week.length ? week.map((o) =>
-        `<div style="border-top:1px solid #eed3e3;padding:6px 0">${esc(new Date(o.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}${o.time ? " · " + esc(t12(o.time)) : ""} · <b>${esc(o.customer)}</b> (#${esc(o.no)})<br><span style="color:#79536e;font-size:13px">${esc((o.items || []).map((i: any) => i.notes || i.typeName || "Item").join(", ").slice(0, 160))}</span></div>`).join("") : `<p style="margin:0;color:#79536e">Nothing booked this week.</p>`));
+      parts.push(dcbH2("Your Week Ahead") + dcbP(`${week.length} order${week.length === 1 ? "" : "s"}`, "mut") + (week.length ? dcbLines(week.map((o) =>
+        ({ main: `<b>${esc(o.customer)}</b> (#${esc(o.no)})<br>${esc(new Date(o.date + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}${o.time ? " · " + esc(t12(o.time)) : ""}`,
+          sub: esc((o.items || []).map((i: any) => i.notes || i.typeName || "Item").join(", ").slice(0, 160)) }))) : dcbP("Nothing booked this week.", "mut")));
       texts.push(`Your week ahead (${week.length}):\n` + week.map((o) => `${prettyDay(o.date)}${o.time ? " · " + t12(o.time) : ""} · ${o.customer} #${o.no}`).join("\n"));
     }
     const main = parts.length > 0;
     const yr = yearlyDue(d, day).filter(nudgeDays);
     if (yr.length) {
-      parts.push(`<p style="margin:14px 0 6px"><b>Remind me next year</b></p>` + yr.map((x) =>
-        `<div style="border-top:1px solid #eed3e3;padding:6px 0">${esc(x.who)} · ${esc(x.occasion)} on ${esc(prettyDate(x.next))}${x.ageTxt ? " · " + esc(x.ageTxt) : ""}</div>`).join("") +
-        `<p style="margin:8px 0 0">Open Orders and tap Send A Note on Today.</p>`);
+      parts.push(dcbH2("Remind Me Next Year") + dcbLines(yr.map((x) =>
+        ({ main: `<b>${esc(x.who)}</b>`, sub: `${esc(x.occasion)} on ${esc(prettyDate(x.next))}${x.ageTxt ? " · " + esc(x.ageTxt) : ""}` }))) +
+        dcbP("Open Orders and tap Send A Note on Today.", "mut"));
       texts.push("Remind me next year:\n" + yr.map((x) => `${x.who} · ${x.occasion} on ${prettyDate(x.next)}${x.ageTxt ? " · " + x.ageTxt : ""}`).join("\n"));
     }
     if (!parts.length) continue;
@@ -647,7 +649,7 @@ Deno.serve(async (req) => {
       const what = n.status === "approved" ? "approved" : n.status === "declined" ? "declined" : "sent you a message about";
       const label = `${n.kind === "invoice" ? "invoice" : "quote"} #${n.no}`;
       const subject = `${n.name} ${what} ${label}`;
-      const inner = `<p style="margin:0 0 10px"><b>${esc(n.name)}</b> ${what} ${esc(label)}${n.total ? ` (${esc(n.total)})` : ""}.</p>${n.message ? `<blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px">${esc(n.message)}</blockquote>` : ""}`;
+      const inner = dcbLead(`<b>${esc(n.name)}</b> ${what} ${esc(label)}${n.total ? ` (${esc(n.total)})` : ""}.`) + (n.message ? dcbQuote(esc(n.message)) : "");
       await send(who.to, subject, shell(subject, inner, ["Open the Order", SITE + "/shop.html#orders"]),
         `${n.name} ${what} ${label}.${n.message ? `\n\n"${n.message}"` : ""}\n\nOpen Orders: ${SITE}/shop.html#orders`, `quote/${p.token}/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
@@ -661,7 +663,7 @@ Deno.serve(async (req) => {
       if (!to) { const u = await admin.auth.admin.getUserById(n.owner_id); to = u.data.user?.email || ""; }
       if (!to || alertsOff) return respond(200, { ok: true });
       const subject = n.status === "approved" ? `${n.who} approved your design “${n.name}”` : `${n.who} asked for changes to “${n.name}”`;
-      const inner = `<p style="margin:0 0 10px">${esc(subject)}.</p>${n.message ? `<blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px">${esc(n.message)}</blockquote>` : ""}`;
+      const inner = n.message ? dcbQuote(esc(n.message)) : dcbLead(n.status === "approved" ? "Your design is approved, so you can get started." : "Open the design to see it.");
       await send(to, subject, shell(subject, inner, ["Open the Studio", SITE + "/studio.html"]),
         `${subject}.${n.message ? `\n\n"${n.message}"` : ""}\n\nOpen the Studio: ${SITE}/studio.html`, `design/${p.token}/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
@@ -691,8 +693,9 @@ Deno.serve(async (req) => {
       if (!who || !who.to || who.settings.alerts === false) return respond(200, { ok: true });
       const stars = "★".repeat(n.rating) + "☆".repeat(5 - n.rating);
       const subject = `${n.name} left you a ${n.rating}-star review`;
-      const inner = `<p style="margin:0 0 6px;font-size:20px;color:#e0a100;letter-spacing:2px">${stars}</p><p style="margin:0 0 10px"><b>${esc(n.name)}</b>${n.cake ? ` · ${esc(n.cake)}` : ""}</p>${n.body ? `<blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px;white-space:pre-wrap">${esc(n.body)}</blockquote>` : ""}<p style="margin:12px 0 0;color:#79536e;font-size:13px">Tap Show in Reviews to put it on your gallery page, order form and quotes.</p>`;
-      await send(who.to, subject, shell(subject, inner, ["See Your Reviews", SITE + "/shop.html#portfolio"]),
+      const inner = `<p class="vi" style="margin:0 0 12px;font-size:30px;line-height:1;letter-spacing:4px;color:${VIO}">${stars}</p>` + dcbP(`<b>${esc(n.name)}</b>${n.cake ? ` · ${esc(n.cake)}` : ""}`) +
+        (n.body ? dcbQuote(esc(n.body)) : "") + dcbP("Tap Show in Reviews to put it on your gallery page, order form and quotes.", "mut", "margin-bottom:20px");
+      await send(who.to, subject, shell(`${n.name} left you ${n.rating} star${n.rating === 1 ? "" : "s"}`, inner, ["See Your Reviews", SITE + "/shop.html#portfolio"]),
         `${subject}\n\n${stars}\n${n.body || ""}\n\nSee your reviews: ${SITE}/shop.html#portfolio`, `review/${p.slug}/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
     }
@@ -703,7 +706,7 @@ Deno.serve(async (req) => {
       const who = await recipient(n.business_id);
       if (!who || !who.to || who.settings.alerts === false) return respond(200, { ok: true });
       const subject = `${n.name} replied about their cake request`;
-      const inner = `<p style="margin:0 0 10px"><b>${esc(n.name)}</b> sent you a message:</p><blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px;white-space:pre-wrap">${esc(n.body)}</blockquote>`;
+      const inner = dcbLead(`<b>${esc(n.name)}</b> sent you a message:`) + dcbQuote(esc(n.body));
       await send(who.to, subject, shell(subject, inner, ["Reply in Requests", SITE + "/shop.html#requests"]),
         `${n.name} sent you a message:\n\n"${n.body}"\n\nReply in Requests: ${SITE}/shop.html#requests`, `reply/${p.id}`);
       return respond(200, { ok: true });
@@ -736,11 +739,12 @@ Deno.serve(async (req) => {
       const tn = (k: string) => /^all/i.test(k) ? (topNo ? -1 : 999) : +((k.match(/\d+/) || [0])[0]);
       for (const k of [...tiers.keys()].sort((x, y) => topNo ? tn(x) - tn(y) : tn(y) - tn(x))) rows.push([k, tiers.get(k)!.join(" · ")]);
       if (n.photos) rows.push(["Photos", `${n.photos} attached`]);
-      const inner = rows.map(([k, v]) => `<div style="border-top:1px solid #eed3e3;padding:6px 0"><span style="color:#79536e;font-size:13px">${esc(k)}</span><br>${esc(v)}</div>`).join("") +
-        (n.details ? `<p style="white-space:pre-wrap;margin:10px 0 0">${esc(n.details)}</p>` : "");
+      const warn = bl ? dcbWarn(`<b>This customer is on your blacklist.</b> Not allowed to order${bl.blReason ? ": " + esc(bl.blReason) : "."}`) : "";
+      const see: [string, string] = ["See the Request", SITE + "/shop.html#requests"];
+      const html = dcbMail({ pre: `${n.name}: ${rows.slice(1, 4).map((x) => x[1]).join(", ")}`, title: `New Cake Request From ${n.name}`, body: warn + (n.details ? dcbQuote(esc(n.details)) : ""), button: see,
+        after: dcbGap(22) + dcbRows(rows.map(([k, v]) => [k, k === "From" ? esc(v).replace(/ · /g, "<br>") : esc(v)] as [string, string])), help: false, foot: ALERT_FOOT });
       const title = bl ? `Blacklisted customer: new cake request from ${n.name}` : `New cake request from ${n.name}`;
-      const warn = bl ? `<div style="background:#b3261e;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 10px"><b>This customer is on your blacklist.</b> Not allowed to order${bl.blReason ? ": " + esc(bl.blReason) : "."}</div>` : "";
-      await send(who.to, title, shell(title, warn + inner, ["See the Request", SITE + "/shop.html#requests"]),
+      await send(who.to, title, html,
         (bl ? `BLACKLISTED CUSTOMER${bl.blReason ? " (" + bl.blReason + ")" : ""}\n\n` : "") + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${n.details || ""}\n\nSee it: ${SITE}/shop.html#requests`, `request/${p.id}`);
       return respond(200, { ok: true });
     }
@@ -755,7 +759,7 @@ Deno.serve(async (req) => {
       if (!to) return respond(200, { ok: true });
       const subject = `${n.commenter} commented on “${String(n.title).slice(0, 60)}”`;
       const link = `${SITE}/community.html#p=${n.post_id}`;
-      const inner = `<p style="margin:0 0 10px"><b>${esc(n.commenter)}</b> commented on your community post:</p><blockquote style="margin:0;padding:8px 12px;border-left:3px solid #c12c7e;background:#fde3f0;border-radius:8px;white-space:pre-wrap">${esc(n.body)}</blockquote>`;
+      const inner = dcbLead(`<b>${esc(n.commenter)}</b> commented on your community post:`) + dcbQuote(esc(n.body));
       await send(to, subject, shell(subject, inner, ["Reply in the Community", link]), `${n.commenter} commented on your community post:\n\n"${n.body}"\n\nReply: ${link}`, `ccomment/${p.id}`);
       return respond(200, { ok: true });
     }
@@ -765,10 +769,9 @@ Deno.serve(async (req) => {
       if (!n || (!(n.pending || []).length && !(n.reports || []).length)) return respond(200, { ok: true });
       const pend = (n.pending || []).slice(0, 10), reps = (n.reports || []).slice(0, 10);
       const subject = reps.length ? `Community: ${reps.length} new report${reps.length > 1 ? "s" : ""}` : `Community: ${pend.length} post${pend.length > 1 ? "s" : ""} waiting for approval`;
-      const row = (h: string, b: string) => `<div style="border-top:1px solid #eed3e3;padding:8px 0"><b>${h}</b>${b ? `<br><span style="color:#79536e">${b}</span>` : ""}</div>`;
-      const inner = (reps.length ? `<p style="margin:0 0 6px"><b>Reported</b></p>` + reps.map((r: any) => row(esc(r.title || "A comment"), esc([r.comment ? `“${r.comment}”` : "", r.reason ? "Reason: " + r.reason : "", "Reported by " + r.reporter].filter(Boolean).join(" · ")))).join("") : "") +
-        (pend.length ? `<p style="margin:12px 0 6px"><b>First posts from new members</b></p>` + pend.map((r: any) => row(esc(r.title || (r.kind === "photo" ? "Photo post" : "Post")), esc(r.author + (r.body ? " · " + r.body : "")))).join("") : "");
-      await send("support@dreamcakebuilder.com", subject, shell(subject, inner, ["Open the Community", SITE + "/community.html#review"]),
+      const inner = (reps.length ? dcbH2("Reported") + dcbLines(reps.map((r: any) => ({ main: `<b>${esc(r.title || "A comment")}</b>`, sub: esc([r.comment ? `“${r.comment}”` : "", r.reason ? "Reason: " + r.reason : "", "Reported by " + r.reporter].filter(Boolean).join(" · ")) }))) : "") +
+        (pend.length ? dcbH2("First Posts From New Members") + dcbLines(pend.map((r: any) => ({ main: `<b>${esc(r.title || (r.kind === "photo" ? "Photo post" : "Post"))}</b>`, sub: esc(r.author + (r.body ? " · " + r.body : "")) }))) : "");
+      await send("support@dreamcakebuilder.com", subject, shell(subject, inner, ["Open the Community", SITE + "/community.html#review"], ""),
         `${subject}\n\nOpen the community: ${SITE}/community.html#review`, `community/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
     }
