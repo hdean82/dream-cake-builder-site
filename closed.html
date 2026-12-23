@@ -17,21 +17,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;600&display=swap">
 <style>
-/* The temporary front page while the site is closed (tools/notes/closed.md). Rosewood and Timeless, the look the owner picked. */
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 44%;font:400 19px/1.55 "Source Sans 3",system-ui,sans-serif;color:#2a1c1e;background:#fefcfb;-webkit-font-smoothing:antialiased}
+/* The temporary front page while the site is closed (tools/notes/closed.md). Violet and Timeless, the look the owner picked. */
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 44%;font:400 19px/1.55 "Source Sans 3",system-ui,sans-serif;color:#221d29;background:#fff;-webkit-font-smoothing:antialiased}
 .l{display:flex;flex-direction:column;padding:38px clamp(28px,6vw,96px) 32px}
 .logo,h1{font-family:"Playfair Display",Georgia,serif;font-weight:500}.logo{font-size:23px;letter-spacing:-.01em}
 main{margin:auto 0;padding:32px 0;max-width:600px}
-.tag{margin:0 0 14px;color:#96505e;font-weight:600}
+.tag{margin:0 0 14px;color:#6d4bb5;font-weight:600}
 h1{font-size:clamp(39px,4.7vw,66px);line-height:1.08;letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
-p{margin:0 0 14px;text-wrap:pretty;max-width:31em;color:#5f5355}a{color:#96505e;font-weight:600;text-underline-offset:3px}a:focus-visible{outline:3px solid #3b74e0;outline-offset:3px}
+p{margin:0 0 14px;text-wrap:pretty;max-width:31em;color:#625c6b}a{color:#6d4bb5;font-weight:600;text-underline-offset:3px}a:focus-visible{outline:3px solid #3b74e0;outline-offset:3px}
 /* Piper and her friends stand on the line and pipe on it. Sizes are the picture sizes times --k; Dot is the small one. */
-main{container-type:inline-size;width:100%}.crew{--k:min(.44,calc((100cqw - 6px)/945px));display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px;border-bottom:1px solid #dccdcc}.crew img{display:block;width:calc(var(--w)*var(--k)*1px);height:auto;margin-bottom:-2px}.crew .dot{--w:158}
-.crew.wait img{opacity:0}.crew img.on{opacity:1!important}
+main{container-type:inline-size;width:100%}.crew{--k:min(.44,calc((100cqw - 6px)/945px));display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px;border-bottom:1px solid #ddd7e6}.crew img{display:block;width:calc(var(--w)*var(--k)*1px);height:auto;margin-bottom:-2px}.crew .dot{--w:158}
 .c{padding-top:20px}.c a{white-space:nowrap}
-footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:#5f5355;font-weight:400;text-decoration:none;padding:6px 0}footer a:hover{color:#96505e}
-.pic{position:relative;min-height:100%;background:#e9dfdd}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 30%}
-#mine{display:none;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #eee2e1;font-size:17px}.team #mine{display:block}#mine nav{display:flex;flex-wrap:wrap;gap:2px 22px}#mine a{padding:5px 0}.team .in{display:none}
+footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:#625c6b;font-weight:400;text-decoration:none;padding:6px 0}footer a:hover{color:#6d4bb5}
+.pic{position:relative;min-height:100%;background:#e6e2ec}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 30%}
+#mine{display:none;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #e9e5ee;font-size:17px}.team #mine{display:block}#mine nav{display:flex;flex-wrap:wrap;gap:2px 22px}#mine a{padding:5px 0}.team .in{display:none}
 @media(max-width:820px){body{display:block}.pic{min-height:0;aspect-ratio:1/1.12}.pic img{object-position:50% 45%}.l{padding:24px 20px 26px;min-height:0}main{padding:34px 0 40px}.logo{font-size:21px}}
 </style>
 </head>
@@ -56,7 +55,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:
 <script>if(/(?:^|; )dcb_team_ui=/.test(document.cookie))document.documentElement.classList.add('team');
 // Each friend pipes her frosting once, one after another, then hops on it. Slow connection or reduced motion: they simply stand there.
 (()=>{const c=document.getElementById('crew');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-c.classList.add('wait');const A=[...c.children],F=(i,t)=>'/assets/friends/3d/'+i.dataset.k+'_'+t+'.webp?v=2',get=u=>new Promise((y,n)=>{const p=new Image();p.onload=()=>y(u);p.onerror=n;p.src=u});
+const A=[...c.children],F=(i,t)=>'/assets/friends/3d/'+i.dataset.k+'_'+t+'.webp?v=2',get=u=>new Promise((y,n)=>{const p=new Image();p.onload=()=>y(u);p.onerror=n;p.src=u});
 const late=new Promise(y=>setTimeout(y,3500,''));
 A.forEach(async(i,n)=>{const u=await Promise.race([get(F(i,'pipe')).catch(()=>''),late]);if(u){await new Promise(y=>setTimeout(y,n*350));i.src=u;await i.decode().catch(()=>{});}i.classList.add('on');
 const d=await get(F(i,'idle')).catch(()=>'');if(d)setTimeout(()=>{i.src=d},u?4400:0)})})()</script>

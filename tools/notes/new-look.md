@@ -5,16 +5,16 @@
 - The site is closed to everyone but the owner (closed.md). She sees every page once signed in; signed-out checks of closed pages land on the front page, so test locally or on /home-next with her looking.
 - Waiting on the owner: a yes or changes on /home-next. She has not said either yet.
 - Piper and her friends are on /home-next since Dec 23, small. Sizes come from --k in home.css (.crew, .one, .duo); any img with data-k pipes once when it comes into view, then hops (script at the bottom of home-next.html). Reuse these on the other pages: one friend standing on a line that is already there. The big 3D mascot was turned down before.
-- The Studio channel gave /studio-next the same Rosewood and Timeless look. Leave its files alone.
+- The Studio channel gave /studio-next the first Rosewood and Timeless look. Leave its files alone.
 - When it all opens: set CLOSED to false, give the 44 paused posts new dates she approves, and use the build-up carousels (Work Queue card "Social Posts: Build-Up Series").
 
-- ROSEWOOD IS OUT (owner, Dec 23, "Don't like it"). Four new main colors are on /home-next with a bar at the bottom (data-main and #tryc in home.css and home-next.html, last block). After the pick: move its values to :root, delete the bar, recolor closed.html, tell the Studio channel.
+- MAIN COLOR: VIOLET #6d4bb5 (owner, Dec 23; rosewood is out, "Don't like it"). Values are in :root of home.css; closed.html matches. /studio-next still wears rosewood; the Studio channel recolors it.
 
-## NOW: /home-next, Rosewood and Timeless (Dec 23)
+## NOW: /home-next, Violet and Timeless (Dec 23)
 
-The owner picked Rosewood (#96505e) and Timeless (Playfair Display 500 for titles, Source Sans 3 for reading) on /looks. home-next.html and assets/home-next/home.css are the whole new home page in that look, private (noindex, no links to it). Edit them by hand.
+The owner picked Violet (#6d4bb5, after first trying Rosewood) and Timeless (Playfair Display 500 for titles, Source Sans 3 for reading) on /looks. home-next.html and assets/home-next/home.css are the whole new home page in that look, private (noindex, no links to it). Edit them by hand.
 
-- Look: near-white page, thin lines instead of boxes, rosewood for buttons, the open item and one number, plus the friends' four soft colors in small spots only (owner asked for sweeter colors, Dec 23; last block of home.css, classes pk lv mt yl): icon squares, step numbers, stage labels, plus signs, the line over each plan. Never whole pink sections or candy tiles. Titles and closing are left-aligned, never centered. No cartoon in the header. Piper is small and always introduced as an AI helper.
+- Look: white page, thin lines instead of boxes, violet for buttons, the open item and one number, plus the friends' four soft colors in small spots only (owner asked for sweeter colors, Dec 23; last block of home.css, classes pk lv mt yl): icon squares, step numbers, stage labels, plus signs, the line over each plan. Never whole pink sections or candy tiles. Titles and closing are left-aligned, never centered. No cartoon in the header. Piper is small and always introduced as an AI helper.
 - To make it the home page after a yes: keep index.html's title, description, share tags, structured data and site verification; add data-trial and data-acct to the links and load assets/dcb-site.js (signed-in words, Ask Piper) and check that its styles do not clash; bring over the email news form (#launchForm); remove noindex and the _headers lines; make sure old links still land (#how-it-works, #piper, #everything exist).
 - On the old home page but not here: the video, the email news form, the full Switching section, the drag-to-compare picture.
 - Then the other public pages through tools/site-chrome.py, then Orders. Never the Studio or pages an artist's customers see.

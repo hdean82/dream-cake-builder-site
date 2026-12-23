@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-main="Raspberry">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/home-next/home.css?v=4">
+<link rel="stylesheet" href="/assets/home-next/home.css?v=6">
 </head>
 <body>
 <div class="bar"><header class="in"><a class="logo" href="/">Dream Cake Builder</a><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/pricing">Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/account">Sign In</a><a class="B" href="/beta#apply">Start Free Trial</a><details><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></summary><div><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/pricing">Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/account">Sign In</a></div></details></header></div>
@@ -42,12 +42,8 @@
 
 <section class="end"><div><h2>Try It on Your Next Cake</h2><p>Everything is free for 14 days, with no card needed.</p><a class="B" href="/beta#apply">Start Free Trial</a></div><div class="duo" aria-hidden="true"><img src="/assets/friends/3d/dot_rest.webp?v=2" data-k="dot" alt="" width="192" height="388" loading="lazy"><img src="/assets/friends/3d/rosie_rest.webp?v=2" data-k="rosie" alt="" width="248" height="411" loading="lazy"></div></section>
 </main>
-<div id="tryc" role="group" aria-label="Try a main color"><button type="button" aria-pressed="false" style="--x:#c42e68">Raspberry</button><button type="button" aria-pressed="false" style="--x:#6d4bb5">Violet</button><button type="button" aria-pressed="false" style="--x:#17706a">Teal</button><button type="button" aria-pressed="false" style="--x:#2f56a6">Blue</button></div>
 <footer><div class="in"><div><a class="logo" href="/">Dream Cake Builder</a>Made by a cake artist in Mississippi.</div><nav aria-label="Footer"><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing">Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/community">Community</a><a href="/find-orders">Find a Cake I Ordered</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder">TikTok</a></nav><div class="ad">Dream Cake Builder, 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116 &nbsp; <a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> &nbsp; &copy; 2026</div></div></footer>
 <script>
-// Color try-out for the owner: tap a color, or open /home-next#Violet. Goes away after a pick.
-(function(){var b=[].slice.call(document.querySelectorAll('#tryc button'));function set(n){var ok=b.some(function(x){return x.textContent===n});if(!ok)n='Raspberry';document.documentElement.dataset.main=n;b.forEach(function(x){x.setAttribute('aria-pressed',x.textContent===n)})}
-b.forEach(function(x){x.addEventListener('click',function(){set(x.textContent);history.replaceState(null,'','#'+x.textContent)})});set(location.hash.slice(1))})();
 document.querySelectorAll('[role=tablist]').forEach(function(l){
   var t=[].slice.call(l.querySelectorAll('[role=tab]'));
   function pick(n,f){t.forEach(function(b,i){var on=i===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on});if(f)t[n].focus()}
@@ -56,13 +52,13 @@ document.querySelectorAll('[role=tablist]').forEach(function(l){
 document.getElementById('ok').addEventListener('click',function(){var d=this.classList.toggle('done');this.textContent=d?'Approved':'Approve Design';document.getElementById('okSay').textContent=d?'You get the news right away.':'Try it. This is what they see.'});
 document.addEventListener('click',function(e){var m=document.querySelector('header details[open]');if(m&&!m.contains(e.target))m.open=false});
 // Piper and her friends: each pipes her own frosting once when she comes into view, then hops on it.
-// Slow connection, data saver or reduced motion: they simply stand there. Each copy gets its own file address so it starts from the first frame.
+// They are never hidden while the page loads (that once left their spot empty). Slow connection, data saver or reduced motion: they simply stand there. Each copy gets its own file address so it starts from the first frame.
 (function(){var A=[].slice.call(document.querySelectorAll('img[data-k]')),n=navigator.connection;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches||(n&&(n.saveData||/2g/.test(n.effectiveType||''))))return;
-document.documentElement.classList.add('fr');var got={};function get(k,t){var u='/assets/friends/3d/'+k+'_'+t+'.webp?v=2';return (got[u]=got[u]||fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()})).then(function(b){return URL.createObjectURL(b)})}
-function show(i,u){var p=new Image();p.src=u;return p.decode().then(function(){i.src=u;i.classList.add('on')})}
-function play(i,wait){var k=i.dataset.k;setTimeout(function(){i.classList.add('on')},3500);get(k,'pipe').then(function(u){setTimeout(function(){show(i,u).then(function(){setTimeout(function(){get(k,'idle').then(function(v){return show(i,v)}).catch(function(){})},4400)}).catch(function(){})},wait)}).catch(function(){})}
+var got={};function get(k,t){var u='/assets/friends/3d/'+k+'_'+t+'.webp?v=2';return (got[u]=got[u]||fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()})).then(function(b){return URL.createObjectURL(b)})}
+function show(i,u){var p=new Image();p.src=u;return p.decode().then(function(){i.src=u})}
+function play(i,wait){var k=i.dataset.k;get(k,'pipe').then(function(u){setTimeout(function(){show(i,u).then(function(){setTimeout(function(){get(k,'idle').then(function(v){return show(i,v)}).catch(function(){})},4400)}).catch(function(){})},wait)}).catch(function(){})}
 var o=new IntersectionObserver(function(es){es.filter(function(e){return e.isIntersecting}).forEach(function(e,j){o.unobserve(e.target);play(e.target,j*350)})},{threshold:.6});
-addEventListener('load',function(){A.forEach(function(i){o.observe(i)})})})();
+A.forEach(function(i){o.observe(i)})})();
 </script>
 </body>
 </html>
