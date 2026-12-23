@@ -802,7 +802,7 @@ html.nx.ni.nx.nx.nx body .toast{bottom:28px!important}
    Building uses the Studio's own Ask Piper window (cake-from-photo), so nothing about how a cake is built lives here. */
 (()=>{if(window.DCS_VIEWER||document.documentElement.matches('.viewer,.client'))return;
 const $=s=>W.querySelector(s),KEY='dcs-idea',OPEN='dcs-idea-open',JOB='dcs-idea-job',PLAN='dcs-idea-plan',TIERS='dcs-idea-tiers',FIN='dcs-idea-finish',keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}},kept=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/cake-idea';
-const BAND='AI-GENERATED DESIGN  •  REAL-LIFE RESULTS WILL DIFFER';
+const BAND='AI Design Idea  •  Your Handmade Cake Will Look a Little Different';
 const msg=ai=>'Here is an idea for your cake! '+(ai?'It is a picture made with AI, so the real cake will look a little different. ':'')+'What do you love, and what would you change?';
 const forGemini=w=>`Make one photorealistic picture of a custom cake that a cake artist could really make by hand.
 ${insp?'\nI am attaching a picture for inspiration. Make a new cake in the same style and colors, not a copy of it.\n':''}${w?`
@@ -831,15 +831,28 @@ const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.o
    When the backdrop is not plain, the pattern stays near the edges, away from the cake. */
 async function paper(x,im,w,h){const m=await load('/assets/app/mascot-320.webp'),cv=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
  const sw=Math.min(420,w),sh=Math.round(sw*h/w),n=sw*sh,s=cv(sw,sh),g=s.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,sw,sh);
- const d=g.getImageData(0,0,sw,sh),p=d.data,on=new Uint8Array(n),q=new Int32Array(n);let a=0,z=0;
- const lum=i=>p[i]*.3+p[i+1]*.59+p[i+2]*.11,near=(i,r)=>{const L=lum(i)-r[3];return L<9&&L>-62&&Math.abs(p[i]-p[i+1]-r[0]+r[1])<13&&Math.abs(p[i+2]-p[i+1]-r[2]+r[1])<13};
- const ref=[];for(let y=0;y<sh;y++){const r=[0,0,0,0];for(let k=1;k<5;k++)for(const e of[k,sw-1-k]){const i=(y*sw+e)*4;r[0]+=p[i]/8;r[1]+=p[i+1]/8;r[2]+=p[i+2]/8;r[3]+=lum(i)/8}ref.push(r)}
- const add=j=>{if(!on[j]&&near(j*4,ref[j/sw|0])){on[j]=1;q[z++]=j}};for(let i=0;i<sw;i++)add(i);for(let y=0;y<sh;y++){add(y*sw);add(y*sw+sw-1)}
- while(a<z){const j=q[a++],i=j*4,cx=j%sw,step=k=>{const e=k*4;if(Math.abs(p[e]-p[i])+Math.abs(p[e+1]-p[i+1])+Math.abs(p[e+2]-p[i+2])<13)add(k)};if(cx)step(j-1);if(cx<sw-1)step(j+1);if(j>=sw)step(j-sw);if(j<n-sw)step(j+sw)}
+ const d=g.getImageData(0,0,sw,sh),p=d.data,N=6;
+ /* a real backdrop has soft light and shade, so its color is a smooth surface, first worked out from the edges, then again from everything that matched */
+ const F=(x,y)=>{x=x/sw*2-1;y=y/sh*2-1;return[1,x,y,x*x,y*y,x*y]};
+ const fit=use=>[0,1,2].map(c=>{const M=Array.from({length:N},()=>new Float64Array(N+1));for(let y=0;y<sh;y+=2)for(let X=0;X<sw;X+=2){const j=y*sw+X;if(!use(X,y,j))continue;const v=F(X,y),z=p[j*4+c];for(let r=0;r<N;r++){for(let k=0;k<N;k++)M[r][k]+=v[r]*v[k];M[r][N]+=v[r]*z}}
+  for(let r=0;r<N;r++){M[r][r]+=.01;for(let k=0;k<N;k++)if(k!==r){const q=M[k][r]/M[r][r];for(let e=r;e<=N;e++)M[k][e]-=q*M[r][e]}}return M.map((r,i)=>r[N]/r[i])});
+ const flood=B=>{const on=new Uint8Array(n),q=new Int32Array(n);let a=0,z=0;
+  const add=j=>{if(on[j])return;const v=F(j%sw,j/sw|0),e=B.map((b,c)=>p[j*4+c]-b.reduce((t,x,i)=>t+x*v[i],0)),L=e[0]*.3+e[1]*.59+e[2]*.11;if(L<11&&L>-45&&Math.abs(e[0]-e[1])<11&&Math.abs(e[2]-e[1])<11){on[j]=1;q[z++]=j}};
+  for(let i=0;i<sw;i++)add(i);for(let y=0;y<sh;y++){add(y*sw);add(y*sw+sw-1)}
+  while(a<z){const j=q[a++],i=j*4,cx=j%sw,step=k=>{const e=k*4;if(Math.abs(p[e]-p[i])+Math.abs(p[e+1]-p[i+1])+Math.abs(p[e+2]-p[i+2])<13)add(k)};if(cx)step(j-1);if(cx<sw-1)step(j+1);if(j>=sw)step(j-sw);if(j<n-sw)step(j+sw)}return[on,z]};
+ let[on,z]=flood(fit((x,y)=>x<sw*.07||x>sw*.93||y<sh*.08));if(z>n*.2)[on,z]=flood(fit((x,y,j)=>on[j]));
  let top=0;for(let i=0;i<sw;i++)top+=on[i];const plain=top>sw*.9&&z>n*.25&&z<n*.92;
- /* white frosting can look just like the backdrop, so nothing between the cake's left and right edge counts as backdrop */
- for(let y=0;y<sh;y++){let l=-1,r=-1,run=0;for(let i=0;i<sw;i++){run=on[y*sw+i]?0:run+1;if(run>2){if(l<0)l=i-2;r=i}}if(l>=0)on.fill(0,y*sw+l,y*sw+r+1)}
- for(let j=0;j<n;j++){let v=on[j];const cx=j%sw,cy=j/sw|0;for(let dy=-2;v&&dy<3;dy++)for(let dx=-2;dx<3;dx++){const X=cx+dx,Y=cy+dy;if(X>=0&&X<sw&&Y>=0&&Y<sh&&!on[Y*sw+X]){v=0;break}}p[j*4+3]=v?255:0}
+ /* the cake is the biggest thing that is not backdrop. White frosting can look just like the backdrop, so nothing between the cake's left and right edge ever gets the pattern, and everything outside does */
+ const id=new Int32Array(n),q=new Int32Array(n);let big=0,best=0,k=0;for(let j=0;j<n;j++){if(on[j]||id[j])continue;let a=0,e=0;id[j]=++k;q[e++]=j;while(a<e){const i=q[a++],cx=i%sw,go=m=>{if(!on[m]&&!id[m]){id[m]=k;q[e++]=m}};if(cx)go(i-1);if(cx<sw-1)go(i+1);if(i>=sw)go(i-sw);if(i<n-sw)go(i+sw)}if(e>best){best=e;big=k}}
+ const near=Math.max(12,n*.0004),size=new Int32Array(k+1);for(let j=0;j<n;j++)size[id[j]]++;
+ /* a board's rim can come loose from the cake: any good sized piece that reaches past the cake's middle on both sides belongs to it */
+ const x0=new Int32Array(k+1).fill(sw),x1=new Int32Array(k+1).fill(-1);for(let j=0;j<n;j++){const o=id[j],X=j%sw;if(o){if(X<x0[o])x0[o]=X;if(X>x1[o])x1[o]=X}}
+ const mid=(x0[big]+x1[big])/2,ours=new Uint8Array(k+1);for(let o=1;o<=k;o++)ours[o]=o===big||(size[o]>best*.01&&x0[o]<mid&&x1[o]>mid)?1:0;
+ const box=[];for(let y=0;y<sh;y++){let l=-1,r=-1;for(let i=0;i<sw;i++)if(ours[id[y*sw+i]]){if(l<0)l=i;r=i}box.push([l,r])}
+ /* a white board can look just like a light backdrop, with only its front rim showing. It is a circle seen from the side, so its back edge is worked out from the front one */
+ const ys=box.map((b,y)=>b[0]<0?-1:y).filter(y=>y>=0),lo=ys[ys.length-1],hi=ys[0];let wy=-1,ww=0;for(let y=Math.round(lo-(lo-hi)*.45);y<=lo;y++)if(box[y]&&box[y][0]>=0&&box[y][1]-box[y][0]>=ww){ww=box[y][1]-box[y][0];wy=y}
+ if(wy>=0){const A=ww/2,C=(box[wy][0]+box[wy][1])/2,R=Math.min(lo-wy+3,A*.45);for(let y=Math.max(0,Math.ceil(wy-R));y<wy;y++){const e=A*Math.sqrt(1-((wy-y)/R)**2),b=box[y],l=Math.round(C-e),r=Math.round(C+e);if(b[0]<0){b[0]=l;b[1]=r}else{b[0]=Math.min(b[0],l);b[1]=Math.max(b[1],r)}}}
+ for(let y=0;y<sh;y++){let l=sw,r=-1;for(let v=-3;v<4;v++){const b=box[y+v];if(b&&b[0]>=0){l=Math.min(l,b[0]-2);r=Math.max(r,b[1]+2)}}for(let i=0;i<sw;i++){const j=y*sw+i,o=id[j];p[j*4+3]=(i>=l&&i<=r)||(o&&!ours[o]&&size[o]>near)?0:255}}
  const c=cv(w,h),t=c.getContext('2d'),sz=w*.125,ar=m.naturalHeight/m.naturalWidth,gx=sz*1.75,gy=sz*ar*1.55;
  for(let row=0,y=sz*.35;y<h+sz;row++,y+=gy)for(let X=(row%2?gx/2:0);X<w+sz;X+=gx){t.save();t.translate(X,y);t.rotate(-.18);t.drawImage(m,-sz/2,-sz*ar/2,sz,sz*ar);t.restore()}
  t.globalCompositeOperation='destination-in';t.imageSmoothingQuality='high';

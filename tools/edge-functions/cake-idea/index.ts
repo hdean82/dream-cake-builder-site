@@ -1,5 +1,5 @@
 // cake-idea: makes one cake picture from a customer's words, for A Customer's Idea in the new Studio (tools/studio-next/idea.js).
-// LIVE since Dec 23 (the owner said yes): each picture costs about 15 cents on the fal.ai account (Gemini's picture model, fal-ai/nano-banana-pro, 1K size), plus the words Claude reads.
+// LIVE since Dec 23 (the owner said yes): each picture costs about 5 cents on the fal.ai account (Gemini's picture model, google/nano-banana-3, 1K size; fal-ai/nano-banana-pro is the 15 cent one used before, and takes the same request), plus the words Claude reads.
 // Who: site admins only for now, DAILY pictures a day, counted in the user's app_metadata.cake_idea (no table needed, same way as cake-from-photo).
 // Piper (Claude, RULES below) first turns the words into a full design a cake artist could really make in buttercream or fondant, and refuses licensed characters, brands and unsafe ideas before anything is charged.
 // Actions: status; create {words, tiers 1-5 or empty, finish Buttercream|Fondant or empty, photo: an inspiration picture as jpeg base64, or empty}, answers with her plan for the artist; poll {id}. The finished picture goes back in the reply (nothing is stored here). Deploy with verify_jwt off: the function checks the user itself.
@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
-const MODEL = "fal-ai/nano-banana-pro", DAILY = 20;
+const MODEL = "google/nano-banana-3", DAILY = 20;
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status, plain: true });
 const clean = (t: unknown, n: number) => String(t || "").replace(/[\u0000-\u001f<>{}\[\]`]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const anthropicKey = () => { const env = Deno.env.toObject(); const n = Object.keys(env).find((k) => /^anthropic[_-]?api[_-]?key$/i.test(k)) || Object.keys(env).find((k) => /anthropic|claude/i.test(k)); return n ? env[n] : ""; };
