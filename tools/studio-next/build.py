@@ -55,6 +55,9 @@ if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" hre
 assert 'Source+Sans+3' in s
 # Piper may put up to 6 handmade pieces on a tier, 10 on a cake (the live Studio stops at 3 and 4)
 sw(".slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return",".slice(0,6).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=10)return")
+# ask Piper for up to 6 (cake-from-photo keeps 3 for the live Studio), and let her double-check see all of them
+sw("{action:'build',request:SKT+req,","{action:'build',pieces:6,request:SKT+req,")
+sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,14000)")
 # the first-time tour waits for the welcome and the idea window (html.ni)
 sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")
 sw("const maybeTour=()=>{if(!tourOff()","const maybeTour=()=>{if(document.documentElement.matches('.ni')){setTimeout(maybeTour,1500);return}if(!tourOff()")

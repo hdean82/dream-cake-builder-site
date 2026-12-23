@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
     if (action === "check") {
       const a = typeof body.image === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : "";
       const b = typeof body.image2 === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image2) ? body.image2 : "";
-      const draft = clean(body.draft, 9500);
+      const draft = clean(body.draft, 14500);
       if (!a || !b || draft.length < 10) return reply(400, { error: "Missing the photo, the draft picture or the draft list." });
       const checks = pc && pc.m === mk ? Number(pc.c) || 0 : 0;
       if (checks >= (limit + packUsed) * 3) return reply(429, { error: "Piper has used all her double-checks for now." });
@@ -197,6 +197,8 @@ Deno.serve(async (req) => {
       try { console.log("cake-from-photo check", JSON.stringify(fix).slice(0, 2500)); } catch (_) { /* ignore */ }
       return reply(200, { fix });
     }
+    // The new Studio (studio-next) sends pieces: 6 and gets up to 6 handmade pieces; the live Studio sends nothing and keeps 3. More pieces mean a longer answer, so more room and time.
+    const six = body.pieces === 6;
     const request = clean(body.request, 800);
     const L0 = (v: unknown) => typeof v === "string" && v.length > 0;
     const themes = clean(body.themes, 24000), decor = clean(body.decor, 8000);
@@ -229,9 +231,9 @@ Deno.serve(async (req) => {
     let plan: any = null, status = 0;
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST", signal: AbortSignal.timeout(55000),
+        method: "POST", signal: AbortSignal.timeout(six ? 90000 : 55000),
         headers: { "x-api-key": apiKey(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: build ? 9000 : 2500, system: build ? BUILD_SYSTEM : SYSTEM, messages: [{ role: "user", content }] }),
+        body: JSON.stringify({ model: MODEL, max_tokens: build ? (six ? 12000 : 9000) : 2500, system: build ? (six ? BUILD_SYSTEM.replace("Use at most 3 custom pieces", "Use at most 6 custom pieces") : BUILD_SYSTEM) : SYSTEM, messages: [{ role: "user", content }] }),
       });
       status = r.status;
       if (r.ok) {
