@@ -15,11 +15,12 @@
 <meta property="og:description" content="Open to see your cake, the price and how to book.">
 <meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#c12c7e">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dcb-theme.css?v=tab6">
 <style>
 .tipbox{margin:0 0 10px}.tips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tipb{border:1px solid #e3c6d6;background:#fff;border-radius:12px;padding:7px 12px;font:inherit;font-size:14px;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:64px}.tipb small{font-size:11.5px;color:#79536e}.tipb.on{border-color:#c12c7e;background:#fde3f0;font-weight:600}.tipc{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 6px}.tipc input{width:110px;padding:8px 10px;border:1px solid #e3c6d6;border-radius:10px;font:inherit}.tipsum{margin:4px 0 0;font-size:14px}
@@ -116,7 +117,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <main class="band"><div class="q-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m157" defer></script>
-<script src="assets/dcb-signed.js?v=4" defer></script>
+<script src="assets/dcb-signed.js?v=5" defer></script>
 <script>
 {
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
@@ -149,7 +150,13 @@ const netMsg=e=>{const m=String(e&&e.message||'');return !m||/failed to fetch|ne
 const needSign=()=>!!Q.needs_contract; // a contract is attached and this version isn't signed yet
 const signFirst=()=>needSign()||Q.doc.kind==='quote'&&Q.status==='sent'&&!Q.expired; // online payment opens after they sign (the payment functions check this too)
 const shut=()=>signFirst()||Q.doc.kind==='quote'&&(Q.expired||Q.status==='declined'); // an expired or declined quote can't be paid
-const safeColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#c12c7e';
+// The artist's own color. #c12c7e is the old default nobody picked, so it shows as our violet (shop.html saves a picked pink as #c22c7e).
+const safeColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')&&c.toLowerCase()!=='#c12c7e'?c:'#6d4bb5';
+// A pale color keeps its look but stays readable: darker for words, dark words on the button.
+const lum=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const onC=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function accSet(c){const a=safeColor(c);let t=a;while(onC(t,'#ffffff')<4.6)t='#'+[1,3,5].map(i=>Math.floor(parseInt(t.slice(i,i+2),16)*.94).toString(16).padStart(2,'0')).join('');
+ const w=onC(a,'#ffffff')>=4.5,k=onC(a,'#221d29')>=4.5,s=document.documentElement.style;s.setProperty('--acc',a);s.setProperty('--acct',t);s.setProperty('--accb',w||k?a:t);s.setProperty('--acco',w||!k?'#ffffff':'#221d29')}
 const safeLink=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 
 function msg(t,x,again){app.innerHTML=`<div class="empty"><div class="big">${esc(t)}</div><p>${esc(x)}</p>${again?'<button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':''}</div>`}
@@ -190,16 +197,16 @@ const newPrice=()=>Q.status==='sent'&&Q.doc.kind!=='quote'&&TRACK[Q.doc.stage]!=
 // Nothing left to pay: cancelled, or the balance is zero.
 const owesNone=d=>!!d.cancelled||d.kind!=='quote'&&centsOf(d.total)>0&&(/^\s*[-−]/.test(d.bal||'')||centsOf(d.bal)===0);
 function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.stage]===4;
- document.title=`${d.title||'Quote'} #${d.no} · ${d.biz}`;
+ document.title=`${d.title||'Quote'} #${d.no} · ${d.biz}`;accSet(d.accent);
  const when=Q.responded_at?new Date(Q.responded_at).toLocaleDateString(undefined,{month:'long',day:'numeric'}):'';
  const upd=!d.cancelled&&st==='sent'&&!Q.expired&&(isQ?Q.again:(Q.new_design&&d.design)||newPrice()),nd=isQ?d.design:Q.new_design&&d.design;
  app.innerHTML=`${upd?`<div class="state upd noprint"><b>${esc(d.biz)} updated ${isQ?'this quote':Q.new_design&&d.design?newPrice()?'your cake design and price':'your cake design':'your price'} after you approved it.</b> Please look it over and approve the new ${nd||isQ?'version':'price'}.${chgHtml()} <span class="updb">${nd?'<button type="button" class="btn sm primary" data-toans="p">See the New Design</button>':''}<button type="button" class="btn sm${nd?'':' primary'}" data-toans="1">${nd?'Approve or Reply':'Review and Approve'}</button></span></div>`:(c=>c.date||c.time||c.hand)(changes())&&(!isQ||st==='approved')&&TRACK[d.stage]!==4?`<div class="state upd noprint"><b>Your ${changes().date?'Date':changes().time?'Time':'Order'} Was Updated.</b>${chgHtml()}</div>`:freshHtml()}
- <div class="doc" style="--acc:${safeColor(d.accent)}">
+ <div class="doc">
   <div class="dtop"><div>${/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(d.logo||"")?`<img src="${d.logo}" alt="" style="height:52px;max-width:180px;object-fit:contain;display:block;margin-bottom:6px">`:""}<div class="dbrand">${esc(d.biz)}</div><div class="note">${esc(d.contact)}</div></div><div class="dno"><b>${esc(d.title)}</b><span>#${esc(d.no)}</span></div></div>
   ${!d.cancelled&&TRACK[d.stage]?(()=>{const k=TRACK[d.stage],del=/deliver/i.test(d.handoff||''),L=['Booked','Baking','Ready',del?'Delivered':'Picked Up'];return `<ol class="track" aria-label="Order progress">${L.map((l,i)=>`<li class="${i<k?'done':''}${i===k-1?' now':''}"><span>${i<k?'✓':i+1}</span>${l}</li>`).join('')}</ol>${k===3?`<p class="trnote">🎂 Your cake is ready${del?' and on its way soon':' for pickup'}!</p>`:''}`})():''}
   ${d.cancelled?`<div class="dcancel"><b>Cancelled</b>${d.cancelled.note?`<div class="pre" style="color:var(--ink)">${esc(d.cancelled.note)}</div>`:''}</div>`:''}
   <div class="dmeta"><div><span class="lbl">For</span><b>${esc(d.customer)}</b></div>
-   <div><span class="lbl">${/deliver/i.test(d.handoff||'')?'Delivery':/pick/i.test(d.handoff||'')?'Pickup':'Event Date'}</span><b>${esc(d.date||'Date to be set')}${d.time?' · '+esc(d.time):''}</b>${d.event?`<div class="note">${esc(d.event)}</div>`:''}</div>
+   <div><span class="lbl">${/deliver/i.test(d.handoff||'')?'Delivery':/pick/i.test(d.handoff||'')?'Pickup':'Event Date'}</span><b>${esc(d.date||'Date to be set')}${d.time?' · '+esc(d.time).replace(/ (?=[AP]M)/i,'\u00a0'):''}</b>${d.event?`<div class="note">${esc(d.event)}</div>`:''}</div>
    ${d.address||(d.dlv&&(d.dlv.place||d.dlv.contact))?`<div><span class="lbl">${/deliver/i.test(d.handoff||'')?'Deliver To':'Pickup At'}</span><b class="addr">${esc(d.address||d.dlv.place||'')}</b>${d.dlv&&d.dlv.contact?`<div class="note">${esc('Day-of contact: '+d.dlv.contact)}</div>`:''}</div>`:''}
    ${Q.doc.kind==='quote'&&d.validDate?`<div><span class="lbl">${esc(d.validLabel)}</span><b>${esc(d.validDate)}</b></div>`:''}</div>
   ${(d.allergens||[]).length?`<div class="dwarn"><b>⚠ Allergy & Intolerance Alert</b><div>${d.allergens.map(esc).join(', ')}</div></div>`:''}
@@ -383,7 +390,7 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
 }
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
-<style>/* soft secondary buttons on the customer page */.btn:not(.primary):not(.danger){background:#fff!important;border:1px solid #ecdbe5!important;box-shadow:none!important;font-weight:500}.btn:not(.primary):not(.danger):hover{background:#fdf6f9!important}</style>
+<link rel="stylesheet" href="assets/dcb-quote.css?v=1">
 <script>/* Tap a photo on the invoice or quote to see it big (owner, Dec 21: "The ability to enlarge photos on the invoice"). Tap the big photo for full size, tap outside, ✕ or Escape to close. */(function(){let box=null;const close=()=>{if(box){box.remove();box=null;document.documentElement.style.overflow=''}};document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.doc .dpics img,.doc .proof>img');if(!im||box)return;const src=im.currentSrc||im.src;if(!src||!/^(https?:|data:image\/|blob:)/.test(src)||/^data:image\/svg/.test(src))return; /* an svg is the loading placeholder, not a photo */e.preventDefault();box=document.createElement('div');box.className='dzoom';box.setAttribute('role','dialog');box.setAttribute('aria-label','Photo');const big=document.createElement('img');big.src=src;big.alt=im.alt||'Photo';const x=document.createElement('button');x.type='button';x.className='dzx';x.textContent='✕ Close';box.append(x,big);box.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===big){box.classList.toggle('big');return}close()});document.documentElement.style.overflow='hidden';document.body.appendChild(box);x.focus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){e.stopPropagation();close()}},true)})()</script>
 </body>
 </html>

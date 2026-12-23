@@ -1,0 +1,92 @@
+/* The customer's quote and invoice page (quote.html) in Violet and Timeless (owner yes, Dec 23, 2026). Loaded last, screen and print.
+   The colors come from quote.html accSet(): --acc is the artist's own color, --acct is that color dark enough to read as words,
+   --accb and --acco are the button and the words on it. Artists who never picked a color get violet. */
+html:root{color-scheme:only light!important}
+.custpage{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--panel:#fff;--bg:#fff;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;background:#fff!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums}
+.custpage::before,.custpage::after{display:none!important}
+.custpage *{letter-spacing:normal!important}
+.custpage main{background:none!important}
+.custpage .q-wrap{max-width:760px;padding:10px 20px 40px}
+.custpage :is(button:not(.sgf),input,textarea,.note,.kv,td,th,p,label,summary,.lbl,.rich){font-family:var(--r)!important}
+.custpage .doc,.custpage .answer{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:0!important}
+.custpage .dtop{border-bottom:1px solid var(--line)!important;padding-bottom:18px;margin-bottom:0;align-items:flex-end}
+.custpage .dbrand{font:500 32px/1.1 var(--d)!important;color:var(--ink)!important}
+.custpage .dno b{font:500 22px/1.2 var(--d)!important;color:var(--acct)!important}
+.custpage :is(.note,.dno span){font-size:15.5px!important;color:var(--muted)!important}
+.custpage .dmeta{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:18px 0!important;margin:0 0 22px!important}
+.custpage .dmeta b{font-size:18px;font-weight:600}
+.custpage .lbl{font-size:15px!important;text-transform:none!important;color:var(--muted)!important;font-weight:400!important}
+.custpage .dpicw>.lbl{font:500 24px/1.2 var(--d)!important;color:var(--ink)!important;margin:30px 0 12px}
+.custpage th{font-size:15px!important;text-transform:none!important;font-weight:400!important;color:var(--muted)!important;border-bottom:1px solid var(--line)!important}
+.custpage td{font-size:17px;border-bottom:1px solid var(--line)!important;padding:14px 4px}
+.custpage td:first-child,.custpage th:first-child{padding-left:0}.custpage td:last-child,.custpage th:last-child{padding-right:0}
+.custpage tr.hasdl td{border-bottom:0!important;padding-bottom:2px}
+.custpage .tierb{background:none!important;border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;font-size:15.5px!important;padding:2px 0 2px 14px}
+.custpage .tierb b{font-size:16px!important;color:var(--ink)!important}
+.custpage .dtot{max-width:340px;font-size:17px}.custpage .kv{padding:6px 0}
+.custpage .kv.tot{border-top:1px solid var(--line)!important;padding-top:10px}
+.custpage .dtot .kv.tot:last-child span:last-child{font:500 27px/1.1 var(--d)!important;font-variant-numeric:lining-nums!important}
+.custpage :is(.dpics img,.proof img){border-radius:8px!important;border:0!important}
+.custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,420px)}.custpage .dpics img:only-child{aspect-ratio:auto;height:auto}
+.custpage .vdisc{border:0!important;background:none!important;padding:8px 0 0!important}
+.custpage .dsecs{gap:0;margin-top:30px;border-bottom:1px solid var(--line)}
+.custpage .dsec{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:16px 0!important;font-size:16.5px}
+.custpage :is(.dsec h4,.dfold>summary){font:600 18px/1.3 var(--r)!important;text-transform:none!important;color:var(--ink)!important}
+.custpage .dsec h4{font:500 24px/1.2 var(--d)!important}
+.custpage .dfold>summary{min-height:44px}
+.custpage .dfold>summary:after{color:var(--acct)}
+.custpage .dwarn{border-radius:8px!important;font-size:16px!important}
+.custpage .answer{margin-top:34px!important}
+.custpage .answer h2{font:500 32px/1.15 var(--d)!important;color:var(--ink)!important}
+.custpage .field label,.custpage .sigwrap label{font-size:16px!important;font-weight:600!important;color:var(--ink)!important}
+.custpage :is(.field input,.field textarea){border:1px solid #cfc8da!important;border-radius:6px!important;font-size:17px!important;min-height:48px}
+.custpage .sigpad{border:1px solid #cfc8da!important;border-radius:6px!important;height:150px}
+.custpage .sigseg button{border-radius:6px!important;min-height:46px!important;font:600 16px var(--r)!important;border:1px solid #cfc8da!important;color:var(--ink)}
+.custpage .sigseg button[aria-pressed=true]{border-color:var(--acct)!important;box-shadow:inset 0 0 0 1px var(--acct)!important;color:var(--acct)!important}
+.custpage #sigClear{color:var(--acct)!important;font:600 16px var(--r)!important}
+.custpage .btn{border-radius:6px!important;min-height:48px!important;font:600 17px/1.2 var(--r)!important;padding:11px 20px!important;border:1px solid #d5cee0!important;background:#fff!important;color:var(--ink)!important;box-shadow:none!important}
+.custpage .btn.primary{background:var(--accb)!important;border-color:var(--accb)!important;color:var(--acco)!important}
+.custpage input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;flex:none}
+.custpage .site-foot{background:none!important;border-top:1px solid var(--line)!important}
+@media(max-width:600px){.custpage .acts .btn.primary{width:100%}.custpage .acts .btn:not(.primary){flex:1}.custpage .dbrand{font-size:28px!important}}
+.custpage #jmp{margin-bottom:26px!important}
+@media(max-width:600px){.custpage .dno{text-align:left}}
+/* everything else the page can show: progress, updates, payments, tips, schedule, design, messages, code box */
+.custpage .btn.sm{min-height:44px!important;font-size:16px!important;padding:9px 16px!important}
+.custpage .btn:hover{border-color:var(--acct)!important}
+.custpage .btn:disabled{opacity:.6}
+.custpage :focus-visible{outline:3px solid #3b74e0!important;outline-offset:2px}
+.custpage .rich a,.custpage .codebox .lk{color:var(--acct)!important;font-weight:600}
+.custpage :is(.rich,.pre,.trnote,.dthanks){font-size:17px!important;line-height:1.55}
+.custpage .big{font:500 30px/1.2 var(--d)!important;color:var(--ink)}
+.custpage .track{margin:22px 0 6px}.custpage .track li{font-size:15px;color:var(--muted)}.custpage .track li.now{color:var(--ink)}
+.custpage .track li span{width:32px;height:32px;font:600 15px/1 var(--r);background:#fff}.custpage .track li:not(:first-child)::before{top:15px}
+.custpage .track li.done span{background:var(--accb);border-color:var(--accb);color:var(--acco)}.custpage .track li.done:not(:first-child)::before{background:var(--accb)}
+.custpage :is(.state,.paydone,.paidfull,.dcancel){border-radius:8px!important;font-size:17px!important;line-height:1.5;padding:16px 18px!important}
+.custpage .state{margin-top:26px}.custpage .state.upd{margin:0 0 22px}
+.custpage .paidfull :is(b,span){font-size:17px!important}.custpage .dcancel{border-width:1px!important;margin:20px 0 0}.custpage .dcancel b{font-size:17px!important;text-transform:none!important}
+.custpage .chgs span{font-size:15px!important;opacity:1}.custpage .signed{font-size:15.5px}
+.custpage :is(.asked,.lastmsg,.rvq,.dwords,.qmsg){border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;background:none!important;font-size:16px!important;padding:4px 0 4px 14px!important}
+.custpage :is(.rvq .q,.qmsg small,.dwords span){font-size:15px!important;color:var(--muted)!important}.custpage .dwords b{font-size:16px!important;color:var(--ink)!important}
+.custpage .rvq .st{color:#946000}
+.custpage .proof{border:0!important;border-radius:0!important;background:none!important;padding:0!important;margin:0 0 26px}.custpage .proof>img{width:auto;max-width:100%}
+.custpage .proofh .lbl{font:500 24px/1.2 var(--d)!important;color:var(--ink)!important}
+.custpage .doc>.lbl,.custpage #schedBox .lbl{font:500 24px/1.2 var(--d)!important;color:var(--ink)!important;margin:30px 0 10px!important}
+.custpage .paybox{border:1px solid var(--acct)!important;border-radius:8px!important;padding:18px!important;margin-top:24px}
+.custpage .paybox>b,.custpage .tipbox>b{font-size:18px;font-weight:600}.custpage .payrow .btn{min-height:50px!important}
+.custpage .tipb{border:1px solid #cfc8da!important;border-radius:6px!important;font:600 16px/1.25 var(--r)!important;color:var(--ink);min-height:48px;justify-content:center;background:#fff!important}
+.custpage .tipb small{font:400 15px var(--r);color:var(--muted)}.custpage .tipb.on{border-color:var(--acct)!important;box-shadow:inset 0 0 0 1px var(--acct);color:var(--acct)}
+.custpage :is(.tipsum,.tipc){font-size:16.5px}.custpage .tipc input{border:1px solid #cfc8da!important;border-radius:6px!important;font-size:17px!important;min-height:46px}
+.custpage .sched{border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important}.custpage .srow{padding:12px 0!important;font-size:17px;border-top:0!important;border-bottom:1px solid var(--line)}
+.custpage .srow .sl small{font-size:15px}.custpage .stag{font-size:15px;border-radius:4px}.custpage .stag.due{background:none;color:var(--acct);box-shadow:inset 0 0 0 1px var(--acct)}.custpage .stag.up{background:#f3f1f6;color:var(--muted)}
+.custpage .codebox{border:1px solid var(--acct)!important;border-radius:8px!important;background:#fff!important;padding:18px!important}.custpage .codebox h3{font:500 24px/1.2 var(--d)!important}
+.custpage .codebox input{border:1px solid #cfc8da!important;border-radius:6px!important;font:600 22px var(--r)!important;min-height:50px}.custpage .codebox .lk{font:600 16px var(--r)!important}
+.custpage .sgf{border:1px solid #cfc8da!important;border-radius:6px!important}.custpage .sgf[aria-pressed=true]{border-color:var(--acct)!important;box-shadow:inset 0 0 0 1px var(--acct)!important}
+.custpage #sigType input{border:1px solid #cfc8da!important;border-radius:6px!important;font-size:17px!important;min-height:48px}
+.custpage .msg{font-size:16px}.custpage ::placeholder{color:#746e7d!important;opacity:1}.custpage .docbtns .btn{margin:0!important}.custpage .codebox .lk{min-height:44px}.custpage .site-foot :is(a,span){font-size:15px!important}
+.custpage .dthanks{text-align:left}
+@media print{.custpage{font-size:11pt!important}.custpage .q-wrap{max-width:none;padding:0}.custpage main{padding:0!important}.custpage .dbrand{font-size:20pt!important}
+.custpage :is(td,.kv,.rich,.pre,.dsec){font-size:10.5pt!important}.custpage :is(.note,.lbl,th,.tierb,.tierb b,.stag,.srow small){font-size:9.5pt!important}.custpage td{padding:7px 4px}
+.custpage :is(.dpicw>.lbl,.doc>.lbl,#schedBox .lbl,.proofh .lbl,.dsec h4){font-size:14pt!important;margin-top:14px!important}.custpage .dmeta b{font-size:11pt}.custpage .dmeta{padding:10px 0!important;margin-bottom:10px!important}
+.custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,170px)}.custpage .dpicw,.custpage .proof,.custpage .dtot{break-inside:avoid}.custpage .proof img{max-height:230px}
+.custpage .dsecs{margin-top:16px}.custpage :is(.state .btn,.payjump){display:none!important}.custpage .dfold>summary{min-height:0;font-size:11pt!important}.custpage .dfold>summary:after{content:none!important}.custpage .state{margin-top:12px;font-size:10.5pt!important;padding:8px 12px!important}.custpage .dsec{padding:9px 0!important}.custpage .dtot .kv.tot:last-child span:last-child{font-size:16pt!important}}

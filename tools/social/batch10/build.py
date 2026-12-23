@@ -27,8 +27,8 @@ new3('forecast','See it coming.','A sticky note, a fridge calendar and pure vibe
 new3('parade','The real parade','Memorizing six pickup times and a stranger&rsquo;s name.','s_list.png','dreamcakebuilder.com · Today','Every cake going out today, in time order, with what is still owed.',None,'orders')
 new3('brenda','Your customers<br>fill in by themselves.','&ldquo;Same as last time!&rdquo; &ldquo;Which time?&rdquo;','s_cust.png','dreamcakebuilder.com · Customers','Each quote or order you save adds the customer, with their allergies, past orders and what they have paid.',None,'customer')
 new3('tarot','The Tower','A stack of sticky notes and one fridge magnet.','s_orders.png','dreamcakebuilder.com · Orders','Orders sort into Requests, Quotes, Booked and Done. The cards can only guess.',690,'orders',268,70)
-new3('label','Ingredients','47 texts, a screenshot of a screenshot and a deposit &ldquo;soon.&rdquo;','u_sign.png','dreamcakebuilder.com · Your Quote','Your client opens one link, signs with a finger and pays online.',640,'customer',535)
-new3('contract','<span class="y">This</span> is a contract.','&ldquo;Lol ok sounds good 👍&rdquo;','u_sign.png','dreamcakebuilder.com · Your Quote','They sign with a finger, before they pay online. Thumbs don&rsquo;t count.',640,'customer',535)
+new3('label','Ingredients','47 texts, a screenshot of a screenshot and a deposit &ldquo;soon.&rdquo;','u_sign.png','dreamcakebuilder.com · Your Quote','Your client opens one link, signs with a finger and pays online.',None,'customer')
+new3('contract','<span class="y">This</span> is a contract.','&ldquo;Lol ok sounds good 👍&rdquo;','u_sign.png','dreamcakebuilder.com · Your Quote','They sign with a finger, before they pay online. Thumbs don&rsquo;t count.',None,'customer')
 new3('import','Bring it all in.','Copy. Paste. Copy. Paste. Cry. Paste.','c_import.png',O,'Bring in an Excel or CSV file. We match the columns we can. You check them, then tap Import. Tina stays behind.',640,'file')
 D['eggs']=(D['eggs'][0],D['eggs'][1],['Swipe →']*3+['Orders › Shopping'],D['eggs'][3])
 P4='<div style="display:flex;justify-content:space-between;align-items:flex-end" class="full">'+''.join(f'<img src="{n}.svg" style="height:{h}px">' for n,h in (('piper',330),('dot',290),('rosie',330),('penny',330)))+'</div>'
@@ -47,6 +47,7 @@ deck('remind','body{background:#fbf7f0;color:#241c33}.g{color:#6d4bb5}',[
  fin('One tap.<br><span class="g">Every birthday.</span>','Mia turns 6. You look like a genius. We will not tell.','h_desk',V,'#fff','m0',130)],
  ['Swipe →','Last year →','The fix →','dreamcakebuilder.com'],
  T('Her birthday cake<br>is <span class="g">back next month.</span><br>Did you remember?',92)+ui('s_year.png',900,'dreamcakebuilder.com · Today')+P('Your Today page did. Sample customer shown.','font-size:42px'))
+c_,s_,f_,st_=D['contract'];D['contract']=(c_,s_,f_,st_.replace('width:720px;height:600px','width:720px').replace(' style="margin-top:-280px"',''))  # u_sign.png is now only the signing part
 KEYS=dict(pocket='c24',forecast='c24',label='c24',parade='c24',today='c24',brenda='c24',team='c25',tarot='c24',contract='c23',penny='c23',**{'import':'c23'},eggs='auto',remind='c27')
 def recolor(h,k=''):
     if k in('team','contract','tarot'): h=h.replace('background:#c12c7e;color:#fff;font:800 28px','background:#fff;color:#4b3680;font:800 28px')  # violet on violet can't be read

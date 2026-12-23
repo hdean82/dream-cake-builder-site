@@ -1465,7 +1465,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=7" defer></script>
 <script src="assets/dcb-site.js?v=m199" defer></script>
-<script src="assets/dcb-signed.js?v=4" defer></script>
+<script src="assets/dcb-signed.js?v=5" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script src="assets/dcb-labels.js?v=20" defer></script>
 
@@ -1570,7 +1570,7 @@ S.todos=S.todos||[];S.rqDesigns=S.rqDesigns||{};S.packages=S.packages||[];S.supp
 if(!S.settings.servingBasis)S.settings.servingBasis={wedding:2,party:3};S.expenses=S.expenses||[];S.trips=S.trips||[];if(S.settings.mileRate==null)S.settings.mileRate="";
 S.lists=S.lists||{expense:["Ingredients","Packaging","Supplies","Equipment","Decorations","Delivery & Mileage","Marketing","Rent","Utilities","Insurance","Software & Apps","Helpers & Labor"],income:["Cake Orders","Classes","Tips"],recipe:["Cakes","Fillings","Frostings","Cookies"]};bkCats();
 if(S.settings.instalments==null)S.settings.instalments=2;
-S.settings.doc=Object.assign({accent:"#c12c7e",quoteTitle:"Quote",invoiceTitle:"Invoice",showTerms:true,payNote:""},S.settings.doc||{});
+S.settings.doc=Object.assign({accent:"#6d4bb5",quoteTitle:"Quote",invoiceTitle:"Invoice",showTerms:true,payNote:""},S.settings.doc||{});if(String(S.settings.doc.accent).toLowerCase()==="#c12c7e")S.settings.doc.accent="#6d4bb5";/* the old default pink nobody picked; a picked pink is #c22c7e */
 }
 migrateS();
 try{if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -7874,7 +7874,7 @@ function brandKitHtml(){const b=brandGet(),s=S.settings,fonts=[...new Set([...RF
  <div class="grid2" style="margin-top:8px">${sel("hfont","Heading Font")}${sel("font","Text Font")}</div>
  <span class="lbl" style="margin-top:10px">Use On</span><div class="bkuses">${use("form","Order Forms")}${use("email","Emails")}${use("doc","Quotes & Invoices")}</div>
  <p class="note" style="margin:6px 0 0">Changes flow everywhere you checked. You can still fine-tune each one in its own settings.</p></div></div>`}
-document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.brand)return;const b=brandGet();b[el.dataset.brand]=el.value;if(el.type==="color"){const sm=el.parentElement.querySelector("small");if(sm)sm.textContent=el.value.toUpperCase()}S.settings.brand=b;brandApply();save();const p=document.querySelector(".bkprev");if(p){p.style.setProperty("--bk",b.accent);p.style.setProperty("--bi",b.ink);p.style.setProperty("--bb",b.bg);p.querySelector("b").style.fontFamily=`'${b.hfont}',serif`;p.querySelector("small").style.fontFamily=`'${b.font}',sans-serif`}if(el.tagName==="SELECT")el.style.fontFamily=`'${el.value}'`});
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.brand)return;const b=brandGet();b[el.dataset.brand]=el.value==="#c12c7e"?"#c22c7e":el.value;if(el.type==="color"){const sm=el.parentElement.querySelector("small");if(sm)sm.textContent=el.value.toUpperCase()}S.settings.brand=b;brandApply();save();const p=document.querySelector(".bkprev");if(p){p.style.setProperty("--bk",b.accent);p.style.setProperty("--bi",b.ink);p.style.setProperty("--bb",b.bg);p.querySelector("b").style.fontFamily=`'${b.hfont}',serif`;p.querySelector("small").style.fontFamily=`'${b.font}',sans-serif`}if(el.tagName==="SELECT")el.style.fontFamily=`'${el.value}'`});
 document.addEventListener("change",e=>{const el=e.target;if(el.dataset&&el.dataset.brandu){const b=brandGet();b.use[el.dataset.brandu]=el.checked;S.settings.brand=b;brandApply();save();return}});
 // Sales tax rates (card f4fb8853): one list, edited in Business Settings and Bakery Books Settings, with Add a Rate on any item. The artist types each name and rate; we never fill in rates.
 function taxAddForm(into){return `<form class="addbar taxadd" data-a="taxAddF" data-into="${into}" style="flex-wrap:wrap"><input type="text" maxlength="40" placeholder="Name, like Texas or Dallas County" aria-label="New tax rate name" style="flex:1 1 150px;min-width:0"><input type="number" step="0.001" min="0" max="30" placeholder="Rate" inputmode="decimal" aria-label="New tax rate, percent" style="width:84px;flex:0 0 84px"><span class="note" style="align-self:center">%</span><button class="btn sm" type="submit">Add</button></form>`}
@@ -7923,7 +7923,7 @@ function vPrefs(){
   +row("emailFooter",IC.foot,"Email Footer",set(s.emailFooter),`<p class="hint" style="margin-top:0">Your sign-off now lives with your email templates.</p><button type="button" class="btn sm" data-a="go" data-r="emails">✍️ Edit in Email Templates</button>`)
   +row("tax",IC.tax,"Tax Rates",`${esc(dtax.name)} (${esc(dtax.rate)}%)`,taxBox(),"Add any state, county or city rate")
   +row("look",IC.palette,"Quote & invoice look",`<i class="pdot" style="background:${esc(s.doc.accent)}"></i>`,`<span class="lbl">Logo</span><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${s.doc.logo?`<img src="${esc(s.doc.logo)}" alt="Your logo" style="height:56px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;padding:4px">`:`<span class="hint">No logo yet. It shows at the top of quotes, invoices and job sheets.</span>`}<label class="btn sm" style="cursor:pointer">${s.doc.logo?"Change logo":"Upload logo"}<input type="file" accept="image/*" id="logoIn" hidden></label>${s.doc.logo?`<button class="btn sm" data-a="logoDel">Remove</button>`:""}</div>
- <span class="lbl">Accent color</span><div class="colors">${["#c12c7e","#9a1b5f","#177d79","#6b6bd9","#e98a3c","#4b103d"].map(c=>`<button type="button" class="${s.doc.accent===c?"on":""}" style="background:${c}" data-a="docAccent" data-c="${c}" aria-label="Accent ${c}"></button>`).join("")}<input type="color" data-docc="accent" value="${esc(s.doc.accent)}" aria-label="Custom accent color"></div>
+ <span class="lbl">Accent color</span><div class="colors">${["#6d4bb5","#c22c7e","#9a1b5f","#177d79","#e98a3c","#4b103d"].map(c=>`<button type="button" class="${s.doc.accent===c?"on":""}" style="background:${c}" data-a="docAccent" data-c="${c}" aria-label="Accent ${c}"></button>`).join("")}<input type="color" data-docc="accent" value="${esc(s.doc.accent)}" aria-label="Custom accent color"></div>
  <span class="lbl" style="margin-top:10px">PDF Style</span><div class="pdfstyles">${[["band","Bold Band","Color across the top"],["clean","Clean","White with a color line"],["elegant","Elegant","Centered, classic type"]].map(([v,l,d])=>`<button type="button" class="pdfst${(s.doc.pdfLayout||"band")===v?" on":""}" data-a="docLayout" data-v="${v}"><i class="pv ${v}" style="--a:${esc(s.doc.accent)}"><u></u><u></u><u></u></i><b>${l}</b><small>${d}</small></button>`).join("")}</div>
  <p class="note" style="margin:4px 0 8px">PDFs also include the order notes, your policies, your terms (if Show Order Terms is on) and inspiration photos (when Show on Quote is on for that order).</p>
  <div class="grid2" style="margin-top:6px"><div class="field"><label>Quote title</label><input type="text" data-doc="quoteTitle" value="${esc(s.doc.quoteTitle)}" maxlength="30"></div><div class="field"><label>Invoice title</label><input type="text" data-doc="invoiceTitle" value="${esc(s.doc.invoiceTitle)}" maxlength="30"></div></div>
@@ -9108,7 +9108,7 @@ document.addEventListener("click",e=>{
   case"taxDel":snap();{const gone=S.taxes.splice(i,1)[0];taxKeep(gone);if(S.settings.defaultTax===gone.id)S.settings.defaultTax="none"}save();render();toast("Tax rate deleted",true);break;
   case"resetAll":{if(!confirm("Put your settings, products, event types, email templates and order form back to the starting version?\n\nYour orders, customers, recipes, tax rates, money, mileage, portfolio and business details stay. You can undo right after."))break;
    snap();const D=defaults(),old=S.settings,keepSet={biz:old.biz,email:old.email,phone:old.phone,address:old.address,pickupPaidOnly:old.pickupPaidOnly,nextNo:old.nextNo,payments:old.payments,defaultTax:old.defaultTax};
-   S.settings=Object.assign(D.settings,Object.fromEntries(Object.entries(keepSet).filter(([,v])=>v!==undefined)));S.settings.doc=Object.assign({accent:"#c12c7e",quoteTitle:"Quote",invoiceTitle:"Invoice",showTerms:true,payNote:""},old.doc&&old.doc.logo?{logo:old.doc.logo}:{});S.settings.instalments=2;
+   S.settings=Object.assign(D.settings,Object.fromEntries(Object.entries(keepSet).filter(([,v])=>v!==undefined)));S.settings.doc=Object.assign({accent:"#6d4bb5",quoteTitle:"Quote",invoiceTitle:"Invoice",showTerms:true,payNote:""},old.doc&&old.doc.logo?{logo:old.doc.logo}:{});S.settings.instalments=2;
    // Orders point at these by id, so the starting lists take over the ids of the ones with the same name, and tax rates stay.
    const same=(a,b)=>a.forEach(x=>{const m=(b||[]).find(y=>lc(y.name)===lc(x.name));if(m)x.id=m.id}),was=S.events,wasT=S.types;same(D.types,S.types);same(D.events,S.events);
    ["types","events","tpls"].forEach(k=>{if(D[k]!==undefined)S[k]=D[k]});evKeep(was);typeKeep(wasT);delete S.reqForm;S.formQ=[];if(S.settings)S.settings.flavOk=false;migrateS();
@@ -9177,7 +9177,7 @@ document.addEventListener("change",e=>{
  if(el.id==="ordSort"){ordSort=el.value;render();return}
  if(el.id==="doneShow"){doneShow=el.value;render();return}
  if(el.id==="cTpl"){const keepTo=C.to;openCompose(el.value);C.to=keepTo;renderCompose();return}
- if(el.dataset.docc){S.settings.doc.accent=el.value;save();render();return}
+ if(el.dataset.docc){S.settings.doc.accent=el.value==="#c12c7e"?"#c22c7e":el.value;save();render();return}
  if(el.dataset.docb){S.settings.doc[el.dataset.docb]=el.checked;save();return}
  if(el.dataset.o==="imagesOnDoc"){draft.imagesOnDoc=el.checked;return}
  if(el.dataset.o==="notesOffInv"){draft.notesOffInv=el.checked;render();return}

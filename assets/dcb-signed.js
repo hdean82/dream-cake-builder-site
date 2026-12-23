@@ -34,7 +34,7 @@
   async function make(c) {
     const [J, F] = await Promise.all([loadLib(), loadFonts()]), d = c.doc || {}, pdf = new J({ unit: 'pt', format: 'letter', compress: true });
     ['Regular', 'Bold'].forEach((w, i) => { pdf.addFileToVFS('N' + w + '.ttf', F[i]); pdf.addFont('N' + w + '.ttf', 'Noto', i ? 'bold' : 'normal'); });
-    const W = 612, H = 792, M = 54, R = W - M, IN = W - M * 2, BOT = H - 58, hex = /^#[0-9a-f]{6}$/i.test(d.accent || '') ? d.accent : '#c12c7e'; let y = M;
+    const W = 612, H = 792, M = 54, R = W - M, IN = W - M * 2, BOT = H - 58, hex = /^#[0-9a-f]{6}$/i.test(d.accent || '') && d.accent.toLowerCase() !== '#c12c7e' ? d.accent : '#6d4bb5'; let y = M;
     const font = (s, b, col) => { pdf.setFont('Noto', b ? 'bold' : 'normal'); pdf.setFontSize(s); pdf.setTextColor(col || '#2b1424'); };
     const need = h => { if (y + h > BOT) { pdf.addPage(); y = M; } };
     const text = (t, o = {}) => { const s = o.s || 10.5, lh = s * 1.42, x = o.x || M; font(s, o.b, o.c); pdf.splitTextToSize(clean(t), (o.w || IN - (x - M))).forEach(l => { need(lh); font(s, o.b, o.c); pdf.text(l, x, y + s); y += lh; }); };
