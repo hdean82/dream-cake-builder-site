@@ -41,7 +41,12 @@ Done Dec 23: our own emails wear The First Day look (tools/notes/email-demos.md)
 - Testing: the pretend artist Junie Marlowe Cakes, made-up information only, test emails only to hello@dreamcakebuilder.com. No real charges; never email or text real customers. Ask before signing up another pretend artist.
 - Look: Violet and Timeless. Only say "Cake Design Studio, Coming Soon." Don't touch Studio files (the Studio chat owns them). Short replies in plain words, pictures before big changes, one job at a time with the owner's yes before the next, a handoff after each job.
 - Texting: the "Text Me About My Order" box and the texts go on together on Sprinkle Me Silly's form, only when the number is bought, approved and live, and the owner says so. If Twilio must see the box sooner, ask first. Dream has its own EIN since Dec 23, as a sole proprietor with the trade name Dream Cake Builder (a first letter was for a different LLC, never use that one). New local number. Ask before buying or registering; check the exact price on the owner's screen first. Never ask for ID numbers, card or keys in chat. Owner, Dec 23, later: build buying a number inside Dream FIRST; Sprinkle Me Silly buys the first one through it (the texting chat has this job; show pictures first).
-- Remind the owner: the Sprinkle Me Silly post, Sunday, December 27, 2:00 PM Central ("7 days before pickup" fits orders of $200 and up; smaller orders, or ones within 2 weeks, pay in full); cancel the Stripe Business trial before January 1; before opening, Resend Pro and one real purchase.
+- REMINDERS (owner, Dec 23: "Save reminders but stop repeating it"). Do NOT list these in replies. Say one only when it is due or the owner asks, once, in one line. Keep replies and handoffs short to save usage.
+  - Sunday, December 27, 2:00 PM Central: the Sprinkle Me Silly post ("7 days before pickup" fits orders of $200 and up; smaller orders, or ones within 2 weeks, pay in full).
+  - Before January 1: cancel the Stripe Business trial.
+  - Before opening: Resend Pro ($20 a month) and one real purchase.
+  - Twilio: paste the 4-question follow-up (twilio-message.md) into their chat; a daily inbox check is set. Register from mid January, only with the owner's yes.
+  - EIN letter saved; Stripe has the same legal owner as the EIN.
 
 ## Next jobs, in order (Dec 23)
 1. DONE Dec 23, LIVE: confirm.html in Violet and Timeless with the cut-open cake (history.md, CONFIRM PAGE).
