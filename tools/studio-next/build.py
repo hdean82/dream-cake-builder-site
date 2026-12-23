@@ -35,6 +35,7 @@ commit:(f,o)=>commit(f,o),undo:()=>$('#undo').click(),selectItem:i=>selectItem(i
 renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),goView:(k,i)=>goView(k,i),makeBackground:()=>makeBackground(),render:()=>render(),resize:()=>resize(),
 decIcon:k=>decIcon(k),decName:k=>decName(k),decFam:k=>decFam(k),decorFind:q=>decorFind(q),dead:k=>deadModel(k),fixedThumb:t=>fixedThumb(t),applyTheme:t=>applyTheme(t),keepFirst:f=>keepFirst(f),addTiers:f=>addTiersSafely(f),itemCenter:i=>itemCenter(i),screenOf:(x,y,z)=>screenOf(x,y,z),surfaceAt:(e,t,b)=>surfaceAt(e,t,b),servings:t=>servings(t),dimT:t=>dimT(t),tierNo:i=>tierNo(i),findDraw:()=>findDraw(),toast:(m,t)=>toast(m,t),msgStart:(d,w)=>msgStart(d,w),topGallery:()=>openTopGallery(),makeTopper:()=>tgOpenDecor(),tour:()=>startTour(),snap:()=>snap(),
 type:v=>{hist.push(snap());if(hist.length>80)hist.shift();fut.length=0;const w=design.message.text;design.message.text=v;msgStart(design,w);store.set('dcs-autosave',design);afterChange(true)},retype:v=>{design.message.text=v;store.set('dcs-autosave',design);afterChange(true)},
+logo:()=>(logoOK()&&customLogo)||'',
 quiet:f=>{f(design);store.set('dcs-autosave',design);afterChange(true)},
 addDecor:k=>{const d=DECOR[k];if(!d)return;const nm=decName(k);"""+add+"""}};
 """
@@ -52,7 +53,9 @@ s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:
 sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
 if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n</head>",1)
 assert 'Source+Sans+3' in s
+# Piper may put up to 6 handmade pieces on a tier, 10 on a cake (the live Studio stops at 3 and 4)
+sw(".slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return",".slice(0,6).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=10)return")
 k=s.rindex("</body>")
-s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
+s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n<script id=\"nxidea\">\n"+rd(HERE/'idea.js')+"</script>\n"+s[k:]
 (ROOT/'studio-next.html').write_text(s,encoding='utf8',newline='\n')
 print('studio-next.html',len(s)//1024,'KB')
