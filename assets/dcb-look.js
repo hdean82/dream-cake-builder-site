@@ -2,6 +2,9 @@
    assets/dcb-fresh.css on that device only. "Back to the Current Look" (or ?look=old) turns it off again.
    Never load this on the Studio or on a page an artist's customers see. To go live for everyone: see tools/notes/new-look.md. */
 (function () {
+  // OFF since Dec 23: the owner did not like this look. Devices that had it on go back to the normal site. Set OPEN to true to work on a new one.
+  var OPEN = false;
+  if (!OPEN) { try { localStorage.removeItem('dcbLook'); } catch (e) {} if (/^\/new-look(\.html)?\/?$/.test(location.pathname)) location.replace('/'); return; }
   var root = document.documentElement, KEY = 'dcbLook', V = '2';
   var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/', home = path === '/' || path === '/index', preview = path === '/new-look';
   var ask = (/[?&]look=(new|old)\b/.exec(location.search) || [])[1], on = false;
