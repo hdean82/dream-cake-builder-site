@@ -307,3 +307,8 @@ html.vio[data-p=community] .palrow{margin-right:0!important}
 html.vio[data-p=story] .row2:has(#fFirst){display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px}
 @media(max-width:560px){html.vio .site-foot .foot-in nav a{white-space:normal!important;overflow:visible!important;line-height:22px!important;padding:7px 0!important}}
 html.vio .pph-greet{border:1px solid var(--line)!important;border-radius:10px!important;background:#fff!important;color:var(--ink)!important;font:400 16.5px/1.5 var(--r)!important;box-shadow:0 24px 60px -24px #221d2966!important}html.vio .pph-greet b{font:500 22px var(--d)!important;color:var(--ink)!important}html.vio .pph-greet .gh span{color:var(--muted)!important;font-size:15px!important}html.vio .pph-greet button{font:600 16px var(--r)!important;border-radius:6px!important;border-color:#d5cee0!important;color:var(--ink)!important}html.vio .pph-greet button.pri{background:var(--rose)!important;border-color:var(--rose)!important;color:#fff!important}
+
+/* Help guide pictures: a thin violet frame and a number on its right corner, so the words under it stay readable */
+html.vio .gimg{background:#fff;border-radius:8px}html.vio .gimg .box{border:2px solid var(--vi,#6d4bb5);border-radius:8px;box-shadow:none}
+html.vio .gimg .box .pin,html.vio .gimg .box .pin.in,html.vio .gimg .box .pin.tin{left:auto;right:-9px;top:-11px;width:22px;height:22px;padding:0;border-radius:50%;background:#6d4bb5;color:#fff;font:600 14px/22px 'Source Sans 3',system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
+html.vio .gimg .box .pin.tin{top:2px}html.vio .pnw{white-space:nowrap}

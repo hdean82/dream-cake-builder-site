@@ -1,5 +1,5 @@
 {
- "note": "Step-by-step guides on guides.html. [1] in a step's text matches pointer 1 on its picture. Pictures are real phone screenshots (assets/guides), made with the capture script in the workspace.",
+ "note": "Step-by-step guides on help.html. [1] in a step's text matches pointer 1 on its picture. Pictures are real phone screens (assets/guides), taken by tools/guides/shoot.js.",
  "guides": [
   {
    "id": "studio",
@@ -48,7 +48,7 @@
        4.1,
        47.1,
        32.9,
-       10.0
+       10
       ],
       [
        4.1,
@@ -71,16 +71,16 @@
        13.7
       ],
       [
-       12.0,
+       12,
        0,
        13.5,
        12.7
       ],
       [
-       50.0,
+       50,
        22.1,
        47.4,
-       6.0
+       6
       ],
       [
        3.6,
@@ -103,7 +103,7 @@
        11.3
       ],
       [
-       37.0,
+       37,
        0,
        13.5,
        10.6
@@ -191,7 +191,7 @@
        9.5,
        54.6,
        3.3,
-       2.0
+       2
       ],
       [
        5.9,
@@ -214,12 +214,12 @@
      "r": 0.782,
      "m": [
       [
-       13.0,
+       13,
        6.5,
        "Real Cake"
       ],
       [
-       74.0,
+       74,
        6.5,
        "Piper's Draft"
       ]
@@ -266,141 +266,141 @@
    "steps": [
     {
      "t": "Start a New Order",
-     "x": "In Orders, tap New Order [1].",
-     "img": "assets/guides/quote-1.webp?v=6",
-     "r": 0.974,
+     "x": "In Orders, tap New Order [1]. It starts as a quote. Booked already? Tap Make It an Order at the top.",
+     "img": "assets/guides/quote-1.webp?v=7",
+     "r": 1.436,
      "m": [
       [
-       3.1,
-       45.3,
-       27.7,
-       9.5
+       4.1,
+       89.3,
+       68.7,
+       8.6
       ]
      ]
     },
     {
      "t": "Add the Customer",
-     "x": "Fill in First Name [1] and Last Name, phone and Email [2]. Typing a name or number offers saved customers. Then open Event [3].",
-     "img": "assets/guides/quote-2.webp?v=5",
-     "r": 1.436,
+     "x": "Fill in First Name [1], Last Name [2], phone and Email [3]. Typing a name or number offers saved customers.",
+     "img": "assets/guides/quote-2.webp?v=7",
+     "r": 0.754,
      "m": [
       [
-       6.9,
-       55.8,
-       41.8,
-       6.8
+       4.1,
+       25.8,
+       44.1,
+       15.6
       ],
       [
-       51.3,
-       75.9,
-       41.8,
-       6.8
+       51.8,
+       25.8,
+       44.1,
+       15.6
       ],
       [
-       24.7,
-       17.4,
-       9.7,
-       6.5
+       4.1,
+       81.6,
+       91.8,
+       15.6
       ]
      ]
     },
     {
      "t": "Set the Date",
-     "x": "Pick the Event Date [1] and Time [2]. Keep This Is A on Quote [3] until they book.",
-     "img": "assets/guides/quote-3.webp?v=5",
-     "r": 0.974,
+     "x": "Pick the Event Date [1] and the time [2]. You see right away if that day is open. Status and Expiry [3] sets how long the quote is good for.",
+     "img": "assets/guides/quote-3.webp?v=7",
+     "r": 0.751,
      "m": [
       [
-       6.9,
-       54.6,
-       41.8,
-       10.3
+       51.8,
+       25.6,
+       44.1,
+       15.7
       ],
       [
-       51.3,
-       54.6,
-       41.8,
-       10.3
+       4.1,
+       53.6,
+       44.1,
+       15.7
       ],
       [
-       6.9,
-       35.1,
-       41.8,
-       10.0
+       4.1,
+       85.9,
+       91.8,
+       11.1
       ]
      ]
     },
     {
      "t": "Add the Cake",
-     "x": "On Cake, tap Add Item and choose Cakes [1]. Menu items and treats live here too.",
-     "img": "assets/guides/quote-4.webp?v=5",
-     "r": 2.164,
+     "x": "Under What Are You Making?, tap Add an Item and choose Cakes [1]. Menu items and treats are here too.",
+     "img": "assets/guides/quote-4.webp?v=7",
+     "r": 1.366,
      "m": [
       [
-       6.9,
-       27.9,
-       86.2,
-       6.4
+       4.1,
+       47.4,
+       91.8,
+       11.6
       ]
      ]
     },
     {
      "t": "Size, Flavor and Price",
-     "x": "Every tier needs a size and a flavor [1]. Use Add a Tier on Top [2] for more tiers, type the Sell Price, then tap Add Cake [3]. A cake sent from the Studio arrives with its sizes filled in.",
-     "img": "assets/guides/quote-5.webp?v=5",
-     "r": 2.164,
+     "x": "Every tier needs a Size [1] and a Flavor [2]. Use Add a Tier on Top [3] for more tiers. Scroll down to type the Sell Price, then tap Add Cake [4].",
+     "img": "assets/guides/quote-5.webp?v=7",
+     "r": 2.24,
      "m": [
       [
-       23.1,
-       37.1,
-       66.7,
-       4.5
+       17.2,
+       31.2,
+       78.7,
+       4.4
       ],
       [
-       10.0,
-       53.9,
-       80.0,
-       4.5
+       17.2,
+       40.2,
+       78.7,
+       4.4
+      ],
+      [
+       4.1,
+       66.2,
+       37.5,
+       4.1
       ],
       [
        39.1,
-       92.4,
-       54.2,
-       5.0
+       93.8,
+       56.8,
+       4.9
       ]
      ]
     },
     {
      "t": "Let Dot Check It",
-     "x": "Dot's Ready Check [1] lists anything missing, like a time or an allergy note. When you're happy, tap Create Quote [2].",
-     "img": "assets/guides/quote-6.webp?v=5",
-     "r": 1.436,
+     "x": "Dot's Ready Check [1] lists anything missing, like an address or an allergy note. Tap a line to go fix it. When you're happy, tap Save Quote.",
+     "img": "assets/guides/quote-6.webp?v=7",
+     "r": 0.831,
      "m": [
       [
-       3.1,
-       0.0,
-       93.8,
-       9.5
-      ],
-      [
-       3.1,
-       92.5,
-       70.2,
-       7.5
+       4.1,
+       11,
+       91.8,
+       14.5
       ]
      ]
     },
     {
-     "t": "Send the Link",
-     "x": "Tap Send the Link [1]. Your customer gets a page where they see the cake, approve it and pay the deposit. You can send it later with Send Quote on the order.",
-     "img": "assets/guides/quote-7.webp?v=5",
-     "r": 0.974,
+     "t": "Send It",
+     "x": "Open the quote and tap Send Quote [1]. An email is written for you, with a link where your customer sees the cake and says yes. Rather text it? Open Customer Link lower on the page, make the link and copy it.",
+     "img": "assets/guides/quote-7.webp?v=7",
+     "r": 0.921,
      "m": [
       [
-       39.1,
-       44.5,
-       54.2,
-       11.1
+       6.1,
+       63.6,
+       87.7,
+       13.3
       ]
      ]
     }
@@ -418,76 +418,76 @@
    },
    "steps": [
     {
-     "t": "Open Payments",
-     "x": "Open the order and tap the Payments tab [1].",
-     "img": "assets/guides/quote-8.webp?v=5",
-     "r": 1.395,
+     "t": "Open the Order",
+     "x": "In Orders & Quotes, tap Booked [1], then tap the customer [2].",
+     "img": "assets/guides/quote-8.webp?v=7",
+     "r": 1.669,
      "m": [
       [
-       52.9,
-       -22.7,
-       16.6,
-       6.7
+       50,
+       17,
+       22.9,
+       6.6
+      ],
+      [
+       4.1,
+       82.9,
+       91.8,
+       15.8
       ]
      ]
     },
     {
      "t": "Record Payment",
-     "x": "Tap Record Payment [1].",
-     "img": "assets/guides/quote-9.webp?v=5",
-     "r": 1.395,
+     "x": "Scroll to Payments and tap Record Payment [1].",
+     "img": "assets/guides/quote-9.webp?v=7",
+     "r": 1.126,
      "m": [
       [
-       6.9,
-       27.0,
-       34.3,
-       5.3
+       6.1,
+       83.6,
+       87.7,
+       10.9
       ]
      ]
     },
     {
      "t": "Enter and Save",
-     "x": "Type the Amount [1], choose the Method [2] and tap Save Payment [3]. Tick Email A Thank-You to send one. A payment on a quote turns it into a confirmed order.",
-     "img": "assets/guides/quote-10.webp?v=5",
-     "r": 0.994,
+     "x": "Type how much they paid [1], tap how they paid [2], then tap Save Payment [3].",
+     "img": "assets/guides/quote-10.webp?v=7",
+     "r": 1.538,
      "m": [
       [
-       9.7,
-       33.5,
-       39.2,
-       9.8
+       4.1,
+       17.6,
+       91.8,
+       9.2
       ],
       [
-       51.0,
-       33.5,
-       39.2,
-       9.8
+       4.1,
+       42.3,
+       91.8,
+       24.5
       ],
       [
-       51.0,
-       55.1,
-       39.2,
-       11.4
+       39.1,
+       90.9,
+       56.8,
+       7.1
       ]
      ]
     },
     {
-     "t": "Deposit or Pay in Full",
-     "x": "Under How They Pay, choose Deposit + Balance [1] or Pay in Full [2] for each order. To take cards online, connect Stripe or Square in Business Settings under Payments; customers then pay from their quote or invoice link and it shows on the order by itself.",
-     "img": "assets/guides/quote-11.webp?v=5",
-     "r": 0.974,
+     "t": "Ask for a Deposit",
+     "x": "No deposit is asked for unless you add one. Tap Edit Order, open Payments and tap Edit [1] beside Payment Schedule. Add each payment and its due date there. To take cards online, connect Stripe or Square in Business Settings. Customers then pay from their link, and it shows on the order by itself.",
+     "img": "assets/guides/quote-11.webp?v=7",
+     "r": 0.831,
      "m": [
       [
-       6.9,
-       45.3,
-       37.6,
-       9.5
-      ],
-      [
-       46.1,
-       45.3,
-       21.6,
-       9.5
+       77.9,
+       52.5,
+       18,
+       11.7
       ]
      ]
     }
@@ -506,93 +506,99 @@
    "steps": [
     {
      "t": "Turn It On",
-     "x": "Open Order Form in the Orders menu. Tap Turn It On [1] when you're ready for requests. See What's Missing [2] shows how to make the form stronger. Then open Fields [3].",
-     "img": "assets/guides/form-1.webp?v=6",
-     "r": 0.59,
+     "x": "Open Order Form in the Orders menu. Switch it On [1] when you're ready for requests. Dot's Form Check [2] shows how to make the form stronger. Then open Fields [3].",
+     "img": "assets/guides/form-1.webp?v=7",
+     "r": 0.669,
      "m": [
       [
-       71.1,
-       2.2,
-       22.5,
-       13.4
-      ],
-      [
-       6.4,
-       41.9,
+       79.3,
        27.5,
-       7.2
+       16.6,
+       8.8
       ],
       [
-       19.0,
-       58.7,
-       14.4,
-       22.3
+       4.1,
+       41.2,
+       91.8,
+       34.8
+      ],
+      [
+       4.1,
+       76,
+       21.8,
+       20.5
       ]
      ]
     },
     {
      "t": "Choose the Fields",
-     "x": "On Fields [1], switch off anything you never need. Always On [2] fields can't be removed. Tap Settings on a field to rename it, and + Add [3] to ask your own question.",
-     "img": "assets/guides/form-2.webp?v=6",
-     "r": 1.436,
+     "x": "Pick Off, Show or Required [1] for each field. Fields marked Always On [2] can't be removed. Tap Edit [3] to rename a field. To ask your own question, open the Questions tab.",
+     "img": "assets/guides/form-2.webp?v=7",
+     "r": 1.067,
      "m": [
       [
-       19.0,
-       9.1,
-       14.4,
-       9.2
+       53.5,
+       61.3,
+       42.4,
+       9.3
       ],
       [
-       73.3,
-       46.2,
-       19.8,
-       4.0
+       74.2,
+       23.1,
+       21.7,
+       6.7
       ],
       [
-       77.5,
-       90.4,
-       18.9,
-       7.1
+       4.1,
+       48.7,
+       11.2,
+       8.1
       ]
      ]
     },
     {
      "t": "Preview It",
-     "x": "Preview [1] shows the form as customers see it, on a phone or a computer. The Questions tab sets the steps, and the Look tab sets the wording, photos and colors.",
-     "img": "assets/guides/form-3.webp?v=6",
-     "r": 0.974,
+     "x": "Tap Preview to see the form as customers do, on a phone or a computer [1]. Tap Close [2] to go back. The Look tab changes the words, photos and colors.",
+     "img": "assets/guides/form-3.webp?v=7",
+     "r": 0.946,
      "m": [
       [
-       82.6,
-       43.3,
-       14.4,
-       13.5
+       50,
+       4.6,
+       45.9,
+       11.5
+      ],
+      [
+       4.1,
+       5.2,
+       19.5,
+       10.3
       ]
      ]
     },
     {
      "t": "Share Your Link",
-     "x": "Signed in, open Share: pick your form link name, Switch It On [1], then Copy Link [2] or make a QR Code [3]. The embed code for your own website and a ready post or story image are further down. Requests land in your Inbox, where Make a Quote copies them into a quote.",
-     "img": "assets/guides/form-4.webp?v=5",
-     "r": 1.032,
+     "x": "Open Share and pick your form link name [1]. Then tap Copy Link [2] or make a QR Code [3]. Code for your own website and ready-made pictures to post are further down. Requests land in Orders, on the Requests tab, where Make a Quote copies them into a quote.",
+     "img": "assets/guides/form-4.webp?v=7",
+     "r": 0.836,
      "m": [
       [
-       82.8,
-       32.3,
-       10.3,
-       5.7
+       13.8,
+       37,
+       64.9,
+       14.1
       ],
       [
-       40.2,
-       60.5,
-       20.2,
-       7.2
+       41.6,
+       85.8,
+       24,
+       11.7
       ],
       [
-       61.9,
-       60.5,
-       18.6,
-       7.2
+       67.1,
+       85.8,
+       21.7,
+       11.7
       ]
      ]
     }
@@ -648,7 +654,7 @@
    "steps": [
     {
      "t": "What Comes Across",
-     "x": "Customers, past orders with their payments, your menu, recipes and supplies all move in from a file. Photos and design pictures stay behind: add them to an order on its Cake tab. Nothing is emailed to anyone when you import."
+     "x": "Customers, past orders with their payments, your menu, recipes and supplies all move in from a file. Photos and design pictures stay behind: add them to the order after. Nothing is emailed to anyone when you import."
     },
     {
      "t": "Export From Your Old App",
@@ -657,39 +663,39 @@
     {
      "t": "Import in This Order",
      "x": "First Customers, then your Menu, then Recipes and Supplies, and Past Orders last. Orders attach to customers and use your menu and tax, so they land best when those are already here. Pick the kind of list [1], then tap Choose File [2].",
-     "img": "assets/guides/movein-1.webp?v=1",
-     "r": 1.432,
+     "img": "assets/guides/movein-1.webp?v=7",
+     "r": 1.318,
      "m": [
       [
-       3.8,
-       15.4,
-       92.3,
-       18
+       4.1,
+       19.9,
+       91.8,
+       9.3
       ],
       [
-       36.1,
-       74.9,
-       27.8,
-       6.9
+       4.1,
+       75.1,
+       31.6,
+       9.1
       ]
      ]
     },
     {
      "t": "Check the Columns",
-     "x": "After you choose a file, Dream Cake Builder matches each detail to a column and shows an example beside it. Fix any that look wrong with the dropdown, or choose Not in My File. Then tap Import. Each detail has its own box [1]. Then tap Import [2].",
-     "img": "assets/guides/movein-2.webp?v=1",
+     "x": "Dream Cake Builder matches each detail to a column in your file and shows an example under it. Fix any that look wrong with the box [1], or choose Not in My File. Then tap Import [2].",
+     "img": "assets/guides/movein-2.webp?v=7",
      "r": 2.24,
      "m": [
       [
-       3.8,
-       32.1,
-       91.3,
-       4.6
+       4.1,
+       29.2,
+       90.7,
+       5.4
       ],
       [
-       38.4,
-       93.9,
-       57.7,
+       39.1,
+       93.8,
+       56.8,
        4.9
       ]
      ]
@@ -697,8 +703,8 @@
     {
      "t": "Read the Report",
      "x": "When it finishes you see what came in and a list called Take a Look at These. Those are rows we were unsure about, such as a date we couldn't read. We leave a blank and keep the original words in the notes, never a guessed date. If it isn't right, tap Undo Import and try again.",
-     "img": "assets/guides/movein-3.webp?v=1",
-     "r": 0.514
+     "img": "assets/guides/movein-3.webp?v=7",
+     "r": 0.661
     },
     {
      "t": "Check a Few Orders",
@@ -768,7 +774,7 @@
     },
     {
      "t": "Take a Look at These",
-     "x": "Each line in the report says what we weren't sure of. Open the order, fix it and Save. A cancelled order that was refunded needs its refund recorded on its Payments tab."
+     "x": "Each line in the report says what we weren't sure of. Open the order, fix it and Save. A cancelled order that was refunded needs its refund recorded under Payments on that order."
     },
     {
      "t": "Undo if Needed",

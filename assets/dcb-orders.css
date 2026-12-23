@@ -304,3 +304,5 @@
 #ov#ov #main .cvshort,#ov#ov #main .cvshort>.btn{margin-right:0!important;max-width:100%}
 #ov#ov #dialog .gsres .rowi{padding-left:0!important;padding-right:0!important}#ov#ov #dialog .gsres h4{font-size:18px!important}
 @media(max-width:380px){#ov#ov #main .mtabs{gap:4px 12px!important}}
+#ov#ov #main .cvshort>.btn>svg{flex:none!important}#ov#ov #main .cvshort>.btn{padding-left:10px!important;padding-right:10px!important;white-space:nowrap}
+@media(max-width:900px){#ov#ov #main .rfprevbar>span{display:none}#ov#ov #main .rfprevbar .seg{flex-wrap:nowrap!important}}

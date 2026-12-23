@@ -37,7 +37,8 @@ Pricing, Free Trial (beta.html), Templates, Calculator, Help and Contact wear th
 - Printing a page from the browser menu (not the Print buttons) comes out squeezed. It did before the redesign too.
 - PIPING BAGS (owner, Dec 23): back to the drawn bags, no 3D ones. Files assets/friends/piper, dot, rosie, penny .svg (they pipe on their own, no script) and -still.svg copies, all 390 tall: widths 267, 265, 258, 321. Raise their ?v= when build.py changes them. Older lines here about data-k and piperslim pictures are out of date. The Studio, studio-next and Piper's chat on Studio pages still show the 3D ones until the Studio channel changes them.
 - Community and signed-in menus done (Dec 23): assets/dcb-appnav.js draws both, one list of links; dcb-site.js uses it on our pages. studioOk() decides who sees Open the Studio.
-- Still to do: the Help guide pictures.
+- Help guides done (Dec 23): 18 pictures retaken by tools/guides/shoot.js (made-up orders, writes the number spots into guides.json), steps rewritten for the new screens, violet frames with the number on the right corner. The Studio and Piper guides stay hidden with old pictures until the Studio is back.
+- Still to do: opening the site, and the live prices.
 
 # The first try (REJECTED by the owner, Dec 23; switched off)
 

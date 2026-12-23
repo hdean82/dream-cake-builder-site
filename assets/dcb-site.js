@@ -508,8 +508,8 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     let total = 0; parts.forEach((p) => p.forEach((t) => { if (/[A-Za-z0-9]/.test(t)) total++; }));   // a ✓ or an emoji isn't the first or last word
     let k = 0, prev = '';
     parts.forEach((p, i) => {
-      // "Sign In" and "Log In" keep a capital In even mid-label (Sign In With a Password).
-      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t) || (/^(sign|log)$/.test(prev) && /^(in|up|out)$/i.test(t)); k++; prev = t.toLowerCase(); return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
+      // "Sign In", "Log In" and "Set Up" keep both capitals even mid-label (Sign In With a Password, Set Up Your Form).
+      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t) || (/^(sign|log)$/.test(prev) && /^(in|up|out)$/i.test(t)) || (prev === 'set' && /^up$/i.test(t)); k++; prev = t.toLowerCase(); return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
       if (out !== nodes[i].nodeValue) nodes[i].nodeValue = out;
     });
     el.setAttribute('data-tc', '');
@@ -825,7 +825,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   // Every marketing page (header marked data-mkt by tools/site-chrome.py) gets Ask Piper too, so the top bar is the same everywhere (card f2904fd9).
   if ((!OURS.includes(p) && !document.querySelector('header.site-head[data-mkt]')) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=184'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=185'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=4'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();

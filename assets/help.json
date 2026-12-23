@@ -538,7 +538,7 @@
   {
    "id": "refund-customer",
    "q": "How Do I Refund a Customer, or Give a Refund or Store Credit?",
-   "a": "Open the order and go to the Payments tab. Next to the payment, tap ↩ Refund. Type the amount (it can be part of the payment) and a reason if you like. If they paid online by card, this sends the money back to their card right away and can't be undone. If they paid another way (PayPal, cash, Venmo, Zelle), send it back yourself and this records it so the balance and your totals stay right. Turn on Save It as Store Credit Instead to keep it for their next order (good for 1 year), and tick the email box to let the customer know their refund is on its way. A payment entered by mistake is different: use ✕ Remove on it instead.",
+   "a": "Open the order, then open Payments under Everything Else on This Order. Next to the payment, tap ↩ Refund. Type the amount (it can be part of the payment) and a reason if you like. If they paid online by card, this sends the money back to their card right away and can't be undone. If they paid another way (PayPal, cash, Venmo, Zelle), send it back yourself and this records it so the balance and your totals stay right. Turn on Save It as Store Credit Instead to keep it for their next order (good for 1 year), and tick the email box to let the customer know their refund is on its way. A payment entered by mistake is different: use ✕ Remove on it instead.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -558,7 +558,7 @@
   {
    "id": "deposit-full",
    "q": "Can a Customer Pay in Full Instead of a Deposit?",
-   "a": "Yes. On the order, How They Pay gives you three choices: Deposit + Balance, Pay In Full, or Payment Schedule. With Pay In Full the invoice and the customer link ask for the whole amount at once.",
+   "a": "Yes. Orders ask for the whole amount at once unless you add a deposit or a schedule. To split it up, tap Edit Order, open Payments and tap Edit beside Payment Schedule. To ask every customer for full payment, open Business Settings, then Deposit, and pick Full Payment Only.",
    "cat": "money"
   },
   {
@@ -1101,7 +1101,7 @@
   {
    "id": "rentals",
    "q": "How Do I Keep Track of Cake Stands and Other Rentals?",
-   "a": "Open the order and go to the Kitchen tab. In Rentals & Returns, type the item (like Cake Stand or Pillars), the date it's due back and any deposit, then tap Add. It saves right away. Tap Returned when it comes back. Rentals due back within 3 days, or overdue, show on Today. The deposit is only tracked there; it isn't added to the order total.",
+   "a": "Open the order, then open Rentals & Returns under Everything Else on This Order. Type the item (like Cake Stand or Pillars), the date it's due back and any deposit, then tap Add. It saves right away. Tap Returned when it comes back. Rentals due back within 3 days, or overdue, show on Today. The deposit is only tracked there; it isn't added to the order total.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -1111,7 +1111,7 @@
   {
    "id": "time-tracker",
    "q": "Can I Time How Long a Cake Takes Me?",
-   "a": "Yes. Open the order, go to the Kitchen tab and tap Start Timer in Time on This Cake. Tap Stop Timer when you take a break; the time adds up. You can also add hours by hand. Once a few cakes are timed, What Should I Charge? in Kitchen, Tools offers your real average hours.",
+   "a": "Yes. Open the order, open Time on This Cake under Everything Else on This Order and tap Start Timer. Tap Stop Timer when you take a break; the time adds up. You can also add hours by hand. Once a few cakes are timed, What Should I Charge? in Kitchen, Tools offers your real average hours.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -1132,7 +1132,7 @@
   {
    "id": "order-form-edit",
    "q": "How Do I Change What My Order Form Asks?",
-   "a": "Open Order Form in Orders. It has four tabs. Fields: pick Off, Show or Required for each box (name, date, servings, budget and so on), tap Edit to rename one, and open Top of the Form for the heading and intro. Questions: add your own sections and questions, or pick a ready-made one like Flavors & Fillings or Allergies from the Add a Section list. Look: colors, fonts, photos and how the form works. Share: your form link, the website code and a social image. On a phone, tap the pink Preview button to see it like your customers do.",
+   "a": "Open Order Form in Orders. It has four tabs. Fields: pick Off, Show or Required for each box (name, date, servings, budget and so on), tap Edit to rename one, and open Top of the Form for the heading and intro. Questions: add your own sections and questions, or pick a ready-made one like Flavors & Fillings or Allergies from the Add a Section list. Look: colors, fonts, photos and how the form works. Share: your form link, the website code and a social image. On a phone, tap the Preview button to see it like your customers do.",
    "go": {
     "label": "Open Order Form",
     "href": "/shop#reqform"
@@ -1243,7 +1243,7 @@
   {
    "id": "add-choice",
    "q": "How Do I Add a New Size, Flavor or Filling While Making an Order?",
-   "a": "Every list in the Add Item window ends with a box like Add a New Size. Type the new choice and tap Add. It is picked for this item and saved to that list for next time, so you never need to open the Menu Box just to add one. For a cake, open the tier, tap the row (for example Filling) and the box is at the bottom.",
+   "a": "Every list in the Add an Item window ends with a box like Add a New Size. Type the new choice and tap Add. It is picked for this item and saved to that list for next time, so you never need to open the Menu Box just to add one. For a cake, open the tier, tap the row (for example Filling) and the box is at the bottom.",
    "go": {
     "label": "Start a New Order",
     "href": "/shop#new-order"
@@ -1253,7 +1253,7 @@
   {
    "id": "add-new-item",
    "q": "How Do I Add Something That Isn't on My List, Like a Wooden Topper?",
-   "a": "Tap Add Item on the order. At the top is Not on Your List? Add It Here. Type the name, tap Add, then set the price. It goes on the order and is saved to your item list, so it shows under Build Your Own next time.",
+   "a": "Tap Add an Item on the order, or + Add Something Else if it has a cake already. At the top is Not on Your List? Add It Here. Type the name, tap Add, then set the price. It goes on the order and is saved to your item list, so it shows under Build Your Own next time.",
    "go": {
     "label": "Start a New Order",
     "href": "/shop#new-order"
@@ -1263,7 +1263,7 @@
   {
    "id": "canva",
    "q": "How Do I Use Canva With Dream Cake Builder?",
-   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, go to the Cake tab and find Edible Image. Only the shop owner can look through the Canva account.",
+   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"
@@ -2203,7 +2203,7 @@
   {
    "id": "movein-left",
    "q": "What Doesn't Come Across When I Move In?",
-   "a": "Photos and design pictures stay behind, so add them to an order on its Cake tab. Nothing is emailed to anyone when you import. Rows we weren't sure about are listed under Take a Look at These in the report: a date we couldn't read is left blank with your original words in the notes, never guessed. Imported order history is read-only until you open an order to change it.",
+   "a": "Photos and design pictures stay behind, so add them to the order after. Nothing is emailed to anyone when you import. Rows we weren't sure about are listed under Take a Look at These in the report: a date we couldn't read is left blank with your original words in the notes, never guessed. Imported order history is read-only until you open an order to change it.",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
