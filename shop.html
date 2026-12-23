@@ -7414,7 +7414,7 @@ const msgUnreadN=()=>{try{return mxPeople().filter(p=>p.un).length}catch(e){retu
    PRACTICE MODE ONLY: pretend numbers, pretend payments, nothing bought or charged. Nothing shows unless the bakery has a row in shop_number_signups.
    The database decides everything (shop_number_act); these screens only show the row and ask. Notes: tools/notes/bakery-number.md. */
 let NB_OPEN=false;
-const NB={row:null,seq:0,step:0,f:null,list:null,area:"",busy:false,err:"",ask:false,tools:false,keep:""};
+const NB={row:null,seq:0,step:0,f:null,list:null,area:"",busy:false,err:"",ask:false,tools:false,why:false,keep:""};
 const nbTel=p=>{const d=tlPh(p).slice(2);return d?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:""};
 const nbDay=(x,s)=>x?new Date(x).toLocaleDateString("en-US",{month:s?"short":"long",day:"numeric"}):"";
 const nbPlus=(x,n)=>{const d=new Date(x||Date.now());d.setDate(d.getDate()+n);return d};
@@ -7442,6 +7442,8 @@ window.addEventListener("popstate",()=>{if(route!=="emails"||location.hash!=="#e
 const nbR=(a,b,s)=>`<div class="nbr"><div>${a}${s?`<small>${s}</small>`:""}</div><b${String(b).length>16?` class="w"`:""}>${b}</b></div>`;
 const nbBar=n=>`<div class="nbbar" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=n?"d":""}"></i>`).join("")}</div><p class="nbst">Step ${n} of 3</p>`;
 const nbPick=(name,v,on,t,s)=>`<label class="nbpick"><input type="radio" name="${name}" value="${esc(v)}"${on?" checked":""}><span>${esc(t)}${s?`<small class="notc">${esc(s)}</small>`:""}</span></label>`;
+// Why they might say no: opens when tapped, under the $15 (owner yes, Dec 23). With no EIN only the last line fits.
+const nbWhy=()=>`<details class="nbwhy"${NB.why?" open":""}><summary>Why They Might Say No</summary><ul>${NB.f.kind==="ein"?"<li>Your name must match your IRS letter exactly.</li><li>A new EIN can take a few weeks to show up. Wait before you try again.</li>":""}<li>Use your real cell and address, not an app number.</li></ul></details>`;
 // After a no, the boxes that did not match are marked.
 const nbBad1=k=>{const r=NB.row;return r.state==="fix"&&({first:/name/i,last:/name/i,legal:/name/i,bakery:/bakery|business/i,address:/address/i,cell:/cell|phone/i})[k].test(r.reason||"")};
 const nbIn=(k,l,more)=>{const m=nbBad1(k);return `<div class="nbf${m?" chk":""}"><label for="nb-${k}">${l}${m?` <span>Check This</span>`:""}</label><input type="text" id="nb-${k}" data-nb="${k}" value="${esc(NB.f[k])}" ${more||""}></div>`};
@@ -7452,7 +7454,7 @@ function nbWho(fix){const f=NB.f,ein=f.kind==="ein",again=money(NB.row.retry_cen
  <div class="nbg2">${nbIn("first","First Name",'maxlength="60" autocomplete="given-name"')}${nbIn("last","Last Name",'maxlength="60" autocomplete="family-name"')}</div>
  ${ein?"":nbIn("bakery","Bakery Name",'maxlength="120" autocomplete="organization"')}${nbIn("cell","Your Cell Number",'type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="(555) 555-0100"')}
  ${ein?"":`<p class="nbn"><b>Google Voice won't work here.</b> Use the number from your phone company, not an app.</p>`}${nbIn("address","Address",'maxlength="200" autocomplete="street-address" placeholder="Street, city, state and ZIP"')}
- ${fix?nbR("Send It Again",again,"The phone companies charge for each try"):""}${nbErr()}${fix?nbGo("nbAgain",`Pay ${again} and Send Again`)+`<p class="nbn">If they say no again, another try costs the same. Your ${nbUsd(NB.row.month_cents)} a month goes on while you wait.</p>`:nbGo("nbNext","Next: Pick Your Number")}`}
+ ${fix?nbR("Send It Again",again,"The phone companies charge for each try")+nbWhy():""}${nbErr()}${fix?nbGo("nbAgain",`Pay ${again} and Send Again`)+`<p class="nbn">If they say no again, another try costs the same. Your ${nbUsd(NB.row.month_cents)} a month goes on while you wait.</p>`:nbGo("nbNext","Next: Pick Your Number")}`}
 function nbWait(r){const n={code:1,review:2,texts:3}[r.state],old=r.state==="code"&&new Date(r.code_until)<=new Date(),sole=r.kind==="sole",L=[["Paid",`${nbDay(r.paid_at)}. Next ${nbUsd(r.month_cents)} is ${nbDay(r.paid_until)}`],...(sole?[["Reply YES to Our Text",n>1?"Done":old?"The 24 hours ran out":"You have 24 hours",1]]:[]),["Bakery Checked",n>2?"Done":n===2?"They are checking now":"After you reply YES",2],["Texts Approved",n===3?"They are checking now":"After your bakery is checked",3],["Turn On Texts","You decide when",4]];
  return `<h1>${n===1?"Reply YES to Our Text":"Waiting for Approval"}</h1><p>${n===1?old?`The 24 hours ran out for <b>${nbTel(r.cell)}</b>. Send the text again, then reply YES.`:`It goes to your cell, <b>${nbTel(r.cell)}</b>. Your YES proves it is you.`:"Nothing to do right now. It can take days or longer. Come back here anytime to see where it stands."}</p><p><b>${nbTel(r.number)}</b> is saved for you.</p><ol class="nbtl">${L.map(([t,s,i])=>`<li class="nbr"><span class="nbtm ${!i||i<n?"d":i===n?"w":""}" aria-hidden="true">${!i||i<n?"✓":""}</span><div><b>${t}</b><small>${s}</small></div></li>`).join("")}</ol>${nbErr()}${r.state==="code"?nbGo("nbResend","Send the Text Again",old?0:1):""}<p class="nbn">Your orders and emails keep working as usual.</p>${nbStop()}`}
 const nbStop=()=>`<p class="nbn"><button type="button" class="linkbtn" data-a="nbAsk">Cancel This Number</button></p>`;
@@ -7471,7 +7473,7 @@ function nbBody(){const r=NB.row,f=NB.f,s=r.state,used=`${tlUsed()} of ${r.month
    ${NB.list?NB.list.length?`<fieldset class="nbset"><legend class="sr-only">Numbers</legend>${NB.list.map(x=>nbPick("nbNum",x.number,f.number===x.number,nbTel(x.number),r.test?"":x.city)).join("")}</fieldset>`:`<p>No numbers left there. Try another area code close to you.</p>`:""}
    ${nbErr()}${nbGo("nbNext","Next: Check and Pay")}<p class="nbn">If someone takes it before you finish, you pick another one. You are not charged for the lost one.</p>`;
   const due=money((r.setup_cents+r.month_cents)/100),next=new Date();next.setMonth(next.getMonth()+1);
-  return `${nbBar(3)}<h1>Check and Pay</h1>${nbR("Your Number",nbTel(f.number))}${nbR(f.kind==="ein"?"Name on Your IRS Letter":"Bakery",esc(f.kind==="ein"?f.legal:f.bakery),`${esc(f.first)} ${esc(f.last)}, ${f.kind==="sole"?"sole owner":"with an EIN"}`)}${nbR("Setup, One Time",money(r.setup_cents/100),"Pays for the review. Not returned")}${nbR("First Month",mo,`Starts today, even while you wait. Next one is ${nbDay(next)}`)}${nbR("<b>Due Today</b>",due)}${nbR("If They Say No",money(r.retry_cents/100),"Not due today. Only if you fix it and send it again")}
+  return `${nbBar(3)}<h1>Check and Pay</h1>${nbR("Your Number",nbTel(f.number))}${nbR(f.kind==="ein"?"Name on Your IRS Letter":"Bakery",esc(f.kind==="ein"?f.legal:f.bakery),`${esc(f.first)} ${esc(f.last)}, ${f.kind==="sole"?"sole owner":"with an EIN"}`)}${nbR("Setup, One Time",money(r.setup_cents/100),"Pays for the review. Not returned")}${nbR("First Month",mo,`Starts today, even while you wait. Next one is ${nbDay(next)}`)}${nbR("<b>Due Today</b>",due)}${nbR("If They Say No",money(r.retry_cents/100),"Not due today. Only if you fix it and send it again")}${nbWhy()}
    <label class="nbok"><input type="checkbox" id="nbAgree"${f.agree?" checked":""}><span class="notc">My information is true, and I will only text customers who said yes.</span></label>${nbErr()}${nbGo("nbPay",`Pay ${due}`)}<p class="nbn">Cancel anytime. We hold your number for 30 days after your last day, then it is released.</p>`}
  if(s==="code"||s==="review"||s==="texts")return nbWait(r);
  if(s==="fix"){const some=["first","last","legal","bakery","address","cell"].some(nbBad1);return `<h1>Fix It and Send It Again</h1><p>The phone companies said no this time. <strong>${esc(r.reason||"Something did not match.")}</strong> ${some?"Check the marked boxes.":"Check every box."} You keep <b>${nbTel(r.number)}</b>.</p>${nbWho(1)}${nbStop()}`}
@@ -7489,7 +7491,7 @@ function vNumber(){const N=nbNew();if(!NB.f)NB.f=nbForm();if(!N)NB.step=0;else i
  const L=!NB.ask&&NB_PRAC[NB.row.state]||[],inner=NB.ask||NB.step>0;
  $("main").innerHTML=`<div class="wrap nb"><button type="button" class="back" data-a="nbBack">‹ ${inner?"Back":"Email Templates"}</button>${NB.row.test?`<p class="nbprac"><b>Practice Mode:</b> no charge, texts off</p>`:""}${nbBody()}${NB.row.test&&L.length?`<details class="nbp"${NB.tools?" open":""}><summary>Practice Tools</summary><p>Tap to pretend this happened:</p><div>${L.map(x=>`<button type="button" class="btn" data-a="nbPrac" data-v="${x[0]}">${x[1]}</button>`).join("")}</div></details>`:""}</div>`;
  if(NB.step===2&&!NB.list&&!NB.busy&&!NB.err)setTimeout(()=>{const b=document.querySelector("#main [data-a=nbList]");if(b&&NB_OPEN&&!NB.list&&!NB.busy&&!NB.err)b.click()},0)}
-document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.nbp")&&e.target.isConnected)NB.tools=e.target.open},true);
+document.addEventListener("toggle",e=>{const t=e.target;if(!t.matches||!t.isConnected)return;if(t.matches("details.nbp"))NB.tools=t.open;else if(t.matches("details.nbwhy"))NB.why=t.open},true);
 function nbShow(){render();window.scrollTo(0,0);$("main").scrollTop=0;const h=document.querySelector("#main .nb h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function nbBad(m,id){NB.err=m;const e=$("nbErr");if(e)e.textContent=m;const x=id&&$(id);if(x)x.focus();return false}
 function nbMiss(){const f=NB.f;for(const[k,m]of[...(f.kind==="ein"?[["legal","Type the name on your IRS letter."]]:[]),["first","Type your first name."],["last","Type your last name."],...(f.kind==="ein"?[]:[["bakery","Type your bakery's name."]])])if(!f[k].trim())return[m,"nb-"+k];
@@ -7505,7 +7507,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!NB.f)return;if(t.nam
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-a=nbOpen]")){e.preventDefault();e.target.click()}else if(e.key==="Enter"&&e.target.id==="nb-area"){e.preventDefault();document.querySelector("[data-a=nbList]").click()}});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-signout]"))nbUnstash()},true);
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a^=nb]");if(!b||!NB.row)return;const a=b.dataset.a;
- if(a==="nbOpen"){NB_OPEN=true;NB.step=0;NB.ask=false;NB.err="";NB.f=null;NB.tools=false;nbPush(0);nbShow()}
+ if(a==="nbOpen"){NB_OPEN=true;NB.step=0;NB.ask=false;NB.err="";NB.f=null;NB.tools=NB.why=false;nbPush(0);nbShow()}
  else if(a==="nbHome"||a==="nbBack"||a==="nbUnask"){if(nbAt())history.back();else{NB.err="";if(NB.ask)NB.ask=false;else if(NB.step>0)NB.step--;else{nbLeave();return}nbShow()}}
  else if(a==="nbNext"){if(NB.step===1&&!nbCheck())return;if(NB.step===2&&!NB.f.number){nbBad(NB.list?"Pick a number first.":"Type an area code, then tap Show Numbers.",NB.list?"":"nb-area");return}NB.err="";NB.step++;nbStash();nbPush(NB.step);nbShow()}
  else if(a==="nbList"){const r=await nbCall(b,"numbers",{area:NB.area});if(!r)return;NB.list=r;if(!r.some(x=>x.number===NB.f.number))NB.f.number="";if(NB_OPEN&&NB.step===2)render()}
@@ -10309,7 +10311,7 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 .ppi{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
-<link rel="stylesheet" href="assets/dcb-orders.css?v=16" media="screen">
+<link rel="stylesheet" href="assets/dcb-orders.css?v=17" media="screen">
 <link rel="stylesheet" href="assets/dcb-docs.css?v=2">
 <script src="assets/friend-fx.js?v=fx6" defer></script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>
