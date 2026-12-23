@@ -7406,7 +7406,7 @@ async function tlApi(body){const se=await DCBAuth.session();if(!se)throw new Err
 async function tlSend(o,kind,lead){if(!tlCan(o,kind))return false;try{if(kind==="quote"&&!(o.share&&o.share.token&&!o.share.off))await shareOrder(o,true);
   const j=await tlApi({action:"send",kind,order:o.id,o:{customer:o.customer||"",customerId:o.customerId||"",phone:o.phone||"",date:o.date||"",time:o.time||"",address:o.address||""}});
   if(j.ok)toast((lead?lead+". ":"")+(j.waiting?"Their text goes out at 9 AM":j.test?"Practice text saved, nothing was sent":"Text sent"));else if(j.error)toast((lead?lead+". ":"")+j.error);
-  TL.state="idle";await tlLoad();return!!j.ok}catch(e){toast((lead?lead+". ":"")+(e.message||"The text didn't go through"));return false}}
+  TL.state="idle";if(MX.state!=="loading")MX.state="idle";await tlLoad();return!!j.ok}catch(e){toast((lead?lead+". ":"")+(e.message||"The text didn't go through"));return false}}
 const TL_ST={waiting:"Goes Out at 9 AM",sending:"Sending",sent:"Sent",delivered:"Delivered",test:"Practice, Not Sent",failed:"Didn't Go Through",skipped:"Not Sent"};
 const tlName=k=>k==="reply"?"Your Reply":(DCBTexts.KINDS.find(x=>x[0]===k)||[])[1]||"Text";
 // On the order: did they say yes, what went out, and what they answered.
