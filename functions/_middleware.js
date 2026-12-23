@@ -90,6 +90,34 @@ async function shareImg(slug, icon) {
     return new Response(img.body, { headers: { 'Content-Type': img.headers.get('Content-Type') || 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
   } catch { return null; }
 }
+// Quote and invoice links (owner, Dec 23): the card in a text shows the cake picture, the bakery, the cake and the date.
+// Never the price or the customer's name, because the card can show on a lock screen. shop_quote_card only reads, so a phone
+// drawing the card does not count as the customer opening the quote.
+const QTOK = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const sbPost = (path, body, ms) => fetch(SB + path, { method: 'POST', headers: { apikey: SBKEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
+async function quoteCard(t, logo) {
+  try { const r = await sbPost('/rest/v1/rpc/shop_quote_card', { p_token: t, p_logo: !!logo }, logo ? 5000 : 2000); const j = r.ok ? await r.json() : null; return j && typeof j === 'object' ? j : null; } catch { return null; }
+}
+function quotePreview(c, t, origin) {
+  if (!c) return null;
+  const W = c.kind === 'quote' ? 'Quote' : 'Invoice', one = (v) => String(v || '').replace(/\s+/g, ' ').trim(), biz = one(c.biz), has = c.pic || c.has_logo;
+  // the end of the picture's address changes with the picture, so a new picture is never hidden behind an old saved one
+  const v = c.pic ? String(c.pic).replace(/[^0-9a-z]/gi, '').slice(-14) : 'logo';
+  return { title: `Your ${W}${biz ? ' From ' + biz : ''}`, desc: [[one(c.item), one(c.date).replace(/^[A-Z][a-z]+day, /, '')].filter(Boolean).join(' · '), c.open ? 'Tap to see the details and approve.' : 'Tap to see the details.'].filter(Boolean).join('. '), img: has ? `${origin}/quote-pic.jpg?t=${t}&v=${v}` : '' };
+}
+async function quotePic(t) {
+  const H = (type) => ({ 'Content-Type': type, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' });
+  try {
+    const c = await quoteCard(t, true); if (!c) return null;
+    if (/^[0-9a-f-]{36}\/[\w./-]+$/i.test(c.pic || '')) try {
+      const sg = await (await sbPost('/storage/v1/object/sign/shop-files', { expiresIn: 600, paths: [c.pic] }, 5000)).json(), u = Array.isArray(sg) && sg[0] && sg[0].signedURL;
+      const img = u ? await fetch(SB + '/storage/v1' + u, { signal: AbortSignal.timeout(8000) }) : null, ty = img && img.ok ? (img.headers.get('Content-Type') || '') : '';
+      if (/^image\/(jpeg|png|webp|gif)/.test(ty)) return new Response(img.body, { headers: H(ty) });
+    } catch { /* the logo is next */ }
+    const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(c.logo || '');
+    return m ? new Response(Uint8Array.from(atob(m[2]), (x) => x.charCodeAt(0)), { headers: H(m[1]) }) : null;
+  } catch { return null; }
+}
 async function withPreview(res, p, url) {
   if (!p || !(res.headers.get('Content-Type') || '').includes('text/html')) return res;
   const set = (sel, v) => ({ element(e) { e.setAttribute('content', v); } });
@@ -341,6 +369,20 @@ export async function onRequest({ request, next, env }) {
       if (!p) { const m = await movedTo(slug, url); if (m) return m; }
       if (p) p.img = `${url.origin}/share-img?shop=${slug}`;
       return withPreview(res, p, url.href);
+    }
+  }
+  if (path === '/quote-pic.jpg' && request.method === 'GET') {
+    const t = url.searchParams.get('t') || '';
+    return (QTOK.test(t) && await quotePic(t)) || new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (/^\/quote(\.html)?\/?$/i.test(path) && request.method === 'GET') {
+    const t = url.searchParams.get('t') || '';
+    if (QTOK.test(t)) {
+      const [res, c] = await Promise.all([next(), quoteCard(t)]);
+      const p = quotePreview(c, t, url.origin); if (!p) return res;
+      const out = await withPreview(res, p, url.href);
+      if (out !== res) { out.headers.set('Cache-Control', 'private, no-cache'); out.headers.delete('ETag'); }
+      return out;
     }
   }
   const pv = path.match(/^\/(request|review|portfolio|links|order)(\.html)?\/?$/i);
