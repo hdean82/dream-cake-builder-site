@@ -1,11 +1,11 @@
 // Renders every email of ours by running the real edge functions with a made-up database and a stand-in for Resend. Nothing is sent.
 //   node tools/sim/email/ours.mjs [functions folder] [out folder]     then: node tools/email/demos/shots.js <pictures folder> <out folder>
-// Point it at an older copy of tools/edge-functions to compare. Customer emails (cust-*.html) must stay byte for byte the same.
+// Point it at an older copy of tools/edge-functions to compare. Customer emails (cust-*.html) should change only when the look of customer emails is what you changed.
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { spawnSync } from "node:child_process";
 const here = path.dirname(fileURLToPath(import.meta.url));
 if (!process.execArgv.includes("--experimental-strip-types")) { process.exit(spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: "inherit" }).status); }
 const SRC = path.resolve(process.argv[2] || path.join(here, "../../edge-functions")), OUT = path.resolve(process.argv[3] || path.join(here, "out"));
-const TMP = fs.mkdtempSync(path.join(OUT.replace(/[^/]+$/, ""), ".fn-")); fs.mkdirSync(OUT, { recursive: true });
+const ROOT = fs.mkdtempSync(path.join(OUT.replace(/[^/]+$/, ""), ".fn-")), TMP = ROOT + "/tools/edge-functions"; fs.mkdirSync(TMP, { recursive: true }); fs.cpSync(path.join(here, "../../../assets/dcb-cake-draw.js"), ROOT + "/assets/dcb-cake-draw.js"); /* the invoice PDF imports it */ fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(SRC, TMP, { recursive: true });
 fs.writeFileSync(TMP + "/package.json", '{"type":"module"}');
 fs.writeFileSync(TMP + "/mock.js", `export const createClient=()=>globalThis.DB;export default class S{constructor(){return globalThis.STRIPE}static createFetchHttpClient(){}}export const createRemoteJWKSet=()=>0,jwtVerify=async()=>({payload:{repository:'hdean82/dream-cake-builder-site'}}),SupabaseClient=0;export const PDFDocument={},StandardFonts={},rgb=()=>0;`);
@@ -89,6 +89,6 @@ await run("piper-needs-a-human", async () => take("piper-needs-a-human", await p
   await run("piece-request", async () => { const r = await post("custom-piece", ask, { custom_piece_requests: () => ({ id: 7 }), "ins:custom_piece_requests": { id: 7 } }, { form_pass_take: true, dcb_tier_for: 3 }); take("piece-request", r); take("piece-thanks", r, 1); });
   for (const [k, s, reply] of [["piece-ready", "ready", "I made the hat a little bigger so it holds up on the cake."], ["piece-declined", "declined", "That one is a movie character. We could make a plain duck with a hat instead."]]) await run(k, async () => take(k, await post("custom-piece", { action: "update", id: 7, status: s, reply }, { custom_piece_requests: P }, { is_site_admin: true })));
   await run("ai-credits", async () => { tables = {}; rpcs = { dcb_alert_claim: ["u:ai-credits"] }; mails = []; await (await load("meshy-generate")).m.creditAlert(globalThis.DB); take("ai-credits", { mails, r: "" }); }); }
-fs.rmSync(TMP, { recursive: true, force: true });
+fs.rmSync(ROOT, { recursive: true, force: true });
 fs.writeFileSync(OUT + "/list.json", JSON.stringify(made, null, 1)); console.log(made.length, "emails in", OUT);
 process.exit(process.exitCode || 0);

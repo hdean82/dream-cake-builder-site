@@ -179,7 +179,7 @@ function fitOf(o: any, tplId: string, v: Record<string, string>): Fit {
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
   const acc = brand?.btn || accent;
-  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
+  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc, brand?.card || brand?.bg || "#ffffff"), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 // Emails that carry the order as a PDF (quote or invoice) unless the artist turned it off on the template.
 const PDF_TPL = ["quote", "invoice", "autoinv", "receipt", "paythanks", "payrem", "remind", "remindDel"];

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--acc:#6d4bb5;--acct:#6d4bb5;--accb:#6d4bb5;--acco:#fff">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,41 +10,11 @@
 <meta property="og:title" content="Your cake orders">
 <meta property="og:description" content="Your quotes, invoices and payments in one place.">
 <meta property="og:image" content="https://www.dreamcakebuilder.com/assets/home/lambeth-hero.jpg?v=r2">
-<meta name="theme-color" content="#c12c7e">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dcb-theme.css?v=tab6">
-<style>
-.custpage main{padding-top:20px}
-.p-wrap{max-width:640px;margin:0 auto;padding:6px 14px 30px}
-.phead{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:4px solid var(--acc)}
-.phead img{max-height:54px;max-width:110px;object-fit:contain}
-.phead b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--acc);line-height:1.15}
-.phead span{color:var(--muted);font-size:13.5px}
-h1.hi{font-family:Fraunces,Georgia,serif;font-size:24px;margin:18px 2px 2px}
-.lead{color:var(--muted);margin:0 2px 12px;font-size:14.5px}
-.pdoc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
-.pdtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.pdtop b{font-size:16px}.pdtop small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.pdtop>div{min-width:0}.chip{flex:none;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap;background:#f4eef2;color:#79536e}
-.chip.ok{background:#e3f5e8;color:#22703c}.chip.due{background:#fde3f0;color:#9a1b5f}.chip.off{background:#fde2df;color:#b3261e}
-.pmoney{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0;font-size:13.5px;color:var(--muted)}.pmoney b{color:var(--ink);font-variant-numeric:tabular-nums}
-.pacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.pacts a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:#fff}
-.pacts a.main{background:var(--acc);border-color:var(--acc);color:#fff}
-.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
-.pfoot{margin:16px 2px 0;display:flex;gap:8px;flex-wrap:wrap}
-.pfoot a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink);text-decoration:none;background:#fff}
-.note{color:var(--muted);font-size:13px}
-.pinfo{margin:14px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
-.pinfo h2{font-family:Fraunces,Georgia,serif;font-size:18px;margin:0 0 2px}.pinfo .note{margin:0 0 10px}
-.pigrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pigrid .w{grid-column:1/-1}.pigrid.three{grid-template-columns:1.4fr .8fr .8fr}
-.pinfo label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.pinfo input,.pinfo textarea{font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
-.pibtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pibtns button,.pfoot button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:#fff;color:var(--ink);cursor:pointer}.pibtns .go{background:var(--rose,#c12c7e);border-color:var(--rose,#c12c7e);color:#fff;font-weight:600}
-.pierr{color:#b3261e;font-size:13.5px;margin:8px 0 0}.piok{color:#22703c;font-weight:600}
-@media(max-width:420px){.pigrid.three{grid-template-columns:1fr 1fr}.pigrid.three .c{grid-column:1/-1}}
-</style>
 </head>
 <body class="custpage">
 <main class="band"><div class="p-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
@@ -60,8 +30,15 @@ const num=v=>+String(v??'').replace(/−/g,'-').replace(/[^0-9.-]/g,'')||0;
 const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 // Card payments the artist's app hasn't picked up yet already count here. Nothing left can't go below zero.
 const settle=d=>{const on=(+d.online||0)/100,b=Math.max(0,num(d.bal)-on);if(on){d.paid=usd(num(d.paid)+on);d.dep=usd(Math.max(0,num(d.dep)-on));if(d.status==='sent')d.status='approved'}if(on||num(d.bal)<0)d.bal=usd(b);return d};
+// The artist's own color, the same rules as accSet in quote.html. #c12c7e is the old default nobody picked, so it shows as our violet.
+const lum=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const onC=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function accSet(c){const a=/^#[0-9a-f]{6}$/i.test(c||'')&&c.toLowerCase()!=='#c12c7e'?c:'#6d4bb5';let t=a;while(onC(t,'#ffffff')<4.6)t='#'+[1,3,5].map(i=>Math.floor(parseInt(t.slice(i,i+2),16)*.94).toString(16).padStart(2,'0')).join('');
+ const w=onC(a,'#ffffff')>=4.5,k=onC(a,'#221d29')>=4.5,s=document.documentElement.style;s.setProperty('--acc',a);s.setProperty('--acct',t);s.setProperty('--accb',w||k?a:t);s.setProperty('--acco',w||!k?'#ffffff':'#221d29')}
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={call:ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 2.8a2 2 0 0 1-.5 2L8 9.900a16 16 0 0 0 6 6l1.400-1.300a2 2 0 0 1 2-.5l2.800.7a2 2 0 0 1 1.800 2.100z"/>'),text:ic('<path d="M21 12a8 8 0 0 1-11.500 7.200L4 21l1.800-5A8 8 0 1 1 21 12z"/>'),mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),cake:ic('<path d="M4 21v-8h16v8zM2.500 21h19M12 13V9M12 6.500v-1M4 17c2 1.500 3 1.500 5.300 0 2.300 1.500 3 1.500 5.300 0 2.300 1.500 3.400 1.500 5.400 0"/>'),edit:ic('<path d="M4 20l1-4L16.500 4.500a2 2 0 0 1 3 3L8 19z"/>')};
 const token=new URLSearchParams(location.search).get('t')||'';
-const msg=(h,p,again)=>{$('app').innerHTML=`<div class="empty" style="margin-top:30px"><b style="display:block;font-size:18px;color:var(--ink);margin-bottom:4px">${esc(h)}</b>${esc(p)}${again?'<br><button type="button" class="btn primary" style="margin-top:10px" onclick="location.reload()">Try Again</button>':''}</div>`};
+const msg=(h,p,again)=>{$('app').innerHTML=`<div class="empty solo"><b>${esc(h)}</b>${esc(p)}${again?'<br><button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':''}</div>`};
 const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
 const gone=d=>d.kind!=='invoice'&&d.status==='sent'&&d.date&&d.date<new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10); // never answered and the date has passed
 function chip(d){
@@ -78,31 +55,31 @@ function chip(d){
  return[d.status==='approved'?'Booked':'Payment Due','due'];
 }
 function draw(P){
- const acc=/^#[0-9a-f]{6}$/i.test(P.accent||'')?P.accent:'#c12c7e';document.documentElement.style.setProperty('--acc',acc);
+ accSet(P.accent);
  const today=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
  const docs=(P.docs||[]).map(settle),up=docs.filter(d=>!d.date||d.date>=today),past=docs.filter(d=>d.date&&d.date<today);
  const card=d=>{const[c,k]=chip(d),bal=num(d.bal),open='quote.html?t='+encodeURIComponent(d.token);
   return `<div class="pdoc"><div class="pdtop"><div><b>${esc(d.title||(d.kind==='invoice'?'Invoice':'Quote'))}${d.no?' #'+esc(d.no):''}</b><small>${esc([d.event,fmt(d.date),d.item].filter(Boolean).join(' · '))}</small></div><span class="chip ${k}">${esc(c)}</span></div>
   ${num(d.total)?`<div class="pmoney"><span>Total <b>${esc(d.total)}</b></span>${num(d.paid)?`<span>Paid <b>${esc(d.paid)}</b></span>`:''}${bal>0.005&&!d.cancelled&&d.status!=='declined'&&!gone(d)?`<span>Left <b>${esc(d.bal)}</b></span>`:''}</div>`:''}
-  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">📄 ${d.cancelled||d.status==='declined'||gone(d)?'View':d.needs_contract?'View & Sign':d.new_design||d.kind!=='invoice'&&d.status!=='approved'?'View & Answer':bal>0.005?'View & Pay':'View'}</a></div></div>`};
- const contact=[P.phone&&`<a href="tel:${esc(P.phone.replace(/[^0-9+]/g,''))}">📞 Call</a>`,P.phone&&`<a href="sms:${esc(P.phone.replace(/[^0-9+]/g,''))}">💬 Text</a>`,P.email&&`<a href="mailto:${esc(P.email)}">✉ Email</a>`,P.slug&&`<a href="o/${encodeURIComponent(P.slug)}">🎂 Order Another Cake</a>`].filter(Boolean).join('');
+  <div class="pacts"><a class="${k==='due'&&!d.cancelled?'main':''}" href="${open}">${d.cancelled||d.status==='declined'||gone(d)?'View':d.needs_contract?'View & Sign':d.new_design||d.kind!=='invoice'&&d.status!=='approved'?'View & Answer':bal>0.005?'View & Pay':'View'}</a></div></div>`};
+ const contact=[P.phone&&`<a href="tel:${esc(P.phone.replace(/[^0-9+]/g,''))}">${IC.call}Call</a>`,P.phone&&`<a href="sms:${esc(P.phone.replace(/[^0-9+]/g,''))}">${IC.text}Text</a>`,P.email&&`<a href="mailto:${esc(P.email)}">${IC.mail}Email</a>`,P.slug&&`<a class="w" href="o/${encodeURIComponent(P.slug)}">${IC.cake}Order Another Cake</a>`].filter(Boolean).join('');
  document.title=(P.biz?P.biz+' · ':'')+'Your Cake Orders';
  $('app').innerHTML=`<div class="phead">${P.logo?`<img src="${esc(P.logo)}" alt="">`:''}<div><b>${esc(P.biz||'Your Cake Artist')}</b><span>Your quotes, invoices and payments</span></div></div>
  <h1 class="hi">Hi ${P.first?`<span data-notc>${esc(P.first)}</span>`:'There'}!</h1><p class="lead">Everything ${esc(P.biz||'your cake artist')} has sent you is here. Bookmark this page to check back anytime.</p>
  ${up.length?up.map(card).join(''):(past.length?'':`<div class="empty">Nothing here yet. Your quotes and invoices will show up as soon as they're sent.</div>`)}
- ${past.length?`<h2 style="font-size:15px;margin:16px 2px 8px;color:var(--muted)">Past Orders</h2>${past.map(card).join('')}`:''}
+ ${past.length?`<h2>Past Orders</h2>${past.map(card).join('')}`:''}
  ${contact?`<div class="pfoot">${contact}</div>`:''}
- <div id="pinfo"><div class="pfoot"><button type="button" id="piOpen">✎ Request a Change to My Info</button></div></div>`;
+ <div id="pinfo"><div class="pfoot"><button type="button" id="piOpen">${IC.edit}Request a Change to My Info</button></div></div>`;
  $('piOpen').onclick=infoForm;
 }
 /* Customers ask for a change to their details (owner, Dec 21). Nothing changes until the cake artist accepts it in Orders. */
 function infoForm(){const box=$('pinfo'),f=(id,l,ty,ac,cls)=>`<label${cls?` class="${cls}"`:''}>${l}<input id="${id}" type="${ty||'text'}" autocomplete="${ac||'off'}" maxlength="${id==='pi-email'?160:id==='pi-addr'?200:60}"></label>`;
  box.innerHTML=`<div class="pinfo"><h2>Update My Info</h2><p class="note">Only fill in what changed. Your cake artist checks it before anything is updated.</p>
  <div class="pigrid">${f('pi-first','First Name','text','given-name')}${f('pi-last','Last Name','text','family-name')}${f('pi-phone','Phone','tel','tel')}${f('pi-email','Email','email','email')}${f('pi-addr','Street Address','text','street-address','w')}</div>
- <div class="pigrid three" style="margin-top:10px">${f('pi-city','City','text','address-level2','c')}${f('pi-state','State','text','address-level1')}${f('pi-zip','ZIP','text','postal-code')}</div>
- <label style="margin-top:10px"><span>Anything Else? (Optional)</span><textarea id="pi-note" rows="2" maxlength="500"></textarea></label>
+ <div class="pigrid three" style="margin-top:14px">${f('pi-city','City','text','address-level2','c')}${f('pi-state','State','text','address-level1')}${f('pi-zip','ZIP','text','postal-code')}</div>
+ <label style="margin-top:14px"><span>Anything Else? (Optional)</span><textarea id="pi-note" rows="2" maxlength="500"></textarea></label>
  <p class="pierr" id="pi-err" hidden></p><div class="pibtns"><button type="button" class="go" id="piSend">Send to My Cake Artist</button><button type="button" id="piCancel">Cancel</button></div></div>`;
- $('piCancel').onclick=()=>{box.innerHTML=`<div class="pfoot"><button type="button" id="piOpen">✎ Request a Change to My Info</button></div>`;$('piOpen').onclick=infoForm};
+ $('piCancel').onclick=()=>{box.innerHTML=`<div class="pfoot"><button type="button" id="piOpen">${IC.edit}Request a Change to My Info</button></div>`;$('piOpen').onclick=infoForm};
  $('piSend').onclick=async()=>{const v=id=>($(id).value||'').trim(),p={first:v('pi-first'),last:v('pi-last'),phone:v('pi-phone'),email:v('pi-email'),address:v('pi-addr'),city:v('pi-city'),state:v('pi-state'),zip:v('pi-zip'),note:v('pi-note')},err=$('pi-err'),b=$('piSend');
   if(!Object.values(p).some(Boolean)){err.textContent='Fill in what changed.';err.hidden=false;return}
   b.disabled=true;b.textContent='Sending…';err.hidden=true;
@@ -124,5 +101,6 @@ let AWAY=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
 }
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
+<link rel="stylesheet" href="assets/dcb-portal.css?v=1">
 </body>
 </html>

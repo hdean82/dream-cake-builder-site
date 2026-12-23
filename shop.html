@@ -2298,9 +2298,10 @@ function askedFor(){const r=draft&&draft.requestId&&typeof RQ!=="undefined"&&(RQ
  return L.length||r.details?`<div class="askstrip"><b>${esc(firstOf(draft,"They"))} Asked For</b><span>${esc(L.join(" · "))}</span>${r.details?`<span class="q">“${esc(String(r.details).replace(/\s+/g," ").slice(0,180))}”</span>`:""}</div>`:""}
 // Card c9aa2c9d: the servings the customer asked for (request, Studio design or the order's notes) start the Servings Planner.
 function askedServings(){const r=draft&&draft.requestId&&typeof RQ!=="undefined"&&(RQ.list||[]).find(x=>x.id===draft.requestId),n=v=>{const m=String(v||"").match(/\d+/);return m&&+m[0]<=2000?+m[0]:0};return n(r&&r.servings)||n(draft&&draft.studio&&draft.studio.servings)||n((/^Servings: (.+)$/m.exec((draft&&draft.prodNotes)||"")||[])[1])}
-const t12=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const ap=h>=12?"pm":"am";h=h%12||12;return m?`${h}:${String(m).padStart(2,"0")}${ap}`:`${h}${ap}`};
-// Kitchen screens and prints write times one way, "2 PM" (card ad7b98d4: the job sheet said 2pm, Prep & Bake 2 PM).
-const kT=t=>t12(t).replace(/\s*(am|pm)$/i,(m,x)=>" "+x.toUpperCase());
+const t12=t=>{if(!t)return"";const[h,m]=String(t).split(":").map(Number);return `${h%12||12}:${String(m||0).padStart(2,"0")} ${h>=12?"PM":"AM"}`};
+const nbT=x=>esc(x).replace(/ (?=[AP]M\b)/g,"\u00a0"); // for a paper: the AM or PM never drops to the next line
+// Every screen, print and message writes times one way, "11:00 AM" (owner, Dec 23).
+const kT=t12;
 let calCur=new Date();calCur.setDate(1);let calSel=isoD(new Date()),calPick=false; // calPick: a day was tapped, so its orders show in place of the month list (owner, Dec 16: never two lists)
 const ordersOn=k=>S.orders.filter(o=>o.date===k).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
 // Quotes that can't turn into a cake anymore (declined or expired) stay on the calendar crossed out, like cancelled orders.
@@ -2313,7 +2314,7 @@ const calSay=c=>[plural(c.n,"order"),c.q?plural(c.q,"open quote"):"",c.b?plural(
 function calCells(y,m,tdy){const first=new Date(y,m,1).getDay(),start=new Date(y,m,1-first),cells=Math.ceil((first+new Date(y,m+1,0).getDate())/7)*7,today=isoD(new Date());
  let h="";
  for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=isoD(d),list=ordersOn(k).sort((a,b)=>calKind(a)-calKind(b)),cc=calCount(k),bks=bkOn(k);
-  const off=(S.settings.daysOff||[]).includes(k),hl=holiOn(k);h+=`<button class="cday${d.getMonth()!==m?" out":""}${k===today?" today":""}${!tdy&&calPick&&k===calSel?" sel":""}${off?" off":""}${hl?" hol":""}"${hl?` style="--hc:${hl.c}" title="${esc(hl.n)}"`:""} data-a="${tdy?"miniDay":"calDay"}" data-d="${k}" aria-label="${esc(d.toDateString())}${hl?", "+esc(hl.n):""}, ${calSay(cc)}"><span class="n">${d.getDate()}${d.getMonth()===m&&cc.n+cc.q+cc.b?`<span class="ccs">${cc.n?`<i class="ccnt" title="${cc.n} booked">${cc.n}</i>`:""}${cc.q?`<i class="ccnt qt" title="${esc(plural(cc.q,"open quote"))}">${cc.q}</i>`:""}${cc.b?`<i class="ccnt ts" title="${esc(plural(cc.b,"tasting"))}">${cc.b}</i>`:""}</span>`:""}${(()=>{if(d.getMonth()!==m||k<today)return"";const c=capacity(k);return c.dayFull?'<span class="full">Full</span>':c.weekFull?'<span class="full wk">Week full</span>':""})()}</span>${hl?`<span class="chol" title="${esc(hl.n)}" aria-hidden="true">${esc(hl.n)}</span>`:""}${bks.slice(0,2).map(x=>`<span class="cchip ts" data-a="go" data-r="tastings" role="button" tabindex="-1" data-ev="" data-q="${esc((x.first_name+" "+x.last_name+" "+x.email).toLowerCase())}" title="${esc(bkName(x))}"><i class="dot"></i><span><em class="cnm">${esc(x.first_name+(x.last_name?" "+String(x.last_name).trim()[0]+".":""))}</em><small>${esc(bkT(x))}</small></span></span>`).join("")}${list.slice(0,3).map(o=>{const e=evt(o.eventId);return `<span class="cchip${calGone(o)?" done":""}${o.kind==="Quote"?" qt":""}" data-a="calPeek" data-id="${esc(o.id)}" role="button" tabindex="-1" data-ev="${esc(o.eventId||"")}" data-q="${esc([o.customer,o.no,o.email,e&&e.name].filter(Boolean).join(" ").toLowerCase())}" style="--e:${esc(e?.color||"#6d4bb5")}"><i class="dot" style="background:${esc(e?.color||"#c12c7e")}"></i><span${o.kind==="Quote"?` title="${esc(calQ(o))}"`:""}>${(()=>{const[f,l]=custSplit(o);const nm=(f||o.customer||"")+(l?" "+l.trim()[0]+".":"");return `<em class="cnm">${esc(nm)}</em>`+(o.time&&o.kind!=="Quote"?`<small>${esc(t12s(o.time).replace(":00",""))}</small>`:"")})()}</span></span>`}).join("")}${list.length+bks.length>Math.min(3,list.length)+Math.min(2,bks.length)?`<span class="more">+${list.length+bks.length-Math.min(3,list.length)-Math.min(2,bks.length)} more</span>`:""}${todosOn(k).slice(0,2).map(x=>`<span class="ctodo" title="${esc(x.text)}">☐ ${esc(x.text)}</span>`).join("")}${off?(()=>{const{kind,note}=offInfo(k);return `<span class="offmark" style="--c:${kind[2]}" title="${esc(kind[1]+(note?": "+note:""))}">${esc(note&&note.length<14?note:kind[1])}</span>`})():""}</button>`}
+  const off=(S.settings.daysOff||[]).includes(k),hl=holiOn(k);h+=`<button class="cday${d.getMonth()!==m?" out":""}${k===today?" today":""}${!tdy&&calPick&&k===calSel?" sel":""}${off?" off":""}${hl?" hol":""}"${hl?` style="--hc:${hl.c}" title="${esc(hl.n)}"`:""} data-a="${tdy?"miniDay":"calDay"}" data-d="${k}" aria-label="${esc(d.toDateString())}${hl?", "+esc(hl.n):""}, ${calSay(cc)}"><span class="n">${d.getDate()}${d.getMonth()===m&&cc.n+cc.q+cc.b?`<span class="ccs">${cc.n?`<i class="ccnt" title="${cc.n} booked">${cc.n}</i>`:""}${cc.q?`<i class="ccnt qt" title="${esc(plural(cc.q,"open quote"))}">${cc.q}</i>`:""}${cc.b?`<i class="ccnt ts" title="${esc(plural(cc.b,"tasting"))}">${cc.b}</i>`:""}</span>`:""}${(()=>{if(d.getMonth()!==m||k<today)return"";const c=capacity(k);return c.dayFull?'<span class="full">Full</span>':c.weekFull?'<span class="full wk">Week full</span>':""})()}</span>${hl?`<span class="chol" title="${esc(hl.n)}" aria-hidden="true">${esc(hl.n)}</span>`:""}${bks.slice(0,2).map(x=>`<span class="cchip ts" data-a="go" data-r="tastings" role="button" tabindex="-1" data-ev="" data-q="${esc((x.first_name+" "+x.last_name+" "+x.email).toLowerCase())}" title="${esc(bkName(x))}"><i class="dot"></i><span><em class="cnm">${esc(x.first_name+(x.last_name?" "+String(x.last_name).trim()[0]+".":""))}</em><small>${esc(bkT(x))}</small></span></span>`).join("")}${list.slice(0,3).map(o=>{const e=evt(o.eventId);return `<span class="cchip${calGone(o)?" done":""}${o.kind==="Quote"?" qt":""}" data-a="calPeek" data-id="${esc(o.id)}" role="button" tabindex="-1" data-ev="${esc(o.eventId||"")}" data-q="${esc([o.customer,o.no,o.email,e&&e.name].filter(Boolean).join(" ").toLowerCase())}" style="--e:${esc(e?.color||"#6d4bb5")}"><i class="dot" style="background:${esc(e?.color||"#c12c7e")}"></i><span${o.kind==="Quote"?` title="${esc(calQ(o))}"`:""}>${(()=>{const[f,l]=custSplit(o);const nm=(f||o.customer||"")+(l?" "+l.trim()[0]+".":"");return `<em class="cnm">${esc(nm)}</em>`+(o.time&&o.kind!=="Quote"?`<small>${esc(t12(o.time))}</small>`:"")})()}</span></span>`}).join("")}${list.length+bks.length>Math.min(3,list.length)+Math.min(2,bks.length)?`<span class="more">+${list.length+bks.length-Math.min(3,list.length)-Math.min(2,bks.length)} more</span>`:""}${todosOn(k).slice(0,2).map(x=>`<span class="ctodo" title="${esc(x.text)}">☐ ${esc(x.text)}</span>`).join("")}${off?(()=>{const{kind,note}=offInfo(k);return `<span class="offmark" style="--c:${kind[2]}" title="${esc(kind[1]+(note?": "+note:""))}">${esc(note&&note.length<14?note:kind[1])}</span>`})():""}</button>`}
  return `<div class="cgrid joined">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="dow">${d.slice(0,1)}<span>${d.slice(1)}</span></div>`).join("")}${h}</div>`}
 function vCalendar(){
  bkLoad(); // even with booking off: tastings already booked still happen
@@ -2986,7 +2987,7 @@ const RF_THUMB={
 // Visual option tiles: a little picture of each choice with its name under it.
 function rfTiles(L,k,opts){const cur=String(L[k]);return `<div class="rftiles" role="radiogroup">${opts.map(([v,l])=>{const on=k==="bg"?(v==="none"?L.bg==="none":L.bg!=="none"):cur===v;return `<button type="button" role="radio" aria-checked="${on}" class="rftile${on?" on":""}" data-a="rfLookSet" data-k="${k}" data-v="${k==="bg"&&v==="color"?"#ffffff":v}">${(RF_THUMB[k]||{})[v]||""}<span>${l}</span></button>`}).join("")}</div>`}
 function rfFeatures(F){return `<div class="card rffields rfgroup rfkeep"><div class="rfghead"><h3>How the Form Works</h3></div>${[["steps","Show the Form in Steps","Details, Event, Cake, then a Review screen with a progress bar"],["estimate","Show a Price Estimate","Adds up your menu, package, extra and priced choices as they pick"],["copy","Email Customers a Copy","They get a copy of what they sent (skipped when your own Request Received email is on)"]].map(([k,t,d])=>`<div class="rfrow"><span><b>${t}</b><small>${d}</small></span>${rfSw(k,F[k]!==false)}</div>`).join("")}</div>`}
-function rfLook(F){if(F.look&&(!F.look.words||typeof F.look.words!=="object"))F.look.words={};if(F.look&&!Array.isArray(F.look.seasons))F.look.seasons=[];if(F.look&&F.look.label===undefined){F.look.label=F.look.heading!==false;F.look.intro=F.look.heading!==false}if(F.look){F.look.pat=F.look.pat||"none";F.look.width=F.look.width||"m";F.look.align=F.look.align||"l";F.look.labels=F.look.labels||"n"}const L=F.look,seg=(k,opts)=>rfTiles(L,k,opts),col=(k,l)=>`<label class="rfcol"><input type="color" data-rf="look.${k}" value="${esc(L[k]&&L[k]!=="none"?L[k]:"#ffffff")}"><span>${l}</span></label>`,has=rfAddon();
+function rfLook(F){if(F.look&&(!F.look.words||typeof F.look.words!=="object"))F.look.words={};if(F.look&&!Array.isArray(F.look.seasons))F.look.seasons=[];if(F.look&&F.look.label===undefined){F.look.label=F.look.heading!==false;F.look.intro=F.look.heading!==false}if(F.look){F.look.pat=F.look.pat||"none";F.look.width=F.look.width||"m";F.look.align=F.look.align||"l";F.look.labels=F.look.labels||"n"}const L=F.look,seg=(k,opts)=>rfTiles(L,k,opts),col=(k,l)=>`<label class="rfcol"><input type="color" data-rf="look.${k}" value="${esc(k==="accent"?vAcc(L[k]):k==="ink"?lkStd(L).ink:L[k]&&L[k]!=="none"?L[k]:"#ffffff")}"><span>${l}</span></label>`,has=rfAddon();
  queueMicrotask(rfFolds);
  return `<div class="card rfquick"><div class="rfprohead"><div><h3>Your Look</h3><p class="hint" style="margin:0">Copy your website in one tap or pick a look, then fine-tune below.</p></div></div>${rfQuickBody(F)}<details class="rfgrp" data-keep="rfg-fine"${OPEN.has("rfg-fine")?" open":""}><summary><span><b>Fine-Tune Colors &amp; Fonts</b><small>Fonts, colors, answer boxes, corners and text size</small></span><i class="rfchev" aria-hidden="true"></i></summary><div class="rfgbody">
  <div class="grid2">${rfFontSel(L,"font","rf-font","Text Font")}${rfFontSel(L,"hfont","rf-hfont","Heading Font")}</div>
@@ -3031,7 +3032,7 @@ const RF_PRESETS=[
 const RF_MORE_FONTS=["Jost","Baloo 2","Fredoka","Chewy","Comfortaa","Caveat","Sacramento","Satisfy","Lobster","Amatic SC","Merriweather","Cinzel","Libre Baskerville","EB Garamond","Crimson Text","Work Sans","Mulish","Karla","Rubik","Manrope","Outfit","Figtree","Plus Jakarta Sans","Nunito Sans","Source Sans 3","Roboto","Oswald","Bebas Neue","Raleway","Alegreya","Cormorant","Parisienne","Allura","Pinyon Script","Kaushan Script","Shadows Into Light","Patrick Hand","Gochi Hand","Sniglet","Bubblegum Sans","Cookie"];
 const RF_SEASONS=[{name:"Christmas",from:"12-01",to:"12-26",accent:"#c8102e",banner:"Now booking Christmas cakes! 🎄"},{name:"Valentine's Day",from:"02-01",to:"02-14",accent:"#e0457b",banner:"Valentine's treats are here 💝"},{name:"Halloween",from:"10-01",to:"10-31",accent:"#f27a1a",banner:"Spooky season sweets 🎃"},{name:"Fourth of July",from:"06-25",to:"07-04",accent:"#2a4fa8",banner:"Red, white and delicious 🎆"},{name:"Fall",from:"09-15",to:"11-25",accent:"#b5651d",banner:"Fall flavors are back 🍂"},{name:"Spring",from:"03-15",to:"05-31",accent:"#4fa877",banner:"Spring cakes in bloom 🌷"}];
 const RF_WORDS=[["details","Your Details"],["event","Your Event"],["cake","Your Cake"],["review","Review"],["extras","Add to Your Order"],["about","Tell Us About Your Cake"],["photos","Inspiration Photos"],["next","Next"],["back","Back"]];
-function rfFontSel(L,k,id,label){const base=k==="font"?RF_FONTS.map(f=>[f,f]):RF_HFONTS,cur=L[k]||"",has=rfAddon(),opts=[...base];
+function rfFontSel(L,k,id,label){const std=k==="font"?"Inter":"Fraunces",base=(k==="font"?RF_FONTS.map(f=>[f,f]):RF_HFONTS).map(o=>o[0]===std&&!L.preset?[o[0],"Standard Font"]:o),cur=L[k]||"",has=rfAddon(),opts=[...base];
  if(L.ufont&&L.ufontName)opts.push(["BrandFont",`My Font: ${L.ufontName}`]);if(cur&&!opts.some(o=>o[0]===cur))opts.push([cur,cur]);
  return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-rf="look.${k}">${opts.map(([v,l])=>`<option value="${esc(v)}"${cur===v?" selected":""}>${esc(l)}</option>`).join("")}<option value="__more">${has?"More Fonts…":"More Fonts… (Business)"}</option></select></div>`}
 function rfQuickBody(F){const L=F.look,has=rfAddon();
@@ -3043,7 +3044,7 @@ function rfAdvanced(F){const L=F.look;return `<div class="rfsub">Advanced</div><
  <div class="rfcssin"><span class="lbl" style="margin-top:10px">Custom CSS for Web Designers</span><p class="hint">For fine-tuning beyond the settings above. It only affects your form. Links to outside files are removed.</p><textarea data-rf="look.css" maxlength="4000" rows="6" spellcheck="false" placeholder=".req-card h1 { letter-spacing: .02em; }">${esc(L.css)}</textarea></div>`}
 function rfBrandMore(F){const L=F.look,W=L.words||{},S2=L.seasons||[],now=new Date().getFullYear();
  return ` <div class="rfsub">Seasonal Looks</div><p class="hint" style="margin:0 0 6px">Switch on by themselves between the dates you pick, every year.</p>
- ${S2.map((s,i)=>`<div class="rfseason"><div class="rfsh"><input type="text" data-rf="look.seasons.${i}.name" value="${esc(s.name)}" maxlength="30" aria-label="Season name"><label class="rfcol sm"><input type="color" data-rf="look.seasons.${i}.accent" value="${esc(s.accent||"#c12c7e")}"><span>Color</span></label>${rfSw(`look.seasons.${i}.on`,s.on!==false)}<button type="button" class="mv del" data-a="rfSeasonDel" data-i="${i}" aria-label="Delete season">✕</button></div>
+ ${S2.map((s,i)=>`<div class="rfseason"><div class="rfsh"><input type="text" data-rf="look.seasons.${i}.name" value="${esc(s.name)}" maxlength="30" aria-label="Season name"><label class="rfcol sm"><input type="color" data-rf="look.seasons.${i}.accent" value="${esc(vAcc(s.accent))}"><span>Color</span></label>${rfSw(`look.seasons.${i}.on`,s.on!==false)}<button type="button" class="mv del" data-a="rfSeasonDel" data-i="${i}" aria-label="Delete season">✕</button></div>
   <div class="rfsd"><label>From <input type="date" data-season="${i}:from" value="${now}-${esc(s.from)}"></label><label>To <input type="date" data-season="${i}:to" value="${now}-${esc(s.to)}"></label><label class="grow">Look <select data-rf="look.seasons.${i}.preset"><option value="">Keep My Look, Change the Color</option>${RF_PRESETS.map(p=>`<option value="${p.k}"${s.preset===p.k?" selected":""}>${esc(p.t)}</option>`).join("")}</select></label></div>
   <input type="text" data-rf="look.seasons.${i}.banner" value="${esc(s.banner||"")}" maxlength="120" placeholder="Banner above the form, like “Now booking Christmas cakes!”" aria-label="Season banner"></div>`).join("")}
  ${S2.length<8?`<div class="rfseasadd"><select id="rfSeasPick" aria-label="Pick a season">${RF_SEASONS.filter(x=>!S2.some(s=>s.name===x.name)).map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}<option value="">Custom Dates</option></select><button type="button" class="btn sm primary" data-a="rfSeasonAdd" data-pick="1">＋ Add</button></div>`:""}
@@ -3103,7 +3104,7 @@ function rfPaint(){rfKeep();if(route!=="reqform"||!document.querySelector(".rfpa
  document.querySelector(".rfprev").classList.toggle("show",rfTab==="preview");{const pf=document.querySelector(".rfpvfab");if(pf)pf.classList.toggle("hide",rfTab==="preview")}document.querySelector(".rfframe").classList.toggle("wide",rfWide);
  document.querySelectorAll(".rfprevbar .seg button").forEach(x=>x.classList.toggle("on",(x.dataset.v==="1")===rfWide));saveBar();rfPush()}
 function rfSet(path,val){const ks=path.split(".");let o=rfCfg();for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks.at(-1)]=val}
-document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.rf||el.type==="checkbox"||el.tagName==="SELECT")return;rfSet(el.dataset.rf,el.value);save();rfPush()});
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.rf||el.type==="checkbox"||el.tagName==="SELECT")return;rfSet(el.dataset.rf,el.type==="color"?pickC(el.value):el.value);save();rfPush()});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.rf)return;if(el.type!=="checkbox"&&el.tagName!=="SELECT")return;const p=el.dataset.rf;rfSet(p,el.type==="checkbox"?el.checked:el.value);
  if(/^f\.\w+\.on$/.test(p)&&!el.checked)rfSet(p.replace(/on$/,"req"),false);save();rfPush();if(el.tagName==="SELECT"||/^(f\.\w+\.on|header|eyebrowOn|headingOn|showMenu|showPkgs|bfoOn|startOn|slots\.on|slots\.days\.\d\.on)$/.test(p))setTimeout(rfPaint,0)});
 function rfAct(a,b){const F=rfCfg(),i=+b.dataset.i,j=+b.dataset.j;
@@ -3132,7 +3133,7 @@ function rfAct(a,b){const F=rfCfg(),i=+b.dataset.i,j=+b.dataset.j;
  case"rfFormDel":{const x=(S.reqForms||[])[RFI];if(!x)return true;if(!confirm(`Delete the “${x.name}” form? Its link stops working.`))return true;S.reqForms.splice(RFI,1);RFI=-1;save();rfImgSent={};render();toast("Form deleted");return true}
  case"rfPreset":{const p=RF_PRESETS.find(x=>x.k===b.dataset.v);if(!p)return true;Object.assign(F.look,{pat:"none",width:"m",align:"l",labels:"n"},p.v,{preset:p.k});save();rfPaint();toast(`${p.t} look applied. Tweak anything below`);return true}
  case"rfFontDel":F.look.ufont="";F.look.ufontName="";if(F.look.font==="BrandFont")F.look.font="Inter";if(F.look.hfont==="BrandFont")F.look.hfont="Fraunces";save();rfPaint();return true;
- case"rfSeasonAdd":{const sv=b.dataset.pick?(($("rfSeasPick")||{}).value||""):b.dataset.v;const x=RF_SEASONS.find(r=>r.name===sv)||{name:"My Season",from:"01-01",to:"01-31",accent:F.look.accent||"#c12c7e",banner:""};F.look.seasons=F.look.seasons||[];if(F.look.seasons.length<8)F.look.seasons.push({...x,preset:"",on:true});save();rfPaint();return true}
+ case"rfSeasonAdd":{const sv=b.dataset.pick?(($("rfSeasPick")||{}).value||""):b.dataset.v;const x=RF_SEASONS.find(r=>r.name===sv)||{name:"My Season",from:"01-01",to:"01-31",accent:vAcc(F.look.accent),banner:""};F.look.seasons=F.look.seasons||[];if(F.look.seasons.length<8)F.look.seasons.push({...x,preset:"",on:true});save();rfPaint();return true}
  case"rfSeasonDel":F.look.seasons.splice(i,1);save();rfPaint();return true;
  case"rfVisSet":{const k=b.dataset.k,v=b.dataset.v;if(!F.look)F.look={};["label","heading","intro"].forEach(x=>{if(F.look[x]===undefined)F.look[x]=F.look.heading!==false});F[RF_VIS[k]]=v!=="none";F.look[k]=v==="all";save();rfPaint();return true}
  case"rfPickup":F.pickupMode=b.dataset.v;save();rfPaint();return true;
@@ -4793,7 +4794,8 @@ function tdyPhone({today,tom,handoffs,tasks,soon,dues,late,toCollect,from,quotes
  g.replaceChildren(box);
 }
 /* Turning a tablet or resizing the window swaps between the phone and computer layouts of Today. */
-matchMedia("(max-width:900px)").addEventListener("change",()=>{if(S&&(route==="today"||route==="messages"&&!MX.by||route==="customers"&&!editCust||route==="items"&&!MI||route==="money"&&monTab==="overview"))render()});
+// Paper is narrower than the screen, so printing fires this too: redrawing then would print the whole window instead of the quote.
+matchMedia("(max-width:900px)").addEventListener("change",()=>{if(!PRINTS.some(c=>document.body.classList.contains(c))&&!matchMedia("print").matches&&S&&(route==="today"||route==="messages"&&!MX.by||route==="customers"&&!editCust||route==="items"&&!MI||route==="money"&&monTab==="overview"))render()});
 // Piper, the AI helper, on Today: one true tip a day and a way to ask her anything (assets/piper-help.js opens the chat).
 const PIPER_TIPS=[["Short on time? Under an order's items, Add a Rush Fee remembers your last amount. Because rush jobs should rise to the occasion.","How do I add a rush fee?"],["Recording a payment on a quote turns it into a confirmed order. Sweet, right?","How do I record a payment?"],["Customers can tick Optional Add-Ons right on their quote link. A little extra sprinkle never hurt.","Can customers choose add-ons on a quote?"],["Quote going stale? Extend 3 Days is on its Customer Link card. Fresher than day-old bread.","My quote is about to expire. Can I extend it?"],["Allergies you note on an order are saved to that customer for next time.","Where do I note allergies?"],["The Production tab lays out your whole week, layer by layer, with prep steps to tick off.","What is the Production tab?"],["Gift Vouchers work as a payment on any order. The gift that keeps on frosting.","How do gift vouchers work?"]];
 /* Piper's Morning Rundown (Dec 11): a few plain sentences built from the orders, no AI call. Read Aloud uses the browser's own voice. */
@@ -7199,13 +7201,16 @@ function docSched(o,t,isQ){if(o.status==="Cancelled"||t.total>0&&t.bal<=0.004&&!
  if(!isCustom(o)){const b=sc.length>1?sc[sc.length-1]:null;return b&&b.due&&!b.done?`<div class="dsched"><div class="kv"><span>Balance Due By</span><span>${esc(day(b.due))}</span></div></div>`:""}
  return `<div class="dsched"><span class="lbl">Payment Schedule</span>${sc.map((x,i)=>{const late=!x.done&&!isQ&&x.due&&x.due<today,when=i===0&&isQ?"To book your date":x.due?"By "+day(x.due):"Before the event";
   return `<div class="kv"><span><b>${esc(tcase(x.label))}</b><br><small>${esc(when)}${!x.done&&x.got>0.004?" · "+money(x.got)+" paid":""}</small></span><span>${money(x.amt)}${x.done&&x.amt>0?` <span class="stag ok">✓ Paid</span>`:late?` <span class="stag late">Overdue</span>`:""}</span></div>`}).join("")}</div>`}
+// The artist's own color on the quote and invoice paper, the same rules as accSet in quote.html: words dark enough to read, a button color and the words on it.
+function accVars(c){const a=vAcc(c),L=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),con=(x,y)=>{const p=L(x),q=L(y);return(Math.max(p,q)+.05)/(Math.min(p,q)+.05)};let t=a;while(con(t,"#ffffff")<4.6)t="#"+[1,3,5].map(i=>Math.floor(parseInt(t.slice(i,i+2),16)*.94).toString(16).padStart(2,"0")).join("");
+ return`--acc:${a};--acct:${t}`}
 function docHtml(o){const s=S.settings,t=totals(o),e=evt(o.eventId),isQ=o.kind==="Quote";const issued=o.issued||todayISO();const xe=qEnd(o),exp=new Date((xe||issued)+"T00:00");const f=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
- const L=s.doc;return `<div class="doc" id="docPrint" style="--acc:${esc(L.accent)}"><div class="dtop"><div>${L.logo?`<img src="${esc(L.logo)}" alt="" style="height:52px;max-width:180px;object-fit:contain;display:block;margin-bottom:6px">`:""}<div class="dbrand">${esc(s.biz)}</div><div class="note">${esc([pickupShown(o)?s.address:"",s.phone,s.email].filter(Boolean).join(" · "))}</div></div><div class="dno"><b>${esc(isQ?L.quoteTitle:L.invoiceTitle)}</b><span>#${esc(o.no||s.nextNo)}</span></div></div>
+ const L=s.doc;return `<div class="doc vt" id="docPrint" style="${accVars(L.accent)}"><div class="dtop"><div>${L.logo?`<img src="${esc(L.logo)}" alt="" style="height:52px;max-width:180px;object-fit:contain;display:block;margin-bottom:6px">`:""}<div class="dbrand">${esc(s.biz)}</div><div class="note">${[pickupShown(o)?esc(s.address):"",s.phone?`<span class="nw">${esc(s.phone)}</span>`:"",esc(s.email)].filter(Boolean).join(" · ")}</div></div><div class="dno"><b>${esc(isQ?L.quoteTitle:L.invoiceTitle)}</b><span>#${esc(o.no||s.nextNo)}</span></div></div>
  ${o.status==="Cancelled"?`<div class="dcancel"><b>Cancelled${o.cancel&&o.cancel.at?" on "+esc(f(isoD(new Date(o.cancel.at)))):""}</b>${o.cancel&&o.cancel.clientNote?`<div style="white-space:pre-wrap">${esc(o.cancel.clientNote)}</div>`:""}</div>`:""}
- <div class="dmeta"><div><span class="lbl">For</span><b>${esc(o.customer||"Customer name")}</b><div class="note">${esc([o.phone,o.email].filter(Boolean).join(" · "))}</div></div><div><span class="lbl">${{Collected:"Pickup",Delivered:"Delivery",Shipped:"Ships"}[o.handoff]||"Event Date"}</span><b>${o.date?esc(f(o.date)):"Date to be set"}${o.time?" · "+esc(t12(o.time)):""}</b>${e?`<div class="note">${esc(e.name)}</div>`:""}</div>${(()=>{const a=o.handoff!=="Collected"?(o.address||""):pickupText(o);return a?`<div><span class="lbl">${o.handoff==="Delivered"?"Deliver To":o.handoff==="Shipped"?"Ship To":"Pickup At"}</span><b style="font-weight:500">${esc(a)}</b></div>`:""})()}${isQ&&xe?`<div><span class="lbl">Valid Until</span><b>${esc(f(isoD(exp)))}</b></div>`:""}</div>
+ <div class="dmeta"><div><span class="lbl">For</span><b>${esc(o.customer||"Customer name")}</b><div class="note">${[o.phone?`<span class="nw">${esc(o.phone)}</span>`:"",esc(o.email)].filter(Boolean).join(" · ")}</div></div><div><span class="lbl">${{Collected:"Pickup",Delivered:"Delivery",Shipped:"Ships"}[o.handoff]||"Event Date"}</span><b>${o.date?esc(f(o.date)):"Date to be set"}${o.time?" · "+nbT(t12(o.time)):""}</b>${e?`<div class="note">${esc(e.name)}</div>`:""}</div>${(()=>{const a=o.handoff!=="Collected"?(o.address||""):pickupText(o);return a?`<div><span class="lbl">${o.handoff==="Delivered"?"Deliver To":o.handoff==="Shipped"?"Ship To":"Pickup At"}</span><b style="font-weight:500">${esc(a)}</b></div>`:""})()}${isQ&&xe?`<div><span class="lbl">Valid Until</span><b>${esc(f(isoD(exp)))}</b></div>`:""}</div>
  ${(o.allergens||[]).length?`<div class="dwarn"><b>⚠ Allergy & Intolerance Alert</b><div>${esc(o.allergens.join(", "))}</div></div>`:""}
 <table class="dtable"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>${o.items.flatMap(docRows).map(r=>{const tb=r.lines.some(l=>TIER_HEAD.test(l));return `<tr${tb?' class="hasdl"':""}><td>${r.extra?`<span class="note">${esc(r.title)}</span>`:`<b>${esc(r.title)}</b>`}${tb?"":docLinesHtml(r.lines)}</td><td class="n">${esc(r.qty)}</td><td class="n">${money(r.price)}</td><td class="n">${money(r.price*r.qty)}</td></tr>${tb?`<tr class="dl"><td colspan="4">${docLinesHtml(r.lines,r.title)}</td></tr>`:""}`}).join("")||`<tr><td colspan="4" class="note">No items yet</td></tr>`}</tbody></table>
- <div class="dtot"><div class="kv"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.tax?`<div class="kv"><span>Tax</span><span>${money(t.tax)}</span></div>`:""}${t.fee?`<div class="kv"><span>Delivery</span><span>${money(t.fee)}</span></div>`:""}<div class="kv tot"><span>Total</span><span>${money(t.total)}</span></div>${(payMoves(o)||(t.paid?[["Paid",money(t.paid)]]:[])).map(([k,v])=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}${o.status==="Cancelled"?`<div class="kv tot"><span>Balance</span><span>Cancelled, Nothing Due</span></div>`:t.total>0&&t.bal<=0.004&&!isQ?`<div class="kv tot"><span>Balance</span><span>✓ Paid in Full</span></div>`:`${o.payFull||t.depLeft<=0.004?"":`<div class="kv"><span>${isQ?"Deposit to Book":"Deposit Due"}</span><span>${money(t.depLeft)}</span></div>`}<div class="kv tot"><span>Balance Due</span><span>${money(t.bal)}</span></div>`}${docSched(o,t,isQ)}</div>
+ <div class="dtot"><div class="kv"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.tax?`<div class="kv"><span>Tax</span><span>${money(t.tax)}</span></div>`:""}${t.fee?`<div class="kv"><span>Delivery</span><span>${money(t.fee)}</span></div>`:""}<div class="kv tot"><span>Total</span><span>${money(t.total)}</span></div>${(payMoves(o)||(t.paid?[["Paid",money(t.paid)]]:[])).map(([k,v])=>`<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}${o.status==="Cancelled"?`<div class="kv tot"><span>Balance</span><span class="wd">Cancelled, Nothing Due</span></div>`:t.total>0&&t.bal<=0.004&&!isQ?`<div class="kv tot"><span>Balance</span><span class="wd">✓ Paid in Full</span></div>`:`${o.payFull||t.depLeft<=0.004?"":`<div class="kv"><span>${isQ?"Deposit to Book":"Deposit Due"}</span><span>${money(t.depLeft)}</span></div>`}<div class="kv tot"><span>Balance Due</span><span>${money(t.bal)}</span></div>`}${docSched(o,t,isQ)}</div>
  ${cvDocPaths(o).length?`<span class="lbl">From Your Cake Artist</span><div class="dpics">${cvDocPaths(o).map(p=>imgTag("sb:"+p,"")).join("")}</div>`:""}
  ${aiPicsOf(o).length?`<span class="lbl">AI Design</span><div class="dpics">${aiPicsOf(o).map(src=>imgTag(src,"AI cake design")).join("")}</div><p class="note">${AI_NOTE}</p>`:""}${realPicsOf(o).length?`<span class="lbl">Inspiration</span><div class="dpics">${realPicsOf(o).map(src=>imgTag(src,"")).join("")}</div>${o.studio?"":`<p class="note"><b>Inspired By, Not Copied.</b> Your cake is handmade, so it will be styled after these photos but won't be an exact twin. Colors, piping and tiny details can differ a little. That's the handmade magic, and every artist has their own hand.</p>`}`:""}
  ${cfLines(o,true).length?`<span class="lbl">Details</span><p class="note">${cfLines(o,true).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join("<br>")}</p>`:""}
@@ -7225,7 +7230,7 @@ function dlvLines(o){if(o.handoff!=="Delivered")return[];const L=[];if(o.dlvType
 function jobHtml(o){const s=S.settings,e=evt(o.eventId),f=d=>new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
  const allergens=Array.isArray(o.allergens)?o.allergens:(o.allergens&&typeof o.allergens==="object"?Object.keys(o.allergens).filter(k=>o.allergens[k]):[]);
  return `<div class="doc job" id="docPrint" style="--acc:${esc(s.doc.accent)}"><div class="dtop"><div>${s.doc.logo?`<img src="${esc(s.doc.logo)}" alt="" class="joblogo">`:""}<div class="dbrand">Job Sheet</div><div class="note">${esc(s.biz)} · for the kitchen, not the customer</div></div><div class="dno"><b>${esc(o.kind==="Quote"?"Quote":"Order")}</b><span>#${esc(o.no||s.nextNo)}</span></div></div>
- <div class="dmeta"><div><span class="lbl">Customer</span><b>${esc(o.customer||"No name yet")}</b><div class="note">${esc([phoneShow(o.phone),o.email].filter(Boolean).join(" · "))}</div></div><div><span class="lbl">Due</span><b>${o.date?esc(f(o.date)):"Date to be set"}${o.time?" · "+esc(kT(o.time)):""}</b><div class="note">${esc(e?.name||"")}</div></div><div><span class="lbl">${esc({Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipping"}[o.handoff]||"Handoff")}</span><b>${esc(o.handoff==="Collected"?(pickupAddrOf(o)||"From the shop"):(o.address||"Address to be set"))}</b></div></div>
+ <div class="dmeta"><div><span class="lbl">Customer</span><b>${esc(o.customer||"No name yet")}</b><div class="note">${esc([phoneShow(o.phone),o.email].filter(Boolean).join(" · "))}</div></div><div><span class="lbl">Due</span><b>${o.date?esc(f(o.date)):"Date to be set"}${o.time?" · "+nbT(kT(o.time)):""}</b><div class="note">${esc(e?.name||"")}</div></div><div><span class="lbl">${esc({Collected:"Pickup",Delivered:"Delivery",Shipped:"Shipping"}[o.handoff]||"Handoff")}</span><b>${esc(o.handoff==="Collected"?(pickupAddrOf(o)||"From the shop"):(o.address||"Address to be set"))}</b></div></div>
  ${o.items.filter(toMake).map(it=>`<div class="jitem"><div class="jh"><b>${esc(itemTitle(it))}</b><span class="pill">Qty ${esc(it.qty)}</span></div>${itemLines(it).map(l=>`<label class="jl"><input type="checkbox"> ${esc(l)}</label>`).join("")}${it.notes?`<div class="note" style="margin-top:4px">${esc(it.notes)}</div>`:""}${decoList(it).map(t=>`<label class="jl"><input type="checkbox"> Decoration: ${esc(t)}</label>`).join("")}</div>`).join("")||`<p class="note">No items yet</p>`}${extrasNote(o)}
  ${dlvLines(o).length?`<div class="jbox"><span class="lbl">Delivery</span>${dlvLines(o).map(([k,v])=>`<div><b>${esc(k)}:</b> <span style="white-space:pre-wrap">${esc(v)}</span></div>`).join("")}</div>`:""}
  ${rentOpen(o).length?`<div class="jbox"><span class="lbl">Rentals going out</span>${rentOpen(o).map(r=>`<label class="jl"><input type="checkbox"> ${esc(r.t)}${r.due?` · back ${esc(rentDay(r.due))}`:""}</label>`).join("")}</div>`:""}
@@ -7259,7 +7264,7 @@ function openJob(){$("dialog").innerHTML=`<div class="dhead"><div><h2>Job Sheet<
 /* The quote preview says what the customer won't see yet, so nothing goes out missing the pickup address, your contact or how to pay (card 9d55a977). Only the artist sees this line. */
 function docMiss(o){const s=S.settings,m=[];if(o&&o.handoff==="Collected"&&!String(pickupAddrOf(o)||"").trim())m.push("your pickup address");if(!String(s.phone||"").trim()&&!String(s.email||"").trim())m.push("your phone or email");if(!paySet()&&payKnown())m.push("how to pay you");
  return m.length?`<p class="note pvmiss" style="margin:6px 0 0;color:var(--rose-ink)">Not on it yet: ${esc(m.join(", ").replace(/, ([^,]*)$/," and $1"))}. <button type="button" class="linkbtn" data-a="go" data-r="preferences">Add in Business Settings</button></p>`:""}
-function openDoc(){$("dialog").innerHTML=`<div class="dhead"><div><h2>${esc(draft.kind==="Quote"?S.settings.doc.quoteTitle:S.settings.doc.invoiceTitle)} preview</h2><p class="hint">This is what your customer sees. Edit the order to change it.</p>${docMiss(draft)}</div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody" style="background:#f6efe9;padding-top:14px">${docHtml(draft)}</div><div class="dfoot"><button class="btn" data-a="closeM">Close</button><button class="btn primary" data-a="docPrint">Print or save as PDF</button></div>`;$("dialog").classList.add("wide");$("modal").classList.add("on")}
+function openDoc(){$("dialog").innerHTML=`<div class="dhead"><div><h2>${esc(draft.kind==="Quote"?S.settings.doc.quoteTitle:S.settings.doc.invoiceTitle)} preview</h2><p class="hint">This is what your customer sees. Edit the order to change it.</p>${docMiss(draft)}</div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody" style="background:#fff;padding-top:14px">${docHtml(draft)}</div><div class="dfoot"><button class="btn" data-a="closeM">Close</button><button class="btn primary" data-a="docPrint">Print or save as PDF</button></div>`;$("dialog").classList.add("wide");$("modal").classList.add("on")}
 async function addPics(files){const room=8-(draft.images||[]).length;for(const f of [...files].slice(0,room)){if(!f.type.startsWith("image/"))continue;try{const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);{const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height)}draft.images.push(c.toDataURL("image/jpeg",.72))}catch(e){toast("Couldn't read one of those photos")}}if(files.length>room)toast("Only 8 photos per order");render()}
 
 /* ---------- Product types ---------- */
@@ -7721,7 +7726,7 @@ function vEvents(){
 function sideEvents(){return `<div class="card white"><h3>How they look</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${S.events.map(e=>`<span class="pill" style="background:${esc(e.color)}1f;color:${esc(e.color)}"><i class="dot" style="background:${esc(e.color)}"></i> ${esc(e.name)}</span>`).join("")}</div></div>`}
 
 /* ---------- Emails ---------- */
-function sample(){return{DELIVERY_ADDRESS:"12 Magnolia Lane, Tupelo, MS",REVIEW_LINK:"https://www.dreamcakebuilder.com/review.html?shop=yourshop",CUSTOMER_FIRST_NAME:"Maya",CUSTOMER_NAME:"Maya Thompson",ORDER_NUMBER:S.settings.nextNo,EVENT_DATE:"Sunday, June 14, 2026",PICKUP_TIME:"11:00 am",ORDER_TOTAL:"$262.50",DEPOSIT_DUE:"$131.25",BALANCE_DUE:"$131.25",QUOTE_EXPIRY:`${S.settings.expiry} days from today`,BUSINESS_NAME:S.settings.biz,BUSINESS_PHONE:S.settings.phone,BUSINESS_EMAIL:S.settings.email,CANCEL_NOTE:"",AMOUNT_PAID:"$131.25",PICKUP_ADDRESS:S.settings.address?(S.settings.pickupPaidOnly?"(shown once the invoice is paid) ":"")+S.settings.address:"(your pickup address)"}}
+function sample(){return{DELIVERY_ADDRESS:"12 Magnolia Lane, Tupelo, MS",REVIEW_LINK:"https://www.dreamcakebuilder.com/review.html?shop=yourshop",CUSTOMER_FIRST_NAME:"Maya",CUSTOMER_NAME:"Maya Thompson",ORDER_NUMBER:S.settings.nextNo,EVENT_DATE:"Sunday, June 14, 2026",PICKUP_TIME:"11:00 AM",ORDER_TOTAL:"$262.50",DEPOSIT_DUE:"$131.25",BALANCE_DUE:"$131.25",QUOTE_EXPIRY:`${S.settings.expiry} days from today`,BUSINESS_NAME:S.settings.biz,BUSINESS_PHONE:S.settings.phone,BUSINESS_EMAIL:S.settings.email,CANCEL_NOTE:"",AMOUNT_PAID:"$131.25",PICKUP_ADDRESS:S.settings.address?(S.settings.pickupPaidOnly?"(shown once the invoice is paid) ":"")+S.settings.address:"(your pickup address)"}}
 const fill=(s,hl)=>{const v=sample();return esc(s).replace(/\{\{([A-Z_]+)\}\}/g,(m,k)=>k in v?(hl?`<mark>${esc(v[k])}</mark>`:esc(v[k])):m)};
 const TPL_IC={quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',invoice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M14.5 8.5c-.4-.9-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 1.9s1 1.6 2.5 1.9 2.5.8 2.5 1.9-1.1 1.8-2.5 1.8c-1.2 0-2.2-.6-2.6-1.5M12 6v1M12 15.5v1"/></svg>',receipt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>',cancel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>',reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',ack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.9 7L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="m8.5 12 2.5 2.5 4.5-4.5"/></svg>',autoinv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>',paythanks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>',remind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',payrem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',expired:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',followup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg>'};
 /* ---------- Email branding (Business): same email design the server sends, for the live preview ---------- */
@@ -7729,7 +7734,8 @@ const EMAILFRAME=(()=>{const EF_esc = (s) => String(s ?? "").replace(/[&<>"']/g,
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const FONTS = { serif: "Georgia,'Times New Roman',serif", sans: "Inter,Helvetica,Arial,sans-serif", round: "'Trebuchet MS','Avenir Next',Verdana,sans-serif" };
 function cleanBrand(b) {
-  if (!b || typeof b !== "object") return null;
+  if (!b || typeof b !== "object")
+    return null;
   const s = (v, n) => typeof v === "string" ? v.replace(/[<>"\r\n]/g, "").trim().slice(0, n) : "";
   const c = (v) => typeof v === "string" && HEX.test(v) ? v : "";
   const gf = (v) => typeof v === "string" && /^[A-Za-z0-9 ]{2,40}$/.test(v.trim()) ? v.trim() : "";
@@ -7739,7 +7745,7 @@ function cleanBrand(b) {
     ink: c(b.ink),
     btn: c(b.btn),
     font: FONTS[b.font] ? b.font : "",
-    header: b.header === "left" ? "left" : "center",
+    header: b.header === "left" || b.header === "center" ? b.header : "",
     phone: s(b.phone, 30),
     website: s(b.website, 80).replace(/^https?:\/\//i, ""),
     instagram: s(b.instagram, 40).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""),
@@ -7749,66 +7755,105 @@ function cleanBrand(b) {
     hfont: gf(b.hfont)
   };
 }
+const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const hex = (v) => "#" + v.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+const lum = (c) => rgb(c).map((v) => v / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+const onC = (a, b) => {
+  const x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+function tone(accent, on = "#ffffff") {
+  const a = HEX.test(accent || "") && accent.toLowerCase() !== "#c12c7e" ? accent : "#6d4bb5";
+  let t = a;
+  const up = lum(on) < 0.18;
+  for (let i = 0;i < 60 && onC(t, on) < 4.6; i++)
+    t = hex(rgb(t).map((v) => up ? v + (255 - v) * 0.08 : Math.floor(v * 0.94)));
+  const w = onC(a, "#ffffff") >= 4.5, k = onC(a, "#221d29") >= 4.5;
+  let b = a;
+  if (!w && !k)
+    while (onC(b, "#ffffff") < 4.6)
+      b = hex(rgb(b).map((v) => Math.floor(v * 0.94)));
+  return { b, o: w || !k ? "#ffffff" : "#221d29", t };
+}
 const HEAD = `<head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><style>
 :root{color-scheme:light only;supported-color-schemes:light}
 a{text-decoration:underline}
-[data-ogsc] .e-tx,[data-ogsc] .e-tx p{color:#f2eff1 !important}[data-ogsc] .e-mu{color:#c9c3c8 !important}[data-ogsc] .e-ac{color:#f4a9cb !important}[data-ogsc] .e-ft{color:#a19ba0 !important}
+[data-ogsc] .e-tx,[data-ogsc] .e-tx p{color:#f2eff1 !important}[data-ogsc] .e-mu{color:#c9c3c8 !important}[data-ogsc] .e-ac{color:#c9b6f2 !important}[data-ogsc] .e-nm{color:#f2eff1 !important}[data-ogsc] .e-ft{color:#a19ba0 !important}
 [data-ogsb] .e-bg{background:#151416 !important}[data-ogsb] .e-card{background:#222024 !important}
 </style></head>`;
-const btn = (href, label, accent) => `<a class="e-btn" href="${href}" style="display:inline-block;background:${accent};color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;mso-padding-alt:0">${EF_esc(label)}</a>`;
-function bodyHtml(text, accent) {
+const btn = (href, label, accent) => {
+  const c = tone(accent);
+  return `<a class="e-btn" href="${href}" style="display:inline-block;background:${c.b};color:${c.o};text-decoration:none;padding:14px 24px;border-radius:6px;font-weight:600;font-size:17px;line-height:1.25;mso-padding-alt:0">${EF_esc(label)}</a>`;
+};
+const SMALL = /^(a|an|the|and|but|or|at|by|in|of|on|to|for|from|with)$/i;
+const title = (t) => t.trim().split(/\s+/).map((w, i, A) => i && i < A.length - 1 && SMALL.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+function bodyHtml(text, accent, on = "#ffffff") {
+  const link = tone(accent, on).t;
   return text.split(/\n{2,}/).map((para) => {
-    const lines = para.split("\n").map((ln) => {
-      if (/^\s*[\u2500\u2014_-]{3,}\s*$/.test(ln)) return `<span class="e-rule" style="display:block;border-top:1px solid #eed3e3;margin:4px 0 10px;height:0;font-size:0;line-height:0"></span>`;
+    const lines = para.split(`
+`).map((ln) => {
+      if (/^\s*[\u2500\u2014_-]{3,}\s*$/.test(ln))
+        return `<span class="e-rule" style="display:block;border-top:1px solid #e9e5ee;margin:4px 0 10px;height:0;font-size:0;line-height:0"></span>`;
       const m = ln.match(/^\s*([^:\n]{2,40}):\s*(https:\/\/\S+)\s*$/);
-      if (m) return `<span style="display:block;margin:6px 0">${btn(m[2], m[1].trim().replace(/\b\w/g, (c) => c.toUpperCase()), accent)}</span>`;
-      return EF_esc(ln).replace(/(https:\/\/[^\s<]+)/g, `<a class="e-ac" href="$1" style="color:${accent}">$1</a>`);
+      if (m)
+        return `<span style="display:block;margin:6px 0">${btn(m[2], title(m[1]), accent)}</span>`;
+      return EF_esc(ln).replace(/(https:\/\/[^\s<]+)/g, `<a class="e-ac" href="$1" style="color:${link}">$1</a>`);
     });
     return `<p style="margin:0 0 14px">${lines.join("<br>").replace(/(class="e-rule"[^>]*><\/span>)<br>/g, "$1")}</p>`;
   }).join("");
 }
 function signature(biz, b, accent) {
   const bits = [];
-  if (b.phone) bits.push(EF_esc(b.phone));
-  if (b.website) bits.push(`<a class="e-ac" href="https://${EF_esc(b.website)}" style="color:${accent}">${EF_esc(b.website)}</a>`);
+  if (b.phone)
+    bits.push(EF_esc(b.phone));
+  if (b.website)
+    bits.push(`<a class="e-ac" href="https://${EF_esc(b.website)}" style="color:${accent}">${EF_esc(b.website)}</a>`);
   const soc = [];
-  if (b.instagram) soc.push(`<a class="e-ac" href="https://instagram.com/${EF_esc(b.instagram)}" style="color:${accent}">Instagram</a>`);
-  if (b.facebook) soc.push(`<a class="e-ac" href="https://facebook.com/${EF_esc(b.facebook)}" style="color:${accent}">Facebook</a>`);
-  if (!bits.length && !soc.length) return "";
-  return `<div class="e-rule" style="border-top:1px solid #eed3e3;margin:6px 0 4px;padding:12px 0 4px;font-size:13.5px;line-height:1.6"><b>${EF_esc(biz)}</b>${bits.length ? "<br>" + bits.join(" \xB7 ") : ""}${soc.length ? "<br>" + soc.join(" \xB7 ") : ""}</div>`;
+  if (b.instagram)
+    soc.push(`<a class="e-ac" href="https://instagram.com/${EF_esc(b.instagram)}" style="color:${accent}">Instagram</a>`);
+  if (b.facebook)
+    soc.push(`<a class="e-ac" href="https://facebook.com/${EF_esc(b.facebook)}" style="color:${accent}">Facebook</a>`);
+  if (!bits.length && !soc.length)
+    return "";
+  return `<div class="e-rule" style="border-top:1px solid #e9e5ee;margin:6px 0 4px;padding:12px 0 4px;font-size:15px;line-height:1.6"><b>${EF_esc(biz)}</b>${bits.length ? "<br>" + bits.join(" · ") : ""}${soc.length ? "<br>" + soc.join(" · ") : ""}</div>`;
 }
 function frame(o) {
-  const b = o.brand || {};
+  const b = { ...o.brand || {} };
+  if (!b.font) {
+    b.gfont ||= "Source Sans 3";
+    b.hfont ||= "Playfair Display";
+  }
   const fams = [...new Set([b.gfont, b.hfont].filter(Boolean))];
-  const link = fams.length ? `<link href="https://fonts.googleapis.com/css2?${fams.map((f) => "family=" + f.replace(/ /g, "+")).join("&")}&display=swap" rel="stylesheet">` : "";
-  const bg = b.bg || "#fff4ed", card = b.card || "#fffaf5", ink = b.ink || "#4b103d", font = (b.gfont ? `'${b.gfont}',` : "") + (FONTS[b.font || ""] || FONTS.sans), left = b.header === "left";
-  const name = `<span class="e-ac" style="font-family:${b.hfont ? `'${b.hfont}',` + (b.font === "sans" || b.font === "round" ? FONTS[b.font] : FONTS.serif) : b.font === "sans" || b.font === "round" ? font : FONTS.serif};font-size:22px;font-weight:700;color:${o.accent}">${EF_esc(o.biz)}</span>`;
-  const top = o.logo ? left ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px"><tr><td class="e-lg" style="border-radius:12px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:52px;max-width:140px;height:auto;width:auto;display:block;border:0"></td><td style="padding-left:12px">${name}</td></tr></table>` : `<div style="text-align:center;margin:0 0 18px"><span class="e-lg" style="display:inline-block;border-radius:14px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>` : `<div style="margin:0 0 16px;text-align:${left ? "left" : "center"}">${name}</div>`;
-  const sig = o.brand ? signature(o.biz, b, o.accent) : "";
+  const link = fams.length ? `<link href="https://fonts.googleapis.com/css2?${fams.map((f) => "family=" + f.replace(/ /g, "+") + (f === "Source Sans 3" ? ":wght@400;600" : f === "Playfair Display" ? ":wght@500" : "")).join("&")}&display=swap" rel="stylesheet">` : "";
+  const bg = b.bg || "#ffffff", card = b.card || bg, ink = b.ink || "#221d29", font = (b.gfont ? `'${b.gfont}',` : "") + (FONTS[b.font || ""] || FONTS.sans), left = b.header !== "center";
+  const box = card.toLowerCase() !== bg.toLowerCase(), c = tone(o.accent, card), line = !b.ink || !HEX.test(ink) ? "#e9e5ee" : hex(rgb(ink).map((v, i) => rgb(card)[i] + (v - rgb(card)[i]) * 0.15));
+  const nameFont = b.hfont ? `'${b.hfont}',` + (b.font === "sans" || b.font === "round" ? FONTS[b.font] : FONTS.serif) : b.font === "sans" || b.font === "round" ? font : FONTS.serif;
+  const name = `<span class="${box ? "e-ac" : "e-nm"}" style="font-family:${nameFont};font-size:${o.logo ? 24 : 30}px;line-height:1.2;font-weight:${b.hfont && b.hfont !== "Playfair Display" ? 600 : 500};color:${box ? c.t : ink}">${EF_esc(o.biz)}</span>`;
+  const rule = box ? "margin:0 0 18px" : `margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid ${line}`;
+  const top = o.logo ? left ? `<div class="e-rule" style="${rule}"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td class="e-lg" style="border-radius:8px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:52px;max-width:140px;height:auto;width:auto;display:block;border:0"></td><td style="padding-left:14px">${name}</td></tr></table></div>` : `<div class="e-rule" style="${rule};text-align:center"><span class="e-lg" style="display:inline-block;border-radius:8px"><img src="cid:logo" alt="${EF_esc(o.biz)}" style="max-height:72px;max-width:220px;height:auto;width:auto;display:block;border:0"></span></div>` : `<div class="e-rule" style="${rule};text-align:${left ? "left" : "center"}">${name}</div>`;
+  const sig = o.brand ? signature(o.biz, b, c.t) : "";
   const foot = o.brand && b.hideBadge ? "" : o.foot;
   return `<!doctype html><html lang="en">${HEAD.replace("<style>", link + "<style>")}<body class="e-bg" style="margin:0;padding:0;background:${bg}">
 ${o.pre ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${EF_esc(o.pre)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="e-bg" style="background:${bg}"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" class="e-card" style="max-width:560px;width:100%;background:${card};border:1px solid #eed3e3;border-radius:18px;overflow:hidden">
-<tr><td style="height:6px;line-height:6px;font-size:0;background:${o.accent}">&nbsp;</td></tr>
-<tr><td class="e-tx" style="padding:24px 24px 10px;font-family:${font};font-size:15.5px;line-height:1.6;color:${ink}">${top}${o.inner}${sig}</td></tr>
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" class="e-card" style="max-width:560px;width:100%;background:${card}${box ? `;border:1px solid ${line};border-radius:8px;overflow:hidden` : ""}">
+${box ? `<tr><td style="height:6px;line-height:6px;font-size:0;background:${c.b}">&nbsp;</td></tr>
+` : ""}<tr><td class="e-tx" style="padding:${box ? "24px 24px 10px" : "8px 12px 10px"};font-family:${font};font-size:17px;line-height:1.6;color:${ink}">${top}${o.inner}${sig}</td></tr>
 </table>
-${foot ? `<p class="e-ft" style="font-family:Inter,Helvetica,Arial,sans-serif;text-align:center;font-size:11.5px;line-height:1.5;color:#79536e;margin:14px 0 0">${foot}</p>` : ""}
+${foot ? `<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%"><tr><td style="padding:${box ? "14px 24px 0" : "10px 12px 0"}"><p class="e-ft e-rule" style="margin:0;font-family:${font};font-size:15px;line-height:1.5;text-align:${left ? "left" : "center"};color:${b.ink && b.bg ? tone(hex(rgb(ink).map((v, i) => v + (rgb(bg)[i] - v) * 0.25)), bg).t : "#625c6b"}${box ? "" : `;border-top:1px solid ${line};padding-top:16px`}">${foot}</p></td></tr></table>` : ""}
 </td></tr></table></body></html>`;
 }
-{
-  bodyHtml,
-  btn,
-  cleanBrand,
-  frame
-};
-
 return {frame,bodyHtml,cleanBrand}})();
-const EB_DEF={bg:"#fff4ed",card:"#fffaf5",ink:"#4b103d",btn:"",font:"sans",header:"center",phone:"",website:"",instagram:"",facebook:"",hideBadge:false};
+const EB_DEF={bg:"#ffffff",card:"#ffffff",ink:"#221d29",btn:"",font:"",header:"left",phone:"",website:"",instagram:"",facebook:"",hideBadge:false};
 const ebGet=()=>Object.assign({},EB_DEF,S.settings.emailBrand||{});
-function ebPreviewHtml(dark){const b=ebGet(),acc=b.btn||(S.settings.doc&&S.settings.doc.accent)||"#c12c7e",biz=S.settings.biz||"Your Cake Shop",logo=emailLogo(),ft=S.settings.emailFooter?"\n\n"+footTxt():"";
+// The old pink default nobody picked shows as our violet; a picked pink is saved as #c22c7e.
+// The standard form look is saved under its first names (Inter, Fraunces, #3a1030). lkStd gives what customers really see, the same as stdLook in request.html.
+const lkStd=L=>{L=Object.assign({},L);if(!L.ink||String(L.ink).toLowerCase()==="#3a1030")L.ink="#221d29";if(!L.preset){if(!L.font||L.font==="Inter")L.font="Source Sans 3";if(!L.hfont||L.hfont==="Fraunces")L.hfont="Playfair Display"}return L};
+const pickC=v=>String(v).toLowerCase()==="#c12c7e"?"#c22c7e":v;
+const vAcc=c=>/^#[0-9a-f]{6}$/i.test(c||"")&&c.toLowerCase()!=="#c12c7e"?c:"#6d4bb5";
+function ebPreviewHtml(dark){const b=ebGet(),acc=b.btn||(S.settings.doc&&S.settings.doc.accent)||"#6d4bb5",biz=S.settings.biz||"Your Cake Shop",logo=emailLogo(),ft=S.settings.emailFooter?"\n\n"+footTxt():"";
  const br=EMAILFRAME.cleanBrand(Object.assign({},b,{phone:"",website:"",instagram:"",facebook:""}));
- let h=EMAILFRAME.frame({accent:acc,biz,logo:!!logo,brand:br,inner:EMAILFRAME.bodyHtml(`Hi Ann,\n\nThank you for your order! Your cake is booked for 12/20/2026.\n\nDeposit due: $50.00\nPay online: https://www.dreamcakebuilder.com/quote.html\n\nSee you soon!`+ft,acc),foot:"Sent with 🎂 Dream Cake Builder"});
+ let h=EMAILFRAME.frame({accent:acc,biz,logo:!!logo,brand:br,inner:EMAILFRAME.bodyHtml(`Hi Ann,\n\nThank you for your order! Your cake is booked for 12/20/2026.\n\nDeposit due: $50.00\nPay online: https://www.dreamcakebuilder.com/quote.html\n\nSee you soon!`+ft,acc,br.card||"#ffffff"),foot:"Sent with 🎂 Dream Cake Builder"});
  if(logo)h=h.replace('src="cid:logo"',`src="${logo}"`);if(dark)h=h.replace("<head>",'<head><style>:root{color-scheme:dark}</style>');return h}
 let EB_DARK=false;
 function ebDraw(){const f=document.getElementById("ebPrev");if(!f)return;f.onload=()=>{try{const d=f.contentDocument;if(d&&d.body)f.style.height=Math.min(900,Math.max(320,d.documentElement.scrollHeight+4))+"px"}catch{}};f.srcdoc=ebPreviewHtml(EB_DARK)}
@@ -7824,8 +7869,8 @@ function ebCard(){const b=ebGet(),has=rfAddon(),col=(k,l)=>`<label class="rfcol"
   <div class="rfsub" style="margin-top:0">Quick Start</div>
   <button type="button" class="btn sm" data-a="ebFromForm">✨ Match My Order Form</button>
   <span class="lbl" style="margin-top:10px">Designer Looks</span><div class="rfpresets">${RF_PRESETS.map(p=>`<button type="button" class="rfpreset${b.preset===p.k?" on":""}" data-a="ebPreset" data-v="${p.k}"><span class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${esc(p.t)}</b></button>`).join("")}</div>
-  <div class="rfsub">Colors</div><div class="rfcols">${col("bg","Background")}${col("card","Message Box")}${col("ink","Text")}<label class="rfcol"><input type="color" data-eb="btn" value="${esc(b.btn||(S.settings.doc&&S.settings.doc.accent)||"#c12c7e")}"><span>Buttons</span></label></div>
-  <div class="rfsub">Fonts</div><div class="grid2">${[["gfont","Text"],["hfont","Business Name"]].map(([k,l])=>`<div class="field" style="margin:0"><label for="eb-${k}">${l}</label><select id="eb-${k}" data-eb="${k}"><option value="">Email Safe Font</option>${EB_FONT_LIST().map(f=>`<option value="${esc(f)}"${b[k]===f?" selected":""}>${esc(f)}</option>`).join("")}</select></div>`).join("")}</div>
+  <div class="rfsub">Colors</div><div class="rfcols">${col("bg","Background")}${col("card","Message Box")}${col("ink","Text")}<label class="rfcol"><input type="color" data-eb="btn" value="${esc(b.btn||vAcc(S.settings.doc&&S.settings.doc.accent))}"><span>Buttons</span></label></div>
+  <div class="rfsub">Fonts</div><div class="grid2">${[["gfont","Text"],["hfont","Business Name"]].map(([k,l])=>`<div class="field" style="margin:0"><label for="eb-${k}">${l}</label><select id="eb-${k}" data-eb="${k}"><option value="">Standard Font</option>${EB_FONT_LIST().map(f=>`<option value="${esc(f)}"${b[k]===f?" selected":""}>${esc(f)}</option>`).join("")}</select></div>`).join("")}</div>
   <span class="lbl" style="margin-top:8px">Backup Style</span>${seg("font",[["sans","Clean"],["serif","Classic"],["round","Friendly"]])}<small class="note">Your fonts show on iPhone and Apple Mail. Gmail and Outlook use the backup style.</small>
   <div class="rfsub">Header</div>${seg("header",[["center","Logo Centered"],["left","Logo Left + Name"]])}
   <div class="rfrow" style="margin-top:12px"><span><b>Use This Branding on My Emails</b><small>Off goes back to the standard design.</small></span><span class="sw2"><input type="checkbox" data-eb="on"${on?" checked":""}><i></i></span></div>
@@ -7839,7 +7884,7 @@ function efCard(){const sig=S.settings.emailFooter;
  <div class="tplgen-b">${richEd("emailFooter","Your Footer","Thank you for choosing us! 💕\nMaple Street Cakes · (555) 555-0123\nInstagram @yourshop",90)}<small class="note">Added to the end of every email and template, manual and automatic. Leave it empty for none.</small></div></details>`}
 const ebSave=(k,v)=>{S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},{[k]:v},k==="on"||k==="hideBadge"?{}:{preset:""});save();ebDraw()};
 let EB_T=0;document.addEventListener("input",e=>{const ed=e.target.closest&&e.target.closest('[data-rich="emailFooter"]');if(ed){clearTimeout(EB_T);EB_T=setTimeout(ebDraw,250)}});
-document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.eb||el.type==="checkbox")return;ebSave(el.dataset.eb,el.value)});
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset||!el.dataset.eb||el.type==="checkbox")return;ebSave(el.dataset.eb,pickC(el.value))});
 document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dataset.eb||el.type!=="checkbox")return;ebSave(el.dataset.eb,el.checked)});
 const ebForSend=()=>{const b=S.settings.emailBrand;return b&&b.on!==false&&rfAddon()?Object.assign({},b,{phone:"",website:"",instagram:"",facebook:""}):null};
 function ebMigrateSig(){const b=S.settings.emailBrand;if(!b||b.sigMoved)return;const bits=[b.phone,b.website,b.instagram?"Instagram @"+String(b.instagram).replace(/^@/,""):"",b.facebook?"Facebook: "+b.facebook:""].filter(Boolean);if(bits.length&&!S.settings.emailFooter)S.settings.emailFooter=esc([S.settings.biz||"",...bits].filter(Boolean).join("\n")).replace(/\n/g,"<br>");b.sigMoved=true;save()}
@@ -7877,8 +7922,8 @@ const mailHtml=t=>`<div class="mh">To: <b>Maya Thompson</b><br>Subject: <b>${fil
 
 /* ---------- Business Settings ---------- */
 /* ---------- Brand Kit: one logo, colors and fonts for the order form, emails, quotes, invoices and PDFs ---------- */
-function brandGet(){const s=S.settings,L=(S.reqForm&&S.reqForm.look)||{},b=s.brand||{};
- return Object.assign({accent:(s.doc&&s.doc.accent)||L.accent||"#c12c7e",ink:L.ink||"#4b103d",bg:/^#[0-9a-f]{6}$/i.test(L.bg||"")?L.bg:"#fff7fb",font:L.font||"Nunito",hfont:L.hfont&&L.hfont!=="same"?L.hfont:"Fraunces",use:{form:true,email:true,doc:true}},b,{use:Object.assign({form:true,email:true,doc:true},b.use||{})})}
+function brandGet(){const s=S.settings,L=lkStd(S.reqForm&&S.reqForm.look),b=s.brand||{};
+ return Object.assign({accent:vAcc((s.doc&&s.doc.accent)||L.accent),ink:L.ink,bg:/^#[0-9a-f]{6}$/i.test(L.bg||"")?L.bg:"#ffffff",font:L.font,hfont:L.hfont!=="same"?L.hfont:L.font,use:{form:true,email:true,doc:true}},b,{use:Object.assign({form:true,email:true,doc:true},b.use||{})})}
 function brandApply(){const b=brandGet(),s=S.settings;s.brand=b;const logo=s.doc&&s.doc.logo||"";
  if(b.use.form){const looks=[S.reqForm&&S.reqForm.look,...(S.reqForms||[]).map(x=>x&&x.cfg&&x.cfg.look)].filter(Boolean);
   looks.forEach(L=>{Object.assign(L,{accent:b.accent,ink:b.ink,bg:b.bg,font:b.font,hfont:b.hfont,preset:""});if(logo&&logo.length<245000)L.logo=logo})}
@@ -8328,7 +8373,7 @@ document.addEventListener("click",e=>{
   case"ebSet":ebSave(b.dataset.k,b.dataset.v);b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));break;
   case"ebPreset":{const p=RF_PRESETS.find(x=>x.k===b.dataset.v);if(!p)break;S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},ebPresetVals(p));save();render();toast(`${p.t} look on your emails`);break}
   case"ebDark":EB_DARK=b.dataset.v==="1";b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));ebDraw();break;
-  case"ebFromForm":{const L=(rfCfg().look)||{},h=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:"";const font=/serif|fraunces|playfair|lora|georgia/i.test(L.hfont||L.font||"")?"serif":/nunito|quicksand|comfortaa|baloo|round/i.test(L.font||"")?"round":"sans";S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},{bg:h(L.bg)||(h(L.accent)?ebTint(L.accent,.94):EB_DEF.bg),card:"#ffffff",ink:h(L.ink)||EB_DEF.ink,btn:h(L.accent)||"",font:ebFontOf(L.hfont&&L.hfont!=="same"?L.hfont:L.font),gfont:ebGF(L.font),hfont:ebGF(L.hfont),preset:""});save();render();toast("Matched to your order form");break}
+  case"ebFromForm":{const L=lkStd(rfCfg().look),std=(v,d)=>v===d?"":v;L.accent=vAcc(L.accent);const h=v=>/^#[0-9a-fA-F]{6}$/.test(v||"")?v:"";S.settings.emailBrand=Object.assign({on:true},S.settings.emailBrand||{},{bg:h(L.bg)||EB_DEF.bg,card:"#ffffff",ink:h(L.ink)||EB_DEF.ink,btn:std(h(L.accent),"#6d4bb5"),font:L.font==="Source Sans 3"&&L.hfont==="Playfair Display"?"":ebFontOf(L.hfont&&L.hfont!=="same"?L.hfont:L.font),gfont:std(ebGF(L.font),"Source Sans 3"),hfont:std(ebGF(L.hfont),"Playfair Display"),preset:""});save();render();toast("Matched to your order form");break}
   case"ebReset":{if(!confirm("Go back to the standard email design? Your footer is kept."))break;S.settings.emailBrand={on:false,sigMoved:true};save();render();toast("Standard design restored");break}
   case"ovPic":OV_PIC=+b.dataset.i||0;render();break;
   case"ovAddPic":if(draft.id)ORD_EDIT_ID=draft.id;if(ordLocked()||!$("picIn"))render();{const c=document.querySelector('#main [data-fold="pics"]'),i=$("picIn");if(c){if(window.__revealOrdCard)window.__revealOrdCard(c);c.classList.remove("folded");c.scrollIntoView({block:"center"})}if(i)i.click()}break;
@@ -8752,7 +8797,8 @@ document.addEventListener("click",e=>{
   case"docLayout":S.settings.doc.pdfLayout=b.dataset.v;save();render();toast("PDF style updated");break;
   case"docAccent":S.settings.doc.accent=b.dataset.c;save();render();break;
   case"docSample":{const keep=draft;draft={...blankOrder(),no:S.settings.nextNo,customer:"Maya Thompson",email:"maya@example.com",date:addDays(todayISO(),12),time:"11:00",items:[{id:"s1",typeId:(S.types[0]||{}).id,typeName:(S.types[0]||{name:"Cakes"}).name,qty:1,price:180,cost:"",tax:S.settings.defaultTax,notes:"Two-tier blush cake with sugar roses",opts:{}}]};openDoc();draft=keep;break}
-  case"docPrint":document.querySelectorAll("#docPrint details").forEach(d=>d.open=true);printAs("printing");break;
+  case"docPrint":{const d=$("docPrint");if(!d)break;const c=d.cloneNode(true);c.removeAttribute("id"); // its own sheet, so a paper prints once and a long one runs on to the next page
+   printSheet(c.outerHTML);printAs("printing-jobs");break}
   case"custAdd":{const c={id:uid(),first:"",last:"",name:"",phone:"",email:"",notes:"",...(b.dataset.v==="planner"?{planner:true}:{})};S.customers.push(c);save();editCust=custNewId=c.id;custEditing=true;custTab=c.planner?"planners":"customers";render();break}
   case"custEdit":editCust=b.dataset.id;CPTAB="profile";custEditing=false;render();window.scrollTo(0,0);break;
   case"privExport":{const c=S.customers.find(x=>x.id===editCust);if(!c)break;const os=privOrders(c).map(o=>({orderNumber:o.no,status:o.status,kind:o.kind,date:o.date,time:o.time,pickupOrDelivery:o.handoff,address:o.address||"",items:(o.items||[]).map(i=>({item:i.name||i.title||"",quantity:i.qty||1,price:i.price})),total:totals(o).total,payments:(o.payments||[]).map(p=>({date:p.date,amount:p.amount,method:p.method})),notesForCustomer:o.notes||""}));const out={exported:new Date().toISOString(),business:S.settings.bizName||"",customer:{firstName:c.first||"",lastName:c.last||"",email:c.email||"",phone:c.phone||"",otherPhone:c.phone2||"",company:c.company||"",address:[c.address,c.city,c.state,c.zip].filter(Boolean).join(", "),mailingList:!!c.mailing,specialDates:c.dates||[]},orders:os,storeCredit:privCredits(c).map(x=>({amount:x.amount,used:+x.used||0,expires:x.expires}))};downloadFile(`${(fullName(c)||"customer").replace(/[^\w]+/g,"-")}-info.json`,JSON.stringify(out,null,2),"application/json");break}
@@ -10005,7 +10051,7 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
 <link rel="stylesheet" href="assets/dcb-orders.css?v=11" media="screen">
-<link rel="stylesheet" href="assets/dcb-docs.css?v=1">
+<link rel="stylesheet" href="assets/dcb-docs.css?v=2">
 <script src="assets/friend-fx.js?v=fx6" defer></script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>
 <script>

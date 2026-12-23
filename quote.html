@@ -180,10 +180,10 @@ let RVQ=null;function fillRv(){const el=document.getElementById('rvq');if(!el)re
  el.innerHTML=`<span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}${top?`<span class="q">“${esc(String(top.body).length>110?String(top.body).slice(0,107).trim()+'…':top.body)}” ${esc(top.name||'')}</span>`:''}`;el.hidden=false};
  if(RVQ)return paint();rpc('shop_reviews_public',{p_slug:Q.doc.slug}).then(j=>{RVQ=j||{reviews:[]};paint()}).catch(()=>{})}
 // Not answered yet, but the artist changed it since they last looked on this phone: say what is new.
-let FRESH=null;function freshCheck(){const K='dcb-qseen:'+token,d=Q.doc,now={total:d.total||'',date:d.date||'',time:d.time||'',rev:(d.design||{}).rev||''};let was=null;try{was=JSON.parse(localStorage.getItem(K)||'null');localStorage.setItem(K,JSON.stringify(now))}catch{}
+let FRESH=null;function freshCheck(){const K='dcb-qseen:'+token,d=Q.doc,now={total:d.total||'',date:d.date||'',time:tm(d.time),rev:(d.design||{}).rev||''};let was=null;try{was=JSON.parse(localStorage.getItem(K)||'null');localStorage.setItem(K,JSON.stringify(now))}catch{}
  if(!was||d.kind!=='quote'||Q.status!=='sent'||Q.expired||Q.again||d.cancelled)return;const L=[];
  if(was.rev&&now.rev&&was.rev!==now.rev)L.push(['Design','','A new version is below']);
- if(was.total&&centsOf(was.total)!==centsOf(now.total))L.push(['Total',was.total,now.total]);if(was.date&&was.date!==now.date)L.push(['Date',was.date,now.date]);if(was.time&&was.time!==now.time)L.push(['Time',was.time,now.time]);
+ if(was.total&&centsOf(was.total)!==centsOf(now.total))L.push(['Total',was.total,now.total]);if(was.date&&was.date!==now.date)L.push(['Date',was.date,now.date]);if(was.time&&tm(was.time)!==now.time)L.push(['Time',tm(was.time),now.time]);
  if(L.length)FRESH=L}
 const freshHtml=()=>FRESH&&Q.status==='sent'?`<div class="state upd noprint"><b>New Since You Last Looked</b><div class="chgs">${FRESH.map(([k,a,b])=>`<div><span>${k}</span>${a?`<s>${esc(a)}</s>`:''} <b>${esc(b)}</b></div>`).join('')}</div>${FRESH[0][0]==='Design'?'<span class="updb"><button type="button" class="btn sm primary" data-toans="p">See the New Design</button></span>':''}</div>`:'';
 const AI_NOTE="AI Design created using customer inspiration and theme.",aiPic=(d,p)=>Array.isArray(d.ai)&&d.ai.includes(p);
@@ -199,7 +199,9 @@ function keepForm(){const on=[...document.querySelectorAll('#ans input[type=chec
   if(sig&&$('sigPad')&&SIG.mode!=='type'){sigInit();const c=$('sigPad'),x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(sig,0,0,c.width,c.height);x.restore();SIG.has=true}}}
 // What is different from the version the customer said yes to: the price and the date, in plain words.
 const centsOf=v=>Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
-function changes(){const d=Q.doc,w=Q.terms;if(!w||d.cancelled)return{};return{total:w.total&&d.total&&centsOf(w.total)!==centsOf(d.total)?[w.total,d.total]:null,date:w.date&&d.date&&w.date!==d.date?[w.date,d.date]:null,time:w.time&&d.time&&w.time!==d.time?[w.time,d.time]:null,hand:w.handoff&&d.handoff&&w.handoff!==d.handoff?[w.handoff,d.handoff]:null}}
+// Quotes sent before Dec 23 hold "11am" or "5:30pm": shown as 11:00 AM and 5:30 PM, and never called a change because of how it is written.
+const tm=v=>String(v||'').replace(/^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])m\s*$/i,(m,h,n,x)=>`${h}:${n||'00'} ${x.toUpperCase()}M`);
+function changes(){const d=Q.doc,w=Q.terms;if(!w||d.cancelled)return{};return{total:w.total&&d.total&&centsOf(w.total)!==centsOf(d.total)?[w.total,d.total]:null,date:w.date&&d.date&&w.date!==d.date?[w.date,d.date]:null,time:w.time&&d.time&&tm(w.time)!==tm(d.time)?[tm(w.time),tm(d.time)]:null,hand:w.handoff&&d.handoff&&w.handoff!==d.handoff?[w.handoff,d.handoff]:null}}
 const chgHtml=()=>{const c=changes(),L=[c.total&&['Total',c.total],c.date&&['Date',c.date],c.time&&['Time',c.time],c.hand&&['How You Get It',c.hand]].filter(Boolean);return L.length?`<div class="chgs">${L.map(([k,[a,b]])=>`<div><span>${k}</span><s>${esc(a)}</s> <b>${esc(b)}</b></div>`).join('')}</div>`:''};
 // Paid in full or already handed over counts as a yes to the price.
 const newPrice=()=>Q.status==='sent'&&Q.doc.kind!=='quote'&&TRACK[Q.doc.stage]!==4&&centsOf(Q.doc.bal)>0&&!!changes().total;
@@ -215,7 +217,7 @@ function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.s
   ${!d.cancelled&&TRACK[d.stage]?(()=>{const k=TRACK[d.stage],del=/deliver/i.test(d.handoff||''),L=['Booked','Baking','Ready',del?'Delivered':'Picked Up'];return `<ol class="track" aria-label="Order progress">${L.map((l,i)=>`<li class="${i<k?'done':''}${i===k-1?' now':''}"><span>${i<k?'✓':i+1}</span>${l}</li>`).join('')}</ol>${k===3?`<p class="trnote">🎂 Your cake is ready${del?' and on its way soon':' for pickup'}!</p>`:''}`})():''}
   ${d.cancelled?`<div class="dcancel"><b>Cancelled</b>${d.cancelled.note?`<div class="pre" style="color:var(--ink)">${esc(d.cancelled.note)}</div>`:''}</div>`:''}
   <div class="dmeta"><div><span class="lbl">For</span><b>${esc(d.customer)}</b></div>
-   <div><span class="lbl">${/deliver/i.test(d.handoff||'')?'Delivery':/pick/i.test(d.handoff||'')?'Pickup':'Event Date'}</span><b>${esc(d.date||'Date to be set')}${d.time?' · '+esc(d.time).replace(/ (?=[AP]M)/i,'\u00a0'):''}</b>${d.event?`<div class="note">${esc(d.event)}</div>`:''}</div>
+   <div><span class="lbl">${/deliver/i.test(d.handoff||'')?'Delivery':/pick/i.test(d.handoff||'')?'Pickup':'Event Date'}</span><b>${esc(d.date||'Date to be set')}${d.time?' · '+esc(tm(d.time)).replace(/ (?=[AP]M)/i,'\u00a0'):''}</b>${d.event?`<div class="note">${esc(d.event)}</div>`:''}</div>
    ${d.address||(d.dlv&&(d.dlv.place||d.dlv.contact))?`<div><span class="lbl">${/deliver/i.test(d.handoff||'')?'Deliver To':'Pickup At'}</span><b class="addr">${esc(d.address||d.dlv.place||'')}</b>${d.dlv&&d.dlv.contact?`<div class="note">${esc('Day-of contact: '+d.dlv.contact)}</div>`:''}</div>`:''}
    ${Q.doc.kind==='quote'&&d.validDate?`<div><span class="lbl">${esc(d.validLabel)}</span><b>${esc(d.validDate)}</b></div>`:''}</div>
   ${(d.allergens||[]).length?`<div class="dwarn"><b>⚠ Allergy & Intolerance Alert</b><div>${d.allergens.map(esc).join(', ')}</div></div>`:''}

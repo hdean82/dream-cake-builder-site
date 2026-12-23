@@ -1,29 +1,79 @@
 /* Papers a customer sees or that go in the cake box (quote, invoice, statement, job sheet, cake card).
    They wear the ARTIST'S look, not the Orders look, on screen and in print. Kept exactly as before the
-   Dec 23 redesign. Loaded last in shop.html, for every medium. Change nothing here for the Orders look. */
+   Dec 23 redesign. Loaded last in shop.html, for every medium. Change nothing here for the Orders look.
+   The quote and invoice (.doc.vt) match the customer's own page, assets/dcb-quote.css: change both together. */
 /* the two Orders fonts, named here too so kitchen lists and reports print in them */
 #ov{--dsp:"Playfair Display",Georgia,serif;--rd:"Source Sans 3",system-ui,sans-serif}
-#ov#ov :is(.doc,.cakecard){--ink:#4b103d;--muted:#79536e;--line:#ece4e9;--rose:#c12c7e;--rose-soft:#fde3f0;--rose-ink:#9a1b5f;--ok:#2f7d5b;--ok-soft:#e5f2ec;font-family:Inter,system-ui,sans-serif;font-variant-numeric:normal!important;line-height:1.45}
-#ov#ov .doc :is(.dbrand,.docfoot,.dno b){font-family:Fraunces,Georgia,serif!important;font-variant-numeric:normal}
-#ov#ov .doc .dbrand{font-weight:600!important}
-#ov#ov .doc :is(.note,.dmsg small,.dsched small,small){font-size:12px!important}
-#ov#ov .doc :is(.note,.dno span,.kv>span:first-child,th){color:#79536e!important}
-#ov#ov .doc :is(.dsched,.dmsg) small{color:#8a6a80!important}
-#ov#ov .doc .lbl{line-height:1.45!important;font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;color:#79536e!important;line-height:1.45}
-#ov#ov .doc .dwarn{font-size:13.5px!important;background:#fff1ee!important;border-radius:10px!important}
-#ov#ov .doc .kv{font-size:13px!important;border-top:0!important;padding-top:4px!important}
-#ov#ov .doc .kv>span{font-weight:400}#ov#ov .doc .kv>span:last-child,#ov#ov .doc .kv .stag{font-variant-numeric:tabular-nums!important}
-#ov#ov .doc .kv.tot{border-top:1px solid #ece4e9!important;font-size:14px!important;padding-top:8px!important}#ov#ov .doc .kv.tot>span{font-weight:600}#ov#ov .doc .kv.tot>span:first-child{color:#4b103d!important}
-#ov#ov .doc .stag{font-family:Inter,system-ui,sans-serif!important;line-height:1.5!important;font-size:12px!important;color:#79536e!important;border-radius:8px!important;padding:0 7px!important}
-#ov#ov .doc .dpics img,#ov#ov .doc.job img:not(.joblogo){border-radius:8px!important}
-#ov#ov .doc .dsec{border-color:#efdde6!important;font-size:13.5px!important;border-radius:12px!important}#ov#ov .doc .dthanks,#ov#ov .doc .dsec .rich{font-size:13.5px!important;color:#5d3352!important}
-#ov#ov .doc .dfold>summary{font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.06em}
+#ov#ov :is(.doc:where(:not(.vt)),.cakecard){--ink:#4b103d;--muted:#79536e;--line:#ece4e9;--rose:#c12c7e;--rose-soft:#fde3f0;--rose-ink:#9a1b5f;--ok:#2f7d5b;--ok-soft:#e5f2ec;font-family:Inter,system-ui,sans-serif;font-variant-numeric:normal!important;line-height:1.45}
+#ov#ov .doc:where(:not(.vt)) :is(.dbrand,.docfoot,.dno b){font-family:Fraunces,Georgia,serif!important;font-variant-numeric:normal}
+#ov#ov .doc:where(:not(.vt)) .dbrand{font-weight:600!important}
+#ov#ov .doc:where(:not(.vt)) :is(.note,.dmsg small,.dsched small,small){font-size:12px!important}
+#ov#ov .doc:where(:not(.vt)) :is(.note,.dno span,.kv>span:first-child,th){color:#79536e!important}
+#ov#ov .doc:where(:not(.vt)) :is(.dsched,.dmsg) small{color:#8a6a80!important}
+#ov#ov .doc:where(:not(.vt)) .lbl{line-height:1.45!important;font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;color:#79536e!important;line-height:1.45}
+#ov#ov .doc:where(:not(.vt)) .dwarn{font-size:13.5px!important;background:#fff1ee!important;border-radius:10px!important}
+#ov#ov .doc:where(:not(.vt)) .kv{font-size:13px!important;border-top:0!important;padding-top:4px!important}
+#ov#ov .doc:where(:not(.vt)) .kv>span{font-weight:400}#ov#ov .doc:where(:not(.vt)) .kv>span:last-child,#ov#ov .doc:where(:not(.vt)) .kv .stag{font-variant-numeric:tabular-nums!important}
+#ov#ov .doc:where(:not(.vt)) .kv.tot{border-top:1px solid #ece4e9!important;font-size:14px!important;padding-top:8px!important}#ov#ov .doc:where(:not(.vt)) .kv.tot>span{font-weight:600}#ov#ov .doc:where(:not(.vt)) .kv.tot>span:first-child{color:#4b103d!important}
+#ov#ov .doc:where(:not(.vt)) .stag{font-family:Inter,system-ui,sans-serif!important;line-height:1.5!important;font-size:12px!important;color:#79536e!important;border-radius:8px!important;padding:0 7px!important}
+#ov#ov .doc:where(:not(.vt)) .dpics img,#ov#ov .doc.job img:not(.joblogo){border-radius:8px!important}
+#ov#ov .doc:where(:not(.vt)) .dsec{border-color:#efdde6!important;font-size:13.5px!important;border-radius:12px!important}#ov#ov .doc:where(:not(.vt)) .dthanks,#ov#ov .doc:where(:not(.vt)) .dsec .rich{font-size:13.5px!important;color:#5d3352!important}
+#ov#ov .doc:where(:not(.vt)) .dfold>summary{font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.06em}
 #ov#ov .doc.job .jitem{border-radius:10px!important}#ov#ov .doc.job .pill{font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;color:#4b103d!important}
 #ov#ov .doc.job input{font-size:14.5px!important}#ov#ov .doc.job .jprog{line-height:1.45!important;font-size:12px!important;color:#c12c7e!important}
 @media screen{#ov#ov .doc.job .pill{padding-top:3px!important}#ov#ov .doc.job .jl{font-size:16px!important;border-radius:8px!important}}
-@media print{#ov#ov .doc.doc .note{font-size:11.5px!important}#ov#ov .doc .dfold>summary{line-height:normal!important}#ov#ov .doc.job .jprog{color:#79536e!important}#ov#ov .doc.job .jl{font-size:13.5px!important}}
+@media print{#ov#ov .doc.doc:where(:not(.vt)) .note{font-size:11.5px!important}#ov#ov .doc:where(:not(.vt)) .dfold>summary{line-height:normal!important}#ov#ov .doc.job .jprog{color:#79536e!important}#ov#ov .doc.job .jl{font-size:13.5px!important}}
 #ov#ov .doc.job .jbox{border-top-color:#e4d6dc!important}
 #ov#ov .cakecard .cctitle{font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:-.01em!important}
 #ov#ov .cakecard .note{font-size:12px!important;line-height:1.45}
 #ov#ov#ov .cakecard,#ov#ov#ov .cakecard *{font-variant-numeric:normal!important}
 @media print{#ov#ov .cakecard .note{font-size:11.5px!important}}
+
+/* Quote and invoice paper, Violet and Timeless (owner yes, Dec 23, 2026). --acc and --acct come from accVars() in shop.html. */
+#ov#ov .doc.vt{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;max-width:760px;margin:0 auto;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:6px 4px 20px!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums!important}
+#ov#ov .doc.vt *{letter-spacing:normal!important}
+#ov#ov .doc.vt .dtop{border-bottom:1px solid var(--line)!important;padding-bottom:18px;margin-bottom:0;align-items:flex-end}
+#ov#ov .doc.vt .dbrand{font:500 32px/1.1 var(--d)!important;color:var(--ink)!important}
+#ov#ov .doc.vt .dno b{font:500 22px/1.2 var(--d)!important;color:var(--acct)!important}
+#ov#ov .doc.vt :is(.note,.dno span){font:400 15.5px/1.5 var(--r)!important;color:var(--muted)!important}
+#ov#ov .doc.vt .dmeta{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:18px 0!important;margin:0 0 22px!important}
+#ov#ov .doc.vt .dmeta b{font-size:18px!important;font-weight:600!important;line-height:1.4}
+#ov#ov .doc.vt .lbl{font:400 15px/1.45 var(--r)!important;text-transform:none!important;color:var(--muted)!important;margin-top:0}
+#ov#ov .doc.vt>.lbl{display:block;font:500 24px/1.2 var(--d)!important;color:var(--ink)!important;margin:30px 0 10px!important}
+#ov#ov .doc.vt .dtable{font-size:17px!important;margin-bottom:14px}
+#ov#ov .doc.vt th{font:400 15px/1.45 var(--r)!important;text-transform:none!important;color:var(--muted)!important;border-bottom:1px solid var(--line)!important;padding:6px 4px}
+#ov#ov .doc.vt td{font:400 17px/1.5 var(--r)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;padding:14px 4px}
+#ov#ov .doc.vt td b{font-weight:600!important}
+#ov#ov .doc.vt :is(td,th):first-child{padding-left:0}#ov#ov .doc.vt :is(td,th):last-child{padding-right:0}
+#ov#ov .doc.vt tr.hasdl td{border-bottom:0!important;padding-bottom:2px}
+#ov#ov .doc.vt .tiergrid{background:none!important;border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;padding:0 0 0 14px}
+#ov#ov .doc.vt .ckd{font-size:15.5px}
+#ov#ov .doc.vt .tierb{font-size:15.5px!important;padding:7px 0}#ov#ov .doc.vt .tierb+.tierb{border-top:1px solid var(--line)!important}
+#ov#ov .doc.vt .tierb b{font-size:16px!important;min-width:130px;color:var(--ink)!important}
+#ov#ov .doc.vt .dtot{max-width:340px}
+#ov#ov .doc.vt .kv{font:400 17px/1.5 var(--r)!important;border-top:0!important;padding:6px 0!important;color:var(--ink)!important}
+#ov#ov .doc.vt .kv>span{font-weight:400;color:var(--ink)!important}#ov#ov .doc.vt .dtot .kv>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums lining-nums!important}
+#ov#ov .doc.vt .kv.tot{border-top:1px solid var(--line)!important;padding-top:10px!important}#ov#ov .doc.vt .kv.tot>span{font-weight:600!important}
+#ov#ov .doc.vt .dtot>.kv.tot:last-child>span:last-child:not(.wd),#ov#ov .doc.vt .dtot>.kv.tot:has(+.dsched)>span:last-child:not(.wd){font:500 27px/1.1 var(--d)!important;font-variant-numeric:lining-nums!important}
+#ov#ov .doc.vt .dsched{border-top:1px solid var(--line)!important;margin-top:14px;padding-top:12px}#ov#ov .doc.vt .dsched .lbl{color:var(--ink)!important;font-weight:600!important;font-size:16px!important}
+#ov#ov .doc.vt :is(.dsched,.dmsg) small{font:400 15px/1.45 var(--r)!important;color:var(--muted)!important}
+#ov#ov .doc.vt .stag{font:600 15px/1.5 var(--r)!important;border-radius:4px!important;padding:0 7px!important}#ov#ov .doc.vt .stag.ok{color:#22703c!important;background:#e8f3ec!important}#ov#ov .doc.vt .stag.late{color:#b3261e!important;background:#fdecea!important}
+#ov#ov .doc.vt .dpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ov#ov .doc.vt .dpics img{width:100%;height:auto;aspect-ratio:1;border-radius:8px!important;border:0!important}
+#ov#ov .doc.vt .dpics:has(img:only-child){grid-template-columns:minmax(0,420px)}#ov#ov .doc.vt .dpics img:only-child{aspect-ratio:auto}
+#ov#ov .doc.vt .dmsg{border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;background:none!important;padding:4px 0 4px 14px!important;margin-bottom:12px}#ov#ov .doc.vt .dmsg p{font:400 17px/1.5 var(--r)!important}
+#ov#ov .doc.vt .dwarn{font:400 16px/1.5 var(--r)!important;border-radius:8px!important}
+#ov#ov .doc.vt .dcancel{font:400 17px/1.5 var(--r)!important;border-radius:8px!important;border-width:1px!important;margin:20px 0 0;padding:16px 18px!important}
+#ov#ov .doc.vt .dcancel b{font:600 17px/1.5 var(--r)!important;text-transform:none!important}#ov#ov .doc.vt .dwarn{margin:0 0 20px}#ov#ov .doc.vt .nw{white-space:nowrap}#ov#ov .doc.vt .wd{white-space:normal!important;text-align:right}
+#ov#ov .doc.vt .dsecs{gap:0;margin-top:30px;border-bottom:1px solid var(--line)}
+#ov#ov .doc.vt .dsec{font:400 16.5px/1.55 var(--r)!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:16px 0!important}
+#ov#ov .doc.vt .dfold>summary{font:600 18px/1.3 var(--r)!important;text-transform:none!important;color:var(--ink)!important;min-height:44px}#ov#ov .doc.vt .dfold>summary:after{color:var(--acct)!important}
+#ov#ov .doc.vt .dsec h4{font:500 24px/1.2 var(--d)!important;text-transform:none!important;color:var(--ink)!important}
+#ov#ov .doc.vt :is(.dthanks,.rich){font:400 17px/1.55 var(--r)!important;color:var(--ink)!important;text-align:left}#ov#ov .doc.vt .rich a{color:var(--acct)!important}
+#ov#ov .doc.vt .docfoot{font:400 15.5px/1.5 var(--r)!important;color:var(--muted)!important}
+#ov#ov#ov #dialog .dbody:has(>.doc.vt){background:#fff!important}
+@media screen and (max-width:600px){#ov#ov .doc.vt .dbrand{font-size:28px!important}#ov#ov .doc.vt .dtop>div:first-child{flex:1 1 100%}#ov#ov .doc.vt .dno{text-align:left;margin-left:0}#ov#ov .doc.vt .dtot{max-width:none}}
+@media print{#ov#ov .doc.vt{max-width:none;padding:0!important;font-size:11pt!important}#ov#ov .doc.vt .ckd{font-size:10.5pt}#ov#ov .doc.vt .dbrand{font-size:20pt!important}#ov#ov .doc.vt .dno b{font-size:14pt!important}
+#ov#ov .doc.vt :is(td,.kv,.rich,.dthanks,.dsec,.dmsg p,.dwarn,.dcancel){font-size:10.5pt!important}#ov#ov .doc.vt :is(.note,.lbl,th,.tierb,.tierb b,.stag,small,.dno span){font-size:9.5pt!important}#ov#ov .doc.vt td{padding:7px 4px}#ov#ov .doc.vt :is(td,th):first-child{padding-left:0}#ov#ov .doc.vt :is(td,th):last-child{padding-right:0}
+#ov#ov#ov .doc.vt>.lbl,#ov#ov#ov .doc.vt .dsec h4{font-size:14pt!important;margin-top:14px!important}#ov#ov .doc.vt .dmeta b{font-size:11pt!important}#ov#ov .doc.vt .dmeta{padding:10px 0!important;margin-bottom:10px!important}
+#ov#ov .doc.vt .dpics{grid-template-columns:repeat(4,1fr)}#ov#ov .doc.vt .dpics:has(img:only-child){grid-template-columns:minmax(0,170px)}#ov#ov .doc.vt :is(.dpics,.dtot){break-inside:avoid}
+#ov#ov .doc.vt .dsecs{margin-top:16px}#ov#ov .doc.vt .dsec{padding:9px 0!important}#ov#ov .doc.vt .dfold>summary{min-height:0;font-size:11pt!important}#ov#ov .doc.vt .dfold>summary:after{content:none!important}#ov#ov .doc.vt .kv{padding:3px 0!important}#ov#ov .doc.vt .dtot>.kv.tot:last-child>span:last-child:not(.wd){font-size:16pt!important}}
