@@ -14,3 +14,10 @@ To open again: set CLOSED to false in functions/_middleware.js. The new home pag
 ## Social posts paused (owner said yes, Dec 23)
 44 Dream Cake Builder posts went from scheduled to draft in public.social_posts. Their dates were kept, and error says "Paused Dec 23 while the site is closed." The two posts that only go to the Sprinkle Me Silly pages (47 Texts, Dec 27) are still scheduled: they point to the bakery's own site.
 When the site opens: do not just switch them back. A post more than 2 hours past its time is marked failed. Give the owner new dates to approve first; leave out the Christmas ones (Santa's Quote, Night Before Pickup, Sorry We're Merry), and check the pictures still match the new look.
+
+## Opening list (Dec 23, proposed; nothing here is done or approved)
+1. Home: run tools/home-switch.py --go, then CLOSED = false in functions/_middleware.js.
+2. /studio becomes reachable by address the moment CLOSED is false, and sitemap.xml lists it. Add a middleware rule that keeps it closed except customer links (review, view=1, attach=1) and the team and our own accounts, and take it out of the sitemap. No Studio file changes.
+3. Emails that still sell the Studio: launch-welcome, the trial emails in beta, the old application email in dcb-mail. Reword first.
+4. Checkout: live prices are on, but nobody has confirmed that checkout is switched on, or that Business is $39 and $390 in Stripe, and no real checkout was tried.
+5. Posts: 44 paused = 22 posts + 22 Stories. Drop 3 Christmas ones. Hold 2 about the Studio (Reel Swirly Not Too Swirly, I Got Some Work Done). 17 left, and every carousel and three of the four reels (Nuts, Ghosted, Fridge Retired) show the old pink site, so retake their pictures first. Proposed: open Tue Jan 5, 2027; build-up Dec 28 to Jan 4; then one post and its Story a day at 10 AM Central, Jan 6 to 22, Remind Me Next Year first. All dates move with opening day.
