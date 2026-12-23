@@ -1858,7 +1858,7 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 20 photo builds and 200 Studio questions on Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 15 photo builds and 200 Studio questions on Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",
@@ -1898,7 +1898,7 @@
   {
    "id": "piper-photo",
    "q": "How Do I Start a Cake From a Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Orders, 30 with Business, and 5 in your free trial.",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 15 photo builds a month with Orders, 30 with Business, and 5 in your free trial.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"

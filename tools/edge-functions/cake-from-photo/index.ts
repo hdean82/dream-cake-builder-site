@@ -1,7 +1,7 @@
 // cake-from-photo: the Studio's AI Draft for artists on the public site.
 // The artist adds a photo of the cake (and/or the client's request). Claude reads it and answers with a plan: the closest hand-built Studio theme plus small changes
 // (tier count, colors, drip, decorations, message). The Studio then builds that plan from its own parts, so every piece stays editable.
-// Who: admins, beta testers and anyone with an active plan (same rule as AI toppers). Limits come from dcb_ai_limits (free trial 5 in all, Studio + Orders 20 a month, Business 30, admins 200), counted in the user's app_metadata.photo_cake (no table needed).
+// Who: admins, beta testers and anyone with an active plan (same rule as AI toppers). Limits come from dcb_ai_limits (free trial 5 in all, Orders 15 a month, Business 30, admins 200), counted in the user's app_metadata.photo_cake (no table needed).
 // The rules below are fixed here. The Studio only sends the list of theme and decoration keys it has, the request text and the photo; the reply is JSON that the Studio validates again.
 // The key is a Supabase secret named ANTHROPIC_API_KEY (any spelling works). Deployed as edge function "cake-from-photo" (verify_jwt off; the function checks the user itself).
 // Two actions: "build" (new, Dec 10) reads the photo tier by tier and returns a full cake spec for the Studio to build; "draft" (first version) matches the closest theme and returns small changes. Both count as one draft.
