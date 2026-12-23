@@ -46,4 +46,4 @@ Done Dec 23: our own emails wear The First Day look (tools/notes/email-demos.md)
 ## Next jobs, in order (Dec 23)
 1. DONE Dec 23, LIVE: confirm.html in Violet and Timeless with the cut-open cake (history.md, CONFIRM PAGE).
 2. Delivery orders that say "pickup": the quote email, Dot's Pickup Check, the example in the Request a Change box.
-3. Taken by the texting chat: buying a bakery number inside Dream (pictures first), before any Twilio sign-up for Sprinkle Me Silly. Other chats: leave this one alone.
+3. Buying a bakery number inside Dream: approved Dec 23, started. Read tools/notes/bakery-number.md. The next texting chat has this; other chats leave it alone. No Twilio sign-up or purchase before it is built.
