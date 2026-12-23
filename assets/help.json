@@ -534,7 +534,7 @@
   {
    "id": "import-customers",
    "q": "Can I Bring in My Existing Customers?",
-   "a": "Yes. In Orders, open Customers and choose Import Customers, then pick a CSV or Excel (.xlsx) file from your old software or a spreadsheet. The same window also brings in supplies and recipes: tap the one you want at the top. For past orders, open Orders and choose Import Past Orders. If your old software gives you an order list, the items and the payments as separate files, choose them all together: they are matched up by order number, with the sales tax, delivery, payment dates and payment methods kept. Expired quotes stay quotes, and no emails are sent.",
+   "a": "Yes. In Orders, open Customers and choose Import Customers (on a phone, tap Import or Export a List at the bottom first), then pick a CSV or Excel (.xlsx) file from your old software or a spreadsheet. The same window also brings in supplies and recipes: tap the one you want at the top. For past orders, open Orders and choose Import Past Orders. If your old software gives you an order list, the items and the payments as separate files, choose them all together: they are matched up by order number, with the sales tax, delivery, payment dates and payment methods kept. Expired quotes stay quotes, and no emails are sent.",
    "go": {
     "label": "Import Customers",
     "href": "/shop#import=customers"
@@ -1067,7 +1067,7 @@
   {
    "id": "event-planner",
    "q": "How Do I Add an Event Planner or a Supplier?",
-   "a": "In Customers, tap + Add Customer. At the top, Who Is This? lets you pick Customer, Event Planner or Supplier. Event planners live on their own Event Planners tab with a purple tag, and they can still order cakes: find them by name on the order form and their orders show on their page. Picking Supplier moves the contact to the Suppliers tab. You can change it later with Edit.",
+   "a": "In Customers, tap Add Customer. At the top, Who Is This? lets you pick Customer, Event Planner or Supplier. Event planners live on their own Event Planners tab with a purple tag, and they can still order cakes: find them by name on the order form and their orders show on their page. Picking Supplier moves the contact to the Suppliers tab. You can change it later with Edit.",
    "go": {
     "label": "Open Customers",
     "href": "/shop#customers"
