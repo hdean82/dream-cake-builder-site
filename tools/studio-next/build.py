@@ -35,7 +35,6 @@ commit:(f,o)=>commit(f,o),undo:()=>$('#undo').click(),selectItem:i=>selectItem(i
 renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),goView:(k,i)=>goView(k,i),makeBackground:()=>makeBackground(),render:()=>render(),resize:()=>resize(),
 decIcon:k=>decIcon(k),decName:k=>decName(k),decFam:k=>decFam(k),decorFind:q=>decorFind(q),dead:k=>deadModel(k),fixedThumb:t=>fixedThumb(t),applyTheme:t=>applyTheme(t),keepFirst:f=>keepFirst(f),addTiers:f=>addTiersSafely(f),itemCenter:i=>itemCenter(i),screenOf:(x,y,z)=>screenOf(x,y,z),surfaceAt:(e,t,b)=>surfaceAt(e,t,b),servings:t=>servings(t),dimT:t=>dimT(t),tierNo:i=>tierNo(i),findDraw:()=>findDraw(),toast:(m,t)=>toast(m,t),msgStart:(d,w)=>msgStart(d,w),topGallery:()=>openTopGallery(),makeTopper:()=>tgOpenDecor(),tour:()=>startTour(),snap:()=>snap(),
 type:v=>{hist.push(snap());if(hist.length>80)hist.shift();fut.length=0;const w=design.message.text;design.message.text=v;msgStart(design,w);store.set('dcs-autosave',design);afterChange(true)},retype:v=>{design.message.text=v;store.set('dcs-autosave',design);afterChange(true)},
-logo:()=>(logoOK()&&customLogo)||'',
 quiet:f=>{f(design);store.set('dcs-autosave',design);afterChange(true)},
 addDecor:k=>{const d=DECOR[k];if(!d)return;const nm=decName(k);"""+add+"""}};
 """
