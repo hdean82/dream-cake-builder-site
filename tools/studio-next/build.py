@@ -54,6 +54,18 @@ if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" hre
 assert 'Source+Sans+3' in s
 # Piper may put up to 6 handmade pieces on a tier, 10 on a cake (the live Studio stops at 3 and 4)
 sw(".slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return",".slice(0,6).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=10)return")
+# Piper's exact spots, figures that face the front, and a whole-cake picture for her double-check (piper.js)
+sw("let AI_CUSTOM=0;const AI_SIDE=",rd(HERE/'piper.js')+"let AI_CUSTOM=0;const AI_SIDE=")
+sw("piperSizeCap(ex);if(pls.length)pls.forEach(","piperSizeCap(ex);const sps=ex.where?[]:(Array.isArray(cu.spots)?cu.spots:[]).filter(z=>z&&aiN(z.across,-1,1)!=null).slice(0,8);if(sps.length)sps.forEach(z=>o.decor.push(aiSpot(DC('piperpiece','band',1,{...ex,recipe:JSON.parse(JSON.stringify(R))}),z,o)));else if(pls.length)pls.forEach(")
+sw("...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});","...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});o.decor.forEach(x=>{if(x.type==='sideletters'){const z=t.decor.find(q=>q&&q.type==='sideletters'&&!q._d)||{};z._d=1;aiSpot(x,{across:z.across??0,up:z.up??.5},o)}});")
+sw("if(x.type==='chocdirt')x.center=true;","if(x.type==='chocdirt')x.center=true;if(aiFigure(x.type)&&x.yaw==null)x.yaw=0;")
+sw("try{goView(aiView(),true)}catch(e){}await new Promise(r=>setTimeout(r,400));const shot=snapThumb(960,720,.85).split(',')[1];","await new Promise(r=>setTimeout(r,400));const shot=aiShot().split(',')[1];")
+sw("where:x.recipe&&x.layout==='band'?'pressed","at:x.spot||undefined,where:(x.recipe||x.spot)&&x.layout==='band'?'pressed")
+sw("piperSizeCap(x);if(f.place in AI_SIDE&&x.recipe","piperSizeCap(x);if(x.spot){if([f.across,f.up,f.size].some(v=>v!=null)||Array.isArray(f.parts)){aiSpot(x,f,t);n++}}else if(f.place in AI_SIDE&&x.recipe")
+sw("body:JSON.stringify({action:'check',image:b64","body:JSON.stringify({action:'check',pieces:6,image:b64")
+sw(".some(x=>DECOR[x.type]?.lashes))?'front':'three'",".some(x=>DECOR[x.type]?.lashes))||aiFlat()?'front':'three'")
+# after a build the cake opens on Decorations, facing you, with no width dots to brush by accident
+sw("setTimeout(()=>{try{goView(aiView())}catch{}},400);m.classList.remove('on')}}","setTimeout(()=>{try{window.__nxGo&&window.__nxGo(3);goView(aiView())}catch{}},400);m.classList.remove('on')}}")
 # ask Piper for up to 6 (cake-from-photo keeps 3 for the live Studio), and let her double-check see all of them
 sw("{action:'build',request:SKT+req,","{action:'build',pieces:6,request:SKT+req,")
 sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,14000)")
