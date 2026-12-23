@@ -44,6 +44,6 @@ Done Dec 23: our own emails wear The First Day look (tools/notes/email-demos.md)
 - Remind the owner: the Sprinkle Me Silly post, Sunday, December 27, 2:00 PM Central ("7 days before pickup" fits orders of $200 and up; smaller orders, or ones within 2 weeks, pay in full); cancel the Stripe Business trial before January 1; before opening, Resend Pro and one real purchase.
 
 ## Next jobs, in order (Dec 23)
-1. confirm.html still has the old pink rainbow look: show a picture in Violet and Timeless, phone and computer, before changing it.
+1. DONE Dec 23, LIVE: confirm.html in Violet and Timeless with the cut-open cake (history.md, CONFIRM PAGE).
 2. Delivery orders that say "pickup": the quote email, Dot's Pickup Check, the example in the Request a Change box.
 3. Taken by the texting chat: buying a bakery number inside Dream (pictures first), before any Twilio sign-up for Sprinkle Me Silly. Other chats: leave this one alone.
