@@ -60,14 +60,13 @@
 @media (max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
 .way.beta{background:#fff3f8;border-color:#f3c4da}.way.beta .wi{background:#fff}.way.beta .wi img{width:26px;height:26px}
 </style>
-<script src="/assets/dcb-look.js?v=4"></script>
+<script src="/assets/dcb-look.js?v=5"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
  <div class="head-in">
   <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="/lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="/studio">Studio</a>
    <a href="/site-templates">Templates</a>
    <a href="/pricing">Pricing</a>
    <a href="/cake-pricing-calculator">Calculator</a>
@@ -77,7 +76,7 @@
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/#piper" data-k="ai helper">Meet Piper</a><a href="/studio" data-k="3d design cake">Studio</a><a href="/site-templates" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" aria-current="page" data-k="email support message">Contact</a><a href="/beta-board" data-k="give feedback idea bug board">See All Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
+   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/site-templates" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" aria-current="page" data-k="email support message">Contact</a><a href="/beta-board" data-k="give feedback idea bug board">See All Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
   </details>
  </div>
 </header>
@@ -86,19 +85,19 @@
  <div class="wrap contact">
   <div class="card c-main">
    <h1>We'd love to hear from you</h1>
-   <p class="lead">Questions about the Studio, a problem with your account, or an idea for something you'd like to see? Send us a message here and we'll reply by email within 1 business day, usually sooner. Your answer may already be on our <a href="help">Help page</a>.</p>
-   <div class="askfirst" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:0 0 16px"><img src="assets/friends/3d/piper_still.webp?v=3" alt="Piper, our AI helper" width="52" height="62"><div style="flex:1;min-width:0"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d">Need an Answer Right Now?</b><span style="display:block;font-size:14px;line-height:1.45;color:var(--muted,#7a5a70)">Piper, our AI helper, answers how-to questions on the spot. For billing or account help, use the form below.</span></div><button type="button" class="btn primary sm" id="askPiper">Ask Piper</button></div>
+   <p class="lead">A question about orders, a problem with your account, or an idea for something you'd like to see? Send us a message here and we'll reply by email within 1 business day, usually sooner. Your answer may already be on our <a href="help">Help page</a>.</p>
+   <div class="askfirst" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:0 0 16px"><div style="flex:1;min-width:0"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d">Need an Answer Right Now?</b><span style="display:block;font-size:14px;line-height:1.45;color:var(--muted,#7a5a70)">Piper, our AI helper, answers how-to questions on the spot. For billing or account help, use the form below.</span></div><button type="button" class="btn primary sm" id="askPiper">Ask Piper</button></div>
    <form id="cForm" class="cform" novalidate>
     <h2>Help us help you faster</h2>
     <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div>
     <label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-    <label>What's This About?<select name="topic" required><option value="">Choose One</option><option value="A question about the Studio">A Question About the Studio</option><option value="A problem with my account">A Problem With My Account</option><option value="Something isn't working">Something Isn't Working</option><option value="An idea or request">An Idea or Request</option><option value="Business or press">Business or Press</option><option value="Something else">Something Else</option></select></label>
+    <label>What's This About?<select name="topic" required><option value="">Choose One</option><option value="A problem with my account">A Problem With My Account</option><option value="Something isn't working">Something Isn't Working</option><option value="An idea or request">An Idea or Request</option><option value="Business or press">Business or Press</option><option value="Something else">Something Else</option></select></label>
     <div class="row2">
      <div class="acct"><label class="cb"><input type="checkbox" id="acctDiff"> I sign in with a different email</label><label id="acctBox" hidden><span>Sign-in email</span><input name="account" type="email" maxlength="254" autocomplete="off"></label></div>
-     <label>Which Page Were You On?<select name="page"><option value="">Not Sure</option><option>Home</option><option>Studio</option><option>Account</option><option>Orders</option><option>Contact</option><option value="A quote or design link">A Quote or Design Link</option><option value="Somewhere else">Somewhere Else</option></select></label>
+     <label>Which Page Were You On?<select name="page"><option value="">Not Sure</option><option>Home</option><option>Account</option><option>Orders</option><option>Contact</option><option value="A quote or design link">A Quote or Design Link</option><option value="Somewhere else">Somewhere Else</option></select></label>
     </div>
     <label>Your Message<textarea name="message" rows="6" maxlength="4000" required placeholder="Tell us what you expected and what happened instead. If you have a screenshot, mention it and we'll ask for it in our reply."></textarea></label>
-    <div id="cSug" hidden style="border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:2px 0 14px"><div style="display:flex;gap:10px;align-items:center"><img src="assets/friends/3d/piper_still.webp?v=3" alt="" width="34" height="40"><div><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:16px;color:#4b103d">Piper Found This While You Typed</b><span style="font-size:13px;color:#7a5a70">She's our AI helper and matched your words to answers in Help.</span></div></div><div id="cSugList" style="display:grid;gap:8px;margin-top:10px"></div><p style="margin:10px 0 0;font-size:13px;color:#7a5a70">Not what you needed? Keep going and send your message. We reply by email, usually within 1 business day.</p></div>
+    <div id="cSug" hidden style="border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:2px 0 14px"><div style="display:flex;gap:10px;align-items:center"><div><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:16px;color:#4b103d">Piper Found This While You Typed</b><span style="font-size:13px;color:#7a5a70">She's our AI helper and matched your words to answers in Help.</span></div></div><div id="cSugList" style="display:grid;gap:8px;margin-top:10px"></div><p style="margin:10px 0 0;font-size:13px;color:#7a5a70">Not what you needed? Keep going and send your message. We reply by email, usually within 1 business day.</p></div>
     <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <div id="cfContact" class="cfbox"></div><div class="send"><button class="btn primary" type="submit">Send Message</button><p id="cStatus" role="status" aria-live="polite"></p></div>
     <p class="fine">We use your details only to answer you. See our <a href="/privacy">privacy page</a>.</p>
@@ -125,7 +124,7 @@
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made by a cake artist in Mississippi.</span>
-  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <nav aria-label="Footer"><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
@@ -147,7 +146,7 @@
 </script>
 <script src="assets/dcb-guard.js?v=3" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfContact');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'contact')});</script>
-<script src="assets/dcb-site.js?v=m191" defer></script>
+<script src="assets/dcb-site.js?v=m192" defer></script>
 <script>
 {
  document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const out=document.getElementById('copied');

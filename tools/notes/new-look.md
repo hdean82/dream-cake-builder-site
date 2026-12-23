@@ -3,8 +3,9 @@
 ## Start here in a new chat (Dec 23)
 
 - The site is closed to everyone but the owner (closed.md). She sees every page once signed in; signed-out checks of closed pages land on the front page, so test locally or on /home-next with her looking.
-- Waiting on the owner: a yes or changes on /home-next. She has not said either yet.
-- Piper and her friends are on /home-next since Dec 23, small. Sizes come from --k in home.css (.crew, .one, .duo); any img with data-k pipes once when it comes into view, then hops (script at the bottom of home-next.html). Use data-k="piperslim" for Piper, never the old wide one. Reuse these on the other pages: one friend standing on a line that is already there. The big 3D mascot was turned down before.
+- The owner on Dec 23: "This design works for now. I do want to expand on it and keep improving." The look is a yes; keep refining it.
+- No Piper or friends pictures on the public pages (owner, Dec 23: "I don't like Piper and friends there. They are also really bright and contrasted"). The cake mascot stays beside the name. Ask Piper still works, as a plain button with a chat bubble.
+- The Studio is held back until the owner relaunches it. Public pages lead with orders and mention it once as "Cake Design Studio, Coming Soon" (/home-next What You Get, Pricing compare table). To bring it back: NAV, GROUPS and FOOT_LINKS in tools/site-chrome.py, HIDE and TOP in help.html, noStudio in assets/piper-help.js, and the plan name and lines on Pricing (git history of Dec 23).
 - The Studio channel gave /studio-next the first Rosewood and Timeless look. Leave its files alone.
 - When it all opens: set CLOSED to false, give the 44 paused posts new dates she approves, and use the build-up carousels (Work Queue card "Social Posts: Build-Up Series").
 
@@ -19,15 +20,13 @@ The owner picked Violet (#6d4bb5, after first trying Rosewood) and Timeless (Pla
 - On the old home page but not here: the video, the email news form, the full Switching section, the drag-to-compare picture.
 - Then the other public pages through tools/site-chrome.py, then Orders. Never the Studio or pages an artist's customers see.
 
-## The other public pages (Dec 23, private, waiting on the owner's yes)
+## The other public pages (Dec 23, look approved)
 
-Pricing, Free Trial (beta.html), Templates, Calculator, Help and Contact wear the look when the address ends in ?look=violet. That device keeps it; ?look=old turns it off. Words, prices, forms and scripts are the same pages, only dressed differently.
+Pricing, Free Trial (beta.html), Templates, Calculator, Help and Contact wear the look for everyone. ?look=old on the address shows the old one once.
 
-- Files: assets/dcb-look.js (the switch and the page list PAGES), assets/dcb-violet.css (every rule starts with html.vio, one block per page), assets/dcb-violet.js (places the friends; Piper's old wide pictures become the slim one).
+- Files: assets/dcb-look.js (the switch and the page list PAGES), assets/dcb-violet.css (every rule starts with html.vio, one block per page).
 - Each page has its own layout on purpose: Pricing is one open sheet in two columns; Free Trial has the form as a tall column on the right; Calculator is a worksheet with the total beside it; Help has a topic list on the left; Contact lists the ways to reach us on the right; Templates is a reading list beside the preview.
-- Friends: Penny on Pricing and Calculator, Dot and Rosie on Free Trial, Rosie on Templates, Piper on Help, Contact and the Piper packs.
 - To add a page: add its name to PAGES, add its block to dcb-violet.css, raise V in dcb-look.js and the ?v= of dcb-look.js on the page.
-- Go live after a yes: set LIVE to true in dcb-look.js and raise its ?v= on the pages.
 - Still to do: story, community, account, status, privacy, terms, cake-deposit-policy, 404, sms-consent, leave-list, beta-board. Pictures inside the Help guides still show the old look; retake them after Orders is redone.
 
 # The first try (REJECTED by the owner, Dec 23; switched off)

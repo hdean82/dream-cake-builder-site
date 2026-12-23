@@ -62,14 +62,13 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
 <style>/* Phone / Computer switch stays a squared segmented control (candy rounds .seg buttons into pills). */.seg button{border-radius:0!important}.seg{border-radius:8px}html.out .back,html.in .site-foot{display:none}html.out .site-foot{margin-top:20px}html.out :is(.tphead,.wrap){width:100%}</style>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
-<script src="/assets/dcb-look.js?v=4"></script>
+<script src="/assets/dcb-look.js?v=5"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
  <div class="head-in">
   <a class="brand" href="/" aria-label="Dream Cake Builder home"><img src="/lilac/assets/favicon.svg" alt="" data-fallback width="34" height="34"><span class="bt"><span class="bn">Dream <span>Cake</span> Builder</span><small class="tag">See it before you bake it.</small></span></a>
   <nav class="site-nav" aria-label="Main">
-   <a href="/studio">Studio</a>
    <a href="/site-templates" aria-current="page">Templates</a>
    <a href="/pricing">Pricing</a>
    <a href="/cake-pricing-calculator">Calculator</a>
@@ -79,11 +78,11 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   </nav>
   <details class="menu">
    <summary aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
-   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/#piper" data-k="ai helper">Meet Piper</a><a href="/studio" data-k="3d design cake">Studio</a><a href="/site-templates" aria-current="page" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" data-k="email support message">Contact</a><a href="/beta-board" data-k="give feedback idea bug board">See All Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
+   <div class="menu-panel"><a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a><div class="mp-sec dcb-ms">Explore</div><a href="/">Home</a><a href="/#how-it-works" data-k="steps approve">How It Works</a><a href="/site-templates" aria-current="page" data-k="site page">Website Templates</a><a href="/demo" data-k="example sample site">Demo Website</a><a href="/pricing" data-k="plans cost price month">Pricing</a><div class="mp-sec dcb-ms">Free Tools</div><a href="/cake-pricing-calculator" data-k="price tiered servings">Cake Pricing Calculator</a><a href="/cake-deposit-policy" data-k="deposit refund cancel policy">Cake Deposit Policies</a><div class="mp-sec dcb-ms">Community</div><a href="/community" data-k="artists">Community</a><a href="/story" data-k="story">Share Your Story</a><div class="mp-sec dcb-ms">Help &amp; Account</div><a href="/help" data-k="questions answers guides payments venmo paypal stripe square cash app">Help</a><a href="/contact" data-k="email support message">Contact</a><a href="/beta-board" data-k="give feedback idea bug board">See All Feedback</a><a href="/find-orders" data-k="customer my order">Find a Cake I Ordered</a><a href="/account" data-acct data-k="account log in password">Sign In</a></div>
   </details>
  </div>
 </header>
-<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p><p class="pkey"><b>All Plans:</b> Classic, Editorial and Soft come with Studio + Orders and with Business. <b>Business:</b> every other template comes with the Business plan, and so do star reviews, menu checkout and holiday pre-orders shown in the previews. Your 14-day free trial has them all.</p></div>
+<div class="tphead"><h1>Website Templates</h1><a class="back" href="/shop#website">← Back to Your Website</a><p id="intro">Every template shown with your own cakes and words. Try one, change the options, then tap Use This Template.</p><p class="pkey"><b>All Plans:</b> Classic, Editorial and Soft come with Orders and with Business. <b>Business:</b> every other template comes with the Business plan, and so do star reviews, menu checkout and holiday pre-orders shown in the previews. Your 14-day free trial has them all.</p></div>
 <div class="wrap"><div class="list" id="list"></div>
 <div class="stage"><div class="pick"><button type="button" data-step="-1" aria-label="Template before">‹</button><select id="pick" aria-label="Template"></select><button type="button" data-step="1" aria-label="Next template">›</button></div><div class="mi" id="mi"></div><div class="bar"><b id="name"></b><div class="seg"><button type="button" data-m="phone" aria-pressed="true">Phone</button><button type="button" data-m="desk" aria-pressed="false">Computer</button></div><a class="use" id="use" href="#">Use This Template</a></div>
 <details class="opts" id="opts"><summary><span>Try Other Options</span><small id="oN">Layout, fonts, colors and shapes</small></summary><div class="og" id="og"></div></details>
@@ -181,12 +180,12 @@ setMode(mode,true);oDraw();show(cur);{const b=document.querySelector(`.t[data-t=
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made by a cake artist in Mississippi.</span>
-  <nav aria-label="Footer"><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
+  <nav aria-label="Footer"><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
 <script src="assets/dcb-auth.js"></script>
 <script>if(document.documentElement.classList.contains("in"))document.write('<script src="assets/dcb-appnav.js?v=6" data-active="website"><\/script>')</script>
-<script src="assets/dcb-site.js?v=m191" defer></script>
+<script src="assets/dcb-site.js?v=m192" defer></script>
 </body>
 </html>

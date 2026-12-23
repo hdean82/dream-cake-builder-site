@@ -14,13 +14,14 @@ PAGES = ['index', 'pricing', 'site-templates', 'help', 'contact', 'community', '
 
 MENU_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
 
+# The Studio is left out everywhere until the owner relaunches it (Dec 23): put ('/studio', 'Studio') back in NAV, GROUPS and FOOT_LINKS then.
 # Top bar on computers: short words only (it must fit from 1020px, with Ask Piper and the bell beside it).
-NAV = [('/studio', 'Studio'), ('/site-templates', 'Templates'), ('/pricing', 'Pricing'), ('/cake-pricing-calculator', 'Calculator'), ('/help', 'Help')]
+NAV = [('/site-templates', 'Templates'), ('/pricing', 'Pricing'), ('/cake-pricing-calculator', 'Calculator'), ('/help', 'Help')]
 
 # Phone menu: four short groups. data-k holds extra search words so the menu search finds more than the names.
 GROUPS = [
-    ('Explore', [('/', 'Home', ''), ('/#how-it-works', 'How It Works', 'steps approve'), ('/#piper', 'Meet Piper', 'ai helper'),
-                 ('/studio', 'Studio', '3d design cake'), ('/site-templates', 'Website Templates', 'site page'),
+    ('Explore', [('/', 'Home', ''), ('/#how-it-works', 'How It Works', 'steps approve'), 
+                 ('/site-templates', 'Website Templates', 'site page'),
                  ('/demo', 'Demo Website', 'example sample site'), ('/pricing', 'Pricing', 'plans cost price month')]),
     ('Free Tools', [('/cake-pricing-calculator', 'Cake Pricing Calculator', 'price tiered servings'),
                     ('/cake-deposit-policy', 'Cake Deposit Policies', 'deposit refund cancel policy')]),
@@ -30,7 +31,7 @@ GROUPS = [
                         ('/find-orders', 'Find a Cake I Ordered', 'customer my order'), ('/account', 'Sign In', 'account log in password')]),
 ]
 
-FOOT_LINKS = [('/studio', 'Studio', ''), ('/site-templates', 'Templates', ''), ('/demo', 'Demo Website', ''), ('/pricing', 'Pricing', ' data-hide-in'),
+FOOT_LINKS = [('/site-templates', 'Templates', ''), ('/demo', 'Demo Website', ''), ('/pricing', 'Pricing', ' data-hide-in'),
               ('/cake-pricing-calculator', 'Calculator', ''), ('/help', 'Help', ''), ('/help#guides', 'Guides', ''), ('/contact', 'Contact', ''),
               ('/free-trial', 'Start Free Trial', ' data-trial'), ('/status', 'Status', ''), ('/privacy', 'Privacy', ''), ('/terms', 'Terms', '')]
 SOCIAL = [('https://www.instagram.com/dreamcakebuilder/', 'Instagram'), ('https://www.facebook.com/Dreamcakebuilder', 'Facebook'),
@@ -43,7 +44,7 @@ APPUI = ('<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcor
 
 
 # The New Look preview switch (assets/dcb-look.js): does nothing until a device opens /new-look. Last in the head so its styles win.
-LOOK = '<script src="/assets/dcb-look.js?v=4"></script>'
+LOOK = '<script src="/assets/dcb-look.js?v=5"></script>'
 
 
 def here(page, href):
