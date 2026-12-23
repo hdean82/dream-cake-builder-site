@@ -10,6 +10,7 @@
 import Stripe from "npm:stripe@22.6.0";
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { dcbLead, dcbMail, dcbP } from "../_shared/dcb.ts";
+import { kit, lookOf } from "../_shared/look.ts";
 
 const SITES = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
 const env = (k: string) => Deno.env.get(k) || "";
@@ -61,14 +62,13 @@ function newCode() {
   return "GV-" + t.slice(0, 4) + "-" + t.slice(4);
 }
 
-async function sendMail(to: string, subject: string, html: string, text: string, replyTo: string, from: string, key: string) {
+async function sendMail(to: string, subject: string, html: string, text: string, replyTo: string, from: string, key: string, logo: Record<string, string> | null = null) {
   const key2 = env("RESEND_API_KEY"); if (!key2) return false;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
     headers: { Authorization: "Bearer " + key2, "Content-Type": "application/json", "Idempotency-Key": key },
-    body: JSON.stringify({ from, to: [to], subject: subject.slice(0, 150), html, text, reply_to: replyTo || undefined, tags: [{ name: "kind", value: "voucher" }] }) }).catch(() => null);
+    body: JSON.stringify({ from, to: [to], subject: subject.slice(0, 150), html, text, reply_to: replyTo || undefined, ...(logo ? { attachments: [logo] } : {}), tags: [{ name: "kind", value: "voucher" }] }) }).catch(() => null);
   return !!(r && r.ok);
 }
-const wrap = (accent: string, inner: string, foot: string) => `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="max-width:560px;margin:0 auto;background:#fffaf5;border:1px solid #eed3e3;border-radius:16px;padding:22px;font-size:15px;line-height:1.55">${inner}</div><p style="text-align:center;font-size:11px;color:#79536e;margin:14px 0 0">${foot}</p></body></html>`;
 
 // Records a paid voucher purchase once (provider_ref is unique) and sends the emails the first time only.
 async function record(s: any, biz: any, live: boolean) {
@@ -95,23 +95,23 @@ async function record(s: any, biz: any, live: boolean) {
   try {
     const st: any = (await admin.from("shop_snapshots").select("data").eq("business_id", biz.id).maybeSingle()).data?.data?.settings || {};
     const bizName = clean(biz.name || st.biz || "Your cake artist", 80);
-    const accent = /^#[0-9a-f]{6}$/i.test(biz.public_info?.form?.look?.accent || "") ? biz.public_info.form.look.accent : "#c12c7e";
+    const look = await lookOf(admin, biz.id, st, biz.public_info?.form?.look?.accent), k = kit(look);
     const from = `${bizName.replace(/["<>@,;]/g, "")} <hello@dreamcakebuilder.com>`;
     const replyTo = EMAIL.test(st.email || "") ? st.email : EMAIL.test(biz.email || "") ? biz.email : "";
-    const amt = usd(row.amount_cents), foot = `Sent for ${esc(bizName)} with 🎂 Dream Cake Builder`;
+    const amt = usd(row.amount_cents), foot = "Sent with 🎂 Dream Cake Builder";
     const who = [row.recipient_first, row.recipient_last].filter(Boolean).join(" ");
-    const codeBox = `<div style="margin:14px 0;padding:14px;border:2px dashed ${accent};border-radius:12px;text-align:center"><div style="font-size:12px;color:#79536e">Your voucher code</div><div style="font-family:Georgia,serif;font-size:26px;font-weight:700;letter-spacing:2px;color:${accent}">${esc(row.code)}</div><div style="font-size:18px;margin-top:4px"><b>${amt}</b> to spend with ${esc(bizName)}</div></div>`;
-    const how = `<p style="margin:0;color:#79536e;font-size:14px">To use it, mention this code when you place your order with ${esc(bizName)}. The amount is taken off your order.</p>`;
+    const codeBox = `<div class="e-rule" style="margin:18px 0;padding:18px 14px;border:1px solid ${k.c.t};border-radius:8px;text-align:center"><div class="e-mu" style="font-size:15px;color:${k.mu}">Your voucher code</div><div class="e-ac" style="font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:1.5;font-weight:700;letter-spacing:2px;color:${k.c.t}">${esc(row.code)}</div><div><b>${amt}</b> to spend with ${esc(bizName)}</div></div>`;
+    const how = k.small(`To use it, mention this code when you place your order with ${esc(bizName)}. The amount is taken off your order.`);
     let emailed = false;
     if (row.recipient_email) {
-      const html = wrap(accent, `<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:${accent};margin-bottom:10px">🎁 A gift for you</div><p style="margin:0 0 6px">${who ? "Hi " + esc(row.recipient_first || who) + ", " : ""}${row.buyer_name ? `<b>${esc(row.buyer_name)}</b> sent you` : "You've been sent"} a gift voucher to <b>${esc(bizName)}</b>!</p>${row.message ? `<p style="margin:10px 0;padding:10px 12px;background:#fff;border-left:3px solid ${accent};border-radius:6px">${esc(row.message)}</p>` : ""}${codeBox}${how}`, foot);
+      const html = k.page(bizName, k.h("A Gift for You") + k.p(`${who ? "Hi " + esc(row.recipient_first || who) + ", " : ""}${row.buyer_name ? `<b>${esc(row.buyer_name)}</b> sent you` : "You've been sent"} a gift voucher to <b>${esc(bizName)}</b>!`) + (row.message ? `<div style="margin:0 0 14px;padding:4px 0 4px 14px;border-left:3px solid ${k.c.b};white-space:pre-wrap">${esc(row.message)}</div>` : "") + codeBox + how, foot, `A ${amt} gift voucher to ${bizName}`);
       const text = `${row.buyer_name ? row.buyer_name + " sent you" : "You've been sent"} a gift voucher for ${amt} to ${bizName}!${row.message ? "\n\n" + row.message : ""}\n\nYour voucher code: ${row.code}\n\nTo use it, mention this code when you place your order with ${bizName}.`;
-      emailed = await sendMail(row.recipient_email, `${bizName}: A Gift Voucher For You`, html, text, replyTo, from, `voucher-gift/${s.id}`);
+      emailed = await sendMail(row.recipient_email, `${bizName}: A Gift Voucher For You`, html, text, replyTo, from, `voucher-gift/${s.id}`, look.logo);
     }
     if (row.buyer_email) {
-      const html = wrap(accent, `<div style="font-family:Georgia,serif;font-size:20px;font-weight:600;color:${accent};margin-bottom:10px">Thank you!</div><p style="margin:0 0 6px">Your gift voucher for <b>${esc(bizName)}</b> is paid.${row.recipient_email ? ` We emailed it to <b>${esc(row.recipient_email)}</b>.` : " Here's the code to share with the lucky person."}</p>${codeBox}${how}`, foot);
+      const html = k.page(bizName, k.h("Thank You!") + k.p(`Your gift voucher for <b>${esc(bizName)}</b> is paid.${row.recipient_email ? ` We emailed it to <b>${esc(row.recipient_email)}</b>.` : " Here's the code to share with the lucky person."}`) + codeBox + how, foot, `Your ${amt} gift voucher is paid.`);
       const text = `Thank you! Your gift voucher for ${bizName} (${amt}) is paid.${row.recipient_email ? " We emailed it to " + row.recipient_email + "." : ""}\n\nVoucher code: ${row.code}`;
-      await sendMail(row.buyer_email, `${bizName}: Your Gift Voucher Receipt`, html, text, replyTo, from, `voucher-receipt/${s.id}`);
+      await sendMail(row.buyer_email, `${bizName}: Your Gift Voucher Receipt`, html, text, replyTo, from, `voucher-receipt/${s.id}`, look.logo);
     }
     const to = EMAIL.test(st.email || "") ? st.email : EMAIL.test(biz.email || "") ? biz.email : "";
     if (to && st.alerts !== false) {

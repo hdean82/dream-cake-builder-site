@@ -9,6 +9,7 @@
 // Rules: every email carries the artist's mailing address and a one-click unsubscribe link (CAN-SPAM). At most one send a day
 // and 8 a month per shop, up to 2,000 people. Deployed as "site-news", verify_jwt off (the function checks the user itself).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { kit, type Look, lookOf } from "../_shared/look.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
@@ -21,20 +22,13 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const UNSUB = env("SUPABASE_URL") + "/functions/v1/site-news?u=", UNSUB_PAGE = SITE + "/unsubscribe?u=";
 
 // The artist's email: their name and color, their words (plain text, kept as paragraphs), one button, then the required footer.
-function mailHtml(o: { biz: string; accent: string; subject: string; body: string; button?: [string, string]; first: string; unsub: string; address: string; site: string }) {
-  const paras = o.body.split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const hi = o.first ? `<p style="margin:0 0 14px">Hi ${esc(o.first)},</p>` : "";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"></head>
-<body style="margin:0;padding:0;background:#f7f1ef;font-family:Helvetica,Arial,sans-serif;color:#33262a">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #eadfdc;border-radius:14px;overflow:hidden">
-<tr><td style="padding:18px 24px;border-top:5px solid ${o.accent};font-family:Georgia,serif;font-size:22px;color:#33262a"><a href="${o.site}" style="color:#33262a;text-decoration:none">${esc(o.biz)}</a></td></tr>
-<tr><td style="padding:6px 24px 4px;font-family:Georgia,serif;font-size:26px;line-height:1.2;color:#33262a">${esc(o.subject)}</td></tr>
-<tr><td style="padding:14px 24px 22px;font-size:16px;line-height:1.6;color:#4a3b40">${hi}${paras}
-${o.button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0"><tr><td style="border-radius:8px;background:${o.accent}"><a href="${o.button[1]}" style="display:inline-block;padding:13px 22px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">${esc(o.button[0])}</a></td></tr></table>` : ""}
-</td></tr>
-<tr><td style="padding:16px 24px 20px;border-top:1px solid #eadfdc;font-size:12px;line-height:1.6;color:#8a7a80">You're getting this because you signed up on ${esc(o.biz)}'s website. <a href="${o.unsub}" style="color:#8a7a80">Unsubscribe</a>.${o.address ? `<br>${esc(o.address)}` : ""}<br>Sent with <a href="${SITE}" style="color:#8a7a80">Dream Cake Builder</a></td></tr>
-</table></td></tr></table></body></html>`;
+function mailHtml(o: { biz: string; look: Look; subject: string; body: string; button?: [string, string]; first: string; unsub: string; address: string; site: string }) {
+  const k = kit(o.look), a = (href: string, t: string) => `<a class="e-ft" href="${esc(href)}" style="color:inherit">${esc(t)}</a>`, badge = !o.look.brand?.hideBadge;
+  const paras = o.body.split(/\n{2,}/).map((p) => k.p(esc(p).replace(/\n/g, "<br>"))).join("");
+  // The way out of the list and the mailing address always show, also when an artist hides our name.
+  const foot = `You're getting this because you signed up on ${a(o.site, `${o.biz}'s website`)}. ${a(o.unsub, "Unsubscribe")}.${o.address ? `<br>${esc(o.address)}` : ""}${badge ? `<br>Sent with ${a(SITE, "Dream Cake Builder")}` : ""}`;
+  const look = { ...o.look, brand: o.look.brand ? { ...o.look.brand, hideBadge: false } : null };
+  return kit(look).page(o.biz, k.h(o.subject) + (o.first ? k.p(`Hi ${esc(o.first)},`) : "") + paras + (o.button ? k.button(o.button[1], o.button[0]) : ""), foot, "", false);
 }
 
 Deno.serve(async (req) => {
@@ -61,13 +55,13 @@ Deno.serve(async (req) => {
         .gt("created_at", new Date(Date.now() - 36e5).toISOString()).select("business_id,email,first_name,token").maybeSingle()).data;
       if (!su) return new Response("skip");
       const b: any = (await admin.from("shop_businesses").select("name,slug,email,public_info").eq("id", su.business_id).maybeSingle()).data;
-      const snap: any = (await admin.from("shop_snapshots").select("data->site").eq("business_id", su.business_id).maybeSingle()).data;
+      const snap: any = (await admin.from("shop_snapshots").select("data->site, settings:data->settings").eq("business_id", su.business_id).maybeSingle()).data;
       const W = (snap && snap.site) || {}, wel = W.welcome || {};
       if (!b || wel.on === false) return new Response("off");
       const key = env("RESEND_API_KEY");
       if (!key) return new Response("no key", { status: 503 });
       const biz = clean(b.name, 80) || "Your cake artist", look = b.public_info?.form?.look || {};
-      const accent = /^#[0-9a-f]{6}$/i.test(look.accent || "") ? look.accent : "#c12c7e";
+      const mine = await lookOf(admin, su.business_id, snap?.settings || {}, look.accent);
       const own: any = (await admin.from("shop_site_domains").select("domain,status").eq("business_id", su.business_id).maybeSingle()).data;
       const site = own && own.status === "active" ? `https://${own.domain}` : `${SITE}/s/${b.slug}`;
       const subject = clean(wel.subject, 120) || `Thanks for Joining ${biz}!`;
@@ -75,7 +69,7 @@ Deno.serve(async (req) => {
       const unsub = UNSUB + su.token, first = clean(su.first_name, 40), address = clean(W.mailAddr, 200);
       const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(20000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: `${biz.replace(/[<>"]/g, "")} <hello@dreamcakebuilder.com>`, to: [su.email], subject, ...(b.email ? { reply_to: clean(b.email, 200) } : {}),
-          html: mailHtml({ biz, accent, subject, body, button: ["Visit My Website", site], first, unsub: UNSUB_PAGE + su.token, address, site }),
+          html: mailHtml({ biz, look: mine, subject, body, button: ["Visit My Website", site], first, unsub: UNSUB_PAGE + su.token, address, site }),
           text: `${first ? `Hi ${first},\n\n` : ""}${body}\n\nVisit my website: ${site}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${UNSUB_PAGE + su.token}${address ? "\n" + address : ""}`,
           headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }, tags: [{ name: "kind", value: "site-welcome" }] }) });
       return new Response(r.ok ? "sent" : "fail");
@@ -106,7 +100,8 @@ Deno.serve(async (req) => {
     if (body.length < 10) return reply(400, { error: "Write a short message." });
     if (address.length < 8) return reply(400, { error: "Add your mailing address. The law requires it in emails like this (a P.O. Box is fine)." });
     const biz = clean(b.name, 80) || "Your cake artist", look = b.public_info?.form?.look || {};
-    const accent = /^#[0-9a-f]{6}$/i.test(look.accent || "") ? look.accent : "#c12c7e";
+    const set: any = (await admin.from("shop_snapshots").select("settings:data->settings").eq("business_id", b.id).maybeSingle()).data;
+    const mine = await lookOf(admin, b.id, set?.settings || {}, look.accent);
     const own: any = (await admin.from("shop_site_domains").select("domain,status").eq("business_id", b.id).maybeSingle()).data;
     const site = own && own.status === "active" ? `https://${own.domain}` : `${SITE}/s/${b.slug}`;
     const go = (v: string) => (own && own.status === "active" ? `${site}/?v=${v}` : `${SITE}/site.html?shop=${b.slug}&v=${v}`);
@@ -129,7 +124,7 @@ Deno.serve(async (req) => {
     const one = (to: string, first: string, token: string) => {
       const unsub = token ? UNSUB + token : SITE, link = token ? UNSUB_PAGE + token : SITE;
       return { from: `${biz.replace(/[<>"]/g, "")} <hello@dreamcakebuilder.com>`, to: [to], subject, ...(replyTo ? { reply_to: replyTo } : {}),
-        html: mailHtml({ biz, accent, subject, body, button, first, unsub: link, address, site }),
+        html: mailHtml({ biz, look: mine, subject, body, button, first, unsub: link, address, site }),
         text: `${first ? `Hi ${first},\n\n` : ""}${body}${button ? `\n\n${button[0]}: ${button[1]}` : ""}\n\n--\nYou're getting this because you signed up on ${biz}'s website. Unsubscribe: ${link}\n${address}`,
         headers: token ? { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {},
         tags: [{ name: "kind", value: "site-news" }] };

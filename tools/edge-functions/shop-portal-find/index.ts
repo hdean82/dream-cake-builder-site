@@ -6,6 +6,7 @@
 // The answer goes back right away and the work runs after it, so how long it takes says nothing either.
 //   POST {slug, email} or {email} -> {ok:true}
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { kit, lookOf, plainLook } from "../_shared/look.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const SITES = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
@@ -30,7 +31,7 @@ async function ipHash(req: Request) {
   return [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-type Hit = { biz: string; first: string; link: string; replyTo?: string; id: string };
+type Hit = { biz: string; first: string; link: string; replyTo?: string; id: string; st: any };
 // One bakery's portal link for this customer, or null (not a customer there, or the artist turned their portal off).
 async function linkFor(b: { id: string; name?: string; email?: string }, email: string): Promise<Hit | null> {
   const snap = (await admin.from("shop_snapshots").select("customers:data->customers, settings:data->settings").eq("business_id", b.id).maybeSingle()).data as any;
@@ -48,7 +49,7 @@ async function linkFor(b: { id: string; name?: string; email?: string }, email: 
   const biz = String(snap?.settings?.biz || b.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const first = String(c.first || String(c.name || "").split(/\s+/)[0] || "there").slice(0, 40);
   const replyTo = EMAIL.test(String(snap?.settings?.email || b.email || "")) ? String(snap?.settings?.email || b.email) : undefined;
-  return { biz, first, link: `${SITE}/portal.html?t=${row.token}`, replyTo, id: b.id };
+  return { biz, first, link: `${SITE}/portal.html?t=${row.token}`, replyTo, id: b.id, st: snap?.settings || {} };
 }
 
 // No bakery named: every bakery where this email is a customer (service-role rpc shop_portal_find_shops, card d735c696).
@@ -66,11 +67,13 @@ async function workAll(email: string, ip: string) {
   const first = hits[0].first, one = hits.length === 1;
   const subject = one ? `Your cake orders with ${hits[0].biz}` : "Your cake orders";
   const text = `Hi ${first},\n\nHere ${one ? "is your private page" : "are your private pages"} with your quotes, invoices and payments:\n\n${hits.map((h) => `${h.biz}: ${h.link}`).join("\n")}\n\nSave this email to find ${one ? "it" : "them"} again anytime. If you didn't ask for this, you can ignore it.`;
-  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #eed3e3;border-radius:16px;padding:24px"><h2 style="margin:0 0 12px">Your cake orders</h2><p>Hi ${esc(first)},</p><p>Here ${one ? "is your private page" : "are your private pages"} with your quotes, invoices and payments.</p>${hits.map((h) => `<p style="margin:18px 0"><a href="${esc(h.link)}" style="background:#c12c7e;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700;display:inline-block">Open My Orders with ${esc(h.biz)}</a></p>`).join("")}<p style="font-size:13px;color:#79536e">Save this email to find ${one ? "it" : "them"} again anytime. If you didn't ask for this, you can ignore it.</p></div></body></html>`;
+  const look = one ? await lookOf(admin, hits[0].id, hits[0].st) : plainLook(), k = kit(look);
+  const html = k.page(one ? hits[0].biz : "Dream Cake Builder", k.h("Your Cake Orders") + k.p(`Hi ${esc(first)},`) + k.p(`Here ${one ? "is your private page" : "are your private pages"} with your quotes, invoices and payments.`) +
+    hits.map((h) => k.button(h.link, `Open My Orders with ${h.biz}`)).join("") + k.small(`Save this email to find ${one ? "it" : "them"} again anytime. If you didn't ask for this, you can ignore it.`), one ? "Sent with 🎂 Dream Cake Builder" : "", subject);
   const key = env("RESEND_API_KEY"); if (!key) return;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(15000),
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: `${one ? hits[0].biz : "Dream Cake Builder"} <hello@dreamcakebuilder.com>`, to: [email], subject, text, html, reply_to: one ? hits[0].replyTo : undefined, tags: [{ name: "kind", value: "portal-find" }] }) }).catch(() => null);
+    body: JSON.stringify({ from: `${one ? hits[0].biz : "Dream Cake Builder"} <hello@dreamcakebuilder.com>`, to: [email], subject, text, html, reply_to: one ? hits[0].replyTo : undefined, ...(look.logo ? { attachments: [look.logo] } : {}), tags: [{ name: "kind", value: "portal-find" }] }) }).catch(() => null);
   const status = r && r.ok ? "sent" : "failed";
   // one log row per bakery (so each artist's own limits and log see it) plus one all-bakeries row for the log (the limit is the rpc)
   await admin.from("shop_email_log").insert([...hits.map((h) => ({ business_id: h.id, template_key: "portal-find", to_email: email, subject, status })), { business_id: hits[0].id, template_key: "portal-find-all", to_email: email, subject, status }]);
@@ -91,12 +94,14 @@ async function work(slug: string, email: string) {
   const { biz, first, link } = h;
   const subject = `Your cake orders with ${biz}`;
   const text = `Hi ${first},\n\nHere's your private page with all your quotes, invoices and payments from ${biz}:\n\n${link}\n\nSave this email to find it again anytime. If you didn't ask for this, you can ignore it.\n\n${biz}`;
-  const html = `<!doctype html><html><body style="margin:0;background:#fff4ed;padding:24px 12px;font-family:Inter,Arial,sans-serif;color:#4b103d"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #eed3e3;border-radius:16px;padding:24px"><h2 style="margin:0 0 12px">Your cake orders</h2><p>Hi ${esc(first)},</p><p>Here's your private page with all your quotes, invoices and payments from ${esc(biz)}.</p><p style="margin:20px 0"><a href="${esc(link)}" style="background:#c12c7e;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700">Open My Orders</a></p><p style="font-size:13px;color:#79536e">Save this email to find it again anytime. If you didn't ask for this, you can ignore it.</p></div></body></html>`;
+  const look = await lookOf(admin, h.id, h.st), k = kit(look);
+  const html = k.page(biz, k.h("Your Cake Orders") + k.p(`Hi ${esc(first)},`) + k.p(`Here's your private page with all your quotes, invoices and payments from ${esc(biz)}.`) + k.button(link, "Open My Orders") +
+    k.small("Save this email to find it again anytime. If you didn't ask for this, you can ignore it."), "Sent with 🎂 Dream Cake Builder", subject);
   const key = env("RESEND_API_KEY"); if (!key) return;
   const replyTo = h.replyTo;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(15000),
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: `${biz} <hello@dreamcakebuilder.com>`, to: [email], subject, text, html, reply_to: replyTo, tags: [{ name: "kind", value: "portal-find" }] }) }).catch(() => null);
+    body: JSON.stringify({ from: `${biz} <hello@dreamcakebuilder.com>`, to: [email], subject, text, html, reply_to: replyTo, ...(look.logo ? { attachments: [look.logo] } : {}), tags: [{ name: "kind", value: "portal-find" }] }) }).catch(() => null);
   await admin.from("shop_email_log").insert({ business_id: b.id, template_key: "portal-find", to_email: email, subject, status: r && r.ok ? "sent" : "failed" });
 }
 
