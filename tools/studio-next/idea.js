@@ -2,20 +2,23 @@
    Pictures come from the cake-idea function when it is on; until then the artist copies the words into Gemini and adds the picture here.
    Building uses the Studio's own Ask Piper window (cake-from-photo), so nothing about how a cake is built lives here. */
 (()=>{if(window.DCS_VIEWER||document.documentElement.matches('.viewer,.client'))return;
-const $=s=>W.querySelector(s),KEY='dcs-idea',OPEN='dcs-idea-open',JOB='dcs-idea-job',keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}},kept=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/cake-idea';
+const $=s=>W.querySelector(s),KEY='dcs-idea',OPEN='dcs-idea-open',JOB='dcs-idea-job',PLAN='dcs-idea-plan',TIERS='dcs-idea-tiers',FIN='dcs-idea-finish',keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}},kept=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/cake-idea';
 const BAND='AI-GENERATED DESIGN  •  REAL-LIFE RESULTS WILL DIFFER';
 const MSG='Here is an idea for your cake! It is a picture made with AI, so the real cake will look a little different. What do you love, and what would you change?';
 const forGemini=w=>`Make one photorealistic picture of a custom cake that a cake artist could really make by hand.
 
 What the customer said: "${w}"
 
-Design it around what they told you. One to three tiers with clear, simple shapes. Six main decorations at most, each one a simple shape made of fondant, buttercream or sugar. Spell any name exactly as they wrote it, and add no other words, logos or watermarks. No people in the picture.
+Design it around what they told you, with one clear idea from it as the main decoration. ${kept(TIERS)?'Exactly '+kept(TIERS)+(kept(TIERS)==='1'?' tier':' tiers'):'One to three tiers'}, stacked straight, each covered in ${kept(FIN).toLowerCase()||'buttercream or fondant'}. Three to five exact colors. Six kinds of decoration at most, each one something an experienced cake artist can make by hand from fondant, gum paste, buttercream or sugar. Nothing floating, glowing or lifelike. Spell any name exactly as they wrote it, and add no other words, logos or watermarks. No people in the picture.
 
-Show the whole cake from the front, slightly above, on a plain round cake board, in a bright bakery kitchen softly blurred behind. Tall picture, 3:4.`;
+Show the whole cake from the front, slightly above, on a plain round cake board with a little space on every side. Behind and under it is one plain, smooth, empty backdrop in very light warm gray, a touch darker than white frosting. Tall picture, 3:4.`;
+/* the two things Piper always wants to know; the same answers show on the welcome and in The Cake Idea */
+const picks=()=>`<div class="nik"><label>How Many Tiers?<select data-k="${TIERS}"><option value="">Piper Picks</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} ${n>1?'Tiers':'Tier'}</option>`).join('')}</select></label><label>Frosting<select data-k="${FIN}"><option value="">Piper Picks</option><option>Buttercream</option><option>Fondant</option></select></label></div>`;
+const pickSync=w=>w.querySelectorAll('.nik select').forEach(s=>{s.value=kept(s.dataset.k);s.onchange=()=>keep(s.dataset.k,s.value)});
 /* while the welcome or this window is open the page behind stays still, and the first-time tour waits (build.py) */
 const hold=v=>document.documentElement.classList.toggle('ni',v);
-const trap=(w,shut)=>w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')shut();if(e.key==='Tab'){const f=[...w.querySelectorAll('button,textarea,input')].filter(x=>!x.disabled&&x.offsetParent),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-let W=null,pic=null,out=null,ready=false,busy=false,back=null,run=0;
+const trap=(w,shut)=>w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')shut();if(e.key==='Tab'){const f=[...w.querySelectorAll('button,textarea,select,input')].filter(x=>!x.disabled&&x.offsetParent),a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+let W=null,pic=null,plan=null,copied=false,out=null,ready=false,busy=false,back=null,run=0;
 const toast=t=>window.__nx?window.__nx.toast(t):say(t),words=()=>$('#niW').value.trim();
 const say=(t,bad)=>{const m=$('#niMsg');m.textContent=t||'';m.classList.toggle('bad',!!bad)};
 const session=async()=>window.DCBAuth?await DCBAuth.session().catch(()=>null):null;
@@ -24,9 +27,28 @@ async function ask(body){const se=await session();if(!se)throw new Error('Sign i
  if(!r.ok)throw new Error(j.error||'The picture could not be made. Try again in a minute.');return j}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{const a=document.createElement('textarea');a.value=t;W.appendChild(a);a.select();let y=false;try{y=document.execCommand('copy')}catch{}a.remove();toast(y?ok:'Copying is blocked in this browser. Press and hold the words to copy them.')}}
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('That picture could not be opened. Try a JPG or PNG.'));i.src=src});
-/* the copy the customer gets: the artist's own logo (when the Studio has one) and a plain note that it was made with AI */
+/* Our cake mascot, faint and repeated behind the cake like the Studio's own backdrop, on every picture made here (owner, Dec 23).
+   It is drawn only where the plain backdrop is: that is found by walking in from the edges of the picture until the color changes, so nothing lands on the cake.
+   When the backdrop is not plain, the pattern stays near the edges, away from the cake. */
+async function paper(x,im,w,h){const m=await load('/assets/app/mascot-320.webp'),cv=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;return c};
+ const sw=Math.min(420,w),sh=Math.round(sw*h/w),n=sw*sh,s=cv(sw,sh),g=s.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,sw,sh);
+ const d=g.getImageData(0,0,sw,sh),p=d.data,on=new Uint8Array(n),q=new Int32Array(n);let a=0,z=0;
+ const lum=i=>p[i]*.3+p[i+1]*.59+p[i+2]*.11,near=(i,r)=>{const L=lum(i)-r[3];return L<9&&L>-62&&Math.abs(p[i]-p[i+1]-r[0]+r[1])<13&&Math.abs(p[i+2]-p[i+1]-r[2]+r[1])<13};
+ const ref=[];for(let y=0;y<sh;y++){const r=[0,0,0,0];for(let k=1;k<5;k++)for(const e of[k,sw-1-k]){const i=(y*sw+e)*4;r[0]+=p[i]/8;r[1]+=p[i+1]/8;r[2]+=p[i+2]/8;r[3]+=lum(i)/8}ref.push(r)}
+ const add=j=>{if(!on[j]&&near(j*4,ref[j/sw|0])){on[j]=1;q[z++]=j}};for(let i=0;i<sw;i++)add(i);for(let y=0;y<sh;y++){add(y*sw);add(y*sw+sw-1)}
+ while(a<z){const j=q[a++],i=j*4,cx=j%sw,step=k=>{const e=k*4;if(Math.abs(p[e]-p[i])+Math.abs(p[e+1]-p[i+1])+Math.abs(p[e+2]-p[i+2])<13)add(k)};if(cx)step(j-1);if(cx<sw-1)step(j+1);if(j>=sw)step(j-sw);if(j<n-sw)step(j+sw)}
+ let top=0;for(let i=0;i<sw;i++)top+=on[i];const plain=top>sw*.9&&z>n*.25&&z<n*.92;
+ /* white frosting can look just like the backdrop, so nothing between the cake's left and right edge counts as backdrop */
+ for(let y=0;y<sh;y++){let l=-1,r=-1,run=0;for(let i=0;i<sw;i++){run=on[y*sw+i]?0:run+1;if(run>2){if(l<0)l=i-2;r=i}}if(l>=0)on.fill(0,y*sw+l,y*sw+r+1)}
+ for(let j=0;j<n;j++){let v=on[j];const cx=j%sw,cy=j/sw|0;for(let dy=-2;v&&dy<3;dy++)for(let dx=-2;dx<3;dx++){const X=cx+dx,Y=cy+dy;if(X>=0&&X<sw&&Y>=0&&Y<sh&&!on[Y*sw+X]){v=0;break}}p[j*4+3]=v?255:0}
+ const c=cv(w,h),t=c.getContext('2d'),sz=w*.125,ar=m.naturalHeight/m.naturalWidth,gx=sz*1.75,gy=sz*ar*1.55;
+ for(let row=0,y=sz*.35;y<h+sz;row++,y+=gy)for(let X=(row%2?gx/2:0);X<w+sz;X+=gx){t.save();t.translate(X,y);t.rotate(-.18);t.drawImage(m,-sz/2,-sz*ar/2,sz,sz*ar);t.restore()}
+ t.globalCompositeOperation='destination-in';t.imageSmoothingQuality='high';
+ if(plain){g.putImageData(d,0,0);t.drawImage(s,0,0,w,h)}else{t.translate(w/2,h*.52);t.scale(w,h);const r=t.createRadialGradient(0,0,.34,0,0,.56);r.addColorStop(0,'#0000');r.addColorStop(1,'#000');t.fillStyle=r;t.fillRect(-1,-1,2,2)}
+ x.save();x.globalAlpha=.16;x.drawImage(c,0,0);x.restore();return plain}
+/* the copy the customer gets: our mascot pattern on the backdrop, the artist's own logo (when the Studio has one) and a plain note that it was made with AI */
 async function stamp(){const my=++run;out=null;paint();if(!pic)return;const im=await load(pic.url),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;
- const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);if(pic.made)try{pic.plain=await paper(x,im,w,h)}catch{}
  if($('#niStamp').checked){const src=window.__nx&&window.__nx.logo&&window.__nx.logo();
   if(src){try{const l=await load(src),r=w*.085,cx=w-r*1.25,cy=r*1.25,f=r*1.36/Math.max(l.naturalWidth,l.naturalHeight);x.fillStyle='#ffffffd9';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.drawImage(l,cx-l.naturalWidth*f/2,cy-l.naturalHeight*f/2,l.naturalWidth*f,l.naturalHeight*f)}catch{}}
   const b=Math.round(h*.046);x.fillStyle='#221d29d9';x.fillRect(0,h-b,w,b);let s=b*.46;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';do{x.font=`600 ${s}px "Source Sans 3",sans-serif`;s-=.5}while(x.measureText(BAND).width>w*.94&&s>6);x.fillText(BAND,w/2,h-b/2+1)}
@@ -34,36 +56,41 @@ async function stamp(){const my=++run;out=null;paint();if(!pic)return;const im=a
 function paint(){const has=!!pic,sh=has&&out&&navigator.canShare&&navigator.canShare({files:[out]});W.classList.toggle('has',has);
  $('#niMake').hidden=!ready;$('#niMake').textContent=busy?'Making the Picture…':has?'Make Another Picture':'Make the Picture';$('#niMake').disabled=busy;
  $('#niCopy').className=ready?'lk':'bt';$('#niSend').textContent=sh?'Send the Picture':'Save the Picture';$('#niSend').disabled=$('#niBuild').disabled=!out||busy;$('#niText').hidden=!has}
-async function setPic(f){if(!f)return;if(!/^image\//.test(f.type)){say('That is not a picture. Try a JPG or PNG.',1);return}const old=pic;pic={file:f,url:URL.createObjectURL(f)};say('');try{await stamp();if(old)URL.revokeObjectURL(old.url);$('#niNext').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){URL.revokeObjectURL(pic.url);pic=old;say(e.message,1);if(old)stamp().catch(()=>{});else paint()}}
+/* what Piper decided: tiers, frosting, how to make the hard parts, and what to ask the customer */
+const asked=()=>[words(),kept(TIERS),kept(FIN)].join('|');
+function setPlan(p){plan=p||null;keep(PLAN,plan?JSON.stringify(plan):'');const d=$('#niPlan'),li=a=>`<ul>${a.map(t=>`<li>${E(t)}</li>`).join('')}</ul>`;d.hidden=!plan;W.classList.toggle('plan',!!plan);if(!plan)return;
+ d.innerHTML=`<h3>Piper's Plan: ${E(p.title||'Your Cake')}</h3><p class="nif">${[p.tiers?p.tiers+(p.tiers>1?' Tiers':' Tier'):'',p.sizes,p.finish,p.level?p.level+' Skill Level':''].filter(Boolean).map(t=>`<span>${E(t)}</span>`).join('')}</p>${p.how.length?`<h4>How to Make It</h4>${li(p.how)}`:''}${p.guessed.length?`<h4>Ask Your Customer</h4>${li(p.guessed)}`:''}`}
+async function setPic(f,made){if(!f)return;if(!/^image\//.test(f.type)){say('That is not a picture. Try a JPG or PNG.',1);return}const old=pic;pic={file:f,url:URL.createObjectURL(f),made:!!made};say('');try{await stamp();if(old)URL.revokeObjectURL(old.url);if(!made)setPlan(null);$('figure').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){URL.revokeObjectURL(pic.url);pic=old;say(e.message,1);if(old)stamp().catch(()=>{});else paint()}}
 /* id: a picture already started (and paid for) before the page was reloaded */
 async function make(id){if(busy)return;const w=words();if(!id&&w.length<8){say('Type what the customer told you first.',1);$('#niW').focus();return}
- busy=true;paint();say('Gemini is making the picture. It takes about a minute.');
- try{let j={status:'working'},miss=0;if(!id){id=(await ask({action:'create',words:w})).id;keep(JOB,id)}const t0=Date.now();
+ busy=true;paint();say(id?'Getting your picture.':'Piper is designing the cake.');
+ try{let j={status:'working'},miss=0;if(!id){const k=asked(),c=await ask({action:'create',words:w,tiers:+kept(TIERS)||0,finish:kept(FIN)}),p=c.plan;id=c.id;keep(JOB,id);setPlan(p&&Array.isArray(p.how)&&Array.isArray(p.guessed)?{...p,asked:k}:null)}say('Gemini is making the picture. It takes about a minute.');const t0=Date.now();
   /* phones drop the connection when you switch apps, so a few missed checks are fine */
   while(j.status==='working'){if(Date.now()-t0>240000)throw new Error('The picture is taking too long. Try again in a minute.');await new Promise(r=>setTimeout(r,5000));try{j=await ask({action:'poll',id});miss=0}catch(e){if(++miss>3)throw e}}
-  if(!j.image)throw new Error('The picture did not come out. Try again.');const bl=await (await fetch(j.image)).blob();busy=false;await setPic(new File([bl],'cake.jpg',{type:bl.type||'image/jpeg'}))}catch(e){say(e.message,1)}keep(JOB,'');busy=false;paint()}
+  if(!j.image)throw new Error('The picture did not come out. Try again.');const bl=await (await fetch(j.image)).blob();busy=false;await setPic(new File([bl],'cake.jpg',{type:bl.type||'image/jpeg'}),true)}catch(e){say(e.message,1)}keep(JOB,'');busy=false;paint()}
 async function send(){if(!out)return;if(navigator.canShare&&navigator.canShare({files:[out]})){try{await navigator.share({files:[out],text:MSG})}catch(e){if(e.name!=='AbortError')toast('Sharing did not open. Press and hold the picture to save it.')}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=out.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Picture saved. Copy the message to go with it.')}
 /* hand the plain picture (no logo, no note) and the words to Ask Piper, then let her review screen take over */
 function build(){if(!pic)return;if(!window.__nx){say('The Studio is still warming up. Try again in a moment.');return}close();window.__nx.keepFirst(handOver)}
 function handOver(){document.getElementById('aiBtn').click();const f=document.getElementById('aiPhoto'),r=document.getElementById('aiReq'),go=document.getElementById('aiGo');
  try{const d=new DataTransfer();d.items.add(pic.file);f.files=d.files}catch{toast('This browser can not hand the picture over. Add it with Add Cake Photo.');return}
- f.dispatchEvent(new Event('change',{bubbles:true}));r.value=words()?'Build the cake in the picture. What the customer said, for the name and the occasion only: '+words():'';go.click()}
+ f.dispatchEvent(new Event('change',{bubbles:true}));const p=pic.made&&plan;r.value=words()||p?'Build the cake in the picture.'+(p?` It has ${p.tiers||'the same'} tier${p.tiers===1?'':'s'}${p.finish?', covered in '+p.finish.toLowerCase():''}.`:'')+(words()?' What the customer said, for the name and the occasion only: '+words():''):'';go.click()}
 function close(){W.hidden=true;hold(false);keep(OPEN,'');back&&back.focus&&back.focus()}
 function make1(){W=document.createElement('div');W.id='nxIdea';W.hidden=true;W.setAttribute('role','dialog');W.setAttribute('aria-modal','true');W.setAttribute('aria-labelledby','niH');
  W.innerHTML=`<div class="nib"><div class="nih"><h1 id="niH">The Cake Idea</h1><button type="button" class="nix" aria-label="Close">✕</button></div>
-<div class="nig"><section class="ni1"><h2><label for="niW">What Is the Cake For?</label></h2><textarea id="niW" rows="5" maxlength="900" placeholder="My daughter is graduating with a nursing degree and she needs a cake. Her name is Lauren."></textarea><p>You can paste a customer's message. Leave out phone numbers and addresses.</p></section>
+<div class="nig"><section class="ni1"><h2><label for="niW">What Is the Cake For?</label></h2><textarea id="niW" rows="5" maxlength="900" placeholder="My daughter is graduating with a nursing degree and she needs a cake. Her name is Lauren."></textarea><p>You can paste a customer's message. Leave out phone numbers and addresses.</p>${picks()}</section>
 <section class="ni2"><h2>Get the Picture</h2><div class="nir"><button type="button" class="bt" id="niMake" hidden>Make the Picture</button><button type="button" class="bt" id="niCopy">Copy for Gemini</button><label class="lk" id="niAdd">Add a Picture<input type="file" id="niF" accept="image/*"></label></div><p id="niHow">Paste it into Gemini, save the picture you like, then add it here.</p><p id="niMsg" role="status"></p></section>
+<section id="niPlan" hidden></section>
 <figure><img id="niPic" alt="The cake idea"><span>The cake picture shows here</span></figure>
 <section class="ni3" id="niNext"><h2>Then Pick One</h2><div class="nip"><div><h3>Send It</h3><p>They see the idea and tell you what to change.</p><label class="nic"><input type="checkbox" id="niStamp" checked>Add my logo and the AI note</label><button type="button" class="bt" id="niSend" disabled>Send the Picture</button><button type="button" class="lk" id="niText" hidden>Copy a Message</button></div><div><h3>Build It in 3D</h3><p>Piper, our AI helper, rebuilds it here so you get sizes and servings. Carved and sculpted cakes come out simpler.</p><button type="button" class="bt" id="niBuild" disabled>Build It</button></div></div></section></div></div>`;
  document.body.appendChild(W);$('.nix').onclick=close;$('#niMake').onclick=()=>make();$('#niSend').onclick=send;$('#niBuild').onclick=build;$('#niText').onclick=()=>copy(MSG,'Message copied.');
- $('#niCopy').onclick=()=>{const w=words();if(w.length<8){say('Type what the customer told you first.',1);$('#niW').focus();return}say('');copy(forGemini(w),'Copied. Paste it into Gemini.')};
- $('#niF').onchange=e=>{const f=e.target.files[0];e.target.value='';setPic(f)};$('#niStamp').onchange=()=>stamp().catch(()=>{});
- $('#niW').oninput=e=>keep(KEY,e.target.value);$('#niW').value=kept(KEY);
+ $('#niCopy').onclick=()=>{const w=words();if(w.length<8){say('Type what the customer told you first.',1);$('#niW').focus();return}say('');copied=true;copy(plan&&plan.prompt&&plan.asked===asked()?plan.prompt:forGemini(w),'Copied. Paste it into Gemini.')};
+ $('#niF').onchange=e=>{const f=e.target.files[0];e.target.value='';setPic(f,copied)};$('#niStamp').onchange=()=>stamp().catch(()=>{});
+ $('#niW').oninput=e=>keep(KEY,e.target.value);$('#niW').value=kept(KEY);if(kept(JOB))try{const p=JSON.parse(kept(PLAN)||'null');if(p)setPlan(p)}catch{}
  trap(W,close)}
 /* go: Create It was tapped, so the picture starts by itself when pictures are on */
-window.__nxIdea=async(t,f,go)=>{if(!W)make1();back=document.activeElement;W.hidden=false;hold(true);keep(OPEN,'1');if(t!=null){$('#niW').value=t;keep(KEY,t)}if(go&&!busy&&pic){URL.revokeObjectURL(pic.url);pic=out=null;run++}paint();$('.nix').focus();if(f)setPic(f);
- if(!ready){try{ready=!!(await ask({action:'status'})).ready}catch{}if(ready){$('#niHow').textContent='Gemini makes it from their words. You can also use a picture you already have.';paint()}}
+window.__nxIdea=async(t,f,go)=>{if(!W)make1();back=document.activeElement;W.hidden=false;hold(true);keep(OPEN,'1');if(t!=null){$('#niW').value=t;keep(KEY,t)}if(go&&!busy){if(pic)URL.revokeObjectURL(pic.url);pic=out=null;copied=false;setPlan(null);run++}pickSync(W);paint();$('.nix').focus();if(f)setPic(f);
+ if(!ready){try{ready=!!(await ask({action:'status'})).ready}catch{}if(ready){$('#niHow').textContent='Piper turns their words into a cake you can really make, then Gemini paints it. You can also use a picture you already have.';paint()}}
  if(ready&&!busy&&!f){const j=kept(JOB);if(go)make();else if(j&&!pic)make(j)}};
 /* The welcome: what the Studio asks when you come in. It covers the loading screen, so the words can be typed while the cake warms up. */
 const season=()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();
@@ -79,10 +106,10 @@ function bye(){if(!Y)return;Y.remove();Y=null;hold(false)}
 function hi(){if(Y)return;const L=IDEAS(),was=openCake();Y=document.createElement('div');Y.id='nxHi';Y.setAttribute('role','dialog');Y.setAttribute('aria-modal','true');Y.setAttribute('aria-labelledby','nhH');
  Y.innerHTML=`<div class="nib"><div class="nih"><span class="nhl">Dream Cake Builder</span><button type="button" class="lk" id="nhSkip">${was?'Back to My Cake':'Skip'}</button></div>
 <div class="nhg"><section><h1 id="nhH">Is There an Inspiration You'd Like to Create?</h1><p class="nhp"><img src="/assets/friends/piper.svg?v=2" alt="" width="22" height="32"><span>I'm Piper, your AI helper. Tell me about it in a sentence or two.</span></p>
-<textarea id="nhW" rows="2" maxlength="900" aria-labelledby="nhH" placeholder="Who is it for? What do they love? Any colors?"></textarea><p id="nhMsg" role="status"></p><div class="nir"><button type="button" class="bt" id="nhGo">Create It</button><label class="lk">I Have a Picture<input type="file" id="nhF" accept="image/*"></label></div></section>
+<textarea id="nhW" rows="2" maxlength="900" aria-labelledby="nhH" placeholder="Who is it for? What do they love? Any colors?"></textarea>${picks()}<p id="nhMsg" role="status"></p><div class="nir"><button type="button" class="bt" id="nhGo">Create It</button><label class="lk">I Have a Picture<input type="file" id="nhF" accept="image/*"></label></div></section>
 <section><h2>Or Try One of These</h2><div class="nhi">${L.map(([a,b],i)=>`<button type="button" data-i="${i}"><b>${E(a)}</b><span>${E(b)}</span></button>`).join('')}</div></section></div>
 <div class="nhs"><span>Or</span><button type="button" class="lk" data-s="theme">A Theme</button><button type="button" class="lk" data-s="box">Cake Box</button><button type="button" class="lk" data-s="blank">Blank Cake</button></div></div>`;
- document.body.appendChild(Y);hold(true);const y=s=>Y.querySelector(s),t=y('#nhW'),msg=m=>{y('#nhMsg').textContent=m};t.value=kept(KEY);
+ document.body.appendChild(Y);hold(true);pickSync(Y);const y=s=>Y.querySelector(s),t=y('#nhW'),msg=m=>{y('#nhMsg').textContent=m};t.value=kept(KEY);
  t.oninput=()=>{keep(KEY,t.value);msg('')};y('#nhSkip').onclick=bye;trap(Y,bye);
  y('#nhGo').onclick=()=>{const w=t.value.trim();if(w.length<8){msg('Tell me a little about the cake first, or tap an idea.');t.focus();return}bye();window.__nxIdea(w,null,true)};
  y('#nhF').onchange=e=>{const f=e.target.files[0],w=t.value.trim();if(!f)return;bye();window.__nxIdea(w,f)};
