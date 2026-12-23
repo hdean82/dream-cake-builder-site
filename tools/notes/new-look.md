@@ -12,7 +12,7 @@
 
 The owner picked Rosewood (#96505e) and Timeless (Playfair Display 500 for titles, Source Sans 3 for reading) on /looks. home-next.html and assets/home-next/home.css are the whole new home page in that look, private (noindex, no links to it). Edit them by hand.
 
-- Look: near-white page, thin lines instead of boxes, one color used for buttons, the open item and one number. Titles and closing are left-aligned, never centered. No cartoon in the header. Piper is small and always introduced as an AI helper.
+- Look: near-white page, thin lines instead of boxes, rosewood for buttons, the open item and one number, plus the friends' four soft colors in small spots only (owner asked for sweeter colors, Dec 23; last block of home.css, classes pk lv mt yl): icon squares, step numbers, stage labels, plus signs, the line over each plan. Never whole pink sections or candy tiles. Titles and closing are left-aligned, never centered. No cartoon in the header. Piper is small and always introduced as an AI helper.
 - To make it the home page after a yes: keep index.html's title, description, share tags, structured data and site verification; add data-trial and data-acct to the links and load assets/dcb-site.js (signed-in words, Ask Piper) and check that its styles do not clash; bring over the email news form (#launchForm); remove noindex and the _headers lines; make sure old links still land (#how-it-works, #piper, #everything exist).
 - On the old home page but not here: the video, the email news form, the full Switching section, the drag-to-compare picture.
 - Then the other public pages through tools/site-chrome.py, then Orders. Never the Studio or pages an artist's customers see.
