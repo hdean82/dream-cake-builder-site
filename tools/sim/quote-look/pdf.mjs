@@ -8,7 +8,7 @@ let bad=0;const ok=(t,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'FAIL',t,v?'':x
 const d={settings:{biz:'Test Bakery',doc:{},autoDep:false},taxes:[],types:[{id:'c',name:'Round Cake',groups:[{name:'Sizes'},{name:'Cake Flavors'},{name:'Fillings'}]}]};
 const tier=(s,f,g)=>({opts:{Sizes:s,'Cake Flavors':f,Fillings:g}}),ord=(items,x={})=>({kind:'Order',no:7,customer:'Test Client',date:'2027-01-30',items,payments:[],...x});
 const cake={typeId:'c',typeName:'Round Cake',qty:1,price:345,tiers:[tier('8"','Chocolate','Buttercream'),tier('6"','Vanilla','Strawberry'),tier('4"','Fiesta','Buttercream')]};
-const run=(M,o)=>M.orderDoc(o,d,'autoinv',{}),strip=x=>{x=JSON.parse(JSON.stringify(x));delete x.ai;delete x.layout;/* the style names changed Dec 23 */x.items.forEach(i=>delete i.tiers);return x},J=JSON.stringify;
+const run=(M,o)=>M.orderDoc(o,d,'autoinv',{}),strip=x=>{x=JSON.parse(JSON.stringify(x));delete x.ai;delete x.layout;delete x.ink;delete x.valid;/* the styles, Save Ink and "good until" are newer */x.items.forEach(i=>delete i.tiers);return x},J=JSON.stringify;
 const a=run(N,ord([cake]));ok('tiers, top first',J(a.items[0].tiers.map(b=>b.h))===J(['4" Tier','6" Tier','8" Tier']),J(a.items[0]));ok('flavor lines',/Flavor: Fiesta/.test(J(a.items[0].tiers[0])),J(a.items[0].tiers));
 const cases={cake:ord([cake]),plain:ord([{typeName:'Cupcakes',qty:2,price:30,notes:'Pink',opts:{Flavor:'Vanilla'}},{discount:{label:'Friend'},price:-5,qty:1}]),one:ord([{...cake,tiers:[tier('6"','Vanilla','')]}]),pics:ord([cake],{images:['a/b.jpg','data:image/png;base64,AAAA']}),empty:ord([])};
 for(const k in cases)ok('nothing else changed: '+k,J(strip(run(N,cases[k])))===J(strip(run(O,cases[k]))),J([strip(run(N,cases[k])),strip(run(O,cases[k]))]));

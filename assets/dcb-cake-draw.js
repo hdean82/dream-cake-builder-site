@@ -39,7 +39,7 @@ const pick=(L,v)=>L.find(x=>x[0].test(String(v||'').toLowerCase().replace(/[â€™â
  // which part of the cake a list is about, by its name: c the cake, f the filling, '' neither (the same rule as FL and fillOf)
  partOf=n=>/fill/i.test(n)?'f':/frost|icing/i.test(n)?'':/flavou?r/i.test(n)||/^cakes?$/i.test(n)?'c':'';
 // the looks one cake on an order needs: the ones the order keeps come first, then what the artist's lists say today. null when it is all our own guess
-function looks(type,order,it){if(!it||!Array.isArray(it.tiers)||it.tiers.length<2)return null;const out={};let n=0;
+function looks(type,order,it){if(!it||!Array.isArray(it.tiers)||!it.tiers.length)return null;const out={};let n=0;
  for(const tr of it.tiers)for(const[g,v]of Object.entries(tr&&tr.opts||{})){const p=v&&partOf(g);if(!p)continue;const k=nameKey(v);let code=own(order&&order.looks,p+':'+k);
   if(code==null)for(const x of type&&type.groups||[])if(x&&partOf(x.name)===p&&(code=own(x.looks,k)))break;
   if(code&&read(code,p)){(out[p]=out[p]||{})[k]=code;n++}}
@@ -63,7 +63,7 @@ function texture(C,q,area,rnd){const k=C[2],Y=[[.1,.36],[.44,.655],[.735,1]];if(
  if(k==='w')return Y.map(([a,b],i)=>{const A=[],B=[],H=b-a,c=x=>Math.min(b,Math.max(a,x));for(let j=0;j<=24;j++){const u=j/24*.93,t=j/24*9.4+i*2.2,m=a+H*(.5+.3*Math.sin(t)),w=H*(.17+.13*Math.sin(t*.63+1+i));A.push([u,c(m-w)]);B.unshift([Math.min(.93,u+.02),c(m+w)])}return ch(q,A.concat(B),C[3][0])}).join('');
  if(k==='z')return[.1,.32,.54,.76].map((u,i)=>{const A=[],B=[];for(let j=0;j<=12;j++){const v=.1+j*.075,t=j/12*6.28,m=u+.07*Math.sin(t*.9+i*.5),w=.05+.022*Math.sin(t*1.6+i*1.9),c=x=>Math.min(.93,Math.max(0,x));A.push([c(m-w),v]);B.unshift([c(m+w),v])}return ch(q,A.concat(B),C[3][0])}).join('');
  return bits(C,q,LAY,Math.max(6,Math.round(area/{s:36,f:17,g:26,c:46,r:85,b:30}[k])),rnd,1)}
-function draw(T,h,round,lead,looks){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=num.every(x=>x>0),lo=Math.min(...num),hi=Math.max(...num),W=T.map((b,i)=>ok&&hi>lo?30+(num[i]-lo)*Math.min(6.5,34/(hi-lo)):30+i*Math.min(13,34/Math.max(1,n-1))),mw=Math.max(...W),cx=mw/2+3,k=round?.2:0,y0=mw&&round?W[0]*k/2+2:3,vw=mw+6+(lead?20:0),A1=.5,A2=1.98;let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function draw(T,h,round,lead,looks){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=num.every(x=>x>0),lo=Math.min(...num),hi=Math.max(...num),W=T.map((b,i)=>ok&&hi>lo?30+(num[i]-lo)*Math.min(6.5,34/(hi-lo)):n<2?50:30+i*Math.min(13,34/(n-1))),mw=Math.max(...W),cx=mw/2+3,k=round?.2:0,y0=mw&&round?W[0]*k/2+2:3,vw=mw+6+(lead?20:0),A1=.5,A2=1.98;let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  const base=y0+n*h,P=(rx,a,y)=>[n1(cx+rx*Math.cos(a)),n1(y+rx*k*Math.sin(a))];
  let s=''; // no stand or plate (owner, Dec 23)
  for(let i=n-1;i>=0;i--){const rx=W[i]/2,ry=rx*k,t=n1(y0+i*h),b=n1(t+h),E=(f,x,y)=>round?`A${n1(rx)} ${n1(ry)} 0 0 ${f} ${x} ${y}`:`L${x} ${y}`, /* plain lines for square: the PDF maker can't draw a flat curve */
@@ -81,8 +81,9 @@ function draw(T,h,round,lead,looks){const n=T.length,num=T.map(b=>parseFloat(b.h
  const vh=n1(base+mw/2*k+3);return{svg:`<svg class="ckd-p" viewBox="0 0 ${n1(vw)} ${vh}" style="width:${n1(vw/1.4)/10}em;height:${n1(vh/1.4)/10}em" aria-hidden="true">${s}</svg>`,y0,vh,vw}}
 const say=l=>{const k=l.indexOf(': '),a=k>0?l.slice(0,k):'',v=k>0?l.slice(k+2):l;return /^fillings?$/i.test(a)?(/fill|^none$|^no /i.test(v)?v:v+' filling'):l};
 function css(){if(document.getElementById('ckd-css'))return;const e=document.createElement('style');e.id='ckd-css';e.textContent='.ckd{display:flex;gap:.7em;align-items:center;padding:.3em 0 .1em;font-size:14px;line-height:1.35;break-inside:avoid;color:#2f1a2a}.ckd-ln{gap:.4em}.ckd-p{flex:none;display:block}.ckd-t{flex:1;min-width:0}.ckd b{font-weight:600}.ckd span{display:block;color:#6b5566}.ckd-ln .ckd-t{position:relative;align-self:stretch}.ckd-ln .ckd-t>div{position:absolute;left:0;right:0;transform:translateY(-50%);line-height:1.15}.ckd-st .ckd-t>div+div{margin-top:.45em}';document.head.appendChild(e)}
+// one = also draw a cake with a single tier (the PDFs and their preview do; the quote page doesn't).
 // what to draw and say: every tier always gets its own size and flavor (owner likes the detail). fits = short lines beside each tier, else a plain list
-function plan(title,T,looks){if(!T||T.length<2||T.length>8||!T.some(flavorOf))return null;
+function plan(title,T,looks,one){if(!T||T.length<(one?1:2)||T.length>8||!T.some(flavorOf))return null;
  const round=!/square|rectang|sheet|heart|hexagon|octagon|oval|petal|number|letter/i.test(title+' '+T.flatMap(b=>b.l.filter(x=>/^shape: /i.test(x))).join(' ')),size=T.every(b=>/^\d.* Tier$/.test(b.h)),nm=b=>size?b.h.slice(0,-5):b.h+':',rest=b=>{const i=FL(b);return b.l.filter((x,j)=>j!==i).map(say)};
  const R=T.map(b=>({a:flavorOf(b)?nm(b)+' '+flavorOf(b):b.h,r:rest(b)})),fits=R.every(x=>x.a.length<=26&&x.r.join(', ').length<=28),h=R.some(x=>x.r.length)?34:27;return{fits,h,d:draw(T,h,round,fits,looks),rows:R}}
 function html(title,T,esc,looks){const P=plan(title,T,looks);if(!P)return'';css();const{d,h,fits,rows}=P,sp=L=>L.map(x=>`<span>${esc(x)}</span>`).join('');

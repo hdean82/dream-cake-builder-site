@@ -235,10 +235,10 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     return out;
   };
   // Tiers read like the quote page: one tier keeps a single line; more tiers get a heading (4" Tier) and labelled lines, top tier first.
-  const tierLines = (it: any): string[] => {
+  const tierLines = (it: any, one = false): string[] => {
     const ts: any[] = it.tiers || [];
     const sh = shapeOf(it), same = !!sh && ts.every((tr: any) => Object.values(tr.opts || {}).includes(sh));
-    if (ts.length < 2) return ts.flatMap((tr: any) => [Object.values(tr.opts || {}).filter((x) => x && x !== tierSizeOf(tr) && x !== sh).join(" \u00b7 "), ...noteLines(tr.notes)]).filter(Boolean);
+    if (ts.length < 2 && !one) return ts.flatMap((tr: any) => [Object.values(tr.opts || {}).filter((x) => x && x !== tierSizeOf(tr) && x !== sh).join(" \u00b7 "), ...noteLines(tr.notes)]).filter(Boolean);
     const ty = types.find((x: any) => x.id === it.typeId) || {};
     const sg = (ty.groups || []).find((g: any) => !g.hidden && /size/i.test(g.name));
     const out: string[] = [];
@@ -254,12 +254,14 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const tierBlocks = (L: string[]) => { const bl: { h: string; l: string[] }[] = []; for (const l of L) { if (/^(?:.{1,14} Tier|Tier \d+)$/.test(l)) bl.push({ h: l, l: [] }); else if (bl.length) bl[bl.length - 1].l.push(l); } return bl; };
   // the artist's own look for a flavor or filling (Pick the Look), read by the same rule as Orders
   const lookOf = (it: any) => { try { const l = it.discount ? null : (globalThis as any).DCBCake.looks(types.find((x: any) => x.id === it.typeId), o, it); return l ? { looks: l } : {}; } catch { return {}; } };
+  // a cake with one tier gets its cut-open drawing too; cupcakes, cake pops and the like do not (tierable in shop.html)
+  const cakeOnly = (it: any) => { const n = String(it.typeName || it.name || ""); return /cake/i.test(n) && !/cup ?cake|cake ?pop|cake ?jar|mini|cheese ?cake|pan ?cake|cake ?ball|cake ?slice/i.test(n); };
   const items = (o.items || []).flatMap((it: any) => {
     const qty = +it.qty || 1, pr = +it.price || 0, ex = extrasOf(it), exSum = ex.reduce((a, e) => a + e.price, 0);
     const main = {
       name: it.discount ? (it.discount.label || "Discount") : cakeTitle(it),
       lines: it.discount ? [] : it.tiers ? tierLines(it) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
-      tiers: it.discount || !it.tiers ? [] : tierBlocks(tierLines(it)), ...lookOf(it), qty, price: pr,
+      tiers: it.discount || !it.tiers ? [] : tierBlocks(tierLines(it, it.tiers.length === 1 && cakeOnly(it) && !!tierSizeOf(it.tiers[0]))), ...lookOf(it), qty, price: pr,
     };
     if (!ex.length || pr - exSum < -0.004) return [main];
     return [{ ...main, price: Math.round((pr - exSum) * 100) / 100 }, ...ex.map((e) => ({ name: e.name, lines: [] as string[], qty, price: e.price }))];
@@ -272,7 +274,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     date: o.date || "", time: o.time ? t12(o.time) : "", customer: o.customer || "", email: o.email || "", phone: o.phone || "", handoff: o.handoff || "",
     address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
     total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? dep : depNow, depDue: !isQ && depNow > 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
-    payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip",
+    payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
     notes: [Array.isArray(o.allergens) && o.allergens.length ? "ALLERGY & INTOLERANCE ALERT: " + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
     terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
     photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]), ai: ai.length > 0,
