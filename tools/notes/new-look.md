@@ -8,6 +8,8 @@
 - The Studio channel gave /studio-next the same Rosewood and Timeless look. Leave its files alone.
 - When it all opens: set CLOSED to false, give the 44 paused posts new dates she approves, and use the build-up carousels (Work Queue card "Social Posts: Build-Up Series").
 
+- ROSEWOOD IS OUT (owner, Dec 23, "Don't like it"). Four new main colors are on /home-next with a bar at the bottom (data-main and #tryc in home.css and home-next.html, last block). After the pick: move its values to :root, delete the bar, recolor closed.html, tell the Studio channel.
+
 ## NOW: /home-next, Rosewood and Timeless (Dec 23)
 
 The owner picked Rosewood (#96505e) and Timeless (Playfair Display 500 for titles, Source Sans 3 for reading) on /looks. home-next.html and assets/home-next/home.css are the whole new home page in that look, private (noindex, no links to it). Edit them by hand.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-main="Raspberry">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/home-next/home.css?v=3">
+<link rel="stylesheet" href="/assets/home-next/home.css?v=4">
 </head>
 <body>
 <div class="bar"><header class="in"><a class="logo" href="/">Dream Cake Builder</a><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/pricing">Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/account">Sign In</a><a class="B" href="/beta#apply">Start Free Trial</a><details><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></summary><div><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/pricing">Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/account">Sign In</a></div></details></header></div>
@@ -42,8 +42,12 @@
 
 <section class="end"><div><h2>Try It on Your Next Cake</h2><p>Everything is free for 14 days, with no card needed.</p><a class="B" href="/beta#apply">Start Free Trial</a></div><div class="duo" aria-hidden="true"><img src="/assets/friends/3d/dot_rest.webp?v=2" data-k="dot" alt="" width="192" height="388" loading="lazy"><img src="/assets/friends/3d/rosie_rest.webp?v=2" data-k="rosie" alt="" width="248" height="411" loading="lazy"></div></section>
 </main>
+<div id="tryc" role="group" aria-label="Try a main color"><button type="button" aria-pressed="false" style="--x:#c42e68">Raspberry</button><button type="button" aria-pressed="false" style="--x:#6d4bb5">Violet</button><button type="button" aria-pressed="false" style="--x:#17706a">Teal</button><button type="button" aria-pressed="false" style="--x:#2f56a6">Blue</button></div>
 <footer><div class="in"><div><a class="logo" href="/">Dream Cake Builder</a>Made by a cake artist in Mississippi.</div><nav aria-label="Footer"><a href="/studio">Studio</a><a href="/site-templates">Templates</a><a href="/demo">Demo Website</a><a href="/pricing">Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/community">Community</a><a href="/find-orders">Find a Cake I Ordered</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder">TikTok</a></nav><div class="ad">Dream Cake Builder, 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116 &nbsp; <a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> &nbsp; &copy; 2026</div></div></footer>
 <script>
+// Color try-out for the owner: tap a color, or open /home-next#Violet. Goes away after a pick.
+(function(){var b=[].slice.call(document.querySelectorAll('#tryc button'));function set(n){var ok=b.some(function(x){return x.textContent===n});if(!ok)n='Raspberry';document.documentElement.dataset.main=n;b.forEach(function(x){x.setAttribute('aria-pressed',x.textContent===n)})}
+b.forEach(function(x){x.addEventListener('click',function(){set(x.textContent);history.replaceState(null,'','#'+x.textContent)})});set(location.hash.slice(1))})();
 document.querySelectorAll('[role=tablist]').forEach(function(l){
   var t=[].slice.call(l.querySelectorAll('[role=tab]'));
   function pick(n,f){t.forEach(function(b,i){var on=i===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on});if(f)t[n].focus()}
