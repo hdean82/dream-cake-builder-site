@@ -117,6 +117,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <main class="band"><div class="q-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m157" defer></script>
+<script src="assets/dcb-cake-draw.js?v=1" defer></script>
 <script src="assets/dcb-signed.js?v=7" defer></script>
 <script>
 {
@@ -131,10 +132,10 @@ function cakeRows(bl){const name=g=>g.length===1?g[0].h:g.every(b=>/^\d.* Tier$/
  const all=bl.length>1?bl[0].l.filter(x=>bl.every(b=>b.l.includes(x))):[],rows=all.length?[{h:name(bl),l:all}]:[],by=new Map();
  bl.forEach(b=>{const l=b.l.filter(x=>!all.includes(x)),k=l.join("\n");if(all.length&&!l.length)return;if(!by.has(k))by.set(k,{g:[],l});by.get(k).g.push(b)});
  by.forEach(x=>rows.push({h:name(x.g),l:x.l}));return rows}
-function cakeSplit(lines){const loose=[],bl=[];(lines||[]).forEach(l=>{if(TIER_HEAD.test(l))bl.push({h:l,l:[]});else if(bl.length)bl[bl.length-1].l.push(l);else loose.push(l)});return{loose,rows:cakeRows(bl)}}
+function cakeSplit(lines){const loose=[],bl=[];(lines||[]).forEach(l=>{if(TIER_HEAD.test(l))bl.push({h:l,l:[]});else if(bl.length)bl[bl.length-1].l.push(l);else loose.push(l)});return{loose,bl,rows:cakeRows(bl)}}
 function cakeLines(lines){const c=cakeSplit(lines);return[...c.loose,...c.rows.flatMap(r=>[r.h,...r.l])]}
-function docLinesHtml(lines){const{loose,rows}=cakeSplit(lines);
- return loose.map(l=>`<div class="note">${esc(l)}</div>`).join("")+(rows.length?`<div class="tiergrid">${rows.map(b=>`<div class="tierb"><b>${esc(b.h)}</b><div>${b.l.map(l=>{const k=l.indexOf(": ");return k>0?`<div><span>${esc(l.slice(0,k))}</span>${esc(l.slice(k+2))}</div>`:`<div>${esc(l)}</div>`}).join("")}</div></div>`).join("")}</div>`:"")}
+function docLinesHtml(lines,title){const{loose,bl,rows}=cakeSplit(lines);let pic="";try{pic=window.DCBCake?DCBCake.html(title||"",bl,esc):""}catch(e){} /* the cut-open cake (assets/dcb-cake-draw.js); without it, plain rows */
+ return loose.map(l=>`<div class="note">${esc(l)}</div>`).join("")+(pic||(rows.length?`<div class="tiergrid">${rows.map(b=>`<div class="tierb"><b>${esc(b.h)}</b><div>${b.l.map(l=>{const k=l.indexOf(": ");return k>0?`<div><span>${esc(l.slice(0,k))}</span>${esc(l.slice(k+2))}</div>`:`<div>${esc(l)}</div>`}).join("")}</div></div>`).join("")}</div>`:""))}
 // Artist-written text with simple styling (bold, italic, underline, lists, links). Anything else is removed.
 function richClean(html){const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');
  const walk=n=>{let out='';n.childNodes.forEach(c=>{if(c.nodeType===3){out+=esc(c.textContent).replace(/\n/g,'<br>');return}if(c.nodeType!==1)return;const t=c.tagName,inner=walk(c);
@@ -220,7 +221,7 @@ function drawDoc(){const d=Q.doc,st=Q.status,isQ=d.kind==='quote',over=TRACK[d.s
   ${(d.allergens||[]).length?`<div class="dwarn"><b>⚠ Allergy & Intolerance Alert</b><div>${d.allergens.map(esc).join(', ')}</div></div>`:''}
   ${d.design&&(d.images||[])[0]&&urls[d.images[0]]?`<div class="proof"><div class="proofh"><span class="lbl" style="margin:0">Your Cake Design</span><span class="note">${esc([/^untitled/i.test(d.design.name||'')?'':d.design.name,d.design.servings?'Serves '+d.design.servings:''].filter(Boolean).join(' · '))}</span></div><img src="${esc(urls[d.images[0]])}" alt="Your cake design" onerror="proofGone(this)"><p class="note" style="margin:6px 0 0">${isQ?'Check the colors, decorations, writing and sizes. Approving this quote approves this design too. Want something changed? Use “Ask for Design Changes” below. '+(aiPic(d,d.images[0])?AI_NOTE:'This is a design preview to show the idea; your handmade cake may vary slightly in color and detail.'):aiPic(d,d.images[0])?AI_NOTE:'This is a design preview to show the idea, not a photo of the finished cake. Your handmade cake may vary slightly in color and detail.'}</p>${Array.isArray(d.design.words)&&d.design.words.length?`<div class="dwords"><b>${isQ||Q.new_design?'Check the Spelling':'Words on Your Cake'}</b>${d.design.words.slice(0,12).map(w=>`<div><span>${esc(w&&w[0])}</span> “${esc(w&&w[1])}”</div>`).join('')}</div>`:''}</div>`:''}
   <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>
-   ${(d.items||[]).map(it=>{const L=it.lines||[],tb=L.some(l=>TIER_HEAD.test(l));return `<tr${tb?' class="hasdl"':''}><td><b>${esc(it.title)}</b>${tb?'':docLinesHtml(L)}</td><td class="n">${esc(it.qty)}</td><td class="n">${esc(it.price)}</td><td class="n">${esc(it.total)}</td></tr>${tb?`<tr class="dl"><td colspan="4">${docLinesHtml(L)}</td></tr>`:''}`}).join('')}
+   ${(d.items||[]).map(it=>{const L=it.lines||[],tb=L.some(l=>TIER_HEAD.test(l));return `<tr${tb?' class="hasdl"':''}><td><b>${esc(it.title)}</b>${tb?'':docLinesHtml(L)}</td><td class="n">${esc(it.qty)}</td><td class="n">${esc(it.price)}</td><td class="n">${esc(it.total)}</td></tr>${tb?`<tr class="dl"><td colspan="4">${docLinesHtml(L,it.title)}</td></tr>`:''}`}).join('')}
   </tbody></table>
   <div class="dtot"><div class="kv"><span>Subtotal</span><span>${esc(d.sub)}</span></div>${d.tax?`<div class="kv"><span>Tax</span><span>${esc(d.tax)}</span></div>`:''}${d.fee?`<div class="kv"><span>Delivery</span><span>${esc(d.fee)}</span></div>`:''}
    <div class="kv tot"><span>Total</span><span>${esc(d.total)}</span></div>${(Array.isArray(d.moves)?d.moves:d.paid?[['Paid',d.paid]]:[]).map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
@@ -399,7 +400,7 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
 }
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
-<link rel="stylesheet" href="assets/dcb-quote.css?v=2">
+<link rel="stylesheet" href="assets/dcb-quote.css?v=3">
 <script>/* Tap a photo on the invoice or quote to see it big (owner, Dec 21: "The ability to enlarge photos on the invoice"). Tap the big photo for full size, tap outside, ✕ or Escape to close. */(function(){let box=null;const close=()=>{if(box){box.remove();box=null;document.documentElement.style.overflow=''}};document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.doc .dpics img,.doc .proof>img');if(!im||box)return;const src=im.currentSrc||im.src;if(!src||!/^(https?:|data:image\/|blob:)/.test(src)||/^data:image\/svg/.test(src))return; /* an svg is the loading placeholder, not a photo */e.preventDefault();box=document.createElement('div');box.className='dzoom';box.setAttribute('role','dialog');box.setAttribute('aria-label','Photo');const big=document.createElement('img');big.src=src;big.alt=im.alt||'Photo';const x=document.createElement('button');x.type='button';x.className='dzx';x.textContent='✕ Close';box.append(x,big);box.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===big){box.classList.toggle('big');return}close()});document.documentElement.style.overflow='hidden';document.body.appendChild(box);x.focus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){e.stopPropagation();close()}},true)})()</script>
 </body>
 </html>

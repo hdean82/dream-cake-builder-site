@@ -22,6 +22,7 @@ html:root{color-scheme:only light!important}
 .custpage td:first-child,.custpage th:first-child{padding-left:0}.custpage td:last-child,.custpage th:last-child{padding-right:0}
 .custpage tr.hasdl td{border-bottom:0!important;padding-bottom:2px}
 .custpage .tiergrid{background:none!important;border:0!important;border-left:2px solid var(--acc)!important;border-radius:0!important;padding:0 0 0 14px}
+.custpage .ckd{font-size:15.5px}
 .custpage .tierb{font-size:15.5px!important;padding:7px 0}.custpage .tierb:first-child{padding-top:2px}.custpage .tierb:last-child{padding-bottom:2px}.custpage .tierb+.tierb{border-top:1px solid var(--line)!important}
 .custpage .tierb b{font-size:16px!important;min-width:130px;color:var(--ink)!important}
 .custpage .dtot{max-width:340px;font-size:17px}.custpage .kv{padding:6px 0}
@@ -86,7 +87,7 @@ html:root{color-scheme:only light!important}
 .custpage #sigType input{border:1px solid #cfc8da!important;border-radius:6px!important;font-size:17px!important;min-height:48px}
 .custpage .msg{font-size:16px}.custpage ::placeholder{color:#746e7d!important;opacity:1}.custpage .docbtns .btn{margin:0!important}.custpage .codebox .lk{min-height:44px}.custpage .site-foot :is(a,span){font-size:15px!important}
 .custpage .dthanks{text-align:left}
-@media print{.custpage{font-size:11pt!important}.custpage .q-wrap{max-width:none;padding:0}.custpage main{padding:0!important}.custpage .dbrand{font-size:20pt!important}
+@media print{.custpage{font-size:11pt!important}.custpage .ckd{font-size:10.5pt}.custpage .q-wrap{max-width:none;padding:0}.custpage main{padding:0!important}.custpage .dbrand{font-size:20pt!important}
 .custpage :is(td,.kv,.rich,.pre,.dsec){font-size:10.5pt!important}.custpage :is(.note,.lbl,th,.tierb,.tierb b,.stag,.srow small){font-size:9.5pt!important}.custpage td{padding:7px 4px}
 .custpage :is(.dpicw>.lbl,.doc>.lbl,#schedBox .lbl,.proofh .lbl,.dsec h4){font-size:14pt!important;margin-top:14px!important}.custpage .dmeta b{font-size:11pt}.custpage .dmeta{padding:10px 0!important;margin-bottom:10px!important}
 .custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,170px)}.custpage .dpicw,.custpage .proof,.custpage .dtot{break-inside:avoid}.custpage .proof img{max-height:230px}
