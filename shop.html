@@ -7422,7 +7422,7 @@ function nbWho(fix){const f=NB.f;return `<fieldset class="nbset"><legend>Do You 
  <div class="nbg2">${nbIn("first","First Name",'maxlength="60" autocomplete="given-name"')}${nbIn("last","Last Name",'maxlength="60" autocomplete="family-name"')}</div>
  ${nbIn("bakery","Bakery Name",'maxlength="120" autocomplete="organization"')}${nbIn("cell","Your Cell Number",'type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="(555) 555-0100"')}
  ${f.kind==="sole"?`<p class="nbn">You will get one text there. Reply YES to prove it is you.</p>`:""}${nbIn("address","Address",'maxlength="200" autocomplete="street-address" placeholder="Street, city, state and ZIP"')}
- ${nbErr()}${fix?nbGo("nbAgain","Send It Again"):nbGo("nbNext","Next: Pick Your Number")}`}
+ ${fix?nbR("New Review",money(NB.row.retry_cents/100),"The phone companies charge for each try"):""}${nbErr()}${fix?nbGo("nbAgain",`Pay ${money(NB.row.retry_cents/100)} and Send Again`)+`<p class="nbn">If they say no again, another try costs the same. Your ${nbUsd(NB.row.month_cents)} a month does not change.</p>`:nbGo("nbNext","Next: Pick Your Number")}`}
 function nbWait(r){const n={code:1,review:2,texts:3}[r.state],old=r.state==="code"&&new Date(r.code_until)<=new Date(),L=[["Paid",nbDay(r.paid_at)],...(r.kind==="sole"?[["Reply YES to the Text on Your Cell",r.state!=="code"?"Done":old?"The 24 hours ran out. Send it again":`Sent to ${nbTel(r.cell)}. You have 24 hours`,1]]:[]),["Bakery Checked",n>2?"Done":"We will email you",2],["Texts Approved","Can take days or longer",3],["Turn On Texts","You decide when",4]];
  return `${nbBar(4)}<h1>Almost There</h1><p><b>${nbTel(r.number)}</b> is yours. Texts turn on after it is approved.</p><ol class="nbtl">${L.map(([t,s,i])=>`<li class="nbr"><span class="nbtm ${!i||i<n?"d":i===n?"w":""}" aria-hidden="true">${!i||i<n?"✓":""}</span><div><b>${t}</b><small>${s}</small></div></li>`).join("")}</ol>${nbErr()}${r.state==="code"?nbGo("nbResend","Send the Text Again",1):""}<p class="nbn">Keep working. Your orders and emails are not affected.</p>${nbStop()}`}
 const nbStop=()=>`<p class="nbn"><button type="button" class="linkbtn" data-a="nbAsk">Cancel This Number</button></p>`;
@@ -7441,9 +7441,9 @@ function nbBody(){const r=NB.row,f=NB.f,s=r.state,used=`${tlUsed()} of ${r.month
    ${nbErr()}${nbGo("nbNext","Next: Check and Pay")}<p class="nbn">If someone takes it before you finish, you pick another one. You are not charged for the lost one.</p>`;
   const due=money((r.setup_cents+r.month_cents)/100);
   return `${nbBar(3)}<h1>Check and Pay</h1>${nbR("Your Number",nbTel(f.number))}${nbR("Bakery",esc(f.bakery),`${esc(f.first)} ${esc(f.last)}, ${f.kind==="sole"?"sole owner":"with an EIN"}`)}${nbR("Setup, One Time",money(r.setup_cents/100))}${nbR("First Month",mo)}${nbR("<b>Due Today</b>",due)}
-   <label class="nbok"><input type="checkbox" id="nbAgree"${f.agree?" checked":""}><span class="notc">My information is true, and I will only text customers who said yes.</span></label>${nbErr()}${nbGo("nbPay",`Pay ${due}`)}<p class="nbn">Cancel anytime. We hold your number for 30 days, and you can take it with you.</p><p class="nbn">The ${nbUsd(r.setup_cents)} pays for the review, so it is not returned once we send it in. You pay on Stripe's safe page. In practice mode this button charges nothing.</p>`}
+   <label class="nbok"><input type="checkbox" id="nbAgree"${f.agree?" checked":""}><span class="notc">My information is true, and I will only text customers who said yes.</span></label>${nbErr()}${nbGo("nbPay",`Pay ${due}`)}<p class="nbn">Cancel anytime. We hold your number for 30 days, and you can take it with you.</p><p class="nbn">The ${nbUsd(r.setup_cents)} pays for the review, so it is not returned once we send it in. If they say no, you can fix it and try again for ${nbUsd(r.retry_cents)}. You pay on Stripe's safe page. In practice mode this button charges nothing.</p>`}
  if(s==="code"||s==="review"||s==="texts")return nbWait(r);
- if(s==="fix")return `<h1>One Thing to Fix</h1><p>The phone companies said no this time. <b>${esc(r.reason||"Something did not match.")}</b> Check every line below, then send it again. You keep <b>${nbTel(r.number)}</b>.</p>${nbWho(1)}${nbStop()}`;
+ if(s==="fix")return `<h1>One Thing to Fix</h1><p>The phone companies said no this time. <b>${esc(r.reason||"Something did not match.")}</b> Check every line below before you pay to send it again. You keep <b>${nbTel(r.number)}</b>.</p>${nbWho(1)}${nbStop()}`;
  if(s==="ready")return `<h1>Your Number Is Ready</h1><p>The phone companies approved <b>${nbTel(r.number)}</b>. Nothing sends until you turn it on.</p>${nbR("Order Form","Adds the Box","Text Me About My Order, unchecked")}${nbR("Your First Name in Texts",esc((S.settings.txt||{}).name||r.first||""))}${nbR("Texts Used This Month",used)}${nbR("Next Payment",mo,nbDay(r.paid_until))}${nbErr()}${nbGo("nbOn","Turn On Texts")}${nbGo("nbHome","Not Yet",1)}<p class="nbn">Turn texts off or cancel the number here anytime.</p>${nbStop()}`;
  const on=nbLineOn(),state=nbR("Texts",on?"On":"Off",on?"The box is on your order form":"The box is off your order form too")+nbR("Texts Used This Month",used),sw=on?nbGo("nbOff","Turn Off Texts",1):nbGo("nbOn","Turn On Texts");
  if(s==="live")return `<h1>${nbTel(r.number)}</h1><p>Your bakery's own number.</p>${state}${nbR("Next Payment",mo,nbDay(r.paid_until))}${nbErr()}${sw}<p class="nbn">The number stays yours while texts are off, so the ${nbUsd(r.month_cents)} a month goes on. To stop paying, cancel it.</p>${nbStop()}`;
@@ -7472,7 +7472,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  else if(a==="nbNext"){if(NB.step===1&&!nbCheck())return;if(NB.step===2&&!NB.f.number){nbBad(NB.list?"Pick a number first.":"Type an area code, then tap Show Numbers.",NB.list?"":"nb-area");return}NB.err="";NB.step++;if(NB.step===2&&!NB.area)NB.area=tlPh(NB.f.cell).slice(2,5);nbShow();if(NB.step===2&&!NB.list)document.querySelector("[data-a=nbList]").click()}
  else if(a==="nbList"){const r=await nbCall(b,"numbers",{area:NB.area});if(!r)return;NB.list=r;if(!r.some(x=>x.number===NB.f.number))NB.f.number="";if(NB_OPEN&&NB.step===2)render()}
  else if(a==="nbPay"){if(!NB.f.agree){nbBad("Check the box first.","nbAgree");return}if(await nbAct(b,"pay",NB.f))toast("Practice payment done. Nothing was charged");NB.list=null}
- else if(a==="nbAgain"){if(nbCheck()&&await nbAct(b,"resubmit",NB.f))toast("Sent again")}
+ else if(a==="nbAgain"){if(nbCheck()&&await nbAct(b,"resubmit",{...NB.f,retry:NB.row.retry_cents}))toast("Practice payment done. Sent again")}
  else if(a==="nbResend"){if(await nbAct(b,"resend"))toast("Practice text sent again")}
  else if(a==="nbOn"){const n=NB.row.first||"";if(await nbAct(b,"on")){if(n&&!tlSet().name){tlSet().name=n;save();render()}toast("Texts are on, in practice mode")}}
  else if(a==="nbOff"){if(await nbAct(b,"off"))toast("Texts are off")}
@@ -10273,7 +10273,7 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 .ppi{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
-<link rel="stylesheet" href="assets/dcb-orders.css?v=13" media="screen">
+<link rel="stylesheet" href="assets/dcb-orders.css?v=14" media="screen">
 <link rel="stylesheet" href="assets/dcb-docs.css?v=2">
 <script src="assets/friend-fx.js?v=fx6" defer></script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>
