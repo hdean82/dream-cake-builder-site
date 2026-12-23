@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
     const cc = cleanCard(p?.card);
     if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, logoImg), content_type: "application/pdf" });
     const dd = cleanDoc(p?.doc);
-    if (dd) extra.push({ filename: `${dd.title}${dd.no ? " #" + dd.no : ""}.pdf`, content: await docPdf(dd, brand?.btn || accent, logoImg), content_type: "application/pdf" });
+    if (dd) extra.push({ filename: `${dd.title}${dd.no ? " #" + dd.no : ""}.pdf`, content: await docPdf(dd, accent !== "#c12c7e" ? accent : brand?.btn || accent, logoImg), content_type: "application/pdf" });
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
     if (replyTo) mail.reply_to = replyTo;
     if ((p?.copy === true || b.bcc_me) && replyTo && replyTo.toLowerCase() !== to) mail.bcc = [replyTo];
