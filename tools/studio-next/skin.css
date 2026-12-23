@@ -116,7 +116,8 @@ html.nx.nx.nx body .tourring{border-color:#6d4bb5!important}
 /* full screen: only the cake and a way back */
 #nx #nxFullX{display:none;position:fixed;z-index:8;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
 html.nxfull #nx #nxFullX{display:inline-grid}
-html.nxfull #nx>*:not(#nxFullX),html.nx.nx.nx.nxfull body aside.left,html.nxfull body .refcard{display:none!important}
+#nx #nxFullN{display:none;z-index:8}html.nxfull #nx #nxFullN{display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);width:min(92vw,1120px);margin:0;text-align:center;font-size:12.5px;line-height:1.4;color:#4b4453;pointer-events:none}
+html.nxfull #nx>*:not(#nxFullX):not(#nxFullN),html.nx.nx.nx.nxfull body aside.left,html.nxfull body .refcard{display:none!important}
 html.nx.nxfull.nx.nx.nx.nx body main{inset:0!important}
 /* phone */
 html.nxph #nxTop{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0 20px}
