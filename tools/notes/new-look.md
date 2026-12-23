@@ -1,12 +1,20 @@
 # New Look
 
+## Start here in a new chat (Dec 23)
+
+- The site is closed to everyone but the owner (closed.md). She sees every page once signed in; signed-out checks of closed pages land on the front page, so test locally or on /home-next with her looking.
+- Waiting on the owner: a yes or changes on /home-next. She has not said either yet.
+- She asked on Dec 23 to work in Piper and her friends. On closed.html they stand on a thin line and each pipes her own frosting once, then hops on it. Copy that block (.crew and its script) rather than making a big mascot; the big 3D mascot on the home page was turned down before.
+- The Studio channel gave /studio-next the same Rosewood and Timeless look. Leave its files alone.
+- When it all opens: set CLOSED to false, give the 44 paused posts new dates she approves, and use the build-up carousels (Work Queue card "Social Posts: Build-Up Series").
+
 ## NOW: /home-next, Rosewood and Timeless (Dec 23)
 
 The owner picked Rosewood (#96505e) and Timeless (Playfair Display 500 for titles, Source Sans 3 for reading) on /looks. home-next.html and assets/home-next/home.css are the whole new home page in that look, private (noindex, no links to it). Edit them by hand.
 
 - Look: near-white page, thin lines instead of boxes, one color used for buttons, the open item and one number. No cartoon in the header. Piper is small and always introduced as an AI helper.
 - To make it the home page after a yes: keep index.html's title, description, share tags, structured data and site verification; add data-trial and data-acct to the links and load assets/dcb-site.js (signed-in words, Ask Piper) and check that its styles do not clash; bring over the email news form (#launchForm); remove noindex and the _headers lines; make sure old links still land (#how-it-works, #piper, #everything exist).
-- On the old home page but not here: the video, the email news form, the full Switching section, Piper's friends, the drag-to-compare picture.
+- On the old home page but not here: the video, the email news form, the full Switching section, Piper's friends (now wanted, see above), the drag-to-compare picture.
 - Then the other public pages through tools/site-chrome.py, then Orders. Never the Studio or pages an artist's customers see.
 
 # The first try (REJECTED by the owner, Dec 23; switched off)
