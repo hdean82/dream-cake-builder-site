@@ -1,6 +1,7 @@
 // Texts from a bakery's own number (Texting First, Dec 23). OFF for everyone until public.shop_text_lines says 'on'; while its test switch is true nothing leaves.
 //  POST {action:"send", kind, order, o}   the artist (signed in): quote | way | delivered, for one order
 //  POST {action:"reply", phone, body, customer, who}   the artist answers in Messages
+//  POST {action:"practice", phone, body}   practice mode only: the artist answers as the customer
 //  POST {action:"sweep"}                  every 10 minutes (x-cron-secret): reminders, waiting quote texts, "no answer yet" alerts
 //  POST /in and /status                   Twilio only, checked by its signature: customers' texts, STOP, YES, photos; delivery results
 // Every text passes one gate in the database (shop_text_claim): line on, they said yes, under the month's limit, never twice.
@@ -177,6 +178,13 @@ Deno.serve(async (req) => {
     const b = biz.data.id as string, now = localNow(biz.data.timezone || "America/Chicago");
     const SAY: Record<string, string> = { off: "Texting isn't on yet", phone: "Their phone number doesn't look right", stop: "They stopped texts. Use email or a call.", consent: "They haven't said yes to texts", limit: "You reached this month's text limit", failed: "The text didn't go through", hours: "Texts go out from 9 AM to 8 PM", link: "Share the quote first, then try again", later: "Texting is busy. It will try again in 10 minutes." };
     const answer = (r: any) => out(200, r.ok ? r : { ...r, error: SAY[r.why] || "" });
+    // Practice mode only: the artist plays the customer, so YES, STOP and questions can be tried without a real phone.
+    if (p.action === "practice") {
+      const l = (await admin.from("shop_text_lines").select("number,status,test").eq("business_id", b).maybeSingle()).data, ph = T.phone(p.phone), body = str(p.body, 1000);
+      if (!l || l.status !== "on" || l.test !== true || !l.number) return out(403, { ok: false, error: "This only works in practice mode" });
+      if (!ph || !body) return out(400, { ok: false, error: "Write a message first" });
+      await incoming(new URLSearchParams({ From: ph, To: l.number, Body: body, MessageSid: "PR" + crypto.randomUUID() })); return out(200, { ok: true });
+    }
     if (p.action === "reply") {
       const body = str(p.body, 1000), id = str(p.id, 64), ph = T.phone(p.phone); if (!body || !ph || id.length < 8) return out(400, { ok: false, error: "Write a message first" });
       const d = await book(b), r = (await admin.rpc("shop_text_claim", { p_business: b, p_phone: ph, p_kind: "reply", p_dedupe: "reply:" + id, p_body: body, p_order: null, p_customer: str(p.customer, 64) || null, p_who: str(p.who, 160), p_limit: T.limit(d?.settings?.txt) })).data as any;
