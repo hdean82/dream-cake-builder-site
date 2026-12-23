@@ -34,7 +34,7 @@ function boardTrimMesh(D,R,Z,bh){const B=D.boardTrim;if(!B||!BOARD_TRIMS[B.style
  const y0=bh/2,L=[],put=(g,u)=>{const[x,z,nx,nz]=at(u);g.rotateY(Math.atan2(nx,nz));g.translate(x,y0,z);L.push(g)},each=(step,f)=>{const n=Math.max(12,Math.round(PL/step));for(let i=0;i<n;i++)put(f(PL/n),i/n)};
  if(B.style==='pearls')each(bh*.62,w=>new T.SphereGeometry(w/2*1.01,14,10));
  else if(B.style==='gems')each(bh*.62,w=>{const g=new T.IcosahedronGeometry(w*.5,0).toNonIndexed();g.scale(1,1,.55);g.computeVertexNormals();return g});
- else if(B.style==='flowers')each(bh*1.12,w=>{const r=w*.47,a=[];for(let k=0;k<10;k++){const t=k/10*2*PI,s=new T.SphereGeometry(r*.26,8,6);s.scale(1,1,.7);s.translate(Math.cos(t)*r*.74,Math.sin(t)*r*.74,.03);a.push(s)}const d=new T.CylinderGeometry(r*.72,r*.78,.05,20);d.rotateX(PI/2);a.push(d);const m=new T.IcosahedronGeometry(r*.46,1).toNonIndexed();m.scale(1,1,.7);m.computeVertexNormals();m.translate(0,0,.06);a.push(m);return mg(a)});
+ else if(B.style==='flowers')each(bh*1.12,w=>jewelFlower(w));
  else if(B.style==='ribbon')L.push(sweepBand(at,PL,y0,bh*.72));
  else{const N=Math.round(PL*16),g=sweep(u=>{const[x,z]=at(u);return new V3(x,y0,z)},u=>{const[, ,nx,nz]=at(u);return new V3(nx,0,nz)},N,10,(u,a)=>{const k=bh*.26*(1+.2*Math.cos(3*a-u*PL*9));return[k,k]});L.push(g)}
  const m=new T.Mesh(mg(L),mat);m.castShadow=m.receiveShadow=true;return m}
