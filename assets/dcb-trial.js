@@ -1,10 +1,11 @@
 /* Dream Cake Studio door (Dec 17, 2026): the old 15-minute preview is gone. The Studio is part of the 14 days free.
    Signed out: asks them to start their 14 days or sign in. Signed in with no plan and no free days left: asks them to pick a plan.
    Orders loads this too: there it asks for the Orders plan or higher, and leaves signing in to the app itself.
-   Not limited: active artists, team devices, and the customer review and demo views (view=1, ?review=, or inside a frame). */
+   Not limited: active artists, team devices, and the customer review and demo views (view=1, ?review=, or inside a frame),
+   and a bakery's customer designing from an order form (attach=1 with the shop): it is not their trial to start. */
 (() => {
   const q = new URLSearchParams(location.search);
-  if (q.get('view') === '1' || q.has('review') || window.DCS_VIEWER || window.top !== window) return;
+  if (q.get('view') === '1' || q.has('review') || (q.get('attach') === '1' && q.get('shop') && /^\/studio/.test(location.pathname)) || window.DCS_VIEWER || window.top !== window) return;
   if (/(?:^|; )dcb_team(?:_ui)?=/.test(document.cookie)) return;
   const ORDERS = /^\/(shop|calendar)(\.html)?\/?$/i.test(location.pathname), NEED = ORDERS ? 2 : 1;
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token') || 'null'); return !!(s && (s.access_token || s.refresh_token)); } catch (e) { return false; } };

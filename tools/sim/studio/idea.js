@@ -1,4 +1,4 @@
-// Create It > picture > Piper's build, with stand-ins for the paid functions (no money spent): HTML=<path>/studio-next.html node idea.js 390 844 (QUOTE=1 ends at the quote, HAND=<file> keeps what Orders gets)
+// Create It > picture > Piper's build, with stand-ins for the paid functions (no money spent): HTML=<path>/studio.html node idea.js 390 844 (QUOTE=1 ends at the quote, HAND=<file> keeps what Orders gets)
 const L=require('./lib'),fs=require('fs'),path=require('path');const [W,H]=[+process.argv[2],+process.argv[3]];let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'BAD ',n,v?'':JSON.stringify(x))};
 (async()=>{const stop=setTimeout(()=>{console.log('STOPPED, too slow');process.exit(1)},170000);
 const jpg='data:image/jpeg;base64,'+fs.readFileSync(path.join(__dirname,'../../../',process.env.PIC||'assets/home/cakes/'+fs.readdirSync(path.join(__dirname,'../../../assets/home/cakes')).find(f=>/\.jpg$/.test(f)))).toString('base64');

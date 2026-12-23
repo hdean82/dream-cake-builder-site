@@ -1,4 +1,4 @@
-// The new Studio screens (studio-next.html): HTML=<path>/studio-next.html node next.js 390 844 steps|pieces|menu
+// The new Studio screens (studio.html): HTML=<path>/studio.html node next.js 390 844 steps|pieces|menu
 const L=require('./lib'),{find}=require('./common');const [W,H,part]=[+process.argv[2],+process.argv[3],process.argv[4]],touch=W<=820;
 (async()=>{L.mock=async(c,p)=>p.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.3}));
 const {b,p}=await L.open(W,H,{touch,look:part==='look',q:part==='view'?'?view=1':''});p.setDefaultTimeout(20000);const w=ms=>p.waitForTimeout(ms),ev=(f,a)=>p.evaluate(f,a),D=()=>ev(()=>JSON.parse(JSON.stringify(__t.design)));let bad=0;const stop=setTimeout(()=>{console.log('STOPPED, too slow');b.close().finally(()=>process.exit(1))},+process.env.LIMIT||240000);

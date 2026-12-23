@@ -58,6 +58,9 @@ def _guards():
     import json
     for x in json.loads((root / 'assets/help.json').read_text(encoding='utf8'))['items']:
         if not isinstance(x.get('kw', []), list): bad.append(f"help.json: kw of {x.get('id')} must be a list, or Piper stops answering")
+    # Dec 23: /studio is built from studio-old.html and tools/studio-next; a hand edit or a forgotten build stops here.
+    r = subprocess.run([sys.executable, str(root / 'tools/studio-next/build.py'), '--check'], capture_output=True, text=True)
+    if r.returncode: bad.append('studio.html: run python3 tools/studio-next/build.py (never edit studio.html by hand)')
     # Round 49 and the two-device merge: the math and merge tests.
     if shutil.which('node'):
         for n in ('books.js', 'merge-random.js', 'allergy.js', 'social.js','studio-find.js','schedule.js'):

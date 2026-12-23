@@ -1,4 +1,4 @@
-// Every effect is one tap from Frosting, and Piper's own pieces can be marbled. HTML=<path>/studio-next.html node effects.js 390 844
+// Every effect is one tap from Frosting, and Piper's own pieces can be marbled. HTML=<path>/studio.html node effects.js 390 844
 const L=require('./lib');const [W,H]=[+process.argv[2],+process.argv[3]],ph=W<=820;let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'BAD ',n,v?'':JSON.stringify(x))};
 (async()=>{const stop=setTimeout(()=>{console.log('STOPPED, too slow');process.exit(1)},95000);const {b,p}=await L.open(W,H,{touch:ph});p.setDefaultTimeout(15000);const ev=(f,a)=>p.evaluate(f,a),w=ms=>p.waitForTimeout(ms);
 await ev(()=>{window.__slow=120;__nxGo(1)});await w(900);ok('Frosting shows Effects',await ev(()=>[...document.querySelectorAll('#nx [data-a=fx]')].some(e=>e.getClientRects().length&&/Effects/.test(e.textContent))));if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-frost.png'});

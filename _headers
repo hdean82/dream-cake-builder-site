@@ -43,12 +43,12 @@
   ! Link
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
-# The new Studio's private try-out page
-/studio-next.html
+# The old Studio, kept for us so it can be put back quickly
+/studio-old.html
   ! Link
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
-/studio-next
+/studio-old
   ! Link
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache

@@ -1,7 +1,7 @@
 /* The Cake Idea: the words (typed on the welcome, below, or here), then a picture of the cake (made in Gemini), then send it or have Piper build it in 3D.
    Pictures come from the cake-idea function when it is on; until then the artist copies the words into Gemini and adds the picture here.
    Building uses the Studio's own Ask Piper window (cake-from-photo), so nothing about how a cake is built lives here. */
-(()=>{if(window.DCS_VIEWER||document.documentElement.matches('.viewer,.client'))return;
+(()=>{if(window.DCS_VIEWER||document.documentElement.matches('.viewer,.client')||/[?&]attach=1/.test(location.search))return;
 const $=s=>W.querySelector(s),KEY='dcs-idea',OPEN='dcs-idea-open',JOB='dcs-idea-job',PLAN='dcs-idea-plan',TIERS='dcs-idea-tiers',FIN='dcs-idea-finish',keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}},kept=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/cake-idea';
 const BAND='AI Design Idea  •  Your Real Cake Will Be Handmade Just for You';
 const msg=ai=>'Here is an idea for your cake! '+(ai?'It is a picture made with AI, and your real cake will be handmade just for you. ':'')+'What do you love, and what would you change?';
@@ -164,6 +164,7 @@ function hi(){if(Y)return;const L=IDEAS(),was=openCake();Y=document.createElemen
  y('.nhs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;bye();whenReady(()=>{if(k==='theme')document.getElementById('themesBtn').click();else if(k==='box')document.getElementById('designsBtn').click();else{if(openCake())document.getElementById('newBtn').click();window.__nxGo(0)}})};
  y('#nhH').tabIndex=-1;y('#nhH').focus({preventScroll:true})}
 window.__nxHi=hi;
-/* links that open something of their own (a theme, a request, a piece) go straight there; back from the Gemini app after a reload, the idea is still open */
-if(!window.__nxNoHi&&!document.documentElement.matches('.no3d')&&!/[?&](theme|request|piece|review|view|shot|code)=/.test(location.search)){if(kept(OPEN))window.__nxIdea();else hi()}
+/* links that open something of their own (a theme, a request, a piece, or a cake sent over from Orders) go straight there; back from the Gemini app after a reload, the idea is still open */
+const sent=(()=>{try{return!!(localStorage.getItem('dcs-open-code')||localStorage.getItem('dcs-new-design'))}catch{return false}})();
+if(!window.__nxNoHi&&!sent&&!/^#tab=/.test(location.hash)&&!document.documentElement.matches('.no3d')&&!/[?&](theme|request|piece|review|view|shot|code|edit-themes)\b/.test(location.search)){if(kept(OPEN))window.__nxIdea();else hi()}
 })();

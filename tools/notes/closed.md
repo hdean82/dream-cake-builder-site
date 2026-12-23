@@ -22,7 +22,7 @@ When the site opens: do not just switch them back. A post more than 2 hours past
 4. Posts: give the owner dates to approve. Proposed: open Tue Jan 5, 2027; build-up Dec 28 to Jan 4 (not made yet, card 742594b5); then one post and its Story a day at 10 AM Central, Jan 6 to 22, Remind Me Next Year first. All dates move with opening day. Drop the 3 Christmas posts, hold the 2 Studio ones.
 
 Ready since Dec 23 (LIVE, nothing shows while closed):
-- The Studio stays closed after opening: STUDIO_HELD = true in functions/_middleware.js sends /studio and /studio-next to the home page. Still open: customers' links (review, view=1, attach=1), the team, our own accounts. Artists with old Studio designs can't open them until STUDIO_HELD is false. /studio is out of sitemap.xml; put it back then.
+- The Studio stays closed after opening: STUDIO_HELD = true in functions/_middleware.js sends /studio and /studio-old (the old Studio, ours only) to the home page; /studio-next now goes to /studio. Still open: customers' links (review, view=1, attach=1), the team, our own accounts. Artists with old Studio designs can't open them until STUDIO_HELD is false. /studio is out of sitemap.xml; put it back then.
 - Emails no longer sell the Studio: the update list welcome, the trial emails, the footers. The second "thanks for applying to the beta" email to new trials is off.
 - 13 carousels and 3 reels retaken with the violet screens (tools/social/batch10), files *-2026-12-23*, links changed on the draft rows, still draft with their old dates.
 

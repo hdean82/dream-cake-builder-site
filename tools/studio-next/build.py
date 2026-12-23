@@ -1,20 +1,18 @@
-"""Builds studio-next.html, the owner's private preview of the redesigned Studio (Look 1, The Labeled Cake).
-It is studio.html (engine, tools and saving untouched) plus skin.css and skin.js from this folder.
-Run it again after any change to studio.html or to this folder:  python tools/studio-next/build.py
-Every swap below must match exactly once, so a change in studio.html that breaks one stops the build."""
-import pathlib,re
+"""Builds studio.html, the real Studio since Dec 23 (Look 1, The Labeled Cake).
+It is studio-old.html (the engine, tools and saving, and the old screens at /studio-old) plus the files in this folder.
+Run it again after any change to studio-old.html or to this folder:  python3 tools/studio-next/build.py
+  --check   only says whether studio.html is up to date (check-names.py runs this before every publish)
+  --old     puts the old Studio back at /studio; run it again without --old to bring the new one back
+Every swap below must match exactly once, so a change in studio-old.html that breaks one stops the build."""
+import pathlib,re,sys
 HERE=pathlib.Path(__file__).parent; ROOT=HERE.parent.parent
 rd=lambda p:p.read_text(encoding='utf8')
-s=rd(ROOT/'studio.html')
+s=OLD=rd(ROOT/'studio-old.html')
 def sw(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
-# private page: not in search, no share card address
-sw('<title>Dream Cake Studio · Dream Cake Builder</title>','<title>New Studio Preview · Dream Cake Builder</title>\n<meta name="robots" content="noindex,nofollow">\n<meta name="color-scheme" content="only light">')
-sw('<link rel="canonical" href="https://www.dreamcakebuilder.com/studio">\n','')
-sw('<meta property="og:url" content="https://www.dreamcakebuilder.com/studio">\n','')
-# customers always open the live Studio
-sw("location.origin+location.pathname+'?review='","location.origin+'/studio?review='")
+sw('<!-- The Studio\'s engine and its old screens. /studio is BUILT','<!-- BUILT, never edit by hand: the engine is studio-old.html, the screens are in tools/studio-next. /studio is BUILT')
+sw('<meta name="theme-color" content="#c12c7e">','<meta name="theme-color" content="#6d4bb5">\n<meta name="color-scheme" content="only light">')
 # the page's own cream behind the cake (saved pictures keep the scene and the logo)
 sw("x.fillStyle=p.bg;x.fillRect(0,0,w,h);\n if(!(SKETCH","x.fillStyle=p.bg;x.fillRect(0,0,w,h);\n if(!(window.__nxBg&&window.__nxBg(x,w,h))&&!(SKETCH")
 # room for the words around the cake
@@ -96,5 +94,11 @@ s=s.replace("</head>","<style>html body .loading{position:fixed;inset:0;z-index:
 sw('<script src="assets/dcb-auth.js"></script>','<script id="nxidea">\n'+rd(HERE/'idea.js')+'</script>\n<script src="assets/dcb-auth.js"></script>')
 k=s.rindex("</body>")
 s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
-(ROOT/'studio-next.html').write_text(s,encoding='utf8',newline='\n')
-print('studio-next.html',len(s)//1024,'KB')
+out=ROOT/'studio.html'
+if '--check' in sys.argv:
+    now=rd(out)
+    if now==OLD: print('OLD STUDIO is at /studio on purpose (--old)'); sys.exit(0)
+    print('studio.html is up to date' if now==s else 'studio.html is NOT what tools/studio-next/build.py makes: run it'); sys.exit(0 if now==s else 1)
+if '--old' in sys.argv: s=OLD
+out.write_text(s,encoding='utf8',newline='\n')
+print('studio.html',len(s)//1024,'KB','(the OLD Studio)' if '--old' in sys.argv else '')

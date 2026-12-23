@@ -205,7 +205,7 @@ async function closedTo(request, env, url) {
 const STUDIO_HELD = true;
 const ownFor = env => teamKey(env) ? sha256('dcb-own|' + teamKey(env)) : Promise.resolve('');
 async function studioHeld(request, env, url) {
-  const m = /^\/studio(-next)?(\.html)?\/?$/i.exec(url.pathname), q = url.searchParams;
+  const m = /^\/studio(-next|-old)?(\.html)?\/?$/i.exec(url.pathname), q = url.searchParams;
   if (CLOSED || !STUDIO_HELD || !m || !['GET', 'HEAD'].includes(request.method)) return false;
   if (!m[1] && (q.has('review') || q.get('view') === '1' || q.get('attach') === '1')) return false;
   const tok = await tokenFor(env);
@@ -241,6 +241,9 @@ export async function onRequest({ request, next, env }) {
 
   // dcb_beta_ui goes too, so the next page asks /team/auth again and one of our own accounts gets its dcb_own cookie.
   if (await studioHeld(request, env, url)) return go('/#everything', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax');
+
+  // The new Studio's try-out page became the real one (Dec 23).
+  if (/^\/studio-next(\.html)?\/?$/i.test(path)) return Response.redirect(new URL('/studio' + url.search, url), 302);
 
   // Signed in with a site admin account: unlock this device without the team password.
   if (path === '/team/auth') {

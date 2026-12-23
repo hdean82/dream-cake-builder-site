@@ -1,4 +1,4 @@
-// Piper's build puts flat pieces where the photo shows them, and figures face the front. Stand-in answers, no money spent: HTML=<path>/studio-next.html node spots.js 390 844
+// Piper's build puts flat pieces where the photo shows them, and figures face the front. Stand-in answers, no money spent: HTML=<path>/studio.html node spots.js 390 844
 const L=require('./lib'),fs=require('fs'),path=require('path');const [W,H]=[+process.argv[2],+process.argv[3]];let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok  ':'BAD ',n,v?'':JSON.stringify(x))};
 const jpg=fs.readFileSync(path.join(__dirname,'../../../assets/home/cakes/lambeth.jpg'));
 const disc=[{shape:'cylinder',color:'#e9a79a',w:1.5,h:.25,d:1.5,x:0,y:0,z:0,rx:90}],ring=[{shape:'cylinder',color:'#e9a79a',w:1.8,h:.25,d:1.8,x:0,y:0,z:0,rx:90},{shape:'ring',color:'#d4a93c',w:2.6,h:.12,d:2.6,x:0,y:0,z:0,rx:15,rz:15}];
