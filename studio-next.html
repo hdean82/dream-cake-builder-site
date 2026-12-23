@@ -862,10 +862,13 @@ async function paper(x,im,w,h){const m=await load('/assets/app/mascot-320.webp')
  x.save();x.globalAlpha=.16;x.drawImage(c,0,0);x.restore();return plain}
 /* The AI note goes on pictures made here. A picture the artist adds may be their own cake or Studio design (owner, Dec 23), so they say if it was made with AI. */
 const isAI=()=>!!pic&&(pic.made||$('#niAI').checked);
+/* the bar at the bottom: the AI note, and our name under it on pictures made here only (owner, Dec 23) */
+function bar(x,w,h,ours){const b=Math.round(h*(ours?.074:.046)),u=h*.046,line=(t,y,z,g,c)=>{x.fillStyle=c;do{x.font=`${g} ${z}px "Source Sans 3",sans-serif`;z-=.5}while(x.measureText(t).width>w*.94&&z>6);x.fillText(t,w/2,y)};
+ x.fillStyle='#221d29d9';x.fillRect(0,h-b,w,b);x.textAlign='center';x.textBaseline='middle';line(BAND,ours?h-b*.65:h-b/2+1,u*.46,600,'#fff');if(ours)line('Made With Dream Cake Builder',h-b*.27,u*.4,400,'#fffffff0')}
 /* the copy the customer gets: our mascot pattern on the backdrop and a plain note that it was made with AI. No artist logo, on purpose (owner, Dec 23) */
 async function stamp(){const my=++run;out=null;paint();if(!pic)return;const im=await load(pic.url),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);if(pic.made)try{pic.plain=await paper(x,im,w,h)}catch{}
- if(isAI()){const b=Math.round(h*.046);x.fillStyle='#221d29d9';x.fillRect(0,h-b,w,b);let s=b*.46;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';do{x.font=`600 ${s}px "Source Sans 3",sans-serif`;s-=.5}while(x.measureText(BAND).width>w*.94&&s>6);x.fillText(BAND,w/2,h-b/2+1)}
+ if(isAI())bar(x,w,h,pic.made)
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(my!==run)return;out=new File([bl],'cake-idea.jpg',{type:'image/jpeg'});const v=$('#niPic');if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(out);paint()}
 function paint(){const has=!!pic,fix=has&&pic.made&&ready,sh=has&&out&&navigator.canShare&&navigator.canShare({files:[out]});W.classList.toggle('has',has);W.classList.toggle('plan',!!plan||fix);$('#niFix').hidden=!fix;$('#niFixGo').disabled=$('#niFixW').disabled=!!busy;$('#niFixGo').textContent=busy==='fix'?'Changing It…':'Make the Change';$('#niUndo').hidden=!undo.length||!!busy;
  $('#niMake').hidden=!ready;$('#niMake').textContent=busy===true?'Making the Picture…':has&&!pic.made&&insp?'Make a New Cake Like This':has?'Make a Different Cake':'Make the Picture';$('#niMake').disabled=!!busy;
