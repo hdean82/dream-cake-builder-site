@@ -1,0 +1,7 @@
+// Draws the mascot pattern (paper() in idea.js) over pictures you name, extra bright, to look for cut mascots: node paper.js <idea.js> <out folder>/ assets/home/real/movie.jpg ...
+const {chromium}=require('playwright'),fs=require('fs');const [src,out,...imgs]=process.argv.slice(2);
+const s=fs.readFileSync(src,'utf8').replace('globalAlpha=.16','globalAlpha=(window.AL||.16)'),i=s.indexOf('async function paper('),j=s.indexOf('/* The AI note goes on pictures made here');const fn=s.slice(i,j);
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.addInitScript(()=>window.AL=.75);p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8765/robots.txt');
+await p.evaluate(fn=>{window.load=u=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=n;i.src=u});(0,eval)(fn+';window.paper=paper')},fn);
+for(const f of imgs){const r=await p.evaluate(async f=>{const im=await load(f),k=1000/Math.max(im.naturalWidth,im.naturalHeight),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const t=performance.now(),pl=await paper(x,im,w,h);return[pl,Math.round(performance.now()-t),c.toDataURL('image/jpeg',.9)]},'/'+f);console.log(f,'plain',r[0],r[1]+'ms');fs.writeFileSync(out+f.split('/').pop().replace(/\.\w+$/,'')+'.jpg',Buffer.from(r[2].split(',')[1],'base64'))}
+await b.close()})()

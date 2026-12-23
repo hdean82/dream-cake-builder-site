@@ -855,10 +855,16 @@ async function paper(x,im,w,h){const m=await load('/assets/app/mascot-320.webp')
  const ys=box.map((b,y)=>b[0]<0?-1:y).filter(y=>y>=0),lo=ys[ys.length-1],hi=ys[0];let wy=-1,ww=0;for(let y=Math.round(lo-(lo-hi)*.45);y<=lo;y++)if(box[y]&&box[y][0]>=0&&box[y][1]-box[y][0]>=ww){ww=box[y][1]-box[y][0];wy=y}
  if(wy>=0){const A=ww/2,C=(box[wy][0]+box[wy][1])/2,R=Math.min(lo-wy+3,A*.45);for(let y=Math.max(0,Math.ceil(wy-R));y<wy;y++){const e=A*Math.sqrt(1-((wy-y)/R)**2),b=box[y],l=Math.round(C-e),r=Math.round(C+e);if(b[0]<0){b[0]=l;b[1]=r}else{b[0]=Math.min(b[0],l);b[1]=Math.max(b[1],r)}}}
  for(let y=0;y<sh;y++){let l=sw,r=-1;for(let v=-3;v<4;v++){const b=box[y+v];if(b&&b[0]>=0){l=Math.min(l,b[0]-2);r=Math.max(r,b[1]+2)}}for(let i=0;i<sw;i++){const j=y*sw+i,o=id[j];p[j*4+3]=(i>=l&&i<=r)||(o&&!ours[o]&&size[o]>near)?0:255}}
- const c=cv(w,h),t=c.getContext('2d'),sz=w*.125,ar=m.naturalHeight/m.naturalWidth,gx=sz*1.75,gy=sz*ar*1.55;
- for(let row=0,y=sz*.35;y<h+sz;row++,y+=gy)for(let X=(row%2?gx/2:0);X<w+sz;X+=gx){t.save();t.translate(X,y);t.rotate(-.18);t.drawImage(m,-sz/2,-sz*ar/2,sz,sz*ar);t.restore()}
- t.globalCompositeOperation='destination-in';t.imageSmoothingQuality='high';
- if(plain){g.putImageData(d,0,0);t.drawImage(s,0,0,w,h)}else{t.translate(w/2,h*.52);t.scale(w,h);const r=t.createRadialGradient(0,0,.34,0,0,.56);r.addColorStop(0,'#0000');r.addColorStop(1,'#000');t.fillStyle=r;t.fillRect(-1,-1,2,2)}
+ const c=cv(w,h),t=c.getContext('2d'),sz=w*.125,ar=m.naturalHeight/m.naturalWidth,gx=sz*1.75,gy=sz*ar*1.55,K=sw/w;
+ /* every mascot is whole. One that would be cut by the cake, a shadow or something beside it moves over a little, and if there is no room it is left out */
+ const pts=[],ms=Math.ceil(Math.hypot(sz,sz*ar)*K)+2,mc=cv(ms,ms),mg=mc.getContext('2d',{willReadFrequently:true});mg.translate(ms/2,ms/2);mg.rotate(-.18);mg.drawImage(m,-sz*K/2,-sz*ar*K/2,sz*K,sz*ar*K);{const a=mg.getImageData(0,0,ms,ms).data;for(let y=0;y<ms;y++)for(let X=0;X<ms;X++)if(a[(y*ms+X)*4+3]>60)pts.push([X-ms/2,y-ms/2])}
+ const fade=(X,y)=>Math.max(0,Math.min(1,(Math.hypot(X/sw-.5,y/sh-.52)-.34)/.22));
+ const room=(X,y)=>{X*=K;y*=K;let cut=0,seen=0,lo=1;for(const[a,b]of pts){const px=Math.round(X+a),py=Math.round(y+b);if(px<0||py<0||px>=sw||py>=sh)continue;seen++;if(plain){if(!p[(py*sw+px)*4+3]&&++cut>pts.length*.012)return 0}else{lo=Math.min(lo,fade(px,py));if(!lo)return 0}}return seen?plain?1:Math.min(1,lo*1.8):0};
+ const spots=[],wait=[];for(let row=0,y=sz*.35;y<h+sz;row++,y+=gy)for(let X=(row%2?gx/2:0);X<w+sz;X+=gx){const a=room(X,y);if(a)spots.push([X,y,a]);else if(plain)wait.push([X,y])}
+ const near2=[];for(let dy=-2;dy<=2;dy++)for(let dx=-12;dx<=12;dx++)near2.push([dx*gx*.045,dy*gy*.09]);near2.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
+ for(const[X,y]of wait)for(const[dx,dy]of near2){const u=X+dx,v=y+dy;if(u<sz*.3||u>w-sz*.3||spots.some(q=>Math.abs(q[0]-u)<sz*1.12&&Math.abs(q[1]-v)<sz*ar*1.08))continue;if(room(u,v)){spots.push([u,v,1]);break}}
+ for(const[X,y,a]of spots){t.save();t.globalAlpha=a;t.translate(X,y);t.rotate(-.18);t.drawImage(m,-sz/2,-sz*ar/2,sz,sz*ar);t.restore()}
+ if(plain){t.globalCompositeOperation='destination-in';t.imageSmoothingQuality='high';g.putImageData(d,0,0);t.drawImage(s,0,0,w,h)}
  x.save();x.globalAlpha=.16;x.drawImage(c,0,0);x.restore();return plain}
 /* The AI note goes on pictures made here. A picture the artist adds may be their own cake or Studio design (owner, Dec 23), so they say if it was made with AI. */
 const isAI=()=>!!pic&&(pic.made||$('#niAI').checked);
