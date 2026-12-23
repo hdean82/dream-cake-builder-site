@@ -31,8 +31,8 @@ function placeStrand(dc,ctx,ADJ){const{i,r,h,y,add}=ctx,S=(dc.size??100)/100,row
    for(let k=0;k<=n;k++){const d=len*k/n;while(j<D.length-2&&D[j+1]<d)j++;const f=(d-D[j])/Math.max(1e-6,D[j+1]-D[j]),v=Q[j].clone().lerp(Q[j+1],Math.max(0,Math.min(1,f))),g=base.clone();g.translate(v.x,v.y,v.z);G.push(g)}}
   if(G.length)add(mat,mg(G),part);CUR_ITEM=-1})}
 
-// A piece in a spray has its own place: [degrees around, inches up its tier, size, tilt up, inches out from the wall, turn]. The artist's own moves are added on top.
-const sprayAdj=(dc,k,j)=>{const b=dc.spray&&dc.layout===dc.sprayLay&&dc.spray[k];if(!b)return j;j=j||{};const o=j.at;return{...j,at:o||{m:'s',a:(b[0]+(dc.rot||0))*PI/180,h:Math.max(0,b[1]+(dc.y||0))},s:b[2]*(j.s||1),tx:(o?0:b[3])+(j.tx||0),n:(o?0:-b[4])+(j.n||0),rot:(b[5]||0)+(j.rot||0),...(o?{}:{free:1})}};
+// A piece in a spray has its own place: [degrees around, inches up its tier, size, tilt up, inches out from the wall, turn, turn toward the front]. The artist's own moves are added on top.
+const sprayAdj=(dc,k,j)=>{const b=dc.spray&&dc.layout===dc.sprayLay&&dc.spray[k];if(!b)return j;j=j||{};const o=j.at;return{...j,at:o||{m:'s',a:(b[0]+(dc.rot||0))*PI/180,h:Math.max(0,b[1]+(dc.y||0))},s:b[2]*(j.s||1),tx:(o?0:b[3])+(j.tx||0),tz:(o?0:b[6]||0)+(j.tz||0),n:(o?0:-b[4])+(j.n||0),rot:(b[5]||0)+(j.rot||0),...(o?{}:{free:1})}};
 
 // Piper asked for a figure in a color. One that is really one color takes it; one with several colors of its own (a red lipstick in a black case) stays as it is made.
 const AUTO_TINT=new Map();
@@ -52,10 +52,10 @@ function autoTint(key,parts,c){const id=key+'|'+c;let L=AUTO_TINT.get(id);if(L==
 const wantsAuto=dc=>dc&&dc.autoTint&&dc.color===dc.autoTint&&!dc.partColors;
 
 // Ruffles that fill only part of a tier, at any size: small ones are packed closer.
-function frillBand(t,C,G,q){const{y,h,r,R_at,rot}=C,f=Math.max(0,Math.min(.9,t.sideFrom||0)),e=Math.max(f+.1,Math.min(1,t.sideTo??1)),ps=Math.max(.3,Math.min(1.6,t.sideScale??1)),lo=y+h*f+.12,hi=Math.max(lo+.1,y+h*e-.75*ps),n=Math.max(10,Math.min(430,Math.round((t.sideCount||9)*r*h*(e-f)/2.3/Math.pow(ps,1.7)))),up=new V3(0,1,0),small=n>170;
+function frillBand(t,C,G,q){if(t.sideCurl)return curlBand(t,C,G,q);const{y,h,r,R_at,rot}=C,f=Math.max(0,Math.min(.9,t.sideFrom||0)),e=Math.max(f+.1,Math.min(1,t.sideTo??1)),ps=Math.max(.3,Math.min(1.6,t.sideScale??1)),lo=y+h*f+.12,hi=Math.max(lo+.1,y+h*e-.75*ps),n=Math.max(10,Math.min(430,Math.round((t.sideCount||9)*r*h*(e-f)/2.3/Math.pow(ps,1.7)))),up=new V3(0,1,0),small=n>170;
  for(let k=0;k<n;k++){const a=rot+k*2.39996+(q()-.5)*.2,y0=lo+(k+q())/n*(hi-lo);fFrill(G,q,a,y0,R_at(a,Math.min(y0,y+h-.01)),ps*1.12,up,small?16:30,small?4:7)}}
 // How many printed shapes or quilt diamonds stand side by side in one repeat, and how wide the Studio draws them, so "8 across the front" comes out as 8.
-const QUILT_ACROSS={quiltpearl:4,quiltgold:4,quiltstitch:4,quiltleather:3,quiltsquare:5,quiltbc:4,quilt1:3},PRINT_WIDE={stripesV:.75,pinstripe:.5,gingham:.6,checker:1.6,dots:.8,chevron:1.1,argyle:1.3};
+const QUILT_ACROSS={quiltline:4,quiltpearl:4,quiltgold:4,quiltstitch:4,quiltleather:3,quiltsquare:5,quiltbc:4,quilt1:3},PRINT_WIDE={stripesV:.75,pinstripe:.5,gingham:.6,checker:1.6,dots:.8,chevron:1.1,argyle:1.3};
 const tierCount=D=>D.tiers.filter(t=>!t.lid).length;
 const boardDark=c=>{const h={h:0,s:0,l:0};try{new T.Color(c).getHSL(h,T.SRGBColorSpace)}catch(e){return false}return h.l<.2};
 // Words on a panel, plaque or label. Piper leaves brand names blank, so this is where the customer's own words go.
@@ -64,4 +64,5 @@ const wordsOf=dc=>{const k=panelOf(dc),D=DECOR[dc&&dc.type];return k>=0?{v:dc.re
 function setWords(dc,t){const v=String(t||'').replace(/[<>{}\\]/g,'').trim().slice(0,(wordsOf(dc)||{}).max||40),k=panelOf(dc);commit(D=>{for(const t of D.tiers){const g=(t.decor||[]).find(z=>z.id===dc.id);if(!g)continue;if(k<0){if(v)g.text=v;continue}const p=g.recipe.parts[k];if(v)p.text=v;else{delete p.text;p.blank=1}}})}
 function panelWords(b,dc){if(panelOf(dc)<0)return;const w=b.appendChild(el('<div class="ppsave"><label>Words On It<input maxlength="60" aria-label="Words On It" placeholder="Type Your Text"></label><p class="hint">Use | to start a new line, like Happy|Birthday.</p></div>')),i=w.querySelector('input');i.value=wordsOf(dc).v;i.onchange=()=>setWords(dc,i.value)}
 // Turn, drop, strands and pearl size of a strand.
-function strandTools(b,dc,set){if(!DECOR[dc.type]?.strand)return;const add=(n,v,a,z,s,f,k)=>{label(b,n);b.appendChild(slider(n,v,a,z,s,f,x=>set(k,x)))};add('Strands Side by Side',dc.rows||1,1,6,1,v=>Math.round(v),'rows');add('Pearl Size',dc.bead||.3,.1,.9,.05,v=>(+v).toFixed(2)+'"','bead');if(!dc.pts||dc.pts.length<3)add('How Far It Hangs',dc.sag??2,0,8,.25,v=>(+v).toFixed(2)+'"','sag');if(!dc.pts)add('Loop Width',dc.wide||Math.round((dc.count||1)>2?360/dc.count:110),20,170,5,v=>Math.round(v)+'°','wide')}
+const toolLabel=(b,n)=>b.appendChild(el('<p class="plabel">'+n+'</p>'));
+function strandTools(b,dc,set){if(!DECOR[dc.type]?.strand)return;const add=(n,v,a,z,s,f,k)=>{toolLabel(b,n);b.appendChild(slider(n,v,a,z,s,f,x=>set(k,x)))};add('Strands Side by Side',dc.rows||1,1,6,1,v=>Math.round(v),'rows');add('Pearl Size',dc.bead||.3,.1,.9,.05,v=>(+v).toFixed(2)+'"','bead');if(!dc.pts||dc.pts.length<3)add('How Far It Hangs',dc.sag??2,0,8,.25,v=>(+v).toFixed(2)+'"','sag');if(!dc.pts)add('Loop Width',dc.wide||Math.round((dc.count||1)>2?360/dc.count:110),20,170,5,v=>Math.round(v)+'°','wide')}

@@ -3,7 +3,7 @@
 function figKeep(x){const ring=x.layout==='crown'&&x.count>2&&x.where!=='board';if(!ring)x.layout='cluster';x.count=Math.max(1,Math.min((DECOR[x.type]||{}).max||24,Math.round(+x.count)||1));delete x.center;if(x.aiIn>0)x.size=Math.round(Math.max(30,Math.min(100,x.aiIn*28)));if(x.put==null)x.put=0;return x}
 function figPlace(fx,d){(Array.isArray(fx&&fx.decor)?fx.decor:[]).slice(0,12).forEach(f=>{const t=d.tiers[f&&f.tier],x=t&&(t.decor||[])[f.index];if(!x||x.put==null)return;if(f.place==='center')x.put=2;else if(f.place in AI_PLACE){x.put=1;x.rot=AI_PLACE[f.place]}})}
 /* Every figure on top of a tier gets a spot of its own next to its neighbors, the ones with a place first. None is ever left out: with no room they stand closer. */
-function figStand(d,t){if(d.cakeType==='number')return;const ti=d.tiers.indexOf(t),up=d.tiers[ti+1],key=(x,k)=>'d:'+x.id+':'+k,F=(t.decor||[]).filter(x=>x.put!=null&&x.id&&DECOR[x.type]&&DECOR[x.type].model&&x.where!=='board'&&x.layout==='cluster');if(!F.length)return;
+function figStand(d,t){if(d.cakeType==='number')return;const ti=d.tiers.indexOf(t),up=d.tiers[ti+1],key=(x,k)=>'d:'+x.id+':'+k,F=(t.decor||[]).filter(x=>x.put!=null&&x.id&&isFig(DECOR[x.type])&&x.where!=='board'&&x.layout==='cluster');if(!F.length)return;
  const adj=t.adj||{},mine=x=>Array.from({length:Math.max(1,+x.count||1)},(_,k)=>adj[key(x,k)]).some(a=>a&&a.at&&!a.at.p),r=t.d/2,nr=up?up.d/2:0,rz=t.shape==='sheet'?r*SHEET_K:r,flat=t.shape==='sheet'||t.shape==='square',half=x=>Math.max(.2,Math.min(r,(x.fw||(x.aiIn>0?x.aiIn*.62:1.8))/2)),took=[];
  const drop=x=>{Object.keys(adj).forEach(k=>{if(k.startsWith('d:'+x.id+':')&&adj[k]&&adj[k].at&&adj[k].at.p){delete adj[k].at;if(!Object.keys(adj[k]).length)delete adj[k]}})};
  F.forEach(x=>{if(mine(x))for(let k=0;k<x.count;k++){const a=adj[key(x,k)];if(a&&a.at&&a.at.m==='t')took.push([Math.cos(a.at.a)*a.at.d,Math.sin(a.at.a)*a.at.d,half(x)])}});
@@ -19,7 +19,7 @@ function figStand(d,t){if(d.cakeType==='number')return;const ti=d.tiers.indexOf(
  if(Object.keys(adj).length)t.adj=adj}
 /* How many of each figure can really be seen, after its file has loaded (or did not). */
 async function aiDrawn(ms=14000){const T0=performance.now(),d0=design.aiBuild;for(;;){const seen=new Set(),M=new Map();cake.children.forEach(o=>{const ia=o.geometry&&o.geometry.attributes&&o.geometry.attributes.iid;if(!ia||(o.userData&&o.userData.hl)||o===selMesh)return;const A=ia.array;let p=-1;for(let i=0;i<A.length;i+=3)if(A[i]!==p)seen.add(p=A[i])});let short=0;
-  design.tiers.forEach((t,ti)=>(t.decor||[]).forEach(x=>{if(!DECOR[x.type]||!DECOR[x.type].model)return;let n=0;ITEMS.forEach((it,i)=>{if(it&&it.kind==='deco'&&it.dc===x.id&&it.tier===ti&&seen.has(i))n++});M.set(x.id,n);if(n<(+x.count||1))short++}));
+  design.tiers.forEach((t,ti)=>(t.decor||[]).forEach(x=>{if(!isFig(DECOR[x.type]))return;let n=0;ITEMS.forEach((it,i)=>{if(it&&it.kind==='deco'&&it.dc===x.id&&it.tier===ti&&seen.has(i))n++});M.set(x.id,n);if(n<(+x.count||1))short++}));
   if(!short||performance.now()-T0>ms||design.aiBuild!==d0)return M;await new Promise(r=>setTimeout(r,350))}}
 const aiNames=L=>{const N=[...new Set(L.map(x=>x.thing).filter(Boolean))],a=N.slice(0,3),m=N.length-a.length;return m>0?a.join(', ')+' and '+m+' more':a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'one piece'};
 const aiSayMissing=(L,looked)=>'Piper '+(looked?'took a second look and still could not place: ':'placed every piece she could, but not: ')+aiNames(L)+'. You can add '+(L.length>1?'them':'it')+' from Decorations.';
