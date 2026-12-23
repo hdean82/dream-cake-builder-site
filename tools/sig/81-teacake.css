@@ -232,3 +232,10 @@ html.tk:not(.tk-home) .tk-cred::after{content:"";display:block;position:relative
 @media (max-width:300px){html.tk .tk-fp{display:none}html.tk .pic>.tk-foot{padding-right:0;min-height:0}html.tk .tk-fc{padding-inline:12px}html.tk .tk-foot b,html.tk .tk-foot.lg b{font-size:25px}html.tk .tk-fl li{grid-template-columns:minmax(0,1fr);padding-top:8px}html.tk .tk-fn{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:701px){html.tk .solo>.tk-fg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html.tk .solo .tk-fn{column-gap:inherit}}@media (min-width:1001px){html.tk .pic.solo>.tk-fg{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 218px}}
 @media print{html.tk .tk-cred{display:none}}
+
+/* test team, Dec 22 round 2: long words with no spaces wrap instead of pushing the page sideways */
+html.tk :is(#top,.ann),html.tk .tk-name>span{overflow-wrap:anywhere}html.tk .tk-name>span{min-width:0}html.tk .calg{overflow-wrap:normal}
+/* small words and small tap spots on the other pages */
+html.tk :is(.fbtn,.fbtn small,.top nav){font-size:15px}html.tk .soc a{display:inline-flex;align-items:center;min-height:44px}
+/* 200% zoom: the top bar, gallery and calendars of the other pages fit too */
+@media (max-width:300px){html.tk .top .wrap{gap:5px;padding-inline:8px}html.tk .top .mbtn{padding:6px;gap:3px}html.tk .brand{min-width:0}html.tk .grid{grid-template-columns:minmax(0,1fr)}html.tk .cals{grid-template-columns:minmax(0,1fr)}html.tk .calm{min-width:0;padding-inline:4px}html.tk .calg{grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}html.tk .calg>*{min-width:0;padding-inline:0}}
