@@ -125,3 +125,12 @@
   ! Link
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
+# The new home page, private (tools/notes/new-look.md)
+/home-next.html
+  ! Link
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
+/home-next
+  ! Link
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
