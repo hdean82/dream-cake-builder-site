@@ -32,7 +32,7 @@ add="const newId=()=>Math.random().toString(36).slice(2,8);"+add.replace("setTim
 bridge="""window.__nx={get design(){return design},get sel(){return sel},set sel(v){sel=v},get SELI(){return SELI},get SELM(){return SELM},get SELG(){return SELG},get GP(){return GROUP_PICK},get TAP(){return TAP},get ITEMS(){return ITEMS},get tierShapes(){return tierShapes},get boardR(){return boardR},get boardTopY(){return boardTopY},get totalH(){return totalH},
 T,cam,ctl,cake,view,tierMeshes,FROSTING,PIPING,BORDERS,SIDES,TEXTURES,TEX_POP,FAM_OF,IMGTEX,TEX_THUMB,SHAPES,MSG_FONTS,DECOR,THEMES,DECOR_CATS,LAYOUTS,
 commit:(f,o)=>commit(f,o),undo:()=>$('#undo').click(),selectItem:i=>selectItem(i),nudge:a=>nudge(a),adjOf:(d,i)=>adjOf(d,i),tapSpot:t=>tapSpot(t),tapShow:t=>tapShow(t),tapName:t=>tapName(t),clearTap:()=>{TAP=null;tapSync()},
-renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),goView:(k,i)=>goView(k,i),makeBackground:()=>makeBackground(),render:()=>render(),resize:()=>resize(),
+renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),finFind:q=>{TEX_Q=q;renderPanels();goSection('Surface texture')},texClear:()=>{if(TEX_Q){TEX_Q='';renderPanels()}},goView:(k,i)=>goView(k,i),makeBackground:()=>makeBackground(),render:()=>render(),resize:()=>resize(),
 decIcon:k=>decIcon(k),decName:k=>decName(k),decFam:k=>decFam(k),decorFind:q=>decorFind(q),dead:k=>deadModel(k),fixedThumb:t=>fixedThumb(t),applyTheme:t=>applyTheme(t),keepFirst:f=>keepFirst(f),addTiers:f=>addTiersSafely(f),itemCenter:i=>itemCenter(i),screenOf:(x,y,z)=>screenOf(x,y,z),surfaceAt:(e,t,b)=>surfaceAt(e,t,b),servings:t=>servings(t),dimT:t=>dimT(t),tierNo:i=>tierNo(i),findDraw:()=>findDraw(),toast:(m,t)=>toast(m,t),msgStart:(d,w)=>msgStart(d,w),topGallery:()=>openTopGallery(),makeTopper:()=>tgOpenDecor(),tour:()=>startTour(),snap:()=>snap(),
 type:v=>{hist.push(snap());if(hist.length>80)hist.shift();fut.length=0;const w=design.message.text;design.message.text=v;msgStart(design,w);store.set('dcs-autosave',design);afterChange(true)},retype:v=>{design.message.text=v;store.set('dcs-autosave',design);afterChange(true)},
 quiet:f=>{f(design);store.set('dcs-autosave',design);afterChange(true)},
@@ -54,10 +54,27 @@ if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" hre
 assert 'Source+Sans+3' in s
 # Piper may put up to 6 handmade pieces on a tier, 10 on a cake (the live Studio stops at 3 and 4)
 sw(".slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return",".slice(0,6).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=10)return")
+# marbled fondant on Piper's own pieces: a part may carry "marble", its second color
+sw("finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',w:N(","finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',...(/^#?[0-9a-f]{6}$/i.test(String(p.marble||''))&&p.finish!=='metal'?{marble:'#'+String(p.marble).replace('#','').toLowerCase()}:{}),w:N(")
+sw("const k=p.color+'|'+p.finish;if(!by.has(k))","const k=p.color+'|'+p.finish+'|'+(p.marble||'');if(!by.has(k))")
+sw(".map(({p,g})=>[dmat(p.color,p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6}),mg(g)])",".map(({p,g})=>{const o=p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6};return p.marble?[aiMarbMat(p,o),aiMarbUV(mg(g),dc)]:[dmat(p.color,o),mg(g)]})")
 # Piper's exact spots, figures that face the front, and a whole-cake picture for her double-check (piper.js)
 sw("let AI_CUSTOM=0;const AI_SIDE=",rd(HERE/'piper.js')+"let AI_CUSTOM=0;const AI_SIDE=")
 sw("piperSizeCap(ex);if(pls.length)pls.forEach(","piperSizeCap(ex);const sps=ex.where?[]:(Array.isArray(cu.spots)?cu.spots:[]).filter(z=>z&&aiN(z.across,-1,1)!=null).slice(0,8);if(sps.length)sps.forEach(z=>o.decor.push(aiSpot(DC('piperpiece','band',1,{...ex,recipe:JSON.parse(JSON.stringify(R))}),z,o)));else if(pls.length)pls.forEach(")
-sw("...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});","...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});o.decor.forEach(x=>{if(x.type==='sideletters'){const z=t.decor.find(q=>q&&q.type==='sideletters'&&!q._d)||{};z._d=1;aiSpot(x,{across:z.across??0,up:z.up??.5},o)}});")
+sw("...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});","...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});aiPlace(o,t);")
+sw(" if(!tiers.length)throw new Error('empty');\n"," if(!tiers.length)throw new Error('empty');aiLetters(j,tiers);aiOneBorder(j,tiers);\n")
+# a plain helmet and one-color suit for the astronaut, when that is what the photo shows
+sw("function animalParts(kind,c){","function animalParts(kind,c,dc){const PV=dc&&dc.visor,TR=dc&&dc.trim;")
+sw("make:(q,c)=>animalParts(k,c||col)","make:(q,c,mode,dc)=>animalParts(k,c||col,dc)")
+sw("SUIT=c,NV='#2f3f6b',OR='#e8762c'","SUIT=c,NV='#2f3f6b',OR=TR||'#e8762c'")
+sw("kind==='astro'){","kind==='astro'&&PV){const S=c,W=TR||c,yH=1.02;sph(S,.25,0,yH,0);{const r=new T.TorusGeometry(.19,.03,12,40);r.translate(0,yH,.15);put(S,r)}sph(PV,.2,0,yH,.085,1,1,1);for(const s of[-1,1]){sph(S,.07,s*.25,yH,0,.55,1,1);sph(S,.1,s*.17,.66,0,1,.9,.95);sph(S,.078,s*.235,.55,.03,.95,1.75,1);sph(W,.066,s*.255,.4,.07,1,1.1,1);sph(S,.112,s*.105,.25,0,.98,1.7,1);sph(W,.1,s*.115,.065,.045,1.02,.68,1.4)}{const r=new T.TorusGeometry(.13,.04,12,32);r.rotateX(PI/2);r.translate(0,.78,0);put(S,r)}sph(S,.215,0,.56,0,1,1.2,.82);HY=yH;HR=.25}\n else if(kind==='astro'){")
+# Piper's letters are thick and rounded, like cut from fondant
+sw("NUM_FONT.generateShapes(txt,.9,ff);if(!sh.length)return[];const g=new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelThickness:.02,bevelSize:.015,bevelSegments:2,curveSegments:6});g.computeBoundingBox();const b=g.boundingBox,k=","NUM_FONT.generateShapes(txt,.9,ff);if(!sh.length)return[];const g=new T.ExtrudeGeometry(sh,dc&&dc.puff?{depth:.05,bevelEnabled:true,bevelThickness:.065,bevelSize:.034,bevelSegments:5,curveSegments:8}:{depth:.07,bevelEnabled:true,bevelThickness:.02,bevelSize:.015,bevelSegments:2,curveSegments:6});g.computeBoundingBox();const b=g.boundingBox,k=")
+sw("g.aiFit=1;if(k>1.18||k<.85)","g.aiFit=1;if(k>1.18||k<.85||g.type==='sideletters')")
+# her double-check: measured borders keep their size, a second look never undoes the first, pieces stay apart
+sw("let n=0;\n   commit(d=>{(Array.isArray(fx.tiers)","let n=0;const was=new Map();design.tiers.forEach(t=>(t.decor||[]).forEach(x=>was.set(x.id,x.size||100)));\n   commit(d=>{(Array.isArray(fx.tiers)")
+sw("if(t[e]&&t[e]!=='none'&&SZ[f[e+'Size']]&&","if(t[e]&&t[e]!=='none'&&!t.aiBead&&!(round&&f[e+'Size']==='normal')&&SZ[f[e+'Size']]&&")
+sw("rm.forEach(([t,x])=>{t.decor=t.decor.filter(y=>y!==x)})},{rebuild:true});","rm.forEach(([t,x])=>{t.decor=t.decor.filter(y=>y!==x)});d.tiers.forEach(t=>aiApart(t,was))},{rebuild:true});")
 sw("if(x.type==='chocdirt')x.center=true;","if(x.type==='chocdirt')x.center=true;if(aiFigure(x.type)&&x.yaw==null)x.yaw=0;")
 sw("try{goView(aiView(),true)}catch(e){}await new Promise(r=>setTimeout(r,400));const shot=snapThumb(960,720,.85).split(',')[1];","await new Promise(r=>setTimeout(r,400));const shot=aiShot().split(',')[1];")
 sw("where:x.recipe&&x.layout==='band'?'pressed","at:x.spot||undefined,where:(x.recipe||x.spot)&&x.layout==='band'?'pressed")
@@ -67,7 +84,7 @@ sw(".some(x=>DECOR[x.type]?.lashes))?'front':'three'",".some(x=>DECOR[x.type]?.l
 # after a build the cake opens on Decorations, facing you, with no width dots to brush by accident
 sw("setTimeout(()=>{try{goView(aiView())}catch{}},400);m.classList.remove('on')}}","setTimeout(()=>{try{window.__nxGo&&window.__nxGo(3);goView(aiView())}catch{}},400);m.classList.remove('on')}}")
 # ask Piper for up to 6 (cake-from-photo keeps 3 for the live Studio), and let her double-check see all of them
-sw("{action:'build',request:SKT+req,","{action:'build',pieces:6,request:SKT+req,")
+sw("{action:'build',request:SKT+req,","{action:'build',pieces:6,...(()=>{const k=window.__nxDesign,f=$('#aiPhoto')?.files?.[0];return k&&f&&k.name===f.name&&k.size===f.size?{design:k.text}:{}})(),request:SKT+req,")
 sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,14000)")
 # the first-time tour waits for the welcome and the idea window (html.ni)
 sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")

@@ -91,6 +91,7 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 html.nx.nx.nx body aside.left{display:none!important}
 html.nx.nx.nx.nxdeep body aside.left{display:block!important;position:fixed!important;z-index:4;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important;overflow:hidden auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0 4px 20px!important;font-family:'Source Sans 3',sans-serif!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--pink:#6d4bb5;--accent:#6d4bb5;--line:#e9e5ee;--muted:#625c6b;--ink:#221d29;--soft:#f2effa;scrollbar-width:thin;scrollbar-color:#a79bc0 transparent}
 html.nx.nx.nx body aside.left>.tabs.tabs.tabs,html.nx.nx.nx body aside.left>.trayhead,html.nx.nx.nx body aside.left>.findbar,html.nx.nx.nx body aside.left #fpSwitch.fpswitch{display:none!important}
+html.nx.nx.nx body aside.left .pane :is(details.addon,h3){scroll-margin-top:44px}
 html.nx.nx.nx body aside.left .pane{padding:4px 2px 24px!important;background:none!important}
 html.nx.nx.nx body aside.left :is(button,input,select,textarea,summary,label,p,span,b,small){font-family:'Source Sans 3',sans-serif}
 html.nx.nx.nx body aside.left .pane :is(.btn,.seg button){border-radius:6px!important;border:1px solid #cfc8da!important;background:#ffffff!important;color:#221d29!important;box-shadow:none!important;font-size:15.5px!important;font-weight:500!important;min-height:42px}
@@ -198,3 +199,8 @@ html.nx.nx.nx body .modal :is(button,.btn):not(.primary,.on,.sw *,[style*=backgr
 html.nx.nx.nx body .modal :is(input,textarea)::placeholder{color:#706a7a!important}
 html.nx.nx.nx body .modal .btn{border-radius:6px!important;font-weight:600!important}
 html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){border-color:#cfc8da!important;border-radius:6px!important}
+
+#nx .grp em{font-style:normal;font-size:15px;font-weight:600;color:var(--link9);margin-left:8px}
+#nx .lk{white-space:nowrap;flex:none}
+#nx .row>div,#nx .fd input{min-width:0}
+#nx .fx .grp h2{padding-top:12px}
