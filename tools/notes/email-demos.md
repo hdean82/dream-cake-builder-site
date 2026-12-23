@@ -1,5 +1,7 @@
 # Email Demos (asked for Dec 23)
 
+DONE DEC 23: the owner picked 4, The First Day, and said yes to all of our own emails. It is live. The look lives in tools/edge-functions/_shared/dcb.ts (one copy). Below is the record of the demo job.
+
 The owner: "we want to demos before doing anything. At least 5 email templates that vary." So: demos first. Change no real email, deploy nothing and send nothing until the owner picks one.
 
 ## Make
@@ -15,7 +17,7 @@ At least 5 templates that really differ: a different layout and structure each t
 Pictures in the chat, phone and computer, and in dark mode. Also one private page, email-demos.html (noindex; the closed gate already keeps others out). Then ask which one.
 
 ## Which emails change after the pick
-Ours, all in the old pink look (tools/edge-functions/_shared/dcb.ts, copied as dcb.ts into beta, dcb-mail, security-watch, shop-notify, shop-staff; pictures from tools/email/build.py): trial welcome, trial 4 days, 1 day and ended, a way back in, the update list welcome (launch-welcome), contact form reply (dcb-mail), sign-in code, staff invite, account deleted, alerts to the artist (shop-notify shell), security and support mail to the owner.
+Ours (changed Dec 23; custom-piece and meshy-generate belong to the Studio channel and still wear the old look): trial welcome, trial 4 days, 1 day and ended, a way back in, the update list welcome (launch-welcome), contact form reply (dcb-mail), sign-in code, staff invite, account deleted, alerts to the artist (shop-notify shell), security and support mail to the owner.
 Never change: emails an artist's customers get. Those wear the artist's own look.
 
 ## Resend plan (checked Dec 23)
