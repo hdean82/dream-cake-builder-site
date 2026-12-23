@@ -10,7 +10,7 @@ import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ['index', 'pricing', 'site-templates', 'help', 'contact', 'community', 'story', 'beta', 'beta-board', 'account',
-         'status', 'privacy', 'terms', 'cake-pricing-calculator', 'cake-deposit-policy', '404', 'coming-soon', 'leave-list', 'sms-consent']
+         'status', 'privacy', 'terms', 'cake-pricing-calculator', 'cake-deposit-policy', '404', 'coming-soon', 'leave-list', 'sms-consent', 'new-look']
 
 MENU_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
 
@@ -42,11 +42,15 @@ APPUI = ('<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcor
          '<style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>')
 
 
+# The New Look preview switch (assets/dcb-look.js): does nothing until a device opens /new-look. Last in the head so its styles win.
+LOOK = '<script src="/assets/dcb-look.js?v=1"></script>'
+
+
 def here(page, href):
     """aria-current for the page this header sits on (links with a #part never count)."""
     if '#' in href:
         return ''
-    path = '/' if page == 'index' else '/' + page
+    path = '/' if page in ('index', 'new-look') else '/' + page
     return ' aria-current="page"' if href == path else ''
 
 
@@ -102,6 +106,8 @@ def main():
         s2, nf = re.subn(r'<footer class="site-foot"[^>]*>.*?</footer>', lambda m: foot(), s2, count=1, flags=re.S)
         if 'appui' not in s2:
             s2 = s2.replace('</head>', APPUI + '\n</head>', 1)
+        if 'dcb-look.js' not in s2 and s2.count('</head>') == 1:  # 404.html has one inside a script
+            s2 = s2.replace('</head>', LOOK + '\n</head>', 1)
         if nh != 1 or nf != 1:
             print(f'{page}.html: header {nh}, footer {nf} (expected 1 each)'); bad += 1
         if s2 != s:
