@@ -325,7 +325,7 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
     try { cake = it.tiers && it.tiers.length > 1 ? (globalThis as any).DCBCake.plan(it.name, it.tiers) : null; } catch { /* the plain lines below */ }
     const K = 0.68, cx = M + 8 + (cake ? cake.d.vw * K + 8 : 0), cw = M + inner - 8 - cx;
     // beside the cake: a line per tier at its own height, or a plain list
-    const say = cake && !cake.fits ? cake.rows.map((r: any) => ({ a: wrap(r.a, bold, cake.same ? 11 : 9.5, cw), r: r.r.flatMap((l: string) => wrap(l, reg, 9, cw)) })) : [];
+    const say = cake && !cake.fits ? cake.rows.map((r: any) => ({ a: wrap(r.a, bold, 9.5, cw), r: r.r.flatMap((l: string) => wrap(l, reg, 9, cw)) })) : [];
     const sayH = say.reduce((n: number, r: any) => n + (r.a.length + r.r.length) * 12 + 4, 0), cakeH = cake ? Math.max(cake.d.vh * K, sayH) + 6 : 0;
     const nameLines = wrap(it.name, bold, 10.5, nameW), sub = cake ? [] : (it.lines || []).flatMap((l) => wrap(l, reg, 9, nameW));
     const h = nameLines.length * 13.5 + sub.length * 12 + cakeH + 10;
@@ -343,7 +343,7 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
       });
       else {
         let ty = t0 - (cakeH - 6 - sayH) / 2 - 9;
-        for (const r of say) { for (const l of r.a) { text(l, cx, ty, { font: bold, size: cake.same ? 11 : 9.5 }); ty -= 12; } for (const l of r.r) { text(l, cx, ty, { size: 9, color: muted }); ty -= 12; } ty -= 4; }
+        for (const r of say) { for (const l of r.a) { text(l, cx, ty, { font: bold, size: 9.5 }); ty -= 12; } for (const l of r.r) { text(l, cx, ty, { size: 9, color: muted }); ty -= 12; } ty -= 4; }
       }
       y -= cakeH;
     }
