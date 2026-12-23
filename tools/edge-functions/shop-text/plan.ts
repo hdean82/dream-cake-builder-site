@@ -9,7 +9,7 @@ export const t12 = (t: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || "")
 export function localNow(tz: string, at = new Date()) {
   let p; try { p = new Intl.DateTimeFormat("en-CA", { timeZone: tz || "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(at); } catch { return localNow("America/Chicago", at); }
   const g = (t: string) => p.find((x) => x.type === t)!.value;
-  return { day: `${g("year")}-${g("month")}-${g("day")}`, hour: +g("hour") };
+  return { day: `${g("year")}-${g("month")}-${g("day")}`, hour: +g("hour"), clock: `${g("hour")}:${g("minute")}` };
 }
 export const OPEN = 9, CLOSE = 20, MORNING = 10; // texts go out 9 AM to 8 PM, reminders from 10 AM
 // Same sums as withTax and schedRows in shop-notify (totals and schedCustom in shop.html).

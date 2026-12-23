@@ -197,8 +197,9 @@ Deno.serve(async (req) => {
       const o = { ...((d.orders || []).find((x: any) => String(x?.id) === id) || {}), ...Object.fromEntries(["customer", "customerId", "phone", "date", "time", "address"].filter((k) => typeof p.o?.[k] === "string").map((k) => [k, str(p.o[k], 200)])), id };
       if (!T.on(set, p.kind)) return answer({ ok: false, why: "switch" });
       const open = now.hour >= OPEN && now.hour < CLOSE; if (!open && p.kind !== "quote") return answer({ ok: false, why: "hours" }); // "on my way" sent hours later would be wrong
+      const vars = baseVars(o, d); if (p.kind === "way" && (o.date !== now.day || String(o.time || "") <= now.clock)) vars.time = ""; // running late: never promise a time that has passed
       let after: string | undefined; if (!open) after = new Date().toISOString(); // the sweep sends it when the day opens
-      return answer(await sendKind(b, d, o, p.kind, `${p.kind}:${id}:${p.kind === "quote" ? now.day : o.date || now.day}`, baseVars(o, d), p.kind === "quote" ? "quote" : undefined, after));
+      return answer(await sendKind(b, d, o, p.kind, `${p.kind}:${id}:${p.kind === "quote" ? now.day : o.date || now.day}`, vars, p.kind === "quote" ? "quote" : undefined, after));
     }
     return out(400, { ok: false });
   } catch (e) { console.error("shop-text", String((e as Error)?.message || e)); return out(500, { ok: false, error: "Something went wrong. Please try again." }); }
