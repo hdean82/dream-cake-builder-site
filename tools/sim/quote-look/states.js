@@ -26,7 +26,7 @@ const S={
  newprice:{q:Q({...INV,total:'$325.00',bal:'$325.00',design:DES},{new_design:true,terms:{total:'$301.00',date:'Saturday, January 16, 2027'}})},
  done:{q:Q({...INV,stage:'Completed',paid:'$301.00',bal:'$0.00',dep:'$0.00',review:'https://www.dreamcakebuilder.com/review?shop=x'},YES)},
  cake3:{q:Q({...INV,items:[{title:'3-Tier Round Cake',qty:'1',price:'$345.00',total:'$345.00',lines:['4" Tier','Cake Flavor: Fiesta','6" Tier','Cake Flavor: Fiesta','8" Tier','Cake Flavor: Fiesta']}]},{status:'sent'})},
- cake_mix:{q:Q({...INV,items:[{title:'3-Tier Round Cake',qty:'1',price:'$345.00',total:'$345.00',lines:['4" Tier','Cake Flavor: Fiesta','Filling: Buttercream','6" Tier','Cake Flavor: Vanilla','Filling: Strawberry','8" Tier','Cake Flavor: Chocolate','Filling: Buttercream']},{title:'2-Tier Square Cake',qty:'1',price:'$200.00',total:'$200.00',lines:['6" Tier','Cake Flavor: <b>Lemon</b>','Covering: Fondant','Note: Nut free please, and keep the board plain','8" Tier','Covering: Buttercream']}]},{status:'sent'})},
+ cake_mix:{q:Q({...INV,items:[{title:'3-Tier Round Cake',qty:'1',price:'$345.00',total:'$345.00',lines:['4" Tier','Cake Flavor: Fiesta','Filling: Buttercream','6" Tier','Cake Flavor: Vanilla','Filling: Strawberry','8" Tier','Cake Flavor: Chocolate','Filling: Buttercream']},{title:'2-Tier Square Cake',qty:'1',price:'$200.00',total:'$200.00',lines:['6" Tier','Cake Flavor: <b>Lemon</b>','Fondant','Note: Nut free please, and keep the board plain','8" Tier','Frosting: Buttercream']}]},{status:'sent'})},
  ai_only:{q:Q({ai:['p1']},{})},
  ai_mix:{q:Q({...INV,images:['p1','p2'],ai:['p1']},{})},
  ai_design:{q:Q({design:DES,images:['p1','p2'],ai:['p1']},{})},

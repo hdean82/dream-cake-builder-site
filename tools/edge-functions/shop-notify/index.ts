@@ -200,6 +200,8 @@ function cakeTitle(it: any) {
   return (sizes.every(Boolean) ? `${sizes[0]} ${shape ? shape + " " : ""}${rest(shape)}` : `${shape ? shape + " " : ""}${rest(shape)}`).replace(/\s+/g, " ").trim();
 }
 // A flavor or filling that isn't on the artist's list is saved as a note; it reads as a normal line.
+// How one choice reads: "Frosting: Vanilla Buttercream", but just "Fondant" (fondant isn't frosting). The same rule as optSays in shop.html; "Coverings" is the list's old name.
+const optSays = (g: string, v: unknown, lab: string, by = ": ") => /^(coverings?|frostings? ?(&|and) ?fondant)$/i.test(String(g || "").trim()) ? (/fondant/i.test(String(v)) ? String(v) : "Frosting" + by + v) : lab + by + v;
 const noteLines = (x: unknown) => String(x || "").split(/\. (?=(?:Flavor|Filling|Shape|Studio size): )/).filter(Boolean).map((l) => /^(Flavor|Filling|Shape|Studio size): /.test(l) ? l : `Note: ${l}`);
 function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const st = d.settings || {}, dc = st.doc || {}, taxes = d.taxes || [], t = withTax(o, taxes);
@@ -224,7 +226,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     const add = (op: any, tag: string) => Object.entries(op || {}).forEach(([g, val]) => {
       if (!val || (sg && sg.name === g)) return;
       const gr = groups.find((x: any) => x.name === g), p = gr && gr.prices ? +gr.prices[val as string] : 0;
-      if (p > 0) out.push({ name: g.replace(/(?<!s)s$/i, "") + " - " + val + (tag ? ` (${tag})` : ""), price: p });
+      if (p > 0) out.push({ name: optSays(g, val, g.replace(/(?<!s)s$/i, ""), " - ") + (tag ? ` (${tag})` : ""), price: p });
     });
     if (it.tiers) it.tiers.forEach((tr: any, i: number) => add(tr.opts, it.tiers.length > 1 ? ((sg && tr.opts?.[sg.name]) || tierName(i, it.tiers.length)) : ""));
     else add(it.opts, "");
@@ -241,7 +243,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     ts.map((tr: any, i: number) => ({ tr, i })).reverse().forEach(({ tr, i }) => {
       const sz = sg ? tr.opts?.[sg.name] : "";
       out.push(sz ? `${sz} Tier` : tierName(i, ts.length));
-      Object.entries(tr.opts || {}).forEach(([g, v]) => { if (!v || v === sz || (same && v === sh)) return; out.push(`${String(g).replace(/([a-z])s$/, "$1")}: ${v}`); });
+      Object.entries(tr.opts || {}).forEach(([g, v]) => { if (!v || v === sz || (same && v === sh)) return; out.push(optSays(g, v, String(g).replace(/([a-z])s$/, "$1"))); });
       out.push(...noteLines(tr.notes));
     });
     return out;
@@ -480,11 +482,11 @@ async function signCode(token: string) {
 // What the customer ordered, item by item, with sizes (top tier first), flavors, fillings and notes (Dec 17: "Cakes, Cake Pops" was too vague).
 const CF_SIZE = /^\s*\d+(\.\d+)?\s*([x×]\s*\d+(\.\d+)?\s*)?(["”″]|in\b|inch)|^\s*(quarter|half|full)\s+sheet\b/i, CF_SHAPE = /^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
 function cfItems(o: any, types: any[] = []) {
-  const rank = (g: string) => /flavou?r/i.test(g) ? 0 : /filling/i.test(g) ? 1 : /frost|icing|butter/i.test(g) ? 2 : 3;
+  const rank = (g: string) => /flavou?r/i.test(g) ? 0 : /filling/i.test(g) ? 1 : /frost|icing|butter|^cover/i.test(g) ? 2 : 3;
   const vals = (x: any) => Object.values((x && x.opts) || {}).map((v: any) => String(v || "").trim()).filter(Boolean);
   // Flavor, then filling, then frosting, each with its name ("Flavor: Lemon"), since saved options come back in any order.
   const tags = (x: any, skip: string[] = []) => Object.entries((x && x.opts) || {}).map(([g, v]: any) => [String(g), String(v || "").trim()]).filter(([g, v]) => v && !skip.includes(v) && !/^(sizes?|shapes?)$/i.test(g))
-    .sort((p, q) => rank(p[0]) - rank(q[0])).map(([g, v]) => `${g.replace(/^cake\s+/i, "").replace(/s$/i, "")}: ${v}`);
+    .sort((p, q) => rank(p[0]) - rank(q[0])).map(([g, v]) => optSays(g, v, g.replace(/^cake\s+/i, "").replace(/s$/i, "")));
   const note = (x: any) => { const n = String((x && x.notes) || "").trim(); return n && !/^untitled cake( · \d+ servings)?$/i.test(n) ? n : ""; };
   return (o.items || []).filter((i: any) => i && !i.discount && !i.rush && !(+i.price < 0) && !/^(discount|rush)\b/i.test(String(i.title || i.typeName || ""))).slice(0, 8).map((i: any) => {
     const name = String(i.title || i.typeName || "Cake").trim(), qty = +i.qty || 1;
@@ -499,7 +501,7 @@ function cfItems(o: any, types: any[] = []) {
       let cut = {};
       if (T.length > 1) try {
         const looks = (globalThis as any).DCBCake.looks(types.find((x: any) => x.id === i.typeId), o, i);
-        cut = { tiers: T.map((tr: any, k: number) => ({ h: sizes[k] ? `${sizes[k]} Tier` : tierName(k, T.length), l: [...Object.entries(tr?.opts || {}).map(([g, v]: any) => [String(g), String(v || "").trim()]).filter(([g, v]) => v && v !== sizes[k] && v !== shape && !/^(sizes?|shapes?)$/i.test(g)).map(([g, v]) => `${g.replace(/([a-z])s$/, "$1")}: ${v}`), ...(note(tr) ? noteLines(note(tr)) : [])] })).reverse(), n: note(i), ...(looks ? { looks } : {}) };
+        cut = { tiers: T.map((tr: any, k: number) => ({ h: sizes[k] ? `${sizes[k]} Tier` : tierName(k, T.length), l: [...Object.entries(tr?.opts || {}).map(([g, v]: any) => [String(g), String(v || "").trim()]).filter(([g, v]) => v && v !== sizes[k] && v !== shape && !/^(sizes?|shapes?)$/i.test(g)).map(([g, v]) => optSays(g, v, g.replace(/([a-z])s$/, "$1"))), ...(note(tr) ? noteLines(note(tr)) : [])] })).reverse(), n: note(i), ...(looks ? { looks } : {}) };
       } catch { /* the page shows the words */ }
       return { t: (qty > 1 ? qty + " × " : "") + t, d: [d, note(i)].filter(Boolean).join(" · "), ...cut };
     }
