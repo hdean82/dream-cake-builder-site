@@ -26,12 +26,11 @@ const Q = {
 const QL: Record<string, string> = { place: "Where", tech: "With apps", orders: "Takes orders by", wants: "Wants most", show: "Shows designs with", volume: "Cakes a month", time: "Feedback time a week", app: "Other app" };
 // What we'd love beta artists to try (same list as the beta page).
 const TESTS: [string, string][] = [
-  ["Design a cake in the Studio", "Start from a theme or a blank cake. Try tiers, colors, toppers and text."],
-  ["Send a design for approval", "Send the link to a client, or to yourself, and tap Approve or Request Changes."],
+  ["Bring what you already have", "Import your customers, past orders, menu and recipes from a spreadsheet. You can undo it."],
   ["Take a cake request", "Share your order form link or put it on your website, then send a test request."],
-  ["Turn it into a quote and an order", "Add the cake, flavors and price, then save it as an order with a deposit."],
+  ["Turn it into a quote and an order", "Add the cake, flavors and price, then save it as an order."],
   ["Send the quote or invoice link", "See what your client sees. If you connect Square or Stripe, try a small payment."],
-  ["Run a busy week", "Use the Calendar and Kitchen views to plan baking and pickups."],
+  ["Run a busy week", "Use the Calendar and the Bake Sheet to plan baking and pickups."],
   ["Try every device you use", "Phone, tablet and computer. Tell us where it feels slow or cramped."],
   ["Tell us what's missing", "Anything you still do on paper or in another app is worth a report."],
 ];
@@ -78,16 +77,16 @@ function inviteEmail(name: string, code: string, trial = false) {
   const link = `${SITE}/beta?code=${code}`, f = first(name);
   const tests = `<ol style="margin:6px 0 0;padding-left:22px">${TESTS.map(([a, b]) => `<li style="margin:0 0 6px"><b>${esc(a)}.</b> ${esc(b)}</li>`).join("")}</ol>`;
   const open = trial
-    ? "<b>Your 14 days free start now.</b> No card needed. Use everything, including the Studio, Orders and your website. We'll email you before day 14 so you can pick a plan."
-    : "<b>You have free access to everything,</b> including the Studio, Orders and your website.";
+    ? "<b>Your 14 days free start now.</b> No card needed. Use everything: orders and quotes, your calendar, recipes, Bakery Books and your own website. We'll email you before day 14 so you can pick a plan."
+    : "<b>You have free access to everything:</b> orders and quotes, your calendar, recipes, Bakery Books and your own website.";
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 30px/1.16 Fraunces,Georgia,serif">${f ? `Welcome, ${esc(f)}!` : "Welcome to Dream Cake Builder!"}</h1></td></tr>
 ${row(open)}
 <tr><td style="padding:16px 24px 6px">${btn(link, "Create Your Password")}</td></tr>
-${row("That button takes you to choose a password for your Dream Cake Builder account (it uses this email address). Once it's set, you're signed in and can open the Studio and Orders right away. Next time, sign in from the Account page with your email and password.")}
+${row("That button takes you to choose a password for your Dream Cake Builder account (it uses this email address). Once it's set, you're signed in and can open Orders right away. Next time, sign in from the Account page with your email and password.")}
 ${row(`<b style="color:#4b103d;font-size:17px">Good First Things to Try</b>${tests}`, "16px 24px 0")}
-${row("We're always improving. A <b>Give Feedback</b> button sits in the corner of every page, so tell us what works and what doesn't. We read everything. While you're getting started, keep your own copy of important order details.")}
+${row("We're always improving. <b>Give Feedback</b> is in the menu, so tell us what works and what doesn't. We read everything. While you're getting started, keep your own copy of important order details.")}
 <tr><td style="padding:16px 24px 20px;font-size:12px;color:#8a6a80">This link is just for you, so please don't share it. Questions? Reply to this email.</td></tr>`);
-  const text = `${f ? `Welcome, ${f}!` : "Welcome!"}\n\n${open.replace(/<[^>]+>/g, "")}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nA Give Feedback button sits in the corner of every page. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
+  const text = `${f ? `Welcome, ${f}!` : "Welcome!"}\n\n${open.replace(/<[^>]+>/g, "")}\n\nCreate your password here, then you're signed in:\n${link}\n\nYour Dream Cake Builder account uses this email address. Next time, sign in from the Account page with your email and password.\n\nGOOD FIRST THINGS TO TRY\n${TESTS.map(([a, b], i) => `${i + 1}. ${a}. ${b}`).join("\n")}\n\nGive Feedback is in the menu. We read everything. While you're getting started, keep your own copy of important order details.\n\nThis link is just for you. Questions? Reply to this email.`;
   return { html, text };
 }
 function doneEmail(name: string, id: number, title: string, note: string) {
@@ -124,7 +123,7 @@ function trialEmail(name: string, kind: "d4" | "d1" | "end") {
   const nm = f ? `, ${esc(f)}` : "";
   const head = kind === "end" ? `Your free 14 days ended${nm}` : kind === "d1" ? `1 day left${nm}` : `4 days left${nm}`;
   const body = kind === "end"
-    ? `Your free trial has ended, so Orders and the Studio are paused. We'll keep your cakes, orders and customers saved until ${keepUntil()}. After that we may remove them. Pick a plan before then and everything is right back, just as you left it.`
+    ? `Your free trial has ended, so Orders is paused. We'll keep your cakes, orders and customers saved until ${keepUntil()}. After that we may remove them. Pick a plan before then and everything is right back, just as you left it.`
     : `Your free trial ends in ${kind === "d1" ? "about a day" : "4 days"}. Pick a plan any time before then so nothing pauses. Your cakes, orders and customers stay exactly as they are, and you keep the rest of your free days.`;
   const html = shell(`<tr><td style="padding:10px 24px 0"><h1 style="margin:0;font:500 28px/1.18 Fraunces,Georgia,serif">${head}</h1></td></tr>
 ${row(body)}

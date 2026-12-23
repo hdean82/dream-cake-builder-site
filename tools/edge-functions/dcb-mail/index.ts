@@ -1,5 +1,5 @@
 // dcb-mail: Dream Cake Builder's own "thank you" emails, sent by database triggers.
-//  POST {kind:"beta_thanks", id}     someone applied to the beta: let them know we got it
+//  POST {kind:"beta_thanks", id}     someone started a free trial: nothing to send, the beta function already wrote to them
 //  POST {kind:"contact_thanks", id}  someone used the contact form: let them know we got it
 // Needs the x-cron-secret header. Each email goes out once (idempotency key).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -24,23 +24,9 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({}));
   const id = Number(b.id);
   if (!Number.isFinite(id)) return Response.json({ ok: false }, { status: 400 });
-  if (b.kind === "beta_thanks") {
-    const { data: a } = await admin.from("beta_applications").select("id,name,email,business,created_at").eq("id", id).maybeSingle();
-    if (!a?.email || Date.now() - Date.parse(a.created_at) > 3600e3) return Response.json({ ok: false, reason: "not found or old" });
-    const f = first(a.name);
-    const html = dcbMail({
-      pre: "Thanks for applying to the Dream Cake Studio beta. Here's what happens next.",
-      kicker: "Your Beta Application", title: `Thank You, ${f}!`,
-      body: `<p style="margin:0 0 12px">We got your application to join the Dream Cake Studio beta${a.business ? ` for <b>${esc(a.business)}</b>` : ""}. We're so glad you want to help shape a tool made for cake artists like you.</p>
-<p style="margin:0 0 12px"><b>What happens next:</b> we read every application ourselves and pick a small, well-rounded group of artists for each round. If you're picked, you'll get an invite email with your own link to set up your account.</p>
-<p style="margin:0">In the meantime, the Studio preview is open, so you can play with 3D cake designs right now.</p>`,
-      button: ["Try the Studio", SITE + "/studio"],
-      after: dcbBox("Didn't apply? You can ignore this email. Nothing else will be sent."),
-      foot: "Dream Cake Builder · You're getting this because you applied to the beta",
-    });
-    const text = `Thank you, ${f}!\n\nWe got your application to join the Dream Cake Studio beta. We read every application ourselves and pick a small group of artists for each round. If you're picked, you'll get an invite email with your own link.\n\nIn the meantime, try the Studio: ${SITE}/studio\n\nQuestions? support@dreamcakebuilder.com`;
-    return Response.json({ ok: await send(a.email, "Thanks for applying to the Dream Cake Studio beta 🎂", html, text, "beta-thanks/" + id) });
-  }
+  // Sends nothing since Dec 23. The beta function starts the 14 days by itself and sends the welcome email with the link; this one still
+  // said "thanks for applying to the Studio beta" and used up one of the 100 emails a day.
+  if (b.kind === "beta_thanks") return Response.json({ ok: true, skipped: "the welcome email covers it" });
   if (b.kind === "contact_thanks") {
     const { data: m } = await admin.from("contact_messages").select("id,name,email,topic,message,created_at").eq("id", id).maybeSingle();
     if (!m?.email || Date.now() - Date.parse(m.created_at) > 3600e3) return Response.json({ ok: false, reason: "not found or old" });

@@ -826,7 +826,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if ((!OURS.includes(p) && !document.querySelector('header.site-head[data-mkt]')) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
   const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=185'; s.defer = true; document.head.appendChild(s);
-  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=4'; i.defer = true; document.head.appendChild(i); }
+  if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=5'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
 

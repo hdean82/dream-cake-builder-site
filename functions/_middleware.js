@@ -199,6 +199,18 @@ async function closedTo(request, env, url) {
   const tok = await tokenFor(env);
   return !(tok && (same(cookie(request, 'dcb_team'), tok) || same(cookie(request, 'dcb_beta'), await betaFor(env))));
 }
+// THE STUDIO IS HELD BACK (owner, Dec 23): this starts to matter when CLOSED turns false. Artists and visitors go to the home page,
+// at "Cake Design Studio, Coming Soon". Still open: customers' cake links (review, view=1, attach=1), the team, and our own accounts
+// (the dcb_own cookie from /team/auth; the Canva reviewer is one). When the Studio is back: set STUDIO_HELD to false.
+const STUDIO_HELD = true;
+const ownFor = env => teamKey(env) ? sha256('dcb-own|' + teamKey(env)) : Promise.resolve('');
+async function studioHeld(request, env, url) {
+  const m = /^\/studio(-next)?(\.html)?\/?$/i.exec(url.pathname), q = url.searchParams;
+  if (CLOSED || !STUDIO_HELD || !m || !['GET', 'HEAD'].includes(request.method)) return false;
+  if (!m[1] && (q.has('review') || q.get('view') === '1' || q.get('attach') === '1')) return false;
+  const tok = await tokenFor(env);
+  return !(tok && (same(cookie(request, 'dcb_team'), tok) || same(cookie(request, 'dcb_own'), await ownFor(env))));
+}
 // Our own test accounts, and the account the Canva reviewers use, all sit on our own email address.
 async function ownAccount(token) {
   const r = await fetch(SB + '/auth/v1/user', { headers: { apikey: SBKEY, Authorization: 'Bearer ' + token } }).catch(() => null);
@@ -227,6 +239,9 @@ export async function onRequest({ request, next, env }) {
     return out;
   }
 
+  // dcb_beta_ui goes too, so the next page asks /team/auth again and one of our own accounts gets its dcb_own cookie.
+  if (await studioHeld(request, env, url)) return go('/#everything', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax');
+
   // Signed in with a site admin account: unlock this device without the team password.
   if (path === '/team/auth') {
     if (request.method !== 'POST') return new Response('Not found', { status: 404 });
@@ -245,8 +260,11 @@ export async function onRequest({ request, next, env }) {
       const r2 = await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/dcb_has_orders_access', {
         method: 'POST', headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}'
       }).catch(() => null);
-      if (r2 && r2.ok && (await r2.json().catch(() => false)) === true && (!CLOSED || await ownAccount(token))) {
+      if (r2 && r2.ok && (await r2.json().catch(() => false)) === true) {
+        const own = CLOSED || STUDIO_HELD ? await ownAccount(token) : false;
+        if (CLOSED && !own) return new Response(JSON.stringify({ ok: false }), { status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
         const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        if (own) h.append('Set-Cookie', `dcb_own=${await ownFor(env)}; Path=/; Max-Age=${60 * 60 * 24 * 30}; Secure; HttpOnly; SameSite=Lax`);
         h.append('Set-Cookie', betaCookie(await betaFor(env))); h.append('Set-Cookie', betaUi);
         return new Response(JSON.stringify({ ok: true, beta: true }), { status: 200, headers: h });
       }
@@ -260,7 +278,7 @@ export async function onRequest({ request, next, env }) {
   if (path === '/team/out') {
     if (request.method !== 'POST') return new Response('Not found', { status: 404 });
     const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    for (const c of [...clear, 'dcb_beta=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax']) h.append('Set-Cookie', c);
+    for (const c of [...clear, 'dcb_own=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_beta=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax']) h.append('Set-Cookie', c);
     return new Response('{"ok":true}', { status: 200, headers: h });
   }
   if (path === '/team' || path === '/team/') {

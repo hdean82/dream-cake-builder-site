@@ -1,10 +1,9 @@
-/* Help Shape Dream Cake Builder (owner, Dec 17): a welcome pop-up on the home page asking cake artists for their ideas, and a
-   Share an Idea form anyone can use from the footer of every public page. Signed-in artists get the fuller Give Feedback form instead. */
+/* A Share an Idea form anyone can use from the footer of every public page. The welcome pop-up on the home page was dropped
+   (owner, Dec 23): it covered the email box. Signed-in artists get the fuller Give Feedback form instead. */
 (() => {
   if (window.DCBIdeas || window.top !== window) return;
-  const KEY = 'dcb-shape', DAYS = 30, FN = 'https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/contact-message';
+  const FN = 'https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/contact-message';
   const home = /^\/(index(\.html)?)?$/.test(location.pathname);
-  const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const CSS = `.dsh{position:fixed;inset:0;z-index:9992;display:flex;align-items:center;justify-content:center;padding:14px;background:#2b142452;opacity:0;transition:opacity .18s}.dsh.on{opacity:1}
 .dsh-c{position:relative;width:min(440px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;color:#4b103d;border:1px solid #f1dbe7;border-radius:16px;padding:20px;font:15px/1.5 Inter,system-ui,sans-serif;box-shadow:0 18px 50px -18px #4b103d88}
 .dsh-c h2{font:600 24px/1.15 Fraunces,Georgia,serif;margin:0 0 8px;padding-right:34px}.dsh-c p{margin:0 0 12px;color:#79536e}.dsh-c .hi{display:flex;gap:14px;align-items:center;margin-bottom:4px}.dsh-c .hi h2{margin:0;padding-right:30px}
@@ -49,24 +48,14 @@
         const pass = window.DCBGuard ? await window.DCBGuard.pass('contact') : null;
         const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: v('first') + ' ' + v('last'), email: v('email'), topic: KINDS[kind][1], page: home ? 'Home' : 'Somewhere else', message: `[Share an Idea: ${KINDS[kind][0]}] ` + v('message'), website: v('website'), pass }) }), j = await r.json().catch(() => ({}));
         if (!r.ok || !j.ok) throw new Error(j.error || 'That didn\u2019t send. Please try again.');
-        put(KEY, 'sent'); show(`<div class="hi"><img class="dsh-m" src="/lilac/assets/favicon.svg" alt=""><h2>Thank You!</h2></div><p>Your note is in. We read every one, and if we have a question we'll email you.</p><div class="dsh-b"><button type="button" class="b p" data-x data-first>Done</button></div>`, 'Thank you');
+        show(`<div class="hi"><img class="dsh-m" src="/lilac/assets/favicon.svg" alt=""><h2>Thank You!</h2></div><p>Your note is in. We read every one, and if we have a question we'll email you.</p><div class="dsh-b"><button type="button" class="b p" data-x data-first>Done</button></div>`, 'Thank you');
       } catch (err) { s.textContent = err.message; go.disabled = false; go.textContent = 'Send It'; }
     };
   }
-  function welcome() {
-    put(KEY, String(Date.now()));
-    const d = show(`<div class="hi"><img class="dsh-m" src="/lilac/assets/favicon.svg" alt="The Dream Cake Builder cake mascot"><h2>Cake Artists, Help Us Shape This!</h2></div><p style="margin-top:10px">Dream Cake Builder was made by a cake artist, and it keeps growing with your ideas. What do you love? What's missing? What drives you up the wall? <b>Every opinion matters.</b></p><div class="dsh-b">${session() ? '<button type="button" class="b p" data-go="idea" data-first>Share an Idea</button>' : '<a class="b p" href="/beta#apply" data-first>Start Free Trial</a><button type="button" class="b" data-go="idea">Share an Idea</button>'}<button type="button" class="b" data-go="bug">Something Isn't Working</button><button type="button" class="b q" data-x>Maybe Later</button></div><p style="margin:10px 0 0;font-size:13.5px;text-align:center">Find this any time under Share an Idea at the bottom of the page.</p>`, 'Help shape Dream Cake Builder');
-    d.querySelectorAll('[data-go]').forEach(b => b.onclick = () => open(b.dataset.go));
-  }
-  window.DCBIdeas = { open, welcome };
+  window.DCBIdeas = { open };
   document.addEventListener('click', e => { const a = e.target.closest('[data-share-idea]'); if (a) { e.preventDefault(); open('idea'); } });
   const start = () => {
     const nav = document.querySelector('.site-foot nav'); if (nav && !nav.querySelector('[data-share-idea]')) { const a = document.createElement('a'); a.href = '#'; a.setAttribute('role', 'button'); a.setAttribute('data-share-idea', ''); /* opens the idea form here; it no longer looks like a second Contact link (card f2904fd9) */ a.textContent = 'Share an Idea'; nav.prepend(a); }
-    const was = get(KEY); if (!home || location.hash || /[?&](embed|kiosk)=/.test(location.search) || was === 'sent' || +was && Date.now() - +was < DAYS * 864e5) return;
-    // Wait until they have looked around: halfway down the page or 30 seconds in (sim round, Dec 20: it covered the top on phones).
-    let fired = false; const fire = () => { if (fired) return; if (box || document.querySelector('.dcb-bugd,.menu[open]') || [...document.querySelectorAll('[role=dialog][aria-modal=true]')].some(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden')) return; fired = true; removeEventListener('scroll', onScroll); clearTimeout(tm); welcome(); };
-    const onScroll = () => { const h = document.documentElement.scrollHeight - innerHeight; if (h > 0 && scrollY / h >= 0.5) fire(); };
-    addEventListener('scroll', onScroll, { passive: true }); const tm = setTimeout(fire, 30000);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
