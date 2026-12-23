@@ -357,3 +357,21 @@
 #ov#ov #dialog .dbody:is(:has(>.doc),:has(>.cakecard)){background:#f4f3f6!important}
 /* Small laptops and iPads sideways: order form boxes go two to a row so dates are never cut. */
 @media(min-width:901px) and (max-width:1060px){#ov#ov #main .ogrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Pick the Look: how a flavor or filling looks inside (shop.html lookHtml). Swatches and little pictures are plain buttons, never pills. */
+#ov#ov .lk{border-top:1px solid var(--line);padding:12px 10px 14px 0;font:400 16px/1.4 var(--rd);color:var(--ink)}
+#ov#ov .lkt{display:flex;gap:16px;align-items:center}#ov#ov .lkc{flex:none}#ov#ov .lkc svg{display:block;width:112px!important;height:auto!important}
+#ov#ov .lk p{margin:0 0 8px;font-size:16px;color:var(--ink)}#ov#ov .lk p small{display:block;font-size:15px;color:var(--muted)}#ov#ov .lk.open .lkt p{margin:0}
+#ov#ov .lkl{display:flex;justify-content:space-between;font-size:16px;font-weight:600;margin:12px 0 6px}#ov#ov .lkl span{font-weight:400;color:var(--muted)}
+#ov#ov .lks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#ov#ov .lki{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;align-items:start}
+#ov#ov .lk .lkw{all:unset;box-sizing:border-box;cursor:pointer;height:38px;border-radius:6px;border:1px solid rgba(60,40,70,.22)}
+#ov#ov .lki button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font:400 15px/1.15 var(--rd);color:var(--ink)}
+#ov#ov .lki svg{display:block;box-sizing:border-box;width:100%;height:38px;border-radius:6px;border:1px solid rgba(60,40,70,.22);margin-bottom:4px}#ov#ov .lki .on{font-weight:600;color:var(--rose-ink)}
+#ov#ov .lk .lkw.on,#ov#ov .lki .on svg{outline:2px solid var(--rose);outline-offset:2px}
+#ov#ov .lk :is(.lkw,.lki button):focus-visible{outline:3px solid #3b74e0;outline-offset:2px}
+#ov#ov .lkf{display:flex;gap:8px;align-items:center;margin-top:14px}
+#ov#ov .lk .lkn{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;font:600 16px var(--rd);border:1px solid var(--edge);border-radius:6px;padding:6px 14px;color:var(--ink);background:#fff}#ov#ov .lk .lkn.go{background:var(--rose);border-color:var(--rose);color:#fff}
+#ov#ov .lk .lkx{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;padding:0 8px;font:600 16px var(--rd);color:var(--rose-ink)}#ov#ov .lk :is(.lkn,.lkx):focus-visible{outline:3px solid #3b74e0;outline-offset:2px}
+#ov#ov .dhead+.dbody>.lk{border-top:0;padding:4px 0 6px}
+#ov#ov #main .optlist .lkb{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:40px;height:32px;border:1px solid rgba(60,40,70,.22);border-radius:6px;overflow:hidden}#ov#ov #main .optlist .lkb svg{display:block;width:100%;height:100%}#ov#ov #main .optlist .lkb:focus-visible{outline:3px solid #3b74e0;outline-offset:1px}
+@media(min-width:701px){#ov#ov .lk.open{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:start}#ov#ov .lk.open .lkt{display:block}#ov#ov .lk.open .lkc svg{width:150px!important}#ov#ov .lk.open .lkt p{margin-top:8px}#ov#ov .lk .lkp>.lkl:first-child{margin-top:0}#ov#ov .lk .lks{grid-template-columns:repeat(12,1fr)}#ov#ov .lk .lkw{height:30px}#ov#ov .lki svg{height:32px}}

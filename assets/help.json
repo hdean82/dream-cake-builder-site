@@ -424,6 +424,24 @@
    "cat": "money"
   },
   {
+   "id": "flavor-look",
+   "q": "How Do I Change How a Flavor Looks Inside the Cake?",
+   "a": "Quotes and invoices with 2 or more tiers show a little cut-open cake with each flavor and filling. When you add a new flavor while building a cake, that little cake shows right there with our best guess. If it isn't right, tap Change the Look, pick a color and an inside, like Swirl or Sprinkles, then tap Save This Look.\n\nTo change one already on your list, open Menu Box, then Build Your Own, tap Cakes, and tap the little picture beside the flavor or filling. Tap Use This Look, then Save. Quotes you already sent keep the look they had.",
+   "go": {
+    "label": "Open the Menu Box",
+    "href": "/shop#items"
+   },
+   "cat": "money",
+   "kw": [
+    "flavor color",
+    "new flavor",
+    "change the look",
+    "cut open cake",
+    "cake picture on quote",
+    "filling color"
+   ]
+  },
+  {
    "id": "item-cost",
    "q": "Can It Work Out What a Cake Costs Me to Make?",
    "a": "Yes. Open a menu item in Menu Items and use its Cost section. Add recipes from your Recipe Box, your supplies, extra labor and overhead, then pick the size under Work Out the Cost For. It shows the Total Cost, a Suggested Price, Your Price, your Gross Profit and your Margin for that size, and a Use button puts the suggested price on that size.",

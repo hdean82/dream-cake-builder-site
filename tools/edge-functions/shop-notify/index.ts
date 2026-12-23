@@ -248,12 +248,14 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   };
   // the same lines grouped by tier, for the small cut-open cake in the PDF (same rule as cakeSplit in shop.html)
   const tierBlocks = (L: string[]) => { const bl: { h: string; l: string[] }[] = []; for (const l of L) { if (/^(?:.{1,14} Tier|Tier \d+)$/.test(l)) bl.push({ h: l, l: [] }); else if (bl.length) bl[bl.length - 1].l.push(l); } return bl; };
+  // the artist's own look for a flavor or filling (Pick the Look), read by the same rule as Orders
+  const lookOf = (it: any) => { try { const l = it.discount ? null : (globalThis as any).DCBCake.looks(types.find((x: any) => x.id === it.typeId), o, it); return l ? { looks: l } : {}; } catch { return {}; } };
   const items = (o.items || []).flatMap((it: any) => {
     const qty = +it.qty || 1, pr = +it.price || 0, ex = extrasOf(it), exSum = ex.reduce((a, e) => a + e.price, 0);
     const main = {
       name: it.discount ? (it.discount.label || "Discount") : cakeTitle(it),
       lines: it.discount ? [] : it.tiers ? tierLines(it) : [opts(it.opts), it.notes && `"${it.notes}"`].filter(Boolean),
-      tiers: it.discount || !it.tiers ? [] : tierBlocks(tierLines(it)), qty, price: pr,
+      tiers: it.discount || !it.tiers ? [] : tierBlocks(tierLines(it)), ...lookOf(it), qty, price: pr,
     };
     if (!ex.length || pr - exSum < -0.004) return [main];
     return [{ ...main, price: Math.round((pr - exSum) * 100) / 100 }, ...ex.map((e) => ({ name: e.name, lines: [] as string[], qty, price: e.price }))];

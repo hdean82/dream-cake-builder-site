@@ -1,6 +1,7 @@
 /* The little cut-open cake on quotes and invoices (owner's pick, Dec 23): slim tiers, plain white frosting outside, a slice out so each tier shows its flavor.
    One copy for shop.html (preview and print) and quote.html (customer page). DCBCake.html(title, blocks, esc): blocks = [{h:'4" Tier', l:['Cake Flavor: Fiesta', ...]}], top tier first.
    DCBCake.plan(title, blocks) gives the drawing and words to the PDF maker (attach.ts in the email functions imports this same file).
+   A last argument, looks, holds the artist's own looks (see PICK THE LOOK below).
    Gives back '' when there is nothing to draw, and the page shows its plain rows. Sizes are in em, so it follows the page's text size. */
 (function(){
 const DOTS=['#e8488a','#f09a1a','#2f9fd0','#4fb35c','#8b5cd6'],VAN='#f6dfa6',BUTTER='#fbeec8',CHIP=['#3f2318','#5b3426'],BERRY=['#c22f45','#d9505c'];
@@ -22,7 +23,33 @@ const FILL=[[/white choc.*rasp|rasp.*white choc/,'#f4e2b4','r',['#a3183f']],[/wh
 [/(fresh|sliced).*strawb|strawberries/,'#fff6ea','r',['#d6283c']],[/(fresh|sliced).*rasp/,'#fff6ea','r',['#b01c48']],[/(fresh|sliced).*blueb/,'#fff6ea','r',['#4c4f97']],[/fresh fruit/,'#fff6ea','r',['#d6283c','#f49a2e','#7fae3f']],[/(fresh|mixed|assorted).*berr(y|ies)$|^berries/,'#fff6ea','r',['#d6283c','#4c4f97']],[/(strawb|cherr|pink|guava).*(cream|mousse|cheese)/,'#f5b3bf'],[/(rasp|cran).*(cream|mousse|cheese)/,'#e58fab'],[/(blueb|blackb).*(cream|mousse|cheese)/,'#b5a5d3'],[/(lemon|citrus).*(cream|mousse|cheese)/,'#f9ea9d'],[/caramel.*(cream|mousse|cheese)/,'#e6bd80'],
 [/strawb|guava/,'#cf3345'],[/rasp|cranb/,'#a3183f'],[/cherr/,'#a5122b'],[/blueb/,'#474a92'],[/blackb|berr/,'#5b2757'],[/lemon/,'#f8cb1f'],[/passion|mango|orange|apricot|peach/,'#f49a2e'],[/pineapple|pi[nñ]a/,'#f3cf52'],[/lime/,'#cfdb6a'],[/caramel|dulce|toffee|butterscotch|maple|biscoff|cookie butter/,'#c27a26'],[/coffee|espresso|tiramisu/,'#b38a63'],[/apple|cinnamon/,'#c98f4c'],[/custard|bavarian|pastry|banana|diplomat|cr[eè]me/,'#f7da7e'],[/pistachio|matcha/,'#b3c573'],[/mint/,'#bfe3cb'],[/\bube\b|lavender/,'#bfa3d6'],[/coconut/,'#fffdf6','g',['#d9c69c']],[/(honey|maple|brown butter|pumpkin|pecan).*(cream|cheese|mousse)/,'#efd3a2'],[/pecan|walnut|honey|brown butter/,'#c98f4c'],[/pumpkin/,'#dd8b3b'],[/almond|marzipan/,'#ecd3a3'],[/pudding/,'#f7da7e'],
 [/cream cheese|cheesecake|mascarpone|whipp|chantilly|marshmallow|meringue|fluff/,'#fffefa'],[/butter ?cream|vanilla|frosting|icing|cream/,BUTTER]];
-const pick=(L,v)=>L.find(x=>x[0].test(String(v||'').toLowerCase().replace(/[’‘`]/g,"'"))),n1=v=>+v.toFixed(1),part=(b,rx)=>{const l=b.l.find(x=>{const k=x.indexOf(': ');return k>0&&rx.test(x.slice(0,k))});return l?l.slice(l.indexOf(': ')+2):''};
+/* PICK THE LOOK (Dec 23): an artist's own look for a flavor or filling, a short code: color, color.inside or color.inside.second color, like purple.w.pink.
+   Saved by Orders in the option list (group.looks, by nameKey), sent with a quote as {c:{name:code},f:{name:code}} (c = cake flavor, f = filling). o.looks['c:name'] on an order is a look it must keep; '' = our own guess.
+   Only the names below are ever drawn, so a code can't carry anything else. */
+const COLORS={c:{white:['White','#fcf6e8'],vanilla:['Vanilla',VAN],golden:['Golden','#eebf55'],lemon:['Lemon','#f9df5e'],orange:['Orange','#ef9135'],spice:['Spice','#c39260'],chocolate:['Chocolate','#5e3525'],red:['Red','#93202b'],pink:['Pink','#f49abf'],purple:['Purple','#8d68c4'],blue:['Blue','#5f86cf'],green:['Green','#a5b964']},
+ f:{white:['White','#fffefa'],vanilla:['Cream',BUTTER],golden:['Custard','#f7da7e'],lemon:['Lemon','#f8cb1f'],orange:['Orange','#f49a2e'],spice:['Caramel','#c27a26'],chocolate:['Chocolate','#3b1f16'],red:['Red','#cf3345'],pink:['Pink','#f5b3bf'],purple:['Purple','#bfa3d6'],blue:['Blue','#474a92'],green:['Green','#b3c573']}},
+ SECOND={white:['White','#fffaf0'],pink:['Pink','#f59ac6'],red:['Red','#c22f45'],purple:['Purple','#7d57b8'],blue:['Blue','#4c6fc4'],chocolate:['Chocolate','#3f2318'],spice:['Caramel','#b3702f'],orange:['Orange','#f0913f'],golden:['Yellow','#f2b32a'],green:['Green','#7f9a48']},
+ INSIDE={c:{'':'Plain',w:'Swirl',s:'Sprinkles',c:'Crumbs',f:'Flecks',r:'Fruit Pieces',z:'Stripes'},f:{'':'Plain',s:'Sprinkles',c:'Crumbs',f:'Flecks',r:'Fruit Pieces'}},
+ SETS={w:'white pink red purple blue chocolate',c:'chocolate spice white pink red purple',f:'chocolate spice white red purple green',r:'red pink orange golden blue green'};SETS.z=SETS.w;
+const own=(o,k)=>o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined,nameKey=v=>String(v||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim(),seconds=t=>(SETS[t]||'').split(' ').filter(Boolean);
+function read(code,part){const m=/^([a-z]+)(?:\.([a-z])(?:\.([a-z]+))?)?$/.exec(typeof code==='string'?code:''),c=m&&own(COLORS[part],m[1]);if(!c)return null;const t=m[2]&&own(INSIDE[part],m[2])?m[2]:'',k=seconds(t);
+ return t==='s'?[0,c[1],t,DOTS]:k.length?[0,c[1],t,[SECOND[k.includes(m[3])?m[3]:k.find(x=>x!==m[1])][1]]]:[0,c[1]]}
+const pick=(L,v)=>L.find(x=>x[0].test(String(v||'').toLowerCase().replace(/[’‘`]/g,"'"))),
+ inside=(part,name,looks)=>{const mine=read(own(own(looks,part),nameKey(name)),part);return mine||pick(part==='f'?FILL:CAKE,name)||[0,part==='c'?VAN:/[a-z]/i.test(name)&&!/^(no|n\/?a\b)/i.test(name)?BUTTER:'#fffefa']},
+ // which part of the cake a list is about, by its name: c the cake, f the filling, '' neither (the same rule as FL and fillOf)
+ partOf=n=>/fill/i.test(n)?'f':/frost|icing/i.test(n)?'':/flavou?r/i.test(n)||/^cakes?$/i.test(n)?'c':'';
+// the looks one cake on an order needs: the ones the order keeps come first, then what the artist's lists say today. null when it is all our own guess
+function looks(type,order,it){if(!it||!Array.isArray(it.tiers)||it.tiers.length<2)return null;const out={};let n=0;
+ for(const tr of it.tiers)for(const[g,v]of Object.entries(tr&&tr.opts||{})){const p=v&&partOf(g);if(!p)continue;const k=nameKey(v);let code=own(order&&order.looks,p+':'+k);
+  if(code==null)for(const x of type&&type.groups||[])if(x&&partOf(x.name)===p&&(code=own(x.looks,k)))break;
+  if(code&&read(code,p)){(out[p]=out[p]||{})[k]=code;n++}}
+ return n?out:null}
+// our own guess for a name, written as the closest code, so the first tap changes one thing and keeps the rest
+function near(part,name){const C=inside(part,name),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),to=(L,h)=>{const a=rgb(h);return L.map(([k,x])=>[k,rgb(x).reduce((s,v,i)=>s+(i===1?2:1)*(v-a[i])**2,0)]).sort((p,q)=>p[1]-q[1])[0][0]},c=to(Object.entries(COLORS[part]).map(([k,x])=>[k,x[1]]),C[1]),t={g:'f',b:'f'}[C[2]]||C[2]||'',ok=t&&own(INSIDE[part],t)?t:'',k=seconds(ok).filter(x=>x!==c);
+ return{c,t:ok,a:k.length?to(k.map(x=>[x,SECOND[x][1]]),C[3][0]):''}}
+// a flat piece of the inside, for the little pictures on the buttons
+function slab(C,w,h){let s=9;const rnd=()=>(s=s*16807%2147483647)/2147483647,q=(u,v)=>n1(u/.93*w)+' '+n1((v-.1)/.9*h);return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0H${w}V${h}H0Z" fill="${C[1]}"/>${texture(C,q,w*h,rnd)}</svg>`}
+const n1=v=>+v.toFixed(1),part=(b,rx)=>{const l=b.l.find(x=>{const k=x.indexOf(': ');return k>0&&rx.test(x.slice(0,k))});return l?l.slice(l.indexOf(': ')+2):''};
 const FL=b=>[/flavou?r/i,/^cakes?$/i].map(rx=>b.l.findIndex(x=>{const k=x.indexOf(': ');return k>0&&rx.test(x.slice(0,k))&&!/fill|frost|icing/i.test(x.slice(0,k))})).find(i=>i>=0)??-1,flavorOf=b=>{const i=FL(b);return i<0?'':b.l[i].slice(b.l[i].indexOf(': ')+2)},fillOf=b=>part(b,/fill/i);
 // what you see in the crumb: bits land inside a cake layer (or a filling), never across the edge
 const LAY=[[.13,.33],[.475,.625],[.77,.97]],ch=(q,p,f)=>`<path d="M${p.map(x=>q(x[0],x[1])).join('L')}Z" fill="${f}"/>`;
@@ -36,11 +63,11 @@ function texture(C,q,area,rnd){const k=C[2],Y=[[.1,.36],[.44,.655],[.735,1]];if(
  if(k==='w')return Y.map(([a,b],i)=>{const A=[],B=[],H=b-a,c=x=>Math.min(b,Math.max(a,x));for(let j=0;j<=24;j++){const u=j/24*.93,t=j/24*9.4+i*2.2,m=a+H*(.5+.3*Math.sin(t)),w=H*(.17+.13*Math.sin(t*.63+1+i));A.push([u,c(m-w)]);B.unshift([Math.min(.93,u+.02),c(m+w)])}return ch(q,A.concat(B),C[3][0])}).join('');
  if(k==='z')return[.1,.32,.54,.76].map((u,i)=>{const A=[],B=[];for(let j=0;j<=12;j++){const v=.1+j*.075,t=j/12*6.28,m=u+.07*Math.sin(t*.9+i*.5),w=.05+.022*Math.sin(t*1.6+i*1.9),c=x=>Math.min(.93,Math.max(0,x));A.push([c(m-w),v]);B.unshift([c(m+w),v])}return ch(q,A.concat(B),C[3][0])}).join('');
  return bits(C,q,LAY,Math.max(6,Math.round(area/{s:36,f:17,g:26,c:46,r:85,b:30}[k])),rnd,1)}
-function draw(T,h,round,lead){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=num.every(x=>x>0),lo=Math.min(...num),hi=Math.max(...num),W=T.map((b,i)=>ok&&hi>lo?30+(num[i]-lo)*Math.min(6.5,34/(hi-lo)):30+i*Math.min(13,34/Math.max(1,n-1))),mw=Math.max(...W),cx=mw/2+3,k=round?.2:0,y0=mw&&round?W[0]*k/2+2:3,vw=mw+6+(lead?20:0),A1=.5,A2=1.98;let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function draw(T,h,round,lead,looks){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=num.every(x=>x>0),lo=Math.min(...num),hi=Math.max(...num),W=T.map((b,i)=>ok&&hi>lo?30+(num[i]-lo)*Math.min(6.5,34/(hi-lo)):30+i*Math.min(13,34/Math.max(1,n-1))),mw=Math.max(...W),cx=mw/2+3,k=round?.2:0,y0=mw&&round?W[0]*k/2+2:3,vw=mw+6+(lead?20:0),A1=.5,A2=1.98;let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  const base=y0+n*h,P=(rx,a,y)=>[n1(cx+rx*Math.cos(a)),n1(y+rx*k*Math.sin(a))];
  let s=''; // no stand or plate (owner, Dec 23)
  for(let i=n-1;i>=0;i--){const rx=W[i]/2,ry=rx*k,t=n1(y0+i*h),b=n1(t+h),E=(f,x,y)=>round?`A${n1(rx)} ${n1(ry)} 0 0 ${f} ${x} ${y}`:`L${x} ${y}`, /* plain lines for square: the PDF maker can't draw a flat curve */
-  [ax,at]=P(rx,A1,t),[bx,bt]=P(rx,A2,t),ab=n1(at+h),bb=n1(bt+h),L=n1(cx-rx),R=n1(cx+rx),c=n1(cx),O='stroke="#b9aebb" stroke-width=".9" stroke-linejoin="round"',fl=flavorOf(T[i]),C=pick(CAKE,fl)||[0,VAN],gl=fillOf(T[i]),F=pick(FILL,gl)||[0,/[a-z]/i.test(gl)&&!/^(no|n\/?a\b)/i.test(gl)?BUTTER:'#fffefa'];
+  [ax,at]=P(rx,A1,t),[bx,bt]=P(rx,A2,t),ab=n1(at+h),bb=n1(bt+h),L=n1(cx-rx),R=n1(cx+rx),c=n1(cx),O='stroke="#b9aebb" stroke-width=".9" stroke-linejoin="round"',fl=flavorOf(T[i]),C=inside('c',fl,looks),F=inside('f',fillOf(T[i]),looks);
   // outside, left of the slice and right of it
   s+=`<path d="M${L} ${t}V${b}${E(0,bx,bb)}V${bt}${E(1,L,t)}Z" fill="#ffffff" ${O}/><path d="M${R} ${t}V${b}${E(1,ax,ab)}V${at}${E(0,R,t)}Z" fill="#f0edf1" ${O}/>`;
   // the two cut faces: cake, two lines of filling, frosting on the edge and on top
@@ -55,11 +82,11 @@ function draw(T,h,round,lead){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=
 const say=l=>{const k=l.indexOf(': '),a=k>0?l.slice(0,k):'',v=k>0?l.slice(k+2):l;return /^fillings?$/i.test(a)?(/fill|^none$|^no /i.test(v)?v:v+' filling'):l};
 function css(){if(document.getElementById('ckd-css'))return;const e=document.createElement('style');e.id='ckd-css';e.textContent='.ckd{display:flex;gap:.7em;align-items:center;padding:.3em 0 .1em;font-size:14px;line-height:1.35;break-inside:avoid;color:#2f1a2a}.ckd-ln{gap:.4em}.ckd-p{flex:none;display:block}.ckd-t{flex:1;min-width:0}.ckd b{font-weight:600}.ckd span{display:block;color:#6b5566}.ckd-ln .ckd-t{position:relative;align-self:stretch}.ckd-ln .ckd-t>div{position:absolute;left:0;right:0;transform:translateY(-50%);line-height:1.15}.ckd-st .ckd-t>div+div{margin-top:.45em}';document.head.appendChild(e)}
 // what to draw and say: every tier always gets its own size and flavor (owner likes the detail). fits = short lines beside each tier, else a plain list
-function plan(title,T){if(!T||T.length<2||T.length>8||!T.some(flavorOf))return null;
+function plan(title,T,looks){if(!T||T.length<2||T.length>8||!T.some(flavorOf))return null;
  const round=!/square|rectang|sheet|heart|hexagon|octagon|oval|petal|number|letter/i.test(title+' '+T.flatMap(b=>b.l.filter(x=>/^shape: /i.test(x))).join(' ')),size=T.every(b=>/^\d.* Tier$/.test(b.h)),nm=b=>size?b.h.slice(0,-5):b.h+':',rest=b=>{const i=FL(b);return b.l.filter((x,j)=>j!==i).map(say)};
- const R=T.map(b=>({a:flavorOf(b)?nm(b)+' '+flavorOf(b):b.h,r:rest(b)})),fits=R.every(x=>x.a.length<=26&&x.r.join(', ').length<=28),h=R.some(x=>x.r.length)?34:27;return{fits,h,d:draw(T,h,round,fits),rows:R}}
-function html(title,T,esc){const P=plan(title,T);if(!P)return'';css();const{d,h,fits,rows}=P,sp=L=>L.map(x=>`<span>${esc(x)}</span>`).join('');
+ const R=T.map(b=>({a:flavorOf(b)?nm(b)+' '+flavorOf(b):b.h,r:rest(b)})),fits=R.every(x=>x.a.length<=26&&x.r.join(', ').length<=28),h=R.some(x=>x.r.length)?34:27;return{fits,h,d:draw(T,h,round,fits,looks),rows:R}}
+function html(title,T,esc,looks){const P=plan(title,T,looks);if(!P)return'';css();const{d,h,fits,rows}=P,sp=L=>L.map(x=>`<span>${esc(x)}</span>`).join('');
  return`<div class="ckd ${fits?'ckd-ln':'ckd-st'}">${d.svg}<div class="ckd-t">${rows.map((x,i)=>`<div${fits?` style="top:${n1((d.y0+(i+.5)*h+1)/1.4)/10}em"`:''}><b>${esc(x.a)}</b>${sp(fits?(x.r.length?[x.r.join(', ')]:[]):x.r)}</div>`).join('')}</div></div>`}
 // draw and known are for the flavor test sheet (tools/sim/quote-look/flavors.js)
-globalThis.DCBCake={html,plan,draw,known:(f,g)=>[!!pick(CAKE,f),!!pick(FILL,g)]};
+globalThis.DCBCake={html,plan,draw,looks,near,slab,inside,partOf,nameKey,seconds,COLORS,SECOND,INSIDE,known:(f,g)=>[!!pick(CAKE,f),!!pick(FILL,g)]};
 })();

@@ -179,7 +179,7 @@ export function cleanCard(c: any): Card | null {
 
 // ---------- Quote / invoice PDF (attached to emails like the quote, invoice, receipt and reminders)
 export type DocTier = { h: string; l: string[] };
-export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; qty?: number; price?: number };
+export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; looks?: Record<string, Record<string, string>>; qty?: number; price?: number };
 export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
@@ -187,13 +187,19 @@ export type Doc = {
   layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean;
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
+// The artist's own looks for the cut-open cake: { c: { name: code }, f: { name: code } }. The drawing only knows its own color names, so a strange code is just skipped.
+function looksIn(x: any): { looks?: Record<string, Record<string, string>> } {
+  const out: Record<string, Record<string, string>> = {};
+  for (const p of ["c", "f"]) if (x && typeof x[p] === "object" && x[p]) out[p] = Object.fromEntries(Object.entries(x[p]).slice(0, 12).filter(([, v]) => typeof v === "string").map(([k, v]) => [k.slice(0, 120), String(v).slice(0, 40)]));
+  return Object.keys(out).length ? { looks: out } : {};
+}
 export function cleanDoc(d: any): Doc | null {
   if (!d || typeof d !== "object") return null;
   const s = (v: unknown, n: number) => String(v ?? "").slice(0, n);
   return {
     title: s(d.title, 30) || "Invoice", no: s(d.no, 20), issued: s(d.issued, 10), date: s(d.date, 10), time: s(d.time, 20),
     customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
-    items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
+    items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], ...looksIn(it?.looks), qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
     sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
     layout: ["band", "clean", "elegant"].includes(d.layout) ? d.layout : "band", notes: s(d.notes, 2000),
@@ -322,7 +328,7 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
   const nameW = cQty - M - 40;
   for (const it of doc.items || []) {
     let cake: any = null;
-    try { cake = it.tiers && it.tiers.length > 1 ? (globalThis as any).DCBCake.plan(it.name, it.tiers) : null; } catch { /* the plain lines below */ }
+    try { cake = it.tiers && it.tiers.length > 1 ? (globalThis as any).DCBCake.plan(it.name, it.tiers, it.looks) : null; } catch { /* the plain lines below */ }
     const K = 0.68, cx = M + 8 + (cake ? cake.d.vw * K + 8 : 0), cw = M + inner - 8 - cx;
     // beside the cake: a line per tier at its own height, or a plain list
     const say = cake && !cake.fits ? cake.rows.map((r: any) => ({ a: wrap(r.a, bold, 9.5, cw), r: r.r.flatMap((l: string) => wrap(l, reg, 9, cw)) })) : [];
