@@ -121,6 +121,7 @@ Copied from older entries on Dec 22. Check that an item is still open before rai
 - Not checked anywhere yet: a real iPhone and Safari for the newest templates and Studio layout.
 
 ## Handoff (Update Each Session)
+- Payments (Dec 22, LIVE). Done: shop.html, shop-notify (no automatic deposit, setting autoDep); shop.html the + Add button and its Add a Payment window are no longer offered (owner). Current state: no database change; schedules are made under Edit. Next step: nothing open.
 - Compact look (Dec 22, LIVE). Done: new assets/dcb-compact.css, linked in shop.html; CLAUDE.md rule. Current state: no database change; Orders app only. Next step: owner's verdict; then the Studio (Studio channel only) and public pages if she wants the same calm look.
 - Requests list redesign (Dec 22, LIVE). Done: shop.html vRequests and its CSS; CLAUDE.md orders list rule. Current state: no database change; Open = new, replied, quoted. Next step: owner looks on her phone; iPhone and Safari not checked.
 - Home video fix (Dec 22, LIVE): the hero video was stretched at 900px and up and cut off both sides; index.html keeps it 16:9 (history.md). Orders chat: nothing half done. Website chat: Teacake and Tilework below. Next for everyone: check the Work Queue.
