@@ -75,7 +75,7 @@ KEEP THIS FILE UNDER 40 KB. Every chat loads it, so every extra line costs usage
 - BETA REMOVED, 14 DAYS FREE (Dec 17, owner said yes): public pages say Start Free Trial (owner pick, Dec 22; was Start Your 14 Days Free), never beta (the address /beta, the table names and the private Beta Admin page keep the word). The sign-up form asks only First Name, Last Name, Email, Business Name, and an optional Instagram or Website. Signing up again with the same email sends a way back in (at most once an hour). One trial per artist: billing-api trialFor() gives a plan only the days left of beta_testers.trial_ends, never a new 14. Until live Stripe is on, billing-api refuses checkout for everyone except never-ending grants (owner, Test Client) and /pricing shows Opening Soon (P.open false); it opens by itself when DCB_BILLING_MODE is live AND live prices for studio/orders/business are enabled in billing_internal.price_catalog. NEEDS THE OWNER: a bigger Resend plan (100 emails a day now).
 - Why edge functions deploy via a one-line import of a commit hash: the repo is the source of truth, so deployed code always matches a pushed commit. Check the repo copy matches the deployed one before redeploying (robot-pass once lost its run log this way).
 - Pre-launch gate: functions/_middleware.js sends signed-out visitors from pricing and shop to /coming-soon (intentional).
-- Work Queue board: queue.html, table public.dev_queue. History Log: history.html, table public.fix_history (linked from the queue header).
+- Work Queue board: queue.html, table public.dev_queue. IDEA BOARD (owner, Dec 23): the second tab, /queue.html#ideas, holds cards with status 'idea'. Never claim, build or requeue an idea; only the owner moves it to the queue. If she says "save this idea" in a chat, insert it with status 'idea'. History Log: history.html, table public.fix_history (linked from the queue header).
 - Syntax checks: `node --check` for JS; esbuild for TS.
 
 ## Lasting Rules From Finished Work
@@ -121,6 +121,7 @@ Copied from older entries on Dec 22. Check that an item is still open before rai
 - Not checked anywhere yet: a real iPhone and Safari for the newest templates and Studio layout.
 
 ## Handoff (Update Each Session)
+- IDEA BOARD (Dec 23, LIVE). Done: queue.html has two tabs, Work Queue and Idea Board. Current state: dev_queue status also allows 'idea'; automatic runs take only 'queued'. Next step: the owner tries it. Not checked: signed in on the live site, a real iPhone.
 - START HERE, ORDERS CHAT: GETTING READY TO OPEN (Dec 23). Done: slim phone pages live, posts sorted and fixed (history.md, POSTS SORTED). Site CLOSED.
   - WAITING FOR THE OWNER'S YES: violet signing page. Pictures, quote.css and shot.js in tools/sim/quote-look; quote.html not touched. The artist's own color stays, only the default #c12c7e becomes #6d4bb5. Then check approved, paid, declined, expired, cancelled, invoice, print; retake u_sign for Order Facts and Not a Contract (tools/social/batch10).
   - Current state: no schema change. 18 posts with Stories, all drafts.

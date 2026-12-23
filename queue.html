@@ -38,6 +38,15 @@
 .pl.studio{background:#efe7fb;border-color:#d9c8f3;color:#5b3a99}.pl.orders{background:var(--rose-soft);border-color:#f3c4da;color:var(--rose-ink)}.pl.website{background:var(--teal-soft);border-color:#b9e0d9;color:var(--teal)}
 .pl.high{background:#fde8e6;border-color:#f3c3bd;color:#b3261e}.pl.discuss{background:#fff4dc;border-color:#f0d9a6;color:#8a5a00}
 .card2.nyou{border-color:#f0d9a6;background:#fffaf0}
+.views{display:grid;grid-template-columns:1fr 1fr;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.views button{border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--muted);padding:10px 6px;cursor:pointer}
+.views button.on{color:var(--rose-ink);border-bottom-color:var(--rose)}.views span{font-weight:500}
+.qm[data-view=ideas] .only-q,.qm[data-view=queue] .only-i{display:none!important}
+.qm[data-view=ideas] .qh p{font-size:17px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start}
+.idea{background:#fff;border:1px solid var(--line);border-left:4px solid var(--rose);border-radius:12px;padding:12px 14px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;box-sizing:border-box}
+.idea:hover{border-color:#e2b4ca;border-left-color:var(--rose)}.idea .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.4}
+.idea .m{display:block;margin-top:7px;font-size:15px;color:var(--muted)}.ideas .empty{grid-column:1/-1;font-size:17px;padding:26px 10px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 6px}
 .gate{max-width:520px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
 .modal{position:fixed;inset:0;background:#4b103d59;display:none;align-items:center;justify-content:center;padding:14px;z-index:60}.modal.on{display:flex}
@@ -98,10 +107,12 @@
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
 const LANES=[['orders','Orders'],['studio','Studio'],['website','Website'],['any','Anything']],PRI=[['high','High'],['normal','Normal'],['low','Low']];
 const COLS=[['queued','Queued'],['working','Working'],['needs_you','Needs You'],['done','Done']];
+// Ideas are cards with status 'idea': kept here only, never worked on until moved to the queue
+const HEAD={queue:['Work Queue','Add changes you want made. Claude picks them up by lane and reports back here.','What should change? e.g. On the Customers page, make the search box bigger on phones','Type keywords to find a task'],ideas:['Idea Board','A place to keep ideas so you don’t have to remember them. Nothing here gets worked on until you move it to the queue.','What’s the idea? Even a few words is fine.','Type keywords to find an idea']};
 const $=id=>document.getElementById(id),app=$('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ago=t=>{if(!t)return'';const s=(Date.now()-Date.parse(t))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
-let Q='',S=null,ITEMS=[],SET=null,URLS={},TAB='queued',NEW={lane:'auto',priority:'normal',mode:'auto',files:[]},CUR=null;
+let Q='',S=null,ITEMS=[],SET=null,URLS={},SAVING=false,PREP=Promise.resolve(),TAB='queued',VIEW=location.hash==='#ideas'?'ideas':'queue',NEW={lane:'auto',priority:'normal',mode:'auto',files:[]},CUR=null;
 async function tok(){S=await DCBAuth.session();return S&&S.access_token}
 async function req(path,{method='GET',body,prefer}={}){const t=await tok();const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch{}if(!r.ok)throw new Error((d&&d.message)||'Something went wrong');return d}
 async function sign(paths){paths=paths.filter(p=>p&&!URLS[p]);if(!paths.length)return;const t=await tok();const r=await fetch(SB+'/storage/v1/object/sign/dev-queue',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:7200,paths})}).catch(()=>null);if(r&&r.ok)(await r.json()).forEach(x=>{if(x.signedURL)URLS[x.path]=SB+'/storage/v1'+x.signedURL})}
@@ -109,15 +120,18 @@ async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>Work
  let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:{}})===true}catch{}
  if(!adm){app.innerHTML=`<div class="gate"><h1>Work Queue</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>`;return}
  shell();await load()}
-function shell(){app.innerHTML=`<div class="qh"><div><h1>Work Queue</h1><p>Add changes you want made. Claude picks them up by lane and reports back here.</p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/history.html">📜 History Log</a><button class="btn" data-a="settings">⚙ Settings</button></span></div>
- <div class="add"><textarea id="n-text" placeholder="What should change? e.g. On the Customers page, make the search box bigger on phones" aria-label="New task"></textarea>
- <div class="opts"><span class="lbl">Where</span><div class="seg" data-g="lane"><button type="button" data-v="auto" class="${NEW.lane==='auto'?'on':''}">✨ Auto-Sort</button>${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.lane===k?'on':''}">${l}</button>`).join('')}</div><span class="note" id="n-guess"></span>
+function shell(){app.innerHTML=`<div class="qh"><div><h1 id="v-title"></h1><p id="v-sub"></p></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="/history.html">📜 History Log</a><button class="btn" data-a="settings">⚙ Settings</button></span></div>
+ <div class="views" id="views"></div>
+ <div class="add"><textarea id="n-text"></textarea>
+ <div class="opts only-q"><span class="lbl">Where</span><div class="seg" data-g="lane"><button type="button" data-v="auto" class="${NEW.lane==='auto'?'on':''}">✨ Auto-Sort</button>${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.lane===k?'on':''}">${l}</button>`).join('')}</div><span class="note" id="n-guess"></span>
  <span class="lbl">Priority</span><div class="seg" data-g="priority">${PRI.map(([k,l])=>`<button type="button" data-v="${k}" class="${NEW.priority===k?'on':''}">${l}</button>`).join('')}</div>
  <span class="lbl">How</span><div class="seg" data-g="mode"><button type="button" data-v="auto" class="${NEW.mode==='auto'?'on':''}">Just Do It</button><button type="button" data-v="discuss" class="${NEW.mode==='discuss'?'on':''}">Discuss First</button></div></div>
  <div class="thumbs" id="n-thumbs"></div>
- <div class="addrow"><label class="btn sm" style="cursor:pointer">📷 Add Screenshot<input type="file" id="n-files" accept="image/*" multiple hidden></label><button class="btn primary" data-a="add">Add to Queue</button></div></div>
- <div class="qs"><span class="lbl">🔍 Search</span><input type="search" id="q-find" placeholder="Type keywords to find a task" aria-label="Search Tasks" value="${esc(Q)}"><span class="note" id="q-count"></span></div>
- <div class="tabs seg" id="tabs"></div><div class="board" id="board"></div>`;drawThumbs()}
+ <div class="addrow"><label class="btn sm" style="cursor:pointer">📷 Add Screenshot<input type="file" id="n-files" accept="image/*" multiple hidden></label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn only-q" data-a="addidea">💡 Save as Idea</button><button class="btn primary only-q" data-a="add">Add to Queue</button><button class="btn primary only-i" data-a="addidea">💡 Save Idea</button></span></div></div>
+ <div class="qs"><span class="lbl">🔍 Search</span><input type="search" id="q-find" value="${esc(Q)}"><span class="note" id="q-count"></span></div>
+ <div class="only-q"><div class="tabs seg" id="tabs"></div><div class="board" id="board"></div></div><div class="ideas only-i" id="ideas"></div>`;drawThumbs();setView(VIEW)}
+function setView(v){VIEW=v;app.dataset.view=v;const h=HEAD[v];$('v-title').textContent=h[0];$('v-sub').textContent=h[1];const t=$('n-text'),f=$('q-find');t.placeholder=h[2];t.setAttribute('aria-label',v==='ideas'?'New Idea':'New Task');f.placeholder=h[3];f.setAttribute('aria-label',v==='ideas'?'Search Ideas':'Search Tasks');
+ history.replaceState(null,'',v==='ideas'?'#ideas':location.pathname+location.search);if(SET)draw()}
 const GUESS=[['studio',/\b(studio|3d|3-d|render|designer|design tool|decor(ation)?s?|flowers?|sprinkles? on the cake|tiers? editor|cake builder|proof|camera|lighting|topper|piping|fondant|drip|texture|turntable|cake box|remix)\b/i],
  ['orders',/\b(orders?|quotes?|invoices?|customers?|payments?|deposit|balance|money|expenses?|mileage|reports?|recipes?|ingredients?|bake sheet|job sheet|calendar|requests?|order form|product types?|packages?|preferences|settings|email templates?|emails?|to-?dos?|today page|delivery|pickup|blacklist|cake card|servings|stripe|portfolio)\b/i],
  ['website',/\b(home ?page|homepage|landing|contact( page)?|pricing|footer|header|nav(igation)?|menu|waitlist|beta( artist)?|about|privacy|community|forum|logo|seo|instagram|facebook|sign ?in page|account page)\b/i]];
@@ -126,35 +140,41 @@ function guessLane(t){t=String(t||'');let best='any',bi=1e9;for(const [k,re] of 
 function showGuess(){const g=$('n-guess');if(!g)return;const t=($('n-text')||{}).value||'';g.textContent=NEW.lane==='auto'&&t.trim()?'→ '+((LANES.find(l=>l[0]===guessLane(t))||[])[1]||'Anything'):''}
 function drawThumbs(){const t=$('n-thumbs');if(t)t.innerHTML=NEW.files.map((f,i)=>`<div class="t"><img src="${esc(f.url)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('')}
 // Open tasks load on their own, so a long Done list can never push new ones off the board
-async function load(){try{const [open,done,set]=await Promise.all([req('/rest/v1/dev_queue?select=*&status=in.(queued,working,needs_you)&order=sort.asc&limit=1000'),req('/rest/v1/dev_queue?select=*&status=eq.done&order=done_at.desc.nullslast&limit=1000'),req('/rest/v1/dev_queue_settings?select=*&id=eq.1').then(a=>a[0])]);ITEMS=[...open,...done];SET=set;draw()}catch(e){$('board').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+async function load(){try{const [open,done,set]=await Promise.all([req('/rest/v1/dev_queue?select=*&status=in.(idea,queued,working,needs_you)&order=sort.asc&limit=1000'),req('/rest/v1/dev_queue?select=*&status=eq.done&order=done_at.desc.nullslast&limit=1000'),req('/rest/v1/dev_queue_settings?select=*&id=eq.1').then(a=>a[0])]);ITEMS=[...open,...done];SET=set;draw()}catch(e){$('board').innerHTML=$('ideas').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 const words=()=>Q.toLowerCase().split(/\s+/).filter(Boolean);
 function hit(x){const w=words();if(!w.length)return true;const t=[x.title,x.body,x.result,x.question,x.answer].join(' ').toLowerCase();return w.every(k=>t.includes(k))}
 function sorted(st){const pr={high:0,normal:1,low:2};let L=ITEMS.filter(x=>x.status===st&&hit(x));if(st==='done'){L.sort((a,b)=>(b.done_at||'').localeCompare(a.done_at||''));return Q.trim()?L:L.slice(0,30)}return L.sort((a,b)=>(pr[a.priority]-pr[b.priority])||(a.sort-b.sort))}
 function card(x){return `<button type="button" class="card2${x.status==='needs_you'?' nyou':''}" data-open="${esc(x.id)}"><b>${esc(x.title)}</b><span class="m"><span class="pl ${esc(x.lane)}">${esc((LANES.find(l=>l[0]===x.lane)||[])[1])}</span>${x.priority==='high'?'<span class="pl high">High</span>':''}${x.mode==='discuss'?'<span class="pl discuss">Discuss</span>':''}${x.images.length?`<span>📷 ${x.images.length}</span>`:''}<span>${esc(ago(x.status==='done'?x.done_at:x.status==='working'?x.started_at:x.created_at))}</span>${x.worked_by?`<span>· ${esc(x.worked_by)}</span>`:''}</span></button>`}
-function draw(){const n=k=>ITEMS.filter(x=>x.status===k&&hit(x)).length,qs=Q.trim();
+function ideaCard(x){return `<button type="button" class="idea" data-open="${esc(x.id)}"><span class="tx">${esc(x.body||x.title)}</span><span class="m">Saved ${esc(ago(x.created_at))}${x.images.length?` · 📷 ${x.images.length} Picture${x.images.length>1?'s':''}`:''}</span></button>`}
+function draw(){const n=k=>ITEMS.filter(x=>x.status===k&&hit(x)).length,qs=Q.trim(),I=ITEMS.filter(x=>x.status==='idea'&&hit(x)).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+ $('views').innerHTML=[['queue','📋 Work Queue',n('queued')+n('working')+n('needs_you')],['ideas','💡 Idea Board',I.length]].map(([k,l,c])=>`<button type="button" data-view="${k}" class="${VIEW===k?'on':''}" aria-pressed="${VIEW===k}">${l} <span>${c}</span></button>`).join('');
+ $('ideas').innerHTML=I.map(ideaCard).join('')||`<p class="empty">${qs?'No ideas match.':'No ideas yet. Type one above and tap Save Idea.'}</p>`;
  if(qs&&!n(TAB)){const f=COLS.find(([k])=>n(k));if(f)TAB=f[0]}
- const qc=$('q-count');if(qc)qc.textContent=qs?(()=>{const t=COLS.reduce((a,[k])=>a+n(k),0);return t?t+' match'+(t>1?'es':''):'No matches'})():'';
+ const qc=$('q-count');if(qc)qc.textContent=qs?(()=>{const t=VIEW==='ideas'?I.length:COLS.reduce((a,[k])=>a+n(k),0);return t?t+' match'+(t>1?'es':''):'No matches'})():'';
  $('tabs').innerHTML=COLS.map(([k,l])=>`<button type="button" data-tab="${k}" class="${TAB===k?'on':''}">${l} ${n(k)}</button>`).join('');
  $('board').innerHTML=COLS.map(([k,l])=>{const L=sorted(k);return `<section class="col${TAB===k?' show':''}"><h2>${l} <span>${n(k)}</span></h2>${L.map(card).join('')||`<p class="empty">${qs?'No matches here.':k==='queued'?'Nothing waiting. Add a task above.':k==='needs_you'?'No questions right now.':k==='working'?'Nothing in progress.':'Finished tasks show here.'}</p>`}</section>`}).join('')}
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 async function upload(files){const t=await tok(),out=[];for(const f of files){const p=`${new Date().toISOString().slice(0,10)}/${crypto.randomUUID()}.jpg`;const r=await fetch(`${SB}/storage/v1/object/dev-queue/${p}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'image/jpeg'},body:f.blob});if(!r.ok)throw new Error("A screenshot couldn't upload");out.push(p)}return out}
-async function add(btn){const txt=$('n-text').value.trim();if(!txt){$('n-text').focus();return}btn.disabled=true;btn.textContent='Adding…';
- try{const imgs=await upload(NEW.files);const lines=txt.split('\n'),title=lines[0].slice(0,200),body=txt.length>200||lines.length>1?txt:'';
-  const lane=NEW.lane==='auto'?guessLane(txt):NEW.lane;await req('/rest/v1/dev_queue',{method:'POST',body:{title,body,lane,priority:NEW.priority,mode:NEW.mode,images:imgs},prefer:'return=minimal'});
-  NEW.files=[];$('n-text').value='';drawThumbs();showGuess();TAB='queued';toast('Added to '+((LANES.find(l=>l[0]===lane)||[])[1]||'the queue'));await load()}catch(e){toast(e.message)}btn.disabled=false;btn.textContent='Add to Queue'}
-async function open(id){CUR=ITEMS.find(x=>x.id===id);if(!CUR)return;await sign(CUR.images);const x=CUR,L=(LANES.find(l=>l[0]===x.lane)||[])[1];
- $('dlg').innerHTML=`<div class="dh"><div><h2>${esc(x.title)}</h2><p class="note" style="margin:2px 0 0"><span class="pl ${esc(x.lane)}">${esc(L)}</span> · ${esc(COLS.find(c=>c[0]===x.status)[1])} · added ${esc(ago(x.created_at))}${x.worked_by?' · '+esc(x.worked_by):''}</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
+// One save at a time, with the box locked, so a card is never saved twice and nothing typed is ever wiped
+function lock(on){SAVING=on;$('n-text').readOnly=on;$('n-files').disabled=on;document.querySelectorAll('[data-a="add"],[data-a="addidea"]').forEach(b=>b.disabled=on)}
+async function add(btn,idea){if(SAVING)return;const txt=$('n-text').value.trim(),was=btn.textContent;if(!txt){$('n-text').focus();return}lock(true);btn.textContent=idea?'Saving…':'Adding…';
+ try{await PREP;const imgs=await upload(NEW.files);  const lane=NEW.lane==='auto'?guessLane(txt):NEW.lane;await req('/rest/v1/dev_queue',{method:'POST',body:{...split(txt),lane,priority:NEW.priority,mode:NEW.mode,images:imgs,...(idea?{status:'idea'}:{})},prefer:'return=minimal'});
+  NEW.files=[];$('n-text').value='';lock(false);btn.textContent=was;drawThumbs();showGuess();if(idea)toast('Saved to your Idea Board');else{TAB='queued';toast('Added to '+((LANES.find(l=>l[0]===lane)||[])[1]||'the queue'))}}catch(e){lock(false);btn.textContent=was;toast(e.message);return}await load()}
+function split(t){const lines=t.split('\n');return{title:lines[0].slice(0,200),body:t.length>200||lines.length>1?t:''}}
+async function open(id){CUR=ITEMS.find(x=>x.id===id);if(!CUR)return;await sign(CUR.images);const x=CUR,idea=x.status==='idea',L=(LANES.find(l=>l[0]===x.lane)||[])[1];
+ $('dlg').innerHTML=`<div class="dh"><div><h2>${esc(x.title)}</h2><p class="note" style="margin:2px 0 0${idea?';font-size:15px':''}">${idea?'💡 Idea':`<span class="pl ${esc(x.lane)}">${esc(L)}</span> · ${esc(COLS.find(c=>c[0]===x.status)[1])}`} · added ${esc(ago(x.created_at))}${x.worked_by?' · '+esc(x.worked_by):''}</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
  <div class="db">${x.status==='needs_you'&&x.question?`<div class="box q"><b>Question for you</b>\n${esc(x.question)}</div><div class="fld"><span>Your answer</span><textarea id="d-ans" placeholder="Type your answer, then send it back to the queue"></textarea></div>`:''}
  ${x.result?`<div class="box res"><b>What was done</b>\n${esc(x.result)}</div>`:''}
- ${x.status==='queued'?`<div class="fld"><span>Task</span><textarea id="d-text">${esc(x.body||x.title)}</textarea></div>
+ ${x.status==='queued'||idea?`<div class="fld"><span${idea?' style="font-size:15px"':''}>${idea?'Your Idea':'Task'}</span><textarea id="d-text">${esc(x.body||x.title)}</textarea></div>${idea?'<p class="note" style="margin:0 0 4px;font-size:17px">For when you move it to the queue:</p>':''}
   <div class="opts"><span class="lbl">Where</span><div class="seg" data-g="d-lane">${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${x.lane===k?'on':''}">${l}</button>`).join('')}</div><span class="lbl">Priority</span><div class="seg" data-g="d-priority">${PRI.map(([k,l])=>`<button type="button" data-v="${k}" class="${x.priority===k?'on':''}">${l}</button>`).join('')}</div><span class="lbl">How</span><div class="seg" data-g="d-mode"><button type="button" data-v="auto" class="${x.mode==='auto'?'on':''}">Just Do It</button><button type="button" data-v="discuss" class="${x.mode==='discuss'?'on':''}">Discuss First</button></div></div>`
   :`<p style="white-space:pre-wrap">${esc(x.body||x.title)}</p>`}
  ${x.images.length?`<div class="imgs" style="margin-top:10px">${x.images.map(p=>URLS[p]?`<a href="${esc(URLS[p])}" target="_blank" rel="noopener"><img src="${esc(URLS[p])}" alt="Screenshot"></a>`:'').join('')}</div>`:''}</div>
- <div class="df">${x.status==='queued'?`<button class="btn" data-a="cancel">Remove</button><button class="btn" data-a="top">Move to Top</button><button class="btn primary" data-a="save">Save</button>`:x.status==='needs_you'?`<button class="btn" data-a="cancel">Remove</button><button class="btn primary" data-a="answer">Send Answer</button>`:x.status==='done'?`<button class="btn" data-a="redo">Not Quite Right · Queue Again</button><button class="btn primary" data-a="close">Close</button>`:`<button class="btn" data-a="requeue">Put Back in Queue</button><button class="btn primary" data-a="close">Close</button>`}</div>`;
+ <div class="df">${idea?`<button class="btn" data-a="cancel">Remove</button><button class="btn" data-a="save">Save</button><button class="btn primary" data-a="toqueue">Move to Queue</button>`:x.status==='queued'?`<button class="btn" data-a="cancel">Remove</button><button class="btn" data-a="top">Move to Top</button><button class="btn primary" data-a="save">Save</button>`:x.status==='needs_you'?`<button class="btn" data-a="cancel">Remove</button><button class="btn primary" data-a="answer">Send Answer</button>`:x.status==='done'?`<button class="btn" data-a="redo">Not Quite Right · Queue Again</button><button class="btn primary" data-a="close">Close</button>`:`<button class="btn" data-a="requeue">Put Back in Queue</button><button class="btn primary" data-a="close">Close</button>`}</div>`;
  $('modal').classList.add('on')}
 const segVal=g=>{const b=document.querySelector(`[data-g="${g}"] .on`);return b&&b.dataset.v};
 async function patch(body,msg){try{await req('/rest/v1/dev_queue?id=eq.'+CUR.id,{method:'PATCH',body,prefer:'return=minimal'});close();toast(msg);await load()}catch(e){toast(e.message)}}
 function close(){$('modal').classList.remove('on');CUR=null}
+function leave(){if($('modal').classList.contains('on')&&['d-text','d-ans'].some(i=>{const t=$(i);return t&&t.value!==t.defaultValue})&&!confirm('Leave without saving what you typed?'))return;close()}
 function settings(){const s=SET||{};$('dlg').innerHTML=`<div class="dh"><div><h2>Queue Settings</h2><p class="note" style="margin:2px 0 0">The automatic runs read these every time they start.</p></div><button class="x" data-a="close" aria-label="Close">✕</button></div>
  <div class="db"><div class="sw"><div><b>Automatic runs</b><small>Every hour, Claude works through “Just Do It” tasks on its own, with no chat open.</small></div><input type="checkbox" id="s-auto"${s.auto_on?' checked':''}></div>
  <div class="sw"><div><b>What the automatic runs may change</b><small>Highlighted parts get their “Just Do It” tasks done automatically. The rest wait until you ask a chat to “check the queue”. Turn a part off while a chat is busy editing it, so the two don’t clash.</small></div><div class="seg" id="s-lanes">${LANES.map(([k,l])=>`<button type="button" data-v="${k}" class="${(s.auto_lanes||[]).includes(k)?'on':''}">${l}</button>`).join('')}</div></div>
@@ -168,22 +188,24 @@ const opts=v=>`<option value="">None</option>`+Array.from({length:24},(_,h)=>`<o
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  const g=b.closest('.seg[data-g]');if(g&&b.dataset.v){g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(['lane','priority','mode'].includes(g.dataset.g)){NEW[g.dataset.g]=b.dataset.v;showGuess()}return}
  if(b.closest('#s-lanes')){b.classList.toggle('on');return}
- if(b.dataset.tab){TAB=b.dataset.tab;draw();return}if(b.dataset.open){open(b.dataset.open);return}if(b.dataset.rm){NEW.files.splice(+b.dataset.rm,1);drawThumbs();return}
+ if(b.dataset.view){setView(b.dataset.view);return}if(b.dataset.tab){TAB=b.dataset.tab;draw();return}if(b.dataset.open){open(b.dataset.open);return}if(b.dataset.rm){if(SAVING)return;NEW.files.splice(+b.dataset.rm,1);drawThumbs();return}
  const a=b.dataset.a;if(!a)return;
- if(a==='add')add(b);else if(a==='close')close();else if(a==='settings')settings();
- else if(a==='save'){const t=$('d-text').value.trim();const lines=t.split('\n');patch({title:lines[0].slice(0,200),body:t.length>200||lines.length>1?t:'',lane:segVal('d-lane'),priority:segVal('d-priority'),mode:segVal('d-mode')},'Saved')}
+ if(a==='add')add(b);else if(a==='addidea')add(b,true);else if(a==='close')leave();else if(a==='settings')settings();
+ else if(a==='save'||a==='toqueue'){const t=$('d-text').value.trim();if(!t){$('d-text').focus();return}const go=a==='toqueue';if(go)TAB='queued';patch({...split(t),lane:segVal('d-lane'),priority:segVal('d-priority'),mode:segVal('d-mode'),...(go?{status:'queued',sort:Date.now()/1000}:{})},go?'Moved to the queue':'Saved')}
  else if(a==='top'){const min=Math.min(...ITEMS.filter(x=>x.status==='queued').map(x=>+x.sort));patch({sort:min-1},'Moved to the top')}
- else if(a==='cancel'){if(confirm('Remove this task from the queue?'))patch({status:'cancelled'},'Removed')}
+ else if(a==='cancel'){if(confirm(CUR.status==='idea'?'Remove this idea?':'Remove this task from the queue?'))patch({status:'cancelled'},'Removed')}
  else if(a==='answer'){const v=($('d-ans').value||'').trim();if(!v){$('d-ans').focus();return}patch({answer:v,status:'queued',body:(CUR.body||CUR.title)+'\n\nQ: '+CUR.question+'\nA: '+v,question:''},'Answer sent. Back in the queue')}
  else if(a==='redo'){const v=prompt('What still needs changing?');if(v===null)return;patch({status:'queued',body:(CUR.body||CUR.title)+'\n\nFollow-up: '+v,result:'Previous attempt: '+CUR.result},'Queued again')}
  else if(a==='requeue')patch({status:'queued'},'Back in the queue');
  else if(a==='savesettings'){const lanes=[...document.querySelectorAll('#s-lanes .on')].map(x=>x.dataset.v);const qv=id=>$(id).value===''?null:+$(id).value;
   try{await req('/rest/v1/dev_queue_settings?id=eq.1',{method:'PATCH',body:{auto_on:$('s-auto').checked,auto_lanes:lanes,max_per_run:+$('s-max').value,quiet_from:qv('s-qf'),quiet_to:qv('s-qt'),notify_done:$('s-nd').checked,notify_question:$('s-nq').checked,updated_at:new Date().toISOString()},prefer:'return=minimal'});close();toast('Settings saved');load()}catch(err){toast(err.message)}}
 });
-document.addEventListener('change',async e=>{if(e.target.id==='n-files'){for(const f of [...e.target.files].slice(0,6-NEW.files.length)){try{const b=await shrink(f);NEW.files.push({blob:b,url:URL.createObjectURL(b)})}catch{toast("A screenshot couldn't be read")}}e.target.value='';drawThumbs()}});
+// Saving waits for PREP, so a picture still being made smaller is never left behind
+document.addEventListener('change',e=>{if(e.target.id==='n-files'){const L=[...e.target.files];e.target.value='';PREP=PREP.then(async()=>{for(const f of L.slice(0,6-NEW.files.length)){try{const b=await shrink(f);NEW.files.push({blob:b,url:URL.createObjectURL(b)})}catch{toast("A screenshot couldn't be read")}}drawThumbs()})}});
 document.addEventListener('input',e=>{if(e.target.id==='n-text')showGuess();if(e.target.id==='q-find'){Q=e.target.value;draw()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.target.id==='n-text'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){const b=document.querySelector('[data-a="add"]');if(b)add(b)}});
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')leave();if(e.target.id==='n-text'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){const i=VIEW==='ideas',b=document.querySelector(i?'.only-i[data-a="addidea"]':'[data-a="add"]');if(b&&!b.disabled)add(b,i)}});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')leave()});
+addEventListener('hashchange',()=>{if($('v-title'))setView(location.hash==='#ideas'?'ideas':'queue')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('board'))load()});setInterval(()=>{if(!document.hidden&&$('board')&&!$('modal').classList.contains('on'))load()},45000);
 boot();
 })();
