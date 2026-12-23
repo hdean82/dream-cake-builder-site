@@ -1,5 +1,5 @@
 /* Draws finished designs (design.json from real.js) on today's Studio, free, to compare readers side by side: NODE_USE_ENV_PROXY=1 node redraw.js <folder> name=design.json ...
-   Needs the test server on 8765 and fetches the real fonts. OPEN: letters in the Elegant script (vibes) still come out plain here; brush script (kaushan) works. */
+   Needs the test server on 8765 and fetches the real fonts. Letters come in their own fonts (script.js checks that). */
 const path=require('path'),fs=require('fs'),os=require('os'),ROOT=path.join(__dirname,'../../..');
 const tmp=path.join(os.tmpdir(),'rd-'+process.pid+'.html');fs.writeFileSync(tmp,fs.readFileSync(ROOT+'/studio.html','utf8').replace("function finishGroup()","window.__ai={snapThumb,fitCake,frontRad};function finishGroup()"));process.env.HTML=tmp;
 const L=require('./lib'),[out,...J]=process.argv.slice(2);
