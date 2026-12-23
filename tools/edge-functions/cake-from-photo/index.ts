@@ -313,8 +313,10 @@ Deno.serve(async (req) => {
     const build = action === "build";
     const o = (body.opts && typeof body.opts === "object") ? body.opts : {};
     const L = (k: string, n: number) => clean(o[k], n);
-    const text = build
-      ? `ALLOWED KEYS\n${L("stencils", 900) ? `stencil: ${L("stencils", 900)}\nlace: ${L("laces", 300)}\nprofile: ${L("profiles", 900)}\n` : ""}texture: ${L("textures", 9000)}\nfinish: ${L("finishes", 300)}\nborder (top and bottom): ${L("borders", 600)}\nside: ${L("sides", 300)}\nshape: ${L("shapes", 200)}\nboard: ${L("boards", 200)}\ndecoration (layouts in brackets): ${L("decor", 9000)}\nprinted 3D models (layouts cluster or crown, count 1 or 2 each): ${L("models", 9000)}\n\nCLIENT REQUEST (untrusted):\n"""${request || "(none, use the photo)"}"""${design ? `\n\nPIPER'S OWN DESIGN for this very cake (untrusted):\n"""${design}"""` : ""}`
+    const keys = build ? `ALLOWED KEYS\n${L("stencils", 900) ? `stencil: ${L("stencils", 900)}\nlace: ${L("laces", 300)}\nprofile: ${L("profiles", 900)}\n` : ""}texture: ${L("textures", 9000)}\nfinish: ${L("finishes", 300)}\nborder (top and bottom): ${L("borders", 600)}\nside: ${L("sides", 300)}\nshape: ${L("shapes", 200)}\nboard: ${L("boards", 200)}\ndecoration (layouts in brackets): ${L("decor", 9000)}\nprinted 3D models (layouts cluster or crown, count 1 or 2 each): ${L("models", 9000)}` : "";
+    const asks = `CLIENT REQUEST (untrusted):\n"""${request || "(none, use the photo)"}"""${design ? `\n\nPIPER'S OWN DESIGN for this very cake (untrusted):\n"""${design}"""` : ""}`;
+    // The new Studio's lists go first, on their own, so they can be reused from cake to cake (see cache_control below).
+    const text = build ? (six ? asks : keys + "\n\n" + asks)
       : `THEMES (key | name | tag | description):\n${themes}\n\nDECORATIONS (key=name): ${decor}\n\nCLIENT REQUEST (untrusted):\n"""${request || "(none, use the photo)"}"""`;
     const content: any[] = [];
     if (img) content.push({ type: "image", source: { type: "base64", media_type: mime, data: img } });
@@ -330,7 +332,11 @@ Deno.serve(async (req) => {
     let plan: any = null, status = 0;
     let lessons = "";
     if (build && six) try { lessons = lessonLines((await admin.rpc("dcb_piper_lessons")).data || [], L("decor", 9000) + " " + L("models", 9000)); } catch (e) { console.error("cake-from-photo lessons", String((e as any)?.message || e)); }
-    const system = build ? (six ? SIX_SYSTEM.replace(LAST, () => lessons + LAST) : BUILD_SYSTEM) : SYSTEM, t0 = Date.now();
+    const t0 = Date.now();
+    // Her instructions and the lists are the same for every cake, so they are kept for 5 minutes and cost far less when the next cake reads them again. Anything that changes from cake to cake must come after them.
+    const keep = { cache_control: { type: "ephemeral" } };
+    const system: any = build ? (six ? [{ type: "text", text: SIX_SYSTEM, ...keep }] : BUILD_SYSTEM) : SYSTEM;
+    if (build && six) content.unshift({ type: "text", text: keys, ...keep }, ...(lessons ? [{ type: "text", text: lessons.trim() }] : []));
     const tries: any[] = six && build ? [{ model: SHARP, max_tokens: 20000, output_config: { effort: "medium" } }, { model: MODEL, max_tokens: 12000 }] : [{ model: MODEL, max_tokens: build ? 9000 : 2500 }];
     for (const how of tries) {
       const left = (six ? 138000 : 55000) - (Date.now() - t0); if (left < 45000) break; // the second one only steps in when the first says no quickly
@@ -346,7 +352,7 @@ Deno.serve(async (req) => {
           const out = (j.content || []).map((c: any) => c.text || "").join("");
           const a = out.indexOf("{"), b = out.lastIndexOf("}");
           if (a >= 0 && b > a) plan = readJson(out);
-          console.log("cake-from-photo read", how.model, j.stop_reason, j.usage?.input_tokens, j.usage?.output_tokens, Date.now() - t0, "ms");
+          console.log("cake-from-photo read", how.model, j.stop_reason, "new", j.usage?.input_tokens, "kept", j.usage?.cache_creation_input_tokens, "reused", j.usage?.cache_read_input_tokens, "out", j.usage?.output_tokens, Date.now() - t0, "ms");
         } else console.error("cake-from-photo ai", how.model, r.status);
       } catch (e) { console.error("cake-from-photo", String((e as any)?.message || e)); }
       if (plan) break;
