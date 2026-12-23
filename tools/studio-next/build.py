@@ -55,7 +55,15 @@ if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" hre
 assert 'Source+Sans+3' in s
 # Piper may put up to 6 handmade pieces on a tier, 10 on a cake (the live Studio stops at 3 and 4)
 sw(".slice(0,3).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=4)return",".slice(0,6).forEach(cu=>{const R=aiRecipe(cu);if(!R||AI_CUSTOM>=10)return")
+# the first-time tour waits for the welcome and the idea window (html.ni)
+sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")
+sw("const maybeTour=()=>{if(!tourOff()","const maybeTour=()=>{if(document.documentElement.matches('.ni')){setTimeout(maybeTour,1500);return}if(!tourOff()")
+# a calm loading screen: Piper small, the website's colors. In the head, so she never shows big first
+sw('<img src="assets/friends/3d/piper_still.webp?v=3" alt="" width="116" height="138"></div><span>Preheating','<img src="/assets/piper-wave.svg" alt="" width="34" height="40"></div><span>Preheating')
+s=s.replace("</head>","<style>html body .loading{position:fixed;inset:0;z-index:60;background:#fff;gap:10px;font:400 18px 'Source Sans 3',system-ui,sans-serif}html body .loading span{color:#625c6b;animation:none}html body .loading .ldstuck button{background:#6d4bb5!important;border-radius:6px!important;font-size:17px!important}\n"+rd(HERE/'idea.css')+"</style>\n</head>",1)
+# the welcome runs before the heavy 3D code, so it is up while the cake warms up
+sw('<script src="assets/dcb-auth.js"></script>','<script id="nxidea">\n'+rd(HERE/'idea.js')+'</script>\n<script src="assets/dcb-auth.js"></script>')
 k=s.rindex("</body>")
-s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n<script id=\"nxidea\">\n"+rd(HERE/'idea.js')+"</script>\n"+s[k:]
+s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
 (ROOT/'studio-next.html').write_text(s,encoding='utf8',newline='\n')
 print('studio-next.html',len(s)//1024,'KB')
