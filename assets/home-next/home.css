@@ -5,7 +5,7 @@ h1,h2,h3,h4,p{margin:0}h1,h2,h3,.h,.h4,.logo,.biz,.kp b{font-family:var(--d),Geo
 .logo{font-size:23px;flex:1;letter-spacing:-.01em}.B{display:inline-block;background:var(--a);color:#fff;font-weight:600;font-size:16.5px;border-radius:6px;padding:14px 26px}header .B{padding:9px 18px;font-size:15.5px}.lk{font-weight:600;border-bottom:1px solid var(--a);padding-bottom:2px;margin-left:26px}
 /* Left-aligned top: the words, then Piper and her friends standing on the top edge of the Orders window. Sizes are the picture sizes times --k. */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 268px;column-gap:34px;padding:44px 0 0}.hero .say,.hero .crew,.hero .app{grid-column:1}.hero .say,.hero .crew{grid-row:1}.hero .app{grid-row:2}.hero .ph{grid-column:2;grid-row:1/3;align-self:end}.hero .say{padding-bottom:50px}
-.crew,.one,.duo{--k:.36}.crew img,.one img,.duo img{width:calc(var(--w)*var(--k)*1px);height:auto;flex:none}[data-k=piper]{--w:219}[data-k=dot]{--w:158}[data-k=rosie]{--w:248}[data-k=penny]{--w:320}
+.crew,.one,.duo{--k:.36}.crew img,.one img,.duo img{width:calc(var(--w)*var(--k)*1px);height:auto;flex:none}[data-k=piperslim]{--w:219}[data-k=dot]{--w:158}[data-k=rosie]{--w:248}[data-k=penny]{--w:320}
 .crew{display:flex;align-items:flex-end;justify-content:space-between;justify-self:end;align-self:end;width:462px;margin:0 26px -1px 0;position:relative;z-index:1}
 h1{font-size:calc(66px*var(--k));line-height:1.06;max-width:15em;margin:0 0 18px;text-wrap:balance}.say p{max-width:23em;text-wrap:balance;font-size:19.5px;color:var(--mut);margin-bottom:28px}
 .app{container-type:inline-size;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 40px 70px -46px color-mix(in srgb,var(--ink) 55%,transparent);overflow:hidden;text-align:left}.app>div{display:flex;font-size:14.5px;line-height:1.45}
@@ -57,3 +57,6 @@ footer{border-top:1px solid var(--line);padding:46px 0 50px;color:var(--mut);fon
 .plans{border-top:0}.plans>div{border-top:4px solid var(--c)}.plans>div+div{border-top:4px solid var(--c)}
 @media(max-width:760px){.menu summary{grid-template-columns:1fr 30px}.menu summary::after{grid-row:1/3;grid-column:2}.fx{gap:10px 26px}}
 @container(max-width:640px){.sg{justify-self:end}}
+/* The cake mascot stands by the name again (owner, Dec 23). assets/dcb-mascot.js turns her to the mouse; a tap spins her with sprinkles. */
+header .logo{display:flex;align-items:center;gap:11px}.logo .cake{width:50px;height:50px}
+@media(max-width:760px){header .logo{gap:8px;font-size:19px;line-height:1.08}header .logo>span>span{display:block}.logo .cake{width:46px;height:46px}}

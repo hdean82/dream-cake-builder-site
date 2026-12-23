@@ -46,7 +46,7 @@
     if (!quiet) { const r = h.w.getBoundingClientRect(); sprinkles(r.left + r.width / 2, r.top + r.height / 2, 14, .7); }
     if (!still.matches) getSheet().then(() => { h.t0 = performance.now(); run(h); }).catch(() => {});
   }
-  document.querySelectorAll('.site-head .brand img, .dcb-sitemenu > summary img, #appbar .abmascot').forEach(dress);
+  document.querySelectorAll('.site-head .brand img, [data-mascot] > img, .dcb-sitemenu > summary img, #appbar .abmascot').forEach(dress);
   if (heads.length && !still.matches) {
     if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;

@@ -20,7 +20,7 @@
 /* The temporary front page while the site is closed (tools/notes/closed.md). Violet and Timeless, the look the owner picked. */
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 44%;font:400 19px/1.55 "Source Sans 3",system-ui,sans-serif;color:#221d29;background:#fff;-webkit-font-smoothing:antialiased}
 .l{display:flex;flex-direction:column;padding:38px clamp(28px,6vw,96px) 32px}
-.logo,h1{font-family:"Playfair Display",Georgia,serif;font-weight:500}.logo{font-size:23px;letter-spacing:-.01em}
+.logo,h1{font-family:"Playfair Display",Georgia,serif;font-weight:500}.logo{font-size:23px;letter-spacing:-.01em;display:flex;align-items:center;gap:11px}.cake{width:52px;height:52px;display:block}
 main{margin:auto 0;padding:32px 0;max-width:600px}
 .tag{margin:0 0 14px;color:#6d4bb5;font-weight:600}
 h1{font-size:clamp(39px,4.7vw,66px);line-height:1.08;letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
@@ -37,14 +37,14 @@ footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:
 <body>
 <div class="l">
 <div id="mine"><b>Only you see this line.</b> Visitors see the page below.<nav aria-label="Owner pages"><a href="/shop">Orders</a><a href="/studio">Studio</a><a href="/home-next">New Home Page</a><a href="/queue">Work Queue</a><a href="/social">Social Queue</a><a href="/account">Account</a></nav></div>
-<div class="logo">Dream Cake Builder</div>
+<div class="logo" data-mascot><img class="cake" src="/lilac/assets/favicon.svg" alt="" width="50" height="50">Dream Cake Builder</div>
 <main>
 <p class="tag">Beta Update</p>
 <h1>We&rsquo;re Closed for a Redesign</h1>
 <p>The beta is over. We heard you, and we&rsquo;re making changes. Thank you to everyone who tried it.</p>
 <p>Your saved cakes and orders are safe. We&rsquo;ll be back soon.</p>
 <div class="crew" id="crew" role="img" aria-label="Piper, a pink piping bag, and her friends Dot, Rosie and Penny, each piping her own frosting">
-<img src="/assets/friends/3d/piper_rest.webp?v=2" data-k="piper" style="--w:219" width="219" height="366" alt=""><img class="dot" src="/assets/friends/3d/dot_rest.webp?v=2" data-k="dot" width="192" height="388" alt=""><img src="/assets/friends/3d/rosie_rest.webp?v=2" data-k="rosie" style="--w:248" width="248" height="411" alt=""><img src="/assets/friends/3d/penny_rest.webp?v=2" data-k="penny" style="--w:320" width="320" height="374" alt="">
+<img src="/assets/friends/3d/piperslim_rest.webp?v=1" data-k="piperslim" style="--w:219" width="219" height="390" alt=""><img class="dot" src="/assets/friends/3d/dot_rest.webp?v=2" data-k="dot" width="192" height="388" alt=""><img src="/assets/friends/3d/rosie_rest.webp?v=2" data-k="rosie" style="--w:248" width="248" height="411" alt=""><img src="/assets/friends/3d/penny_rest.webp?v=2" data-k="penny" style="--w:320" width="320" height="374" alt="">
 </div>
 <div class="c"><p>Piper, our AI helper, will be back too, with her friends Dot, Rosie and Penny.</p><p>Ordering a cake from a bakery? Your order, quote and payment links still work. <a href="/find-orders">Find My Order</a></p>
 <p>Questions? <a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a></p></div>
@@ -55,9 +55,10 @@ footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:
 <script>if(/(?:^|; )dcb_team_ui=/.test(document.cookie))document.documentElement.classList.add('team');
 // Each friend pipes her frosting once, one after another, then hops on it. Slow connection or reduced motion: they simply stand there.
 (()=>{const c=document.getElementById('crew');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const A=[...c.children],F=(i,t)=>'/assets/friends/3d/'+i.dataset.k+'_'+t+'.webp?v=2',get=u=>new Promise((y,n)=>{const p=new Image();p.onload=()=>y(u);p.onerror=n;p.src=u});
+const A=[...c.children],F=(i,t)=>'/assets/friends/3d/'+i.dataset.k+'_'+t+'.webp?v=3',get=u=>new Promise((y,n)=>{const p=new Image();p.onload=()=>y(u);p.onerror=n;p.src=u});
 const late=new Promise(y=>setTimeout(y,3500,''));
 A.forEach(async(i,n)=>{const u=await Promise.race([get(F(i,'pipe')).catch(()=>''),late]);if(u){await new Promise(y=>setTimeout(y,n*350));i.src=u;await i.decode().catch(()=>{});}i.classList.add('on');
 const d=await get(F(i,'idle')).catch(()=>'');if(d)setTimeout(()=>{i.src=d},u?4400:0)})})()</script>
+<script src="/assets/dcb-mascot.js?v=4" defer></script>
 </body>
 </html>
