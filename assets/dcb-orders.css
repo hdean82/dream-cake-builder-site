@@ -243,6 +243,7 @@
  #ov #main .tdln .rowi.tlo{width:100%;padding:8px 0!important;border:0!important;border-top:1px solid var(--line)!important;align-items:center}#ov #main .tdln .rows>:first-child.rowi{border-top:0!important}#ov #main .tdln .rows{border:0}#ov .tdx .tlt small :is(.note,.lateTx,span){font-size:inherit!important}#ov .tdx .lateTx{color:var(--due)!important;font-weight:600}
  #ov #main .tdln .hrow{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0;border:0;border-top:1px solid var(--line)}#ov #main .tdln .hrow:first-child{border-top:0}#ov #main .tdln .hrow>.rowi{flex:1;min-width:0;border:0!important}#ov #main .tdln .hacts{padding:0;flex:none}
  #ov #main .tdln .hrow:has(.hacts>*+*){flex-wrap:wrap;gap:0}#ov #main .tdln .hrow:has(.hacts>*+*)>.rowi{flex:1 0 100%}#ov #main .tdln .hrow:has(.hacts>*+*)>.hacts{flex:1 0 100%;justify-content:flex-start;padding:0 0 10px 60px}#ov .tdx .two .tla{justify-content:flex-start}#ov #main .tdln .aftc .hrow>.hacts{padding-left:0!important}#ov #main .tdln .hrow>.rowi:not(.tlo){padding:8px 0 4px!important}
+ #ov .tdln>summary>b:last-child,#ov button.tdln>b:last-child{margin-right:auto}
  #ov .sdlow{margin-top:26px;padding-top:0}#ov .sdlow>.tdln:last-child{border-bottom:0}#ov .sdlow .big{font-size:21px!important}#ov .sdlow .tdln .kv{padding:7px 0}
  #ov .tdpr>.tdln{border-top:1px solid var(--line)}#ov #main .tdx .fqcard{border-top:0!important;padding:0!important;margin:0!important}
  #ov .mg>button{font-size:17px;padding:10px 0 13px}#ov .mg i{bottom:4px}
