@@ -26,7 +26,7 @@ main{margin:auto 0;padding:32px 0;max-width:600px}
 h1{font-size:clamp(39px,4.7vw,66px);line-height:1.08;letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
 p{margin:0 0 14px;text-wrap:pretty;max-width:31em;color:#625c6b}a{color:#6d4bb5;font-weight:600;text-underline-offset:3px}a:focus-visible{outline:3px solid #3b74e0;outline-offset:3px}
 /* Piper and her friends stand on the line and pipe on it. Sizes are the picture sizes times --k; Dot is the small one. */
-main{container-type:inline-size;width:100%}.crew{--k:min(.44,calc((100cqw - 6px)/945px));display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px;border-bottom:1px solid #ddd7e6}.crew img{display:block;width:calc(var(--w)*var(--k)*1px);height:auto;margin-bottom:-2px}.crew .dot{--w:158}
+main{container-type:inline-size;width:100%}.crew{--k:min(.4,calc((100cqw - 6px)/1069px));display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px;border-bottom:1px solid #ddd7e6}.crew img{display:block;width:calc(var(--w)*var(--k)*1px);height:auto;margin-bottom:-2px}.crew .dot{--w:217}
 .c{padding-top:20px}.c a{white-space:nowrap}
 footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:#625c6b;font-weight:400;text-decoration:none;padding:6px 0}footer a:hover{color:#6d4bb5}
 .pic{position:relative;min-height:100%;background:#e6e2ec}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 30%}
@@ -44,7 +44,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:
 <p>The beta is over. We heard you, and we&rsquo;re making changes. Thank you to everyone who tried it.</p>
 <p>Your saved cakes and orders are safe. We&rsquo;ll be back soon.</p>
 <div class="crew" id="crew" role="img" aria-label="Piper, a pink piping bag, and her friends Dot, Rosie and Penny, each piping her own frosting">
-<img src="/assets/friends/3d/piperslim_rest.webp?v=1" data-k="piperslim" style="--w:219" width="219" height="390" alt=""><img class="dot" src="/assets/friends/3d/dot_rest.webp?v=2" data-k="dot" width="192" height="388" alt=""><img src="/assets/friends/3d/rosie_rest.webp?v=2" data-k="rosie" style="--w:248" width="248" height="411" alt=""><img src="/assets/friends/3d/penny_rest.webp?v=2" data-k="penny" style="--w:320" width="320" height="374" alt="">
+<img src="/assets/friends/piper.svg?v=2" style="--w:267" width="267" height="390" alt=""><img class="dot" src="/assets/friends/dot.svg?v=2" width="265" height="390" alt=""><img src="/assets/friends/rosie.svg?v=2" style="--w:258" width="258" height="390" alt=""><img src="/assets/friends/penny.svg?v=2" style="--w:321" width="321" height="390" alt="">
 </div>
 <div class="c"><p>Piper, our AI helper, will be back too, with her friends Dot, Rosie and Penny.</p><p>Ordering a cake from a bakery? Your order, quote and payment links still work. <a href="/find-orders">Find My Order</a></p>
 <p>Questions? <a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a></p></div>
@@ -52,13 +52,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:16.5px}footer a{color:
 <footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a class="in" href="/account">Owner Sign In</a></footer>
 </div>
 <div class="pic"><img src="/assets/home/sms/heather-frosting.webp" alt="Heather, who built Dream Cake Builder, frosting a cake" width="800" height="1067"></div>
-<script>if(/(?:^|; )dcb_team_ui=/.test(document.cookie))document.documentElement.classList.add('team');
-// Each friend pipes her frosting once, one after another, then hops on it. Slow connection or reduced motion: they simply stand there.
-(()=>{const c=document.getElementById('crew');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const A=[...c.children],F=(i,t)=>'/assets/friends/3d/'+i.dataset.k+'_'+t+'.webp?v=3',get=u=>new Promise((y,n)=>{const p=new Image();p.onload=()=>y(u);p.onerror=n;p.src=u});
-const late=new Promise(y=>setTimeout(y,3500,''));
-A.forEach(async(i,n)=>{const u=await Promise.race([get(F(i,'pipe')).catch(()=>''),late]);if(u){await new Promise(y=>setTimeout(y,n*350));i.src=u;await i.decode().catch(()=>{});}i.classList.add('on');
-const d=await get(F(i,'idle')).catch(()=>'');if(d)setTimeout(()=>{i.src=d},u?4400:0)})})()</script>
+<script>if(/(?:^|; )dcb_team_ui=/.test(document.cookie))document.documentElement.classList.add('team');</script>
 <script src="/assets/dcb-mascot.js?v=4" defer></script>
 </body>
 </html>

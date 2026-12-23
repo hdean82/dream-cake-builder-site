@@ -159,7 +159,7 @@ html.vio .plan .btn+h4.pg{margin-top:30px}
 @media(max-width:760px){html.vio .askfirst{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 14px!important;align-items:end!important}html.vio .askfirst .btn{grid-column:2;margin:14px 0 0!important}}
 html.vio .plan li svg path:first-child,html.vio table td svg path:first-child{fill:var(--rose)}html.vio .plan li svg path+path,html.vio table td svg path+path{stroke:#fff}html.vio :is(.phero,.bintro,.tphead) p{text-wrap:pretty}
 /* Piper and friends: one per page, one size, always beside the words about her */
-html.vio .pal{--k:.29;width:calc(var(--w)*var(--k))!important;height:auto!important;flex:none;filter:saturate(.8);margin:0!important;border-radius:0!important;background:none!important}html.vio .pal.piperslim{--w:219px;margin-left:-14px!important}html.vio .pal.dot{--w:192px;margin-left:-5px!important}html.vio .pal.penny{--w:320px;margin-left:-13px!important}
+html.vio .pal{--k:.31;width:calc(var(--w)*var(--k))!important;height:auto!important;flex:none;margin:0!important;border-radius:0!important;background:none!important}html.vio .pal.piperslim{--w:267px;margin-left:-8px!important}html.vio .pal.dot{--w:265px;margin-left:-6px!important}html.vio .pal.penny{--w:321px;margin-left:-6px!important}
 html.vio .palrow{display:flex!important;align-items:flex-end;gap:22px;max-width:1200px;margin:0 auto;padding:0}html.vio .palrow>div{padding-bottom:22px;flex:0 1 34em}html.vio .palrow b{font:500 24px/1.25 var(--d);color:var(--ink);display:block}html.vio .palrow p{margin:4px 0 0;color:var(--muted);font-size:17.5px}html.vio .palrow .btn{margin:0 0 26px auto}
 html:not(.vio) :is(.hend,.askfirst) .pal{display:none}
 @media(max-width:1240px){html.vio .palrow{margin:0 20px}}

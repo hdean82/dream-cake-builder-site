@@ -6,7 +6,7 @@
   if (window.PiperHelp) return;
   const URL_ = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const FACE = '/assets/friends/3d/piper_still.webp?v=3', BADGE = '/assets/friends/3d/piper_face.webp?v=3';
+  const ST = /^\/studio/.test(location.pathname), FACE = ST ? '/assets/friends/3d/piper_still.webp?v=3' : '/assets/friends/piper.svg?v=2', BADGE = ST ? '/assets/friends/3d/piper_face.webp?v=3' : '/assets/piper-badge.svg?v=5';  // the drawn Piper (owner, Dec 23); the Studio changes in its own channel
   const CSS = `img.ffx-hop{transform-origin:50% 92%;animation:ffxhop 2.8s ease-in-out infinite}@keyframes ffxhop{0%,55%,100%{transform:translateY(0) rotate(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.94)}22%{transform:translateY(-3px) rotate(-6deg) scale(.97,1.03)}34%{transform:translateY(0) rotate(5deg)}44%{transform:translateY(-1px) rotate(-2deg)}}@media(prefers-reduced-motion:reduce){img.ffx-hop{animation:none}}
 
 @media (max-width:820px){body:has(input:focus,textarea:focus,select:focus,[contenteditable]:focus) .pph-btn:not(.st):not(.dock),body:has(.modal.on,dialog[open]) .pph-btn:not(.dock){display:none!important}}

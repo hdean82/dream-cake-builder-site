@@ -75,8 +75,29 @@ FCSS=""".fr{animation:frise 9s ease-in-out infinite}.fh{animation:fhop 3.2s ease
 _RM='@media (prefers-reduced-motion:reduce){*{animation:none!important}.f2{opacity:0}}'
 crew='<ellipse cx="330" cy="157" rx="310" ry="8" fill="#4b103d" opacity=".1" filter="url(#soft2)"/>'+T(friend(*FR['Dot']),-26,0)+T(piper(True,uid='pc')+hearts,118,0)+T(friend(*FR['Rosie']),290,0)+T(friend(*FR['Penny'],write=True),446,0)
 open(f'{OUT}/piper-friends.svg','w').write(svg("-10 -16 664 184",crew,"Piper and her friends Dot, Rosie and Penny, four smiling piping bags",CSS.replace(_RM,'')+FCSS+_RM))
+# Each friend pipes HER OWN bag color (owner, Dec 21) in the drawn look (owner, Dec 23: "go back to the old piping bags", not the 3D ones).
+import colorsys
+def tint(s,hue,light=1.0,sat=1.0):
+    """turns the pinks of a piece of frosting into another color; whites stay white"""
+    def one(m):
+        h=m[1]; r,gg,b=(int(h[k:k+2],16)/255 for k in(0,2,4)); H,L,S=colorsys.rgb_to_hls(r,gg,b)
+        if S<.08 or L>.985: return m[0]
+        L=min(1,L*light); return '#'+''.join('%02x'%round(v*255) for v in colorsys.hls_to_rgb(hue/360,L,min(1,S*sat)))
+    return re.sub(r'#([0-9a-fA-F]{6})',one,s)
+def own(item,hue,light,sat,tag):
+    """an item with its own copies of the gradients it uses, all in the friend's color"""
+    d=''
+    for k in sorted(set(re.findall(r'url\(#(g\w+)\)',item))):
+        m=re.search(r'<(linear|radial)Gradient id="%s".*?</\1Gradient>'%k,defs3d()+frdefs(),re.S)
+        if m: d+=tint(m[0],hue,light,sat).replace('id="%s"'%k,'id="%s%s"'%(k,tag)); item=item.replace('url(#%s)'%k,'url(#%s%s)'%(k,tag))
+    return '<defs>'+d+'</defs>'+tint(item,hue,light,sat)
+MY=dict(Dot=lambda:bigdot(85,152,12,"#7fdcbf"),Rosie=lambda:own(FR['Rosie'][1],262,1.06,.75,'L'),Penny=lambda:own(pennyline(),44,1.02,1.0,'Y'))
+VBS=dict(Piper="33 14 100 146",Dot="44 45 78 115",Rosie="28 14 98 148",Penny="56 14 122 148")
 for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
-    # each friend pipes on her own wherever she appears (owner, Dec 11: animated everywhere); the still drawing is kept as <name>-still.svg
-    open(f'{OUT}/friends/{n.lower()}-still.svg','w').write(svg("-6 -14 176 178",C[n],lab))
-    open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg("-6 -14 214 178" if n=="Penny" else "-6 -14 176 178",friend(*FR[n],write=(n=="Penny")),lab,FCSS+_RM))
+    # <name>.svg pipes on her own (still for people who turn motion off); <name>-still.svg never moves
+    sh={'Dot':shadow(84,155,32),'Rosie':shadow(84,154,42),'Penny':shadow(95,154,34)}[n]; f=(sh,MY[n]())+FR[n][2:]
+    open(f'{OUT}/friends/{n.lower()}-still.svg','w').write(svg(VBS[n],f[0]+f[1]+f[2],lab))
+    open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg(VBS[n],friend(*f,write=(n=="Penny")),lab,FCSS+_RM))
+open(f'{OUT}/friends/piper.svg','w').write(svg(VBS['Piper'],piper(True),"Piper, a smiling pink piping bag",CSS))
+open(f'{OUT}/friends/piper-still.svg','w').write(svg(VBS['Piper'],piper(),"Piper, a smiling pink piping bag"))
 print({f:os.path.getsize(f'{OUT}/{f}') for f in('piper.svg','piper-wave.svg','piper-friends.svg','friends/dot.svg','friends/rosie.svg','friends/penny.svg')})
