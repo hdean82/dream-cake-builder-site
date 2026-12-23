@@ -453,7 +453,7 @@
   {
    "id": "auto-emails",
    "q": "Does It Send Reminder Emails for Me?",
-   "a": "It can. In Business Settings under Emails, turn on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
+   "a": "It can. They stay off until you turn them on. On your Today page, open Get Set Up and tap Turn On Automatic Emails, or open Email Templates and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
    "go": {
     "label": "Open Email Templates",
     "href": "/shop#emails"

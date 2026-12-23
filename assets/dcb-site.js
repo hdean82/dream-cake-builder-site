@@ -508,8 +508,8 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     let total = 0; parts.forEach((p) => p.forEach((t) => { if (/[A-Za-z0-9]/.test(t)) total++; }));   // a ✓ or an emoji isn't the first or last word
     let k = 0, prev = '';
     parts.forEach((p, i) => {
-      // "Sign In", "Log In" and "Set Up" keep both capitals even mid-label (Sign In With a Password, Set Up Your Form).
-      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t) || (/^(sign|log)$/.test(prev) && /^(in|up|out)$/i.test(t)) || (prev === 'set' && /^up$/i.test(t)); k++; prev = t.toLowerCase(); return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
+      // "Sign In", "Log In" and "Set Up" and "Turn On" keep both capitals even mid-label (Sign In With a Password, Set Up Your Form).
+      const out = p.map((t) => { if (!/[A-Za-z0-9]/.test(t)) return t; const edge = k === 0 || k === total - 1 || /^[(\[“"]/.test(t) || (/^(sign|log)$/.test(prev) && /^(in|up|out)$/i.test(t)) || (prev === 'set' && /^up$/i.test(t)) || (/^(turn|switch)$/.test(prev) && /^on$/i.test(t)); k++; prev = t.toLowerCase(); return /[A-Za-z]/.test(t) ? word(t, edge) : t; }).join('');
       if (out !== nodes[i].nodeValue) nodes[i].nodeValue = out;
     });
     el.setAttribute('data-tc', '');
