@@ -21,6 +21,11 @@ When the site opens: do not just switch them back. A post more than 2 hours past
 3. Checkout: DCB_BILLING_MODE has been live since Dec 20, so real buying opens with the site. Unchecked: Business $39 and $390 in Stripe, and one real purchase.
 4. Posts: give the owner dates to approve. Proposed: open Tue Jan 5, 2027; build-up Dec 28 to Jan 4 (not made yet, card 742594b5); then one post and its Story a day at 10 AM Central, Jan 6 to 22, Remind Me Next Year first. All dates move with opening day. Drop the 3 Christmas posts, hold the 2 Studio ones.
 
+## POST DATES (Dec 23; suggested to the owner, not approved, nothing scheduled)
+Posts only. The Stories wait until the build is finished (Work Queue card). One a day at 10 AM Central, if opening day is Tue Jan 5, 2027. If it opens another day, everything moves by the same number of days, except the two noted.
+Jan 6 Remind Me Next Year (says "back next month" and "last February": must go out in January) · 7 Your Pocket Office · 8 Meet the Team · 9 She Rides Up Front · 10 Do I Have Eggs? · 11 Reel: Fridge, Retired (its picture shows Monday, January 11 as Today: retake it if the date moves) · 12 Order Facts · 13 Reel: Nuts? Not on Dot's Watch · 14 Cake Weather · 15 The Pickup Parade · 16 Reel: Cake Math? Not Tonight · 17 Cake Week Tarot · 18 What Do I Do First · 19 Penny Writes the Awkward One · 20 Reel: Ghosted? Gently Handled · 21 Not a Contract · 22 Who Is Brenda · 23 Seven Spreadsheets.
+She Rides Up Front is set for the Dream Cake Builder pages only; the other 17 also go to the Sprinkle Me Silly pages.
+
 Ready since Dec 23 (LIVE, nothing shows while closed):
 - The Studio stays closed after opening: STUDIO_HELD = true in functions/_middleware.js sends /studio and /studio-old (the old Studio, ours only) to the home page; /studio-next now goes to /studio. Still open: customers' links (review, view=1, attach=1), the team, our own accounts. Artists with old Studio designs can't open them until STUDIO_HELD is false. /studio is out of sitemap.xml; put it back then.
 - Emails no longer sell the Studio: the update list welcome, the trial emails, the footers. The second "thanks for applying to the beta" email to new trials is off.
