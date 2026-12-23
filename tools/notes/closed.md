@@ -35,3 +35,15 @@ Ready since Dec 23 (LIVE, nothing shows while closed):
 - Before opening: Resend Pro, $20 a month (tools/notes/email-demos.md has the numbers).
 
 Done Dec 23: our own emails wear The First Day look (tools/notes/email-demos.md), except the two the Studio sends. Not done: the support reply drafter still calls the site a 3D cake design Studio in its instructions (tools/edge-functions/support-draft/index.ts), but its answers no longer cover the Studio.
+
+## Owner's standing rules (Dec 23; the owner no longer pastes these, so follow them in every chat)
+- Keep the site closed and all Dream Cake Builder posts as drafts. Open the site only when the owner says "open it". Schedule nothing until the owner gives the opening day and says yes. Stories wait until the owner says the build is finished.
+- Testing: the pretend artist Junie Marlowe Cakes, made-up information only, test emails only to hello@dreamcakebuilder.com. No real charges; never email or text real customers. Ask before signing up another pretend artist.
+- Look: Violet and Timeless. Only say "Cake Design Studio, Coming Soon." Don't touch Studio files (the Studio chat owns them). Short replies in plain words, pictures before big changes, one job at a time with the owner's yes before the next, a handoff after each job.
+- Texting: the "Text Me About My Order" box and the texts go on together on Sprinkle Me Silly's form, only when the number is bought, approved and live, and the owner says so. If Twilio must see the box sooner, ask first. Sole owner, no EIN, new local number. Ask before buying or registering; check the exact price on the owner's screen first. Never ask for ID numbers, card or keys in chat. Other artists getting a number inside Dream is a later idea: don't build it yet.
+- Remind the owner: the Sprinkle Me Silly post, Sunday, December 27, 2:00 PM Central ("7 days before pickup" fits orders of $200 and up; smaller orders, or ones within 2 weeks, pay in full); cancel the Stripe Business trial before January 1; before opening, Resend Pro and one real purchase.
+
+## Next jobs, in order (Dec 23)
+1. confirm.html still has the old pink rainbow look: show a picture in Violet and Timeless, phone and computer, before changing it.
+2. Delivery orders that say "pickup": the quote email, Dot's Pickup Check, the example in the Request a Change box.
+3. Walk the owner through the Twilio sign-up, one step at a time.
