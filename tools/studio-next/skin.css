@@ -210,7 +210,8 @@ html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range
 #nx .row>div,#nx .fd input{min-width:0}
 #nx .fx .grp h2{padding-top:12px}
 /* Piper's double-check card: under the top bar, over the middle, never cut off */
-html.nx .piperbz{left:50%;transform:translateX(-50%);top:92px;white-space:nowrap;max-width:calc(100% - 24px)}
+/* off the cake: by Piper in the lower right on a computer, one slim line at the top of a phone */
+html.nx .piperbz{left:auto;right:72px;top:auto;bottom:125px;transform:none;white-space:nowrap;max-width:calc(100% - 24px)}
 html.nx .piperbz .pbzt,html.nx .piperbz .aiload,html.nx .piperbz .aiload *{font-size:15px;line-height:1.35}
-html.nx.nxph .piperbz{top:6px}
-html.nx.nxfull .piperbz{top:16px}
+html.nx.nxph .piperbz{left:50%;right:auto;top:6px;bottom:auto;transform:translateX(-50%);padding:4px 14px}html.nx.nxph .piperbz .ailt{display:none}
+html.nx.nxfull:not(.nxph) .piperbz{bottom:24px;right:24px}
