@@ -148,13 +148,14 @@ function payWords(str: string, p: PayNext | null) {
     .replace(/is due before \{\{EVENT_DATE\}\}/g, when);
 }
 // Wording that has to match where the order is. Keep matching mailFit in shop.html.
-type Fit = { noDep?: boolean; past?: boolean; expired?: boolean; shipped?: boolean; order?: boolean; quote?: boolean; noPay?: boolean };
+type Fit = { noDep?: boolean; past?: boolean; expired?: boolean; shipped?: boolean; delivered?: boolean; order?: boolean; quote?: boolean; noPay?: boolean };
 function mailFit(str: string, m: Fit) {
   return String(str || "").split("\n").map((l): string | null => {
     if (m.noDep) { if (/reserved once the deposit is received/i.test(l)) return null; l = l.replace(/^(\s*)deposit due[^:]*:\s*\{\{DEPOSIT_DUE\}\}/i, "$1Balance due: {{BALANCE_DUE}}"); }
     if (m.past && /see you (soon|on)\b/i.test(l)) return null;
     if (m.expired && /held until \{\{QUOTE_EXPIRY\}\}/i.test(l)) return null;
     if (m.shipped) { if (/^\s*see you soon/i.test(l)) return null; l = l.replace(/pickup address: \{\{PICKUP_ADDRESS\}\}/i, "Shipping to: {{DELIVERY_ADDRESS}}").replace(/balance due at pickup/i, "Balance due before it ships").replace(/ at \{\{PICKUP_TIME\}\}/, ""); }
+    if (m.delivered) l = l.replace(/(\bdelivery\s*(?:or|and|\/|&)\s*)?\b(p)ick[- ]?up time\b/gi, (a, j, p) => j ? a : p === "P" ? "Delivery time" : "delivery time");
     if (m.order) l = l.replace(/along with your quote/i, "along with your invoice");
     if (m.quote) l = l.replace(/\border #\{\{ORDER_NUMBER\}\}/g, "quote #{{ORDER_NUMBER}}");
     if (m.noPay) l = l.replace(/you can pay online here:/i, "See your invoice and how to pay here:").replace(/pay online:/i, "Your invoice and how to pay:");
@@ -175,7 +176,7 @@ async function paysOnline(businessId: string, st: any) {
 function fitOf(o: any, tplId: string, v: Record<string, string>): Fit {
   if (!o) return {};
   const day = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), isO = o.kind === "Order" || tplId === "autoinv";
-  return { noDep: isO && (v.DEPOSIT_DUE === "$0.00" || o.status === "Completed" || (!!o.date && o.date <= day)), past: o.status === "Completed" || (!!o.date && o.date < day), shipped: o.handoff === "Shipped", order: isO, quote: !isO };
+  return { noDep: isO && (v.DEPOSIT_DUE === "$0.00" || o.status === "Completed" || (!!o.date && o.date <= day)), past: o.status === "Completed" || (!!o.date && o.date < day), shipped: o.handoff === "Shipped", delivered: o.handoff === "Delivered", order: isO, quote: !isO };
 }
 function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
   const acc = brand?.btn || accent;
