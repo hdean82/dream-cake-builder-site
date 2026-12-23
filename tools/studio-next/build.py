@@ -107,8 +107,9 @@ sw("sp:3.8,side:'face',sink:0,embed:-.01,roll:0,faceFront:true,nameText:'Letters
 sw("const SS=S*(aj?.s||1),FC=dc.face","const SS=S*(aj?.s||1),WB=!side&&dc.type==='sideletters'&&(dc.where==='board'||aj?.at?.m==='b'),FC=WB&&dc.curve==null&&design.boardShape!=='square'?null:dc.face")
 sw("parts=trimStem(def.make(q,c,side?'side':'top',dc),dc,def);","parts=trimStem(def.make(q,c,side?'side':'top',WB&&design.boardShape!=='square'?{...dc,_d:d/SS}:dc),dc,def);")
 sw("    if(dc.type==='sideletters')posSlider(b,'Turn letters',","    if(dc.type==='sideletters'){b.appendChild(el('<p class=\"hint\">Type | to start a new line, like Happy|Birthday.</p>'));label(b,'Thickness');b.appendChild(seg(WORD_THICK,dc.thick||'raised',v=>set('thick',v)));b.appendChild(toggle('Shiny metal',!!dc.metal,v=>set('metal',v)));b.appendChild(toggle('Outline behind the letters',!!dc.outline,v=>set('outline',v?'#fbf7f1':null)));if(dc.outline)b.appendChild(swatches(['#fbf7f1','#2f2a2c','#d4ae5a','#b3122d','#f29bb4','#3f6fb0','#f2c230','#5f9e45'],dc.outline,v=>set('outline',v)));b.appendChild(toggle('Lay it on the board',dc.where==='board',v=>set('where',v?'board':null)));posSlider(b,'Curve',dc.curve||0,-180,180,5,v=>Math.round(v)+'°',v=>{gref().curve=Math.round(v)})}\n    if(dc.type==='sideletters')posSlider(b,'Turn letters',")
-# a second double-check costs as much as the first, so only a poor match gets one
-sw("if(!n||(+fx.match||0)>=85)break","if(!n||(+fx.match||0)>=60)break")
+# she looks again only when something on her numbered list was not built, and a second time only when the match is under 85
+sw("...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});","...(x.n!=null?{iv:x.n}:{}),...(+x.inches>0?{aiIn:Math.max(.2,Math.min(10,+x.inches))}:{})})});")
+sw("decor:dec,models:mods}}","decor:dec,models:aiFigs()}}")
 sw("if(photo&&spec.sculpted!==true)aiSelfCheck(photo);","if(photo)aiCheckAndLearn(photo);")
 # she can read pictures up to 2576 on the long side, so the whole photo goes at 2000 and the close-up of the middle at 1600 (about a penny more a build)
 sw("Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight))","Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight))")
@@ -133,7 +134,7 @@ sw("if(x.type==='chocdirt')x.center=true;","if(x.type==='chocdirt')x.center=true
 sw("try{goView(aiView(),true)}catch(e){}await new Promise(r=>setTimeout(r,400));const shot=snapThumb(960,720,.85).split(',')[1];","await new Promise(r=>setTimeout(r,400));aiLearnBase();const shot=aiShot().split(',')[1];")
 sw("where:x.recipe&&x.layout==='band'?'pressed","at:x.spot||undefined,where:(x.recipe||x.spot)&&x.layout==='band'?'pressed")
 sw("piperSizeCap(x);if(f.place in AI_SIDE&&x.recipe","piperSizeCap(x);if(x.spot){if([f.across,f.up,f.size].some(v=>v!=null)||Array.isArray(f.parts)){aiSpot(x,f,t);n++}}else if(f.place in AI_SIDE&&x.recipe")
-sw("body:JSON.stringify({action:'check',image:b64","body:JSON.stringify({action:'check',pieces:6,image:b64")
+sw("body:JSON.stringify({action:'check',image:b64","body:JSON.stringify({action:'check',pieces:6,...aiMissAsk(round),image:b64")
 sw(".some(x=>DECOR[x.type]?.lashes))?'front':'three'",".some(x=>DECOR[x.type]?.lashes))||aiFlat()?'front':'three'")
 # full screen is for looking: a tap never picks a piece (double-tap still zooms in)
 sw("if(window.DCS_REVIEW||window.DCS_VIEWER)return;const rc=new T.Raycaster(),b=R.domElement","if(window.DCS_REVIEW||window.DCS_VIEWER||document.documentElement.classList.contains('nxfull'))return;const rc=new T.Raycaster(),b=R.domElement")
