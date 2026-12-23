@@ -58,7 +58,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 50px;color:var(--mut);fon
 header .logo{display:flex;align-items:center;gap:11px}.logo .cake{width:50px;height:50px}
 @media(max-width:760px){header .logo{gap:8px;font-size:19px;line-height:1.08}header .logo>span>span{display:block}.logo .cake{width:46px;height:46px}}
 
-/* Orders first (owner, Dec 23): the request, the bake sheet and what one cake made. No Piper or friends pictures. */
+/* Orders first (owner, Dec 23): the request, the bake sheet and what one cake made. */
 .hero .ph img{object-fit:cover;object-position:50% 45%}
 .scr .ph img{height:190px;object-fit:cover;object-position:50% 62%}.rq .fl{border:1px solid var(--line);border-radius:6px;padding:7px 12px;margin-top:9px;line-height:1.35}.rq .fl small{color:var(--mut);font-size:15px}.rq .pt img{height:74px;width:74px;margin:6px 0 2px;border-radius:4px}
 .pp{width:min(420px,88%);background:#fff;padding:30px 32px 26px;border-radius:4px;box-shadow:0 30px 50px -36px #221d2999,0 0 0 1px var(--line);font-size:17px}.pp p,.pp small{color:var(--mut)}.pp small{font-size:16px}.pp>p{margin-bottom:14px}.bk{display:flex;gap:14px;border-top:1px solid var(--line);padding:11px 0}.bk i{flex:none;width:19px;height:19px;border:1.5px solid var(--cd);border-radius:4px;margin-top:4px}.bk b{font-weight:600}
@@ -67,3 +67,10 @@ header .logo{display:flex;align-items:center;gap:11px}.logo .cake{width:50px;hei
 @media(max-width:1100px){.made{gap:44px}}
 @media(max-width:760px){.made{grid-template-columns:1fr;gap:30px;padding-bottom:84px}.made img{height:380px}.made .tt dd{font-size:46px}.how{padding-top:76px}.end>div:first-child{padding-bottom:64px}}
 @media(min-width:761px){.scr .ph:not(.rq) img{height:140px;object-position:50% 58%}}
+
+/* Piper and friends (owner, Dec 23: keep them, "in a more organized way"): one even row, same size, one line to stand on, one job each, colors turned down a little. Nowhere else on this page. */
+.crew{padding-bottom:130px}.ch{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:34px}.ch h2{margin:0}.ch p{color:var(--mut);max-width:23em;margin:0}
+.crew ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}.crew li{padding:0 28px 0 0}.crew li span{display:flex;align-items:flex-end;height:150px;border-bottom:1px solid var(--line);margin:0 -28px 18px 0}.crew li:last-child span{margin-right:0}.crew li:last-child{padding-right:0}
+.pal{--k:.42;width:calc(var(--w)*var(--k));height:auto;filter:saturate(.8)}.pal.piperslim{--w:219px;margin-left:-20px}.pal.dot{--w:192px;margin-left:-7px}.pal.penny{--w:320px;margin-left:-18px}.pal.rosie{--w:248px;margin-left:-15px}
+.crew b{font:500 25px var(--d)}.crew li p{color:var(--mut);margin:4px 0 0;max-width:15em}
+@media(max-width:900px){.crew{padding-bottom:84px}.ch{display:block;margin-bottom:22px}.ch p{margin-top:10px}.crew ul{grid-template-columns:1fr 1fr;row-gap:34px}.crew li{padding-right:16px}.crew li span{margin-right:-16px;height:138px}.crew li:nth-child(even) span{margin-right:0}.crew li:nth-child(even){padding-right:0}.pal{--k:.38}}

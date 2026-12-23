@@ -62,7 +62,7 @@ body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
 <style>/* Phone / Computer switch stays a squared segmented control (candy rounds .seg buttons into pills). */.seg button{border-radius:0!important}.seg{border-radius:8px}html.out .back,html.in .site-foot{display:none}html.out .site-foot{margin-top:20px}html.out :is(.tphead,.wrap){width:100%}</style>
 <script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token")||"null");if(t&&t.access_token&&/(?:^|; )(dcb_team(?:_ui)?|dcb_beta_ui)=/.test(document.cookie)){document.documentElement.classList.add("appui");setTimeout(function(){document.documentElement.classList.remove("appui")},3000)}}catch(e){}})()</script><style>html.appui .site-nav:not([data-app="1"]){visibility:hidden}</style>
-<script src="/assets/dcb-look.js?v=5"></script>
+<script src="/assets/dcb-look.js?v=6"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
@@ -176,6 +176,9 @@ else if(!mine)$('intro').textContent='Every template shown with our demo bakery.
 setMode(mode,true);oDraw();show(cur);{const b=document.querySelector(`.t[data-t="${cur}"]`);if(b&&innerWidth>=980)$('list').scrollTop=Math.max(0,b.offsetTop-8)}
 }
 </script>
+
+<aside class="palrow" style="display:none"><img class="pal penny" data-k="penny" src="assets/friends/3d/penny_rest.webp?v=3" alt="Penny, a yellow piping bag with glasses" width="320" height="374"><div><b>Penny Helps With the Words</b><p>She&rsquo;s our AI writing helper. She can write your welcome and your flavor descriptions, and you have the last say.</p></div></aside>
+<script src="assets/dcb-friends.js?v=1" defer></script>
 <footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
