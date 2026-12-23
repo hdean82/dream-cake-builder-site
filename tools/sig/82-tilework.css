@@ -147,8 +147,8 @@
  :where(.tw) .tw-b{min-height:48px}:where(.tw) .tw-b span{padding:10px 16px}:where(.tw) .tw-b::after{width:48px;background-size:48px 48px}
  
  
- :where(.tw) .tw-wel{grid-template-rows:auto repeat(4,var(--u))}:where(.tw) .tw-wel .tx{padding:20px var(--g) 18px}:where(.tw) .tw-wel h1{font-size:38px}:where(.tw) .tw-wel h1.lg{font-size:30px}:where(.tw) .tw-wel .tw-s{margin-top:4px}:where(.tw) .tw-wel .in{font-size:17px;margin-top:8px}:where(.tw) .tw-wel .wb{margin-top:14px;gap:4px 18px}
- :where(.tw) .tw-wel .ph{grid-area:2/1/6/7}:where(.tw) .t3{grid-area:5/6}:where(.tw) .tw-wel.bare{grid-template-rows:auto var(--u)}
+ :where(.tw) .tw-wel{grid-template-rows:auto repeat(8,var(--u))}:where(.tw) .tw-wel .tx{padding:20px var(--g) 18px}:where(.tw) .tw-wel h1{font-size:38px}:where(.tw) .tw-wel h1.lg{font-size:30px}:where(.tw) .tw-wel .tw-s{margin-top:4px}:where(.tw) .tw-wel .in{font-size:17px;margin-top:8px}:where(.tw) .tw-wel .wb{margin-top:14px;gap:4px 18px}
+ :where(.tw) .tw-wel .ph{grid-area:2/1/10/7}:where(.tw) .t3{grid-area:9/6}:where(.tw) .tw-wel.bare{grid-template-rows:auto var(--u)}
  :where(.tw) .x-glance{padding-block:20px}
  :where(.tw) .tw-fav{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}:where(.tw) .tw-fav figure,:where(.tw) .tw-fav figure:nth-child(2){display:block}:where(.tw) .tw-fav figure:nth-child(2){margin-top:16px}:where(.tw) .tw-fav figure:nth-child(3){margin-top:32px}:where(.tw) .tw-fav figcaption,:where(.tw) .tw-fav figure:nth-child(2) figcaption{text-align:left;margin-top:6px}:where(.tw) .tw-fav figcaption b{font-size:17px}
  :where(.tw) .tw-ab .dm{width:56cqw;margin-bottom:14px}:where(.tw) .tw-ab .tw-h{margin-bottom:10px}:where(.tw) .tw-ab .tw-s{margin-top:10px}
@@ -203,7 +203,7 @@
 /* cakes and treats: a plain, open list on paper with hairlines */
 :where(.tw) .x-menu{background:var(--p);color:var(--ink)}:where(.tw) .tw-mn,:where(.tw) .tw-mn .r{border-color:color-mix(in srgb,var(--ink) 16%,var(--p));border-width:0}:where(.tw) .tw-mn .r+.r{border-top:1px solid color-mix(in srgb,var(--ink) 16%,var(--p))}:where(.tw) .tw-mn .r button span{font-weight:500}:where(.tw) .tw-mn .op button b{color:var(--mp)}
 /* at a glance: three plain facts, each with its label */
-:where(.tw) .tw-gl{margin:0;display:grid;gap:12px}:where(.tw) .tw-gl div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:baseline}:where(.tw) .tw-gl dt{font-size:16px;color:color-mix(in srgb,var(--ink) 72%,var(--p))}:where(.tw) .tw-gl dd{margin:0;font:700 19px/1.25 var(--hf);font-variant-numeric:lining-nums;color:var(--mp);text-wrap:balance}
+:where(.tw) .tw-gl{margin:0;display:grid;gap:12px}:where(.tw) .tw-gl div{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;align-items:baseline}:where(.tw) .tw-gl dt{font-size:16px;color:color-mix(in srgb,var(--ink) 72%,var(--p))}:where(.tw) .tw-gl dd{margin:0;font:700 19px/1.25 var(--hf);font-variant-numeric:lining-nums;color:var(--mp);text-wrap:balance}
 @container tw (min-width:560px){:where(.tw) .tw-gl{grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:28px}:where(.tw) .tw-gl div{display:block}:where(.tw) .tw-gl dt{margin-bottom:4px}:where(.tw) .tw-gl dd{font-size:clamp(20px,2.1cqw,30px)}}
 /* pattern never sits behind reading text: colored sections and the footer are plain color */
 :where(.tw) .tw-x.g-f{background:var(--f)}:where(.tw) .tw-x.g-s:not(.x-menu){background:var(--s)}:where(.tw) .tw-x.g-m{background:var(--m)}

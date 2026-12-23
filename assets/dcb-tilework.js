@@ -73,7 +73,7 @@ const SEC={
  prices:{p:'flavors',n:'Starting Prices',ok:s=>s.prices.length>0},
  steps:{p:'ordering',n:'How to Order',ok:s=>s.steps.length>0},
  lead:{p:'ordering',n:'Lead Times',ok:s=>s.lead.items.length>0},
- dates:{p:'ordering',n:'Open Dates',ok:s=>s.dates.on},
+ dates:{p:'ordering',n:'Available Dates',ok:s=>s.dates.on},
  policies:{p:'ordering',n:'Policies',ok:s=>s.policies.items.length>0||s.policies.lines.length>0},
  delivery:{p:'delivery',n:'Pickup and Delivery',ok:s=>{const D=s.delivery;return has(D.pickup)||has(D.setup)||D.zones.length>0}},
  allergens:{p:'delivery',n:'Allergen Notice',ok:s=>has(s.allergens.body)||s.allergens.has.length>0},
@@ -96,7 +96,7 @@ const openOn=(s,t)=>s.dates.open(iso(t));
 const nextOpen=s=>{if(!shown(s,'dates'))return null;for(let i=0;i<200;i++)if(openOn(s,day(i)))return day(i);return null};
 const low=L=>{const a=L.map(x=>+x.p).filter(x=>x>0);return a.length?Math.min(...a):Infinity};
 function glance(s){const g=[],n=nextOpen(s),z=shown(s,'sizes')?low(s.sizes):Infinity,m=shown(s,'menu')?low(s.menu):Infinity;
- if(n)g.push(['Next Open Date',nice(n),'dates']);if(z<Infinity)g.push([s.WD('Cakes From'),money(z),'sizes']);else if(m<Infinity)g.push(['Prices From',money(m),'menu']);
+ if(n)g.push(['Next Available',nice(n),'dates']);if(z<Infinity)g.push([s.WD('Cakes From'),money(z),'sizes']);else if(m<Infinity)g.push(['Prices From',money(m),'menu']);
  if(has(s.area)){const d=shown(s,'delivery')&&s.delivery.zones.length;g.push([d?'Delivery Area':'Based In',s.area,d?'delivery':shown(s,'contact')?'contact':''])}return g}
 /* ---------- pieces ---------- */
 /* photos are private paths: the page signs them and fills in the address, so nothing shows until it can */
@@ -145,7 +145,7 @@ const DRAW={
  lead(s){const L=[...s.lead.items].sort((a,b)=>b.w-a.w);return`<div class="tw-ld">${H(s,'lead','How Far Ahead to Book')}${has(s.lead.note)?`<p>${esc(s.lead.note)}</p>`:''}<dl>${L.map(x=>{const[n,...r]=wk(+x.w).split(' ');return`<div><dt>${esc(x.n)}</dt><dd><b>${n}</b> ${r.join(' ')}</dd></div>`}).join('')}</dl></div>`},
  /* six weeks at once, open days tiled */
  dates(s,C,u){const n=nextOpen(s),b=day(u.wk*42),st=new Date(b);st.setDate(st.getDate()-st.getDay());let o='';for(let w=0;w<6;w++){const F=new Date(st);F.setDate(F.getDate()+w*7);o+=`<div class="w"><b>${w===0||F.getDate()<8?nice(F,{month:'short'}):''}</b>`;for(let i=0;i<7;i++){const t=new Date(F);t.setDate(t.getDate()+i);const y=openOn(s,t);o+=y&&s.takes?`<a href="${esc(s.orderUrl({date:iso(t)}))}" aria-label="${nice(t)}, open">${t.getDate()}</a>`:`<span class="${y?'y':''}" aria-label="${nice(t)}, ${y?'open':'not available'}">${t.getDate()}</span>`}o+='</div>'}
-  return`<div class="tw-dt"><div>${H(s,'dates','Open Dates')}${n?`<p>The next open date is <b>${nice(n)}</b>.</p>`:''}${s.takes?'<p>Tap an open day to start your order.</p>':''}<p class="wkn"><button type="button" class="tw-l" data-wk="-1"${u.wk?'':' disabled'}>Earlier</button><button type="button" class="tw-l" data-wk="1"${u.wk<8?'':' disabled'}>Later</button></p></div><div class="cal" style="--tp:${uri(2,C.p,C.f,C.f,C.p)}"><div class="w hd"><b></b>${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<em>${x}</em>`).join('')}</div>${o}</div></div>`},
+  return`<div class="tw-dt"><div>${H(s,'dates','Available Dates')}${n?`<p>The next available date is <b>${nice(n)}</b>.</p>`:''}${s.takes?'<p>Tap an available day to start your order.</p>':''}<p class="wkn"><button type="button" class="tw-l" data-wk="-1"${u.wk?'':' disabled'}>Earlier</button><button type="button" class="tw-l" data-wk="1"${u.wk<8?'':' disabled'}>Later</button></p></div><div class="cal" style="--tp:${uri(2,C.p,C.f,C.f,C.p)}"><div class="w hd"><b></b>${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<em>${x}</em>`).join('')}</div>${o}</div></div>`},
  /* the deposit first, then each policy in the artist's own words */
  policies(s){const P=s.policies;return`<div class="tw-po">${H(s,'policies','Deposits, Payment and Changes')}${P.pct>0&&P.pct<100?`<p class="c"><b>${P.pct}%</b> <span>holds your date</span></p>`:''}${P.lines.length?`<p class="ln">${P.lines.map(esc).join(' ')}</p>`:''}${P.items.length?`<dl>${P.items.map(x=>`<div><dt>${esc(x.t)}</dt><dd>${x.h}</dd></div>`).join('')}</dl>`:''}</div>`},
  /* rings of tile around the kitchen */
