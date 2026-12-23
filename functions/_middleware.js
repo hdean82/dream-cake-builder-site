@@ -249,11 +249,21 @@ async function ownAccount(token) {
 const ARTIST_PATHS = new Set(["/", "/.gitignore", "/AGENTS.md", "/CLAUDE.md", "/README.md", "/about", "/about-heather", "/about-heather.html", "/about.html", "/app-version", "/apple-touch-icon.png", "/beta-admin", "/beta-admin.html", "/beta-admin/", "/cake-guides", "/cake-guides.html", "/cake-pops", "/cake-pops.html", "/calendar", "/calendar.html", "/contact", "/contact.html", "/cookies", "/cookies.html", "/cupcakes", "/cupcakes.html", "/faq", "/faq.html", "/favicon.ico", "/favicon.png", "/flavor-shop", "/flavor-shop.html", "/flavors", "/flavors.html", "/gallery", "/gallery.html", "/index", "/index.html", "/links", "/links.html", "/lollipops", "/lollipops.html", "/menu", "/menu.html", "/misc-designs", "/misc-designs.html", "/order", "/order.html", "/party-cakes", "/party-cakes.html", "/portfolio", "/portfolio.html", "/pretzels", "/pretzels.html", "/pricing", "/pricing.html", "/pricing/", "/privacy-policy", "/privacy-policy.html", "/quote", "/quote.html", "/request", "/request.html", "/reviews", "/reviews.html", "/rice-krispie-treats", "/rice-krispie-treats.html", "/robots.txt", "/sculpted-cakes", "/sculpted-cakes.html", "/share-img", "/share.jpg", "/shop", "/shop.html", "/shop/", "/site", "/site-icon", "/site.html", "/site.webmanifest", "/sitemap.xml", "/sweet-words", "/sweet-words.html", "/team", "/team/", "/team/auth", "/team/out", "/wedding-cakes", "/wedding-cakes.html"]);
 const artistPath = p => ARTIST_PATHS.has(p) || ["/tools/", "/scripts/", "/.github/", "/.claude/", "/s/"].some(x => p.startsWith(x));
 
+async function textLink(code) {
+  let to = '';
+  try { const r = await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/shop_text_link_open', { method: 'POST', headers: { apikey: 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }), signal: AbortSignal.timeout(6000) }); const j = r.ok ? await r.json() : ''; if (typeof j === 'string' && /^\/(quote|confirm)\?t=[0-9a-f-]{36}$/.test(j)) to = j; } catch {}
+  const h = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' };
+  return to ? new Response(null, { status: 302, headers: { ...h, Location: 'https://www.dreamcakebuilder.com' + to } })
+    : new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Link Not Found</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:28em;margin:15vh auto;padding:0 20px"><h1 style="font-size:24px">This Link Has Ended</h1><p>Please text or email your bakery for a new one.</p>', { status: 404, headers: { ...h, 'Content-Type': 'text/html; charset=utf-8' } });
+}
 export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);
   const path = url.pathname;
 
   const host = url.hostname.toLowerCase();
+  // Short links in a bakery's texts (Texting First): /q/<code>, on our address and on the bakery's own. Works while the site is closed.
+  const tl = /^\/q\/([a-z0-9]{10})\/?$/i.exec(path);
+  if (tl && (request.method === 'GET' || request.method === 'HEAD')) return textLink(tl[1].toLowerCase());
   if (!OURS.test(host)) return artistPath(path) ? artistSite(host, url, request, env, next) : next();
 
   // Build files (scripts, tools, workflows) live in the repo but are not part of the website.

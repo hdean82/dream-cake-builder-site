@@ -5,7 +5,7 @@
 //  POST {action:"status", endpoint}            signed in: is this device saved, plus the person's choices
 //  POST {action:"prefs", prefs}                signed in: save which notifications they want
 //  POST {action:"test"}                        signed in: send a test notification to their devices
-//  POST {action:"event", event, id}            database triggers (x-cron-secret): request | message | paid | quote | design | booking (uses the request choice)
+//  POST {action:"event", event, id}            database triggers (x-cron-secret): request | message | paid | quote | design | booking (uses the request choice) | text | textwait | textlimit (from shop-text, the message choice)
 //  POST {action:"reminders"}                   hourly schedule (x-cron-secret): morning heads-up at 8 AM in each business's time zone
 // Keys are made once on first use and kept in public.push_keys (service role only).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
@@ -128,6 +128,18 @@ async function onEvent(ev: string, id: string) {
     const q = await admin.from("shop_requests").select("name").eq("id", x.request_id).maybeSingle();
     return notifyBusiness(x.business_id, "message", { title: `New Message${q.data?.name ? " From " + short(q.data.name, 40) : ""}`, body: short(x.body || ""), url: "/shop#request=" + x.request_id, tag: "msg-" + x.request_id }, `ev:message:${id}`);
   }
+  // Texts to a bakery's own number (shop-text): a customer texted, a delivery question has no answer yet, or the month's limit is reached.
+  if (ev === "text") {
+    const x = (await admin.from("shop_messages").select("business_id,who,body,images,created_at").eq("id", id).eq("channel", "text").eq("dir", "in").maybeSingle()).data;
+    if (!x || Date.now() - new Date(x.created_at).getTime() > 15 * 60000) return 0;
+    return notifyBusiness(x.business_id, "message", { title: `Text From ${short(x.who || "a customer", 40)}`, body: short(x.body || "Sent a photo"), url: "/shop#messages", tag: "text-" + id }, `ev:text:${id}`);
+  }
+  if (ev === "textwait") {
+    const x = (await admin.from("shop_texts").select("business_id,kind,who,order_ref").eq("id", id).maybeSingle()).data;
+    if (!x) return 0;
+    return notifyBusiness(x.business_id, "message", { title: "No Answer Yet", body: short(x.kind === "deliver" ? `${x.who || "Your customer"} hasn't confirmed tomorrow's delivery` : `${x.who || "Your customer"} hasn't checked their delivery details`), url: "/shop#order=" + x.order_ref, tag: "textwait-" + id }, `ev:textwait:${id}`);
+  }
+  if (ev === "textlimit") return notifyBusiness(id, "message", { title: "Text Limit Reached", body: "Your customer texts are paused until next month. You can raise the limit on the Email Templates page.", url: "/shop#emails", tag: "textlimit" }, `ev:textlimit:${id}:${new Date().toISOString().slice(0, 7)}`);
   if (ev === "paid") {
     const r = await admin.from("shop_online_payments").select("business_id,what,amount_cents,tip_cents,created_at,livemode,token").eq("id", id).maybeSingle();
     const x = r.data;
@@ -238,7 +250,7 @@ Deno.serve(async (req) => {
         return out(200, { ok: true, res });
       }
       const ev = clean(b.event, 12), id = clean(b.id, 64);
-      if (!["request", "message", "paid", "quote", "design", "booking"].includes(ev) || !UUID.test(id)) return out(400, { ok: false });
+      if (!["request", "message", "paid", "quote", "design", "booking", "text", "textwait", "textlimit"].includes(ev) || !UUID.test(id)) return out(400, { ok: false });
       return out(200, { ok: true, sent: await onEvent(ev, id) });
     }
 
