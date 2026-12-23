@@ -479,7 +479,7 @@ async function signCode(token: string) {
 // What the customer is asked to check, straight from the saved order. The app compares the same four things (cfNow in shop.html), so a later change shows as out of date.
 // What the customer ordered, item by item, with sizes (top tier first), flavors, fillings and notes (Dec 17: "Cakes, Cake Pops" was too vague).
 const CF_SIZE = /^\s*\d+(\.\d+)?\s*([x×]\s*\d+(\.\d+)?\s*)?(["”″]|in\b|inch)|^\s*(quarter|half|full)\s+sheet\b/i, CF_SHAPE = /^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
-function cfItems(o: any) {
+function cfItems(o: any, types: any[] = []) {
   const rank = (g: string) => /flavou?r/i.test(g) ? 0 : /filling/i.test(g) ? 1 : /frost|icing|butter/i.test(g) ? 2 : 3;
   const vals = (x: any) => Object.values((x && x.opts) || {}).map((v: any) => String(v || "").trim()).filter(Boolean);
   // Flavor, then filling, then frosting, each with its name ("Flavor: Lemon"), since saved options come back in any order.
@@ -495,7 +495,13 @@ function cfItems(o: any) {
       const lines = T.map((tr: any, k: number) => ({ k, b: [...tags(tr, [sizes[k], shape]), note(tr)].filter(Boolean).join(" · ") })).reverse();
       const same = lines.every((x: any) => x.b === lines[0].b);
       const d = T.length === 1 || same ? lines[0].b : lines.filter((x: any) => x.b).map((x: any) => `${sizes[x.k] ? sizes[x.k] + " Tier" : tierName(x.k, T.length)} — ${x.b}`).join("; ");
-      return { t: (qty > 1 ? qty + " × " : "") + t, d: [d, note(i)].filter(Boolean).join(" · ") };
+      // The same tiers for the cut-open cake on the page (assets/dcb-cake-draw.js), top tier first, with the artist's own looks; n is the note that goes under it.
+      let cut = {};
+      if (T.length > 1) try {
+        const looks = (globalThis as any).DCBCake.looks(types.find((x: any) => x.id === i.typeId), o, i);
+        cut = { tiers: T.map((tr: any, k: number) => ({ h: sizes[k] ? `${sizes[k]} Tier` : tierName(k, T.length), l: [...Object.entries(tr?.opts || {}).map(([g, v]: any) => [String(g), String(v || "").trim()]).filter(([g, v]) => v && v !== sizes[k] && v !== shape && !/^(sizes?|shapes?)$/i.test(g)).map(([g, v]) => `${g.replace(/([a-z])s$/, "$1")}: ${v}`), ...(note(tr) ? noteLines(note(tr)) : [])] })).reverse(), n: note(i), ...(looks ? { looks } : {}) };
+      } catch { /* the page shows the words */ }
+      return { t: (qty > 1 ? qty + " × " : "") + t, d: [d, note(i)].filter(Boolean).join(" · "), ...cut };
     }
     return { t: (qty > 1 ? qty + " " : "") + name, d: [...tags(i), note(i)].filter(Boolean).join(" · ") };
   });
@@ -524,7 +530,7 @@ async function confirmView(token: string) {
   return {
     biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
     first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: await cfRev(shown),
-    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: cfItems(o),
+    when: longDate(o.date), time: o.time ? t12(o.time) : "", items: cfItems(o, d.types || []),
     // What the customer already told us (order form answers, arrival instructions, gate code), so the page starts filled in (Dec 17).
     inst: o.handoff === "Delivered" ? [String(o.dlvNote || "").trim(), String(o.dlvCode || "").trim() ? `Gate or door code: ${String(o.dlvCode).trim()}` : ""].filter(Boolean).join("\n").slice(0, 400) : "",
     status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,

@@ -1,0 +1,31 @@
+/* Confirm Your Details (confirm.html) in Violet and Timeless, the same look as the quote page and My Cakes. Loaded last.
+   --acc is the artist's own color, --acct that color dark enough to read as words, --accb and --acco the button and the words on it. */
+html:root{color-scheme:only light!important}
+.custpage{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;background:#fff!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums}
+.custpage *{font-variant-numeric:lining-nums!important}
+.custpage::before,.custpage::after,.custpage main::before,.custpage main::after{display:none!important}.custpage main{background:none!important;padding-top:14px!important}
+.c-wrap{max-width:1000px;margin:0 auto;padding:10px 20px 48px;overflow-wrap:anywhere}
+.c-biz{font:500 32px/1.1 var(--d);color:var(--ink);margin:0;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.c-card h1{font:500 38px/1.12 var(--d)!important;color:var(--ink);margin:30px 0 8px;letter-spacing:-.01em}
+.c-lead{color:var(--muted);font-size:18px!important;margin:0;max-width:36em}
+/* what was ordered on the left, what to fill in on the right; one column on phones */
+.c-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 72px;align-items:start;margin-top:26px}
+.c-facts>div{padding:15px 0;border-top:1px solid var(--line)}.c-facts>div:last-child{border-bottom:1px solid var(--line)}
+.c-facts small{display:block;font-size:15.5px;color:var(--muted)}.c-facts b{display:block;font-weight:600;font-size:18px;line-height:1.4}
+.c-facts .when{border-top:2px solid var(--acc)}.c-facts .when b{font:500 27px/1.2 var(--d);margin-top:3px}
+.c-miss{display:block;font:400 16px/1.4 var(--r);color:#7c5700}.c-notes{font-weight:400!important;white-space:pre-wrap}
+.c-items{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.c-items span{display:block;font-size:16.5px;color:var(--muted)}
+.c-card h2{font:500 26px/1.2 var(--d)!important;color:var(--ink);margin:0 0 4px}.c-hint{color:var(--muted);font-size:17px;margin:0 0 18px}
+.c-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c-f{margin:0 0 16px}.c-f label{display:block;font-size:16px;font-weight:600;margin:0 0 6px}
+.c-f :is(input,textarea){font:400 17px/1.4 var(--r)!important;color:var(--ink);border:1px solid #cfc8da;border-radius:6px;padding:10px 12px;min-height:48px;background:#fff;width:100%;box-sizing:border-box}.c-f textarea{min-height:96px;resize:vertical}.c-f ::placeholder{color:#746d7e;opacity:1}
+.c-btns{display:grid;gap:10px;margin-top:6px}.custpage .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;border:1px solid #d5cee0!important;border-radius:6px!important;background:#fff!important;color:var(--ink)!important;font:600 17px/1.2 var(--r)!important;padding:11px 20px;box-shadow:none!important;width:100%}
+.custpage .btn.primary{background:var(--accb)!important;border-color:var(--accb)!important;color:var(--acco)!important}.custpage .btn:hover{border-color:var(--acct)!important}.custpage .btn:disabled{opacity:.6}
+.custpage :is(a,button,input,textarea):focus-visible{outline:3px solid #3b74e0!important;outline-offset:2px}
+.c-err{color:#b3261e;font-size:16.5px;font-weight:600;margin:0 0 12px}
+.c-ok{border-left:3px solid #22703c;padding:2px 0 2px 16px;margin:0 0 24px;font-size:17px;color:var(--muted)}.c-ok b{display:block;font-size:18px;color:#22703c}.c-ok.wait{border-color:#b98500}.c-ok.wait b{color:#7c5700}
+.site-foot{background:none!important;border-top:1px solid var(--line)!important}.site-foot :is(a,span){font-size:15.5px!important;color:var(--muted)}
+@media(max-width:800px){.c-wrap{padding-bottom:36px}.c-biz{font-size:28px}.c-card h1{font-size:32px!important;margin-top:24px}.c-cols{grid-template-columns:1fr;gap:32px;margin-top:20px}.c-cols.first{display:flex;flex-direction:column;align-items:stretch}.c-cols.first .c-do{order:-1}.c-facts .when b{font-size:25px}}
+@media(max-width:340px){.c-two{grid-template-columns:1fr;gap:0}}
+.c-facts+.c-btns{margin-top:24px}
+/* the cut-open cake, the same drawing as on the quote */
+.c-facts .ckd{font-size:19px;padding:12px 0 8px;color:var(--ink)}.c-facts .ckd b{font-size:18px;line-height:1.25}.c-facts .ckd span{font-size:16px;color:var(--muted)}
