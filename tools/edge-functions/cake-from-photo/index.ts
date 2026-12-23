@@ -12,7 +12,7 @@ const MODEL = "claude-sonnet-5-5";
 // The new Studio (pieces: 6) reads with the stronger model, so the first build is right (owner, Dec 23). The live Studio keeps the one above.
 const SHARP = "claude-opus-5-6";
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com", "https://dream-cake-builder-app.hdean82.chatgpt.site"]);
-const MAX_BODY = 3_000_000; // about 2 MB of photo after base64
+const MAX_BODY = 6_000_000; // two pictures, about 4.5 MB together after base64
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const clean = (v: unknown, n: number) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, n) : "";
 // Read the first complete JSON object in the model's reply. The reply sometimes has a stray brace or a second object after it,
@@ -123,7 +123,12 @@ const SPOTS = `- GET IT RIGHT THE FIRST TIME (the rules from here down win over 
   - Small decorations from the list that are stuck on the side here and there (stars, dots, hearts, small flowers, butterflies) get "spots" on their decor entry the same way, with layout band, one entry for EACH one you can see, up to 16. Use layout scatter without spots only for a dense sprinkle of more than 16. Pieces cut off by the edge of the cake sit near -0.95 or 0.95.
   - Build a handmade piece facing the viewer: a round disc is a cylinder with rx 90, and its stripes or craters are thin parts just in front of it (a slightly larger z) that stay inside its outline. A planet's ring is a ring lying nearly flat (rx 15 to 20, rz 10 to 20 for its tilt, about 1.4 times as wide as the planet, h about 0.12, its x, y and z the same as the planet's), so it reads as a thin oval that crosses in front of the planet.
   - Marbled or swirled fondant: give that part "marble":"#hex" beside its "color". color is the main color and marble is the second color folded into it, both read from the photo and clearly different from each other; the Studio draws the swirls. Use it on every part of a planet, plaque or cut-out that looks marbled, and never build swirls from extra parts. Leave it out of a plain one.
-- WORDS ON THE SIDE come in two kinds. Look at the letters. Thick, solid, separate letters with straight sides, like cut-outs or a raised name, are the sideletters decoration: layout band, count 1, "text" (up to 16 characters), its "color", "across" and "up" for the middle of the word, and "inches" for how WIDE the whole word is (for one or two characters, how TALL). Then leave "message" empty. Thin joined-up writing piped from a bag is "message", with "messageStyle":"piped". Use numcandle only for a number that stands on top of the cake.
+- WORDS are the sideletters decoration, wherever they are: on the side of a tier or on the cake board. Read every word on the cake and on the board, spelled exactly. Each group of words that has its own color, lettering or place is its own decor entry (at most 4 on a tier): layout band, count 1, "text" (up to 40 letters; use | where a new line starts), "color", "inches" for how WIDE the whole group is (for one or two big characters alone, how TALL), "across" and "up" for its middle, and:
+  - "font": the closest look, one of script (thin joined-up), brush (bold brush script), casual (round bouncy script), retro (thick old-style script), marker (handwriting), rounded (chunky rounded), bubble (fat balloon), cartoon, comic (bold comic book), block (wide heavy capitals), tall (narrow tall capitals), slab (school or varsity), serif (elegant book letters), roman (thin classic capitals), clean (plain modern), sporty (leaning speed letters).
+  - "thick": "flat" for thin cut-outs or printed words, "raised" for normal cut fondant, "chunky" for fat puffy letters. "outline":"#hex" when a second color shows all around the letters. "metal":true for shiny gold or silver letters. "curve": degrees the words bend in an arch, up like a rainbow is positive, down like a smile is negative; leave it out when they are straight.
+  - Words lying on the cake board go on the bottom tier with "where":"board" and their "across"; the Studio lays them along the edge.
+  - Words on a plaque, sign or banner belong to that piece's panel ("text" and "font" there), not here.
+  "message" is only for writing really piped with icing from a bag, with "messageStyle":"piped". Otherwise leave "message" empty. Use numcandle only for a number that stands on top of the cake.
 - BORDERS: for a pearls or dpearls border also give "bottomBead" or "topBead" on that tier: how many inches wide ONE ball is. Count the balls you can see along the front and compare one with the tier's width: big round fondant balls are often 0.4 to 0.6, tiny sugar pearls 0.15 to 0.2. A border where two tiers meet belongs to the UPPER tier as its "bottom". Set the lower tier's "top" to "none" unless you clearly see a second, separate row along its own rim.
 - ASTRONAUT (astro): its "color" is the suit. When the helmet window is one plain color with no face, give "visor":"#hex" with that color. Give "trim":"#hex" for its gloves and boots.
 - What stands on top is measured too: "inches" is how TALL a figure is, measured against the tier it stands on. A disc, moon or plaque under a figure is its own custom piece with places ["center"], as wide and thick as it looks, with its craters or details as extra thin parts on its top face, and the figure stands on it.
@@ -135,18 +140,53 @@ const BIG = `- Fondant work is BUILT, not left out. Carved, draped, quilted or s
 - TIERS AS THEY REALLY ARE. d is the widest part. Measure h against d in the photo: many tiers are far lower than 4 inches (a pillow half is 1.5 to 3) and some are taller; h may be 1.5 to 9. Neighbouring tiers do not have to step down by 2 inches: use what you measure. A square tier's d is the length of one side; when a corner points at the camera the cake looks 1.4 times wider than d.
 - PILLOWS. A pillow cake whose lower and upper half look different, or that has a trim, cord or fringe around its middle, is TWO tiers with the same d and shape square: the lower half with profile cushionBase, and on it the upper half with profile cushionTop. The trim around the middle is the lower half's "top" border. The next tier stands on the cushionTop and is at most 0.7 of its d. A pillow that is one piece is one tier with profile pillow. Pillows are "tiers", not "shaped".
 - FRINGE: a gathered or pleated band hanging from an edge is the border "fringe" ("top" makes it hang from the top edge of that tier, "bottom" makes it stand at the foot).
-- PATTERNS in one color over another (lattice, Moroccan trellis, quatrefoil, harlequin diamonds, checks, dots) are "stencil", and stencil also takes: "repeat": how many inches wide ONE shape of the pattern is, measured against the tier (count the shapes you see across the front: a 7 inch tier that shows 3 quatrefoils has shapes of about 2.5 inches); "raised": true when the pattern is cut fondant or stands up from the surface; "balls":"#hex" for harlequin with a ball or pearl at each point. A linked lattice of curvy quatrefoils is trellis; separate quatrefoils are quatrefoil. For harlequin, "color" is one diamond color and the tier's color is the other.
-- BOARD: "boardTrim":{"style":"ribbon"|"pearls"|"rope"|"flowers"|"gems","color":"#hex"} for what runs around the edge of the cake board (flowers = little jeweled flower discs), or null. "boardShape":"round"|"square".
-- PANEL is one more part shape for custom pieces: a soft, padded fondant sheet facing the viewer, for a sleep mask, blanket, cape, cushion, towel, card or sign. Fields besides color, finish, x, y, z, rx, ry, rz: "outline":"mask"|"rect"|"oval"|"heart", "w" and "h" up to 9 inches without the edge, "d" its thickness (0.2 to 0.6), "quilt":"diamond"|"square"|null, "edge":"#hex" and "edgeWidth" in inches for a gathered ruffle all around it, "text" with "textColor", "textWide" (inches), "textX" and "textY" (-1 to 1, the middle of the word on the panel) and "textRot" (degrees) for words on it, and "fold" (inches of its top that lie back over the top edge of the tier while the rest hangs down, for blankets and capes).
+- PATTERNS in one color over another (lattice, Moroccan trellis, quatrefoil, harlequin diamonds, checks, dots) are "stencil", and stencil also takes: "repeat": how many inches wide ONE shape of the pattern is, measured against the tier (count the shapes you see across the front: a 7 inch tier that shows 3 quatrefoils has shapes of about 2.5 inches); "raised": true when the pattern is cut fondant or stands up from the surface; "balls":"#hex" for harlequin with a ball or pearl at each point. A linked lattice of curvy quatrefoils is trellis; separate quatrefoils are quatrefoil. For harlequin, "color" is one diamond color and the tier's color is the other; when the diamonds themselves come in two colors, give the second as "color2", and give "tall", how many times taller than wide one diamond is.
+- A smooth cap of fondant laid over the top edge like a lid is the border "cap" as that tier's "top", with its topColor. It is not a drip. Lace that runs along both the top and the bottom edge of a tier has "pos":"ends".
+- BOARD: look at it as closely as at a tier. "boardTrim":{"style":"ribbon"|"pearls"|"rope"|"flowers"|"gems","color":"#hex"} for what runs around the edge of the cake board (gems = rows of rhinestones, flowers = little jeweled flower discs), or null. "boardShape":"round"|"square". "boardTop":{"kind", "color":"#hex", "color2":"#hex"} for what covers its top, or null when it is one plain color: loose coverings grass, sand, crumbs (cookie or chocolate crumbs, dirt), snow, water, pebbles; painted tops marble, stripes, checks, dots, sunburst (wedges in two colors), caution (slanted warning stripes), road (gray with a dashed line), field (sports field with white lines), glitter. "color2" is only for the second color of a painted top.
+- PANEL is one more part shape for custom pieces: a soft, padded fondant sheet facing the viewer, for a sleep mask, blanket, cape, cushion, towel, card or sign. Fields besides color, finish, x, y, z, rx, ry, rz: "outline":"mask"|"rect"|"oval"|"round"|"heart", "w" and "h" up to 9 inches without the edge, "d" its thickness (0.2 to 0.6), "quilt":"diamond"|"square"|null, "edge":"#hex" and "edgeWidth" in inches for a gathered ruffle all around it, "text" with "textColor", "textWide" (inches), "textX" and "textY" (-1 to 1, the middle of the word on the panel) "textRot" (degrees) and "font" (a look from WORDS) for words on it, "fold" (inches of its top that lie back over the top edge of the tier while the rest hangs down, for blankets and capes), "frame":"#hex" with "frameWidth" (inches) for an ornate carved frame around it, "relief":true for an embossed surface with a beaded rim and curls, and "face" for a printed front: {"kind":"clock","numerals":"numbers"|"roman","hands":true|false} or {"kind":"card","suit":"hearts"|"diamonds"|"clubs"|"spades","rank":"K"}. One panel does the whole job: never build a frame, clock numbers or a card picture out of extra parts.
+- BOW is one more part shape: a full fondant bow facing the viewer, with w, h, d, color and finish. Use it for every bow with two loops, instead of ribbons and a knot; add "ribbon" parts only for tails that hang down.
 - BIG PIECES: a custom piece may be up to 9 inches and 28 parts when you give it "big":true (a piece with a panel is always big). Two fields turn the whole piece where it lies: "lean" (only for a piece standing on top of a tier or on the board: 0 stands upright, 80 lies nearly flat on its back; a piece in "spots" follows the wall or the slope of its tier by itself and needs no lean) and "turn" (degrees, positive turns it to the left as you see it, counterclockwise). A big piece on the front of a tier gets one entry in "spots"; its "up" may be below 0 or above 1 when it hangs past its tier. Put it on the tier that carries most of it. Words that lie on a big piece belong to its panel, not to sideletters or "message".
 - PROPS look like the real thing at a glance: a nail polish bottle is a rounded shiny body as tall as it is wide with a slim black cap about as tall as the body; a makeup palette is a flat dark disc with colored discs on it; a brush is a thin tube with a tip; a slice of cucumber or lemon is a disc with a darker rim. Things standing on a tray or disc share its piece, each standing on top of it, not sunk into it.
+- KEEP THE ANSWER SHORT. Leave out every field that is null, false, empty, 0, or "normal": a missing field means the same. FOUR FIELDS ARE NEVER LEFT OUT: every tier always has "texture", "top", "bottom" and "side". Before you write each one, look at that exact place in the photo (the upper edge, the seam where the tier meets the board or the tier below, the wall between them), and write "none" only when you looked and it is bare. Never repeat a recipe: copies share one custom piece with several "spots". Use one part that does the job (panel, bow, sideletters, a listed decoration) before several small ones. Keep each "look" line under 40 words, and "understood" and "approximated" to at most 4 short entries each. Never leave out a piece of the cake to be short.
+- "missed": one entry for each thing in "unmatched" and "handwork": {"group":"animal"|"person"|"character"|"cake body"|"topper"|"flower"|"fabric"|"words"|"cut-out"|"pattern"|"border"|"board"|"food"|"object","thing":"one or two plain lowercase words, singular, what it is, with no color, size, name or place, such as dog, crown, open book, shoe"}. Leave it out when nothing was missed.
 `;
 const line = (t: string, a: string) => { const i = t.indexOf(a), j = t.indexOf("\n", i); return i < 0 ? "" : t.slice(i, j + 1); };
 const SIX_SYSTEM = [["- Be honest about hand-sculpted cakes.", ""], ["- The artist finishes the details. Do not chase one-off props", ""]].reduce((t, [a, b]) => t.replace(line(t, a), b), BUILD_SYSTEM)
   .replace("Use at most 3 custom pieces on a cake, the ones that matter most.", "Use at most 8 custom pieces on a cake.").replace(LAST, SPOTS + BIG + LAST);
-const CHECK_SPOTS = `- MISSING OR WRONG SHAPE (these win over "you cannot add new pieces"): first look at the two pictures side by side from far away. Is something large in the photo not in the draft at all? Add it: "add":[{"tier":number, "name", "parts", "places" or "spots", "big", "lean", "turn", "where"}], at most 3, the largest first, with the same part fields as the DRAFT's custom pieces plus the part shape "panel" (a padded fondant sheet: "outline":"mask"|"rect"|"oval"|"heart", w, h, d, "quilt":"diamond"|"square"|null, "edge":"#hex" ruffle, "edgeWidth", "text", "textColor", "textWide", "fold"). Never add people, animals or licensed characters. Is a tier clearly too wide, too narrow, too tall or too low next to the others? In its "tiers" entry give "d" and "h" in inches. Are the shapes of a lattice or diamond pattern clearly too big or too small? Give "patternRepeat", the inches one shape is wide. A big piece may also get new "lean" and "turn" in its decor entry.
-- EXACT SPOTS: a piece with "at" in the DRAFT is pressed on the side wall at that spot. across runs from -1 (left edge of its tier) through 0 (middle) to 1 (right edge) as seen in the picture, up from 0 (bottom edge) to 1 (top edge). To move one, add "across" and "up" to its decor entry with the numbers read from the real photo, and leave "place" null. Compare each copy with its own twin in the photo. The spots were measured from the photo, so move a piece only when it is clearly off, and change its size only when it is clearly wrong. Never move two pieces to the same spot or so close that they touch when they do not touch in the photo, and leave a piece alone when it is already close. A part with "marble" is marbled fondant in two colors: keep "marble" whenever you send new "parts", and add it ("marble":"#hex", the second color) when a piece is marbled in the photo and plain in the draft.
+const CHECK_SPOTS = `- MISSING OR WRONG SHAPE (these win over "you cannot add new pieces"): first look at the two pictures side by side from far away. Is something large in the photo not in the draft at all? Add it: "add":[{"tier":number, "name", "parts", "places" or "spots", "big", "lean", "turn", "where"}], at most 3, the largest first, with the same part fields as the DRAFT's custom pieces plus the part shape "panel" (a padded fondant sheet: "outline":"mask"|"rect"|"oval"|"heart", w, h, d, "quilt":"diamond"|"square"|null, "edge":"#hex" ruffle, "edgeWidth", "text", "textColor", "textWide", "font", "frame", "frameWidth", "fold") and "bow" (a full bow facing the viewer: w, h, d, color). Never add people, animals or licensed characters. Is a tier clearly too wide, too narrow, too tall or too low next to the others? In its "tiers" entry give "d" and "h" in inches. Are the shapes of a lattice or diamond pattern clearly too big or too small? Give "patternRepeat", the inches one shape is wide. A big piece may also get new "lean" and "turn" in its decor entry.
+- EXACT SPOTS: a piece with "at" in the DRAFT is pressed on the side wall at that spot. across runs from -1 (left edge of its tier) through 0 (middle) to 1 (right edge) as seen in the picture, up from 0 (bottom edge) to 1 (top edge). To move one, add "across" and "up" to its decor entry with the numbers read from the real photo, and leave "place" null. Compare each copy with its own twin in the photo. The spots were measured from the photo, so move a piece only when it is clearly off, and change its size only when it is clearly wrong. Words (sideletters) are fixed the same way with across, up and size. Never move two pieces to the same spot or so close that they touch when they do not touch in the photo, and leave a piece alone when it is already close. A part with "marble" is marbled fondant in two colors: keep "marble" whenever you send new "parts", and add it ("marble":"#hex", the second color) when a piece is marbled in the photo and plain in the draft.
 `;
+// What she has learned from earlier cakes (piper_signals, added up by dcb_piper_lessons): fixed sentences filled in with a piece's key and a number, so nothing anyone typed can get in.
+const LEARN = { fields: /^(size|color|count|height|width|up|kept|picked|border|texture)$/, dirs: /^(bigger|smaller|lighter|darker|other|more|fewer|taller|lower|wider|narrower|higher|removed|added|changed)$/ };
+const SUBJECTS: Record<string, string> = { tier: "tiers", frosting: "the frosting", custom: "custom pieces", border_top: "the top border", border_bottom: "the bottom border" };
+function lessonLines(rows: any[], keys: string): string {
+  const have = new Set(keys.match(/[a-z0-9_]{2,30}/g) || []), out: string[] = [];
+  for (const r of rows || []) {
+    const s = String(r?.subject || ""), f = String(r?.field || ""), d = String(r?.dir || ""), n = Number(r?.cakes) || 0, pct = Number(r?.amount) || 0;
+    if (!LEARN.fields.test(f) || !LEARN.dirs.test(d) || (!Object.hasOwn(SUBJECTS, s) && !have.has(s))) continue;
+    const it = Object.hasOwn(SUBJECTS, s) ? SUBJECTS[s] : s, by = pct && Math.abs(pct - 100) > 5 ? `, to about ${pct}% of what you first measured` : "";
+    const say = f === "kept" ? "was taken off again: use it only when you clearly see it"
+      : f === "picked" ? (d === "added" ? "was missing and had to be added: look for it" : "was the wrong pick: compare it with the photo once more")
+      : f === "color" ? (d === "other" ? "came out in the wrong color: sample it again" : `had to be made ${d}: sample its color where the light is even`)
+      : f === "count" ? `needed ${d}: count again` : f === "up" ? `had to move ${d}: measure up again`
+      : f === "border" ? (d === "added" ? "was missing: look along that edge" : d === "removed" ? "was not really there: look along that edge" : "was the wrong kind: look at its shape again")
+      : f === "texture" ? "was the wrong texture: look at how smooth it really is" : `had to be made ${d}${by}: measure again`;
+    out.push(`  - ${it} ${say} (${n} cakes).`);
+    if (out.length === 12) break;
+  }
+  return out.length ? "- WHAT YOU LEARNED FROM EARLIER CAKES. These are habits to watch, not facts about this cake: the photo always wins.\n" + out.join("\n") + "\n" : "";
+}
+// The same thing worded two ways counts as one: Piper names a group and a plain thing, and each counts once per cake.
+function missedKinds(plan: any): { kind: string; sample: string }[] {
+  const tidy = (v: unknown) => String(v || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\b(a|an|the|small|large|big|little|tiny|fondant|sugar)\b/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+  const one = (w: string) => w.replace(/([^s])s$/, "$1"), seen = new Map<string, string>();
+  for (const m of (Array.isArray(plan?.missed) ? plan.missed : []).slice(0, 12)) {
+    const group = tidy(m?.group), thing = one(tidy(m?.thing));
+    if (group.length > 2) seen.set("all " + group, thing || group);
+    if (thing.length > 2) seen.set(thing, group ? group + ": " + thing : thing);
+  }
+  return [...seen].map(([kind, sample]) => ({ kind, sample }));
+}
 const CHECK_SYSTEM = `You are Piper, an AI cake helper, checking your own work. Image 1 is a photo of a real cake. Image 2 is a 3D draft of it built in a cake studio from the DRAFT list below. Compare them like a careful cake artist and fix what does not match, using only the changes allowed here. You cannot add new pieces.
 Reply with ONLY one JSON object, no other text:
 {"match":0-100 how close the draft is to the photo,
@@ -206,6 +246,24 @@ Deno.serve(async (req) => {
     // A double-check belongs to a build already counted, so it only has its own cap below.
     if (action !== "check" && used >= limit && !extra) return reply(429, { more: trial ? "plan" : "pack", error: trial ? `You've used all ${limit} photo builds in your free trial. Pick a plan to build more.` : `You've used all ${limit} photo builds for this month. Get a Photo Pack, or wait for more on the 1st.` });
 
+    // After a build, the page says what had to change: the kind of piece, the change and its size. Each send replaces the last one for that cake.
+    if (action === "learn") {
+      const src = body.source === "artist" ? "artist" : "self", bid = clean(body.build, 20);
+      if (!/^[a-z0-9]{6,20}$/.test(bid) || !pc) return reply(400, { error: "Nothing to learn from." });
+      const seen = new Set<string>(), rows: any[] = [];
+      for (const g of (Array.isArray(body.signals) ? body.signals : []).slice(0, 24)) {
+        const subject = clean(g?.s, 30), field = clean(g?.f, 12), dir = clean(g?.d, 12), a = Math.round(Number(g?.a));
+        if (!/^[a-z0-9_]{2,30}$/.test(subject) || !LEARN.fields.test(field) || !LEARN.dirs.test(dir) || seen.has(subject + field)) continue;
+        seen.add(subject + field);
+        rows.push({ user_id: uid, build: bid, source: src, subject, field, dir, amount: a >= 1 && a <= 1000 ? a : null });
+      }
+      const { count } = await admin.from("piper_signals").select("id", { count: "exact", head: true }).eq("user_id", uid).gt("created_at", new Date(Date.now() - 864e5).toISOString());
+      if ((count || 0) > 1500) return reply(200, { ok: true });
+      await admin.from("piper_signals").delete().eq("user_id", uid).eq("build", bid).eq("source", src);
+      const { error } = rows.length ? await admin.from("piper_signals").insert(rows) : { error: null };
+      if (error) console.error("cake-from-photo learn", error.message);
+      return reply(200, { ok: !error });
+    }
     if (action === "check") {
       const a = typeof body.image === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image) ? body.image : "";
       const b = typeof body.image2 === "string" && /^[A-Za-z0-9+/=]+$/.test(body.image2) ? body.image2 : "";
@@ -228,6 +286,7 @@ Deno.serve(async (req) => {
         if (r.ok) {
           const j = await r.json();
           const out = (j.content || []).map((c: any) => c.text || "").join("");
+          console.log("cake-from-photo check used", j.stop_reason, j.usage?.input_tokens, j.usage?.output_tokens);
           const i0 = out.indexOf("{"), i1 = out.lastIndexOf("}");
           if (i0 >= 0 && i1 > i0) fix = readJson(out);
         } else console.error("cake-from-photo check ai", r.status);
@@ -268,7 +327,9 @@ Deno.serve(async (req) => {
     const setUsed = (n: number, p = packUsed) => admin.auth.admin.updateUserById(uid, { app_metadata: { ...(user.app_metadata || {}), photo_cake: { m: mk, n, p, c: pc && pc.m === mk ? Number(pc.c) || 0 : 0 } } });
     if (packId) await setUsed(used, packUsed + 1); else await setUsed(used + 1);
     let plan: any = null, status = 0;
-    const system = build ? (six ? SIX_SYSTEM : BUILD_SYSTEM) : SYSTEM, t0 = Date.now();
+    let lessons = "";
+    if (build && six) try { lessons = lessonLines((await admin.rpc("dcb_piper_lessons")).data || [], L("decor", 9000) + " " + L("models", 9000)); } catch (e) { console.error("cake-from-photo lessons", String((e as any)?.message || e)); }
+    const system = build ? (six ? SIX_SYSTEM.replace(LAST, () => lessons + LAST) : BUILD_SYSTEM) : SYSTEM, t0 = Date.now();
     const tries: any[] = six && build ? [{ model: SHARP, max_tokens: 20000, output_config: { effort: "medium" } }, { model: MODEL, max_tokens: 12000 }] : [{ model: MODEL, max_tokens: build ? 9000 : 2500 }];
     for (const how of tries) {
       const left = (six ? 138000 : 55000) - (Date.now() - t0); if (left < 45000) break; // the second one only steps in when the first says no quickly
@@ -295,22 +356,20 @@ Deno.serve(async (req) => {
       return reply(status === 429 ? 429 : 502, { error: status === 429 ? "Too many requests right now. Try again in a minute." : "The draft did not come out right. Try again, or add more detail." });
     }
     try { console.log("cake-from-photo plan", JSON.stringify({ action, models: String((o0 as any)?.models || "").length, dino: /dino/.test(String((o0 as any)?.models || "")), look: plan.look, understood: plan.understood, sculpted: plan.sculpted, handwork: plan.handwork, unmatched: plan.unmatched, trim: plan.boardTrim, unmatchedTier: plan.unmatchedTier, custom: (plan.tiers || []).map((t: any) => (t.custom || []).map((c: any) => c && c.name + ':' + ((c.parts || []).length) + (Array.isArray(c.spots) ? ' ' + JSON.stringify(c.spots) : ''))), tiers: (plan.tiers || []).map((t: any) => ({ d: t.d, h: t.h, shape: t.shape, profile: t.profile, stencil: t.stencil, top: t.top, bottom: t.bottom, texture: t.texture, layouts: (t.decor || []).map((x: any) => x && x.layout), print: t.print, printColor: t.printColor, stripeColors: t.stripeColors, drip: t.drip, dripKind: t.dripKind, color: t.color, pipe: t.pipe, side: t.side, art: t.art, decor: (t.decor || []).map((x: any) => x.type + ":" + x.count) })) }).slice(0, 6000)); } catch { /* logging only */ }
-    if (action === "build" && Array.isArray(plan.unmatched)) {
+    if (action === "build" && (Array.isArray(plan.unmatched) || Array.isArray(plan.missed))) {
       try {
-        const kinds = Array.isArray((plan as any).unmatchedKind) ? (plan as any).unmatchedKind : [];
-        const list = plan.unmatched.slice(0, 6);
-        for (let i = 0; i < list.length; i++) {
-          const nm = String(list[i] || "").replace(/\s+/g, " ").trim().slice(0, 90);
-          if (nm.length < 4) continue;
-          // Count misses by a plain kind ("cheek", "candle") so the same thing worded two ways adds up; it reaches the Work Queue at 3.
-          let kind = String(kinds[i] || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
-          if (kind.length < 3) kind = nm.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+        // The new Studio names each miss; the first Studio only sends its sentences.
+        const named = missedKinds(plan), list = six ? named : (Array.isArray(plan.unmatched) ? plan.unmatched : []).slice(0, 6).map((x: unknown) => {
+          const sample = String(x || "").replace(/\s+/g, " ").trim().slice(0, 90);
+          return { kind: sample.toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40), sample };
+        });
+        for (const { kind, sample: nm } of list) {
           if (kind.length < 3) continue;
           const { data: ex } = await admin.from("piper_misses").select("hits").eq("kind", kind).limit(1);
           const hits = (ex && ex[0] ? Number(ex[0].hits) || 0 : 0) + 1;
           if (ex && ex[0]) await admin.from("piper_misses").update({ hits, sample: nm, last_seen: new Date().toISOString() }).eq("kind", kind);
           else await admin.from("piper_misses").insert({ kind, hits: 1, sample: nm });
-          if (hits < 3) continue;
+          if (hits < 3 || kind.startsWith("all ")) continue; // "all animal" and the like are only totals
           const title = "AI Draft Missed: " + kind;
           const body = "Piper could not match this kind of piece on " + hits + " cake photos (latest: " + nm + "). Consider adding a decoration or option for it. Logged automatically; the count is in piper_misses.";
           const { data: q } = await admin.from("dev_queue").select("id,status").eq("title", title).neq("status", "cancelled").limit(1);

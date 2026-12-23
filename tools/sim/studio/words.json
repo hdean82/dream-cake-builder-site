@@ -1,0 +1,153 @@
+{
+ "look": [
+  "orange tier with a black and yellow outlined name",
+  "small sky blue tier with two lines of script"
+ ],
+ "outline": "tiers",
+ "name": "Digger Day",
+ "tiers": [
+  {
+   "d": 9,
+   "h": 5,
+   "shape": "round",
+   "color": "#f28a1a",
+   "texture": "smooth",
+   "bottom": "pearls",
+   "pipe": "#2f2a2c",
+   "bottomBead": 0.35,
+   "decor": [
+    {
+     "type": "sideletters",
+     "layout": "band",
+     "count": 1,
+     "color": "#2f2a2c",
+     "text": "OSCAR",
+     "font": "comic",
+     "outline": "#f2c230",
+     "inches": 5.5,
+     "across": 0,
+     "up": 0.55
+    },
+    {
+     "type": "sideletters",
+     "layout": "band",
+     "count": 1,
+     "color": "#fbf7f1",
+     "text": "HAPPY BIRTHDAY",
+     "font": "tall",
+     "inches": 8.5,
+     "across": 0,
+     "where": "board"
+    },
+    {
+     "type": "stars",
+     "layout": "band",
+     "count": 1,
+     "color": "#f2c230",
+     "spots": [
+      {
+       "across": -0.75,
+       "up": 0.75,
+       "inches": 0.8
+      },
+      {
+       "across": 0.75,
+       "up": 0.3,
+       "inches": 0.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "d": 6,
+   "h": 4,
+   "shape": "round",
+   "color": "#9fc0d6",
+   "texture": "smooth",
+   "top": "cap",
+   "topColor": "#fbf7f1",
+   "lace": null,
+   "decor": [
+    {
+     "type": "sideletters",
+     "layout": "band",
+     "count": 1,
+     "color": "#d4ae5a",
+     "metal": true,
+     "text": "Three|Years",
+     "font": "brush",
+     "inches": 3,
+     "across": 0,
+     "up": 0.38
+    }
+   ],
+   "custom": [
+    {
+     "name": "red bow",
+     "spots": [
+      {
+       "across": 0,
+       "up": 0.95,
+       "inches": 2
+      }
+     ],
+     "parts": [
+      {
+       "shape": "bow",
+       "color": "#b3122d",
+       "w": 2,
+       "h": 1.1,
+       "d": 0.4,
+       "y": 0.55
+      }
+     ]
+    },
+    {
+     "name": "number sign",
+     "big": true,
+     "where": null,
+     "places": [
+      "center"
+     ],
+     "parts": [
+      {
+       "shape": "panel",
+       "outline": "round",
+       "color": "#fbf7f1",
+       "w": 2.6,
+       "h": 2.6,
+       "d": 0.25,
+       "y": 1.4,
+       "text": "3",
+       "font": "slab",
+       "textColor": "#b3122d",
+       "textWide": 0.9,
+       "frame": "#d4ae5a",
+       "frameWidth": 0.3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "board": "white",
+ "boardColor": "#f2c230",
+ "boardTrim": {
+  "style": "gems",
+  "color": "#c9ccd2"
+ },
+ "boardTop": {
+  "kind": "caution"
+ },
+ "sculpted": false,
+ "missed": [
+  {
+   "group": "object",
+   "thing": "digger"
+  }
+ ],
+ "unmatched": [
+  "yellow digger"
+ ]
+}

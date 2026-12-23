@@ -132,7 +132,8 @@ html.nxph #nxFoot .row{box-sizing:border-box;height:60px;padding:4px 0 6px;margi
 html.nxph #nxCur{font-size:21px;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:46px}
 html.nxph #nxL,html.nxph #nxR,html.nxph #nxPip2{display:none}
 html.nx.nxph.nxdeep.nx.nx body aside.left{left:16px!important;right:16px!important;width:auto!important;top:auto!important;bottom:var(--foot,82px)!important;height:calc(var(--pan) - 48px)!important}
-html.nxph.nxdeep #nxPanel{overflow:hidden}
+/* the panel is only the title behind the full controls: one layer under them, or its white covers them */
+html.nxph.nxdeep #nxPanel{overflow:hidden;z-index:3}
 html.nx.nxph.nx.nx body .toast{top:auto!important;bottom:calc(var(--foot) + var(--pan) + 8px)!important;max-width:calc(100vw - 40px)!important}
 /* computer */
 html.nxpc #nxTop{height:92px;padding:0 56px;gap:4px}
@@ -210,7 +211,8 @@ html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range
 #nx .row>div,#nx .fd input{min-width:0}
 #nx .fx .grp h2{padding-top:12px}
 /* Piper's double-check card: under the top bar, over the middle, never cut off */
-html.nx .piperbz{left:50%;transform:translateX(-50%);top:92px;white-space:nowrap;max-width:calc(100% - 24px)}
+/* off the cake: by Piper in the lower right on a computer, one slim line at the top of a phone */
+html.nx .piperbz{left:auto;right:72px;top:auto;bottom:125px;transform:none;white-space:nowrap;max-width:calc(100% - 24px)}
 html.nx .piperbz .pbzt,html.nx .piperbz .aiload,html.nx .piperbz .aiload *{font-size:15px;line-height:1.35}
-html.nx.nxph .piperbz{top:6px}
-html.nx.nxfull .piperbz{top:16px}
+html.nx.nxph .piperbz{left:50%;right:auto;top:6px;bottom:auto;transform:translateX(-50%);padding:4px 14px}html.nx.nxph .piperbz .ailt{display:none}
+html.nx.nxfull:not(.nxph) .piperbz{bottom:24px;right:24px}
