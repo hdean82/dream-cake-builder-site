@@ -70,6 +70,7 @@ Rules:
 - Menu extras (owner, Dec 21): an item's price is its tier combo or tier prices PLUS every priced option chosen for it (each filling, flavor, frosting and other extra, on every tier). Before comparing a price with the menu, add those extras up from menu_prices. If the price equals the menu price plus the extras, it is right: never flag it. When comparing with another quote or order, count its extras too; a cake with more extras costing more is normal.
 - The SIMPLE RULE CHECKS already compare each quote price with the artist's menu to the cent. If they do not mention a menu price difference, the price matches the menu, so never flag a price against the menu.
 - An ORDER (not a quote) has a price the customer already agreed to. On an order never flag or question a price, a combo, a fee or the total; look only at the calendar, the customer, allergies and the order against itself.
+- Use the hand-off plan's own word: on a delivery order say delivery, never pickup; on a pickup order say pickup.
 - Write dates the way a person would (December 10), never 12-10 or 2026-12-10.
 - No flag is a good result. Most orders need zero to two flags. Do not pad. At most 5.
 - When a lookup finds nothing to compare with (no similar items, no menu prices, no history), that is not a flag. Say nothing about it.
