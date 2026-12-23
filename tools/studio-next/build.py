@@ -62,7 +62,7 @@ sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternativ
 sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")
 sw("const maybeTour=()=>{if(!tourOff()","const maybeTour=()=>{if(document.documentElement.matches('.ni')){setTimeout(maybeTour,1500);return}if(!tourOff()")
 # a calm loading screen: Piper small, the website's colors. In the head, so she never shows big first
-sw('<img src="assets/friends/3d/piper_still.webp?v=3" alt="" width="116" height="138"></div><span>Preheating','<img src="/assets/piper-wave.svg" alt="" width="34" height="40"></div><span>Preheating')
+sw('<img src="/assets/friends/piper.svg?v=2" alt="" width="95" height="138"></div><span>Preheating','<img src="/assets/friends/piper.svg?v=2" alt="" width="27" height="40"></div><span>Preheating')
 s=s.replace("</head>","<style>html body .loading{position:fixed;inset:0;z-index:60;background:#fff;gap:10px;font:400 18px 'Source Sans 3',system-ui,sans-serif}html body .loading span{color:#625c6b;animation:none}html body .loading .ldstuck button{background:#6d4bb5!important;border-radius:6px!important;font-size:17px!important}\n"+rd(HERE/'idea.css')+"</style>\n</head>",1)
 # the welcome runs before the heavy 3D code, so it is up while the cake warms up
 sw('<script src="assets/dcb-auth.js"></script>','<script id="nxidea">\n'+rd(HERE/'idea.js')+'</script>\n<script src="assets/dcb-auth.js"></script>')
