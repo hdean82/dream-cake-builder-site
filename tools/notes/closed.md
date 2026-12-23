@@ -26,4 +26,7 @@ Ready since Dec 23 (LIVE, nothing shows while closed):
 - Emails no longer sell the Studio: the update list welcome, the trial emails, the footers. The second "thanks for applying to the beta" email to new trials is off.
 - 13 carousels and 3 reels retaken with the violet screens (tools/social/batch10), files *-2026-12-23*, links changed on the draft rows, still draft with their old dates.
 
-Still says the Studio is there: Ask Piper (SYSTEM and GUEST_SYSTEM in tools/edge-functions/ask-piper/index.ts). The trial emails still wear the old pink look. Neither was asked for; suggest them.
+- Ask Piper only says Cake Design Studio, Coming Soon (everywhere but inside the Studio). The Studio answers wait in assets/help.json under "held". When the Studio opens: python3 tools/studio-help.py --open, STUDIO_HELD = false in assets/piper-help.js, empty HIDE in help.html. Piper's server words switch back by themselves.
+- Before opening: Resend Pro, $20 a month (tools/notes/email-demos.md has the numbers).
+
+Not done: our own emails still wear the old pink look. The owner wants demos first (tools/notes/email-demos.md). The support reply drafter still calls the site a 3D cake design Studio in its instructions (tools/edge-functions/support-draft/index.ts), but its answers no longer cover the Studio.

@@ -134,7 +134,7 @@ body:has(.modal.on) .pph-greet{display:none}
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
   const cakeNow = () => { try { return inStudio && typeof window.__dcsPiperCake === 'function' ? String(window.__dcsPiperCake() || '').slice(0, 2500) : ''; } catch (e) { return ''; } };
   const studioTab = () => { const t = inStudio && document.querySelector('.tab.on'); return t ? ' (Studio tab: ' + t.textContent.trim() + ')' : ''; };
-  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g159').then(r => r.json()).then(j => (items = j.items || [])).catch(() => (items = []));
+  const loadHelp = () => items ? Promise.resolve(items) : fetch('/assets/help.json?v=g160').then(r => r.json()).then(j => { const held = inStudio ? j.held || [] : [], ids = new Set(held.map(x => x.id)); return (items = (j.items || []).filter(x => !ids.has(x.id)).concat(held)); /* held = the Studio answers, used only in the Studio until it opens (tools/studio-help.py) */ }).catch(() => (items = []));
   const STOP = new Set('a an the and or but of to in on at for with my your our is are do does did how what why when where can could i you it this that be me from not no'.split(' '));
   // Word matching for signed-out visitors and the contact form: word stems plus a few cake-shop synonyms, so "clients" finds "customer" and "pics" finds "photo".
   const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ies') ? w.slice(0, -3) + 'y' : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w;
@@ -166,8 +166,9 @@ body:has(.modal.on) .pph-greet{display:none}
   const more = ids => (ids || []).map(id => (items || []).find(x => x.id === id)).filter(Boolean).map(x => `<a href="/help#${esc(x.id)}">${esc(x.q)}</a>`).join('<br>');
   // Piper's 60-second tour for new artists: four short steps, written here (no AI call), each with a button that takes them there.
   // In Orders the tour is about Orders, not the Studio (card 700ade7e).
-  // Pages in the new look (html.vio) leave the Studio out until it comes back (Dec 23), so they get the Orders tour too.
-  const noStudio = () => document.documentElement.classList.contains('vio') || document.documentElement.id === 'ov'; // ov = Orders
+  // While the Studio is held back (Dec 23) every page but the Studio itself leaves it out. Set STUDIO_HELD to false when it opens.
+  const STUDIO_HELD = true;
+  const noStudio = () => (STUDIO_HELD && !inStudio) || document.documentElement.classList.contains('vio') || document.documentElement.id === 'ov'; // ov = Orders
   const TOUR = /^\/shop/.test(location.pathname) || noStudio() ? [
     ["Here's the 60-second tour of Orders, fresh out of the oven. Step 1 of 4: Today shows what needs you first: pickups and deliveries, payments due and prep steps. Tap any number to see what's behind it.", ''],
     ['Step 2 of 4: take the order. Tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order. That\'s the icing on the cake.', 'new-order'],

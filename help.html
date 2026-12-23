@@ -128,7 +128,7 @@
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
-<script src="assets/dcb-site.js?v=m198" defer></script>
+<script src="assets/dcb-site.js?v=m199" defer></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,7 +158,7 @@ function gshow(){const m=/^#g-(.+)$/.exec(location.hash),all=location.hash==='#g
  return true}
 const POP=['new-order','quote-invoice','payments','order-form','what-to-charge','lists-reports'];
 // The Studio is off the site until the owner relaunches it (Dec 23). Its answers and guides stay in the files; empty this list and put the studio topic back in TOP to show them again.
-const HIDE=['studio','studio-preview','piper-friends','piper-photo','piper-notes','piper-sculpted','piper-wrong','ai-packs','piper-toppers','piper-pieces','piper-doit','piper-ready','piper-sketch','piper'],hid=x=>HIDE.length&&(x.cat==='studio'||HIDE.includes(x.id));
+const HIDE=['studio','piper-friends','piper-photo','piper-notes','piper-sculpted','piper-wrong','ai-packs','piper-toppers','piper-pieces','piper-doit','piper-ready','piper-sketch','piper'],hid=x=>HIDE.length&&(x.cat==='studio'||HIDE.includes(x.id));
 let items=[],cur='';const tg=document.getElementById('tg'),list=document.getElementById('list'),lt=document.getElementById('lt'),tp=document.getElementById('topics'),qi=document.getElementById('q');
 const on=c=>!qi.value.trim()&&cur===c;
 const name=c=>(TOP.find(t=>t[0]===c)||[])[1]||'';
@@ -179,7 +179,7 @@ function draw(){const q=qi.value.trim().toLowerCase();let rows,head,tag=false;
 function hash(){if(gshow())return;const id=location.hash.slice(1);if(!id)return;const x=items.find(y=>y.id===id);if(!x)return;qi.value='';cur=x.cat;draw();const e=document.getElementById(id);if(e){e.open=true;e.scrollIntoView({block:'center'})}}
 tp.addEventListener('click',e=>{const b=e.target.closest('.ht');if(!b)return;cur=cur===b.dataset.c?'':b.dataset.c;qi.value='';draw();if(cur)lt.scrollIntoView({behavior:'smooth',block:'start'})});
 list.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList&&d.classList.contains('hq'))list.querySelectorAll('.hq[open]').forEach(o=>{if(o!==d)o.open=false})},true);
-fetch('assets/help.json?v=g159').then(r=>r.json()).then(j=>{items=(j.items||[]).filter(x=>!hid(x)||x.id==='piper');{const sq=new URLSearchParams(location.search).get('q');if(sq)qi.value=sq.slice(0,80)}draw();hash();loadG().then(glinks).catch(()=>{});
+fetch('assets/help.json?v=g160').then(r=>r.json()).then(j=>{items=(j.items||[]).filter(x=>!hid(x)||x.id==='piper');{const sq=new URLSearchParams(location.search).get('q');if(sq)qi.value=sq.slice(0,80)}draw();hash();loadG().then(glinks).catch(()=>{});
  const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:String(x.a||'').replace(/\s*\n\s*\n\s*/g,' ')}}))});document.head.appendChild(ld)})
  .catch(()=>{list.innerHTML='<p class="muted" style="padding:12px 14px;margin:0">The answers didn’t load. Please refresh, or <a href="/contact">send us a message</a>.</p>'});
 qi.addEventListener('input',draw);addEventListener('hashchange',hash);

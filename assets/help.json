@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "items": [
   {
    "id": "sign-in",
@@ -35,18 +35,28 @@
   },
   {
    "id": "studio-preview",
-   "q": "Can I Try the Studio Before Joining?",
-   "a": "Yes. The Studio is included in your 14 days free, along with Orders, your website and Piper. No card is needed, and there is nothing to download. Tap Start Free Trial to begin.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "start"
+   "q": "Can I Design Cakes in 3D?",
+   "a": "Cake Design Studio, Coming Soon. It isn't open yet, and I don't have a date to share. Everything else is ready to use now: quotes, orders, payments, your books and your own cake website.",
+   "cat": "start",
+   "kw": [
+    "studio",
+    "3d",
+    "design studio",
+    "cake design",
+    "design a cake",
+    "design cakes",
+    "design my cake",
+    "cake from a photo",
+    "3d topper",
+    "3d toppers",
+    "starter cake",
+    "cake box"
+   ]
   },
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 20 photo builds and 200 Studio questions on Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",
@@ -112,19 +122,13 @@
   {
    "id": "piper",
    "q": "Who Is Piper?",
-   "a": "I'm Piper, Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. I do four things. I answer how-to questions and general cake questions on any page: tap me and type or say your question. I read a cake photo in the Studio and build a 3D head start you finish yourself. I design 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio I can change the cake on your screen when you ask. I'm an AI and still learning, so I can be wrong or miss details. In Orders, when a quote or order is open, I can see its dates, items and amounts so I can answer questions about it, but never your customer's name or contact details. I can't change your orders or your account. For anything I can't help with, send us a message on the Contact page and the team replies by email, usually within 1 business day. My friends Dot, Rosie and Penny are piping bags too.",
-   "cat": "piper"
-  },
-  {
-   "id": "piper-friends",
-   "q": "Who Are Dot, Rosie and Penny?",
-   "a": "They are my friends, and they are piping bags too. Dot is the mint one with polka dots and a round tip, and she pipes dots. Rosie is lavender with a gold tip, and she pipes swirls. Penny is yellow, wears glasses and pipes the lettering. You will see them in pictures around the site. I'm Piper, the pink one with the star tip, and I'm the AI helper you talk to.",
+   "a": "I'm Piper, Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. I answer how-to questions about the site and general cake questions: tap me on any page and type or say your question. Signed in, you can also add a photo and ask me about it, like checking the spelling on a topper. I'm an AI and still learning, so I can be wrong or miss details. In Orders, when a quote or order is open, I can see its dates, items and amounts so I can answer questions about it, but never your customer's name or contact details. I can't change your orders or your account. For anything I can't help with, send us a message on the Contact page and the team replies by email, usually within 1 business day. My friends Dot, Rosie and Penny are piping bags too.",
    "cat": "piper"
   },
   {
    "id": "ask-piper",
    "q": "What Can Piper Help Me With?",
-   "a": "Tap me, Piper (the little bouncing piping bag), on any Dream Cake Builder page and type a how-to question about the Studio or Orders, a general cake question, or a question about running your cake business (captions, customer messages, pricing strategy, slow seasons). I answer in my own words, using these Help answers. Before you sign in, I answer 5 questions a day about Dream Cake Builder itself; signed in, I also help with cake and business questions. I'm an AI, so I can be wrong, and I can't change your orders or your account. In the Studio I get a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, I get its dates, items and amounts, never your customer's name or contact details. For billing, account or anything I don't know, send us a message on the Contact page and the team replies by email, usually within 1 business day. Signed in, you can ask me 30 questions a day.",
+   "a": "Tap me, Piper (the little bouncing piping bag), on any Dream Cake Builder page and type a how-to question about Orders, your website or your books, a general cake question, or a question about running your cake business (captions, customer messages, pricing strategy, slow seasons). I answer in my own words, using these Help answers. Before you sign in, I answer 5 questions a day about Dream Cake Builder itself; signed in, I also help with cake and business questions. I'm an AI, so I can be wrong, and I can't change your orders or your account. In Orders, when a quote or order is open, I get its dates, items and amounts, never your customer's name or contact details. For billing, account or anything I don't know, send us a message on the Contact page and the team replies by email, usually within 1 business day. Signed in, you can ask me 30 questions a day.",
    "cat": "piper"
   },
   {
@@ -140,224 +144,6 @@
    "cat": "piper"
   },
   {
-   "id": "piper-photo",
-   "q": "How Do I Start a Cake From a Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Orders, 30 with Business, and 5 in your free trial.",
-   "go": {
-    "label": "Open the Tiers Tab",
-    "tab": "tiers"
-   },
-   "cat": "piper",
-   "guide": "piper"
-  },
-  {
-   "id": "piper-notes",
-   "q": "What Are Piper's Cake Notes?",
-   "a": "After I read a photo I list what I saw: each tier, its colors and finish, the decorations, anything I could only approximate, and anything the Studio has no part for. You can pick which figure to use, add a note and rebuild, then tap Build This Cake. To see my last notes again, tap Piper's Cake Notes on the Tiers tab.",
-   "cat": "piper"
-  },
-  {
-   "id": "piper-sculpted",
-   "q": "Why Does Piper Say My Cake Is Mostly Hand-Sculpted?",
-   "a": "Some cakes are carved or covered in hand work, like a shaped animal, big drapes or sculpted figures. I can't copy those, so I say so up front, set up the tiers, sizes and colors, and list the hand work for you to add. My draft is a head start, not an exact copy.",
-   "cat": "piper"
-  },
-  {
-   "id": "piper-wrong",
-   "q": "Piper Got My Cake Wrong. What Do I Do?",
-   "a": "That happens, I'm an AI. Everything I build is a normal Studio piece, so you can change or remove it. In Piper's Cake Notes you can also type a short note about what to fix and rebuild. Photos with one clear cake, good light and the whole cake in view work best.",
-   "cat": "piper"
-  },
-  {
-   "id": "ai-packs",
-   "q": "How Do I Get More Toppers or Photo Builds From Piper?",
-   "a": "Open your Account page and go to Get More Piper. There are three one-time packs: Topper Pack (10 3D toppers, $9), Photo Pack (15 photo builds, $7) and Piper Boost (10 3D toppers, 10 photo builds and 50 Studio questions, $15). Your monthly allowance is used first, then your packs. Packs don't expire on the 1st and last until they're used, while you have a plan. They are for paid plans; in the free trial, pick a plan first.",
-   "go": {
-    "label": "Open the Decor Tab",
-    "tab": "decor"
-   },
-   "cat": "piper"
-  },
-  {
-   "id": "piper-toppers",
-   "q": "How Do I Make a 3D Topper With Piper?",
-   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, say what you want in your own words (like dino, green, razor back) and tap See Piper's Plan. I write it up as a full description with a name. You can edit the words, tap Change It to ask me for a change, or Start Over; writing a plan is free. When it looks right, tap Make It and I make a digital 3D topper you can place on your cake design (it is not a physical topper). Only Make It uses a topper. Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
-   "go": {
-    "label": "Open the Decor Tab",
-    "tab": "decor"
-   },
-   "cat": "piper"
-  },
-  {
-   "id": "piper-pieces",
-   "q": "How Do I Save a Piece Piper Made?",
-   "a": "When Piper builds a small custom piece for your cake, open that piece in Decor and use Keep This Piece: give it a name and tap Save To My Decor. It then shows under Piper's Pieces, ready for any cake. Use Manage Saved Pieces there to rename or remove one.",
-   "go": {
-    "label": "Open the Decor Tab",
-    "tab": "decor"
-   },
-   "cat": "piper"
-  },
-  {
-   "id": "piper-doit",
-   "q": "Can Piper Change My Cake for Me?",
-   "a": "Yes, for simple changes. In the Studio, tap me and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. I tell you what will change and show a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. I can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and I plan the changes together. I can't place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in my chat and say it out loud. I can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and my friend Rosie helps place it.",
-   "cat": "piper",
-   "guide": "piper"
-  },
-  {
-   "id": "piper-ready",
-   "q": "What Are Dot's Ready Check and Pickup Check?",
-   "a": "Open any quote in Orders and you will see Dot's Ready Check (Dot is my detail-checking friend, the little mint piping bag). It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Dot's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Those lists follow simple rules and show right away. After you save, Dot also takes a closer look on her own: she checks your calendar for that day and week, your menu prices, what you charged for similar items and that customer's past orders, then adds anything worth knowing with a Dot's Closer Look tag (for example a price that looks like a typo, a day that is already full, or an allergy next to a filling that contains it). She is an AI helper, she only flags things and never changes your order, and she can be wrong, so give her notes a quick check. You can turn closer looks off at the bottom of her card. On quotes, I also add up your own menu prices for each cake's sizes and options; when the price on the quote is different, I show the total with a Use button. I never make prices up.",
-   "go": {
-    "label": "Open Orders & Quotes",
-    "href": "/shop#orders"
-   },
-   "cat": "piper"
-  },
-  {
-   "id": "studio-start",
-   "q": "How Do I Start a Cake in the Studio?",
-   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost (Frost & Pipe on a computer) for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio",
-   "guide": "studio"
-  },
-  {
-   "id": "studio-move",
-   "q": "How Do I Turn or Zoom the Cake?",
-   "a": "Drag on the cake to turn it, and pinch or scroll to zoom. The buttons under the cake jump to set views like Front, Top and Back, and Spin turns it for you. Tap How to Move above the cake for the full list for phones and computers.",
-   "cat": "studio"
-  },
-  {
-   "id": "studio-tiers",
-   "q": "How Do I Add, Remove or Resize Tiers?",
-   "a": "In the Studio, open the Tiers tab. Use the plus and minus next to Tiers to add or remove one, or Add Tier on Top and Duplicate Tier. Select a tier in the list, or tap it on the cake, to change its size and shape. Shapes are round, square, sheet, hexagon, heart, petal and oval.",
-   "go": {
-    "label": "Open the Tiers Tab",
-    "tab": "tiers"
-   },
-   "cat": "studio",
-   "guide": "studio"
-  },
-  {
-   "id": "studio-frost",
-   "q": "How Do I Change the Frosting, Borders or Drip?",
-   "a": "Open the Frost tab (it reads Frost & Pipe on a computer). Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
-   "go": {
-    "label": "Open the Frost Tab",
-    "tab": "frost"
-   },
-   "cat": "studio",
-   "guide": "studio"
-  },
-  {
-   "id": "studio-effects",
-   "q": "What Effects Can I Add to a Tier?",
-   "a": "The Effects tab has Fault Line (frosting cracked open and packed with sprinkles, pearls or a color), Geode (a cave lined with sugar crystals), Gold Leaf (hand-laid patches of edible gold) and Wafer Bar Wall (chocolate wafer bars around the tier, tied with a ribbon).",
-   "go": {
-    "label": "Open the Effects Tab",
-    "tab": "fx"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-decor",
-   "q": "How Do I Add Decorations or a Topper?",
-   "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. To move one, tap it on the cake first, then drag it. The edit bar also turns, resizes, copies, groups and deletes it. For your own topper, open the Images tab and use Custom Topper or Charm: upload a picture (a PNG with a clear background is best) or a .glb 3D file and enter its real size. Candles and toppers go on the top tier by themselves.",
-   "go": {
-    "label": "Open the Decor Tab",
-    "tab": "decor"
-   },
-   "cat": "studio",
-   "guide": "studio"
-  },
-  {
-   "id": "studio-message",
-   "q": "How Do I Put Writing or a Picture on the Cake?",
-   "a": "For words, open the Writing tab. Piped Message adds piped lettering on the front of a tier or on top of the cake: choose On the Front or On Top, then the lettering style and color. A long message is piped on two or three lines so it stays readable, or tap Add a Line to choose the lines yourself. Name Plaque is there too. For a photo or design, open the Images tab and use Pictures on the Cake.",
-   "go": {
-    "label": "Open the Writing Tab",
-    "tab": "write"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-number",
-   "q": "Can I Make a Number or Letter Cake?",
-   "a": "Yes. Choose the number or letter cake type and type up to 3 characters, like 1, 30, 18 or AB. Pick a frosting finish: smooth frosted, cream kisses piped between the layers, or naked with a thin layer of filling.",
-   "go": {
-    "label": "Open the Tiers Tab",
-    "tab": "tiers"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-scene",
-   "q": "How Do I Change the Lighting or Background?",
-   "a": "Open the Scene tab. Lighting sets the mood, Saved Scenes keeps your favorite lighting and table so every new cake starts the same way, and Logo Watermark puts your logo faintly behind the cake and in Photo exports. Shine, shadows and brightness are under More Options.",
-   "go": {
-    "label": "Open the Scene Tab",
-    "tab": "scene"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-layers",
-   "q": "How Do I Undo Something or Find a Piece on the Cake?",
-   "a": "Undo and Redo are at the top of the Studio. The Layers tab lists everything on the cake, top tier first: tap a row to go to it, and use the eye to hide or show it. History there shows every change, newest first, and tapping one takes you back to just before it. Undo is only for changes to the cake on your screen. It does not bring back a cake you deleted from your Cake Box.",
-   "go": {
-    "label": "Open the Layers Tab",
-    "tab": "layers"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "cake-deleted",
-   "q": "Can I Get Back a Cake I Deleted From My Cake Box?",
-   "a": "No, deleting a cake from your Cake Box can't be undone, and it goes from your other devices too. Two things can still help: if that cake is still open in the Studio, tap Save to keep it again, and if you attached the design to an order, open that order and the design is still on it.",
-   "cat": "studio"
-  },
-  {
-   "id": "studio-fondant",
-   "q": "Can the Studio Do Fondant Ruffles and Drapes?",
-   "a": "Yes. In the Frost tab, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
-   "go": {
-    "label": "Open the Frost Tab",
-    "tab": "frost"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-reference",
-   "q": "Can I Show My Client Toppers I Will Buy?",
-   "a": "Yes. Reference Photos for Your Client lets you add pictures of things you will buy, like a store topper or a candle set. They appear on the client's review link, not on the cake.",
-   "go": {
-    "label": "Open the Images Tab",
-    "tab": "msg"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-handmade",
-   "q": "Why Does My Cake Look Too Perfect?",
-   "a": "In the Tiers tab, open More Options and use Hand-Made Character. It sets how much natural variation the piping and tiers have, and 0 is machine-perfect.",
-   "go": {
-    "label": "Open the Tiers Tab",
-    "tab": "tiers"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-3d",
-   "q": "The Studio Shows a Message Instead of the 3D Cake",
-   "a": "The Studio draws cakes in 3D, which needs your browser's graphics support (WebGL). Try the latest Chrome, Edge, Safari or Firefox, make sure hardware acceleration is on in your browser settings, and reload the page. If you see a message instead of the cake, tell us your device and browser through the contact form so we can look into it.",
-   "cat": "studio"
-  },
-  {
    "id": "contracts",
    "q": "How Do I Add a Contract to an Order?",
    "a": "Open the order, tap Edit, go to Payments and pick one under Contract for This Order: Standard Order, Wedding Cake, or Delivery and Setup. The names, dates, total, deposit and balance due date fill in by themselves, and you can add extra terms for that order. Save, then send the customer link. Your customer reads it, signs on their phone and gets a signed copy to download, and online payment opens after they sign. Your own signed copies are on the order under Customer Link, then Signed Copy. Each one is locked when it is signed. Change the wording in Business Settings under Policies, then Contract Templates. If you change the total, deposit, date, delivery address or wording after they sign, they are asked to sign again. The templates are starter wording, not legal advice, so have a local attorney look them over.",
@@ -366,29 +152,6 @@
     "href": "/shop#preferences"
    },
    "cat": "orders"
-  },
-  {
-   "id": "studio-approve",
-   "q": "How Does My Client Approve a Design?",
-   "a": "Send the design link from the Studio. Your client opens it on any phone, turns the cake in 3D and taps Approve Design or Request Changes. They do not need an account, and you are told either way.",
-   "cat": "studio",
-   "guide": "studio"
-  },
-  {
-   "id": "design-proof",
-   "q": "What Is a Design Proof?",
-   "a": "A one-page proof of your Studio design with three views, sizes, colors and your notes. Send it to the customer on their quote, or print it or save it as a PDF. On a quote that has a Studio design, tap Send Design Proof. Approving the quote approves the design, or the customer can ask for changes.",
-   "cat": "studio"
-  },
-  {
-   "id": "design-update",
-   "q": "I Changed a Design After I Sent It. What Now?",
-   "a": "Change the design in the Studio, tap Send at the top, then Review Link to send it again. That updates the same link, so your customer does not need a new one, and they are asked to approve again.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
   },
   {
    "id": "new-order",
@@ -1091,7 +854,7 @@
   {
    "id": "servings-count",
    "q": "How Does It Count Servings?",
-   "a": "Servings use standard slice sizes for 4 inch tall tiers: wedding slices are 1 by 2 inches and party slices are 1.5 by 2 inches. Tools in the Kitchen shows the count for any tier sizes, and in the Studio you can ask me how many servings the cake on your screen makes.",
+   "a": "Servings use standard slice sizes for 4 inch tall tiers: wedding slices are 1 by 2 inches and party slices are 1.5 by 2 inches. Tools in the Kitchen shows the count for any tier sizes. You can also ask me, like how many servings is a 6 inch and an 8 inch.",
    "go": {
     "label": "Open Baker's Tools",
     "href": "/shop#tools"
@@ -1263,7 +1026,7 @@
   {
    "id": "canva",
    "q": "How Do I Use Canva With Dream Cake Builder?",
-   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
+   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery and email attachments. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"
@@ -1584,7 +1347,7 @@
   {
    "id": "tier-numbers",
    "q": "Which Tier Is Tier 1?",
-   "a": "Tier 1 is always the top tier, everywhere: the Studio, Orders, quotes, invoices, your order form and printouts. Tiers count down from there, so on a 4-tier cake Tier 4 is the bottom. Sizes are written the same way, top tier first, like 4\"+6\"+8\". Orders and quotes call the end tiers Top Tier and Bottom Tier.",
+   "a": "Tier 1 is always the top tier, everywhere: Orders, quotes, invoices, your order form and printouts. Tiers count down from there, so on a 4-tier cake Tier 4 is the bottom. Sizes are written the same way, top tier first, like 4\"+6\"+8\". Orders and quotes call the end tiers Top Tier and Bottom Tier.",
    "cat": "orders"
   },
   {
@@ -1619,89 +1382,9 @@
    "cat": "movein"
   },
   {
-   "id": "studio-sheet",
-   "q": "Can I Make a Sheet Cake in the Studio?",
-   "a": "Yes. In the Tiers tab, open Shape and choose Sheet. Under Size pick Quarter 9×13, 11×16, Half 12×18 or Full 18×26. It gets a rectangular board, and you can put writing on top from the Writing tab. A sheet can also be the bottom tier with round tiers stacked on it. For a head start, open Themes and tap Sheet Cakes.",
-   "go": {
-    "label": "Open the Tiers Tab",
-    "tab": "tiers"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-themes",
-   "q": "Where Are the Ready-Made Cake Designs?",
-   "a": "Tap Themes at the top of the Studio (on a phone it is at the top of the Tiers tab). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. If your current cake has changes you haven't saved, the Studio asks to save it first.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-template",
-   "q": "How Do I Reuse a Cake for a New Customer?",
-   "a": "Open your Cake Box in the Studio, find the cake and choose Use as Template. You get a copy with the same design and flavors. The last customer's name, contact details, date, allergies and notes are left out, and the original cake stays as it was.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-code",
-   "q": "Can I Send a Cake Design to Another Artist?",
-   "a": "Yes. In the Studio open your Cake Box and tap the button that copies this design's code, then send the code in a message. They paste it into their own Cake Box to open the cake. Customer details are never part of the code. Your own uploaded pictures and 3D toppers may not come along.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-backup",
-   "q": "What Does a Studio Backup Save?",
-   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Business Settings under Your Data.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "cutting-guide",
-   "q": "Is There a Cutting Guide I Can Print for the Venue?",
-   "a": "Yes. In the Studio tap Summary, then How to Cut This Cake. Every tier gets a picture, the steps and how many slices it makes, for round, square and sheet tiers. Tap Print to print it or save it as a PDF. Party or wedding slices follow the choice in the Summary.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "order-sheet",
-   "q": "How Do I Print a Cake for My Kitchen?",
-   "a": "In the Studio tap Summary, then Order Sheet. The PDF lists each tier from the top down with size, frosting, colors, decorations, flavors and fillings, plus allergies in red, estimated batter and frosting, writing and notes. When a design is sent to an order, the same details are in that order's production notes.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-to-order",
-   "q": "How Do I Put My Studio Design on an Order?",
-   "a": "In the Studio tap Send, then Send to Quote. Start a new quote with it, or pick a quote or order the customer already has. The picture, sizes, shapes and kitchen notes go with it, and the suggested price is a starting point you can change. If you change the cake later, send it again to update the same order.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
    "id": "free-trial",
    "q": "How Does the 14 Day Free Trial Work?",
-   "a": "Tap Start Free Trial, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. I give you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 30 days and come right back when you choose a plan. The trial is once per artist.",
+   "a": "Tap Start Free Trial, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including Orders, your books and your website. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 30 days and come right back when you choose a plan. The trial is once per artist.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"
@@ -1725,16 +1408,6 @@
    "cat": "start"
   },
   {
-   "id": "cakebox-deleted",
-   "q": "Can I Get Back a Cake I Deleted From the Cake Box?",
-   "a": "A deleted cake can't be brought back, so Delete asks you first. If you saved a Studio backup, restoring it adds back any cakes that are missing without touching your orders. Open the Studio menu to make a backup now, and again before you clear things out. If you sent the cake to an order or a customer link, that copy is still there.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
    "id": "own-contacts",
    "q": "Why Did It Ask About My Own Phone Number or a Customer's Contact Details?",
    "a": "Orders checks contact details before saving so the wrong number never sticks to a customer. It asks first when a phone or email is one of your own (your phone's autofill can drop it in), when it already belongs to a different customer, or when an order's phone or email differs from that customer's page. Then you pick Update Both or Only This Order. Add your personal cell and email under Business Settings > Business Profile > My Own Phones and Emails (customers never see them). Each contact change shows in the order's History with the old and new value and an Undo button.",
@@ -1743,36 +1416,6 @@
     "label": "Open Business Settings",
     "href": "/shop#preferences"
    }
-  },
-  {
-   "id": "studio-sketch",
-   "q": "How Do I Draw on My Cake?",
-   "a": "Tap Sketch at the bottom of the Studio. Draw right on the cake with your finger, a mouse or an Apple Pencil (the pencil draws and your finger turns the cake). Pick a brush like buttercream, star tip, pearls, rosettes or leaves, and piping stands up off the cake in 3D. Under Brushes, Stencils and Lettering adds ready-made swags, lace, scrolls, hearts and more, or pipes any words in script or print, wrapped all around the tier if you like. You also get layers, an eraser, lasso, mirror, colors and a time-lapse replay. Tap Done to keep it, and Undo takes it back off.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "studio-edit-picture",
-   "q": "Can I Erase or Paint on a Picture on My Cake?",
-   "a": "Yes. Tap the picture on the cake, then Edit Picture to erase the background, repair, smudge, blur or paint on it with layers. You can also do it right on the cake in Sketch: the eraser rubs out parts of the picture, and the brush paints on it. This works on edible images, toppers, charms, the board and ribbon. Every change saves a new copy, so Undo brings the old picture back.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "studio"
-  },
-  {
-   "id": "piper-sketch",
-   "q": "Can Piper Build a Cake From My Drawing?",
-   "a": "Yes. Open Upload Cake Photo, tap Sketch Your Cake and draw the cake on the blank page. Add a few words if you like, such as colors or sizes, then tap Read. I show what I saw tier by tier, and Build This Cake makes it in 3D, ready for you to edit.",
-   "go": {
-    "label": "Open the Studio",
-    "href": "/studio"
-   },
-   "cat": "piper"
   },
   {
    "id": "auto-cancel",
@@ -1858,7 +1501,7 @@
   {
    "id": "works-offline",
    "q": "Does It Work Offline?",
-   "a": "Orders keeps a saved copy on your device, so it still opens and shows your saved orders when your signal drops, and your changes sync when you are back online. Taking payments, sending emails and the Studio's Piper helper need a connection.",
+   "a": "Orders keeps a saved copy on your device, so it still opens and shows your saved orders when your signal drops, and your changes sync when you are back online. Taking payments, sending emails and asking me questions need a connection.",
    "cat": "start",
    "kw": [
     "offline",
@@ -1992,40 +1635,6 @@
     "label": "Open Your Website",
     "href": "/shop#website"
    }
-  },
-  {
-   "id": "name-toppers",
-   "q": "How Do I Make a Name or Age Topper?",
-   "a": "In the Studio, open Decor and pick Name Topper (any words, up to 3 lines) or Name Over Big Number (a big age number with the name written across it). Choose the font, the color and the Topper Look: Classic, Mirror Acrylic, Glitter, Wood or Two-Layer, which adds a backing in a second color cut around the letters. To get a real one made, pick Small 4\" Wide, Medium 5\" or Large 6\" under Get This Printed and tap the button. The Studio adds a thin backing so every letter comes out as one piece, and Craftcloud, a print shop, opens with it ready to order.",
-   "go": {
-    "label": "Open the Decor Tab",
-    "tab": "decor"
-   },
-   "cat": "studio",
-   "kw": [
-    "name topper",
-    "age topper",
-    "cake topper",
-    "3d print topper",
-    "acrylic topper"
-   ]
-  },
-  {
-   "id": "get-printed",
-   "q": "Can I Get a Real Topper Made From My Design?",
-   "a": "Yes. Open My Toppers, pick Small 2\", Medium 3\" or Large 4\" under a topper and tap Get This Printed (Name and Age Toppers have the same button in Decor). The Studio gets the topper ready by itself, thickening any thin spots, and Craftcloud, a print shop, opens with it ready to order. The price Craftcloud shows is the real one, and it ships in the US. If a few spots are still too thin, tap Fix It for Me. The printed topper is a decoration, not for eating: take it off before cutting the cake.",
-   "go": {
-    "label": "Open the Decor Tab",
-    "tab": "decor"
-   },
-   "cat": "studio",
-   "kw": [
-    "get this printed",
-    "print topper",
-    "3d print",
-    "craftcloud",
-    "real topper"
-   ]
   },
   {
    "id": "customer-info-update",
@@ -2232,6 +1841,503 @@
     "undo import",
     "wrong file",
     "import again"
+   ]
+  }
+ ],
+ "held": [
+  {
+   "id": "studio-preview",
+   "q": "Can I Try the Studio Before Joining?",
+   "a": "Yes. The Studio is included in your 14 days free, along with Orders, your website and Piper. No card is needed, and there is nothing to download. Tap Start Free Trial to begin.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "start"
+  },
+  {
+   "id": "cost",
+   "q": "What Does Dream Cake Builder Cost?",
+   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 20 photo builds and 200 Studio questions on Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "cat": "start",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "kw": [
+    "how much",
+    "cost",
+    "price",
+    "pricing",
+    "plans",
+    "subscription",
+    "monthly",
+    "per month",
+    "afford",
+    "cheap"
+   ]
+  },
+  {
+   "id": "piper",
+   "q": "Who Is Piper?",
+   "a": "I'm Piper, Dream Cake Builder's AI helper, a friendly little pink piping bag with a star tip. I do four things. I answer how-to questions and general cake questions on any page: tap me and type or say your question. I read a cake photo in the Studio and build a 3D head start you finish yourself. I design 3D toppers in the Studio from a description (digital designs for your cake plan, not physical toppers). And in the Studio I can change the cake on your screen when you ask. I'm an AI and still learning, so I can be wrong or miss details. In Orders, when a quote or order is open, I can see its dates, items and amounts so I can answer questions about it, but never your customer's name or contact details. I can't change your orders or your account. For anything I can't help with, send us a message on the Contact page and the team replies by email, usually within 1 business day. My friends Dot, Rosie and Penny are piping bags too.",
+   "cat": "piper"
+  },
+  {
+   "id": "piper-friends",
+   "q": "Who Are Dot, Rosie and Penny?",
+   "a": "They are my friends, and they are piping bags too. Dot is the mint one with polka dots and a round tip, and she pipes dots. Rosie is lavender with a gold tip, and she pipes swirls. Penny is yellow, wears glasses and pipes the lettering. You will see them in pictures around the site. I'm Piper, the pink one with the star tip, and I'm the AI helper you talk to.",
+   "cat": "piper"
+  },
+  {
+   "id": "ask-piper",
+   "q": "What Can Piper Help Me With?",
+   "a": "Tap me, Piper (the little bouncing piping bag), on any Dream Cake Builder page and type a how-to question about the Studio or Orders, a general cake question, or a question about running your cake business (captions, customer messages, pricing strategy, slow seasons). I answer in my own words, using these Help answers. Before you sign in, I answer 5 questions a day about Dream Cake Builder itself; signed in, I also help with cake and business questions. I'm an AI, so I can be wrong, and I can't change your orders or your account. In the Studio I get a short text list of the cake on your screen, not the picture. In Orders, when a quote or order is open, I get its dates, items and amounts, never your customer's name or contact details. For billing, account or anything I don't know, send us a message on the Contact page and the team replies by email, usually within 1 business day. Signed in, you can ask me 30 questions a day.",
+   "cat": "piper"
+  },
+  {
+   "id": "piper-photo",
+   "q": "How Do I Start a Cake From a Photo?",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Orders, 30 with Business, and 5 in your free trial.",
+   "go": {
+    "label": "Open the Tiers Tab",
+    "tab": "tiers"
+   },
+   "cat": "piper",
+   "guide": "piper"
+  },
+  {
+   "id": "piper-notes",
+   "q": "What Are Piper's Cake Notes?",
+   "a": "After I read a photo I list what I saw: each tier, its colors and finish, the decorations, anything I could only approximate, and anything the Studio has no part for. You can pick which figure to use, add a note and rebuild, then tap Build This Cake. To see my last notes again, tap Piper's Cake Notes on the Tiers tab.",
+   "cat": "piper"
+  },
+  {
+   "id": "piper-sculpted",
+   "q": "Why Does Piper Say My Cake Is Mostly Hand-Sculpted?",
+   "a": "Some cakes are carved or covered in hand work, like a shaped animal, big drapes or sculpted figures. I can't copy those, so I say so up front, set up the tiers, sizes and colors, and list the hand work for you to add. My draft is a head start, not an exact copy.",
+   "cat": "piper"
+  },
+  {
+   "id": "piper-wrong",
+   "q": "Piper Got My Cake Wrong. What Do I Do?",
+   "a": "That happens, I'm an AI. Everything I build is a normal Studio piece, so you can change or remove it. In Piper's Cake Notes you can also type a short note about what to fix and rebuild. Photos with one clear cake, good light and the whole cake in view work best.",
+   "cat": "piper"
+  },
+  {
+   "id": "ai-packs",
+   "q": "How Do I Get More Toppers or Photo Builds From Piper?",
+   "a": "Open your Account page and go to Get More Piper. There are three one-time packs: Topper Pack (10 3D toppers, $9), Photo Pack (15 photo builds, $7) and Piper Boost (10 3D toppers, 10 photo builds and 50 Studio questions, $15). Your monthly allowance is used first, then your packs. Packs don't expire on the 1st and last until they're used, while you have a plan. They are for paid plans; in the free trial, pick a plan first.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "piper"
+  },
+  {
+   "id": "piper-toppers",
+   "q": "How Do I Make a 3D Topper With Piper?",
+   "a": "In the Studio's decorations, choose Make a 3D Topper With Piper, say what you want in your own words (like dino, green, razor back) and tap See Piper's Plan. I write it up as a full description with a name. You can edit the words, tap Change It to ask me for a change, or Start Over; writing a plan is free. When it looks right, tap Make It and I make a digital 3D topper you can place on your cake design (it is not a physical topper). Only Make It uses a topper. Piper toppers are made by artificial intelligence, so results vary and you should check each one before showing a client. Each plan includes a set number every month.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "piper"
+  },
+  {
+   "id": "piper-pieces",
+   "q": "How Do I Save a Piece Piper Made?",
+   "a": "When Piper builds a small custom piece for your cake, open that piece in Decor and use Keep This Piece: give it a name and tap Save To My Decor. It then shows under Piper's Pieces, ready for any cake. Use Manage Saved Pieces there to rename or remove one.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "piper"
+  },
+  {
+   "id": "piper-doit",
+   "q": "Can Piper Change My Cake for Me?",
+   "a": "Yes, for simple changes. In the Studio, tap me and ask in plain words, like make the top tier pink, add a pearl border to the bottom tier, or put swags on the middle tier. I tell you what will change and show a Do It for Me button. Nothing changes until you tap it, and Undo takes it back. I can change tier colors, sizes, surface textures, side designs, stencils, edible lace, bows, ombre, borders, drips, gold leaf, piped messages, simple decorations, the cake board (plain, gold, silver, rose gold, copper or wood) and the design's name, and add or remove a tier. You can also ask for a whole new look, like make this an elegant rustic fall wedding cake, and I plan the changes together. I can't place 3D figures or pictures yet, so add those yourself. On a phone you can tap the microphone in my chat and say it out loud. I can also add a 3D figure from the Studio's model library when you ask, like a green T-rex on the top tier; the Studio picks the closest model it has, and my friend Rosie helps place it.",
+   "cat": "piper",
+   "guide": "piper"
+  },
+  {
+   "id": "piper-ready",
+   "q": "What Are Dot's Ready Check and Pickup Check?",
+   "a": "Open any quote in Orders and you will see Dot's Ready Check (Dot is my detail-checking friend, the little mint piping bag). It looks over the quote before you send it and lists what is missing, like no email, no event date, no pickup time, no deposit, no allergy note, or no design or photo for your customer to see. Once it is an order, the same card becomes Dot's Pickup Check: it watches what is still owed (and warns when the event is three days away or less), the pickup or delivery time, a delivery address, design approval and a past event date that still needs to be marked Completed. Red items should be fixed first; the others are worth a look. Tap Check Again after you make changes. Those lists follow simple rules and show right away. After you save, Dot also takes a closer look on her own: she checks your calendar for that day and week, your menu prices, what you charged for similar items and that customer's past orders, then adds anything worth knowing with a Dot's Closer Look tag (for example a price that looks like a typo, a day that is already full, or an allergy next to a filling that contains it). She is an AI helper, she only flags things and never changes your order, and she can be wrong, so give her notes a quick check. You can turn closer looks off at the bottom of her card. On quotes, I also add up your own menu prices for each cake's sizes and options; when the price on the quote is different, I show the total with a Use button. I never make prices up.",
+   "go": {
+    "label": "Open Orders & Quotes",
+    "href": "/shop#orders"
+   },
+   "cat": "piper"
+  },
+  {
+   "id": "studio-start",
+   "q": "How Do I Start a Cake in the Studio?",
+   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost (Frost & Pipe on a computer) for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio",
+   "guide": "studio"
+  },
+  {
+   "id": "studio-move",
+   "q": "How Do I Turn or Zoom the Cake?",
+   "a": "Drag on the cake to turn it, and pinch or scroll to zoom. The buttons under the cake jump to set views like Front, Top and Back, and Spin turns it for you. Tap How to Move above the cake for the full list for phones and computers.",
+   "cat": "studio"
+  },
+  {
+   "id": "studio-tiers",
+   "q": "How Do I Add, Remove or Resize Tiers?",
+   "a": "In the Studio, open the Tiers tab. Use the plus and minus next to Tiers to add or remove one, or Add Tier on Top and Duplicate Tier. Select a tier in the list, or tap it on the cake, to change its size and shape. Shapes are round, square, sheet, hexagon, heart, petal and oval.",
+   "go": {
+    "label": "Open the Tiers Tab",
+    "tab": "tiers"
+   },
+   "cat": "studio",
+   "guide": "studio"
+  },
+  {
+   "id": "studio-frost",
+   "q": "How Do I Change the Frosting, Borders or Drip?",
+   "a": "Open the Frost tab (it reads Frost & Pipe on a computer). Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
+   "go": {
+    "label": "Open the Frost Tab",
+    "tab": "frost"
+   },
+   "cat": "studio",
+   "guide": "studio"
+  },
+  {
+   "id": "studio-effects",
+   "q": "What Effects Can I Add to a Tier?",
+   "a": "The Effects tab has Fault Line (frosting cracked open and packed with sprinkles, pearls or a color), Geode (a cave lined with sugar crystals), Gold Leaf (hand-laid patches of edible gold) and Wafer Bar Wall (chocolate wafer bars around the tier, tied with a ribbon).",
+   "go": {
+    "label": "Open the Effects Tab",
+    "tab": "fx"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-decor",
+   "q": "How Do I Add Decorations or a Topper?",
+   "a": "Open the Decor tab and tap a decoration to add it to the tier you are editing. To move one, tap it on the cake first, then drag it. The edit bar also turns, resizes, copies, groups and deletes it. For your own topper, open the Images tab and use Custom Topper or Charm: upload a picture (a PNG with a clear background is best) or a .glb 3D file and enter its real size. Candles and toppers go on the top tier by themselves.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "studio",
+   "guide": "studio"
+  },
+  {
+   "id": "studio-message",
+   "q": "How Do I Put Writing or a Picture on the Cake?",
+   "a": "For words, open the Writing tab. Piped Message adds piped lettering on the front of a tier or on top of the cake: choose On the Front or On Top, then the lettering style and color. A long message is piped on two or three lines so it stays readable, or tap Add a Line to choose the lines yourself. Name Plaque is there too. For a photo or design, open the Images tab and use Pictures on the Cake.",
+   "go": {
+    "label": "Open the Writing Tab",
+    "tab": "write"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-number",
+   "q": "Can I Make a Number or Letter Cake?",
+   "a": "Yes. Choose the number or letter cake type and type up to 3 characters, like 1, 30, 18 or AB. Pick a frosting finish: smooth frosted, cream kisses piped between the layers, or naked with a thin layer of filling.",
+   "go": {
+    "label": "Open the Tiers Tab",
+    "tab": "tiers"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-scene",
+   "q": "How Do I Change the Lighting or Background?",
+   "a": "Open the Scene tab. Lighting sets the mood, Saved Scenes keeps your favorite lighting and table so every new cake starts the same way, and Logo Watermark puts your logo faintly behind the cake and in Photo exports. Shine, shadows and brightness are under More Options.",
+   "go": {
+    "label": "Open the Scene Tab",
+    "tab": "scene"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-layers",
+   "q": "How Do I Undo Something or Find a Piece on the Cake?",
+   "a": "Undo and Redo are at the top of the Studio. The Layers tab lists everything on the cake, top tier first: tap a row to go to it, and use the eye to hide or show it. History there shows every change, newest first, and tapping one takes you back to just before it. Undo is only for changes to the cake on your screen. It does not bring back a cake you deleted from your Cake Box.",
+   "go": {
+    "label": "Open the Layers Tab",
+    "tab": "layers"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "cake-deleted",
+   "q": "Can I Get Back a Cake I Deleted From My Cake Box?",
+   "a": "No, deleting a cake from your Cake Box can't be undone, and it goes from your other devices too. Two things can still help: if that cake is still open in the Studio, tap Save to keep it again, and if you attached the design to an order, open that order and the design is still on it.",
+   "cat": "studio"
+  },
+  {
+   "id": "studio-fondant",
+   "q": "Can the Studio Do Fondant Ruffles and Drapes?",
+   "a": "Yes. In the Frost tab, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
+   "go": {
+    "label": "Open the Frost Tab",
+    "tab": "frost"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-reference",
+   "q": "Can I Show My Client Toppers I Will Buy?",
+   "a": "Yes. Reference Photos for Your Client lets you add pictures of things you will buy, like a store topper or a candle set. They appear on the client's review link, not on the cake.",
+   "go": {
+    "label": "Open the Images Tab",
+    "tab": "msg"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-handmade",
+   "q": "Why Does My Cake Look Too Perfect?",
+   "a": "In the Tiers tab, open More Options and use Hand-Made Character. It sets how much natural variation the piping and tiers have, and 0 is machine-perfect.",
+   "go": {
+    "label": "Open the Tiers Tab",
+    "tab": "tiers"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-3d",
+   "q": "The Studio Shows a Message Instead of the 3D Cake",
+   "a": "The Studio draws cakes in 3D, which needs your browser's graphics support (WebGL). Try the latest Chrome, Edge, Safari or Firefox, make sure hardware acceleration is on in your browser settings, and reload the page. If you see a message instead of the cake, tell us your device and browser through the contact form so we can look into it.",
+   "cat": "studio"
+  },
+  {
+   "id": "studio-approve",
+   "q": "How Does My Client Approve a Design?",
+   "a": "Send the design link from the Studio. Your client opens it on any phone, turns the cake in 3D and taps Approve Design or Request Changes. They do not need an account, and you are told either way.",
+   "cat": "studio",
+   "guide": "studio"
+  },
+  {
+   "id": "design-proof",
+   "q": "What Is a Design Proof?",
+   "a": "A one-page proof of your Studio design with three views, sizes, colors and your notes. Send it to the customer on their quote, or print it or save it as a PDF. On a quote that has a Studio design, tap Send Design Proof. Approving the quote approves the design, or the customer can ask for changes.",
+   "cat": "studio"
+  },
+  {
+   "id": "design-update",
+   "q": "I Changed a Design After I Sent It. What Now?",
+   "a": "Change the design in the Studio, tap Send at the top, then Review Link to send it again. That updates the same link, so your customer does not need a new one, and they are asked to approve again.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "servings-count",
+   "q": "How Does It Count Servings?",
+   "a": "Servings use standard slice sizes for 4 inch tall tiers: wedding slices are 1 by 2 inches and party slices are 1.5 by 2 inches. Tools in the Kitchen shows the count for any tier sizes, and in the Studio you can ask me how many servings the cake on your screen makes.",
+   "go": {
+    "label": "Open Baker's Tools",
+    "href": "/shop#tools"
+   },
+   "cat": "kitchen"
+  },
+  {
+   "id": "canva",
+   "q": "How Do I Use Canva With Dream Cake Builder?",
+   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
+   "go": {
+    "label": "Open Business Settings",
+    "href": "/shop#preferences"
+   },
+   "cat": "orders"
+  },
+  {
+   "id": "tier-numbers",
+   "q": "Which Tier Is Tier 1?",
+   "a": "Tier 1 is always the top tier, everywhere: the Studio, Orders, quotes, invoices, your order form and printouts. Tiers count down from there, so on a 4-tier cake Tier 4 is the bottom. Sizes are written the same way, top tier first, like 4\"+6\"+8\". Orders and quotes call the end tiers Top Tier and Bottom Tier.",
+   "cat": "orders"
+  },
+  {
+   "id": "studio-sheet",
+   "q": "Can I Make a Sheet Cake in the Studio?",
+   "a": "Yes. In the Tiers tab, open Shape and choose Sheet. Under Size pick Quarter 9×13, 11×16, Half 12×18 or Full 18×26. It gets a rectangular board, and you can put writing on top from the Writing tab. A sheet can also be the bottom tier with round tiers stacked on it. For a head start, open Themes and tap Sheet Cakes.",
+   "go": {
+    "label": "Open the Tiers Tab",
+    "tab": "tiers"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-themes",
+   "q": "Where Are the Ready-Made Cake Designs?",
+   "a": "Tap Themes at the top of the Studio (on a phone it is at the top of the Tiers tab). Search for something like unicorn, farm, Christmas or drip, or tap a group like Wedding, Kids, Holiday or Sheet Cakes. Pick one and change anything you like. Tap the star to keep favorites together. If your current cake has changes you haven't saved, the Studio asks to save it first.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-template",
+   "q": "How Do I Reuse a Cake for a New Customer?",
+   "a": "Open your Cake Box in the Studio, find the cake and choose Use as Template. You get a copy with the same design and flavors. The last customer's name, contact details, date, allergies and notes are left out, and the original cake stays as it was.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-code",
+   "q": "Can I Send a Cake Design to Another Artist?",
+   "a": "Yes. In the Studio open your Cake Box and tap the button that copies this design's code, then send the code in a message. They paste it into their own Cake Box to open the cake. Customer details are never part of the code. Your own uploaded pictures and 3D toppers may not come along.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-backup",
+   "q": "What Does a Studio Backup Save?",
+   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Business Settings under Your Data.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "cutting-guide",
+   "q": "Is There a Cutting Guide I Can Print for the Venue?",
+   "a": "Yes. In the Studio tap Summary, then How to Cut This Cake. Every tier gets a picture, the steps and how many slices it makes, for round, square and sheet tiers. Tap Print to print it or save it as a PDF. Party or wedding slices follow the choice in the Summary.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "order-sheet",
+   "q": "How Do I Print a Cake for My Kitchen?",
+   "a": "In the Studio tap Summary, then Order Sheet. The PDF lists each tier from the top down with size, frosting, colors, decorations, flavors and fillings, plus allergies in red, estimated batter and frosting, writing and notes. When a design is sent to an order, the same details are in that order's production notes.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-to-order",
+   "q": "How Do I Put My Studio Design on an Order?",
+   "a": "In the Studio tap Send, then Send to Quote. Start a new quote with it, or pick a quote or order the customer already has. The picture, sizes, shapes and kitchen notes go with it, and the suggested price is a starting point you can change. If you change the cake later, send it again to update the same order.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "free-trial",
+   "q": "How Does the 14 Day Free Trial Work?",
+   "a": "Tap Start Free Trial, fill in the short form, and your 14 days start right away. No card is needed, and you can use everything, including the Studio, Orders and your website. I give you three 3D toppers, five photo builds and 50 Studio questions during the trial, and more every month on a plan. We email you 4 days and 1 day before it ends, and Orders shows a small bar in the last week. If you pick a plan early, you keep the rest of your free days and your first payment comes after them. If the trial ends first, your cakes, orders and customers stay saved for 30 days and come right back when you choose a plan. The trial is once per artist.",
+   "go": {
+    "label": "See the Plans",
+    "href": "/pricing"
+   },
+   "cat": "start"
+  },
+  {
+   "id": "cakebox-deleted",
+   "q": "Can I Get Back a Cake I Deleted From the Cake Box?",
+   "a": "A deleted cake can't be brought back, so Delete asks you first. If you saved a Studio backup, restoring it adds back any cakes that are missing without touching your orders. Open the Studio menu to make a backup now, and again before you clear things out. If you sent the cake to an order or a customer link, that copy is still there.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-sketch",
+   "q": "How Do I Draw on My Cake?",
+   "a": "Tap Sketch at the bottom of the Studio. Draw right on the cake with your finger, a mouse or an Apple Pencil (the pencil draws and your finger turns the cake). Pick a brush like buttercream, star tip, pearls, rosettes or leaves, and piping stands up off the cake in 3D. Under Brushes, Stencils and Lettering adds ready-made swags, lace, scrolls, hearts and more, or pipes any words in script or print, wrapped all around the tier if you like. You also get layers, an eraser, lasso, mirror, colors and a time-lapse replay. Tap Done to keep it, and Undo takes it back off.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "studio-edit-picture",
+   "q": "Can I Erase or Paint on a Picture on My Cake?",
+   "a": "Yes. Tap the picture on the cake, then Edit Picture to erase the background, repair, smudge, blur or paint on it with layers. You can also do it right on the cake in Sketch: the eraser rubs out parts of the picture, and the brush paints on it. This works on edible images, toppers, charms, the board and ribbon. Every change saves a new copy, so Undo brings the old picture back.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "studio"
+  },
+  {
+   "id": "piper-sketch",
+   "q": "Can Piper Build a Cake From My Drawing?",
+   "a": "Yes. Open Upload Cake Photo, tap Sketch Your Cake and draw the cake on the blank page. Add a few words if you like, such as colors or sizes, then tap Read. I show what I saw tier by tier, and Build This Cake makes it in 3D, ready for you to edit.",
+   "go": {
+    "label": "Open the Studio",
+    "href": "/studio"
+   },
+   "cat": "piper"
+  },
+  {
+   "id": "works-offline",
+   "q": "Does It Work Offline?",
+   "a": "Orders keeps a saved copy on your device, so it still opens and shows your saved orders when your signal drops, and your changes sync when you are back online. Taking payments, sending emails and the Studio's Piper helper need a connection.",
+   "cat": "start",
+   "kw": [
+    "offline",
+    "no signal",
+    "no internet",
+    "wifi",
+    "wi-fi",
+    "no service"
+   ]
+  },
+  {
+   "id": "name-toppers",
+   "q": "How Do I Make a Name or Age Topper?",
+   "a": "In the Studio, open Decor and pick Name Topper (any words, up to 3 lines) or Name Over Big Number (a big age number with the name written across it). Choose the font, the color and the Topper Look: Classic, Mirror Acrylic, Glitter, Wood or Two-Layer, which adds a backing in a second color cut around the letters. To get a real one made, pick Small 4\" Wide, Medium 5\" or Large 6\" under Get This Printed and tap the button. The Studio adds a thin backing so every letter comes out as one piece, and Craftcloud, a print shop, opens with it ready to order.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "studio",
+   "kw": [
+    "name topper",
+    "age topper",
+    "cake topper",
+    "3d print topper",
+    "acrylic topper"
+   ]
+  },
+  {
+   "id": "get-printed",
+   "q": "Can I Get a Real Topper Made From My Design?",
+   "a": "Yes. Open My Toppers, pick Small 2\", Medium 3\" or Large 4\" under a topper and tap Get This Printed (Name and Age Toppers have the same button in Decor). The Studio gets the topper ready by itself, thickening any thin spots, and Craftcloud, a print shop, opens with it ready to order. The price Craftcloud shows is the real one, and it ships in the US. If a few spots are still too thin, tap Fix It for Me. The printed topper is a decoration, not for eating: take it off before cutting the cake.",
+   "go": {
+    "label": "Open the Decor Tab",
+    "tab": "decor"
+   },
+   "cat": "studio",
+   "kw": [
+    "get this printed",
+    "print topper",
+    "3d print",
+    "craftcloud",
+    "real topper"
    ]
   }
  ]
