@@ -44,7 +44,7 @@ APPUI = ('<script>(function(){try{var t=JSON.parse(localStorage.getItem("sb-gcor
 
 
 # The New Look preview switch (assets/dcb-look.js): does nothing until a device opens /new-look. Last in the head so its styles win.
-LOOK = '<script src="/assets/dcb-look.js?v=6"></script>'
+LOOK = '<script src="/assets/dcb-look.js?v=7"></script>'
 
 
 def here(page, href):
