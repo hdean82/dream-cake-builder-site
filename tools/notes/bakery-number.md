@@ -25,7 +25,7 @@ Owner approved the drawings and rules Dec 23. Drawings: `tools/sim/texts/number-
 1. The owner looks and says what to change.
 2. The owner sends tools/notes/twilio-message.md and answers who pays for a second try. Then put that price on the One Thing to Fix page (now it says nothing about cost).
 3. No help.json answer yet: add it when it is real.
-- Seen, not changed: on phones the Dream Cake Builder name breaks into three lines when Back, the message count and the bell all show.
+- PHONE TOP BAR (owner picked it from pictures, Dec 23): the Dream Cake Builder name is always two lines, on main pages and inside pages, in the same spot (assets/dcb-orders.css, by #appbar). Checked at 360, 375, 390 and 430.
 
 ## Before it is real (ask first)
 - Not decided: who pays if a declined sign-up is sent again (Twilio may charge about $15).

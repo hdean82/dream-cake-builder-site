@@ -216,6 +216,9 @@
  #ov #appbar{background:#fff!important;border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 10px 8px 14px;gap:6px;min-height:62px;-webkit-backdrop-filter:none;backdrop-filter:none}
  #ov #appbar .abmascot{width:40px;height:40px}#ov .abbrand b{font:500 18.5px var(--dsp)!important;color:var(--ink)!important}
  #ov #appbar .abtn{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+ /* The name is always two lines on phones, Dream Cake over Builder, in the same spot with the cake or the back arrow (owner, Dec 23) */
+ @media(max-width:480px){#ov #appbar .abbrand{flex:0 0 auto;width:106px;margin-left:8px!important;margin-right:auto!important}#ov #appbar .abbrand b{white-space:normal!important}#ov #appbar #abBack{width:40px}#ov #appbar #abBack:not([hidden])~.abbrand{margin-left:2px!important}}
+ @media(max-width:389px){#ov #appbar{padding-left:8px;padding-right:4px;gap:3px}#ov #appbar .abbrand{margin-left:3px!important}#ov #appbar #abBack:not([hidden])~.abbrand{margin-left:0!important}#ov #appbar :is(#abBack,#abMenu){width:38px}#ov #appbar .abmascot{width:38px;height:38px}#ov #appbar .dcb-bell{margin:0 4px 0 0}#ov #appbar .pph-btn{margin:0!important}#ov #appbar #abMsg{padding:0 6px!important}}
  #ov #main{padding:22px 16px 100px!important}#ov #side{padding:0 16px 100px!important;border:0!important}
  #ov #main h1{font-size:31px!important}#ov #main p.lead,#ov #main .lead{font-size:17px!important}
  #ov #nav{background:#fff!important;padding:18px 14px calc(30px + env(safe-area-inset-bottom))!important}
