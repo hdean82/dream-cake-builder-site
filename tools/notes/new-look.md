@@ -7,7 +7,7 @@
 - Piper and friends (owner, Dec 23): first "too bright and contrasted", then "I want Piper and them on there we just need to do it in a more organized way." So: /home-next has one even row (.crew: Piper, Dot, Penny, Rosie, one job each, standing on one line). Every other page has ONE friend, always the same small size, beside words about her: Pricing, Free Trial, Help, Contact = Piper; Calculator = Dot; Templates = Penny. The strip above the footer is .palrow. Colors softened with saturate(.8). assets/dcb-friends.js animates every img.pal[data-k]. Use piperslim, never the wide Piper. Rosie's job is in the Studio, so she says it is coming.
 - The Studio is held back until the owner relaunches it. Public pages lead with orders and mention it once as "Cake Design Studio, Coming Soon" (/home-next What You Get, Pricing compare table). To bring it back: NAV, GROUPS and FOOT_LINKS in tools/site-chrome.py, HIDE and TOP in help.html, noStudio in assets/piper-help.js, and the plan name and lines on Pricing (git history of Dec 23).
 - The Studio channel gave /studio-next the first Rosewood and Timeless look. Leave its files alone.
-- Orders is $14.99 a month and $149.90 a year (owner said yes, Dec 23) on /home-next, Pricing, Help and the old home page. Live Stripe still charges the old $24 and $240. To finish: (1) the owner adds the two new recurring prices to the Orders product in live Stripe and gives the two price IDs; (2) add them to billing_internal.price_catalog as plan orders, livemode true, enabled, and set the old two to enabled false, never deleted, so anyone already on them is still recognized; check first who is on them; (3) signed in, check Pricing: when checkout is live it shows Stripe's own amounts. Signed-in screens say Orders since Dec 23 (not the Studio's own files).
+- Orders is $14.99 a month and $149.90 a year everywhere, live Stripe included (Dec 23, owner said yes). The old $24 and $240 prices are off, not deleted; nobody was on them. Not checked: Pricing signed in on the live site.
 - The founder quote lost the words "the design," with the owner's yes (Dec 23).
 - When it all opens: set CLOSED to false, give the 44 paused posts new dates she approves, and use the build-up carousels (Work Queue card "Social Posts: Build-Up Series").
 
@@ -38,7 +38,7 @@ Pricing, Free Trial (beta.html), Templates, Calculator, Help and Contact wear th
 - PIPING BAGS (owner, Dec 23): back to the drawn bags, no 3D ones. Files assets/friends/piper, dot, rosie, penny .svg (they pipe on their own, no script) and -still.svg copies, all 390 tall: widths 267, 265, 258, 321. Raise their ?v= when build.py changes them. Older lines here about data-k and piperslim pictures are out of date. The Studio, studio-next and Piper's chat on Studio pages still show the 3D ones until the Studio channel changes them.
 - Community and signed-in menus done (Dec 23): assets/dcb-appnav.js draws both, one list of links; dcb-site.js uses it on our pages. studioOk() decides who sees Open the Studio.
 - Help guides done (Dec 23): 18 pictures retaken by tools/guides/shoot.js (made-up orders, writes the number spots into guides.json), steps rewritten for the new screens, violet frames with the number on the right corner. The Studio and Piper guides stay hidden with old pictures until the Studio is back.
-- Still to do: opening the site, and the live prices.
+- Still to do: opening the site.
 
 # The first try (REJECTED by the owner, Dec 23; switched off)
 
