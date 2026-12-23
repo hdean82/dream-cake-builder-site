@@ -4,7 +4,7 @@
 (()=>{if(window.DCS_VIEWER||document.documentElement.matches('.viewer,.client'))return;
 const $=s=>W.querySelector(s),KEY='dcs-idea',OPEN='dcs-idea-open',JOB='dcs-idea-job',PLAN='dcs-idea-plan',TIERS='dcs-idea-tiers',FIN='dcs-idea-finish',keep=(k,v)=>{try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}},kept=k=>{try{return sessionStorage.getItem(k)||''}catch{return''}},FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/cake-idea';
 const BAND='AI-GENERATED DESIGN  •  REAL-LIFE RESULTS WILL DIFFER';
-const MSG='Here is an idea for your cake! It is a picture made with AI, so the real cake will look a little different. What do you love, and what would you change?';
+const msg=ai=>'Here is an idea for your cake! '+(ai?'It is a picture made with AI, so the real cake will look a little different. ':'')+'What do you love, and what would you change?';
 const forGemini=w=>`Make one photorealistic picture of a custom cake that a cake artist could really make by hand.
 
 What the customer said: "${w}"
@@ -46,21 +46,23 @@ async function paper(x,im,w,h){const m=await load('/assets/app/mascot-320.webp')
  t.globalCompositeOperation='destination-in';t.imageSmoothingQuality='high';
  if(plain){g.putImageData(d,0,0);t.drawImage(s,0,0,w,h)}else{t.translate(w/2,h*.52);t.scale(w,h);const r=t.createRadialGradient(0,0,.34,0,0,.56);r.addColorStop(0,'#0000');r.addColorStop(1,'#000');t.fillStyle=r;t.fillRect(-1,-1,2,2)}
  x.save();x.globalAlpha=.16;x.drawImage(c,0,0);x.restore();return plain}
+/* The AI note goes on pictures made here. A picture the artist adds may be their own cake or Studio design (owner, Dec 23), so they say if it was made with AI. */
+const isAI=()=>!!pic&&(pic.made||$('#niAI').checked);
 /* the copy the customer gets: our mascot pattern on the backdrop, the artist's own logo (when the Studio has one) and a plain note that it was made with AI */
 async function stamp(){const my=++run;out=null;paint();if(!pic)return;const im=await load(pic.url),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);if(pic.made)try{pic.plain=await paper(x,im,w,h)}catch{}
- if($('#niStamp').checked){const src=window.__nx&&window.__nx.logo&&window.__nx.logo();
+ if($('#niStamp').checked||isAI()){const src=$('#niStamp').checked&&window.__nx&&window.__nx.logo&&window.__nx.logo();
   if(src){try{const l=await load(src),r=w*.085,cx=w-r*1.25,cy=r*1.25,f=r*1.36/Math.max(l.naturalWidth,l.naturalHeight);x.fillStyle='#ffffffd9';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.drawImage(l,cx-l.naturalWidth*f/2,cy-l.naturalHeight*f/2,l.naturalWidth*f,l.naturalHeight*f)}catch{}}
-  const b=Math.round(h*.046);x.fillStyle='#221d29d9';x.fillRect(0,h-b,w,b);let s=b*.46;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';do{x.font=`600 ${s}px "Source Sans 3",sans-serif`;s-=.5}while(x.measureText(BAND).width>w*.94&&s>6);x.fillText(BAND,w/2,h-b/2+1)}
+  if(isAI()){const b=Math.round(h*.046);x.fillStyle='#221d29d9';x.fillRect(0,h-b,w,b);let s=b*.46;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';do{x.font=`600 ${s}px "Source Sans 3",sans-serif`;s-=.5}while(x.measureText(BAND).width>w*.94&&s>6);x.fillText(BAND,w/2,h-b/2+1)}}
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(my!==run)return;out=new File([bl],'cake-idea.jpg',{type:'image/jpeg'});const v=$('#niPic');if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(out);paint()}
 function paint(){const has=!!pic,sh=has&&out&&navigator.canShare&&navigator.canShare({files:[out]});W.classList.toggle('has',has);
  $('#niMake').hidden=!ready;$('#niMake').textContent=busy?'Making the Picture…':has?'Make Another Picture':'Make the Picture';$('#niMake').disabled=busy;
- $('#niCopy').className=ready?'lk':'bt';$('#niSend').textContent=sh?'Send the Picture':'Save the Picture';$('#niSend').disabled=$('#niBuild').disabled=!out||busy;$('#niText').hidden=!has}
+ $('#niCopy').className=ready?'lk':'bt';$('#niSend').textContent=sh?'Send the Picture':'Save the Picture';$('#niSend').disabled=$('#niBuild').disabled=!out||busy;$('#niText').hidden=!has;$('#niAIl').hidden=!has||pic.made}
 /* what Piper decided: tiers, frosting, how to make the hard parts, and what to ask the customer */
 const asked=()=>[words(),kept(TIERS),kept(FIN)].join('|');
 function setPlan(p){plan=p||null;keep(PLAN,plan?JSON.stringify(plan):'');const d=$('#niPlan'),li=a=>`<ul>${a.map(t=>`<li>${E(t)}</li>`).join('')}</ul>`;d.hidden=!plan;W.classList.toggle('plan',!!plan);if(!plan)return;
  d.innerHTML=`<h3>Piper's Plan: ${E(p.title||'Your Cake')}</h3><p class="nif">${[p.tiers?p.tiers+(p.tiers>1?' Tiers':' Tier'):'',p.sizes,p.finish,p.level?p.level+' Skill Level':''].filter(Boolean).map(t=>`<span>${E(t)}</span>`).join('')}</p>${p.how.length?`<h4>How to Make It</h4>${li(p.how)}`:''}${p.guessed.length?`<h4>Ask Your Customer</h4>${li(p.guessed)}`:''}`}
-async function setPic(f,made){if(!f)return;if(!/^image\//.test(f.type)){say('That is not a picture. Try a JPG or PNG.',1);return}const old=pic;pic={file:f,url:URL.createObjectURL(f),made:!!made};say('');try{await stamp();if(old)URL.revokeObjectURL(old.url);if(!made)setPlan(null);$('figure').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){URL.revokeObjectURL(pic.url);pic=old;say(e.message,1);if(old)stamp().catch(()=>{});else paint()}}
+async function setPic(f,made){if(!f)return;if(!/^image\//.test(f.type)){say('That is not a picture. Try a JPG or PNG.',1);return}const old=pic;pic={file:f,url:URL.createObjectURL(f),made:!!made};$('#niAI').checked=false;say('');try{await stamp();if(old)URL.revokeObjectURL(old.url);if(!made)setPlan(null);$('figure').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){URL.revokeObjectURL(pic.url);pic=old;say(e.message,1);if(old)stamp().catch(()=>{});else paint()}}
 /* id: a picture already started (and paid for) before the page was reloaded */
 async function make(id){if(busy)return;const w=words();if(!id&&w.length<8){say('Type what the customer told you first.',1);$('#niW').focus();return}
  busy=true;paint();say(id?'Getting your picture.':'Piper is designing the cake.');
@@ -68,7 +70,7 @@ async function make(id){if(busy)return;const w=words();if(!id&&w.length<8){say('
   /* phones drop the connection when you switch apps, so a few missed checks are fine */
   while(j.status==='working'){if(Date.now()-t0>240000)throw new Error('The picture is taking too long. Try again in a minute.');await new Promise(r=>setTimeout(r,5000));try{j=await ask({action:'poll',id});miss=0}catch(e){if(++miss>3)throw e}}
   if(!j.image)throw new Error('The picture did not come out. Try again.');const bl=await (await fetch(j.image)).blob();busy=false;await setPic(new File([bl],'cake.jpg',{type:bl.type||'image/jpeg'}),true)}catch(e){say(e.message,1)}keep(JOB,'');busy=false;paint()}
-async function send(){if(!out)return;if(navigator.canShare&&navigator.canShare({files:[out]})){try{await navigator.share({files:[out],text:MSG})}catch(e){if(e.name!=='AbortError')toast('Sharing did not open. Press and hold the picture to save it.')}return}
+async function send(){if(!out)return;if(navigator.canShare&&navigator.canShare({files:[out]})){try{await navigator.share({files:[out],text:msg(isAI())})}catch(e){if(e.name!=='AbortError')toast('Sharing did not open. Press and hold the picture to save it.')}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=out.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Picture saved. Copy the message to go with it.')}
 /* hand the plain picture (no logo, no note) and the words to Ask Piper, then let her review screen take over */
 function build(){if(!pic)return;if(!window.__nx){say('The Studio is still warming up. Try again in a moment.');return}close();window.__nx.keepFirst(handOver)}
@@ -82,10 +84,10 @@ function make1(){W=document.createElement('div');W.id='nxIdea';W.hidden=true;W.s
 <section class="ni2"><h2>Get the Picture</h2><div class="nir"><button type="button" class="bt" id="niMake" hidden>Make the Picture</button><button type="button" class="bt" id="niCopy">Copy for Gemini</button><label class="lk" id="niAdd">Add a Picture<input type="file" id="niF" accept="image/*"></label></div><p id="niHow">Paste it into Gemini, save the picture you like, then add it here.</p><p id="niMsg" role="status"></p></section>
 <section id="niPlan" hidden></section>
 <figure><img id="niPic" alt="The cake idea"><span>The cake picture shows here</span></figure>
-<section class="ni3" id="niNext"><h2>Then Pick One</h2><div class="nip"><div><h3>Send It</h3><p>They see the idea and tell you what to change.</p><label class="nic"><input type="checkbox" id="niStamp" checked>Add my logo and the AI note</label><button type="button" class="bt" id="niSend" disabled>Send the Picture</button><button type="button" class="lk" id="niText" hidden>Copy a Message</button></div><div><h3>Build It in 3D</h3><p>Piper, our AI helper, rebuilds it here so you get sizes and servings. Carved and sculpted cakes come out simpler.</p><button type="button" class="bt" id="niBuild" disabled>Build It</button></div></div></section></div></div>`;
- document.body.appendChild(W);$('.nix').onclick=close;$('#niMake').onclick=()=>make();$('#niSend').onclick=send;$('#niBuild').onclick=build;$('#niText').onclick=()=>copy(MSG,'Message copied.');
+<section class="ni3" id="niNext"><h2>Then Pick One</h2><div class="nip"><div><h3>Send It</h3><p>They see the idea and tell you what to change.</p><label class="nic"><input type="checkbox" id="niStamp" checked>Add My Logo</label><label class="nic" id="niAIl" hidden><input type="checkbox" id="niAI">This Picture Was Made With AI</label><button type="button" class="bt" id="niSend" disabled>Send the Picture</button><button type="button" class="lk" id="niText" hidden>Copy a Message</button></div><div><h3>Build It in 3D</h3><p>Piper, our AI helper, rebuilds it here so you get sizes and servings. Carved and sculpted cakes come out simpler.</p><button type="button" class="bt" id="niBuild" disabled>Build It</button></div></div></section></div></div>`;
+ document.body.appendChild(W);$('.nix').onclick=close;$('#niMake').onclick=()=>make();$('#niSend').onclick=send;$('#niBuild').onclick=build;$('#niText').onclick=()=>copy(msg(isAI()),'Message copied.');
  $('#niCopy').onclick=()=>{const w=words();if(w.length<8){say('Type what the customer told you first.',1);$('#niW').focus();return}say('');copied=true;copy(plan&&plan.prompt&&plan.asked===asked()?plan.prompt:forGemini(w),'Copied. Paste it into Gemini.')};
- $('#niF').onchange=e=>{const f=e.target.files[0];e.target.value='';setPic(f,copied)};$('#niStamp').onchange=()=>stamp().catch(()=>{});
+ $('#niF').onchange=e=>{const f=e.target.files[0];e.target.value='';const c=copied;copied=false;setPic(f,c)};$('#niStamp').onchange=$('#niAI').onchange=()=>stamp().catch(()=>{});
  $('#niW').oninput=e=>keep(KEY,e.target.value);$('#niW').value=kept(KEY);if(kept(JOB))try{const p=JSON.parse(kept(PLAN)||'null');if(p)setPlan(p)}catch{}
  trap(W,close)}
 /* go: Create It was tapped, so the picture starts by itself when pictures are on */
