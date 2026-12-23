@@ -167,7 +167,7 @@ body:has(.modal.on) .pph-greet{display:none}
   // Piper's 60-second tour for new artists: four short steps, written here (no AI call), each with a button that takes them there.
   // In Orders the tour is about Orders, not the Studio (card 700ade7e).
   // Pages in the new look (html.vio) leave the Studio out until it comes back (Dec 23), so they get the Orders tour too.
-  const noStudio = () => document.documentElement.classList.contains('vio');
+  const noStudio = () => document.documentElement.classList.contains('vio') || document.documentElement.id === 'ov'; // ov = Orders
   const TOUR = /^\/shop/.test(location.pathname) || noStudio() ? [
     ["Here's the 60-second tour of Orders, fresh out of the oven. Step 1 of 4: Today shows what needs you first: pickups and deliveries, payments due and prep steps. Tap any number to see what's behind it.", ''],
     ['Step 2 of 4: take the order. Tap New Order, add the customer, the date and the cake, then send the quote. Recording a payment turns a quote into a confirmed order. That\'s the icing on the cake.', 'new-order'],
