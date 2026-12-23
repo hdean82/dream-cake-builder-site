@@ -1,5 +1,11 @@
 # New Look (REJECTED by the owner, Dec 23; switched off)
 
+## Next version: /looks (Dec 23)
+
+The owner liked a cleaner picture ("That's a great start") and asked for more sophistication, color options and fonts. /looks (looks.html, noindex, no links to it) is a page to choose from: 6 colors, 5 fonts, remembered in the address (/looks#Wine-Magazine). It is one hand-written file with its colors in C and fonts in F at the bottom. Nothing on it works and nothing else on the site uses it. After a pick, build the home page first and show it.
+
+## The first version
+
 The owner's words: "I hate this. It doesn't look professional, sophisticated or anything." Both versions are out: candy tiles with thick edges, and the pink wash with white boxes and one berry color. Don't bring either back. Show pictures of a direction and get a yes before building anything. The switch (OPEN in dcb-look.js) and the page list below can be reused for the next look.
 
 The owner asked for a site-wide redesign, Studio left out, from two videos they liked. Nothing changes for visitors until they say yes.
