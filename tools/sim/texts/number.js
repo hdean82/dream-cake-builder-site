@@ -26,7 +26,7 @@ const day=n=>new Date(Date.now()+n*864e5).toISOString(),long=x=>new Date(x).toLo
  row={business_id:'s1',test:true,state:'start',setup_cents:2500,month_cents:900,retry_cents:1500,month_texts:100};await load();await p.waitForSelector('[data-a=nbOpen]');await see('00-card','the card on Email Templates',/Get a Bakery Number/,/\$25 setup, then \$9 a month/);
  ok(n+'the seven texts wait until it is live',await p.locator('#tlSec [data-a=tlEdit]').count()===0);
  await p.locator('[data-a=nbOpen]').focus();await p.keyboard.press('Enter');await settle();await see('01-start','1 price',/Get a Bakery Number/,/Setup\s+One time[^]*\$25/,/Cancel anytime/,/Practice Mode/);
- await go('nbNext');await see('02-who','2 who',/Step 1 of 4/,/sole owner/,/Reply YES to prove it is you/);
+ await go('nbNext');await see('02-who','2 who',/Step 1 of 4/,/sole owner/,/App numbers like Google Voice won't work/,/Reply YES to prove it is you/);
  await p.fill('#nb-first','Junie');await p.fill('#nb-last','');await go('nbNext');ok(n+'a blank box is caught',/last name/.test(await T('#nbErr'))&&await p.evaluate(()=>document.activeElement.id)==='nb-last');
  await p.fill('#nb-last','Marlowe');await p.fill('#nb-bakery','Junie <b>Marlowe</b> Cakes');await p.fill('#nb-address','12 Garden Lane, Oxford, MS 38655');await p.fill('#nb-cell','555-12');await go('nbNext');ok(n+'a bad cell is caught',/10 numbers/.test(await T('#nbErr')));
  await p.fill('#nb-cell','(662) 555-0140');await p.check('[value=ein]');await see('03-ein','EIN is never asked for',/Don't type your EIN/);ok(n+'changing the answer keeps what was typed',await p.inputValue('#nb-cell')==='(662) 555-0140'&&!/Reply YES/.test(await main())&&await p.locator('input[id*=ein]').count()===0);await p.check('[value=sole]');
