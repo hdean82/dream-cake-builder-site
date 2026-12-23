@@ -19,6 +19,17 @@ The owner picked Violet (#6d4bb5, after first trying Rosewood) and Timeless (Pla
 - On the old home page but not here: the video, the email news form, the full Switching section, the drag-to-compare picture.
 - Then the other public pages through tools/site-chrome.py, then Orders. Never the Studio or pages an artist's customers see.
 
+## The other public pages (Dec 23, private, waiting on the owner's yes)
+
+Pricing, Free Trial (beta.html), Templates, Calculator, Help and Contact wear the look when the address ends in ?look=violet. That device keeps it; ?look=old turns it off. Words, prices, forms and scripts are the same pages, only dressed differently.
+
+- Files: assets/dcb-look.js (the switch and the page list PAGES), assets/dcb-violet.css (every rule starts with html.vio, one block per page), assets/dcb-violet.js (places the friends; Piper's old wide pictures become the slim one).
+- Each page has its own layout on purpose: Pricing is one open sheet in two columns; Free Trial has the form as a tall column on the right; Calculator is a worksheet with the total beside it; Help has a topic list on the left; Contact lists the ways to reach us on the right; Templates is a reading list beside the preview.
+- Friends: Penny on Pricing and Calculator, Dot and Rosie on Free Trial, Rosie on Templates, Piper on Help, Contact and the Piper packs.
+- To add a page: add its name to PAGES, add its block to dcb-violet.css, raise V in dcb-look.js and the ?v= of dcb-look.js on the page.
+- Go live after a yes: set LIVE to true in dcb-look.js and raise its ?v= on the pages.
+- Still to do: story, community, account, status, privacy, terms, cake-deposit-policy, 404, sms-consent, leave-list, beta-board. Pictures inside the Help guides still show the old look; retake them after Orders is redone.
+
 # The first try (REJECTED by the owner, Dec 23; switched off)
 
 ## Next version: /looks (Dec 23)

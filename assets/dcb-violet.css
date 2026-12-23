@@ -1,0 +1,154 @@
+/* Violet and Timeless: the look of /home-next on the public pages (owner, Dec 23, 2026). Loaded only by dcb-look.js; every rule starts with html.vio.
+   White page, thin lines instead of boxes, titles on the left, violet for the button and the open item, the friends' four soft colors in small spots.
+   data-p on <html> is the page name: each page has its own layout below. */
+html.vio{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--panel:#fff;--card:#fff;--bg:#fff;--rose:#6d4bb5;--rose-ink:#5f3fa6;--rose-soft:#f2effa;--pink:#6d4bb5;--max:1240px;
+--pk:#fbd3e0;--pkd:#a23c62;--lv:#e2d6fa;--lvd:#6345a6;--mt:#c8eedf;--mtd:#1f6e55;--yl:#fce9ab;--yld:#7c5700;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif}
+html.vio body{background:#fff!important;color:var(--ink);font:400 18px/1.55 var(--r)!important;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+html.vio body::before,html.vio body::after{content:none!important;display:none!important}
+html.vio :is(button,input,select,textarea){font-family:var(--r)!important}
+html.vio :is(h1,h2,h3){font-family:var(--d)!important;font-weight:500!important;letter-spacing:-.02em!important;line-height:1.1!important;color:var(--ink)!important;text-wrap:balance}
+html.vio main :is(h1){font-size:clamp(38px,5vw,60px)!important}
+html.vio main h2{font-size:clamp(30px,3.3vw,42px)!important}
+html.vio :focus-visible{outline:3px solid #3b74e0!important;outline-offset:3px}
+html.vio main :is(p,li,summary,label,td,th) a:not(.btn){color:var(--rose-ink);font-weight:600;text-underline-offset:3px}
+html.vio .btn{border-radius:6px!important;font:600 17px/1.2 var(--r)!important;min-height:46px!important;padding:11px 20px!important;border:1px solid #d5cee0!important;background:#fff!important;color:var(--ink)!important;box-shadow:none!important}
+html.vio .btn:hover{border-color:var(--rose)!important}
+html.vio .btn.primary{background:var(--rose)!important;border-color:var(--rose)!important;color:#fff!important}
+html.vio .btn.primary:hover{background:#5b3f98!important}
+html.vio .card{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html.vio :is(main,.wrap) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border:1px solid #cfc8da!important;border-radius:6px!important;background-color:#fff!important;font-size:17px!important;color:var(--ink)!important;min-height:48px}
+html.vio :is(input[type=checkbox],input[type=radio]){accent-color:var(--rose)}
+/* friends: picture sizes times --k */
+html.vio .pals{--k:.36;display:flex;align-items:flex-end;gap:34px}html.vio :is(.pals img,img.pal){width:calc(var(--w)*var(--k,.24)*1px)!important;height:auto!important;max-width:none;flex:none;border:0!important;border-radius:0!important;background:none!important;object-fit:contain}
+html.vio [data-k=piperslim]{--w:219}html.vio [data-k=dot]{--w:158}html.vio [data-k=rosie]{--w:248}html.vio [data-k=penny]{--w:320}
+
+/* ---------- header, phone menu, footer ---------- */
+html.vio .site-head{background:#fff!important;border-bottom:1px solid transparent!important;box-shadow:none!important}
+html.vio .site-head::before,html.vio .site-head::after{display:none!important}
+html.vio .head-in{height:80px;padding:0 20px;gap:16px}
+html.vio .brand,html.vio .brand .bn{font-family:var(--d)!important;font-weight:500!important;letter-spacing:-.01em;color:var(--ink)!important}
+html.vio .site-head .brand{gap:11px;font-size:23px!important}html.vio .site-head .brand .bn{font-size:23px!important}html.vio .brand .bn span{color:inherit!important}html.vio .brand .tag{display:none!important}
+html.vio .site-head .brand img{width:50px!important;height:50px!important}
+html.vio .site-nav{gap:6px}html.vio .site-nav a:not(.btn){font:400 17px var(--r)!important;color:var(--ink)!important;background:none!important;padding:8px 10px;border-radius:0}
+html.vio .site-nav a:not(.btn):hover{color:var(--rose-ink)!important}html.vio .site-nav a[aria-current=page]{color:var(--rose-ink)!important;font-weight:600!important}
+html.vio .site-nav .btn.sm{min-height:42px!important;padding:9px 16px!important;font-size:16.5px!important}
+html.vio .site-head :is(.pph-btn,.dockd){background:none!important;border:1px solid #d5cee0!important;border-radius:6px!important;box-shadow:none!important;color:var(--ink)!important;font:600 16px var(--r)!important;min-height:42px}
+html.vio .menu summary{border:0;background:none;width:46px;height:46px}html.vio .menu-panel{background:#fff!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:0 30px 60px -24px #221d2966!important}
+html.vio .menu-panel a{font:400 18px var(--r)!important;color:var(--ink)!important;border-radius:6px!important}html.vio .menu-panel a:is(:hover,[aria-current]){background:var(--rose-soft)!important;color:var(--rose-ink)!important}
+html.vio .menu-panel a.mpbeta{background:var(--rose)!important;color:#fff!important;font-weight:600!important}
+html.vio .site-foot{background:#fff!important;border-top:1px solid var(--line)!important;margin-top:0!important}
+html.vio .foot-in{padding:44px 20px 50px;font-size:16.5px!important;color:var(--muted);gap:12px 26px}html.vio .foot-in :is(a,span){font-size:16.5px}html.vio .foot-in .brand{font-size:23px!important}html.vio .foot-in nav{flex-basis:100%;gap:8px 26px}html.vio .foot-in .addr{font-size:15.5px!important;opacity:1!important}html.vio .foot-in .end{margin-left:0}
+html.vio .foot-in a:hover{color:var(--rose-ink)}
+
+/* ---------- Pricing: one open sheet, two columns, no boxes ---------- */
+html.vio .pr{max-width:1240px;padding:52px 20px 100px}
+html.vio .phero{max-width:none;margin:0;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:60px;align-items:end}
+html.vio .phero .kick{display:none}html.vio .phero h1{max-width:13em;margin:0;grid-column:1/-1}html.vio .phero .lede{margin:20px 0 0;font-size:19.5px;max-width:35em;grid-column:1/-1}
+html.vio .bill{justify-self:start;margin:30px 0 34px;padding:0;border:0;border-radius:0;gap:28px;background:none}
+html.vio .bill button{padding:0 0 8px;border-radius:0;font-size:18px;font-weight:400;color:var(--muted);background:none!important;border-bottom:2px solid transparent!important}html.vio .bill button.on{color:var(--rose-ink)!important;font-weight:600;border-color:var(--rose)!important}html.vio .bill .save,html.vio .bill button.on .save{color:var(--mtd);background:var(--mt);border-radius:6px;padding:2px 9px;font-weight:600;font-size:16px}
+html.vio .phero .pals{margin:0 26px -1px 0;position:relative;z-index:1}
+html.vio .plans{margin-top:0!important;gap:0;max-width:none!important}
+html.vio .plan{border:0!important;border-top:4px solid var(--pk)!important;border-radius:0!important;box-shadow:none!important;padding:34px 0 44px;background:none!important}html.vio .plan[data-plan=business]{border-top-color:var(--lv)!important}
+html.vio .plan h3{font-size:30px!important}html.vio .ptag{position:static;order:-1;align-self:flex-start;background:var(--pk);color:var(--pkd);border-radius:6px;font-size:15.5px;font-weight:600;padding:2px 10px;margin:-14px 0 12px}
+html.vio .for{font-size:18px;min-height:0}html.vio .price b{font:500 58px/1.1 var(--d)!important}html.vio .price span{font-size:18px}html.vio .bnote{font-size:16.5px;margin-bottom:20px}
+html.vio .plan .btn{align-self:flex-start;min-width:210px}html.vio .plan h4.pg{font:500 21px var(--d)!important;color:var(--ink)!important;border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
+html.vio .plan li,html.vio .cmp td{font-size:17.5px}html.vio .plan li svg,html.vio .cmp td svg{color:var(--rose)}
+html.vio .zero{gap:0;margin:0 0 110px;border-block:1px solid var(--line)}html.vio .zero div{border:0!important;border-radius:0;background:none;padding:22px 26px 22px 0;gap:18px}html.vio .zero b{font:500 40px var(--d)!important;color:var(--ink)!important;min-width:0}html.vio .zero span{font-size:17px}
+html.vio .cmp{margin:0 0 120px}html.vio .cmp h2{text-align:left;margin-bottom:24px}html.vio .tw{border:0;border-radius:0;background:none}
+html.vio .cmp :is(th,td){padding:13px 14px;border-color:var(--line)}html.vio .cmp tbody th{padding-left:0;font-size:17.5px;font-weight:400}html.vio .cmp thead th{font:500 22px/1.2 var(--d)!important;color:var(--ink)!important}html.vio .cmp thead small{font:400 16px var(--r)!important}html.vio .cmp thead th.hl,html.vio .cmp td:nth-child(2){background:#faf8fe}
+html.vio .aipacks{border:0;border-radius:0;background:none;padding:0;margin:0 0 120px;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px}
+html.vio .aipacks .pals{grid-row:1;align-self:end;margin-bottom:-1px}html.vio .aipacks h2{align-self:end;margin:0 0 22px}html.vio .aipacks>p{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px;max-width:none;margin:0 0 26px}html.vio .aipacks>p{color:var(--muted);font-size:18px}
+html.vio .apg{grid-column:1/-1;max-width:none;margin:0;gap:0}html.vio .apg>div{border:0;border-radius:0;border-top:4px solid var(--pk);background:none;padding:18px 26px 6px 0}html.vio .apg>div:nth-child(2){border-color:var(--mt)}html.vio .apg>div:nth-child(3){border-color:var(--yl)}html.vio .apg b{font:500 22px var(--d)!important}html.vio .apg em{font:500 40px/1.2 var(--d)!important;color:var(--ink)!important}html.vio .apg span{font-size:17px}
+html.vio .faq{border:0;border-radius:0;background:none;padding:0;margin:0}html.vio .faq .wrap{max-width:none;padding:0;gap:20px 80px}html.vio .faq details{border-color:var(--line);border-bottom:0;border-top:1px solid var(--line);padding:18px 0}html.vio .faq details:last-child{border-bottom:1px solid var(--line)}html.vio .faq summary{font:600 19.5px var(--r)!important;color:var(--ink)}html.vio .faq p{color:var(--muted);font-size:18px}
+@media(min-width:900px){html.vio .plan+.plan{padding-left:60px;border-left:1px solid var(--line)!important}html.vio .plan:first-child{padding-right:60px}html.vio .faq .wrap{grid-template-columns:330px 1fr}}
+@media(max-width:760px){html.vio .head-in{height:66px;padding:0 18px;gap:8px}html.vio .site-head .brand,html.vio .site-head .brand .bn{font-size:19px!important}html.vio .site-head .brand img{width:46px!important;height:46px!important}
+html.vio .pr{padding:28px 18px 70px}html.vio .phero{column-gap:10px}html.vio .bill{gap:18px;margin:24px 0 26px}html.vio .phero .pals{--k:.24;margin-right:0}html.vio .zero{margin-bottom:76px}html.vio .zero div+div{border-top:1px solid var(--line)!important}html.vio .cmp,html.vio .aipacks{margin-bottom:80px}html.vio .cmp thead th{font-size:18px!important}html.vio .cmp :is(th,td){padding:12px 6px}html.vio .apg>div{margin-bottom:18px}html.vio .pals{--k:.28}html.vio .foot-in{padding:34px 18px 40px}}
+
+html.vio *{font-variant-numeric:lining-nums!important}
+
+/* ---------- Free trial: the form is a tall column on the right that starts at the top, cake under the words ---------- */
+html.vio[data-p=beta] .bwrap{max-width:1240px;padding:56px 20px 100px}
+html.vio .bhero h1{max-width:9em;margin:0}html.vio .bhero .pill{background:var(--mt);color:var(--mtd);border:0;border-radius:6px;font-size:16.5px;margin-bottom:18px}html.vio .bhero .lede{font-size:19.5px}
+html.vio .bimg{border-radius:8px;box-shadow:none}
+html.vio .bform{padding:0!important;position:relative}html.vio .bform h2{font-size:34px!important}html.vio .bform .sub{font-size:18px}
+html.vio .fgrid label{font-size:17px}html.vio .fgrid label i{font-size:16px}html.vio .bform .note{font-size:16px;color:var(--muted)}html.vio .send .btn{min-height:52px!important;padding:0 28px!important}
+html.vio .bform .pals{--k:.3;border-bottom:4px solid var(--mt);margin-bottom:28px;padding-left:10px;gap:22px}html.vio .bform .pals img{margin-bottom:-1px}
+html.vio .bexp{padding:0!important}html.vio .bexp h2{margin-bottom:26px}html.vio .exgrid{display:grid;gap:0!important;grid-template-columns:1fr!important}html.vio .exgrid>div{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:20px 0!important}html.vio .exgrid b{font:600 19.5px var(--r)!important;color:var(--ink)!important}html.vio .exgrid p{font-size:18px;color:var(--muted)}
+@media(min-width:960px){html.vio[data-p=beta] .bwrap{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:90px;align-items:start}html.vio .bwrap>*{grid-column:1}html.vio .bhero:not([hidden]){display:block}html.vio .bimg{margin-top:36px}html.vio .bform{grid-column:2;grid-row:1/span 6;margin:0!important}html.vio .bexp{margin-top:70px!important}html.vio .exgrid>div{display:grid;grid-template-columns:230px 1fr;gap:24px}html.vio .bwrap>.welcome{grid-column:1/-1}}
+
+/* ---------- Calculator: a worksheet, step names down the left, the total standing beside it ---------- */
+html.vio[data-p=cake-pricing-calculator] .calc{max-width:1240px;padding:52px 20px 60px}
+html.vio .calc .kick{background:var(--yl);color:var(--yld);border-radius:6px;font-size:16.5px}html.vio .calc h1{margin:16px 0 14px}html.vio .calc .lead{font-size:19.5px;max-width:36em;margin-bottom:44px}
+html.vio .cgrid{gap:0 80px}html.vio .calc .box{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:26px 0 24px;margin:0}
+html.vio .calc .box h2{font:500 26px var(--d)!important;margin-bottom:14px}html.vio .calc .box .sub{font-size:17px;margin:-6px 0 14px}html.vio .calc .f{font-size:17px;gap:6px}html.vio .calc .f span{font-size:16px}
+html.vio .seg2{border-color:#cfc8da;border-radius:6px}html.vio .seg2 button{font-size:16.5px;min-height:46px}html.vio .seg2 button.on{background:var(--rose-soft)!important;color:var(--rose-ink)!important}html.vio .seg2 button+button{border-color:#cfc8da}
+html.vio .tier{border-color:var(--line)}html.vio .tier :is(b,.sv,button){font-size:16.5px}html.vio .addt{border:0;background:none;color:var(--rose-ink);text-align:left;padding:12px 0;font-size:17px;border-radius:0}html.vio details.helper summary{font-size:17px;color:var(--rose-ink)}
+html.vio .calc .res{top:100px;border-top:4px solid var(--yl)!important;padding-top:20px!important}html.vio .res .pals{--k:.3;position:absolute;right:4px;top:-4px;transform:translateY(-100%);z-index:1}
+html.vio .res .tot{font:500 60px/1.1 var(--d)!important;color:var(--ink)!important}html.vio .res :is(.per,.kv){font-size:17px;border-color:var(--line)}html.vio .res .note{font-size:16px}html.vio .res .minhit{font-size:16px;border:0;border-radius:6px;background:var(--yl);color:var(--yld)}
+html.vio .cta2{border:0;border-block:1px solid var(--line);border-radius:0;background:none;padding:26px 0;margin-top:40px}html.vio .cta2 p{max-width:42em;font-size:18px}html.vio .calc .more{font-size:17px;text-align:left}
+html.vio .art.card{max-width:1240px;margin:20px auto 90px;padding:0 20px!important;width:100%;box-sizing:border-box}html.vio .art>*{max-width:42em}html.vio .art :is(p,li){font-size:18px;color:var(--ink)}html.vio .art h3{font-size:25px!important;margin-top:34px}
+html.vio .mtot b{font-family:var(--d)!important;font-weight:500;color:var(--ink)}html.vio .mtot small{font-size:16px;color:var(--rose-ink)}
+
+/* ---------- Contact: phone, text and email read as big lines on the left, the form beside them ---------- */
+html.vio[data-p=contact] .wrap.contact{max-width:1240px;padding:52px 20px 100px;gap:70px 90px}
+html.vio .c-main,html.vio .c-side{padding:0!important}html.vio .c-main h1{max-width:9em;margin:0 0 18px}html.vio .c-main .lead{font-size:19.5px;max-width:34em;margin-bottom:30px}
+html.vio .askfirst{border:0!important;border-block:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:0!important;align-items:center!important;gap:20px!important}html.vio .askfirst img.pal{--k:.33;margin:12px 6px -1px;align-self:flex-end}html.vio .askfirst b{font:500 23px var(--d)!important;color:var(--ink)!important}html.vio .askfirst span{font-size:17px!important;color:var(--muted)!important}
+html.vio .cform{border:0;padding:0;margin-top:36px;gap:18px}html.vio .cform h2{font-size:30px!important}html.vio .cform label{font-size:17px}html.vio .cform .fine{font-size:16px}
+html.vio #cSug{border:0!important;border-left:4px solid var(--pk)!important;border-radius:0!important;background:none!important;padding:4px 0 4px 18px!important}html.vio #cSug :is(b){font-family:var(--d)!important;font-weight:500!important;color:var(--ink)!important}html.vio #cSug :is(span,p){font-size:16px!important;color:var(--muted)!important}
+html.vio .c-side h2{font-size:30px!important;margin-bottom:18px}html.vio .ways{gap:0}html.vio .way{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:16px 0;gap:16px}html.vio .way:last-child{border-bottom:1px solid var(--line)!important}
+html.vio .way .wi{border-radius:6px;background:var(--lv);color:var(--lvd)}html.vio .way:nth-child(3n+2) .wi{background:var(--mt);color:var(--mtd)}html.vio .way:nth-child(3n) .wi{background:var(--pk);color:var(--pkd)}html.vio .way.beta .wi{background:none!important}
+html.vio .way b{font:600 18.5px var(--r)!important;color:var(--ink)}html.vio .way span span{font-size:17px}html.vio .c-side .note{font-size:16.5px}
+@media(min-width:861px){html.vio[data-p=contact] .wrap.contact{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}html.vio .c-side{padding-top:14px!important}}
+
+/* ---------- Help: a long search line, topics as a plain index down the left, answers on the right ---------- */
+html.vio .hw{max-width:1240px;padding:36px 20px 100px}html.vio .hh{gap:18px;align-items:flex-end;border-bottom:1px solid var(--line)}html.vio .hh img.pal{--k:.33;margin:0 0 -1px 4px}html.vio .hh h1{font-size:clamp(44px,5.4vw,66px)!important;margin:0 0 12px}html.vio .hh .eyebrow{font:400 17px var(--r)!important;color:var(--muted)}
+html.vio .hsub{font-size:19.5px;margin-top:22px}html.vio .hbar{max-width:760px;margin-top:20px}html.vio .hs{min-height:52px;font-size:18px!important}
+html.vio .hgh{margin-top:56px}html.vio .hgh h2,html.vio .hlt{font-size:30px!important}html.vio .hgh a{font-size:17px;color:var(--rose-ink);font-weight:600}
+html.vio .hgd{gap:0 44px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}html.vio .hgd a{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:14px 0;gap:16px}html.vio .hgd img{width:56px;height:56px;border-radius:6px}html.vio .hgd b{font-size:18px;font-weight:600}html.vio .hgd small{font-size:16px}
+html.vio .htop{gap:0;margin-top:56px}html.vio .ht{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:12px 0;gap:12px}html.vio .ht svg{color:var(--c2,var(--lvd));background:var(--c1,var(--lv));border-radius:6px}html.vio .ht:nth-child(4n+2){--c1:var(--pk);--c2:var(--pkd)}html.vio .ht:nth-child(4n+3){--c1:var(--mt);--c2:var(--mtd)}html.vio .ht:nth-child(4n){--c1:var(--yl);--c2:var(--yld)}
+html.vio .ht b{font-size:17.5px;font-weight:400}html.vio .ht small{font-size:15.5px}html.vio .ht.on b{color:var(--rose-ink);font-weight:600}
+html.vio .hlist{border:0;border-radius:0;background:none}html.vio .hlist .hq{border-color:var(--line)!important;background:none!important}html.vio .hlist .hq:first-child{border-top:1px solid var(--line)!important}html.vio .hlist .hq summary{padding:17px 0;font-size:18.5px}html.vio .hlist .hq summary i{font-size:16px}html.vio .ha{padding:0 0 20px}html.vio .ha p{font-size:18px}
+html.vio .hend{border:0;border-block:1px solid var(--line);border-radius:0;background:none;padding:24px 0;margin-top:70px}html.vio .hend b{font:500 25px var(--d)!important;color:var(--ink)}html.vio .hend span{font-size:17px}
+html.vio .gpick{gap:0 24px}html.vio .gp{border:0!important;border-top:2px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:12px 0}html.vio .gp.on{border-color:var(--rose)!important}html.vio .gp b{font-size:17px}html.vio .gp small{font-size:15.5px}
+html.vio .gsteps{border:0;border-radius:0}html.vio .gs{border-color:var(--line);padding:26px 0}html.vio .gs h3{font-size:24px!important}html.vio .gs h3 .gn{background:var(--lv);color:var(--lvd);border-radius:6px;font:600 16px/28px var(--r)!important;width:28px;height:28px}html.vio .gs p,html.vio .gtop p{font-size:18px}
+@media(min-width:900px){html.vio .avw:not([hidden]){display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:80px;align-items:start}html.vio .avw>:is(.hgh,.hgd){grid-column:1/-1}html.vio .avw>.htop{grid-column:1;grid-row:3/span 3;grid-template-columns:1fr!important}html.vio .avw>:is(.hlt,.tgl,.hlist){grid-column:2}html.vio .hlt{margin-top:56px}}
+
+/* ---------- Templates: the names are a reading list, the preview fills the rest ---------- */
+html.vio .tphead{max-width:1400px;padding:44px 20px 22px}html.vio .tphead h1{font-size:clamp(38px,5vw,60px)!important}html.vio .tphead p{font-size:18.5px;max-width:52em}html.vio .tphead .pkey{font-size:17px!important}html.vio .back{color:var(--rose-ink);font-size:17px}
+html.vio[data-p=site-templates] .wrap{max-width:1400px;padding:0 20px 90px;gap:26px 50px}
+html.vio .list{gap:0!important}html.vio .t{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:16px 8px 16px 16px}html.vio .t b{font:500 21px var(--d)!important}html.vio .t small{font-size:16px}html.vio .t[aria-pressed=true]{box-shadow:inset 4px 0 0 var(--rose)!important}html.vio .t[aria-pressed=true] b{color:var(--rose-ink)}html.vio .sw i{border-radius:50%}
+html.vio .bizt{font:600 15px var(--r)!important;border:0!important;border-radius:6px;background:var(--lv)!important;color:var(--lvd)!important;padding:2px 8px}html.vio .bizt.all{background:var(--mt)!important;color:var(--mtd)!important}
+html.vio .bar b{font:500 28px var(--d)!important}html.vio .seg{border-color:#cfc8da;border-radius:6px!important}html.vio .seg button{font-size:16.5px;min-height:46px;padding:8px 18px}html.vio .seg button[aria-pressed=true]{background:var(--rose-soft)!important;color:var(--rose-ink)!important}html.vio .use{background:var(--rose)!important;border-radius:6px;font-size:17px;min-height:46px;padding:9px 20px}
+html.vio .opts{border:0;border-block:1px solid var(--line);border-radius:0;padding:0}html.vio .opts summary small{font-size:16px}html.vio .og label{font-size:16px}html.vio .frame{border-radius:8px}html.vio .note{font-size:16.5px}html.vio .mi{border:0;border-radius:0;padding:0}html.vio .mi small{font-size:16.5px}html.vio .pick button{border-radius:6px;border-color:#cfc8da}
+@media(min-width:980px){html.vio[data-p=site-templates] .wrap{grid-template-columns:320px 1fr}html.vio :is(.list,.stage){top:96px}}
+@media(max-width:760px){html.vio[data-p=beta] .bwrap,html.vio[data-p=cake-pricing-calculator] .calc,html.vio[data-p=contact] .wrap.contact{padding:28px 18px 70px}html.vio .hw{padding:18px 18px 70px}html.vio .tphead{padding:28px 18px 18px}html.vio[data-p=site-templates] .wrap{padding:0 18px 60px}html.vio .bform{margin-top:36px!important}html.vio .bexp{margin-top:50px!important}html.vio .calc .res{margin-top:70px}html.vio .res .pals{--k:.24}html.vio .art.card{padding:0 18px!important}html.vio .askfirst{flex-wrap:wrap}html.vio .askfirst .btn{margin:0 0 18px}html.vio .htop{column-gap:20px}html.vio .hgh{margin-top:40px}}
+
+/* ---------- details, all pages ---------- */
+html.vio.vio.vio.vio.vio *{font-variant-numeric:lining-nums!important}
+html.vio body>main.band{padding:0}
+html.vio ::placeholder{color:#746d7e!important;opacity:1}
+html.vio .site-head .ffx-hop,html.vio .pph img.ffx-hop{content:url(/assets/friends/3d/piperslim_rest.webp?v=3);object-fit:cover!important;object-position:50% 34%;background:var(--rose-soft)!important;border-radius:6px!important;border:0!important}
+html.vio .pr .end{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:44px 0 0!important;margin-top:90px!important;text-align:left!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 30px}html.vio .pr .end>*{margin:0!important;text-align:left}html.vio .pr .end p{color:var(--muted);font-size:19px}html.vio .pr .end div{grid-column:2;grid-row:1/span 2;justify-content:flex-start}
+html.vio .bform .send{justify-content:flex-start!important}html.vio .bform .send .btn{margin:0!important}
+html.vio .seg button[aria-pressed=false]{color:var(--ink)!important;background:#fff!important;font-weight:400!important}
+html.vio .hgh a{white-space:nowrap}html.vio .hh .eyebrow{letter-spacing:0!important}
+html.vio .gbk{font-size:17px;color:var(--rose-ink)}html.vio .tgl a{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:12px 0}html.vio .tgl svg{color:var(--rose)}html.vio .tgl b{font-size:17.5px}html.vio .tgl small{font-size:15.5px}
+html.vio .tier{grid-template-columns:92px minmax(0,1fr) auto auto}html.vio .r2{align-items:end;gap:12px 20px}
+html.vio[data-p=site-templates] :is(.head-in,.foot-in){max-width:1400px}
+html.vio .tphead{position:relative;border-bottom:0}html.vio .tphead .pals{--k:.36;position:absolute;right:20px;bottom:-1px}html.vio .tphead::after{content:"";order:9;flex-basis:100%;border-bottom:1px solid var(--line);margin:18px 0 0}html.vio .tphead{padding-bottom:0;margin-bottom:28px}html.vio .tphead p{max-width:46em}
+/* the signed-in side menu on Templates */
+html.vio .dcbnav{background:#fff;border-color:var(--line);font:400 16px/1.45 var(--r)}html.vio .dcbnav .navstudio{background:var(--rose);border-radius:6px}html.vio .dcbnav .navsec{text-transform:none;letter-spacing:0;font-size:15px;color:var(--muted)}html.vio .dcbnav .navbtn{color:var(--ink);font-weight:400;border-radius:6px}html.vio .dcbnav .navbtn:hover{background:var(--bg2,#faf8fc)}html.vio .dcbnav .navbtn.on{background:var(--rose-soft);color:var(--rose-ink);font-weight:600}html.vio .dcbnav .navfoot :is(a,span){color:var(--muted);font-size:15px}html.vio .dcbnav-btn{border-color:#d5cee0;border-radius:6px;color:var(--ink);font:600 16px var(--r)}
+@media(min-width:960px) and (min-height:960px){html.vio .bform{position:sticky;top:100px}}
+@media(max-width:760px){html.vio .askfirst{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 16px!important;padding-top:20px!important}html.vio .askfirst img.pal{margin:0 0 -1px 4px;grid-row:1/span 2;align-self:end}html.vio .askfirst .btn{justify-self:start;margin:14px 0 22px}
+html.vio .hgh h2,html.vio .hlt{font-size:26px!important}html.vio .pr .end{display:block}html.vio .pr .end div{margin-top:20px!important}
+html.vio .tphead h1{max-width:6em}html.vio .tphead .pals{--k:.24;position:static;margin:0 6px 0 auto}html.vio .tphead::after{order:0;margin:0 0 6px}html.vio .tphead{align-items:flex-end;margin-bottom:22px}html.vio .tphead :is(p){order:1}html.vio .tphead .back{order:1}}
+@media(min-width:761px){html.vio .tphead h1{flex-basis:100%}}
+@media(max-width:760px){html.vio .tier{grid-template-columns:86px minmax(0,1fr) auto auto;gap:7px}html.vio .tier select{padding:6px 2px 6px 8px!important}html.vio .tier :is(b,.sv,button){font-size:16px}html.vio .hgh h2{font-size:23px!important;white-space:nowrap}html.vio .hgh a{font-size:16.5px}}
+@media(min-width:761px) and (max-width:1100px){html.vio .tphead p{max-width:calc(100% - 140px)}}
+html.vio .foot-in *{font-size:max(1em,15.5px)}html.vio .foot-in .end{font-size:16px!important}html.vio .art .copybox{border-radius:6px;border-color:var(--line);background:#faf8fc}html.vio .art .copybox b{font-size:16px;color:var(--rose-ink)}html.vio .rst{font-size:16px;border-radius:6px}html.vio #copied{font-size:16px;color:var(--mtd)}html.vio .art .tip{border:0;border-left:4px solid var(--mt);border-radius:0;background:none}
+/* Ask Piper window */
+html.vio .pph-back{background:#221d2955}html.vio .pph{border-color:var(--line);border-radius:10px;font:400 16.5px/1.5 var(--r);color:var(--ink)}html.vio .pph :is(button,input,textarea){font-family:var(--r)!important}html.vio .pph-h{background:#fff;border-color:var(--line)}html.vio .pph-h b{font:500 21px var(--d);color:var(--ink)}html.vio .pph-h span{font-size:15.5px;color:var(--muted)}html.vio .pph-m.p{background:var(--rose-soft);border:0}html.vio .pph-m.u{background:var(--rose)}html.vio .pph-m a{color:var(--rose-ink)}html.vio .pph :is(.pph-x,.pph-sug button,.pph-say){border-color:#d5cee0!important;border-radius:6px!important;background:#fff!important;color:var(--ink)!important;font-size:16px}html.vio .pph form :is(input,textarea){border-color:#cfc8da!important;box-shadow:none!important}html.vio .pph form button[type=submit]{background:var(--rose)!important;border-color:var(--rose)!important;color:#fff!important}html.vio .pph-hi{font:600 15.5px/1.2 var(--r)!important;color:var(--ink)!important;border-color:#d5cee0!important;box-shadow:none!important;border-radius:6px!important}
+html.vio .tphead .back{order:-1;flex-basis:100%;margin:0 0 4px}
+html.vio .menu-panel svg{color:var(--rose)!important}html.vio .menu-panel .mp-sec{letter-spacing:0!important;text-transform:none!important;font:600 16px var(--r)!important;color:var(--muted)!important}
+html.vio .pph .pph-row{border-color:#cfc8da!important}html.vio .pph .pph-row :is(.pph-cam,.pph-mic){color:var(--rose)!important;border-color:var(--line)!important}html.vio .pph a,html.vio .pph .pph-f a{color:var(--rose-ink)!important}
+@media(max-width:760px){html.vio .pr,html.vio[data-p=beta] .bwrap,html.vio[data-p=cake-pricing-calculator] .calc,html.vio[data-p=contact] .wrap.contact,html.vio .tphead{padding-top:42px}}
