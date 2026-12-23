@@ -49,7 +49,7 @@
 
 /* ---------- page, sections, side column ---------- */
 #ov #main{padding:30px 40px 60px!important}
-#ov #main>.wrap,#ov #main>.wrap:not(.rfpage),#ov #main>.cloudchip:has(+.wrap){max-width:1180px!important;margin-left:0!important;margin-right:auto!important;padding-top:0!important}
+#ov #main>.wrap,#ov #main>.wrap:not(.rfpage),#ov #main>.cloudchip:has(+.wrap){max-width:1660px!important;margin-left:0!important;margin-right:auto!important;padding-top:0!important}
 #ov #side{border-left:1px solid var(--line)!important;padding:30px 28px 40px!important}
 #ov :is(#main,#side) .card:not(.doc *){background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:18px 0 20px!important;margin:0 0 6px!important}
 #ov #side>.card:first-child{border-top:0!important;padding-top:0!important}
@@ -100,6 +100,15 @@
 #ov .dol{list-style:none;margin:8px 0 0;padding:0}#ov .dol>li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}#ov .dol>li>button:not(.linkbtn){flex:1;display:flex;align-items:center;gap:12px;border:0;background:none;padding:9px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}#ov .dol>li>button:hover>span{color:var(--rose-ink)}
 
 /* ---------- Today ---------- */
+/* Your Website keeps its Live Preview beside the settings while it is showing. */
+@media(min-width:901px){#ov.wsp body.noside .app{grid-template-columns:216px minmax(400px,1fr) minmax(400px,42%)}}
+/* What used to be the right side column (owner, Dec 23): numbers and tools at the top (.sdtop), help notes at the bottom (.sdlow), the email preview beside its editor (.sdprev). */
+#ov .sdin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 44px;align-items:start}#ov .sdtop{margin:8px 0 14px}#ov .sdlow{margin-top:34px;border-top:1px solid var(--line);padding-top:16px}#ov #main .sdlow>.card{border:0!important;padding:0 0 16px!important;margin:0!important}#ov #main .sdlow>.card h3{font:600 17px/1.35 var(--rd)!important;letter-spacing:0!important;margin:0 0 3px}#ov #main .sdlow .big{font-size:21px!important}#ov .sdlow>.note{margin:0;grid-column:1/-1}
+#ov #main .sdtop>.card:only-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 44px}#ov #main .sdtop>.card:only-child>:not(.kv){grid-column:1/-1}
+#ov #main .sfhero h1{color:#fff!important}
+/* Same spots on every computer page: the main button at the right edge, tabs packed to the left. */
+@media(min-width:701px){#ov #main .cardhead>div:not(:first-child):not(:has(input:not([type=file]),select)){flex:0 0 auto}#ov#ov #main .mtabs[aria-label="Menu Box"]{justify-content:flex-start;gap:2px 16px!important}#ov#ov #main .mtabs[aria-label="Menu Box"] button{font-size:16px!important}}
+@media(min-width:1100px){#ov #main>.wrap:has(>.sdprev){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,44%);column-gap:44px;align-items:start;align-content:start}#ov #main>.wrap:has(>.sdprev)>*{grid-column:1}#ov #main>.wrap:has(>.sdprev)>.mtabw{grid-column:1/-1}#ov .sdprev{display:block;grid-column:2!important;grid-row:2/span 40;position:sticky;top:0}}
 /* Today on a computer (owner picked Big Month, Dec 23): the full width, the month with names on the left, what goes out and Needs You on the right. Phones keep the small month (.mcs). */
 #ov #main>.wrap.tdn{max-width:1660px!important}#ov .tdg{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,440px);gap:26px 44px;margin-top:22px;align-items:start}
 #ov .tdg>.fig{grid-column:1/-1}#ov .tda,#ov .tdb,#ov .tdh{display:flex;flex-direction:column;gap:30px;min-width:0}#ov .mcs{display:none}#ov #main .mcb .cday{min-height:98px}
@@ -197,7 +206,7 @@
 
 @media(min-width:1241px) and (max-width:1560px){#ov .tdg{column-gap:32px}#ov .tdo .tlo{grid-template-columns:62px 1fr;gap:2px 14px}#ov .tdo .tlo .oph{width:62px;height:76px;grid-row:1/3;grid-column:1}#ov .tdo .tlo time{grid-column:2;grid-row:1;align-self:end}#ov .tdo .tlt{grid-column:2;grid-row:2;align-self:start}#ov #main .mcb .cday{padding:6px 5px!important}#ov #main .mcb .cchip{padding:2px 5px!important}}
 @media(max-width:1240px){#ov .clg{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "s" "l"}#ov .cls{margin-top:28px}#ov .oo{grid-template-columns:minmax(0,1fr) 300px;gap:30px}#ov .oo figure{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start}#ov .oo figure .ovpic{flex:0 0 270px}#ov .oo figure .th{margin:0;flex:1}#ov .ovnop{height:110px}#ov .tdg{display:flex;flex-direction:column;align-items:stretch;gap:28px}#ov .tda,#ov .tdb{display:contents}#ov .tdo{order:1}#ov .tdh{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 36px;align-items:start}#ov .tdp{order:3}#ov .tdm{order:4}#ov .tlo{grid-template-columns:80px 56px 1fr;gap:12px}#ov .tlo .oph{width:56px;height:68px}#ov .orw{grid-template-columns:110px 46px minmax(0,1fr) 62px 160px 90px;gap:14px}}
-@media(max-width:1150px){#ov .app{grid-template-columns:200px minmax(0,1fr)}}
+@media(max-width:1150px){#ov .app{grid-template-columns:190px minmax(0,1fr) 262px}#ov body.noside .app{grid-template-columns:200px minmax(0,1fr)}#ov body:not(.noside) #main{padding-left:24px!important;padding-right:24px!important}}
 /* ---------- phones and small tablets ---------- */
 @media(max-width:900px){
  #ov body{font-size:17px}
@@ -234,6 +243,7 @@
  #ov #main .tdln .rowi.tlo{width:100%;padding:8px 0!important;border:0!important;border-top:1px solid var(--line)!important;align-items:center}#ov #main .tdln .rows>:first-child.rowi{border-top:0!important}#ov #main .tdln .rows{border:0}#ov .tdx .tlt small :is(.note,.lateTx,span){font-size:inherit!important}#ov .tdx .lateTx{color:var(--due)!important;font-weight:600}
  #ov #main .tdln .hrow{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0;border:0;border-top:1px solid var(--line)}#ov #main .tdln .hrow:first-child{border-top:0}#ov #main .tdln .hrow>.rowi{flex:1;min-width:0;border:0!important}#ov #main .tdln .hacts{padding:0;flex:none}
  #ov #main .tdln .hrow:has(.hacts>*+*){flex-wrap:wrap;gap:0}#ov #main .tdln .hrow:has(.hacts>*+*)>.rowi{flex:1 0 100%}#ov #main .tdln .hrow:has(.hacts>*+*)>.hacts{flex:1 0 100%;justify-content:flex-start;padding:0 0 10px 60px}#ov .tdx .two .tla{justify-content:flex-start}#ov #main .tdln .aftc .hrow>.hacts{padding-left:0!important}#ov #main .tdln .hrow>.rowi:not(.tlo){padding:8px 0 4px!important}
+ #ov .sdlow{margin-top:26px;padding-top:0}#ov .sdlow>.tdln:last-child{border-bottom:0}#ov .sdlow .big{font-size:21px!important}#ov .sdlow .tdln .kv{padding:7px 0}
  #ov .tdpr>.tdln{border-top:1px solid var(--line)}#ov #main .tdx .fqcard{border-top:0!important;padding:0!important;margin:0!important}
  #ov .mg>button{font-size:17px;padding:10px 0 13px}#ov .mg i{bottom:4px}
  #ov .trow .tb b{font-size:17px}#ov .tdl .trow,#ov .trow{flex-wrap:nowrap}#ov .trow .tdue{width:auto;margin-left:0;padding-left:0;white-space:nowrap}#ov .otodo{display:grid!important;grid-template-columns:1fr auto}#ov .otodo #todoText{grid-column:1/-1}
@@ -329,3 +339,5 @@
 #ov#ov #main .ctop svg{flex:none!important}#ov#ov #main .cav.big{flex:none!important;font-size:18px!important}
 @media(max-width:700px){#ov#ov #main .ctop{flex-wrap:wrap!important;row-gap:10px!important}#ov#ov #main .ctop .back{flex:1 0 100%!important;text-align:left!important}#ov#ov #main .ctop .sp{display:none!important}}
 #ov#ov #dialog .dbody:is(:has(>.doc),:has(>.cakecard)){background:#f4f3f6!important}
+/* Small laptops and iPads sideways: order form boxes go two to a row so dates are never cut. */
+@media(min-width:901px) and (max-width:1060px){#ov#ov #main .ogrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
