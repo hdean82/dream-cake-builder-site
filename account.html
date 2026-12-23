@@ -39,7 +39,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 #fbWho{display:block}#fbWho:empty{display:none}.fbadge{display:inline-block;margin:3px 0;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 9px;background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a;width:max-content}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=3">
-<script src="/assets/dcb-look.js?v=3"></script>
+<script src="/assets/dcb-look.js?v=8"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
@@ -60,8 +60,9 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
  </div>
 </header>
 
-<main class="band"><div class="acc" id="accWrap"><div class="card" id="app"><p class="muted">Loading…</p></div></div></main>
+<main class="band"><div class="acc" id="accWrap"><div class="card" id="app"><p class="muted">Loading…</p></div><figure class="accf" style="display:none"><img src="/assets/home-next/peony-real.webp" alt="A real five tier white wedding cake with a cascade of peonies" width="500" height="680"><figcaption>A real cake by Heather, who built Dream Cake Builder.</figcaption></figure></div></main>
 
+<aside class="palrow" style="display:none"><img class="pal piperslim" data-k="piperslim" src="/assets/friends/3d/piperslim_rest.webp?v=3" alt="Piper, a pink piping bag" width="219" height="390"><div><b>Need a Hand?</b><p>Ask Piper, our AI helper, about signing in or where a setting lives.</p></div><button type="button" class="btn" data-askp>Ask Piper</button></aside>
 <footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
@@ -73,7 +74,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
-<script src="assets/dcb-billing.js?v=18" defer></script>
+<script src="assets/dcb-billing.js?v=19" defer></script>
 <script src="assets/dcb-site.js?v=m193" defer></script>
 <script>
 {
@@ -85,7 +86,7 @@ const next=()=>{const n=new URLSearchParams(location.search).get('next')||'';ret
 
 function signedOut(){
  app.innerHTML=`<span class="eyebrow">Your Account</span><h1>${mode==='reset'?'Reset Your Password':'Sign In'}</h1>
- <p class="lead">${mode==='code'?'We’ll email you a one-time code. No password needed.':mode==='reset'?'Enter your email and we’ll send a link to set a new password.':'Use the same account as the Dream Cake Builder Studio.'}</p>${/[?&]idle=1/.test(location.search)?'<p class="msg" style="display:block">You were signed out because this device sat idle. Sign in again to pick up where you left off.</p>':''}
+ <p class="lead">${mode==='code'?'We’ll email you a one-time code. No password needed.':mode==='reset'?'Enter your email and we’ll send a link to set a new password.':'Your orders, quotes and calendar are right where you left them.'}</p>${/[?&]idle=1/.test(location.search)?'<p class="msg" style="display:block">You were signed out because this device sat idle. Sign in again to pick up where you left off.</p>':''}
  <form id="af" novalidate>
   <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" required></div>
   ${mode==='password'?`<div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" autocomplete="current-password" required></div>`:''}
@@ -112,7 +113,7 @@ async function signedIn(s,st){
  $('accWrap').classList.add('wide2');
  app.innerHTML=`<span class="eyebrow">Your account</span><h1>Account Settings</h1><div class="who"><span class="avatar">${esc((name||email)[0].toUpperCase())}</span><span><b>${esc(name||email)}</b><span id="fbWho"></span><span class="muted" style="font-size:13px">${esc(name?email:'Signed in on this device')}</span></span></div>
  <div class="access" id="acc"><div><span>Checking your access…</span></div></div>
- <div class="go"><a class="btn primary" href="/studio">Open The Studio</a><a class="btn" data-team href="/shop#calendar">Open Orders</a></div>
+ <div class="go"><a class="btn primary" href="/shop#today">Open Orders</a>${/(?:^|; )dcb_team_ui=/.test(document.cookie)||/@dreamcakebuilder\.com$/i.test(email)?'<a class="btn" href="/studio">Open the Studio</a>':''}</div>
  <button class="btn wide" data-out style="margin-top:10px">Sign Out</button>`;
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
  <div class="card" id="billingPanel" hidden></div>
@@ -132,7 +133,7 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit" style="color:#b3261e;border-color:#e3b4b0">Delete Everything</button></div><p class="msg" data-msg hidden></p></form></details>`;
  document.getElementById('accMore')?.remove();app.after(more);
  try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="/staff">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
- try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Studio</span><b>${a&&a.premium?'Full Access':'Comes With Both Plans'}</b></div><div data-team><span>Orders</span><b>${a&&a.orders?'Included':'Comes with Studio + Orders'}</b></div>`}
+ try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Orders</span><b>${a&&a.orders?'Included':'Comes With the Orders Plan'}</b></div><div><span>Cake Design Studio</span><b>Coming Soon</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }
 const fsay=(f,t,ok)=>{const m=f.querySelector('[data-msg]');m.className='msg'+(ok?' ok':'');m.textContent=t;m.hidden=!t};
@@ -210,5 +211,6 @@ window.addEventListener('hashchange',async()=>{if(!/access_token=|error_descript
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
 <script src="/assets/dcb-phone.js?v=1" defer></script>
+<script src="/assets/dcb-friends.js?v=1" defer></script>
 </body>
 </html>

@@ -74,7 +74,7 @@
 .gate{text-align:center;padding:10px 0}
 .thanks{text-align:center;padding:16px 0}
 </style>
-<script src="/assets/dcb-look.js?v=3"></script>
+<script src="/assets/dcb-look.js?v=8"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
@@ -99,7 +99,8 @@
 <section class="band"><div class="wrap">
 <div class="card sy" style="padding:26px 28px">
  <h1>Share Your Story</h1>
- <p class="lead">Using Dream Cake Builder for your cakes? Tell us how it's going and show us a cake. With your OK, we may feature you on our home page, next to your real cake and its Studio design.</p>
+ <p class="lead">Using Dream Cake Builder for your cakes? Tell us how it's going and show us a cake. With your OK, we may feature you and your cake on our home page.</p>
+ <figure class="syf" style="display:none"><img src="/assets/home/sms/heather-frosting.webp" alt="Heather frosting a cake in her workspace" width="800" height="1067"><figcaption>Heather started Dream Cake Builder for her own cake orders. Now we&rsquo;d like to hear about yours.</figcaption></figure>
  <div id="gate" class="gate" hidden><p>Please sign in with your Dream Cake Builder account to share your story.</p><a class="btn primary" href="/account?next=/story">Sign In</a></div>
  <div id="thanks" class="thanks" hidden><h2 style="margin:0 0 6px">Thank You!</h2><p class="lead" style="margin:0 0 14px">We got your story. We read every one, and we'll let you know if we feature it.</p><button class="btn" type="button" id="again">Share Another Cake</button></div>
  <form id="sf" hidden novalidate>
@@ -107,19 +108,19 @@
   <div class="row2"><label>Bake Shop Name<input type="text" id="fBiz" maxlength="100" required placeholder="e.g. Sprinkle Me Silly"></label><label>City and State<input type="text" id="fCity" maxlength="80" placeholder="e.g. Southaven, MS"></label></div>
   <label><span>Website or Instagram <i>(optional)</i></span><input type="url" id="fWeb" maxlength="200" placeholder="https://"></label>
   <label>How Do You Use Dream Cake Builder? <textarea id="fStory" maxlength="1200" required placeholder="What do you use it for, what's easier now, what your customers say…"></textarea><span class="cnt" id="cnt">0 / 1200</span></label>
-  <div><b style="font-size:14px">Pictures</b><p class="lead" style="font-size:13.5px;margin:2px 0 8px">JPG, PNG or WebP. Big photos are made smaller for you.</p>
+  <div class="syp"><b style="font-size:14px">Pictures</b><p class="lead" style="font-size:13.5px;margin:2px 0 8px">JPG, PNG or WebP. Big photos are made smaller for you.</p>
    <div class="pics">
     <label class="pic" data-k="real">Real Cake Photo<small>Required</small><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Real cake photo"></label>
-    <label class="pic" data-k="studio">Studio Design<small>Optional</small><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Studio design picture"></label>
     <label class="pic" data-k="photo">Photo of You<small>Optional</small><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Photo of you"></label>
    </div></div>
-  <label class="ok"><input type="checkbox" id="fOk"><span>Dream Cake Builder may show my story, name, bake shop name, city, link and these pictures on its website and social media. I took these photos or have the right to share them.</span></label>
-  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="send">Send My Story</button><span class="msg" id="msg" role="status"></span></div>
+  <label class="ok"><input type="checkbox" id="fOk"><span class="notc">Dream Cake Builder may show my story, name, bake shop name, city, link and these pictures on its website and social media. I took these photos or have the right to share them.</span></label>
+  <div class="sys" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="send">Send My Story</button><span class="msg" id="msg" role="status"></span></div>
  </form>
  <div class="mine" id="mine" hidden><h2>Your Stories</h2><div id="mList"></div></div>
 </div>
 </div></section>
 </main>
+<aside class="palrow" style="display:none"><img class="pal penny" data-k="penny" src="/assets/friends/3d/penny_rest.webp?v=3" alt="Penny, a yellow piping bag with glasses" width="320" height="374"><div><b>Penny&rsquo;s Tip: Keep It Short</b><p>She&rsquo;s our AI writing helper, and she says two sentences are plenty. What do you use it for, and what got easier?</p></div></aside>
 <footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
@@ -164,5 +165,6 @@ $('again').onclick=()=>{['fStory'].forEach(id=>$(id).value='');$('cnt').textCont
 })();
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
+<script src="/assets/dcb-friends.js?v=1" defer></script>
 </body>
 </html>

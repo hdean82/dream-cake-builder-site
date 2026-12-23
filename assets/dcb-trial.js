@@ -1,6 +1,6 @@
 /* Dream Cake Studio door (Dec 17, 2026): the old 15-minute preview is gone. The Studio is part of the 14 days free.
    Signed out: asks them to start their 14 days or sign in. Signed in with no plan and no free days left: asks them to pick a plan.
-   Orders loads this too: there it asks for Studio + Orders or higher, and leaves signing in to the app itself.
+   Orders loads this too: there it asks for the Orders plan or higher, and leaves signing in to the app itself.
    Not limited: active artists, team devices, and the customer review and demo views (view=1, ?review=, or inside a frame). */
 (() => {
   const q = new URLSearchParams(location.search);
@@ -22,7 +22,7 @@
   const SAY = {
     look: ['Start Free Trial to Design', 'Looking around is free. To change a cake, save it or send it to a customer, start your free trial. It’s 14 days, no card needed.', `<a class="p" href="beta#apply">★ Start Free Trial</a><a href="account.html?next=${back}">Sign In</a><a href="#" data-keep>Keep Looking</a>`],
     out: ['Try Everything Free for 14 Days', 'The Studio is included, along with Orders, your website and Piper. No card needed.', `<a class="p" href="beta#apply">★ Start Free Trial</a><a href="account.html?next=${back}">Sign In</a>`],
-    orders: ['Dream Cake Orders Comes With Studio + Orders', 'Your plan includes the 3D Studio. Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="studio.html">Open the Studio</a>'],
+    orders: ['This Comes With the Orders Plan', 'Move up any time to add quotes, invoices, your calendar and your order form. Anything you saved here is still safe.', '<a class="p" href="pricing.html">See Plans</a><a href="account.html">My Account</a>'],
     none: ['Try Everything Free for 14 Days', 'Your account doesn’t have a plan yet. Start your free trial, 14 days with no card needed.', '<a class="p" href="beta#apply">★ Start Free Trial</a><a href="pricing.html">See Plans</a>'],
     ended: ['Orders and the Studio Are Paused', 'Your free trial or plan has ended. Your cakes, orders and customers stay saved for 30 days after that. Pick a plan and everything comes right back.', '<a class="p" href="pricing.html">See Plans</a><a href="contact.html">Contact Us</a>']
   };

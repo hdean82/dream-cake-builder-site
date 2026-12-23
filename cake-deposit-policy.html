@@ -73,7 +73,7 @@
 .way.beta{background:#fff3f8;border-color:#f3c4da}.way.beta .wi{background:#fff}.way.beta .wi img{width:26px;height:26px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Cake Deposit Policies That Work", "description": "How to set a cake deposit, a final payment date and a cancellation policy that protect your time, with wording you can copy.", "author": {"@type": "Organization", "name": "Dream Cake Builder"}, "publisher": {"@id": "https://www.dreamcakebuilder.com/#org"}, "datePublished": "2026-12-01", "mainEntityOfPage": "https://www.dreamcakebuilder.com/cake-deposit-policy.html"}</script>
-<script src="/assets/dcb-look.js?v=3"></script>
+<script src="/assets/dcb-look.js?v=8"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
@@ -99,6 +99,15 @@
  <span class="kick">Guides for Cake Artists</span>
  <h1>Cake Deposit Policies That Work</h1>
  <p class="lead">A clear deposit and payment policy protects your calendar, your supplies and your weekends. Here's how to set one up, with wording you can copy and change to fit your business.</p>
+ <ol class="when" aria-label="A common payment plan"><li><b>When They Book</b><span>50% retainer holds the date</span></li><li><b>7 Days Before</b><span>The rest is due</span></li><li><b>Pickup Day</b><span>Nothing to collect at the counter</span></li></ol>
+ <aside class="copyside" aria-label="Wording you can copy">
+ <h2>Wording You Can Copy</h2>
+ <div class="copybox"><b>Payment Policy</b><span>Your date is booked once I've confirmed availability and received the required payment. Orders under $200, or within 2 weeks of the event, are paid in full when you book. Orders $200 and up need a 50% nonrefundable retainer. The remaining balance is due at least 7 days before your event. Unpaid invoices don't hold a date.</span><button type="button" class="btn sm" data-copytext>Copy</button></div>
+ <div class="copybox"><b>Cancellation Policy</b><span>If you cancel, your payments become a credit toward a future order. Credits expire one year after they're issued and depend on availability. If I'm unable to make your order because of illness, an emergency or severe weather, you'll get a full refund.</span><button type="button" class="btn sm" data-copytext>Copy</button></div>
+ <p class="note">This is general information, not legal advice. Check any rules for small food businesses where you live.</p>
+
+ </aside>
+ <div class="artb">
 
  <h2>Why Take a Deposit at All?</h2>
  <p>A custom cake date is a promise. Once you say yes, you turn other clients away, plan your week around the order and often buy special supplies. A deposit means the client is committed too. It also cuts down on "just checking prices" requests that never turn into orders.</p>
@@ -123,11 +132,6 @@
  </ul>
  <p>Also say what happens if <i>you</i> can't make the cake, for example because of illness or severe weather. Most artists give a full refund in that case.</p>
 
- <h2>Wording You Can Copy</h2>
- <div class="copybox"><b>Payment Policy</b>Your date is booked once I've confirmed availability and received the required payment. Orders under $200, or within 2 weeks of the event, are paid in full when you book. Orders $200 and up need a 50% nonrefundable retainer. The remaining balance is due at least 7 days before your event. Unpaid invoices don't hold a date.</div>
- <div class="copybox"><b>Cancellation Policy</b>If you cancel, your payments become a credit toward a future order. Credits expire one year after they're issued and depend on availability. If I'm unable to make your order because of illness, an emergency or severe weather, you'll get a full refund.</div>
- <p class="note">This is general information, not legal advice. Check any rules for small food businesses where you live.</p>
-
  <h2>Make It Easy to Follow</h2>
  <ul>
   <li>Put your policy on every quote and invoice, not just your website.</li>
@@ -136,11 +140,13 @@
   <li>Mark the invoice "Paid in Full" when it is, so nobody wonders.</li>
  </ul>
 
+ </div>
  <div class="cta"><p><b>Dream Cake Builder does all of this for you.</b> Your policies print on every quote and invoice, payment schedules follow your Final Payment Due setting, and reminders send themselves.</p><a class="btn primary" href="/pricing">See Plans</a></div>
 <p class="more" style="margin-top:18px;color:var(--muted)">More guides: <a href="/cake-pricing-calculator#method">How to Price a Tiered Cake</a></p>
 </article>
 </main>
 
+<aside class="palrow" style="display:none"><img class="pal dot" data-k="dot" src="/assets/friends/3d/dot_rest.webp?v=3" alt="Dot, a mint piping bag with polka dots" width="192" height="388"><div><b>Dot Double-Checks Your Quote</b><p>She&rsquo;s an AI helper in Orders. She looks over each quote before you send it and points out what&rsquo;s missing, like a due date.</p></div></aside>
 <footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
@@ -151,5 +157,10 @@
 </footer>
 <script src="assets/dcb-site.js?v=m193" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
+<script src="/assets/dcb-friends.js?v=1" defer></script>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('[data-copytext]');if(!b)return;var t=b.parentNode.querySelector('span'),say=function(w){b.textContent=w;setTimeout(function(){b.textContent='Copy'},2200)};
+ (navigator.clipboard?navigator.clipboard.writeText(t.textContent):Promise.reject()).then(function(){say('Copied')},function(){var r=document.createRange();r.selectNodeContents(t);getSelection().removeAllRanges();getSelection().addRange(r);say('Selected. Now Copy It')})});
+</script>
 </body>
 </html>

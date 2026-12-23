@@ -3,7 +3,7 @@
    Account page: the "Your Plan" card with Manage Billing. Needs assets/dcb-auth.js. */
 (() => {
   const SB = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
-  const NAMES = { studio: 'Studio', orders: 'Studio + Orders', business: 'Business', bakery: 'Bakery', decorator_pro: 'Studio + Orders', playground_plus: 'Studio' };
+  const NAMES = { studio: 'Studio', orders: 'Orders', business: 'Business', bakery: 'Bakery', decorator_pro: 'Orders', playground_plus: 'Studio' };
   const RANK = { studio: 1, orders: 2, business: 3, bakery: 4, playground_plus: 1, decorator_pro: 2 };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = c => '$' + (c / 100).toFixed(2).replace(/\.00$/, '');

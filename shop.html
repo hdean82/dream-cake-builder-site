@@ -1428,7 +1428,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 .dhead:has(.emo){padding:12px 16px}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=3">
-<script src="/assets/dcb-look.js?v=3"></script>
+<script src="/assets/dcb-look.js?v=8"></script>
 </head>
 <body>
 <header class="site-head">
@@ -1469,7 +1469,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <div class="toast" id="toast"></div>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-trial.js?v=6" defer></script>
+<script src="assets/dcb-trial.js?v=7" defer></script>
 <script src="assets/dcb-site.js?v=m193" defer></script>
 <script src="assets/dcb-signed.js?v=4" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
@@ -2415,7 +2415,7 @@ function vRequests(){
  let body="";
  if(RQ.state==="idle"||RQ.state==="loading")body=`<div class="card"><p class="hint" style="margin:0">Loading your requests…</p></div>`;
  else if(RQ.state==="signin")body=signinCard;
- else if(RQ.state==="noaccess")body=`<div class="card"><h3>The Order Form Comes With Studio + Orders</h3><p class="hint" style="margin:0">Your account is signed in, but Orders is part of the Studio + Orders plan and up.</p></div>`;
+ else if(RQ.state==="noaccess")body=`<div class="card"><h3>The Order Form Comes With the Orders Plan</h3><p class="hint" style="margin:0">You’re signed in, but your plan doesn’t include Orders yet.</p></div>`;
  else if(RQ.state==="error")body=`<div class="card"><h3>Couldn't load requests</h3><p class="hint">${esc(RQ.err)}</p><button class="btn sm" data-a="rqReload">Try again</button></div>`;
  else{const b=RQ.biz||{},link=b.slug?`${location.origin}${location.pathname.replace(/[^/]*$/,"")}request.html?shop=${b.slug}`:"";
   const bookedOf=r=>{const em=lc(r.email),ph=String(r.phone||"").replace(/\D/g,"").slice(-10),nm=lc(rqName(r)),c=rqMatch(r),near=o=>!r.event_date||!o.date||Math.abs(Date.parse(o.date+"T00:00")-Date.parse(r.event_date+"T00:00"))<=14*864e5;return S.orders.find(o=>o.kind==="Order"&&o.status!=="Cancelled"&&(o.requestId===r.id||(near(o)&&((sameName(o.customer,nm)&&((em&&lc(o.email)===em)||(ph.length>=7&&String(o.phone||"").replace(/\D/g,"").endsWith(ph))))||(c&&o.customerId===c.id)||(nm&&lc(o.customer)===nm)))))},rqSt=r=>r.status!=="declined"&&bookedOf(r)?"booked":r.status;RQ_NEWN=RQ.list.filter(r=>rqSt(r)==="new").length;
@@ -4931,7 +4931,7 @@ window.addEventListener("online",()=>{if(CLOUD.state==="error"){CLOUD.fails=0;CL
 function cloudChip(){const m=$("main");if(!m)return;let html="";const st=CLOUD.state;if(BOOT_WAIT&&st==="error"){const x=$("cloudChip");if(x)x.remove();return}
  if(st==="off")html=`<span class="cc">Saved on this device</span><a href="/account?next=${encodeURIComponent("shop.html#"+route)}">Sign in to save to your account</a>`;
  else if(st==="connecting")html=`<span class="cc">Connecting to your account…</span>`;
- else if(st==="noaccess")html=`<span class="cc">Saved on this device</span><span class="note">Saving online comes with Studio + Orders</span>`;
+ else if(st==="noaccess")html=`<span class="cc">Saved on this device</span><span class="note">Saving online comes with the Orders plan</span>`;
  else if(st==="conflict")html=`<span class="cc warn">Another device saved newer changes</span><button class="linkbtn" data-a="cloudTake">Load them</button><button class="linkbtn" data-a="cloudKeep">Keep mine</button>`;
  else if(st==="error")html=navigator.onLine===false?`<span class="cc warn">No signal. Your work is safe on this device and saves to your account when you're back</span>`:`<span class="cc warn">${CLOUD.dirty||readMeta().dirty?"Saved on this device, not in your account yet":"Can't reach your account. Showing the copy on this device"}</span><button class="linkbtn" data-a="cloudRetry">Try again</button>`;
  else html=`<span class="cc ok">${(CLOUD.busy||CLOUD.dirty)&&!CLOUD.quiet?"Saving…":route==="website"&&typeof siteDirty==="function"&&siteDirty()?"✓ Draft kept in your account":(()=>{const n=UPF?picsWaiting():0;return n?`✓ Saved · Sending ${n} Photo${n===1?"":"s"}…`:"✓ Saved to your account"})()}</span>`;
@@ -7449,7 +7449,7 @@ function ctHue(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;
 function ctThumb(it){const m=it.menu&&(S.menu||[]).find(x=>x.id===it.menu),img=m&&(m.images||[])[0];if(img)return `<span class="sfth">${imgTag(img,"")}</span>`;const h=ctHue(it.name),ini=String(it.name||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();return `<span class="sfth sfini" style="--h:${h}">${esc(ini)}</span>`}
 function sfIc(k){const P={sell:'<path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/>',case:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',plan:'<path d="M5 20h14M7 16V9M12 16V5M17 16v-4"/>',sales:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>',staff:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><path d="M16 8.5h5M18.5 6v5"/>'};return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">${P[k]||""}</svg>`}
 const PLAN={tier:null,busy:false};
-/* What each plan gets (owner, Dec 17). LITE is Studio + Orders: everyday books, and a website with 3 templates, 30 photos, our address and our line. Business adds the rest. The free trial has everything. */
+/* What each plan gets (owner, Dec 17). LITE is the Orders plan: everyday books, and a website with 3 templates, 30 photos, our address and our line. Business adds the rest. The free trial has everything. */
 const LITE=()=>(PLAN.tier!=null&&PLAN.tier<=2)||!!PLAN.failed,LITE_STYLES=["classic","editorial","soft"],styleOk=k=>!LITE()||LITE_STYLES.includes(k);
 const styleOpts=cur=>{tplLoad();const o=([k,l])=>`<option value="${k}"${cur===k?" selected":""}${styleOk(k)?"":" disabled"}>${isPrem(k)?l.replace(" (Premium)","")+(!premShow(k)?" · Being Redesigned":styleOk(k)&&tplOwned(k)?" · Yours":styleOk(k)?" · "+tplPrice():" · Business Plan"):l+(styleOk(k)?"":" · Business Plan")}</option>`;
  return `<optgroup label="Included">${SITE_STYLES.filter(x=>!isPrem(x[0])).map(o).join("")}</optgroup>${(l=>l.length?`<optgroup label="${PREM_SALE.length?`Premium · ${tplPrice()} Each, One Time`:"Premium"}">${l.map(o).join("")}</optgroup>`:"")(SITE_STYLES.filter(x=>isPrem(x[0])&&(premShow(x[0])||x[0]===cur)))}`};

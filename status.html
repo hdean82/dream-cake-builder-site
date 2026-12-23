@@ -53,7 +53,7 @@
 .st-sum[data-s=ok]{background:#e3f5ec;color:#17724f}.st-sum[data-s=bad]{background:#fde6e6;color:#b02a2a}
 .st-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;color:var(--muted);font-size:13.5px}
 </style>
-<script src="/assets/dcb-look.js?v=3"></script>
+<script src="/assets/dcb-look.js?v=8"></script>
 </head>
 <body>
 <header class="site-head" data-mkt>
@@ -75,17 +75,17 @@
 </header>
 
 <main>
-<section class="band"><div class="wrap" style="max-width:760px">
+<section class="band"><div class="wrap stw" style="max-width:760px">
 <div class="card" style="padding:26px 28px">
 <h1>Status</h1>
-<p class="lead" style="color:var(--muted)">This page checks Dream Cake Builder live, right now, from your device.</p>
 <div class="st-sum" id="stSum" role="status" aria-live="polite">Checking…</div>
 <div class="st-list" id="stList"></div>
-<div class="st-foot"><span id="stTime"></span><button class="btn sm" type="button" id="stAgain">Check Again</button></div>
+<div class="st-foot"><p class="lead" style="color:var(--muted)">This page checks Dream Cake Builder live, right now, from your device.</p><span id="stTime"></span><button class="btn sm" type="button" id="stAgain">Check Again</button></div>
 <p class="note" style="margin-top:16px;color:var(--muted);font-size:14px">Something not working for you? Email <a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> or use the <a href="/contact">Contact</a> page. We reply within 1 business day, usually sooner.</p>
 </div>
 </div></section>
 </main>
+<aside class="palrow" style="display:none"><img class="pal piperslim" data-k="piperslim" src="/assets/friends/3d/piperslim_rest.webp?v=3" alt="Piper, a pink piping bag" width="219" height="390"><div><b>Is It Just You?</b><p>Piper, our AI helper, knows the usual fixes. Tell her what you see on your screen.</p></div><button type="button" class="btn" data-askp>Ask Piper</button></aside>
 <footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
@@ -101,7 +101,6 @@ const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr_
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 const CHECKS=[
  ['Website','Home, pricing and help pages',()=>fetch('index.html?st='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0})],
- ['Studio','The 3D cake designer',()=>fetch('studio.html?st='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0})],
  ['Sign In and Accounts','Artist sign-in',()=>fetch(SB+'/auth/v1/health',{headers:{apikey:KEY}}).then(r=>{if(!r.ok)throw 0})],
  ['Order Forms and Orders','Customer order forms, quotes and invoices',()=>fetch(SB+'/rest/v1/rpc/shop_form_info2',{method:'POST',headers:H,body:JSON.stringify({p_slug:'dcb-test-client'})}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.form)throw 0})]
 ];
@@ -121,5 +120,6 @@ btn.addEventListener('click',run);run();
 })();
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
+<script src="/assets/dcb-friends.js?v=1" defer></script>
 </body>
 </html>

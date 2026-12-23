@@ -46,7 +46,7 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 20 photo builds and 200 Studio questions on Studio + Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Orders is $14.99 a month ($149.90 a year) and Business is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 20 photo builds and 200 Studio questions on Orders, and 20, 30 and 300 on Business (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",
@@ -142,7 +142,7 @@
   {
    "id": "piper-photo",
    "q": "How Do I Start a Cake From a Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Studio + Orders, 30 with Business, and 5 in your free trial.",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 20 photo builds a month with Orders, 30 with Business, and 5 in your free trial.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -1940,7 +1940,7 @@
   {
    "id": "how-many-templates",
    "q": "How Many Website Templates Are There?",
-   "a": "There are 31. Studio + Orders includes three (Classic, Editorial and Soft). Business includes all 31, and so do your first 14 days.",
+   "a": "There are 31. Orders includes three (Classic, Editorial and Soft). Business includes all 31, and so do your first 14 days.",
    "go": {
     "label": "See the Templates",
     "href": "/site-templates"
@@ -2099,7 +2099,7 @@
   {
    "id": "site-gallery",
    "q": "How Many Photos Can My Website Gallery Hold?",
-   "a": "Your gallery holds up to 30 photos on Studio + Orders and 1,000 in categories on the Business plan, and on Business Get More Space adds 1,000 for $5 a month. Reviews takes up to 40 screenshots of sweet messages from customers.\n\nOn the Painted Garden template, visitors pick a cake color from a flower: the colors are read from your photos, and you can fix a wrong one with Cake Color on each photo in Gallery.",
+   "a": "Your gallery holds up to 30 photos on Orders and 1,000 in categories on the Business plan, and on Business Get More Space adds 1,000 for $5 a month. Reviews takes up to 40 screenshots of sweet messages from customers.\n\nOn the Painted Garden template, visitors pick a cake color from a flower: the colors are read from your photos, and you can fix a wrong one with Cake Color on each photo in Gallery.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
