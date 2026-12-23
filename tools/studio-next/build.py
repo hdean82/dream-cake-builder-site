@@ -144,6 +144,15 @@ s=s.replace("</head>","<style>html body .loading{position:fixed;inset:0;z-index:
 sw('<script src="assets/dcb-auth.js"></script>','<script id="nxidea">\n'+rd(HERE/'idea.js')+'</script>\n<script src="assets/dcb-auth.js"></script>')
 k=s.rindex("</body>")
 s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
+# a page with a typing slip in its code never opens, so it is never written (Dec 23)
+import re,shutil,subprocess,tempfile
+if shutil.which('node'):
+    for i,m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>',s,re.S)):
+        if ' src=' in m[1] or 'json' in m[1] or 'importmap' in m[1] or not m[2].strip(): continue
+        with tempfile.NamedTemporaryFile('w',suffix='.mjs' if 'module' in m[1] else '.cjs',encoding='utf8') as f:
+            f.write(m[2]); f.flush(); r=subprocess.run(['node','--check',f.name],capture_output=True,text=True)
+        if r.returncode: print('NOT WRITTEN: the page has a typing slip in script',i+1,'\n',next((x for x in r.stderr.splitlines() if 'Error' in x),'')); sys.exit(1)
+else: print('node is missing, so the page was not checked for typing slips')
 out=ROOT/'studio.html'
 if '--check' in sys.argv:
     now=rd(out)
