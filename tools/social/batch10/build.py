@@ -17,14 +17,14 @@ for n,k,ws in (('Montserrat','montserrat',(600,700,800,900)),('DM Sans','dm-sans
         f=f'node_modules/@fontsource/{k}/files/{k}-latin-{w}-normal.woff2'
         assert os.path.exists(f),f
         base.BASE=f'@font-face{{font-family:"{n}";font-weight:{w};src:url({f})}}'+base.BASE
-base.BASE+='''.ui img[src="s_year.png"]{padding:0 24px 8px;background:#fff}.ui .u{background:#f1edf8;color:#4b3680}.logo{display:flex;align-items:center;gap:12px;background:#fff;color:#1d1a24;font:600 33px/1 Playfair;padding:9px 20px 9px 14px}.logo img{height:54px}'''
+base.BASE+='''.ui img[src="s_year.png"]{padding:16px 24px 12px;background:#fff}.ui .u{background:#f1edf8;color:#4b3680}.logo{display:flex;align-items:center;gap:12px;background:#fff;color:#1d1a24;font:600 33px/1 Playfair;padding:9px 20px 9px 14px}.logo img{height:54px}'''
 A=lambda h,pos: f'<img src="m0.png" style="position:absolute;{pos};height:{h}px;max-width:none;z-index:5;filter:drop-shadow(0 18px 20px #0005)">'
 # captions that changed with the new screens
 def sl(k,i,f):
     c,s,ft,st=D[k];s=list(s);s[i]=f(s[i]);D[k]=(c,s,ft,st)
 def new3(k,*a,**kw): sl(k,2,lambda _:d4.cmp(*a,**kw))
 new3('forecast','See it coming.','A sticky note, a fridge calendar and pure vibes.','s_cal.png','dreamcakebuilder.com · Calendar','Every booked order lands on your calendar with a dot. Print the month, or export it to your own calendar.',None,'orders')
-new3('parade','The real parade','Memorizing six pickup times and a stranger&rsquo;s name.','s_list.png','dreamcakebuilder.com · Today','Time, pickup or delivery, the cake and what is still owed.',640,'orders')
+new3('parade','The real parade','Memorizing six pickup times and a stranger&rsquo;s name.','s_list.png','dreamcakebuilder.com · Today','Every cake going out today, in time order, with what is still owed.',None,'orders')
 new3('brenda','Your customers<br>fill in by themselves.','&ldquo;Same as last time!&rdquo; &ldquo;Which time?&rdquo;','s_cust.png','dreamcakebuilder.com · Customers','Each quote or order you save adds the customer, with their allergies, past orders and what they have paid.',None,'customer')
 new3('tarot','The Tower','A stack of sticky notes and one fridge magnet.','s_orders.png','dreamcakebuilder.com · Orders','Orders sort into Requests, Quotes, Booked and Done. The cards can only guess.',690,'orders',268,70)
 new3('label','Ingredients','47 texts, a screenshot of a screenshot and a deposit &ldquo;soon.&rdquo;','u_sign.png','dreamcakebuilder.com · Your Quote','Your client opens one link, signs with a finger and pays online.',640,'customer',535)
@@ -33,10 +33,10 @@ new3('import','Bring it all in.','Copy. Paste. Copy. Paste. Cry. Paste.','c_impo
 D['eggs']=(D['eggs'][0],D['eggs'][1],['Swipe →']*3+['Orders › Shopping'],D['eggs'][3])
 P4='<div style="display:flex;justify-content:space-between;align-items:flex-end" class="full">'+''.join(f'<img src="{n}.svg" style="height:{h}px">' for n,h in (('piper',330),('dot',290),('rosie',330),('penny',330)))+'</div>'
 deck('team','body{background:#5a3aa3;color:#fff}.y{color:#ffe08a}',[
- T('Meet the team.<br><span class="y">They are all<br>piping bags.</span>',116)+P4+'<div class="full" style="height:300px;display:flex;align-items:center">'+P('Four AI helpers. Zero<br>days off. Not one of<br>them eats the scraps.','font-size:44px')+'</div>'+A(330,'right:-20px;bottom:-30px'),
+ T('Meet the team.<br><span class="y">They are all<br>piping bags.</span>',116)+P4+'<div class="full" style="height:300px;display:flex;align-items:center">'+P('Four AI helpers. One is<br>still in training. None<br>of them eats the scraps.','font-size:44px')+'</div>'+A(330,'right:-20px;bottom:-30px'),
  d4.cmp('Dot checks<br>the details','Finding out at pickup that nobody got the delivery address.','v_dot.png',O,'Dot looks over a quote for missing pieces, like a delivery address or an allergy note. You make the call.',None,'quote'),
  d4.cmp('Penny writes<br>the words','Staring at an empty About page since March.','v_penny.png',W,'Penny writes your tagline, welcome and Meet the Artist from what is already on your site. Nothing changes until you tap Use.'),
- fin('Piper talks.<br>Rosie swirls<br>the frosting.','Four friends, one sweet place. They are AI helpers, so you stay the artist.','h_desk','#ffe08a','#3a2470','m0',96)],
+ fin('Piper talks.<br>Rosie is still<br>in training.','Her decorating ideas are coming soon. They are AI helpers, so you stay the artist.','h_desk','#ffe08a','#3a2470','m0',96)],
  ['Meet the team →','Dot →','Penny →','dreamcakebuilder.com'],
  T('Meet the team.<br><span class="y">They are all<br>piping bags.</span>',116)+P4+P('Swipe the post to meet them.','font-size:46px'))
 note=lambda x: f'<div style="background:#fff59d;color:#2c2333;width:760px;padding:34px 40px;font:400 54px/1.35 Marker;transform:rotate(-1.5deg);box-shadow:0 20px 30px -18px #0008">{x}</div>'

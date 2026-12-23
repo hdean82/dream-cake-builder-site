@@ -12,7 +12,7 @@ The owner: "I want to put a beta update and cut off access to everyone", "No one
 To open again: set CLOSED to false in functions/_middleware.js. The new home page (home-next.html) should go live at the same time, see new-look.md.
 
 ## Social posts paused (owner said yes, Dec 23)
-44 Dream Cake Builder posts went from scheduled to draft in public.social_posts. Their dates were kept, and error says "Paused Dec 23 while the site is closed." The two posts that only go to the Sprinkle Me Silly pages (47 Texts, Dec 27) are still scheduled: they point to the bakery's own site.
+(Update, Dec 23: 10 of these rows were deleted on the owner's yes, 34 are left, plus She Rides Up Front, 2 rows.) 44 Dream Cake Builder posts went from scheduled to draft in public.social_posts. Their dates were kept, and error says "Paused Dec 23 while the site is closed." The two posts that only go to the Sprinkle Me Silly pages (47 Texts, Dec 27) are still scheduled: they point to the bakery's own site.
 When the site opens: do not just switch them back. A post more than 2 hours past its time is marked failed. Give the owner new dates to approve first; leave out the Christmas ones (Santa's Quote, Night Before Pickup, Sorry We're Merry), and check the pictures still match the new look.
 
 ## Opening list (Dec 23; only on the owner's "open it")

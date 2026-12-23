@@ -72,7 +72,7 @@ deck('pocket','body{background:#ffe9a8;color:#3a2a10}.y{color:#c12c7e}'+C.replac
 # new 3 pickup parade
 deck('parade','body{background:#7a1630;color:#fff}.y{color:#ffe08a}'+C,[
  s1('The pickup<br><span class="y">parade.</span>','Six cakes. Six times. One stranger who is definitely early.',500,''),
- T('Memorized',110)+old('Thu 9: Tess (the lemon one)<br>Wed 1: Dana (nut-free!!)<br>Tue 10: Sam?? Sam.<br>Fri 2: someone named Jordan',48)+P('Written on the back of a receipt. Which is now in the cake.','font-size:44px')+A('m0',330,'right:-20px;bottom:-30px'),
+ T('Memorized',110)+old('Thu 9: Tess (the lemon one)<br>Wed 1: Dana (nut-free!!)<br>Tue 10: Sam?? Sam.<br>Fri 2: someone named Jordan',48)+P('Written on the back<br>of a receipt. Which is<br>now in the cake.','font-size:44px')+A('m0',330,'right:-20px;bottom:-30px'),
  cmp('The real parade','Memorizing six pickup times and a stranger&rsquo;s name.','s_list.png','dreamcakebuilder.com · Calendar','Date, time, pickup or delivery and the cake, one line each.',None,'orders'),
  fin('Line up.<br>Single file.','Pickup at 9. Sign says &ldquo;please be early.&rdquo; Nobody reads the sign.','h_desk','#ffe08a','#7a1630','m0',120)],
  ['Line up →','The notes →','The list →','dreamcakebuilder.com'],
@@ -80,8 +80,8 @@ deck('parade','body{background:#7a1630;color:#fff}.y{color:#ffe08a}'+C,[
 # new 4 today
 deck('today','body{background:#d9efe2;color:#12392b}.y{color:#c12c7e}'+C.replace('opacity:.85','opacity:1'),[
  s1('What do I do<br><span class="y">first?</span>','Every cake artist, every morning, staring into the fridge for answers.',520,''),
- T('The old<br>morning',112)+old('9:02 Check DMs<br>9:04 Panic<br>9:05 Coffee<br>9:06 Panic, with coffee',52)+P('This is not a plan. This is a hobby.','font-size:44px')+A('m0',330,'right:-20px;bottom:-30px'),
- cmp('The Today page','Staring into the fridge for answers.','s_prep.png','dreamcakebuilder.com · Today','Order Prep Due lists each step for each order. Tick it off as you go. (Overdue shows in red, so yes, it will talk to you.)',None,'orders'),
+ T('The old<br>morning',112)+old('9:02 Check DMs<br>9:04 Panic<br>9:05 Coffee<br>9:06 Panic, with coffee',52)+P('This is not a plan.<br>This is a hobby.','font-size:44px')+A('m0',330,'right:-20px;bottom:-30px'),
+ cmp('The Today page','Staring into the fridge for answers.','s_prep.png','dreamcakebuilder.com · Today','Prep Due lists each step for each order. Tick it off as you go. (Overdue shows in red, so yes, it will talk to you.)',None,'orders'),
  fin('Good morning.','Open Today. Do the first thing. Then the second thing.','h_desk','#12392b','#fff','m0',130)],
  ['First things first →','The old morning →','Today →','dreamcakebuilder.com'],
  T('What do I do<br><span class="y">first?</span>',120)+P('Open Today.','font-size:50px'))
