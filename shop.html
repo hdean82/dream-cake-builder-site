@@ -1466,7 +1466,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=7" defer></script>
 <script src="assets/dcb-site.js?v=m200" defer></script>
-<script src="assets/dcb-cake-draw.js?v=1" defer></script>
+<script src="assets/dcb-cake-draw.js?v=2" defer></script>
 <script src="assets/dcb-signed.js?v=7" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script src="assets/dcb-labels.js?v=20" defer></script>
@@ -4212,7 +4212,7 @@ const PDF_TPL=["quote","invoice","autoinv","receipt","paythanks","payrem","remin
 const tplPdf=t=>!!t&&(t.pdf!=null?!!t.pdf:PDF_TPL.includes(t.base||t.id));
 function pdfDocData(o,key){const s=S.settings,d=s.doc||{},t=totals(o),isQ=key==="quote"||key==="nudge"||(o.kind==="Quote"&&!["invoice","autoinv","receipt","paythanks"].includes(key));
  return{title:isQ?(d.quoteTitle||"Quote"):(d.invoiceTitle||"Invoice"),no:String(o.no||""),issued:o.issued||isoD(new Date()),date:o.date||"",time:o.time?t12(o.time):"",customer:o.customer||"",email:o.email||"",phone:o.phone||"",handoff:o.handoff||"",
-  address:o.handoff==="Delivered"||o.handoff==="Shipped"?(o.address||""):(pickupText(o)||""),items:(o.items||[]).flatMap(docRows).map(r=>({name:r.title,lines:cakeLines(r.lines),qty:r.qty,price:r.price})),
+  address:o.handoff==="Delivered"||o.handoff==="Shipped"?(o.address||""):(pickupText(o)||""),items:(o.items||[]).flatMap(docRows).map(r=>({name:r.title,lines:cakeLines(r.lines),tiers:cakeSplit(r.lines).bl,qty:r.qty,price:r.price})),ai:aiPicsOf(o).length>0,
   sub:t.sub,tax:t.tax,fee:t.fee,total:t.total,paid:t.paid,balance:Math.max(0,t.bal),...(()=>{const n=!isQ&&t.depLeft>0.004&&t.depLeft<t.bal-0.004&&o.status!=="Completed"&&!(o.date&&o.date<=todayISO())?t.depLeft:0;return{deposit:isQ?(o.payFull?0:t.dep):n,depDue:n>0}})(),biz:s.biz||"",contact:[s.phone,s.email].filter(Boolean).join(" · "),payNote:richText(d.payNote||""),footer:richText(s.footer||""),layout:d.pdfLayout||"band",
   notes:[(o.allergens||[]).length?"ALLERGY & INTOLERANCE ALERT: "+o.allergens.join(", "):"",cfNotes(o,isQ),aiPicsOf(o).length?AI_NOTE:"",realPicsOf(o).length&&!o.studio?"INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little.":""].filter(Boolean).join("\n\n"),terms:[...(ctDoc(o)?[{t:o.contract.n||"Contract",b:richText(ctBody(o))}]:[]),...polList().map(([t,h])=>({t,b:richText(h)})),...(d.showTerms&&s.terms?[{t:"Terms & Conditions",b:richText(s.terms)}]:[])].filter(x=>x.b)}}
 // Small JPEG copies of the order's inspiration photos for the PDF (only when "Show on Quote" is on for the order).

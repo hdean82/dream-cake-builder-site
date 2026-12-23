@@ -1,5 +1,6 @@
 /* The little cut-open cake on quotes and invoices (owner's pick, Dec 23): slim tiers, plain frosting outside, a slice out so each tier shows its flavor.
    One copy for shop.html (preview and print) and quote.html (customer page). DCBCake.html(title, blocks, esc): blocks = [{h:'4" Tier', l:['Cake Flavor: Fiesta', ...]}], top tier first.
+   DCBCake.plan(title, blocks) gives the drawing and words to the PDF maker (attach.ts in the email functions imports this same file).
    Gives back '' when there is nothing to draw, and the page shows its plain rows. Sizes are in em, so it follows the page's text size. */
 (function(){
 const DOTS=['#e8488a','#f09a1a','#2f9fd0','#4fb35c','#8b5cd6'],CREAM='#f8e6b6';
@@ -11,9 +12,10 @@ const FL=b=>[/flavou?r/i,/^cakes?$/i].map(rx=>b.l.findIndex(x=>{const k=x.indexO
 function draw(T,h,round,lead){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=num.every(x=>x>0),lo=Math.min(...num),hi=Math.max(...num),W=T.map((b,i)=>ok&&hi>lo?46+(num[i]-lo)*Math.min(9.5,46/(hi-lo)):46+i*Math.min(19,46/Math.max(1,n-1))),mw=Math.max(...W),cx=mw/2+7,k=round?.2:0,y0=mw&&round?W[0]*k/2+2:3,vw=mw+14+(lead?16:0),A1=.5,A2=1.98;let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  const base=y0+n*h,sw=mw/2+6,sy=Math.max(3,sw*k),P=(rx,a,y)=>[n1(cx+rx*Math.cos(a)),n1(y+rx*k*Math.sin(a))],ST='stroke="#d5cadd" stroke-width=".8"';
  let s=`<path d="M${cx-8} ${n1(base+2)}Q${cx-7} ${n1(base+sy+7)} ${cx-18} ${n1(base+sy+11)}H${cx+18}Q${cx+7} ${n1(base+sy+7)} ${cx+8} ${n1(base+2)}Z" fill="#e7e0ee" ${ST}/>`+(round?`<path d="M${n1(cx-sw)} ${base}v2.6a${n1(sw)} ${n1(sy)} 0 0 0 ${n1(2*sw)} 0v-2.6Z" fill="#e7e0ee" ${ST}/><ellipse cx="${n1(cx)}" cy="${base}" rx="${n1(sw)}" ry="${n1(sy)}" fill="#fff" ${ST}/>`:`<rect x="${n1(cx-sw)}" y="${base}" width="${n1(2*sw)}" height="4" rx="2" fill="#f1ecf5" ${ST}/>`);
- for(let i=n-1;i>=0;i--){const rx=W[i]/2,ry=rx*k,t=n1(y0+i*h),b=n1(t+h),E=`A${n1(rx)} ${n1(ry||.01)} 0 0`,[ax,at]=P(rx,A1,t),[bx,bt]=P(rx,A2,t),ab=n1(at+h),bb=n1(bt+h),L=n1(cx-rx),R=n1(cx+rx),c=n1(cx),O='stroke="#dfb3c6" stroke-width=".9" stroke-linejoin="round"',fl=flavorOf(T[i]),C=pick(CAKE,fl)||[0,CREAM],F=(pick(FILL,fillOf(T[i]))||[0,'#fffefb'])[1];
+ for(let i=n-1;i>=0;i--){const rx=W[i]/2,ry=rx*k,t=n1(y0+i*h),b=n1(t+h),E=(f,x,y)=>round?`A${n1(rx)} ${n1(ry)} 0 0 ${f} ${x} ${y}`:`L${x} ${y}`, /* plain lines for square: the PDF maker can't draw a flat curve */
+  [ax,at]=P(rx,A1,t),[bx,bt]=P(rx,A2,t),ab=n1(at+h),bb=n1(bt+h),L=n1(cx-rx),R=n1(cx+rx),c=n1(cx),O='stroke="#dfb3c6" stroke-width=".9" stroke-linejoin="round"',fl=flavorOf(T[i]),C=pick(CAKE,fl)||[0,CREAM],F=(pick(FILL,fillOf(T[i]))||[0,'#fffefb'])[1];
   // outside, left of the slice and right of it
-  s+=`<path d="M${L} ${t}V${b}${E} 0 ${bx} ${bb}V${bt}${E} 1 ${L} ${t}Z" fill="#fdeef4" ${O}/><path d="M${R} ${t}V${b}${E} 1 ${ax} ${ab}V${at}${E} 0 ${R} ${t}Z" fill="#f6dbe6" ${O}/>`;
+  s+=`<path d="M${L} ${t}V${b}${E(0,bx,bb)}V${bt}${E(1,L,t)}Z" fill="#fdeef4" ${O}/><path d="M${R} ${t}V${b}${E(1,ax,ab)}V${at}${E(0,R,t)}Z" fill="#f6dbe6" ${O}/>`;
   // the two cut faces: cake, two lines of filling, frosting on the edge and on top
   for(const[px,pt,dark]of[[bx,bt,0],[ax,at,1]]){const q=(u,v)=>`${n1(cx+(px-cx)*u)} ${n1(t+(pt-t)*u+h*v)}`,band=(u,v0,v1,f)=>`<path d="M${q(0,v0)}L${q(u,v0)}L${q(u,v1)}L${q(0,v1)}Z" fill="${f}"/>`;
    s+=band(1,0,1,'#fffafc')+band(.93,.1,1,C[1]);if(C[2]){const m=Math.max(5,Math.round(Math.abs(px-cx)*h/42));for(let j=0;j<m;j++){const[x,y]=q(.06+rnd()*.8,.16+rnd()*.78).split(' ');s+=`<circle cx="${x}" cy="${y}" r="1.15" fill="${C[2][j%C[2].length]}"/>`}}
@@ -22,13 +24,16 @@ function draw(T,h,round,lead){const n=T.length,num=T.map(b=>parseFloat(b.h)),ok=
   // one simple row of pearls at the foot of the tier
   const m=Math.round(W[i]/4.6);for(let j=0;j<m;j++){const a=Math.PI*(j+.5)/m;if(a>A1-.06&&a<A2+.06)continue;const[x,y]=P(rx,a,b);s+=`<circle cx="${x}" cy="${n1(y-1.2)}" r="1.9" fill="#fff" stroke="#e3b9ca" stroke-width=".6"/>`}
   if(lead)s+=`<path d="M${n1(R+4)} ${n1(t+h/2+1)}H${n1(vw)}" stroke="#cbb7cb"/>`}
- const vh=n1(base+sy+12);return{svg:`<svg class="ckd-p" viewBox="0 0 ${n1(vw)} ${vh}" style="width:${n1(vw/1.4)/10}em;height:${n1(vh/1.4)/10}em" aria-hidden="true">${s}</svg>`,y0,vh}}
+ const vh=n1(base+sy+12);return{svg:`<svg class="ckd-p" viewBox="0 0 ${n1(vw)} ${vh}" style="width:${n1(vw/1.4)/10}em;height:${n1(vh/1.4)/10}em" aria-hidden="true">${s}</svg>`,y0,vh,vw}}
 const say=l=>{const k=l.indexOf(': '),a=k>0?l.slice(0,k):'',v=k>0?l.slice(k+2):l;return /^fillings?$/i.test(a)?(/fill|^none$|^no /i.test(v)?v:v+' filling'):l};
 function css(){if(document.getElementById('ckd-css'))return;const e=document.createElement('style');e.id='ckd-css';e.textContent='.ckd{display:flex;gap:.7em;align-items:center;padding:.3em 0 .1em;font-size:14px;line-height:1.35;break-inside:avoid;color:#2f1a2a}.ckd-ln{gap:.4em}.ckd-p{flex:none;display:block}.ckd-t{flex:1;min-width:0}.ckd b{font-weight:600}.ckd-t>b{font-size:1.12em;display:block}.ckd span{display:block;color:#6b5566}.ckd-ln .ckd-t{position:relative;align-self:stretch}.ckd-ln .ckd-t>div{position:absolute;left:0;right:0;transform:translateY(-50%);line-height:1.15}.ckd-st .ckd-t>div+div{margin-top:.45em}';document.head.appendChild(e)}
-function html(title,T,esc){if(!T||T.length<2||T.length>8||!T.some(flavorOf))return'';css();
+// what to draw and say: same = one flavor for the whole cake, fits = one short line beside each tier, else a plain list
+function plan(title,T){if(!T||T.length<2||T.length>8||!T.some(flavorOf))return null;
  const round=!/square|rectang|sheet|heart|hexagon|octagon|oval|petal|number|letter/i.test(title+' '+T.flatMap(b=>b.l.filter(x=>/^shape: /i.test(x))).join(' ')),size=T.every(b=>/^\d.* Tier$/.test(b.h)),nm=b=>size?b.h.slice(0,-5):b.h+':',rest=b=>{const i=FL(b);return b.l.filter((x,j)=>j!==i).map(say)};
- if(T.every(b=>b.l.join('\n')===T[0].l.join('\n'))){const d=draw(T,25,round,0);return`<div class="ckd">${d.svg}<div class="ckd-t"><b>${esc(flavorOf(T[0]))}</b>${rest(T[0]).map(x=>`<span>${esc(x)}</span>`).join('')}<span>${size?esc(T.map(nm).join('+'))+' tiers':'All '+T.length+' tiers'}</span></div></div>`}
- const R=T.map(b=>({a:flavorOf(b)?nm(b)+' '+flavorOf(b):b.h,r:rest(b)})),two=R.some(x=>x.r.length),fits=R.every(x=>x.a.length<=26&&x.r.join(', ').length<=28),h=two?34:25;
- const d=draw(T,h,round,fits);return`<div class="ckd ${fits?'ckd-ln':'ckd-st'}">${d.svg}<div class="ckd-t">${R.map((x,i)=>`<div${fits?` style="top:${n1((d.y0+(i+.5)*h+1)/1.4)/10}em"`:''}><b>${esc(x.a)}</b>${fits?(x.r.length?`<span>${esc(x.r.join(', '))}</span>`:''):x.r.map(y=>`<span>${esc(y)}</span>`).join('')}</div>`).join('')}</div></div>`}
-window.DCBCake={html};
+ if(T.every(b=>b.l.join('\n')===T[0].l.join('\n')))return{same:1,h:25,d:draw(T,25,round,0),rows:[{a:flavorOf(T[0]),r:[...rest(T[0]),size?T.map(nm).join('+')+' tiers':'All '+T.length+' tiers']}]};
+ const R=T.map(b=>({a:flavorOf(b)?nm(b)+' '+flavorOf(b):b.h,r:rest(b)})),fits=R.every(x=>x.a.length<=26&&x.r.join(', ').length<=28),h=R.some(x=>x.r.length)?34:25;return{fits,h,d:draw(T,h,round,fits),rows:R}}
+function html(title,T,esc){const P=plan(title,T);if(!P)return'';css();const{d,h,fits,rows}=P,sp=L=>L.map(x=>`<span>${esc(x)}</span>`).join('');
+ if(P.same)return`<div class="ckd">${d.svg}<div class="ckd-t"><b>${esc(rows[0].a)}</b>${sp(rows[0].r)}</div></div>`;
+ return`<div class="ckd ${fits?'ckd-ln':'ckd-st'}">${d.svg}<div class="ckd-t">${rows.map((x,i)=>`<div${fits?` style="top:${n1((d.y0+(i+.5)*h+1)/1.4)/10}em"`:''}><b>${esc(x.a)}</b>${sp(fits?(x.r.length?[x.r.join(', ')]:[]):x.r)}</div>`).join('')}</div></div>`}
+globalThis.DCBCake={html,plan};
 })();

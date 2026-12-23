@@ -1,6 +1,7 @@
 // Email attachments for customer emails: the artist's own files (from the shop-files bucket)
 // and the order's care card, made into a one-page PDF.
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
+import "../../../assets/dcb-cake-draw.js"; // the cut-open cake, the same drawing as the quote page
 
 export type Card = {
   biz?: string; title?: string; who?: string; lines?: string[];
@@ -177,12 +178,13 @@ export function cleanCard(c: any): Card | null {
 }
 
 // ---------- Quote / invoice PDF (attached to emails like the quote, invoice, receipt and reminders)
-export type DocItem = { name: string; lines?: string[]; qty?: number; price?: number };
+export type DocTier = { h: string; l: string[] };
+export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; qty?: number; price?: number };
 export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
   balance?: number; deposit?: number; depDue?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
-  layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[];
+  layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean;
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
 export function cleanDoc(d: any): Doc | null {
@@ -191,12 +193,12 @@ export function cleanDoc(d: any): Doc | null {
   return {
     title: s(d.title, 30) || "Invoice", no: s(d.no, 20), issued: s(d.issued, 10), date: s(d.date, 10), time: s(d.time, 20),
     customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
-    items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
+    items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
     sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
     layout: ["band", "clean", "elegant"].includes(d.layout) ? d.layout : "band", notes: s(d.notes, 2000),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
-    photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [],
+    photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [], ai: d.ai === true,
   };
 }
 const usd = (n: number) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -297,6 +299,18 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
   };
   y = Math.min(col(left, M), col(right, M + inner / 2 + 10)) - 6;
 
+  // The small cake comes as SVG words; each shape is drawn on the page as a path. (x, top) is its top left corner.
+  const drawSvg = (svg: string, x: number, top: number, scale: number) => {
+    const C = (v?: string) => v && /^#[0-9a-f]{3,6}$/i.test(v) ? (([r, g, b]) => rgb(r, g, b))((v.length === 4 ? [1, 2, 3].map((i) => v[i] + v[i]) : [1, 3, 5].map((i) => v.slice(i, i + 2))).map((h) => parseInt(h, 16) / 255)) : undefined;
+    for (const m of svg.matchAll(/<(path|circle|ellipse|rect) ([^>]*?)\/?>/g)) {
+      const a: Record<string, string> = Object.fromEntries([...m[2].matchAll(/([a-z-]+)="([^"]*)"/g)].map((q) => [q[1], q[2]])), n = (k: string) => +(a[k] || 0);
+      const rx = n("rx") || n("r"), ry = n("ry") || n("r");
+      const d = m[1] === "path" ? a.d : m[1] === "rect" ? `M${n("x")} ${n("y")}h${n("width")}v${n("height")}h${-n("width")}Z` : `M${n("cx") - rx} ${n("cy")}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
+      const fill = C(a.fill), stroke = C(a.stroke);
+      if (fill || stroke) page.drawSvgPath(d, { x, y: top, scale, ...(fill ? { color: fill } : {}), ...(stroke ? { borderColor: stroke, borderWidth: +(a["stroke-width"] || 1) } : {}), ...(a.opacity ? { opacity: +a.opacity } : {}) });
+    }
+  };
+
   // Items table.
   const cQty = M + inner - 170, cPrice = M + inner - 90, cAmt = M + inner;
   page.drawRectangle({ x: M, y: y - 6, width: inner, height: 22, color: tint(0.9) });
@@ -307,12 +321,32 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
   y -= 24;
   const nameW = cQty - M - 40;
   for (const it of doc.items || []) {
-    const nameLines = wrap(it.name, bold, 10.5, nameW), sub = (it.lines || []).flatMap((l) => wrap(l, reg, 9, nameW));
-    const h = nameLines.length * 13.5 + sub.length * 12 + 10;
+    let cake: any = null;
+    try { cake = it.tiers && it.tiers.length > 1 ? (globalThis as any).DCBCake.plan(it.name, it.tiers) : null; } catch { /* the plain lines below */ }
+    const K = 0.68, cx = M + 8 + (cake ? cake.d.vw * K + 8 : 0), cw = M + inner - 8 - cx;
+    // beside the cake: a line per tier at its own height, or a plain list
+    const say = cake && !cake.fits ? cake.rows.map((r: any) => ({ a: wrap(r.a, bold, cake.same ? 11 : 9.5, cw), r: r.r.flatMap((l: string) => wrap(l, reg, 9, cw)) })) : [];
+    const sayH = say.reduce((n: number, r: any) => n + (r.a.length + r.r.length) * 12 + 4, 0), cakeH = cake ? Math.max(cake.d.vh * K, sayH) + 6 : 0;
+    const nameLines = wrap(it.name, bold, 10.5, nameW), sub = cake ? [] : (it.lines || []).flatMap((l) => wrap(l, reg, 9, nameW));
+    const h = nameLines.length * 13.5 + sub.length * 12 + cakeH + 10;
     need(h);
     const top = y;
     for (const ln of nameLines) { text(ln, M + 8, y, { font: bold, size: 10.5 }); y -= 13.5; }
     for (const ln of sub) { text(ln, M + 8, y, { size: 9, color: muted }); y -= 12; }
+    if (cake) {
+      const t0 = y + 8;
+      drawSvg(cake.d.svg, M + 8, t0 - (cakeH - 6 - cake.d.vh * K) / 2, K);
+      if (cake.fits) cake.rows.forEach((r: any, i: number) => {
+        const mid = t0 - (cake.d.y0 + (i + 0.5) * cake.h + 1) * K, two = r.r.length > 0;
+        text(r.a, cx, mid + (two ? 1.5 : -3.2), { font: bold, size: 9.5 });
+        if (two) text(r.r.join(", "), cx, mid - 9, { size: 9, color: muted });
+      });
+      else {
+        let ty = t0 - (cakeH - 6 - sayH) / 2 - 9;
+        for (const r of say) { for (const l of r.a) { text(l, cx, ty, { font: bold, size: cake.same ? 11 : 9.5 }); ty -= 12; } for (const l of r.r) { text(l, cx, ty, { size: 9, color: muted }); ty -= 12; } ty -= 4; }
+      }
+      y -= cakeH;
+    }
     const qty = it.qty || 1, price = it.price || 0;
     text(String(qty), cQty, top, { size: 10.5, right: true });
     text(usd(price), cPrice, top, { size: 10.5, right: true });
@@ -365,7 +399,7 @@ export async function docPdf(doc: Doc, accent = "#c12c7e", logo: { type: string;
     if (imgs.length) {
       const cellW = (inner - 12) / 2, cellH = 150;
       need(cellH + 30);
-      text("INSPIRATION", M, y, { font: bold, size: 8, color: acc });
+      text(doc.ai ? "CAKE PICTURES" : "INSPIRATION", M, y, { font: bold, size: 8, color: acc });
       y -= 12;
       for (let k = 0; k < imgs.length; k += 2) {
         need(cellH + 10);
