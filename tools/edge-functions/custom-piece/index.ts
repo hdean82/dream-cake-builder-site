@@ -4,6 +4,7 @@
 // Team:    POST {action:'list'|'update', ...} with a signed-in site admin's token (Authorization: Bearer ...).
 //          Marking a request Ready or Declined emails the customer.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { dcbGap, dcbLead, dcbMail, dcbP, dcbQuote, dcbRows } from "../_shared/dcb.ts";
 
 const SITE = "https://www.dreamcakebuilder.com";
 const ORIGINS = [SITE, "https://dreamcakebuilder.com"];
@@ -23,12 +24,7 @@ async function ipHash(req: Request) {
   return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Dream Cake Builder branding: sprinkle stripes, logo, card.
-const SPR = ["#f77fbd", "#ffd458", "#77d8cf", "#b798e6", "#ffad7d", "#6fb6ef"];
-const stripe = () => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${SPR.map((c) => `<td bgcolor="${c}" height="6" style="height:6px;font-size:1px;line-height:6px">&nbsp;</td>`).join("")}</tr></table>`;
-const wrap = (title: string, body: string) => `<!doctype html><html><body style="margin:0;padding:22px 10px;background:#f5edfb;font-family:Helvetica,Arial,sans-serif;color:#4b103d"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table role="presentation" width="560" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #e6c7df;border-radius:20px;overflow:hidden"><tr><td>${stripe()}</td></tr><tr><td align="center" bgcolor="#fff8e8" style="padding:18px 20px 12px;background:#fff8e8"><a href="${SITE}"><img src="${SITE}/assets/dcb-logo-transparent-609.png" width="220" alt="Dream Cake Builder" style="width:220px;max-width:70%;height:auto;border:0"></a></td></tr><tr><td style="padding:24px 26px;font-size:15px;line-height:1.55"><h2 style="font:600 21px Georgia,serif;margin:0 0 12px">${title}</h2>${body}</td></tr><tr><td>${stripe()}</td></tr></table><p style="color:#8a6a80;font-size:12px;margin:14px 0 0;text-align:center">Dream Cake Builder · <a href="${SITE}" style="color:#c2417f">dreamcakebuilder.com</a></p></td></tr></table></body></html>`;
-const btn = (href: string, label: string) => `<p style="margin:18px 0"><a href="${href}" style="display:inline-block;background:#b51e72;color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:12px">${label}</a></p>`;
-
+// Same look as every email of ours: _shared/dcb.ts (The First Day).
 async function send(to: string[], subject: string, html: string, text: string, idem: string, extra: Record<string, unknown> = {}) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -109,11 +105,11 @@ Deno.serve(async req => {
     if (error) return out(500, { ok: false, error: "Your request couldn't be sent. Please try again." });
 
     let b64 = ""; { let s = ""; for (let i = 0; i < ph.bytes.length; i += 0x8000) s += String.fromCharCode(...ph.bytes.subarray(i, i + 0x8000)); b64 = btoa(s); }
-    const tHtml = wrap("New Custom Piece Request", `${expedited ? `<p style="margin:0 0 10px;padding:8px 12px;background:#fff1c9;border-radius:8px"><b>⚡ Expedited:</b> this customer is on the Business plan.</p>` : ""}<table><tr><td style="padding:3px 12px 3px 0;color:#8a6a80">From</td><td>${esc(name)} &lt;${esc(email)}&gt;</td></tr><tr><td style="padding:3px 12px 3px 0;color:#8a6a80">Piece</td><td><b>${esc(what)}</b></td></tr><tr><td style="padding:3px 12px 3px 0;color:#8a6a80">Library</td><td>${may_share ? "OK to add to the Studio library" : "Keep it private to them"}</td></tr></table>${note ? `<div style="margin-top:12px;padding:12px 14px;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;white-space:pre-wrap">${esc(note)}</div>` : ""}<p>Their photo is attached.</p>${btn(SITE + "/requests.html", "Open Custom Requests")}<p style="color:#8a6a80;font-size:13px">Request #${row.id}.</p>`);
+    const tHtml = dcbMail({ title: "New Custom Piece Request", help: false, body: (expedited ? dcbLead("<b>Expedited:</b> this customer is on the Business plan.") : "") + dcbRows([["From", `${esc(name)} &lt;${esc(email)}&gt;`], ["Piece", `<b>${esc(what)}</b>`], ["Library", may_share ? "OK to add to the Studio library" : "Keep it private to them"], ["Request", `#${row.id}`]]) + dcbGap(22) + (note ? dcbQuote(esc(note)) : "") + dcbP("Their photo is attached."), button: ["Open Custom Requests", SITE + "/requests.html"] });
     const okTeam = await send(["support@dreamcakebuilder.com"], `${expedited ? "⚡ EXPEDITED · " : ""}Custom piece request: ${what} (${name})`, tHtml, `New custom piece request #${row.id}\n\nFrom: ${name} <${email}>\nPiece: ${what}\nLibrary: ${may_share ? "OK to share" : "Private"}\n\n${note}\n\n${SITE}/requests.html`, "piece-team/" + row.id, { reply_to: email, attachments: [{ filename: `request-${row.id}.${ext}`, content: b64 }] });
     if (okTeam) await admin.from("custom_piece_requests").update({ emailed_team: true }).eq("id", row.id);
-    const first = esc(name.split(/\s+/)[0]);
-    await send([email], `We got your custom piece request: ${what}`, wrap(`Thanks, ${first}!`, `<p>Our team received your request for a custom 3D <b>${esc(what)}</b>. We sculpt every piece by hand from your photo, usually within 2 business days.${expedited ? " Because you're on the Business plan, your request goes to the front of the line." : ""}</p><p>When it's ready, we'll email you a link that opens your piece in the Studio, ready to place on your cake.</p><p style="color:#8a6a80;font-size:13px">We can't recreate trademarked characters or logos you don't own. If that applies, we'll let you know and suggest something close.</p>`), `Thanks, ${name}!\n\nOur team received your request for a custom 3D ${what}. We sculpt every piece by hand from your photo, usually within 2 business days. When it's ready, we'll email you a link that opens it in the Studio.`, "piece-ack/" + row.id, { reply_to: "support@dreamcakebuilder.com" });
+    const first = name.split(/\s+/)[0];
+    await send([email], `We got your custom piece request: ${what}`, dcbMail({ title: `Thanks, ${first}!`, pre: "We got your request for a custom 3D piece.", body: dcbLead(`Our team received your request for a custom 3D <b>${esc(what)}</b>. We sculpt every piece by hand from your photo, usually within 2 business days.${expedited ? " Because you're on the Business plan, your request goes to the front of the line." : ""}`) + dcbP("When it's ready, we'll email you a link that opens your piece in the Studio, ready to place on your cake.") + dcbP("We can't recreate trademarked characters or logos you don't own. If that applies, we'll let you know and suggest something close.", "mut") }), `Thanks, ${name}!\n\nOur team received your request for a custom 3D ${what}. We sculpt every piece by hand from your photo, usually within 2 business days. When it's ready, we'll email you a link that opens it in the Studio.`, "piece-ack/" + row.id, { reply_to: "support@dreamcakebuilder.com" });
     return out(200, { ok: true, id: row.id });
   }
 
@@ -161,17 +157,17 @@ Deno.serve(async req => {
     }
     const { error } = await admin.from("custom_piece_requests").update(patch).eq("id", id);
     if (error) return out(500, { ok: false, error: error.message });
-    const first = esc(cur.name.split(/\s+/)[0]), what = esc((patch.model_label as string) || cur.model_label || cur.what);
+    const first = cur.name.split(/\s+/)[0], what = esc((patch.model_label as string) || cur.model_label || cur.what);
     let emailed = false;
     if (status === "ready" && (cur.status !== "ready" || b.resend === true)) {
       const link = `${SITE}/studio.html?piece=${cur.token}`;
       const reply = (patch.reply ?? cur.reply) as string | null;
-      emailed = await send([cur.email], `Your custom ${(patch.model_label as string) || cur.model_label || cur.what} is ready!`, wrap(`Your piece is ready, ${first}!`, `<p>Our team finished sculpting your <b>${what}</b>. Open it in the Studio and it'll be added to your cake, ready to move, resize and recolor.</p>${reply ? `<div style="margin:12px 0;padding:12px 14px;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;white-space:pre-wrap">${esc(reply)}</div>` : ""}${btn(link, "Open My Piece")}<p style="color:#8a6a80;font-size:13px">This link is just for you. It keeps working, so you can use your piece on future cakes too.</p>`), `Your piece is ready, ${cur.name}!\n\nOur team finished sculpting your ${(patch.model_label as string) || cur.model_label || cur.what}. Open it in the Studio:\n${link}`, `piece-ready/${id}/${Date.now()}`, { reply_to: "support@dreamcakebuilder.com" });
+      emailed = await send([cur.email], `Your custom ${(patch.model_label as string) || cur.model_label || cur.what} is ready!`, dcbMail({ title: `Your piece is ready, ${first}!`, pre: "Open it in the Studio and it goes on your cake.", body: dcbLead(`Our team finished sculpting your <b>${what}</b>. Open it in the Studio and it'll be added to your cake, ready to move, resize and recolor.`) + (reply ? dcbQuote(esc(reply)) : ""), button: ["Open My Piece", link], after: dcbGap(24) + dcbP("This link is just for you. It keeps working, so you can use your piece on future cakes too.", "mut") }), `Your piece is ready, ${cur.name}!\n\nOur team finished sculpting your ${(patch.model_label as string) || cur.model_label || cur.what}. Open it in the Studio:\n${link}`, `piece-ready/${id}/${Date.now()}`, { reply_to: "support@dreamcakebuilder.com" });
       if (emailed) await admin.from("custom_piece_requests").update({ emailed_ready_at: new Date().toISOString() }).eq("id", id);
     }
     if (status === "declined" && cur.status !== "declined") {
       const reply = (patch.reply ?? cur.reply) as string | null;
-      emailed = await send([cur.email], `About your custom piece request: ${cur.what}`, wrap(`Hi ${first},`, `<p>Thanks for your request for a custom <b>${esc(cur.what)}</b>. Unfortunately we can't make this one.</p>${reply ? `<div style="margin:12px 0;padding:12px 14px;background:#fff4f8;border:1px solid #eed3e3;border-radius:10px;white-space:pre-wrap">${esc(reply)}</div>` : ""}<p>You're welcome to send another photo any time from the Decor tab in the Studio.</p>`), `Hi ${cur.name},\n\nThanks for your request for a custom ${cur.what}. Unfortunately we can't make this one.\n\n${reply || ""}`, `piece-decline/${id}`, { reply_to: "support@dreamcakebuilder.com" });
+      emailed = await send([cur.email], `About your custom piece request: ${cur.what}`, dcbMail({ title: `Hi ${first},`, pre: "About your custom piece request.", body: dcbLead(`Thanks for your request for a custom <b>${esc(cur.what)}</b>. Unfortunately we can't make this one.`) + (reply ? dcbQuote(esc(reply)) : "") + dcbP("You're welcome to send another photo any time from the Decor tab in the Studio.") }), `Hi ${cur.name},\n\nThanks for your request for a custom ${cur.what}. Unfortunately we can't make this one.\n\n${reply || ""}`, `piece-decline/${id}`, { reply_to: "support@dreamcakebuilder.com" });
     }
     return out(200, { ok: true, emailed });
   }
