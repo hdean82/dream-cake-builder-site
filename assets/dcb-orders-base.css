@@ -1,0 +1,658 @@
+/* Built by tools/orders-look/recolor.py from dcb-dainty.css. Orders only; change dcb-orders.css, not this file. */
+/* Dainty layer (Dec 11, 2026). The owner asked for a small, light, dainty look across the whole site and its menus.
+   Recipe: regular or medium weight instead of bold, slightly smaller type, thin line icons, hairline borders,
+   no heavy shadows, no filled blocks except the one main action. Loaded last on every page. Keep the pink. */
+
+/* ---- everywhere ---- */
+h1,h2,h3,h4{font-weight:500!important;letter-spacing:-.005em}
+.btn{font-weight:500!important;box-shadow:none!important}
+.btn.primary{box-shadow:0 4px 12px -8px #6d4bb5!important}
+b,strong{font-weight:600}
+
+/* ---- public pages (dcb-theme) ---- */
+.site-nav a{font-weight:400!important;font-size:16px}
+.site-nav a[aria-current]{font-weight:500!important}
+.menu-panel{padding:6px!important;border:1px solid #e5e0eb!important;border-radius:6px!important;box-shadow:0 12px 30px -18px rgba(75,16,61,.5)!important}
+.menu-panel a{font-weight:400!important;font-size:17px!important;padding:10px 12px!important;border-radius:6px!important;border:0!important;background:none}
+.menu-panel a:hover,.menu-panel a[aria-current]{background:#f6f3fa!important}
+.site-foot a{font-weight:400}
+.eyebrow{font-weight:500!important;letter-spacing:.06em}
+body:not(.app) .card{box-shadow:none}
+body:not(.app) .band .btn{min-height:42px;padding:9px 16px;font-size:17px;border-radius:6px}
+
+/* ---- Orders app (shop.html) ---- */
+#main h1{font-size:21px!important;line-height:1.2}
+#main h2{font-size:18px!important}
+#main h3,#side h3,#dialog h3{font-size:16px!important}
+#dialog h2{font-size:18px!important}
+#main p.lead{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:2px 0 12px!important;font-size:15px!important;line-height:1.45;color:var(--muted)}
+#main .card,#side .card{padding:13px 14px;border-radius:6px;box-shadow:none!important;border-color:#e8e4ee;margin-bottom:10px}
+#main .btn,#side .btn,#dialog .btn{min-height:36px;padding:6px 12px;font-size:16px;border-radius:6px}
+#main .btn.sm,#side .btn.sm,#dialog .btn.sm{min-height:29px;padding:3px 9px;font-size:15px;border-radius:6px}
+#main .btn.wide,#side .btn.wide{min-height:38px}
+#main .sticky>.btn,#side .jnextrow .btn,#dialog .dfoot .btn{min-height:42px!important;font-size:16px!important}
+#main .cardhead>.btn.primary{min-height:36px}
+/* tab rows read as light text tabs with a thin underline, not pills or filled blocks */
+#main .mtabs{gap:2px 16px!important;border-bottom:1px solid #e5e0eb;margin-bottom:12px;padding-bottom:0}
+#main .mtabs button{border:0!important;background:none!important;border-radius:0!important;padding:8px 1px 9px!important;min-height:0!important;font-size:16px!important;font-weight:400!important;color:var(--muted)!important;box-shadow:none!important}
+#main .mtabs button.on{color:var(--rose-ink)!important;font-weight:500!important;box-shadow:inset 0 -2px 0 var(--rose)!important}
+#main .seg.otabs,#main .seg.tabseg,#main .ccount{gap:2px 14px!important;background:none!important;border:0!important;padding:0!important;border-bottom:1px solid #e5e0eb!important;border-radius:0!important}
+#main .seg.otabs button,#main .seg.tabseg button,#main .ccount button{border:0!important;background:none!important;border-radius:0!important;padding:7px 1px 8px!important;font-size:16px!important;font-weight:400!important;color:var(--muted)!important;box-shadow:none!important;min-height:0!important}
+#main .seg.otabs button.on,#main .seg.tabseg button.on,#main .ccount button.on{color:var(--rose-ink)!important;font-weight:500!important;box-shadow:inset 0 -2px 0 var(--rose)!important}
+#main .seg.otabs button em,#main .seg.otabs button .cnt,#main .ccount button em{font-style:normal;font-size:15px;font-weight:500;background:#f1eef6;color:var(--rose-ink);border-radius:6px;padding:0 5px;margin-left:5px}
+#main .seg button{font-weight:500}
+#main .jbar .jbtn,#main .addrow .jbtn{font-weight:500!important;font-size:15px;border-color:#e5e0eb;background:#fff}
+#main .jbar .jbtn.on{background:#f6f3fa;border-color:var(--rose)}
+#main .kpi{padding:10px 12px!important;border-radius:6px!important;border-color:#e8e4ee!important;box-shadow:none!important}
+#main .kpi b,#main .kpi strong,#main .kpi .v{font-size:19px!important;font-weight:500!important}
+#main .rowi,#side .rowi{padding:10px 12px;gap:10px}
+#main .rowi .t,#side .rowi .t{font-weight:500}
+#main .rowi .v,#side .rowi .v{font-weight:500}
+#main .status,#main .stag,#main .tag{font-weight:500!important;font-size:15px!important;border-radius:6px!important;padding:1px 7px!important}
+#main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),#main select,#main textarea,#dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),#dialog select,#dialog textarea{border-color:#e3dee9;border-radius:6px;box-shadow:none}
+#main .field label,#dialog .field label,#main .lbl,#dialog .lbl{font-weight:500!important;font-size:15px!important;color:var(--muted)}
+#main .field label.btn.primary,#dialog .field label.btn.primary{color:#fff}
+#main .hic{width:26px!important;height:26px!important;border-radius:6px!important}
+#main .hic svg{width:15px;height:15px}
+#main svg[stroke],#nav svg[stroke],#side svg[stroke],#dialog svg[stroke],#appbar svg[stroke]{stroke-width:1.6}
+#nav .navbtn{font-weight:400!important;font-size:16px;padding:8px 10px}
+#nav .navbtn.on{font-weight:500!important}
+#nav .navbtn svg{width:18px;height:18px}
+#nav .navgroup{font-weight:500!important;font-size:15px;letter-spacing:.08em}
+#side .big{font-size:22px!important;font-weight:500!important}
+.qfbtn{height:40px!important;min-height:40px!important;border-radius:6px!important;font-size:16px!important;font-weight:500!important;padding:0 14px!important;box-shadow:0 8px 18px -10px #6d4bb5!important}
+.cloudchip .cc{font-weight:400!important}
+.toast{font-weight:500}
+
+/* ---- Studio (studio.html) ---- */
+.tabs .tab,.tab{font-weight:500}
+#topbar .btn,#topbar button{font-weight:500}
+.menu a,.menu button,.sendmenu button,.dd button,.dd a{font-weight:400}
+/* tab counts and segmented controls */
+#main .seg.otabs button *,#main .seg.tabseg button *,#main .ccount button *,#main .mtabs button *{color:inherit!important}
+#main .seg.otabs button>span,#main .seg.otabs button>i,#main .seg.otabs button>b,#main .ccount button>span,#main .ccount button>i,#main .ccount button>b{font-style:normal;font-size:15px;font-weight:500;background:#f1eef6!important;border-radius:6px;padding:0 5px;margin-left:5px}
+#main .seg:not(.otabs):not(.tabseg) button{font-weight:400!important;font-size:15px}
+#main .seg:not(.otabs):not(.tabseg) button.on{background:#f6f3fa!important;color:var(--rose-ink)!important;border-color:var(--rose)!important;font-weight:500!important;box-shadow:none!important}
+#main .seg:not(.otabs):not(.tabseg) button.on *{color:inherit!important}
+@media (max-width:600px){#main .cday.today .n{background:none!important;color:var(--rose-ink)!important;font-weight:700;padding:0 2px!important}}
+
+/* ---- Studio panels and menus (Dec 11): light text switches, medium labels, hairline cards ---- */
+.left .plabel,.left .libsec,.left h4,.left .aict b,.left .swcustom span,.left .catcur b,.left label b{font-weight:500!important}
+.left .fpswitch,.left .decview,.left .seg.browseby{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:4px!important}
+.left .fpswitch button,.left .decview button,.left .seg.browseby button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;font-weight:400!important;color:var(--muted)!important;margin-bottom:-1px;padding:9px 6px!important}
+.left .fpswitch button.on,.left .decview button.on,.left .seg.browseby button.on{color:var(--rose-ink)!important;border-bottom-color:var(--rose)!important;font-weight:500!important}
+.left .btn:not(.primary):not(.rose):not(.on){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+.left .btn.primary,.left .btn.rose{font-weight:500!important;box-shadow:none!important}
+.left .aicard{background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.left .card,.left .aixbox,.left .tier,.left .pal,.left .catcur{box-shadow:none!important}
+.left .tier .t{font-weight:400!important}.left .tier.on .t{font-weight:500!important}
+.menu,.sendmenu,.dd{box-shadow:0 8px 22px -14px rgba(75,16,61,.35)!important;border:1px solid var(--line)!important}
+.dialog h2,.dialog h3,.modal h2,.modal h3{font-weight:500}
+.dialog .btn:not(.primary):not(.rose),.modal .btn:not(.primary):not(.rose){font-weight:400}
+
+/* ---- Order form tabs and Quick Actions (Dec 11): text tabs with a pink underline, a light button ---- */
+#main .jbar{display:flex!important;flex-wrap:wrap;gap:2px 18px!important;border-bottom:1px solid #e5e0eb;padding:0!important;margin:0 0 12px!important}
+#main .jbar .jbtn{border:0!important;background:none!important;border-radius:0!important;padding:8px 1px 9px!important;min-height:0!important;font-size:16px!important;font-weight:400!important;color:var(--muted)!important;box-shadow:none!important}
+#main .jbar .jbtn.on{color:var(--rose-ink)!important;font-weight:500!important;box-shadow:inset 0 -2px 0 var(--rose)!important}
+.qa .qmain{background:#fff!important;color:var(--rose-ink)!important;border:1px solid var(--line)!important;border-radius:6px!important;font-weight:500!important;font-size:16px!important;min-height:38px!important;padding:0 14px!important;box-shadow:0 8px 18px -14px rgba(75,16,61,.45)!important}
+.qa .qmenu{box-shadow:0 8px 22px -14px rgba(75,16,61,.35)!important;border:1px solid var(--line)!important}
+.qa .qitem{font-weight:400!important}
+@media (max-width:600px){#main .jbar{gap:2px 12px!important;justify-content:space-between}#main .jbar .jbtn{font-size:16px!important}}
+
+/* ---- Studio, remaining tabs (Dec 11): choice rows as soft tint, Effects and Layers lighter ---- */
+.left .seg{background:none!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.left .seg button{font-weight:400!important;box-shadow:none!important}
+.left .seg button.on{background:#f6f3fa!important;color:var(--rose-ink)!important;font-weight:500!important;box-shadow:none!important}
+.left .pane>.seg{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;gap:4px!important}
+.left .pane>.seg button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:var(--muted)!important;margin-bottom:-1px;padding:9px 6px!important}
+.left .pane>.seg button.on{background:none!important;color:var(--rose-ink)!important;border-bottom-color:var(--rose)!important}
+.left .fxn,.left .lhead{font-weight:500!important}.left .fxst{font-weight:400!important}
+.left .fxsec{box-shadow:none!important}
+.left .fxon{background:none!important;border:0!important;padding:0 2px!important;color:var(--muted)!important;font-size:15px}
+.left .lname b{font-weight:400!important}
+
+/* ---- Studio pop-ups and Summary (Dec 11): no round pills, soft tint for the chosen one, white hairline buttons ---- */
+.dialog .seg,#summary .seg{background:none!important;box-shadow:none!important;gap:6px!important;padding:0!important;border:0!important}
+.dialog .seg button,#summary .seg button,.left .chip,.dialog .chip,#summary .chip{border-radius:6px!important;background:#fff!important;border:1px solid var(--line)!important;color:var(--ink,#221d29)!important;font-weight:400!important;box-shadow:none!important}
+.dialog .seg button.on,#summary .seg button.on,.left .chip.on,.dialog .chip.on,#summary .chip.on{background:#f6f3fa!important;border-color:var(--rose)!important;color:var(--rose-ink)!important;font-weight:500!important}
+#summary .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#summary .card{box-shadow:none!important}
+#summary .opt{border-radius:6px!important;font-size:15px}
+.dialog .theme .tname{font-weight:500!important}
+.left .swcustom,#summary .sumx{border-radius:6px!important;box-shadow:none!important}.left .swcustom{font-weight:400!important}
+/* Studio dialogs (Cake Box, Ask Piper photo window): white hairline buttons, square Beta tag */
+.modal .dialog .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+.modal .dialog .btn.primary{font-weight:500!important;box-shadow:none!important}
+.ai2beta{border-radius:6px!important}
+
+/* ---- Studio top bar and Orders bottom bar (Dec 11, owner said yes): white hairline buttons, pink only for the main action ---- */
+header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+header .hgrp .btn:not(.primary):not(.rose):not(#photoBtn):hover{border-color:var(--rose)!important;color:var(--rose-ink)!important}
+#main .sticky>.btn:not(.primary):not(.danger),#main .sticky .jnext:not(.primary){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+
+/* Order form bar on phones (Dec 11, owner's screen recording): it stuck to the screen bottom and jumped as Safari's toolbar slid in and out. On phones it now sits still at the end of the form. */
+@media (max-width:900px){#main .oform>.sticky{position:static!important;bottom:auto!important;box-shadow:none!important;background:none!important;border-top:0!important;margin:12px 0 0!important;padding:0!important}}
+
+/* ---- Order form, soft and organized (Dec 11; owner picked 5 tabs, a slim Dot line and checkbox allergies) ---- */
+#main .oform>.card{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important;padding:14px 14px!important}
+#main .oform>.card h3{font-size:17px!important;font-weight:500!important}
+#main .oform .btn:not(.primary):not(.rose):not(.danger){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#main .oform .btn.primary{font-weight:500!important;box-shadow:none!important}
+#main .oform .lbl,#main .oform label{font-weight:400!important}
+/* Dot: one slim line, tap to see the list */
+#main .readycard.rcslim{padding:0!important;background:#fff!important;overflow:hidden}
+.readycard.rcslim>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer}
+.readycard.rcslim>summary::-webkit-details-marker{display:none}
+.readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:-6px 0!important;flex:none}
+.readycard.rcslim summary h3{font-size:16px!important;margin:0!important}
+.readycard.rcslim summary .hint{font-size:15px!important;margin:0!important}
+.readycard.rcslim .rc-chev{flex:none;width:8px;height:8px;border-right:1.6px solid #a497bc;border-bottom:1.6px solid #a497bc;transform:rotate(-45deg);margin-right:4px;transition:transform .15s}
+.readycard.rcslim[open] .rc-chev{transform:rotate(45deg)}
+.readycard.rcslim .rc-l{margin:0 12px!important}
+.readycard.rcslim .rc-foot{display:flex;align-items:center;gap:10px;padding:8px 12px 10px}
+.readycard.rcslim .rc-foot .note{margin:0;font-size:15px;flex:1}
+/* Allergies: a tidy two-column checklist */
+.alchk{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:6px 0 2px}
+.alchk button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 0;font-size:16px;color:var(--ink,#221d29);cursor:pointer}
+.alchk button i{flex:none;width:16px;height:16px;border:1.5px solid #c5bed2;border-radius:4px;background:#fff;position:relative}
+.alchk button.on i{background:var(--rose,#6d4bb5);border-color:var(--rose,#6d4bb5)}
+.alchk button.on i::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.alchk button:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:4px}
+#main .oform .seg button{border-radius:6px!important}#main .oform .seg{border-radius:6px!important}
+@media (max-width:900px){#main .oform .sticky .jnext{display:none!important}}
+
+/* ---- Order Form page (Dec 11): text tabs, folded Branding groups, soft cards ---- */
+#main .rfpage .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important;box-shadow:none!important}
+#main .rftabs{background:none!important;border:0!important;border-bottom:1px solid #e5e0eb!important;border-radius:0!important;padding:0!important;gap:0 6px!important}
+#main .rftabs button{border-radius:0!important;background:none!important;min-height:0!important;padding:8px 6px 9px!important;font-weight:400!important;color:var(--muted)!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px!important}
+#main .rftabs button svg{width:17px;height:17px;stroke-width:1.6}
+#main .rftabs button.on{color:var(--rose-ink)!important;font-weight:500!important;box-shadow:inset 0 -2px 0 var(--rose)!important}
+#main .rfpage .rqstrip [data-a],#main .rfpage .rqpill{border-radius:6px!important;box-shadow:none!important}
+#main .rfpage .btn:not(.primary):not(.rose){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#main .rfpage .rftile,#main .rfpage .rftiles button{box-shadow:none!important}
+.rfgrp>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:11px 0}
+.rfgrp>summary::-webkit-details-marker{display:none}
+.rfgrp>summary>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rfgrp>summary b{font-size:16px;font-weight:500;color:var(--ink,#221d29)}
+.rfgrp>summary small{font-size:15px;color:var(--muted)}
+.rfgrp .rfchev{flex:none;width:8px;height:8px;border-right:1.6px solid #a497bc;border-bottom:1.6px solid #a497bc;transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .15s}
+.rfgrp[open]>summary .rfchev{transform:rotate(-135deg);margin-bottom:-2px}
+.rfpro>.rfgrp{border-top:1px solid var(--line)}
+.rfgrp>.rfgbody{padding:0 0 12px}
+.card.rffold{padding:2px 14px!important}
+.card.rffold>summary b{font-family:var(--dsp);font-size:17px}
+.rfgrp>summary small{text-transform:none!important}
+
+/* ---- Orders app everywhere (Dec 11): white cards with a hairline, white hairline secondary buttons; pink only for the main action ---- */
+#main .card:not(.readycard):not(.monthcard):not(.empty):not(.rfpro){background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#main .btn:not(.primary):not(.rose):not(.danger):not(.on){background:#fff!important;border:1px solid var(--line)!important;font-weight:400!important;box-shadow:none!important}
+#main .btn:not(.primary):not(.rose):not(.danger):not(.on):hover{border-color:var(--rose)!important;color:var(--rose-ink)!important}
+#main .card.empty{background:#fff!important;border:1px dashed #dfdbe6!important;box-shadow:none!important}
+/* Order form: shorter Prep Countdown and Allergens (Dec 11, 9:40 PM) */
+.cdprog{display:flex;align-items:center;gap:10px;font-size:15px;color:#676074;margin:6px 0 4px}.cdprog i{flex:1;height:4px;border-radius:4px;background:#ebe8ef;overflow:hidden}.cdprog b{display:block;height:100%;background:#7754b5}
+.cdmore,.almore{border-top:1px solid #e9e6ed;margin-top:8px;padding-top:6px}
+.cdmore>summary,.almore>summary{cursor:pointer;list-style:none;font-size:16px;font-weight:500;color:#5f3fa6;padding:6px 0;display:flex;align-items:center;gap:6px}
+.cdmore>summary::-webkit-details-marker,.almore>summary::-webkit-details-marker{display:none}
+.cdmore>summary::before,.almore>summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.cdmore[open]>summary::before,.almore[open]>summary::before{transform:rotate(45deg)}
+.cdmore>summary .note,.almore>summary .note{font-weight:400;color:#7d7885}
+.cdmore>summary,.almore>summary{flex-wrap:wrap;row-gap:0}.cdmore>summary .note,.almore>summary .note{flex-basis:100%;padding-left:15px;font-size:15px}
+/* Edit Cake / Add Item dialog, dainty (Dec 12) */
+#dialog .dhead{padding:10px 14px!important;gap:10px!important;align-items:center!important}
+#dialog .dhead .emo{width:32px!important;height:32px!important;min-width:32px!important;border-radius:6px!important;font-size:17px!important}
+#dialog .dhead .emo svg{width:18px!important;height:18px!important}
+#dialog .dhead h2{font-size:18px!important;line-height:1.2!important;margin:0!important}
+#dialog .dhead .hint{font-size:15px!important;margin:1px 0 0!important}
+#dialog .dhead .mv{width:32px!important;height:32px!important;font-size:16px!important}
+#dialog [data-a=planOpen]{all:unset!important;cursor:pointer!important;display:inline-flex!important;align-items:center!important;gap:6px!important;margin:10px 0 2px!important;font-size:16px!important;font-weight:500!important;color:var(--rose-ink,#5f3fa6)!important}
+#dialog [data-a=planOpen]::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6'/%3E%3C/svg%3E") center/contain no-repeat}
+#dialog .dbody .card h3.hico{font:500 16px var(--rd)!important;margin:0 0 6px!important}
+#dialog .dbody .card .hic{width:22px!important;height:22px!important;border-radius:5px!important}
+#dialog .dbody .card .hic svg{width:13px!important;height:13px!important}
+#dialog .dbody h3 .pill{border-radius:4px!important;padding:1px 6px!important;font-size:15px!important;font-weight:500!important;background:#f2f0f5!important;color:#6c6080!important;line-height:1.5!important}
+#dialog .tfl{border-radius:6px!important;margin:4px 0 8px!important}
+#dialog .tfh{min-height:42px!important;padding:5px 10px!important;gap:10px!important}
+#dialog .tfb{width:28px!important;height:28px!important;border-radius:6px!important;font-size:15px!important;font-weight:500!important}
+#dialog .tfn b{font:500 16px var(--rd)!important}
+#dialog .tfn span{font-size:15px!important}
+#dialog .tfbody{padding:0 0 2px 48px!important}
+#dialog .tfoh{min-height:36px!important;font-size:16px!important}
+#dialog .tfoh i{font-style:normal!important}
+#dialog .tfoh em{font-size:16px!important;font-weight:500!important;font-style:normal!important}
+#dialog .tfoh .tfdot,#dialog .ochip .tfdot{width:11px!important;height:11px!important}
+#dialog .ochip{min-height:34px!important;font-size:16px!important;border-radius:6px!important}
+#dialog .tfacts{gap:14px!important;padding:6px 0 2px!important}
+#dialog .tfacts button{font-size:15px!important;font-weight:500!important}
+#dialog .tfadd{min-height:34px!important;font-size:15px!important;font-weight:500!important;border-radius:6px!important}
+#dialog .dbody .field label{font-size:15px!important;font-weight:500!important}
+#dialog .dbody input,#dialog .dbody select{min-height:38px!important;font-size:16px!important}
+#dialog .dfoot{padding:8px 14px 10px!important;gap:8px!important}
+#dialog .dfoot .fsum{font-size:15px!important}
+#dialog .dfoot .btn{min-height:40px!important;font-size:16px!important;font-weight:500!important;border-radius:6px!important}
+/* toasts sit at the top while a dialog is open, so they never cover its buttons */
+body:has(#modal.on) #toast{top:calc(env(safe-area-inset-top,0px) + 14px)!important;bottom:auto!important}
+/* Sold By: Each or By the Dozen (item dialog) */
+#dialog .dzseg{display:flex!important;border:1px solid #e2dfe8!important;border-radius:6px!important;overflow:hidden;background:#fff!important;padding:0!important;gap:0!important;max-width:280px}
+#dialog .dzseg button{all:unset;flex:1;text-align:center;cursor:pointer;padding:8px 6px;font-size:16px;color:#595166}
+#dialog .dzseg button+button{border-left:1px solid #e2dfe8}
+#dialog .dzseg button.on{background:#f4f1f8;color:#5f3fa6;font-weight:500}
+#dialog .dzq{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#dialog .dzq button{all:unset;cursor:pointer;min-width:34px;text-align:center;padding:5px 8px;border:1px solid #e2dfe8;border-radius:6px;font-size:15px;color:#595166;background:#fff}
+#dialog .dzq button.on{border-color:#7754b5;color:#5f3fa6;background:#f4f1f8;font-weight:500}
+/* Add an Item: add something new */
+#dialog .ainew{border:1px dashed #d6d0df;border-radius:6px;padding:10px 12px;margin:8px 0 12px;background:#fff}
+#dialog .ainew label{display:block;font-size:15px;font-weight:500;color:#595166;margin-bottom:6px}
+#dialog .ainewrow{display:flex;gap:8px}#dialog .ainewrow input{flex:1;min-height:38px!important;font-size:16px!important}
+#dialog .ainewrow .btn{min-height:38px!important;border-radius:6px!important;padding:0 16px!important}
+#dialog .ainew .note{font-size:15px;margin:6px 0 0}
+/* add a new choice right inside the item dialog */
+#dialog .oadd{display:flex;gap:6px;margin-top:6px}
+#dialog .oadd input{flex:1;min-height:34px!important;font-size:16px!important;border:1px dashed #d0cbda!important;background:#fff!important;border-radius:6px!important;padding:0 10px!important}
+#dialog .oadd input:focus{border-style:solid!important}
+#dialog .oadd button{all:unset;cursor:pointer;padding:0 12px;border:1px solid #e2dfe8;border-radius:6px;font-size:15px;font-weight:500;color:#5f3fa6;background:#fff;display:flex;align-items:center}
+/* Customers page, soft and organized (Dec 12) */
+#main .wrap>.seg:has([data-a=custTab]){display:flex!important;gap:18px!important;background:none!important;border:0!important;border-bottom:1px solid #e9e6ed!important;border-radius:0!important;padding:0!important;box-shadow:none!important;margin:10px 0 8px!important}
+#main .seg [data-a=custTab]{all:unset;cursor:pointer;padding:8px 2px 9px;font-size:16px;color:#676074;border-bottom:2px solid transparent;margin-bottom:-1px}
+#main .seg [data-a=custTab].on{color:#5f3fa6;border-bottom-color:#7754b5;font-weight:500}
+#main .seg [data-a=custTab]::before{display:none!important}
+#main .seg [data-a=custTab] .note{font-size:15px;margin-left:4px}
+#main p.lmore .linkbtn{text-decoration:none!important;font-size:15px!important;color:#6c6080!important}
+#main .cnext,#main .cins .chip,#main .custcard .mktag{border-radius:5px!important}
+#main .custcard{border-radius:6px!important;box-shadow:none!important}
+#main .custcard .t{font-weight:500!important}
+.cptabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid #e9e6ed;margin:2px 0 10px;overflow:visible}
+.cptabs button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 2px 9px;font-size:16px;color:#676074;border-bottom:2px solid transparent;margin-bottom:-1px}
+.cptabs button svg{width:15px;height:15px}
+.cptabs button.on{color:#5f3fa6;border-bottom-color:#7754b5;font-weight:500}
+.cptabs .note{font-size:15px;color:#958fa0}
+.cpage .ccol.cempty{display:none}
+.cpage .cdlmore{display:inline-block;margin-top:6px;font-size:15px;text-decoration:none!important}
+.cpage .cdl dt[hidden],.cpage .cdl dd[hidden]{display:none!important}
+.cpage .cpgrid .card[hidden]{display:none!important}
+.cpage .card[hidden]{display:none!important}
+#main .seg [data-a=custTab],#main .seg [data-a=custTab].on{background:none!important;box-shadow:none!important;border-radius:0!important}
+/* Menu Box (Dec 12) */
+#main .mtabs[aria-label="Menu Box"]{gap:8px!important;justify-content:space-between}
+#main .mtabs[aria-label="Menu Box"] button{font-size:15px!important;padding-left:1px!important;padding-right:1px!important}
+#main .tyhead span{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:500!important}
+#main .tycard{min-height:52px!important;padding:6px 8px 6px 10px!important;border-radius:6px!important;box-shadow:none!important;gap:10px!important}
+#main .tycard .emo{width:30px!important;height:30px!important;border-radius:6px!important}
+#main .tycard .emo svg{width:17px!important;height:17px!important}
+#main .tycard .t{font-size:16px!important;font-weight:500!important}
+#main .tycard .d{font-size:15px!important}
+#main .tycard .tick{width:22px!important;height:22px!important}
+#main .tycard .tick i{inset:0!important;border-radius:5px!important;border:1.5px solid #c5bed2!important;background:#fff!important;box-shadow:none!important}
+#main .tycard .tick input:checked+i{background:#7754b5!important;border-color:#7754b5!important}
+#main .tycard .tick input:checked+i:after{left:6.5px!important;top:2.5px!important;width:5px!important;height:10px!important;border-width:0 2px 2px 0!important}
+#main .tycard .gear{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid #e2dfe8;border-radius:6px;font-size:15px;font-weight:500;color:#5f3fa6;background:#fff}
+#main .tycard .gear svg{width:14px;height:14px}
+#main .drow{gap:4px!important;margin-bottom:6px!important}
+#side .card.sfold{padding:11px 14px!important}
+#side .card.sfold>:not(h3):not(h2){display:none!important}
+#side .card.sfold.open>:not(h3):not(h2){display:revert!important}
+#side .card.sfold>h3,#side .card.sfold>h2{cursor:pointer;margin:0!important;display:flex!important;align-items:center;justify-content:space-between;font-size:16px!important}
+#side .card.sfold>h3::after,#side .card.sfold>h2::after{content:"";width:7px;height:7px;border-right:1.5px solid #5f3fa6;border-bottom:1.5px solid #5f3fa6;transform:rotate(45deg);margin-left:8px;flex:none;transition:transform .15s}
+#side .card.sfold.open>h3::after,#side .card.sfold.open>h2::after{transform:rotate(-135deg)}
+#side .card.sfold.open>h3,#side .card.sfold.open>h2{margin-bottom:6px!important}
+#main .tyhead{display:flex!important;justify-content:flex-end!important;padding-right:78px!important;margin-bottom:2px!important}#main .tyhead span:first-child{display:none!important}
+/* Menu Box editors (Dec 12) */
+@media (max-width:900px){body:has(#main .wrap .back) #qfab{display:none!important}}
+#main .btn.danger:not(.primary){background:#fff!important;color:#c0392b!important;border:1px solid #f0d4d0!important;box-shadow:none!important}
+#main .gacts{gap:6px!important;flex-wrap:wrap}
+#main .gacts .btn{min-height:30px!important;padding:0 10px!important;font-size:15px!important;border-radius:6px!important}
+#main .gacts .btn.ghost{background:#fff!important;border:1px solid #e2dfe8!important}
+#main .gacts .btn.danger{border-color:#f0d4d0!important}
+#main .card input[data-g]{font-size:17px!important;border:1px solid transparent!important;background:transparent!important;padding:4px 6px!important;min-height:34px!important;margin-left:-6px}
+#main .card input[data-g]:focus{border-color:#e2dfe8!important;background:#fff!important}
+#main .toggle .d{font-size:15px!important}
+#main .toggle .t{font-weight:500!important}
+#main [data-a=miMode]{border-radius:6px!important}
+#main [data-a=miMode]::before{display:none!important}
+#main [data-a=miMode].on{background:#f4f1f8!important;color:#5f3fa6!important}
+#main .card>.cardhead:has(.gacts){flex-direction:column!important;align-items:stretch!important;gap:4px!important}
+#main .card .gacts{display:flex!important;justify-content:flex-start!important}
+#main .card .gacts .btn.sm{min-height:30px!important;height:30px!important;padding:0 10px!important;font-size:15px!important;border-radius:6px!important}
+#main .card>.cardhead:has(.gacts)>*{flex:none!important;min-height:0!important}
+#main .card .gacts{width:100%!important;max-width:none!important;flex-wrap:wrap!important;row-gap:4px!important;overflow:visible!important}
+/* option lists inside Build Your Own: one hairline list instead of a box per row */
+#main .optlist{border:1px solid #e2dfe8;border-radius:6px;background:#fff;overflow:hidden;margin-top:6px}
+#main .optlist .drow{margin:0!important;gap:0!important;border-bottom:1px solid #edebf1}
+#main .optlist .drow:last-child{border-bottom:0}
+#main .optlist .li{border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 6px 4px 0!important;background:none!important;min-height:0!important;gap:6px!important}
+#main .optlist .li input.nm{border:1px solid transparent!important;background:transparent!important;min-height:34px!important;font-size:16px!important;padding:0 6px!important}
+#main .optlist .li input.nm:focus{border-color:#e2dfe8!important;background:#fff!important}
+#main .optlist .optprice input{min-height:32px!important;width:64px!important;font-size:16px!important;border-radius:6px!important}
+#main .optlist .trash{width:30px!important;height:30px!important}
+#main .optlist .trash svg{width:15px!important;height:15px!important}
+#main form.addbar input{min-height:38px!important;font-size:16px!important}
+#main form.addbar .btn{min-height:38px!important;border-radius:6px!important}
+/* small status tags: soft corners, never round pills */
+#appbar .cc,.cc,#main .pill,#main .reqtag,#main .rfbadge,#main .tpill,#main .status{border-radius:6px!important}
+#side .btn:not(.primary):not(.rose):not(.danger):not(.on){background:#fff!important;border:1px solid #e2dfe8!important;box-shadow:none!important;color:#443d4f!important;font-weight:500!important}
+/* page tabs fit a phone width more often */
+@media (max-width:480px){#main .mtabs{gap:10px!important}#main .mtabs button{font-size:16px!important}}
+/* choice switches: soft pink tint for the chosen one, no dot */
+#main .oform .seg button::before,#main .oform .seg button.on::before{display:none!important}
+#main .oform .seg button.on{background:#f4f1f8!important;color:#5f3fa6!important;border-color:#cfc7dd!important;box-shadow:none!important}
+/* header on phones: the messages button is a small icon with a count, so the brand name fits */
+@media (max-width:480px){
+ #abMsg{border-radius:6px!important;padding:0 8px!important;min-height:34px!important;height:34px!important;gap:4px!important;font-size:15px!important}
+ #abMsg .abnew{display:none!important}
+}
+#abMsg .abnew{font-style:normal}
+/* phone header: the brand name fits beside the icons */
+@media (max-width:400px){#appbar:has(#abMsg:not([hidden])) #abSearch{display:none!important}}
+#main .rqlive .btn,#main [data-a=rqCopy],#main [data-a=rqView]{border-radius:6px!important}
+/* Getting to Know: plain lines instead of boxes and chips (Dec 12) */
+.cins .cinsl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 2px;font-size:16px}
+.cins .cinsl dt{color:#7d7885;font-size:15px}
+.cins .cinsl dd{margin:0;color:#302e33}
+.cins .cnext2{margin-top:10px!important}
+.cnotes.alwarn{color:#a0283c;font-weight:500;margin:0}
+/* customer page order rows: Copy to a New Order sits under the order, inside its box */
+.orow2{display:block!important;border:1px solid #e2dfe8;border-radius:6px;background:#fff;margin-bottom:8px;overflow:hidden}
+.orow2>.rowi{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;width:100%}
+.orow2>.oagain{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;width:100%;padding:8px 14px;border-top:1px solid #edebf1;font-size:15px;font-weight:500;color:#5f3fa6}
+.orow2>.oagain svg{width:14px;height:14px}
+.cpage .rows:has(>.orow2){border:0!important;background:none!important;box-shadow:none!important;padding:0!important;gap:0!important}
+.orow2>.rowi{background:#fff!important}
+.cins .cinsl .tfdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.1)}
+/* Getting to Know, arranged: three small figures, then icon lines (Dec 12, 8 AM) */
+.cins .cinsst{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e9e6ed;border-radius:6px;margin:6px 0 10px;overflow:hidden}
+.cins .cinsst>div{padding:9px 10px;text-align:center}
+.cins .cinsst>div+div{border-left:1px solid #e9e6ed}
+.cins .cinsst b{display:block;font:500 17px/1.2 var(--dsp);color:#312d37}
+.cins .cinsst span{display:block;font-size:15px;color:#7d7885;margin-top:2px}
+.cins .cinsli{list-style:none;margin:0;padding:0}
+.cins .cinsli li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #f0eef3;font-size:16px;color:#302e33}
+.cins .cinsli li:first-child{border-top:0}
+.cins .cinsli svg{width:17px;height:17px;flex:none;color:#7254a5;margin-top:1px}
+.cins .cinsli .tfdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.1)}
+.cins .cinsli .nw{white-space:nowrap;display:inline-block;margin-right:10px}
+/* Customer Portal card buttons (Dec 12) */
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pbtns .btn{display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px!important;border-radius:6px!important;font-size:16px!important;font-weight:500!important;padding:0 10px!important}
+.pbtns .btn svg{width:16px;height:16px;flex:none}
+.pbtns .btn:only-child{grid-column:1/-1}
+.linkbtn.poff{display:inline-block;margin:10px 0 0;font-size:15px;color:#b23a3a!important;text-decoration:none!important}
+.pfind{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #e9e6ed}
+.pfind>div{flex:1;min-width:0}.pfind b{display:block;font-size:16px;font-weight:500}.pfind .note{display:block;font-size:15px;margin-top:2px}
+.pfind .btn{display:flex!important;align-items:center;gap:5px;flex:none;border-radius:6px!important}.pfind .btn svg{width:14px;height:14px}
+/* Days Off, simple (Dec 12) */
+.offbox{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.offrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:0}
+.offrow label{display:flex;flex-direction:column;gap:3px;font-size:15px!important;font-weight:500;color:var(--muted,#6e6a76);min-width:0}
+.offrow label .note{font-weight:400;font-size:15px}
+.offrow input{height:36px!important;min-height:36px!important;padding:4px 8px!important;font-size:16px!important;border-radius:6px!important;width:100%;min-width:0;box-sizing:border-box}
+.offbox .btn{height:36px;flex:none;border-radius:6px!important}
+.offlist{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--line,#e6e3ea);border-radius:6px}
+.offlist li{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;font-size:16px}
+.offlist li+li{border-top:1px solid var(--line,#e6e3ea)}
+.offlist .linkbtn{color:#b23a48;font-size:15px}
+.rfoptin details>summary h3{font-size:17px!important}
+.rfoptin .rfcap,.rfcap{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.rfcap label{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:3px;font-size:15px!important;font-weight:500}
+.rfcap input{height:36px!important;min-height:36px!important;width:100%!important;font-size:16px!important;padding:4px 8px!important;border-radius:6px!important;box-sizing:border-box}
+.rfcap+.rfoval,.offbox~.note{font-size:15px!important;line-height:1.4}
+/* Branding images: show what is already added (Dec 12) */
+.rfimg .rfhave{color:#2f7a5c!important;font-weight:500}
+.rfimgp.have{border-style:dashed!important}
+.rfimgp img{object-fit:contain}
+/* Order Form page: upload rows and Add button (Dec 12) */
+.rfrow>span:last-child{flex:none}
+.rfrow label.btn,.rfimg label.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;padding:0 14px!important;height:34px;min-width:0;border-radius:6px!important;overflow:visible}
+@media(max-width:820px){body:has(.rfpage) #qfab{display:none!important}}
+.rfseasadd{display:flex;gap:8px;align-items:center;margin-top:6px}
+.rfseasadd select{flex:1;min-width:0;height:36px!important;min-height:36px!important;padding:4px 8px!important;font-size:16px!important;border-radius:6px!important}
+.rfseasadd .btn{height:36px;flex:none;border-radius:6px!important}
+.rfsd{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.rfsd label.grow{grid-column:1/-1}
+.rfsd input,.rfsd select,.rfseason>input[type=text]{height:36px!important;min-height:36px!important;padding:4px 8px!important;font-size:16px!important;border-radius:6px!important;width:100%!important;box-sizing:border-box;min-width:0}
+.rfsd label{display:flex;flex-direction:column;gap:3px;font-size:15px;min-width:0}
+/* Order Form page reorganized (Dec 12) */
+.rfst{display:inline-flex;border:1px solid var(--line,#e6e3ea);border-radius:6px;overflow:hidden;background:#fff;flex:none}
+.rfst button{border:0;background:none;padding:6px 9px;font:500 15px/1.1 inherit;color:#6e6a76;cursor:pointer;min-height:30px}
+.rfst button+button{border-left:1px solid var(--line,#e6e3ea)}
+.rfst button.on{background:#f2eff8;color:#593d89}
+.rffield .rfset>summary{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:500;color:#593d89;list-style:none;cursor:pointer}
+.rffield .rfset>summary::-webkit-details-marker{display:none}
+.rfaddl{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line,#e6e3ea);border-radius:6px;overflow:hidden}
+.rfaddl.two{grid-template-columns:1fr}
+.rfaddl button{border:0;border-bottom:1px solid var(--line,#e6e3ea);background:#fff;text-align:left;padding:9px 10px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.rfaddl:not(.two) button:nth-child(odd){border-right:1px solid var(--line,#e6e3ea)}
+.rfaddl button b{display:block;font-size:16px;font-weight:500}
+.rfaddl button small{display:block;font-size:15px;color:#817d87;margin-top:2px}
+.rfaddl button:hover{background:#faf9fd}
+.qlib .chips{display:grid;grid-template-columns:1fr 1fr;gap:0!important;border:1px solid var(--line,#e6e3ea);border-radius:6px;overflow:hidden}
+.qlib .chips .chip{border:0!important;border-bottom:1px solid var(--line,#e6e3ea)!important;border-radius:0!important;background:#fff!important;justify-content:flex-start;text-align:left;font-size:15px!important;padding:8px 10px!important;margin:0!important}
+.rfonsw{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500}
+.rfpvfab{display:none}
+@media(max-width:900px){
+ .rftabs button.rfpvtab{display:none!important}
+ .rfpvfab{display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;background:#6d4bb5;color:#fff;border:0;border-radius:6px;padding:10px 14px;font:500 16px/1 inherit;box-shadow:0 6px 16px -6px #221d2988}
+ .rfpvfab.hide{display:none!important}
+ body:has(.savebar.dirty:not([hidden])) .rfpvfab{bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+.rfpvclose{display:none}
+@media(max-width:900px){.rfprev.show .rfpvclose{display:inline-flex;margin-right:8px;border-radius:6px!important}}
+.rfcssin textarea{width:100%;font:15px/1.5 ui-monospace,Menlo,monospace;box-sizing:border-box}
+.rffield .rfset>summary::before,.rffield .rfset>summary::after{content:none!important}
+/* Public header on phones: room for bell, Piper and menu (Dec 12) */
+.site-head details.menu{border:0!important;box-shadow:none!important;background:none!important}
+@media(max-width:480px){
+ .site-head .head-in{gap:8px!important;padding:0 12px!important}
+ .site-head .brand{min-width:0;flex:1 1 auto;overflow:hidden}
+ .site-head .brand img{width:46px!important;height:46px!important}
+ .site-head .brand{gap:5px!important}
+ .site-head .brand .bt{min-width:0;overflow:hidden}
+ .site-head .brand .bn{font-size:17px!important}
+ .site-head .dcb-bell>button,.site-head .menu summary{width:36px!important;height:36px!important}
+ .site-head .pph-btn.dock{width:34px;height:34px;margin:0}
+ .site-head .pph-btn.dock img{width:32px!important;height:32px!important}
+}
+/* Order Form live strip (Dec 12) */
+.rfstat.rqstrip{display:grid!important;grid-template-columns:1fr auto;gap:10px 8px;padding:12px!important;border-radius:6px!important}
+.rfstat .rqlive{font-size:16px;font-weight:500}
+.rfstat .rfstats{grid-column:1/-1;display:block!important}
+.rfnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border:1px solid var(--line,#e6e3ea);border-radius:6px;overflow:hidden}
+.rfnum{display:flex;flex-direction:column;align-items:center;padding:7px 4px;min-width:0}
+.rfnum+.rfnum{border-left:1px solid var(--line,#e6e3ea)}
+.rfnum b{font-size:17px;font-weight:600;color:#221d29;line-height:1.1}
+.rfnum small{font-size:15px;color:#817d87;white-space:nowrap}
+.rfn30{display:block;font-size:15px!important;margin-top:4px;text-align:right}
+.rfstat .rqstripa{grid-column:1/-1;display:flex!important;gap:8px;align-items:center;flex-wrap:nowrap}
+.rfstat .rqpill{height:34px;padding:0 12px!important;font-size:16px!important;font-weight:500!important;background:#fff!important;border:1px solid var(--line,#e6e3ea)!important;border-radius:6px!important;color:#221d29!important;white-space:nowrap}
+.rfstat .rqpill.pri{background:#6d4bb5!important;border-color:#6d4bb5!important;color:#fff!important}
+.rfstat .rqpill svg{width:15px;height:15px}
+.rfstat .rfonsw{margin-left:auto}
+.rfstat>.rqpill,.rfstat>button[data-a=rfFormNew]{height:30px;font-size:15px!important}
+.rfcheck>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rfcheck>summary .rc-dot{width:38px!important;height:58px!important;margin:-8px 0!important}
+.rfcheck>summary .rfcbar{flex:1;min-width:80px}
+.rfcheck>summary .note{flex-basis:100%;padding-left:46px}
+/* Add Questions, compact (Dec 12) */
+.rfaddq2 h3{margin-bottom:2px!important}
+.rfaddl button{padding:8px 10px!important;min-height:0!important}
+.rfaddl button b{font-size:16px!important;font-weight:500!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rfaddl button small{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rfaddl button:last-child,.rfaddl:not(.two) button:nth-last-child(2):nth-child(odd){border-bottom:0}
+.rfwhole{margin-top:12px;border-top:1px solid var(--line,#e6e3ea);padding-top:8px}
+.rfwhole>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:4px 0}
+.rfwhole>summary::-webkit-details-marker{display:none}
+.rfwhole>summary b{display:block;font-size:16px;font-weight:500}
+.rfwhole>summary small{display:block;font-size:15px;color:#817d87}
+.rfwhole[open]>summary{margin-bottom:8px}
+.rfwhole[open] .rfchev{transform:rotate(-135deg);margin-bottom:-2px}
+.rfaddl button b{white-space:normal!important;font-size:15px!important}
+.rfwhole .rfchev{display:inline-block}
+.rfpick{display:flex;gap:8px;align-items:center;margin-top:4px}
+.rfpick select{flex:1;min-width:0;height:38px!important;min-height:38px!important;padding:4px 8px!important;font-size:16px!important;border-radius:6px!important}
+.rfpick .btn{height:38px;flex:none;border-radius:6px!important}
+.qcondd{flex-basis:100%;margin-top:6px}
+.qcondd>summary{font-size:15px;font-weight:500;color:#593d89;cursor:pointer;list-style:none}
+.qcondd>summary::-webkit-details-marker{display:none}
+.qcondd>summary::before{content:"＋ "}
+.qcondd[open]>summary::before{content:"− "}
+.qcondd .qcond{display:block;margin-top:6px}
+.qcondd select,.rfsec select[data-secmode]{width:100%;height:38px!important;min-height:38px!important;font-size:16px!important;padding:4px 8px!important;border-radius:6px!important}
+.qcondd .note{display:block;margin-top:4px;font-size:15px}
+.rfprevbar .seg button,.rfprevbar .btn{border-radius:6px!important}
+.rfprevbar{gap:6px;flex-wrap:nowrap}
+.rfprevbar .seg button{padding:5px 10px!important;font-size:15px!important;min-height:32px!important}
+.rfprevbar .rfpvclose{padding:5px 10px!important;font-size:15px!important;min-height:32px}
+.rfprevbar>span{font-size:16px;white-space:nowrap}
+/* ===== No round pill buttons anywhere (Dec 12 full sweep; owner: "no round pill buttons") =====
+   Buttons, choices and tabs get 8px corners; small tags get 6px. Circles (switch tracks, count bubbles,
+   color swatches, Piper) are left alone. On customer forms an artist who picked Extra Round keeps it (html.c-pill). */
+/* Orders */
+#main .chip,.achip,.attchip,.ccount button,.mtabs button,.otabs button,#main .tabseg button,.ptabs button,.pjump button,
+.newver button,.qfbtn,.qlib>summary,.qxchip,.rfready .chip,.rqquick .chip,.rqpill,.tagchip,.tpill,.mipa button,
+.colors.pills>button,.ntchip,.sfstaffbtn,.sfcart,.abmsg,.rfformsel select,.cloudchip .cc,.rfchip{border-radius:6px!important}
+.navtag,.bltag,.cnext,.ctq,.mktag,.msgsrc,.ostat,.pflock .ftag,#main .pill,.reqtag,.rfbadge,.rfdmock em,.rfhrow em,.rflive,
+.rfsecn,.rftag,.rqmc,.rqst,.tpri,.sfkick,.mipa em,.calkey>span{border-radius:6px!important}
+/* Studio */
+.left .chip,.modal .chip,.hkquick .chip,.opt,.optchip,.ptb,.fpswitch,.fpswitch button,.fptabs button,.stlswitch,.stlswitch button,
+.tstrip button,.sbmore>summary,.seldone,.lshow,.swcustom,.sumx,.tstudio,.rotbox,.studiobar,.dcb-sitemenu .here,.tpwrap .chip{border-radius:6px!important}
+.ai2beta,.fxst,.tgc,.tgtag,.szl,.rvstat,#selChip .tpn,.piplbl{border-radius:6px!important}
+.dcb-pv,.dcb-pv a{border-radius:6px!important}
+/* Public pages */
+.site-head .chip,main .chip,.chips button,.design .chipsf span,.stage .play,.stage .open,.hcake .hcplay,.hcake .hchint,.bill,.bill button{border-radius:6px!important}
+.pill,.mbeta b,.bsk span,.soon,.ftag,.pop,.betaband .bbk,.bpop .stamp,.plan .ok{border-radius:6px!important}
+/* Customer pages (artist branding can still choose Extra Round) */
+html:not(.c-pill) .qmulti label,html:not(.c-pill) .tper,html:not(.c-pill) .tper button,html:not(.c-pill) .mnsz button,
+html:not(.c-pill) .ptc,html:not(.c-pill) .bchip span,.stag,.portal .chip,body .chip{border-radius:6px!important}
+html:not(.c-pill) .tpopt{border-radius:6px!important}
+.bkcols .bkcol{border-radius:6px!important}
+.bill button span,.bill span{border-radius:6px!important}
+/* Event planners (Dec 12) */
+.plntag{display:inline-block;font-size:15px;font-weight:600;color:#6b3fa0;background:#f1e9fb;border:1px solid #e0d0f4;border-radius:6px;padding:1px 6px;vertical-align:middle;letter-spacing:.01em}
+.seg.ckind{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:4px 0 10px}
+.seg.ckind button{font-size:15px!important;padding:7px 4px!important;white-space:normal;line-height:1.2}
+.calblk .offrow select,.calblk .offrow input{height:36px!important;min-height:36px!important;padding:4px 8px!important;font-size:16px!important;border-radius:6px!important;width:100%;box-sizing:border-box}
+.offlist .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+#cf-kind{height:38px!important;min-height:38px!important;font-size:16px!important;padding:4px 10px!important;border-radius:6px!important}
+@media(max-width:480px){#appbar:has(#abBack:not([hidden])) .abmascot{display:none!important}}
+/* Customers: one tab row, filter as a dropdown beside search (Dec 12) */
+.cfbar{display:flex;gap:8px;align-items:center;margin:10px 0 12px}
+.cfbar .search{flex:1;min-width:0;margin:0!important}
+.cfsel{flex:none;max-width:44%;height:42px!important;min-height:42px!important;font-size:16px!important;padding:4px 8px!important;border-radius:6px!important}
+
+/* Money: Profit & Loss, tax categories (Dec 12) */
+#main .pl .kv,#main .kv.taxrow{padding:6px 0;border-bottom:1px solid var(--line,#e5e2eb);font-size:16px}
+#main .kv.tot{font-weight:600;border-top:1px solid #cdc9d3;border-bottom:0;padding-top:8px}
+#main .kv.tot.neg span:last-child{color:#b3261e}
+#main .kv.taxrow select{max-width:56%;font-size:15px;padding:4px 6px;border:1px solid var(--line,#dfdbe5);border-radius:6px;background:#fff}
+#main .pl .kv>span:last-child{white-space:nowrap;flex:none}#main .pl .kv>span:first-child{min-width:0}
+
+/* Money: Bring In Expenses (Dec 12) */
+#main .impl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line,#e5e2eb);max-height:420px;overflow:auto}
+#main .impl li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line,#e5e2eb);font-size:15px}
+#main .impl li.off{opacity:.55}
+#main .impchk{display:flex;gap:8px;align-items:flex-start;min-width:0;flex:1}
+#main .impchk input{margin-top:3px;accent-color:#7854b6}
+#main .impd{display:block;color:#615d68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#main .impchk>span{min-width:0}
+#main .impl select{max-width:42%;font-size:15px;padding:4px 6px;border:1px solid var(--line,#dfdbe5);border-radius:6px;background:#fff}
+
+/* Bakery Books round 3 (Dec 12) */
+#main .argrp{margin:6px 0 4px}#main .argrp .kv.tot{border-top:0;padding-top:4px}#main .kv .neg,#main span.neg{color:#b3261e}
+#main .rowi .btn.sm{flex:none;margin-left:6px;padding:4px 8px;font-size:15px}
+
+/* Bakery Books round 4 (Dec 12) */
+#main .expedit{border:1px solid #ded9e6;border-radius:6px;padding:10px;margin:6px 0;background:#fcfbfe}
+#main .expq{flex:1 1 160px;max-width:240px;font-size:15px;padding:6px 8px;border:1px solid var(--line,#dfdbe5);border-radius:6px;background:#fff}
+#main .bud{margin:0 0 8px}#main .bud .kv{border:0;padding:2px 0}
+#main .budbar{height:6px;border-radius:4px;background:#ebe8f1;overflow:hidden}#main .budbar i{display:block;height:100%;background:#4fb39a;border-radius:4px}#main .budbar i.near{background:#e8a23a}#main .budbar i.over{background:#d9455f}
+#main .budin{width:110px;font-size:15px;padding:4px 6px;border:1px solid var(--line,#dfdbe5);border-radius:6px;text-align:right}
+#main .card.qtr{border-color:#d8d1e5;background:#faf9fd}
+
+#main .mstat .up{color:#177d4f;font-weight:600}#main .mstat .down{color:#b3261e;font-weight:600}
+#main .repcus{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;width:100%}#main .repcus .field{margin:0}#main .repcus input{width:100%}
+
+/* Bakery Books round 8 (Dec 12): bank reconcile tags, year-end checklist */
+#main .impl li{flex-wrap:wrap}#main .imprec{flex-basis:100%;font-size:15px;color:#777084;padding-left:26px}#main .imprec.ok{color:#177d4f}
+#main .yelist{list-style:none;margin:0;padding:0}#main .yelist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#e5e2eb);font-size:16px}#main .yelist li>span:nth-child(2){flex:1;min-width:0}
+#main .yck{flex:none;width:20px;height:20px;border:1.5px solid #c3bbd1;border-radius:5px;display:grid;place-items:center;font-size:15px;color:#fff}#main .yelist li.ok .yck{background:#4fb39a;border-color:#4fb39a}#main .yelist li.ok b{color:#615d68}
+
+#main .arrow{display:flex;gap:6px;align-items:center}#main .arrow>.rowi{flex:1;min-width:0}#main .arrow>.btn{flex:none;display:inline-flex;gap:4px;align-items:center;padding:5px 8px;font-size:15px}
+
+/* Bakery Books round 9 (Dec 12) */
+#main .rcread{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px dashed #d6cde4;border-radius:6px;background:#fbfafd}
+#main .rcread .btn{display:inline-flex;gap:6px;align-items:center;cursor:pointer}#main .rcread .note{flex:1 1 180px;font-size:15px}
+#main .card.rcfilled{border-color:#4fb39a!important}
+#main .yoyt{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:6px}#main .yoyt th,#main .yoyt td{padding:4px 6px;border-bottom:1px solid var(--line,#eae7ef);text-align:right}#main .yoyt th:first-child,#main .yoyt td:first-child{text-align:left}#main .yoyt th{font-weight:600;color:#615d68;font-size:15px}#main .yoyt tr.fut td{color:#b0acb6}
+#main .yoy .up{color:#177d4f;font-size:15px}#main .yoy .down{color:#b3261e;font-size:15px}
+
+/* Bakery Books round 10 (Dec 12): accounts, balance sheet, reconcile, helpers */
+#main .bs .bsh{font-weight:600;font-size:15px;color:#777084;margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+#main .acrow .rowi .v{white-space:nowrap}
+#main .ptag{display:inline-block;font-size:15px;font-weight:600;padding:1px 6px;border-radius:6px;background:#f1ecf8;color:#593d89;vertical-align:1px}#main .ptag.warn{background:#fff1d6;color:#8a5a00}
+#main .rec .inamt{color:#177d4f}
+#main .hlpadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#main .hlpadd select{font-size:15px;padding:5px 8px;border:1px solid var(--line,#dfdbe5);border-radius:6px;background:#fff;max-width:220px}
+
+#main .rowi .mv.mvw{width:auto!important;padding:3px 7px;font-size:15px;display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
+
+/* 3D friends (owner, Dec 16): they bob gently wherever they appear */
+img[src*="friends/3d/"]:not([src*="piper_face"]){object-fit:contain;transform-origin:50% 100%;animation:f3b 3.6s ease-in-out infinite}@keyframes f3b{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-4%) rotate(1.2deg)}}@media(prefers-reduced-motion:reduce){img[src*="friends/3d/"]:not([src*="piper_face"]){animation:none}}
+/* Piper's round face icons breathe a little so every character is alive (owner, Dec 16) */
+img[src*="piper_face"]{animation:f3p 3.2s ease-in-out infinite}@keyframes f3p{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){img[src*="piper_face"]{animation:none}}
+
+/* Friend frosting on every page (see friend-fx.js) */
+.ffx-wrap .ffx{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1.5px #221d2940);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.ffx-wrap .fx-dr{stroke-dasharray:1;stroke-dashoffset:1;animation:ffd 4s ease-in-out var(--d) infinite}@keyframes ffd{0%{stroke-dashoffset:1;opacity:1}45%,80%{stroke-dashoffset:0;opacity:1}95%,100%{stroke-dashoffset:0;opacity:0}}
+.ffx-wrap .fx-pop{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:ffp 4s ease-out calc(var(--d) + var(--i)*.25s) infinite}.ffx-wrap .fx-sw{transform-origin:50% 100%}@keyframes ffp{0%{transform:scale(0)}12%,70%{transform:scale(1)}90%,100%{transform:scale(0)}}
+.ffx-wrap .fx-bb{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:ffbb 4.6s linear calc(var(--d) + var(--i)*.5s) infinite}@keyframes ffbb{0%{opacity:0;transform:translate(0,-27px) scale(.2);animation-timing-function:ease-out}8%{opacity:1;transform:translate(0,-24px) scale(1);animation-timing-function:ease-in}19%{transform:translate(calc(var(--dx)*.4),0) scale(1.3,.7);animation-timing-function:ease-out}23%{transform:translate(calc(var(--dx)*.45),-1px) scale(1)}33%{transform:translate(calc(var(--dx)*.75),-11px) scale(.95,1.06);animation-timing-function:ease-in}43%{transform:translate(var(--dx),0) scale(1.2,.8);animation-timing-function:ease-out}47%{transform:translate(var(--dx),0) scale(1)}54%{transform:translate(var(--dx),-3.5px);animation-timing-function:ease-in}60%{transform:translate(var(--dx),0) scale(1.08,.92)}64%,88%{opacity:1;transform:translate(var(--dx),0) scale(1)}96%,100%{opacity:0;transform:translate(var(--dx),0) scale(.5)}}@media(prefers-reduced-motion:reduce){.ffx-wrap .fx-bb{animation:none;opacity:1;transform:translate(var(--dx),0)}}
+@media(prefers-reduced-motion:reduce){.ffx-wrap .fx-dr{stroke-dashoffset:0;animation:none}.ffx-wrap .fx-pop{transform:none;animation:none}}
+
+/* Studio layout: page never scrolls, only panels; no sideways rows; no pills (Dec 17 simulation) */
+html:has(.app>header),body:has(.app>header){overflow:clip;overscroll-behavior:none}
+body:has(.app>header) .app{height:100dvh}
+body:has(.app>header) .left,body:has(.app>header) aside.right{overflow-x:hidden}
+body:has(.app>header) .left .pane,body:has(.app>header) .left .pane *{max-width:100%}
+body:has(.app>header) .tabs{min-height:44px;flex-shrink:0}
+body:has(.app>header) .strow,body:has(.app>header) .libchips,body:has(.app>header) .numstarts,body:has(.app>header) .tstrip,body:has(.app>header) .edstrip,body:has(.app>header) #themeTags{flex-wrap:wrap!important;overflow-x:visible!important}
+.chip,.optchip,.libchips button,.tstrip button,.lshow,.fptabs button,.hkquick .chip,.sbmore>summary,#selChip,.dcb-bug,.dcb-trychip{border-radius:6px!important}
+.tgc,.fxst,.rvstat,#selChip .tpn,.dcb-sitemenu>summary .here,.tgbody .tgc,.ai2beta{border-radius:6px!important}
+
+/* Public pages: no pills, no sideways rows (Dec 17 simulation) */
+.betaband .bbk,.soon,.hshot figcaption,.pair figcaption,.design .chipsf span,.plan .ok,.pill,.ftag,.pop,.bill button span,.chips button,.hcake .hchint{border-radius:6px!important}
+.hcake .hcplay,.stage .play,.stage .open,.bill,.bill button{border-radius:6px!important}
+@media(max-width:900px){
+.hwtabs{flex-wrap:wrap!important;overflow-x:visible!important}
+.hwtabs>*{flex:1 1 44%!important}
+body.hp .row{grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-columns:auto!important;overflow-x:visible!important;scroll-snap-type:none!important}
+.chips{flex-wrap:wrap!important;overflow-x:visible!important}
+}
+@media(max-width:520px){body.hp .row{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Bakery Books: Remove word buttons (Dec 17) */
+.mv.del[aria-label^="Remove"]{width:auto;min-width:0;padding:4px 8px;font-size:15px;white-space:nowrap;min-height:34px}
+
+/* Orders: 40px tap targets on touch screens (Dec 17) */
+@media (pointer:coarse){#main .btn.sm,#main button.mv,#main .rqpill{min-height:40px}}
+/* Studio on phones: the whole page scrolls again (the cake slides up, the Live view shows), so the tool list gets the full screen instead of a 230px box (Dec 19) */
+@media (max-width:820px) and (orientation:portrait){html:has(.app>header){overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto}body:has(.app>header){overflow:visible;overscroll-behavior-y:auto}body:has(.app>header) .app{height:auto;min-height:100dvh}body:has(.app>header) aside.left{overflow:visible}}
+
+/* Phones: footer and text links get 36px+ tap targets (Dec 20) */
+@media (max-width:820px){
+footer a,.foot a,.site-foot a,.fcols a{display:inline-block;min-height:36px;line-height:36px;padding:0 4px}
+footer .end a,.end a{min-height:36px;line-height:36px;display:inline-block}
+}
+
+/* Tap targets on phones (Sim R2 Q-02 to Q-05) */
+@media(max-width:820px){.site-head .menu summary,.pph-btn.dock{min-width:40px;min-height:40px}.site-foot a{display:inline-block;padding:11px 6px}#main .linkbtn,#main .linkish{min-height:36px}.btn.sm{min-height:40px}body:not(:has(.app)) main details>summary{min-height:44px;display:flex;align-items:center}#rf .stepbar button{min-height:40px;justify-content:center}#main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),#main select{min-height:40px;font-size:17px}}
+
+/* Dec 20: no sideways drift while scrolling on phones (Orders page was wider than the screen and wobbled). */
+@media (max-width:820px){html:not(:has(.app>header)){overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}body:not(:has(.app>header)){overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;position:relative}body:not(:has(.app>header)) #main{min-width:0;max-width:100%}body:not(:has(.app>header)) #main .oform,body:not(:has(.app>header)) #main .card{min-width:0;max-width:100%;box-sizing:border-box}}
+
+/* Dec 21 (owner: "Footer is weird and all spread out"): on phones the footer links sit in a tidy 3-column grid with 36px tap rows
+   instead of loose wrapped words with 11px padding all round. Brand, tagline, address and email stack close together. */
+@media (max-width:820px){
+  .site-foot .foot-in:has(nav){display:grid;grid-template-columns:1fr;gap:6px;padding:18px 16px 22px}
+  .site-foot .foot-in nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;margin:6px 0 4px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .site-foot .foot-in nav a{display:block;min-height:36px;line-height:36px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-foot .foot-in .addr,.site-foot .foot-in .end{font-size:15px;line-height:1.5}
+  .site-foot .foot-in .end a{display:inline;min-height:0;line-height:inherit;padding:0}
+}
+@media (max-width:340px){.site-foot .foot-in nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.site-foot .foot-in .brand{padding-left:0}

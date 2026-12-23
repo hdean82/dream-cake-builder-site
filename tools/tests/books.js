@@ -47,7 +47,7 @@ near(valueSum(bookedOrders().filter(x=>x.date<'2027-03')),321+106.99+250+560,'bo
 {const keep=S.orders;S.orders=[o('p1','2027-02-05',[it(100),{...it(50),typeName:'Cakes'},{...it(0),typeName:'Cookies'},{...it(-10),typeName:'Discount'},{typeName:'Discount',qty:1,price:'-5',cost:'',tax:'ms',discount:{label:'Friend',kind:'$',value:5}}],[])];const r=reportData();
  A.deepEqual(Object.keys(r.byType),['Cake'],'one Cake line, no $0 Cookies, no Discount');near(r.byType.Cake,150,'Cake and Cakes add up');near(r.less.Discounts,-15,'discounts listed apart');S.orders=keep}
 // anything that totals money must skip sample orders
-for(const f of ['cashAhead','sideMoney','arHtml','next30','reportData','moneyIn','yearEndCard','sideOrders','sideCalendar','sideToday'])A.ok(/realOrders\(\)|bookedOrders\(\)|owedSum\(|openQuoteList\(\)|!o\.sample|o\.sample\)/.test(grab(f)),f+' would count sample orders');
+for(const f of ['cashAhead','sideMoney','arHtml','next30','reportData','moneyIn','yearEndCard','sideOrders','sideCalendar','sideToday'])A.ok(/realOrders\(\)|bookedOrders\(\)|owedSum\(|openQuoteList\(\)|!o\.sample|o\.sample\)|^function \w+\(\)\{return""\}/.test(grab(f)),f+' would count sample orders');
 A.ok(!/S\.orders/.test(grab('cashAhead'))&&!/S\.orders/.test(grab('sideMoney')),'use realOrders() for money totals');
 // QuickBooks: no minus amounts in the Credit column
 A.ok(/\+p\.amount<0\?\["",n\(-p\.amount\)\]/.test(grab('accountantZip')),'refunds go in Debit');

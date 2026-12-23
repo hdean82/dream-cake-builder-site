@@ -1,0 +1,29 @@
+/* Papers a customer sees or that go in the cake box (quote, invoice, statement, job sheet, cake card).
+   They wear the ARTIST'S look, not the Orders look, on screen and in print. Kept exactly as before the
+   Dec 23 redesign. Loaded last in shop.html, for every medium. Change nothing here for the Orders look. */
+/* the two Orders fonts, named here too so kitchen lists and reports print in them */
+#ov{--dsp:"Playfair Display",Georgia,serif;--rd:"Source Sans 3",system-ui,sans-serif}
+#ov#ov :is(.doc,.cakecard){--ink:#4b103d;--muted:#79536e;--line:#ece4e9;--rose:#c12c7e;--rose-soft:#fde3f0;--rose-ink:#9a1b5f;--ok:#2f7d5b;--ok-soft:#e5f2ec;font-family:Inter,system-ui,sans-serif;font-variant-numeric:normal!important;line-height:1.45}
+#ov#ov .doc :is(.dbrand,.docfoot,.dno b){font-family:Fraunces,Georgia,serif!important;font-variant-numeric:normal}
+#ov#ov .doc .dbrand{font-weight:600!important}
+#ov#ov .doc :is(.note,.dmsg small,.dsched small,small){font-size:12px!important}
+#ov#ov .doc :is(.note,.dno span,.kv>span:first-child,th){color:#79536e!important}
+#ov#ov .doc :is(.dsched,.dmsg) small{color:#8a6a80!important}
+#ov#ov .doc .lbl{line-height:1.45!important;font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;color:#79536e!important;line-height:1.45}
+#ov#ov .doc .dwarn{font-size:13.5px!important;background:#fff1ee!important;border-radius:10px!important}
+#ov#ov .doc .kv{font-size:13px!important;border-top:0!important;padding-top:4px!important}
+#ov#ov .doc .kv>span{font-weight:400}#ov#ov .doc .kv>span:last-child,#ov#ov .doc .kv .stag{font-variant-numeric:tabular-nums!important}
+#ov#ov .doc .kv.tot{border-top:1px solid #ece4e9!important;font-size:14px!important;padding-top:8px!important}#ov#ov .doc .kv.tot>span{font-weight:600}#ov#ov .doc .kv.tot>span:first-child{color:#4b103d!important}
+#ov#ov .doc .stag{font-family:Inter,system-ui,sans-serif!important;line-height:1.5!important;font-size:12px!important;color:#79536e!important;border-radius:8px!important;padding:0 7px!important}
+#ov#ov .doc .dpics img,#ov#ov .doc.job img:not(.joblogo){border-radius:8px!important}
+#ov#ov .doc .dsec{border-color:#efdde6!important;font-size:13.5px!important;border-radius:12px!important}#ov#ov .doc .dthanks,#ov#ov .doc .dsec .rich{font-size:13.5px!important;color:#5d3352!important}
+#ov#ov .doc .dfold>summary{font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.06em}
+#ov#ov .doc.job .jitem{border-radius:10px!important}#ov#ov .doc.job .pill{font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:500!important;color:#4b103d!important}
+#ov#ov .doc.job input{font-size:14.5px!important}#ov#ov .doc.job .jprog{line-height:1.45!important;font-size:12px!important;color:#c12c7e!important}
+@media screen{#ov#ov .doc.job .pill{padding-top:3px!important}#ov#ov .doc.job .jl{font-size:16px!important;border-radius:8px!important}}
+@media print{#ov#ov .doc.doc .note{font-size:11.5px!important}#ov#ov .doc .dfold>summary{line-height:normal!important}#ov#ov .doc.job .jprog{color:#79536e!important}#ov#ov .doc.job .jl{font-size:13.5px!important}}
+#ov#ov .doc.job .jbox{border-top-color:#e4d6dc!important}
+#ov#ov .cakecard .cctitle{font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:-.01em!important}
+#ov#ov .cakecard .note{font-size:12px!important;line-height:1.45}
+#ov#ov#ov .cakecard,#ov#ov#ov .cakecard *{font-variant-numeric:normal!important}
+@media print{#ov#ov .cakecard .note{font-size:11.5px!important}}
