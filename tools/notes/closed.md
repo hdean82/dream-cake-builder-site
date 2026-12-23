@@ -19,9 +19,9 @@ When the site opens: do not just switch them back. A post more than 2 hours past
 1. Home: run `python3 tools/home-switch.py --go`. It makes home-next.html the home page.
 2. CLOSED = false in functions/_middleware.js. Run `node tools/sim/gate/gate.mjs` before and after (it checks closed and open).
 3. Checkout: DCB_BILLING_MODE has been live since Dec 20, so real buying opens with the site. Unchecked: Business $39 and $390 in Stripe, and one real purchase.
-4. Posts: give the owner dates to approve. Proposed: open Tue Jan 5, 2027; build-up Dec 28 to Jan 4 (not made yet, card 742594b5); then one post and its Story a day at 10 AM Central, Jan 6 to 22, Remind Me Next Year first. All dates move with opening day. Drop the 3 Christmas posts, hold the 2 Studio ones.
+4. Posts: the order is approved, see POST DATES below. Ask for the opening day, move the dates to match, and get a yes before scheduling. The build-up posts (card 742594b5) are not made yet. Stories wait until the build is finished (Work Queue card 98247a1b).
 
-## POST DATES (Dec 23; suggested to the owner, not approved, nothing scheduled)
+## POST DATES (Dec 23; owner said yes to this order and one post a day. NOTHING IS SCHEDULED: the owner gives the opening day first)
 Posts only. The Stories wait until the build is finished (Work Queue card). One a day at 10 AM Central, if opening day is Tue Jan 5, 2027. If it opens another day, everything moves by the same number of days, except the two noted.
 Jan 6 Remind Me Next Year (says "back next month" and "last February": must go out in January) · 7 Your Pocket Office · 8 Meet the Team · 9 She Rides Up Front · 10 Do I Have Eggs? · 11 Reel: Fridge, Retired (its picture shows Monday, January 11 as Today: retake it if the date moves) · 12 Order Facts · 13 Reel: Nuts? Not on Dot's Watch · 14 Cake Weather · 15 The Pickup Parade · 16 Reel: Cake Math? Not Tonight · 17 Cake Week Tarot · 18 What Do I Do First · 19 Penny Writes the Awkward One · 20 Reel: Ghosted? Gently Handled · 21 Not a Contract · 22 Who Is Brenda · 23 Seven Spreadsheets.
 She Rides Up Front is set for the Dream Cake Builder pages only; the other 17 also go to the Sprinkle Me Silly pages.
