@@ -8,14 +8,16 @@ const T = globalThis.DCBTexts, SITE = 'https://www.dreamcakebuilder.com';
 
 /* The reviewer's link: the bakery's real order form with the Text Me box showing, before texts are on. Nothing sends from it. */
 export const reviewerLink = slug => `${SITE}/request?shop=${encodeURIComponent(slug)}&optin=1`;
+/* What a sample text's link opens: a made-up quote, or a made-up delivery to check (assets/dcb-sample.js). */
+export const sampleLink = (slug, kind) => `${SITE}/${kind === 'details' ? 'confirm' : 'quote'}?shop=${encodeURIComponent(slug)}&sample=1`;
 
-/* The texts are approved (owner, Dec 24). The description and messageFlow are still a DRAFT the owner has not read.
+/* Every word here is approved by the owner (Dec 24): the texts, the description and how customers say yes. Our own bakery still has to pass with them first.
    {bakery} and {optin} are the only parts that change. Five samples is the most they take, so they are mixed from all three styles. */
 export function wording() {
-  const sample = ([style, kind]) => `${T.SAY[style][kind]} ${T.STOPLINE}`;
+  const sample = ([style, kind]) => ({ kind, text: `${T.SAY[style][kind]} ${T.STOPLINE}` });
   return {
-    description: "{bakery} is a bakery that makes custom cakes and treats. It texts its own customers about an order they asked for: the quote, payments that are due, delivery details, and a reminder before pickup or delivery. Only customers who checked the box on the bakery's order form get these texts. No ads.",
-    messageFlow: `Customers say yes on the bakery's own order form, which opens without signing in: {optin} . Under the phone number is a box named "Text Me About My Order". It starts unchecked. The customer checks it and sends the form. It is optional, and they can order without it. Beside the box it says: "${T.consent('{bakery}')}" Terms: ${SITE}/terms Privacy: ${SITE}/privacy#text-messages Mobile numbers and consent are not shared with third parties or affiliates for marketing.`,
+    description: "{bakery} is a bakery that makes custom cakes and treats. It texts its own customers about an order they asked for: the quote, payments that are due, delivery details, a reminder before pickup or delivery, a note when the order is on the way or delivered, and answers to their questions. Only customers who said yes to texts, or who texted the bakery first, get these texts. No ads.",
+    messageFlow: `Customers say yes on the bakery's own order form, which opens without signing in: {optin} . The form is on dreamcakebuilder.com, the order software the bakery uses. Under the phone number is a box named "Text Me About My Order". It starts unchecked. The customer checks it and sends the form. It is optional, and they can order without it. Beside the box it says: "${T.consent('{bakery}')}" A customer can also say yes by texting START to the bakery's number. Terms: ${SITE}/terms Privacy: ${SITE}/privacy#text-messages Mobile numbers and consent are not shared with third parties or affiliates for marketing.`,
     samples: [['sweet', 'quote'], ['simple', 'due'], ['fun', 'details'], ['sweet', 'pickup'], ['fun', 'deliver']].map(sample),
     texts: T.SAY, // every text in every style: part of the fingerprint, not sent as samples
     box: 'Text Me About My Order',
@@ -33,8 +35,8 @@ export function forBakery({ bakery, slug }, w = wording()) {
   const name = T.clean(bakery, 80).replace(/[{}\n]/g, ' ').trim();
   if (!name || !slug) throw new Error('The bakery needs a name and an order form link.');
   const put = s => s.replaceAll('{bakery}', () => name).replaceAll('{optin}', () => reviewerLink(slug));
-  const v = { first: 'Jamie', name: 'Alex', bakery: name, date: 'Saturday, January 16', due: 'Friday, January 8', time: '2:00 PM', amount: '$120.00', address: '12 Garden Lane', link: `${SITE}/quote?sample=1` };
-  const samples = w.samples.map(s => T.put(s, v));
+  const v = { first: 'Jamie', name: 'Alex', bakery: name, date: 'Saturday, January 16', due: 'Friday, January 8', time: '2:00 PM', amount: '$120.00', address: '12 Garden Lane' };
+  const samples = w.samples.map(s => T.put(s.text, { ...v, link: sampleLink(slug, s.kind) }));
   return { description: put(w.description), messageFlow: put(w.messageFlow), samples, box: w.box, consent: put(w.consent) };
 }
 

@@ -121,6 +121,8 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <script src="assets/dcb-signed.js?v=7" defer></script>
 <script>
 {
+// SAMPLE: the made-up quote behind the links in our sample texts (assets/dcb-sample.js). In this mode the page can't reach the server at all.
+const SAMPLE=/[?&]sample=1(&|$)/.test(location.search)&&!/[?&]t=/.test(location.search),fetch=SAMPLE?()=>Promise.reject(new Error('Sample page')):window.fetch.bind(window);
 const SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
 const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
 const $=id=>document.getElementById(id);
@@ -170,7 +172,7 @@ const safeLink=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 function msg(t,x,again){app.innerHTML=`<div class="empty"><div class="big">${esc(t)}</div><p>${esc(x)}</p>${again?'<button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':''}</div>`}
 // What they typed stays on this phone until it's sent, so switching apps or a reload never loses it.
 const MK='dcb-qmsg:'+token;
-function msgKeep(v){try{v&&v.trim()?localStorage.setItem(MK,JSON.stringify({t:Date.now(),m:v.slice(0,2000)})):localStorage.removeItem(MK)}catch{}}
+function msgKeep(v){if(SAMPLE)return;try{v&&v.trim()?localStorage.setItem(MK,JSON.stringify({t:Date.now(),m:v.slice(0,2000)})):localStorage.removeItem(MK)}catch{}}
 function msgBack(){const el=$('a-msg');if(!el||el.value)return;try{const j=JSON.parse(localStorage.getItem(MK)||'null');if(j&&Date.now()-j.t<14*864e5)el.value=j.m||''}catch{}}
 document.addEventListener('input',e=>{if(e.target.id==='a-msg')msgKeep(e.target.value)});
 // Back after a while on a tab left open: load the latest version, unless they were in the middle of something.
@@ -180,7 +182,7 @@ let RVQ=null;function fillRv(){const el=document.getElementById('rvq');if(!el)re
  el.innerHTML=`<span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}${top?`<span class="q">“${esc(String(top.body).length>110?String(top.body).slice(0,107).trim()+'…':top.body)}” ${esc(top.name||'')}</span>`:''}`;el.hidden=false};
  if(RVQ)return paint();rpc('shop_reviews_public',{p_slug:Q.doc.slug}).then(j=>{RVQ=j||{reviews:[]};paint()}).catch(()=>{})}
 // Not answered yet, but the artist changed it since they last looked on this phone: say what is new.
-let FRESH=null;function freshCheck(){const K='dcb-qseen:'+token,d=Q.doc,now={total:d.total||'',date:d.date||'',time:tm(d.time),rev:(d.design||{}).rev||''};let was=null;try{was=JSON.parse(localStorage.getItem(K)||'null');localStorage.setItem(K,JSON.stringify(now))}catch{}
+let FRESH=null;function freshCheck(){if(SAMPLE)return;const K='dcb-qseen:'+token,d=Q.doc,now={total:d.total||'',date:d.date||'',time:tm(d.time),rev:(d.design||{}).rev||''};let was=null;try{was=JSON.parse(localStorage.getItem(K)||'null');localStorage.setItem(K,JSON.stringify(now))}catch{}
  if(!was||d.kind!=='quote'||Q.status!=='sent'||Q.expired||Q.again||d.cancelled)return;const L=[];
  if(was.rev&&now.rev&&was.rev!==now.rev)L.push(['Design','','A new version is below']);
  if(was.total&&centsOf(was.total)!==centsOf(now.total))L.push(['Total',was.total,now.total]);if(was.date&&was.date!==now.date)L.push(['Date',was.date,now.date]);if(was.time&&tm(was.time)!==now.time)L.push(['Time',tm(was.time),now.time]);
@@ -386,7 +388,11 @@ async function payInit(){try{const u=new URLSearchParams(location.search),sid=u.
   PAY=await payCall({action:'options',token},'shop-pay').catch(()=>null);
   if(!(PAY&&PAY.enabled)){const sq=await payCall({action:'options',token},'square-connect').catch(()=>null);if(sq&&sq.enabled){PAY=sq;PAYFN='square-connect'}}
   PAYCHK=true;payDraw()}catch{}}
+// Every button that would send, sign or pay says so instead. It runs first, so the real buttons never hear the tap.
+if(SAMPLE)document.addEventListener('click',e=>{if(!e.target.closest('[data-act],[data-pay],[data-copy]'))return;e.preventDefault();e.stopImmediatePropagation();const o=$('a-out');if(o)o.textContent=DCBSample.SAID},true);
+async function sampleOpen(){try{await new Promise((f,no)=>{const s=document.createElement('script');s.src='/assets/dcb-sample.js?v=1';s.onload=f;s.onerror=no;document.head.append(s)});if(document.readyState==='loading')await new Promise(f=>addEventListener('DOMContentLoaded',f));const x=await DCBSample.quote();Q=x.q;urls=x.urls;PAY={enabled:true,deposit:12000,balance:24000};draw();payDraw();DCBSample.note(app)}catch{msg('We couldn’t load this page','Please check your connection and try again.',1)}}
 (async()=>{
+ if(SAMPLE)return sampleOpen();
  if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
  try{Q=await viewQ();
   if(!Q)return msg('This link is no longer active','Please contact your cake artist for a new link.');

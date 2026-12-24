@@ -31,7 +31,8 @@ ok('says how, where, not required, not shared, and both links', /optin=1/.test(j
 ok('a baker\'s own words are ignored', JSON.stringify(W.forBakery({ bakery: 'A', slug: 'a', description: 'BUY NOW', samples: ['x'], words: { quote: 'x' }, style: 'fun' })) === JSON.stringify(W.forBakery({ bakery: 'A', slug: 'a' })));
 ok('a name can\'t sneak in blanks', !/[{}]/.test(flat(W.forBakery({ bakery: '{optin} $& Cakes', slug: 'a&b' }))) && /shop=a%26b/.test(W.reviewerLink('a&b')));
 ok('one changed letter changes the fingerprint', await W.fingerprint({ ...w, consent: w.consent + '.' }) !== print && await W.fingerprint({ ...w, texts: { ...w.texts, fun: { ...w.texts.fun, delivered: 'x' } } }) !== print && await W.fingerprint() === print);
-{ const pageBox = fs.readFileSync(new URL('../../../request.html', import.meta.url), 'utf8'); ok('the order form uses the same box name and words', pageBox.includes(`<b>${w.box}</b>`) && pageBox.includes('DCBTexts.consent(info.business)')); }
+{ const pageBox = fs.readFileSync(new URL('../../../request.html', import.meta.url), 'utf8'); for (const u of [...js.samples.join(' ').matchAll(/https:\S+/g)].map(x => x[0])) ok('sample links open a sample page', /\/(quote|confirm)\?shop=junie-marlowe-cakes&sample=1$/.test(u), u);
+  ok('the order form uses the same box name and words', pageBox.includes(`<b>${w.box}</b>`) && pageBox.includes('DCBTexts.consent(info.business)')); }
 
 const can = (l, bakeryId, p = print) => W.canSend(l, { bakeryId, print: p }).code || 'yes';
 let L = W.newLock('own');

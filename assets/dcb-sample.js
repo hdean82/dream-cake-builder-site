@@ -1,0 +1,16 @@
+/* The sample pages behind the links in our sample texts (Dec 24): /quote?sample=1 and /confirm?sample=1, with &shop=<slug> for the bakery's name.
+   For the phone companies' reviewers, before a bakery has real orders. A made-up customer and cake on the real page. Nothing can be sent, signed or paid:
+   quote.html and confirm.html never call the server in this mode. Only this file does, once, to read the bakery's public name. */
+(function(){
+var Q=new URLSearchParams(location.search),SB='https://gcorvodfcxhumesttwvj.supabase.co',KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb',SAID='This is a sample page. Nothing was sent or paid.';
+async function bakery(){var s=(Q.get('shop')||'').trim().toLowerCase();if(!/^[a-z0-9-]{2,80}$/.test(s))return 'Sample Bakery';
+ try{var r=await fetch(SB+'/rest/v1/rpc/shop_form_info2',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_slug:s,p_form:''}),signal:AbortSignal.timeout(8000)}),j=r.ok?await r.json():null;return String(j&&j.business||'').trim().slice(0,80)||'Sample Bakery'}catch(e){return 'Sample Bakery'}}
+/* always a Saturday, 3 to 4 weeks away, so the sample never goes out of date */
+function day(){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+21+(6-d.getDay()+7)%7);return d}
+var iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},say=function(d,w){return d.toLocaleDateString('en-US',Object.assign({month:'long',day:'numeric',year:'numeric'},w?{weekday:'long'}:{}))};
+var TITLE='Lavender Rosette Cake',PLACE='12 Garden Lane',TIERS=[{h:'6" Tier',l:['Flavor: Vanilla','Filling: Raspberry']},{h:'8" Tier',l:['Flavor: Lemon','Filling: Lemon Curd']}];
+async function quote(){var d=day();return{q:{doc:{kind:'quote',title:'Quote',no:1001,biz:await bakery(),customer:'Jamie Lee',first:'Jamie',last:'Lee',date:say(d),iso:iso(d),time:'2:00 PM',handoff:'Delivery',address:PLACE,accent:'#6d4bb5',items:[{title:TITLE,qty:'1',price:'$240.00',total:'$240.00',lines:TIERS.flatMap(function(t){return[t.h].concat(t.l)})}],sub:'$240.00',total:'$240.00',depLabel:'Deposit to Book',dep:'$120.00',bal:'$240.00',images:['sample'],addons:[],policies:[]},status:'sent',expired:false,needs_contract:false},urls:{sample:'/assets/home/cakes/lavrosette.webp'}}}
+async function confirm(){var d=day();return{biz:await bakery(),phone:'',accent:'#6d4bb5',first:'Jamie',customer:'Jamie Lee',no:'1001',shown:{date:iso(d),time:'14:00',handoff:'Delivered',place:PLACE},rev:'sample',when:say(d,1),time:'2:00 PM',items:[{t:TITLE,tiers:TIERS,d:''}],inst:'',status:'sent',contact:{name:'',phone:'',notes:''},change:''}}
+function note(app){if(document.getElementById('smpNote'))return;app.insertAdjacentHTML('beforebegin','<p id="smpNote" style="width:calc(100% - 40px);max-width:720px;box-sizing:border-box;margin:14px auto;padding:12px 14px;border:1px solid #ddd8e6;border-radius:8px;background:#fff;color:#221d29;font-size:17px;line-height:1.45"><b>Sample Page:</b> this is what a customer sees after tapping the link in a text. The customer and the cake are made up. Nothing can be sent or paid here.</p>')}
+window.DCBSample={quote:quote,confirm:confirm,note:note,SAID:SAID};
+})();
