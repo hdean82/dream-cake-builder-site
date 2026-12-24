@@ -2,6 +2,8 @@
 
 Moved out of CLAUDE.md on Dec 22, 2026, word for word, newest first. This file is big on purpose: search it for a feature name, never read it whole.
 
+- HANDOFF (Dec 24, PIPER IN THE TOP BAR, LIVE; her request). Done: skin.js (on phones the Piper capsule sits beside Show, computers keep it in the dock), skin.css (four even dock tabs; under 420px the Show icon is dropped and top buttons are narrower so the cake name fits). Current state: no database change. Next: her iPhone look at this and the crystal controls. Checked: 360, 390, 430, 1280, no console errors, Piper opens; full Studio set NOT run. Not checked: real iPhone, Safari.
+
 - HANDOFF (Dec 24, CRYSTAL AND TITANIUM CONTROLS, LIVE; her request). Done: skin.js (Ask Piper capsule, card titles in .cap9, .row9 first row), skin.css (picture cards with a glass name strip and holographic rim, titanium Show button and switches, tool title shares the close button's line on phones), shine.js (stand color). Current state: no database change. Next: her iPhone look. Checked: 360, 390, 1280 pictures, no console errors; full Studio set NOT run. Not checked: real iPhone, Safari.
 
 - HANDOFF (Dec 24, FRAMING AND GLASS, LIVE; her request). Done: shine.js (window.__nxFrameCake, darker titanium stand), skin.js (refits when tiers change or the card opens or closes, one tier drawn bigger, smaller dots on tiers 5" and under), skin.css (clearer phone glass, tighter card, close button clear of Remove Tier). Current state: no database change. Next: her iPhone look (also the Pearl and Titanium look). Checked: 390 and 1280 pictures with 1, 3, 5 tiers, no console errors; full Studio set NOT run. Not checked: real iPhone, Safari.

@@ -9442,6 +9442,63 @@ html.nx.nx.nx.nxph #nx #nxTop .ib{width:30px}
 html.nx.nx.nx.nxph #nx #nxTop #nxShow svg{display:none}
 html.nx.nx.nx.nxph #nx #nxTop #nxPip2{padding:6px 9px}
 }
+
+/* ==========================================================================
+   PHONE WINDOWS: ASK PIPER AND SHOW, PEARL HOLOGRAPHIC GLASS (owner, Dec 24)
+   ========================================================================== */
+@media screen{
+html.nx.nx.nx.nxph body .modal{align-items:center!important;justify-content:center;padding:10px!important;background:rgba(34,30,54,.30)!important}
+html.nx.nx.nx.nxph body .modal>.dialog,html.nx.nx.nx.nxph body .pph{
+  background:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(242,245,252,.52) 100%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);
+  border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
+  box-shadow:0 18px 50px rgba(30,42,68,.18),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 #fff!important}
+html.nx.nx.nx.nxph body .modal>.dialog:not(.ai2.notes){height:auto!important;max-height:84vh!important;max-height:84dvh!important;width:100%;min-width:0;box-sizing:border-box;padding:18px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.nx.nx.nx.nxph body #aiModal>.dialog:not(.notes){max-height:82vh!important;max-height:82dvh!important}
+html.nx.nx.nx.nxph body .modal .dialog *{min-width:0;max-width:100%;box-sizing:border-box}
+html.nx.nx.nx.nxph body .modal .dialog :is(img,canvas,video):not(.ico,.cthumb){height:auto}
+html.nx.nx.nx.nxph body .modal .dialog :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]){font-size:16px!important}
+html.nx.nx.nx.nxph body .modal .dialog :is(input[type=text],input[type=search],textarea,select){background:rgba(255,255,255,.82)!important;border-radius:14px!important}
+html.nx.nx.nx.nxph body #codeBox{display:block;width:100%;min-height:96px;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+html.nx.nx.nx.nxph body #designList .design{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.95);border-radius:16px;box-shadow:0 2px 10px rgba(30,38,56,.07)}
+html.nx.nx.nx.nxph body #designList .design .n{overflow-wrap:anywhere;word-break:break-word}
+/* the inspiration photo: one wide dropzone */
+html.nx.nx.nx.nxph body #aiModal .ai2photo>label{flex:1 1 100%;display:flex;align-items:center;justify-content:center;min-height:64px;border:1.5px dashed rgba(118,96,220,.45)!important;border-radius:18px!important;background:rgba(255,255,255,.55)!important}
+
+html.nx.nx.nx.nxph body #aiModal .ai2photo>label.btn:not(#_){border:1.5px dashed rgba(118,96,220,.55)!important;border-radius:18px!important;background:rgba(255,255,255,.55)!important;min-height:64px}
+/* the whole picture and its button fit; on a long proof the buttons stay at the foot */
+html.nx.nx.nx.nxph body #photoModal .dialog img#photoImg{display:block;width:auto!important;max-height:48vh;max-height:48dvh;margin:10px auto;object-fit:contain}
+html.nx.nx.nx.nxph body .modal .dialog .row:has(>:is(#photoSave,#proofPrint,#cutPrint)){position:sticky;bottom:-18px;z-index:3;width:calc(100% + 32px);max-width:none;margin:8px -16px -18px;padding:10px 16px 14px;flex-direction:column;background:rgba(240,242,249,.96);border-top:1px solid rgba(255,255,255,.9)}
+html.nx.nx.nx.nxph body .modal .dialog .row>:is(#photoSave,#proofPrint,#cutPrint){order:-1}
+/* the summary's own heading sits on the glass too, and How to Cut opens above it */
+html.nx.nx.nx.nxph body #sumModal .dialog>:first-child,html.nx.nx.nx.nxph body #sumModalBody>:first-child{background:rgba(238,240,248,.96)!important}
+html.nx.nx.nx body #cutModal{z-index:52}
+/* titanium capsules with a prism rim; the main one in each window is full width */
+html.nx.nx.nx.nxph body .modal .dialog .btn:not(#_),html.nx.nx.nx.nxph body .pph :is(.pph-do,.pph-go,.pph-tour,.pph-row button:not(.pph-mic,.pph-cam)){
+  border:1.5px solid transparent!important;border-radius:999px!important;min-height:44px;
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(224,230,240,.86)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#e6e9f2,#c9f1ff,#cbb8ff,#fdfbff) border-box!important;
+  color:#1e222d!important;box-shadow:0 4px 14px rgba(30,38,56,.10),inset 0 1px 0 #fff!important;text-shadow:none!important}
+html.nx.nx.nx.nxph body .modal .dialog .btn:disabled:not(#_),html.nx.nx.nx.nxph body .pph button:disabled{opacity:.55}
+html.nx.nx.nx.nxph body .modal .dialog :is(#photoSave,#proofPrint,#cutPrint,#aiGo):not(#_){width:100%;min-height:50px;font-size:17px!important}
+html.nx.nx.nx.nxph body .modal .row:has(>:is(#photoSave,#proofPrint,#cutPrint,#aiGo)){flex-direction:column-reverse;align-items:stretch;gap:8px}
+html.nx.nx.nx.nxph body #aiModal .row:has(>#aiGo){flex-direction:column}
+html.nx.nx.nx.nxph body .modal .row>:is(#photoSave,#proofPrint,#cutPrint,#aiGo)~.btn{width:100%}
+
+/* Ask Piper's chat: the same glass; --nxkb is the room the keyboard takes (skin.js) */
+html.nx.nx.nx.nxph body .pph-back{align-items:flex-end;justify-content:center;padding:8px!important;bottom:var(--nxkb,0px);background:rgba(34,30,54,.24)}
+html.nx.nx.nx.nxph body .pph{width:100%;max-height:min(82dvh,calc(100% - 4px))!important;overflow-x:hidden;overflow-y:auto!important;color:#221d29;font-family:'Source Sans 3',system-ui,sans-serif}
+html.nx.nx.nx.nxph body .pph .pph-log{min-height:0;flex:1 1 auto}
+html.nx.nx.nx.nxph body .pph :is(.pph-h,.pph-f){flex:none;background:transparent!important;border-color:rgba(120,134,170,.18)!important}
+html.nx.nx.nx.nxph body .pph :is(.pph-h b){color:#221d29;font-family:'Playfair Display',Georgia,serif;font-weight:500}
+html.nx.nx.nx.nxph body .pph :is(.pph-m.p,.pph-sug button,.pph-x,.pph-row,.pph-pv){background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;color:#221d29!important;box-shadow:0 1px 6px rgba(30,38,56,.07)}
+html.nx.nx.nx.nxph body .pph .pph-m.u{background:rgba(226,231,242,.95)!important;color:#1e222d!important;border:1px solid #fff}
+html.nx.nx.nx.nxph body .pph .pph-row:focus-within{border-color:rgba(142,118,255,.8)!important}
+html.nx.nx.nx.nxph body .pph :is(.pph-cam,.pph-mic){color:#3b3170!important;background:transparent!important;border-color:transparent!important}
+html.nx.nx.nx.nxph body .pph .pph-mic.on{background:#6d4bb5!important;color:#fff!important}
+html.nx.nx.nx.nxph body .pph :is(.pph-m a:not(.pph-do,.pph-go),.pph-more,.pph-n a){color:#5b3da6}
+html.nx.nx.nx.nxph body .pph .pph-row input{font-size:16px!important}
+@media(prefers-reduced-transparency:reduce){html.nx.nx.nx.nxph body .modal>.dialog,html.nx.nx.nx.nxph body .pph{background:#f6f7fb!important}}
+}
 </style>
 <script id="nxjs">
 /* Porcelain and Brass (owner, Dec 24; before it The Labeled Cake with its step ruler): the screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -9692,6 +9749,8 @@ function setFull(v){if(v===full||v&&!on)return;full=v;if(v){if(N.SELI)N.nudge('c
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&full&&!ph)setFull(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&full&&!Q('.modal.on')){e.stopPropagation();setFull(false)}},true);
 function fitMode(){const ok=!H.matches('.client,.viewer,.no3d');if(full){if(ok){setTimeout(()=>{if(full){N.resize();N.showAll()}},120);return}full=false;H.classList.remove('nxfull')}const p=ok&&PHQ.matches,c=ok&&!p&&PCQ.matches,was=on+''+ph;on=p||c;ph=p;if(p&&!peeked){peeked=true;shut=true;H.classList.add('nxshut')}H.classList.toggle('nx',on);H.classList.toggle('nxph',p);H.classList.toggle('nxpc',c);if(!on){H.classList.remove('nxdeep');window.__nxInsets=null}P.__h=F.__h=null;lastPan=-1;lastIns='';if(N){N.resize();if(was!==on+''+ph)N.applyScene();if(!on)setTimeout(()=>window.__refitAuto&&window.__refitAuto(),80)}ask()}
+/* iPhone lays the keyboard over the page: Ask Piper's chat lifts by the room it takes, so Ask stays in sight */
+if(window.visualViewport){const kb=()=>{const v=visualViewport,h=v.scale>1.05?0:Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));H.style.setProperty('--nxkb',(h>80?h:0)+'px')};visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
 [PHQ,PCQ].forEach(m=>m.addEventListener('change',fitMode));let wt=0;addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(()=>{if(full){N.resize();N.showAll();return}if(on){lastPan=-1;F.__h=null;ask()}},80)});
 let hc='',skOn=false;new MutationObserver(()=>{const k=H.classList.contains('sk');if(k!==skOn){skOn=k;ask();if(k)setTimeout(refit,120)}const c=['client','viewer','no3d'].map(x=>H.classList.contains(x)).join();if(c!==hc){hc=c;fitMode()}}).observe(H,{attributes:true,attributeFilter:['class']});
 const sv=Q('#saveState');if(sv)new MutationObserver(()=>{E('nxSaved').textContent=sv.textContent}).observe(sv,{childList:true,characterData:true,subtree:true});
