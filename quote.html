@@ -118,7 +118,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m157" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
-<script src="assets/dcb-signed.js?v=9" defer></script>
+<script src="assets/dcb-signed.js?v=10" defer></script>
 <script>
 {
 // SAMPLE: the made-up quote behind the links in our sample texts (assets/dcb-sample.js). In this mode the page can't reach the server at all.
@@ -299,6 +299,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   // Approving and signing save together, or not at all.
   const st=signing?(await rpc('shop_quote_approve',{p_token:token,p_name:name,p_message:note,p_seen:seen,p_words:Q.words||'',p_signature:await sigData(),p_style:SIG.mode==='type'?'typed:'+SIGF[SIG.font]:'drawn'})).status:await rpc('shop_quote_respond',{p_token:token,p_action:act,p_name:name,p_message:note,p_seen:seen});
   fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'quote',token}),keepalive:true}).catch(()=>{});
+  if(signing)try{rpc('shop_sign_zone',{p_token:token,p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone}).catch(()=>{})}catch{} // so the signed copy always prints this customer's own time
   msgKeep('');if(signing){Q.signed=Q.has_copy=true;Q.needs_contract=false}
   Q.status=st;if(act==='approve'){Q.new_design=Q.again=false;Q.terms={total:Q.doc.total,date:Q.doc.date};Q.asked=adl||null}Q.last_msg=act==='message'?{at:new Date().toISOString(),msg:m.slice(0,300)}:null;if(act!=='message'||!['approved','declined'].includes(st)){Q.responder_name=name;Q.responded_at=new Date().toISOString()}draw();payDraw();
   if(act==='message'){const o=$('a-out');if(o){o.style.color='#0f5f5b';o.textContent='Message sent. Thank you!'}}

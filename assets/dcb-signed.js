@@ -40,12 +40,13 @@
     walk(d.body.firstChild, false); if (cur.t.trim()) push();
     while (out.length && !out[out.length - 1].t) out.pop(); return out;
   }
-  const when = iso => new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }); // the time on the clock of whoever opens it
+  // The customer's own clock (tz, saved when they signed). A copy without one uses the clock of whoever opens it.
+  const when = (iso, tz) => { const o = { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }; try { return new Date(iso).toLocaleString('en-US', { ...o, timeZone: tz || undefined }); } catch (e) { return new Date(iso).toLocaleString('en-US', o); } };
   async function make(c) {
     const d = c.doc || {}, all = clean(JSON.stringify([d, c.name, c.proof])), keys = ['SansR', 'SansB', 'Disp'].concat(other(all) ? ['NotoR', 'NotoB'] : []);
     const [J, ...F] = await Promise.all([loadLib(), ...keys.map(loadFont)]), pdf = new J({ unit: 'pt', format: 'letter', compress: true });
     keys.forEach((k, i) => { pdf.addFileToVFS(k + '.ttf', F[i]); pdf.addFont(k + '.ttf', k, 'normal'); });
-    const INK = '#221d29', MUTED = '#625c6b', LINE = '#ddd8e6', W = 612, H = 792, M = 54, TOP = 40, R = W - M, IN = W - M * 2, BOT = H - 64, NOTE = '#3d3747', isQ = d.kind === 'quote', nu = !(Date.parse(c.signed_at) < NEWWORDS);
+    const INK = '#221d29', MUTED = '#625c6b', LINE = '#ddd8e6', W = 612, H = 792, M = 54, TOP = 40, R = W - M, IN = W - M * 2, BOT = H - 64, isQ = d.kind === 'quote', nu = !(Date.parse(c.signed_at) < NEWWORDS);
     const hex = readable(/^#[0-9a-f]{6}$/i.test(d.accent || '') && d.accent.toLowerCase() !== '#c12c7e' ? d.accent : '#6d4bb5'); let y = TOP;
     // b: true for bold, 'd' for the display letters
     const font = (t, s, b, col) => { const o = other(t); pdf.setFont(o ? (b ? 'NotoB' : 'NotoR') : b === 'd' ? 'Disp' : b ? 'SansB' : 'SansR', 'normal'); pdf.setFontSize(o ? s * .92 : s); pdf.setTextColor(col || INK); };
@@ -60,7 +61,7 @@
     // the name of the bakery, and what this is
     if (/^data:image\/(png|jpeg|webp);base64,/.test(d.logo || '')) { try { const p = pdf.getImageProperties(d.logo), k = Math.min(150 / p.width, 46 / p.height); pdf.addImage(d.logo, M, y, p.width * k, p.height * k); y += p.height * k + 8; } catch (e) { /* the copy still works without the logo */ } }
     const top = y; text(d.biz || '', { s: 24, b: 'd', w: IN - 150 }); if (d.contact) { y += 2; text(d.contact, { s: 10.5, c: MUTED, w: IN - 150 }); }
-    put('Signed Copy', R, top + 19, 17, 'd', hex, { align: 'right' }); put((d.title || 'Quote') + ' #' + (d.no || ''), R, top + 34, 11, 0, MUTED, { align: 'right' });
+    put(c.sample ? 'Sample Signed Copy' : 'Signed Copy', R, top + 19, 17, 'd', hex, { align: 'right' }); put((d.title || 'Quote') + ' #' + (d.no || ''), R, top + 34, 11, 0, MUTED, { align: 'right' });
     y = Math.max(y, top + 38); rule();
     // who, when and where, three across
     const del = /deliver/i.test(d.handoff || ''), shp = /ship/i.test(d.handoff || ''), pick = /pick/i.test(d.handoff || ''), info = [['For', d.customer], [del ? 'Delivery' : pick ? 'Pickup' : shp ? 'Ships' : 'Event Date', [d.date, d.time].filter(Boolean).join(' · ') || 'Date to be set'], [del ? 'Deliver To' : shp ? 'Ship To' : 'Pickup At', d.address], ['Event', d.event], ['Design', d.design && [/^untitled/i.test(d.design.name || '') ? 'Studio design' : d.design.name || 'Studio design', d.design.rev && 'version ' + d.design.rev].filter(Boolean).join(', ')]].filter(x => x[1]);
@@ -92,12 +93,12 @@
     need(182); y += 8; rule(); text('Signature', { s: 15, b: 'd' }); y += 4; const y1 = y;
     if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(230 / p.width, 70 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 3; } else y += 30;
     pdf.setDrawColor(hex); pdf.setLineWidth(.9); pdf.line(M, y, M + 230, y); y += 4; text(c.name || '', { s: 12, b: 1, w: 230 }); const y2 = y; y = y1;
-    const say = t => text(t, { s: 10, x: M + 256 }), pf = c.proof; say('Signed electronically on ' + when(c.signed_at)); if (c.style) say(c.style.startsWith('typed') ? 'Signature typed by the signer' : 'Signature drawn by the signer');
-    if (pf && pf.email) say(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.');
+    const say = t => text(t, { s: 10, x: M + 256 }), pf = c.proof; if (c.sample) text('Sample data. Nobody signed this.', { s: 10, b: 1, x: M + 256 }); say('Signed electronically on ' + when(c.signed_at, c.tz)); if (c.style) say(c.style.startsWith('typed') ? 'Signature typed by the signer' : 'Signature drawn by the signer');
+    if (pf && pf.email) say(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at, c.tz) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.');
     y = Math.max(y, y2) + 6;
-    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 10.5, c: NOTE });
-    if (c.seal) text('Copy ID: ' + String(c.seal).slice(0, 16).toUpperCase(), { s: 10.5, c: NOTE });
-    const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); put(`${d.biz || ''} · Signed Copy #${d.no || ''}`, M, H - 40, 10.5, 0, NOTE); put(`Page ${i} of ${n}`, R, H - 40, 10.5, 0, NOTE, { align: 'right' }); }
+    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 10.5, c: INK });
+    if (c.seal) text('Copy ID: ' + String(c.seal).slice(0, 16).toUpperCase(), { s: 10.5, c: INK });
+    const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); put(`${d.biz || ''} · Signed Copy #${d.no || ''}`, M, H - 40, 10.5, 0, INK); put(`Page ${i} of ${n}`, R, H - 40, 10.5, 0, INK, { align: 'right' }); }
     pdf.setProperties({ title: `Signed Copy #${d.no || ''}` }); return pdf;
   }
   async function download(c) {
