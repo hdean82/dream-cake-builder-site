@@ -1,8 +1,9 @@
 /* Signed Copy PDF: the locked record of what a customer signed (Dec 16, 2026).
-   Used by quote.html (customer) and shop.html (artist). The PDF library and fonts load only when someone taps Download. */
+   Used by quote.html (customer) and shop.html (artist). The PDF library and fonts load only when someone taps Download.
+   Looks like the quote page: Playfair Display and Source Sans 3 (Latin letters; Noto Sans steps in for a line with any other letter), the artist's color, thin lines on white. */
 (() => {
   const V = '1', BASE = '/assets/signed/';
-  let lib = null, fonts = null;
+  let lib = null; const got = {};
   const loadLib = () => lib || (lib = new Promise((ok, no) => {
     if (window.jspdf) return ok(window.jspdf.jsPDF);
     const s = document.createElement('script'); s.src = BASE + 'jspdf.min.js?v=' + V;
@@ -10,7 +11,16 @@
     document.head.appendChild(s);
   }).catch(e => { lib = null; throw e; }));
   const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); };
-  const loadFonts = () => fonts || (fonts = Promise.all(['Regular', 'Bold'].map(async w => { const r = await fetch(BASE + 'NotoSans-' + w + '.ttf?v=' + V); if (!r.ok) throw new Error('Please check your connection and try again.'); return b64(await r.arrayBuffer()); })).catch(e => { fonts = null; throw e; }));
+  const FILES = { SansR: 'SourceSans3-Regular', SansB: 'SourceSans3-SemiBold', Disp: 'PlayfairDisplay-Medium', NotoR: 'NotoSans-Regular', NotoB: 'NotoSans-Bold' };
+  const loadFont = k => got[k] || (got[k] = fetch(BASE + FILES[k] + '.ttf?v=' + V).then(async r => { if (!r.ok) throw new Error('Please check your connection and try again.'); return b64(await r.arrayBuffer()); }).catch(e => { delete got[k]; throw e; }));
+  // A letter our two fonts don't have, such as Greek, Cyrillic or a Polish l.
+  const other = t => /[^\n -~\u00a0-\u00b4\u00b6-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026]/.test(t);
+  // The artist's color for words: darker when it is too pale to read on white, the same rule as accSet in quote.html.
+  const readable = c => { const L = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); while (1.05 / (L(c) + .05) < 4.6) c = '#' + [1, 3, 5].map(i => Math.floor(parseInt(c.slice(i, i + 2), 16) * .94).toString(16).padStart(2, '0')).join(''); return c; };
+  // The quote page started saying Deposit Due Today on Dec 24, 2026. A copy signed before that keeps the words that person saw.
+  const NEWWORDS = Date.parse('2026-12-24T02:45:00Z');
+  const cents = v => /^\s*[-−]/.test(String(v || '')) ? 0 : Math.round(parseFloat(String(v || '').replace(/[^0-9.]/g, '')) * 100) || 0;
+  const usd = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   // Emoji and other marks the font does not have are left out.
   const clean = s => String(s == null ? '' : s).replace(/[^\n -~ -ɏ̀-ͯͰ-ϿЀ-џḀ-ỿ‐-‧‰-›€™−]/g, '').replace(/[ \t]+/g, ' ');
   // Artist-written text to lines: {t, b: bold line, li: bullet or number}
@@ -32,39 +42,58 @@
   }
   const when = iso => new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
   async function make(c) {
-    const [J, F] = await Promise.all([loadLib(), loadFonts()]), d = c.doc || {}, pdf = new J({ unit: 'pt', format: 'letter', compress: true });
-    ['Regular', 'Bold'].forEach((w, i) => { pdf.addFileToVFS('N' + w + '.ttf', F[i]); pdf.addFont('N' + w + '.ttf', 'Noto', i ? 'bold' : 'normal'); });
-    const W = 612, H = 792, M = 54, R = W - M, IN = W - M * 2, BOT = H - 58, hex = /^#[0-9a-f]{6}$/i.test(d.accent || '') && d.accent.toLowerCase() !== '#c12c7e' ? d.accent : '#6d4bb5'; let y = M;
-    const font = (s, b, col) => { pdf.setFont('Noto', b ? 'bold' : 'normal'); pdf.setFontSize(s); pdf.setTextColor(col || '#2b1424'); };
-    const need = h => { if (y + h > BOT) { pdf.addPage(); y = M; } };
-    const text = (t, o = {}) => { const s = o.s || 10.5, lh = s * 1.42, x = o.x || M; font(s, o.b, o.c); pdf.splitTextToSize(clean(t), (o.w || IN - (x - M))).forEach(l => { need(lh); font(s, o.b, o.c); pdf.text(l, x, y + s); y += lh; }); };
-    const rule = () => { need(14); pdf.setDrawColor('#ecdbe5'); pdf.setLineWidth(.7); pdf.line(M, y + 6, R, y + 6); y += 14; };
-    const head = t => { need(44); y += 10; text(t, { s: 12.5, b: 1, c: hex }); y += 2; };
-    const rich = h => lines(h).forEach(l => { if (!l.t) { y += 6; return; } if (l.b) need(46); /* a heading stays with its text */ if (l.li) { need(15); font(10.5); pdf.text(l.li, M + 4, y + 10.5); text(l.t, { x: M + 20, b: l.b }); } else text(l.t, { b: l.b }); });
-    const pair = (k, v, b) => { if (!v) return; need(16); font(10.5, b); pdf.text(clean(k), R - 190, y + 10.5); pdf.text(clean(v), R, y + 10.5, { align: 'right' }); y += 16; };
+    const d = c.doc || {}, all = clean(JSON.stringify([d, c.name, c.proof])), keys = ['SansR', 'SansB', 'Disp'].concat(other(all) ? ['NotoR', 'NotoB'] : []);
+    const [J, ...F] = await Promise.all([loadLib(), ...keys.map(loadFont)]), pdf = new J({ unit: 'pt', format: 'letter', compress: true });
+    keys.forEach((k, i) => { pdf.addFileToVFS(k + '.ttf', F[i]); pdf.addFont(k + '.ttf', k, 'normal'); });
+    const INK = '#221d29', MUTED = '#625c6b', LINE = '#ddd8e6', W = 612, H = 792, M = 54, TOP = 46, R = W - M, IN = W - M * 2, BOT = H - 54, isQ = d.kind === 'quote', nu = !(Date.parse(c.signed_at) < NEWWORDS);
+    const hex = readable(/^#[0-9a-f]{6}$/i.test(d.accent || '') && d.accent.toLowerCase() !== '#c12c7e' ? d.accent : '#6d4bb5'); let y = TOP;
+    // b: true for bold, 'd' for the display letters
+    const font = (t, s, b, col) => { const o = other(t); pdf.setFont(o ? (b ? 'NotoB' : 'NotoR') : b === 'd' ? 'Disp' : b ? 'SansB' : 'SansR', 'normal'); pdf.setFontSize(o ? s * .92 : s); pdf.setTextColor(col || INK); };
+    const put = (t, x, yy, s, b, col, o) => { t = clean(t); font(t, s, b, col); pdf.text(t, x, yy, o); };
+    const wrap = (t, s, b, w) => { t = clean(t); font(t, s, b); return pdf.splitTextToSize(t, w); };
+    const need = h => { if (y + h > BOT) { pdf.addPage(); y = TOP; } };
+    const text = (t, o = {}) => { const s = o.s || 11, lh = s * (o.b === 'd' ? 1.2 : 1.36), x = o.x || M; wrap(t, s, o.b, o.w || IN - (x - M)).forEach(l => { need(lh); put(l, x, y + s, s, o.b, o.c); y += lh; }); };
+    const line = (x = M, yy = y) => { pdf.setDrawColor(LINE); pdf.setLineWidth(.7); pdf.line(x, yy, R, yy); };
+    const rule = () => { need(16); line(M, y + 7); y += 16; };
+    const head = t => { need(54); y += 11; text(t, { s: 15, b: 'd' }); y += 3; };
+    const rich = h => lines(h).forEach(l => { if (!l.t) { y += 6; return; } if (l.b) need(46); /* a heading stays with its text */ if (l.li) { need(15); put(l.li, M + 4, y + 11, 11); text(l.t, { x: M + 20, b: l.b }); } else text(l.t, { b: l.b }); });
+    // the name of the bakery, and what this is
     if (/^data:image\/(png|jpeg|webp);base64,/.test(d.logo || '')) { try { const p = pdf.getImageProperties(d.logo), k = Math.min(150 / p.width, 46 / p.height); pdf.addImage(d.logo, M, y, p.width * k, p.height * k); y += p.height * k + 8; } catch (e) { /* the copy still works without the logo */ } }
-    const top = y; text(d.biz || '', { s: 16, b: 1, w: IN - 180 }); text(d.contact || '', { s: 9.5, c: '#6b5566', w: IN - 180 });
-    font(13, 1, hex); pdf.text('Signed Copy', R, top + 14, { align: 'right' }); font(10, 0, '#6b5566'); pdf.text(clean((d.title || 'Quote') + ' #' + (d.no || '')), R, top + 30, { align: 'right' });
+    const top = y; text(d.biz || '', { s: 24, b: 'd', w: IN - 150 }); if (d.contact) { y += 2; text(d.contact, { s: 10.5, c: MUTED, w: IN - 150 }); }
+    put('Signed Copy', R, top + 19, 17, 'd', hex, { align: 'right' }); put((d.title || 'Quote') + ' #' + (d.no || ''), R, top + 34, 11, 0, MUTED, { align: 'right' });
     y = Math.max(y, top + 38); rule();
-    const del = /deliver/i.test(d.handoff || ''), info = [['For', d.customer], ['Event', d.event], [del ? 'Delivery Date' : /pick/i.test(d.handoff || '') ? 'Pickup Date' : 'Event Date', [d.date, d.time].filter(Boolean).join(' · ') || 'Date to be set'], [del ? 'Deliver To' : 'Pickup At', d.address], ['Design', d.design && [/^untitled/i.test(d.design.name || '') ? 'Studio design' : d.design.name || 'Studio design', d.design.rev && 'version ' + d.design.rev].filter(Boolean).join(', ')]];
-    info.forEach(([k, v]) => { if (!v) return; need(16); const y0 = y; font(10.5, 0, '#6b5566'); pdf.text(k, M, y0 + 10.5); text(v, { x: M + 92 }); });
-    if ((d.allergens || []).length) { y += 4; text('Allergy & Intolerance Alert: ' + d.allergens.join(', '), { b: 1, c: '#a3324f' }); }
-    rule();
-    (d.items || []).forEach(it => { need(34); const y0 = y; font(10.5, 1); pdf.text(clean(it.total || ''), R, y0 + 10.5, { align: 'right' }); text((it.title || 'Item') + (+it.qty > 1 ? ' × ' + it.qty : ''), { b: 1, w: IN - 100 }); (window.cakeLines ? window.cakeLines(it.lines) : it.lines || []).forEach(l => text(l, { s: 9.5, c: '#4d3846', x: M + 10, w: IN - 120 })); y += 4; });
-    rule(); pair('Subtotal', d.sub); pair('Tax', d.tax); pair('Delivery', d.fee); pair('Total', d.total, 1); pair('Paid', d.paid); if (!d.full && /[1-9]/.test(d.dep || '')) pair(d.depLabel || 'Deposit', d.dep); pair('Balance Due', d.bal, 1);
-    if (!(d.sched || []).length && d.balBy) text('Balance due by ' + new Date(d.balBy + 'T00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), { s: 9.5, c: '#4d3846' });
-    if ((d.sched || []).length > ((d.sched || []).some(x => x.got != null) ? 0 : 1)) { head('Payment Schedule'); d.sched.forEach((x, i) => text(`${x.label}: $${((+x.amt || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${i === 0 && d.kind === 'quote' ? ', to book your date' : x.due ? ', by ' + new Date(x.due + 'T00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}`)); }
+    // who, when and where, three across
+    const del = /deliver/i.test(d.handoff || ''), shp = /ship/i.test(d.handoff || ''), pick = /pick/i.test(d.handoff || ''), info = [['For', d.customer], [del ? 'Delivery' : pick ? 'Pickup' : shp ? 'Ships' : 'Event Date', [d.date, d.time].filter(Boolean).join(' · ') || 'Date to be set'], [del ? 'Deliver To' : shp ? 'Ship To' : 'Pickup At', d.address], ['Event', d.event], ['Design', d.design && [/^untitled/i.test(d.design.name || '') ? 'Studio design' : d.design.name || 'Studio design', d.design.rev && 'version ' + d.design.rev].filter(Boolean).join(', ')]].filter(x => x[1]);
+    const CW = [128, 212, 128], CX = [M, M + 146, M + 376]; for (let i = 0; i < info.length; i += 3) { const row = info.slice(i, i + 3).map(([k, v], j) => [k, wrap(v, 12, 1, CW[j])]), n = Math.max(...row.map(x => x[1].length)); need(16 + n * 16 + 4); row.forEach(([k, L], j) => { const x = CX[j]; put(k, x, y + 10.5, 10.5, 0, MUTED); L.forEach((l, m) => put(l, x, y + 26 + m * 16, 12, 1)); }); y += 16 + n * 16 + 6; }
+    if ((d.allergens || []).length) { y += 2; text('Allergy & Intolerance Alert: ' + d.allergens.join(', '), { b: 1, c: '#a3324f' }); }
+    // what was ordered
+    const QX = R - 150, PX = R - 74, cols = () => { need(60); line(M, y + 2); y += 6; put('Item', M, y + 11, 10.5, 0, MUTED); put('Qty', QX, y + 11, 10.5, 0, MUTED, { align: 'right' }); put('Price', PX, y + 11, 10.5, 0, MUTED, { align: 'right' }); put('Total', R, y + 11, 10.5, 0, MUTED, { align: 'right' }); y += 18; line(); y += 7; };
+    cols(); (d.items || []).forEach(it => { need(34); const y0 = y; put(it.qty || '1', QX, y0 + 12, 12, 0, INK, { align: 'right' }); put(it.price || '', PX, y0 + 12, 12, 0, INK, { align: 'right' }); put(it.total || '', R, y0 + 12, 12, 0, INK, { align: 'right' }); text(it.title || 'Item', { s: 12, b: 1, w: QX - M - 36 });
+      const k = window.cakeSplit ? window.cakeSplit(it.lines) : { loose: it.lines || [], rows: [] }; k.loose.forEach(l => text(l, { s: 10.5, c: MUTED, w: QX - M - 36 })); k.rows.forEach(b => { const hw = Math.min(120, Math.max(56, ...wrap(b.h, 10.5, 1, 120).map(l => pdf.getTextWidth(l) + 12))); need(16); put(b.h, M, y + 10.5, 10.5, 1); const y1 = y; text(b.l.join(' · '), { s: 10.5, c: MUTED, x: M + hw, w: IN - hw }); y = Math.max(y, y1 + 14.3); }); y += 6; });
+    // the totals stay together, and add up the same way as on the page (totDraw in quote.html)
+    const LX = R - 232, moves = Array.isArray(d.moves) ? d.moves : d.paid ? [['Paid', d.paid]] : [], bal = cents(d.bal), tot = cents(d.total), dep = d.full ? 0 : Math.min(bal, cents(d.dep)), p = tot ? Math.round(dep / tot * 100) : 0, pct = bal === tot && p > 0 && p < 100 && Math.abs(dep - tot * p / 100) < 1 ? ' (' + p + '%)' : '';
+    const pair = (k, v, b, over) => { if (!v) return; if (over) { line(LX, y + 1); y += 5; } put(k, LX, y + 12, 12, b); put(v, R, y + 12, 12, b, INK, { align: 'right' }); y += 18; }, big = (k, v) => { line(LX, y + 1); y += 6; put(k, LX, y + 15, 12, 1); put(v, R, y + 17, 19, 'd', INK, { align: 'right' }); y += 26; };
+    need(130 + moves.length * 18); line(); y += 6; pair('Subtotal', d.sub); pair('Tax', d.tax); pair('Delivery', d.fee); pair('Total', d.total, 1, 1); moves.forEach(([k, v]) => pair(k, v));
+    if (dep && nu) { big(isQ ? 'Deposit Due Today' + pct : d.depLabel || 'Deposit Due', usd(dep)); pair('Remaining Balance (After Deposit)', usd(bal - dep)); }
+    else { if (dep) pair(d.depLabel || 'Deposit', d.dep); big('Balance Due', d.bal); }
+    if (!(d.sched || []).length && d.balBy) text('Balance due by ' + new Date(d.balBy + 'T00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), { s: 10.5, c: MUTED, x: LX });
+    if ((d.sched || []).length > ((d.sched || []).some(x => x.got != null) ? 0 : 1)) { head('Payment Schedule'); d.sched.forEach((x, i) => text(`${x.label}: ${usd(+x.amt || 0)}${i === 0 && isQ ? ', to book your date' : x.due ? ', by ' + new Date(x.due + 'T00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}`)); }
+    // the same words the page shows under inspiration photos, only when it showed them
+    if (nu && !d.design && (d.images || []).some(x => !(d.cards || []).includes(x) && !(d.ai || []).includes(x))) { y += 6; need(48); text('Inspired By, Not Copied.', { s: 10.5, b: 1 }); text("Your cake is handmade, so it will be styled after these photos but won't be an exact twin. Colors, piping and tiny details can differ a little. That's the handmade magic, and every artist has their own hand.", { s: 10.5, c: MUTED }); }
     if (d.notes) { head('Notes'); rich(d.notes); }
     if (d.contract && d.contract.h) { head(d.contract.n || 'Contract'); rich(d.contract.h); }
     (d.policies || []).forEach(p => { if (p && p.h) { head(p.t || 'Policy'); rich(p.h); } });
     if (d.terms) { head('Full Terms & Conditions'); rich(d.terms); }
-    need(190); y += 14; rule(); text('Signature', { s: 12.5, b: 1, c: hex }); y += 4;
-    if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(240 / p.width, 84 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 4; }
-    pdf.setDrawColor('#2b1424'); pdf.line(M, y, M + 260, y); y += 4;
-    text(c.name || '', { b: 1 }); text('Signed electronically on ' + when(c.signed_at) + (c.style ? c.style.startsWith('typed') ? ' · Signature typed by the signer' : ' · Signature drawn by the signer' : '')); const pf = c.proof; if (pf && pf.email) text(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.'); y += 4;
-    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 9, c: '#6b5566' });
-    text('Copy ID: ' + String(c.seal || '').slice(0, 16).toUpperCase(), { s: 9, c: '#6b5566' });
-    const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); font(8.5, 0, '#8a7583'); pdf.text(clean(`${d.biz || ''} · Signed Copy · #${d.no || ''}`), M, H - 30); pdf.text(`Page ${i} of ${n}`, R, H - 30, { align: 'right' }); }
+    // the signature on the left, when and how it was signed on the right, always together
+    need(188); y += 8; rule(); text('Signature', { s: 15, b: 'd' }); y += 4; const y1 = y;
+    if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(230 / p.width, 76 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 3; } else y += 30;
+    pdf.setDrawColor(hex); pdf.setLineWidth(.9); pdf.line(M, y, M + 230, y); y += 4; text(c.name || '', { s: 12, b: 1, w: 230 }); const y2 = y; y = y1;
+    const say = t => text(t, { s: 10, x: M + 256 }), pf = c.proof; say('Signed electronically on ' + when(c.signed_at)); if (c.style) say(c.style.startsWith('typed') ? 'Signature typed by the signer' : 'Signature drawn by the signer');
+    if (pf && pf.email) say(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.');
+    y = Math.max(y, y2) + 6;
+    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 9.5, c: MUTED });
+    if (c.seal) text('Copy ID: ' + String(c.seal).slice(0, 16).toUpperCase(), { s: 9.5, c: MUTED });
+    const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); put(`${d.biz || ''} · Signed Copy · #${d.no || ''}`, M, H - 30, 9, 0, MUTED); put(`Page ${i} of ${n}`, R, H - 30, 9, 0, MUTED, { align: 'right' }); }
     pdf.setProperties({ title: `Signed Copy #${d.no || ''}` }); return pdf;
   }
   async function download(c) {
