@@ -1,0 +1,25 @@
+/* The quote and invoice preview, and how papers print. Loaded last in shop.html, after dcb-docs.css.
+   The six PDF styles arrive as finished pages (one <svg class="docpg"> each) drawn by tools/edge-functions/_shared/doc-draw.ts, which keeps rows, totals and the allergy box whole and draws Save Ink itself.
+   The rules for .doc are for the plain page: a cancelled order, or no connection. The Job Sheet (.doc.job) has its own small set at the end. */
+.docvb{background:#f1eff4}#docPages{max-width:760px;margin:0 auto}.docpg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 0 0 1px #ddd7e6;margin:0 0 14px}.docpg text{white-space:pre;text-rendering:geometricPrecision;font-kerning:none;font-variant-ligatures:none}.docvk{display:flex;align-items:center;gap:18px;margin-right:auto}@media (max-width:600px){#dialog .docvf{flex-wrap:wrap}#dialog .docvk{flex:1 1 100%;justify-content:space-between;gap:10px}.docvk #docJob{text-align:right}}
+
+/* ---- the six styles: one drawn page on each sheet */
+@media print{#printRoot .docpg{width:8.5in;height:10.99in;margin:0;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printRoot .docpg:last-child{break-after:auto}}
+
+/* ---- the plain page: a row, the totals and the allergy box never split. A whole page may, or a long order would leave big gaps. */
+@media print{
+ #printRoot .doc:not(.job){break-inside:auto}
+ #printRoot .doc:not(.job) :is(.dtot,.dwarn,.dcancel,.dmeta,.kv,tr){break-inside:avoid}
+ #printRoot .doc:not(.job) thead{display:table-header-group}
+ #printRoot .doc:not(.job) tr.hasdl{break-after:avoid}
+ #printRoot .doc:not(.job) .lbl{break-after:avoid}
+}
+
+/* ---- Save Ink on the plain page: no solid color or shadow, thin lines, dark words. The allergy box keeps a thin red line. */
+#ov#ov .doc.inksave:not(.job),#ov#ov .doc.inksave:not(.job) :not(img,svg,svg *){background:none!important;box-shadow:none!important}
+#ov#ov .doc.inksave:not(.job) :is(.dtop,.dmeta,.dtot,.dtable,th,td,.kv,.dcancel){border-width:0 0 .5px!important;border-color:#8b8595!important}
+#ov#ov .doc.inksave:not(.job) :is(th,.dbrand,.lbl){color:#221d29!important}
+#ov#ov .doc.inksave:not(.job) .dwarn{border:1px solid #b3261e!important}
+
+/* ---- Kitchen Job Sheet: prep only. Each item and box stays whole; no invoice style or Save Ink rule above touches it. */
+@media print{#printRoot .doc.job :is(.jitem,.jbox){break-inside:avoid}}

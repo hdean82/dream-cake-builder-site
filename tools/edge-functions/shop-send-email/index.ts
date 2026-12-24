@@ -6,6 +6,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 import { careCardPdf, cleanCard, cleanDoc, docPdf, fileAttachments } from "./attach.ts";
+import { exportLayout } from "../_shared/invoice-guard.ts";
 
 const ORIGINS = new Set([
   "https://dreamcakebuilder.com",
@@ -133,6 +134,7 @@ Deno.serve(async (req) => {
     const cc = cleanCard(p?.card);
     if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, logoImg), content_type: "application/pdf" });
     const dd = cleanDoc(p?.doc);
+    if (dd) dd.layout = await exportLayout(admin, uid, p.doc.layout); // the plan decides the style, not the request
     if (dd) extra.push({ filename: `${dd.title}${dd.no ? " #" + dd.no : ""}.pdf`, content: await docPdf(dd, accent !== "#c12c7e" ? accent : brand?.btn || accent, logoImg), content_type: "application/pdf" });
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];
     if (replyTo) mail.reply_to = replyTo;
