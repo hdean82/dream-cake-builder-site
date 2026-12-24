@@ -21,7 +21,7 @@
   return G.map(function(g){return '<div class="navg '+g[0]+'">'+g[1].map(function(r){var o=r[0]===on;
     return '<a class="navbtn'+(o?' on':'')+'" href="'+(r[2]||'/shop#'+r[0])+'"'+(o?' aria-current="page"':'')+'><i class="nvi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[r[0]]+'"/></svg></i>'+esc(r[1])+'</a>'}).join('')+'</div>'}).join('')
    +'<div class="navg navsoon">'+(studioOk()?'<a href="/studio">Open the Studio</a>':'Cake Design Studio, Coming Soon')+'</div>'
-   +(team()?'<div class="navg navprivg"><div class="navgroup">Private</div>'+PRIV.map(function(r){return '<a class="navbtn navpriv" href="'+r[0]+'"'+cur(r[0])+'>'+r[1]+'</a>'}).join('')+'</div>':'')
+   +(team()?'<div class="navg navprivg"><details class="navowner"><summary class="navgroup">Owner Tools</summary>'+PRIV.map(function(r){return '<a class="navbtn navpriv" href="'+r[0]+'"'+cur(r[0])+'>'+r[1]+'</a>'}).join('')+'</details></div>':'')
    +'<div class="navg navfoot"><a href="/account"'+cur('/account')+'>Account Settings</a><a href="/shop#help">Help</a><a href="/">Home</a><a href="/contact"'+cur('/contact')+'>Contact</a><a href="/account" class="dcb-out" data-signout>Sign Out</a></div>'}
  var css='.dcbm.dcbm.dcbm{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--rose:#6d4bb5;--rose-ink:#5f3fa6;--rose-soft:#f2effa;--rd:"Source Sans 3",system-ui,sans-serif;background:#fff!important;font-family:var(--rd);-webkit-overflow-scrolling:touch}'+
  '.dcbm .pk{--c:#fbd3e0;--cd:#a23c62}.dcbm .lv{--c:#e2d6fa;--cd:#6345a6}.dcbm .mt{--c:#c8eedf;--cd:#1f6e55}.dcbm .yl{--c:#fce9ab;--cd:#7c5700}'+
@@ -30,6 +30,7 @@
  'html .dcbm.dcbm a.navbtn:hover{background:#faf8fc!important}html .dcbm.dcbm a.navbtn:is(.on,[aria-current]){background:var(--rose-soft)!important;color:var(--rose)!important;font-weight:600!important}'+
  '.dcbm .nvi{width:25px;height:25px;border-radius:6px;background:var(--c);color:var(--cd);display:grid;place-items:center;flex:none}html .dcbm.dcbm .nvi svg{width:17px;height:17px;color:var(--cd)!important;display:block}'+
  '.dcbm .navsoon{font-size:15px;line-height:1.3;color:var(--muted);padding:12px 8px 4px}html .dcbm.dcbm .navsoon a{display:inline!important;padding:0!important;min-height:0!important;background:none!important;color:var(--rose-ink)!important;font:600 15px/1.3 var(--rd)!important;text-decoration:none}'+
+ '.dcbm .navowner summary{cursor:pointer;padding:8px}'+
  '.dcbm .navgroup{color:var(--muted);font:600 15px var(--rd);padding:2px 8px}'+
  '.dcbm .navfoot{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px 8px 0}html .dcbm.dcbm :is(.navfoot a,a.dcb-fbk){display:inline-block!important;width:auto;min-height:0!important;margin:0!important;padding:3px 0!important;border:0!important;background:none!important;font:400 15px var(--rd)!important;color:var(--muted)!important;text-decoration:none}html .dcbm.dcbm a.dcb-fbk{margin:8px 14px 0 8px!important}html .dcbm.dcbm :is(.navfoot a:is(:hover,[aria-current]),a.dcb-fbk:hover){color:var(--rose-ink)!important}'+
  // searching: a group with nothing left takes its line with it

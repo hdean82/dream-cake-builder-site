@@ -1,5 +1,7 @@
 # History: Finished Work and Old Handoffs
 
+- IDEA BOARD (Dec 23, LIVE; rules under Work Queue board above). Next step: the owner tries it. Not checked: signed in, a real iPhone.
+- SIM WEEKLY ROUND (Dec 23, scheduled; name check OK). Done: shop.html .pstep input flex-shrink:0 (Production checkboxes no longer shrink). Tested: 19 public pages locally and 15 customer pages live at 390/820/1280, all Orders routes with made-up data, Studio, Books, order form (violet/form.js): no errors, nothing off the side, no pills, names split. Current state: no database change. Next step: two Sim Weekly cards (old pink look on 5 customer pages; Production table cut off on iPad and step-name casing). Not covered: signed-in live, Safari, a real iPhone. PAUSED (owner, Dec 23: "Stop these while we redesign"): the Weekly Test Round and the Social Queue Filler scheduled tasks are off; turn them back on when the site opens.
 - STUDIO HANDOFF (Dec 24, PHONE WINDOWS IN GLASS, LIVE; her request). Done: skin.css (Ask Piper chat and every Studio window are pearl glass on phones, capsule buttons), skin.js (chat lifts above the keyboard), How to Cut now opens above the Summary, tools/sim/studio showcase.js (new) and effects.js. Current state: no database change. All Studio checks pass; full, honest and effects at 1280 need running alone on a slow machine. Next: her iPhone look, keyboard included. Not checked: real iPhone, Safari.
 
 Moved out of CLAUDE.md on Dec 22, 2026, word for word, newest first. This file is big on purpose: search it for a feature name, never read it whole.

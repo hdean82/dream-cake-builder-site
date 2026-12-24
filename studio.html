@@ -8712,6 +8712,7 @@ html.nxph #nxTop>.l{flex:1 1 0}
 html.nxph #nx #nxName{width:100%;flex:1 1 0;padding:0 2px}
 html.nxph #nx #nxShow{margin-left:4px}
 html.nxph .sc9{display:none}
+html:not(.nxph) .sm9{display:none}
 /* on Show Customer the Show pill is not needed, so Full Screen takes its place and the bar has no gap */
 html.nx.nxph[data-nxc="5"] #nx #nxShow{display:none}
 html.nx.nxph[data-nxc="5"] #nxTop>.r{padding-right:42px}
@@ -8840,7 +8841,7 @@ html.nxph #nx #nxTop .ib{width:34px;height:34px}
 html.nxph #nx #nxShow{height:32px;padding:0 13px;font-size:13px;font-weight:600}
 /* 2. Floating Quote Sub-Pill (Servings · Price · Margin) */
 #nx #nxStrip{top:calc(62px + env(safe-area-inset-top)) !important;height:26px;padding:0 12px;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:0.01em}
-#nx #nxStrip i{border-radius:50%;background:#2f9e63;box-shadow:0 0 0 3px #2f9e6326;width:6px;height:6px}
+#nx #nxStrip em{font-style:normal;font-weight:700;color:#6a6478}
 /* 3. Tier Callout Labels & Brass Leader Lines */
 #nxLines .ld,#nxLines .lq{stroke:rgba(185, 152, 96, 0.65);stroke-width:1.1}
 #nxLines .dt{fill:#B99860}
@@ -9076,6 +9077,11 @@ html.nx.nx.nx.nxph body .pph .pph-row input{font-size:16px!important}
 html.nx.nx.nx.nx body .modal>.dialog,html.nx.nx.nx.nx body .pph{background:#f6f7fb!important}
 }
 }
+
+html.nxph #nxLines .ot,html.nxph #nxLines .hd{opacity:0;transition:opacity .35s}
+html.nxph #nxLines.awake .ot,html.nxph #nxLines.awake .hd{opacity:1}
+/* Tiers keeps its whole card on short phones, so Add a Tier and Board are never cut off (Dec 24) */
+html.nxph #nx #nxPanel[data-v="0"]{max-height:calc(100dvh - var(--foot,56px) - 72px)!important}
 </style>
 <script id="nxjs">
 /* Porcelain and Brass (owner, Dec 24; before it The Labeled Cake with its step ruler): the screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -9096,7 +9102,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let N=null,on=false,ph=false,step=0,mode='start',part='top',kind='msg',deep='',cat='',q='',shown=36,shut=false,more9=false,angle=false,swap=false,dirty=false,drag=false,full=false,lastTap='',LD=[],started=false,menuQ='',typing=false,peeked=false,wasShut=false,noTray=0,lastSel=null;
 // ---- the frame of the page
 const root=document.createElement('div');root.id='nx';root.setAttribute('data-notc','');
-root.innerHTML=`<div id="nxTop"><div class="gl l"><button type="button" class="ib" id="nxMenuBtn" data-a="menu" aria-label="Menu">${ic('menu',26)}</button><a id="nxLogo" href="/">Dream Cake Builder</a><input id="nxName" aria-label="Cake Name" autocomplete="off" maxlength="80"><span id="nxSaved" aria-live="polite"></span></div><div class="gl r"><button type="button" class="ib" id="nxUndo" data-a="undo" aria-label="Undo">${ic('undo',24)}</button><button type="button" class="ib" id="nxRedo" data-a="redo" aria-label="Redo">${ic('redo',24)}</button><span id="nxPipT"></span><button type="button" class="bt" id="nxShow" data-a="go:5">${ic('share',18)}Show<span class="sc9"> Customer</span></button></div></div><button type="button" class="gl" id="nxStrip" data-a="money" hidden></button><div id="nxCall"></div>
+root.innerHTML=`<div id="nxTop"><div class="gl l"><button type="button" class="ib" id="nxMenuBtn" data-a="menu" aria-label="Menu">${ic('menu',26)}</button><a id="nxLogo" href="/">Dream Cake Builder</a><input id="nxName" aria-label="Cake Name" autocomplete="off" maxlength="80"><span id="nxSaved" aria-live="polite"></span></div><div class="gl r"><button type="button" class="ib" id="nxUndo" data-a="undo" aria-label="Undo">${ic('undo',24)}</button><button type="button" class="ib" id="nxRedo" data-a="redo" aria-label="Redo">${ic('redo',24)}</button><span id="nxPipT"></span><button type="button" class="bt" id="nxShow" data-a="go:5">${ic('share',18)}<span class="sc9">Show Customer</span><span class="sm9">Share</span></button></div></div><button type="button" class="gl" id="nxStrip" data-a="money" hidden></button><div id="nxCall"></div>
 <button type="button" class="ib gl" id="nxFullBtn" data-a="full" aria-label="Full Screen" title="Full Screen">${ic('full',24)}</button><div id="nxTags"></div><div id="nxPanel" class="gl"></div><button type="button" class="ib" id="nxShut" data-a="shut" aria-label="Close This Panel" title="Close">${ic('x',22)}</button><div id="nxFoot" class="gl"></div><svg id="nxLines" aria-hidden="true"></svg><button type="button" class="ib" id="nxFullX" data-a="unfull" aria-label="Close Full Screen" title="Close Full Screen">${ic('x',28)}</button><p id="nxFullN"></p>`;
 document.body.appendChild(root);
 const E=id=>document.getElementById(id),P=E('nxPanel'),F=E('nxFoot'),TG=E('nxTags'),LN=E('nxLines'),ST=E('nxStrip'),CO=E('nxCall');
@@ -9190,7 +9196,10 @@ function foot(c){const at=ph&&shut&&c!=='deep'?-1:c==='pick'||c==='more'?3:c==='
  F.__n='f';put(F,`${ph?'':pip+'<i class="rule" aria-hidden="true"></i>'}${T.map(([i,n,g])=>{const o=i===at||i===3&&at===4;return`<button type="button" class="tb${o?' on':''}" data-a="go:${i}" ${o?'aria-current="step"':''}>${ic(g,24)}<span>${n}</span></button>`}).join('')}`)}
 let lastPan=-1,lastIns='';
 // servings, price and margin, for the artist only: never on Show Customer, never on a customer's screens
-const money=()=>{const n=serves(),p=Math.round(N.quote()),c=N.cost();return`<i aria-hidden="true"></i>${n} Servings${p>0?` • $${p.toLocaleString()} • ${c?Math.round((p-n*c)/p*100)+'% Margin':'Add Cost'}`:''}`};
+/* phones: the tier outline and handles show when a tier is picked or touched, then fade so the cake reads clean */
+let wakeT=0,wakeK='';const wake=()=>{LN.classList.add('awake');clearTimeout(wakeT);wakeT=setTimeout(()=>{if(drag)wake();else LN.classList.remove('awake')},2500)};
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#view,#nxLines'))wake()},true);
+const money=()=>{const n=serves(),p=Math.round(N.quote()),c=N.cost();return`<em>Estimate</em>${n} Servings${p>0?` • $${p.toLocaleString()} • ${c?Math.round((p-n*c)/p*100)+'% Margin':'Add Cost'}`:''}`};
 const rgb=c=>(String(c).match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16)),near=c=>{const a=rgb(c);if(a.length!==3)return'Ivory';let best=['Custom',26];for(const[h,n]of COL){const b=rgb(h),d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d<best[1])best=[n,d]}return best[0]};
 const label=(t,i)=>`<b>${t.shape==='sheet'?esc(N.dimT(t)):`${inch(t.d)}" × ${inch(t.h)}"`}</b><span>${esc(t.goldLeaf?'Gold Leaf':near(t.color||'#fbf8f0'))}</span><em><i style="background:${esc(t.color||'#fbf8f0')}"></i>${esc(String(t.color||'#fbf8f0').toUpperCase())}</em>`;
 // the labels sit level with their tier, right, left, right from the top down
@@ -9218,7 +9227,7 @@ function draw(){dirty=false;if(!on||!N||drag)return;if(H.classList.contains('sk'
  const ae=document.activeElement,hold=ae&&ae.matches&&ae.matches('#nx input[type=search],#nxText,#nxNum,#nxPW');
  P.__n=key;P.dataset.v=c;if(!(hold&&P.contains(ae)))put(P,v.P);
  {P.style.height='auto';const nat=P.scrollHeight+2;P.style.height='';const av=ph?innerHeight-F.offsetHeight-72:innerHeight-180,half=Math.round(innerHeight*.48);
-  let h=c==='deep'?(ph?innerHeight*.58:av):v.fixed?(ph?half:Math.min(nat,av)):v.tall?Math.min(nat,ph?innerHeight*.62:av):Math.min(nat,ph?half:av);/* on a phone the editing cards stay low so the cake stays big (owner, Dec 24); starting, Show, the menu and the full tool pages keep their height */if(ph&&!['start','0','1','2','3','all','fx','5','deep','menu','views','own'].includes(c))h=Math.min(h,238,innerHeight*.36);/* Tiers keeps its whole card, so Add a Tier and Board are never cut off */if(ph)h=Math.min(h,innerHeight*.4);h=Math.round(Math.min(h,av));/* no card passes 40% of a phone, so the cake never shrinks away */if(!hold)H.style.setProperty('--sheet',h+'px');if(hide)h=0;if(hold&&P.contains(ae))h=lastPan||h;if(h!==lastPan){lastPan=h;H.style.setProperty('--pan',h+'px')}more();H.style.setProperty('--foot',F.offsetHeight+'px')}
+  let h=c==='deep'?(ph?innerHeight*.58:av):v.fixed?(ph?half:Math.min(nat,av)):v.tall?Math.min(nat,ph?innerHeight*.62:av):Math.min(nat,ph?half:av);/* on a phone the editing cards stay low so the cake stays big (owner, Dec 24); starting, Show, the menu and the full tool pages keep their height */if(ph&&!['start','0','1','2','3','all','fx','5','deep','menu','views','own'].includes(c))h=Math.min(h,238,innerHeight*.36);/* Tiers keeps its whole card, so Add a Tier and Board are never cut off */if(ph&&c!=='0')h=Math.min(h,innerHeight*.4);h=Math.round(Math.min(h,av));/* no card passes 40% of a phone, so the cake never shrinks away */if(!hold)H.style.setProperty('--sheet',h+'px');if(hide)h=0;if(hold&&P.contains(ae))h=lastPan||h;if(h!==lastPan){lastPan=h;H.style.setProperty('--pan',h+'px')}more();H.style.setProperty('--foot',F.offsetHeight+'px')}
  const rw=c==='menu'||c==='all'?420:c==='deep'?370:340;H.style.setProperty('--rw',rw+'px');
  const tags=ph&&c==='5'&&!hide&&innerHeight>720?showTags().slice(0,4):[];put(TG,tags.map((t,i)=>`<div class="${['tl9','tr','bl','br'][i]}" data-tag="${t[2]}"><b>${t[0]}</b><span>${esc(t[1])}</span></div>`).join(''));
  const look=Q('#view .dcb-lookbar')?52:0,strip=ph&&hide||!['menu','start','views','own','5'].includes(c),ds=D().tiers,call=!num()&&!hide&&['0','1','2','3','4','all','fx'].includes(c)&&!N.SELI&&(ph?innerHeight>=620&&innerWidth>=360:innerWidth>=1000);
@@ -9245,7 +9254,7 @@ function target(k,side){const[a,b]=k.split(':'),i=+b,ts=N.tierShapes[i];if(a==='
 let selC={},decC={},sig='',lastSave='';
 window.__nxFrame=()=>{if(!on||!N||H.classList.contains('sk'))return;const c=N.cam,s=[c.position.x,c.position.y,c.position.z,N.ctl.target.x,N.ctl.target.y,N.cake.rotation.y,innerWidth,innerHeight].map(v=>v.toFixed(3)).join();if(s===sig&&!lines)return;sig=s;lines=false;selC.live=0;place();let h='';try{h=svg()}catch(e){console.error(e)}LN.innerHTML=h};
 function svg(){if(ph&&shut&&cur()!=='deep'||Q('.modal.on,.modal.open,dialog[open]'))return'';const c=cur(),mb=N.view.getBoundingClientRect();let h='';const F2=v=>v.toFixed(1),line=(d,p,st)=>`<path class="${st?'ld':'lq'}" d="${d}"/><circle class="${st?'dt':'dq'}" cx="${F2(p[0])}" cy="${F2(p[1])}" r="${st?4.5:3.5}"/>`,ok=p=>p&&p[0]>mb.left-2&&p[0]<mb.right+2&&p[1]>mb.top-2&&p[1]<mb.bottom+2;
- if((c==='0')&&!num()){const u=hull(N.sel);if(u&&u.length>2){const hk=+tier().d<=5?.65:1/* smaller dots on a narrow tier */;const xs=u.map(q=>q[0]),a=Math.min(...xs),b=Math.max(...xs),my=x=>{const y=u.filter(q=>Math.abs(q[0]-x)<6).map(q=>q[1]);return(Math.min(...y)+Math.max(...y))/2};h+=`<path class="ot" d="M${u.map(q=>F2(q[0])+' '+F2(q[1])).join('L')}Z"/>`;[[a,-1],[b,1]].forEach(([x,s])=>h+=`<circle class="hd" cx="${F2(x)}" cy="${F2(my(x))}" r="${(ph?8:9)*hk}"/><circle class="hh" data-hd="${s}" cx="${F2(x+(ph?s*12:0))}" cy="${F2(my(x))}" r="${F2(Math.min(ph?20:24,(b-a+(ph?24:0))/2-1))}"/>`)}}
+ if((c==='0')&&!num()){{const k=N.sel+':'+tier().d+':'+tier().h+':'+tier().shape;if(k!==wakeK){wakeK=k;wake()}}const u=hull(N.sel);if(u&&u.length>2){const hk=+tier().d<=5?.65:1/* smaller dots on a narrow tier */;const xs=u.map(q=>q[0]),a=Math.min(...xs),b=Math.max(...xs),my=x=>{const y=u.filter(q=>Math.abs(q[0]-x)<6).map(q=>q[1]);return(Math.min(...y)+Math.max(...y))/2};h+=`<path class="ot" d="M${u.map(q=>F2(q[0])+' '+F2(q[1])).join('L')}Z"/>`;[[a,-1],[b,1]].forEach(([x,s])=>h+=`<circle class="hd" cx="${F2(x)}" cy="${F2(my(x))}" r="${(ph?8:9)*hk}"/><circle class="hh" data-hd="${s}" cx="${F2(x+(ph?s*12:0))}" cy="${F2(my(x))}" r="${F2(Math.min(ph?20:24,(b-a+(ph?24:0))/2-1))}"/>`)}}
  if(c==='start'&&N.tierShapes[0]){const t=N.tierShapes[0],a=spot(t.r,t.y0+t.h,-1,0),b=spot(t.r,t.y0+t.h,1,0),bk=spot(t.r,t.y0+t.h,0,-1),y=Math.max(mb.top+(ph?40:96),bk[1]-(ph?20:34));if(a&&b)h+=`<path class="ld" d="M${F2(a[0])} ${y}H${F2(b[0])}M${F2(a[0])} ${y-7}v14M${F2(b[0])} ${y-7}v14"/><text x="${F2((a[0]+b[0])/2)}" y="${y-13}" text-anchor="middle">${inch(tier().d)} in wide</text>`}
  for(const e of QA('#nxCall>button')){const ts=N.tierShapes[+e.dataset.i];if(!ts)continue;const side=+e.dataset.s,r=e.getBoundingClientRect(),p=spot(ts.r,ts.y0+ts.h*.62,side,0),X=side<0?r.right+3:r.left-3,Y=r.top+12;if(ok(p))h+=line(`M${F2(X)} ${F2(Y)}H${F2(X-side*10)}L${F2(p[0])} ${F2(p[1])}`,p,0)}
  for(const e of LD){if(!e.isConnected)continue;const r=e.getBoundingClientRect(),right=r.left>innerWidth/2-20&&e.matches('.tr,.br'),up=e.matches('.bl,.br'),p=target(e.dataset.tag,right?1:-1);if(!ok(p))continue;if(e.dataset.tag==='board'&&up){const y=r.top+12;h+=line(`M${F2(r.left-6)} ${F2(y)}L${F2(p[0])} ${F2(p[1])}`,p,0);continue}const X=right?r.right-10:r.left+10,Y=up?r.top-3:r.bottom+3;h+=line(`M${F2(X)} ${F2(Y)}V${F2(Y+(up?-14:14))}L${F2(p[0])} ${F2(p[1])}`,p,0)}

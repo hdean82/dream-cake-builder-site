@@ -199,6 +199,7 @@ html.nxph #nxTop>.l{flex:1 1 0}
 html.nxph #nx #nxName{width:100%;flex:1 1 0;padding:0 2px}
 html.nxph #nx #nxShow{margin-left:4px}
 html.nxph .sc9{display:none}
+html:not(.nxph) .sm9{display:none}
 /* on Show Customer the Show pill is not needed, so Full Screen takes its place and the bar has no gap */
 html.nx.nxph[data-nxc="5"] #nx #nxShow{display:none}
 html.nx.nxph[data-nxc="5"] #nxTop>.r{padding-right:42px}
@@ -327,7 +328,7 @@ html.nxph #nx #nxTop .ib{width:34px;height:34px}
 html.nxph #nx #nxShow{height:32px;padding:0 13px;font-size:13px;font-weight:600}
 /* 2. Floating Quote Sub-Pill (Servings · Price · Margin) */
 #nx #nxStrip{top:calc(62px + env(safe-area-inset-top)) !important;height:26px;padding:0 12px;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:0.01em}
-#nx #nxStrip i{border-radius:50%;background:#2f9e63;box-shadow:0 0 0 3px #2f9e6326;width:6px;height:6px}
+#nx #nxStrip em{font-style:normal;font-weight:700;color:#6a6478}
 /* 3. Tier Callout Labels & Brass Leader Lines */
 #nxLines .ld,#nxLines .lq{stroke:rgba(185, 152, 96, 0.65);stroke-width:1.1}
 #nxLines .dt{fill:#B99860}
@@ -563,3 +564,8 @@ html.nx.nx.nx.nxph body .pph .pph-row input{font-size:16px!important}
 html.nx.nx.nx.nx body .modal>.dialog,html.nx.nx.nx.nx body .pph{background:#f6f7fb!important}
 }
 }
+
+html.nxph #nxLines .ot,html.nxph #nxLines .hd{opacity:0;transition:opacity .35s}
+html.nxph #nxLines.awake .ot,html.nxph #nxLines.awake .hd{opacity:1}
+/* Tiers keeps its whole card on short phones, so Add a Tier and Board are never cut off (Dec 24) */
+html.nxph #nx #nxPanel[data-v="0"]{max-height:calc(100dvh - var(--foot,56px) - 72px)!important}

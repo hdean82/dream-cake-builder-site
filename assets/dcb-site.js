@@ -329,6 +329,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
     document.head.appendChild(st);
     const html = LINKS.map(([h, l]) => `<a href="${dcbClean(h)}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${l}</a>`).join('');
     const nav = document.querySelector('.site-nav');
+    if (nav && nav.dataset.app) return; // app pages have the side menu's Owner Tools
     if (nav) {
       const d = document.createElement('details'); d.className = 'dcb-priv';
       d.innerHTML = `<summary aria-label="Private pages"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private</summary><div class="pp"><small>Only you can see these</small>${html}</div>`;
@@ -642,7 +643,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   let asked = false, waiting = false;
   const build = () => {
     if (!artist() || !signedIn()) return;
-    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=7'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
+    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=8'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
     if (vio && window.DCBAppMenu) document.querySelectorAll('.menu-panel').forEach(appMenu);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1' || waiting) return;
