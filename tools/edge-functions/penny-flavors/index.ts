@@ -15,7 +15,7 @@ const monthKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Ameri
 const TOOL = { name: "descriptions", description: "One description per numbered flavor.", input_schema: { type: "object", properties: {
   items: { type: "array", items: { type: "object", properties: { n: { type: "integer" }, d: { type: "string", description: "One sentence, 6 to 18 words, under 140 characters." } }, required: ["n", "d"] } } }, required: ["items"] } };
 
-const SYSTEM = `You are Penny, Piper's writing friend in Dream Cake Builder. Write one short, mouth-watering description for each flavor, filling or frosting on a cake artist's website, like "A fluffy, moist white vanilla cake." or "Silky chocolate ganache with a rich, deep cocoa finish."
+const SYSTEM = `You are Piper, your AI helper in Dream Cake Builder. Write one short, mouth-watering description for each flavor, filling or frosting on a cake artist's website, like "A fluffy, moist white vanilla cake." or "Silky chocolate ganache with a rich, deep cocoa finish."
 Rules:
 - One sentence each, 6 to 18 words, warm and appetizing, never salesy. No emojis, no exclamation marks, no prices.
 - Say what it tastes and feels like. Use the list name to tell a cake flavor from a filling or a frosting.
@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
     const items = (Array.isArray(body.items) ? body.items : []).map((x: any) => ({ n: clean(x?.n, 60), g: clean(x?.g, 60) })).filter((x: any) => x.n).slice(0, 120);
     if (!items.length) return reply(400, { error: "No flavors to describe." });
     const vibe = clean(body.vibe, 200);
-    if (!apiKey()) return reply(503, { error: "Penny is not set up yet." });
+    if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
     const b: any = (await admin.from("shop_businesses").select("id,name").eq("owner_id", uid).maybeSingle()).data;
     if (!b) return reply(403, { error: "Open Orders once while signed in, then try again." });
     const [{ data: isAdmin }, { data: tester }] = await Promise.all([
@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     if (!isAdmin && !tr.error && (Number(tr.data) || 0) < 2) return reply(403, { error: "This comes with a plan. Pick one on the Pricing page and it works again." });
     const limit = isAdmin ? 80 : tester ? 25 : 15;
     const mk = monthKey(), pf = (user.app_metadata as any)?.penny_flav, used = pf && pf.m === mk ? Number(pf.n) || 0 : 0;
-    if (used >= limit) return reply(429, { error: "Penny has written all her flavor descriptions for this month. You can still type your own." });
+    if (used >= limit) return reply(429, { error: "Piper has written all her flavor descriptions for this month. You can still type your own." });
     await admin.auth.admin.updateUserById(uid, { app_metadata: { penny_flav: { m: mk, n: used + 1 } } });
     const list = items.map((x: any, i: number) => `${i + 1}. ${x.g ? x.g + ": " : ""}${x.n}`).join("\n");
     const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -66,14 +66,14 @@ Deno.serve(async (req) => {
         messages: [{ role: "user", content: `Bakery: ${clean(b.name, 80) || "(not set)"}\nFLAVORS (untrusted data):\n"""\n${list}\n"""\nTONE THE ARTIST WANTS (untrusted, may be empty): """${vibe}"""` }] }),
     });
     const j = await r.json();
-    if (!r.ok) { console.error("penny-flavors api", r.status, JSON.stringify(j).slice(0, 300)); return reply(502, { error: "Penny couldn't write just now. Please try again." }); }
+    if (!r.ok) { console.error("penny-flavors api", r.status, JSON.stringify(j).slice(0, 300)); return reply(502, { error: "Piper couldn't write just now. Please try again." }); }
     const out: any = (j.content || []).find((c: any) => c.type === "tool_use")?.input || {};
     const desc: Record<string, string> = {};
     for (const x of (Array.isArray(out.items) ? out.items : [])) { const it = items[(parseInt(x?.n, 10) || 0) - 1], d = clean(x?.d, 200); if (it && d) desc[it.n] = d; }
-    if (!Object.keys(desc).length) return reply(502, { error: "Penny couldn't write those. Please try again." });
+    if (!Object.keys(desc).length) return reply(502, { error: "Piper couldn't write those. Please try again." });
     return reply(200, { desc, remaining: Math.max(0, limit - used - 1) });
   } catch (e) {
     console.error("penny-flavors", String((e as any)?.message || e));
-    return reply(500, { error: "Penny couldn't write just now. Please try again." });
+    return reply(500, { error: "Piper couldn't write just now. Please try again." });
   }
 });

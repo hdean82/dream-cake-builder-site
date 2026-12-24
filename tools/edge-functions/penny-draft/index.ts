@@ -64,13 +64,13 @@ const TOOLS = [
   { name: "write", description: "Finish with the message.", input_schema: { type: "object", properties: { body: { type: "string", description: "The plain text email body only." }, why: { type: "string", description: "One short sentence to the artist, under 140 characters, saying what you noticed and how it shaped the message. Leave empty if there is nothing worth saying." } }, required: ["body"] } },
 ];
 
-const SYSTEM = `You are Penny. You write short, warm, professional emails from a cake artist to their customer. The artist reads the message and sends it themselves; you never send anything.
+const SYSTEM = `You are Piper. You write short, warm, professional emails from a cake artist to their customer. The artist reads the message and sends it themselves; you never send anything.
 
 You have tools. Before writing, look up what is worth knowing: what has already been emailed to this customer (so you do not repeat a reminder word for word, and so a second nudge reads differently from a first), and whether they are a returning customer. Then call write.
 
 Rules for the message:
-- Write as the artist (I, we), never as Penny, Piper or an AI. Plain text email body only: no subject line, no signature block unless the draft has one, no markdown. About 60 to 140 words unless the artist asks otherwise.
-- Never sign with a name: not Penny, not Piper, not a made-up name. End with a short closing line and stop (the artist's own footer adds their name), unless the draft already ends with a signature, in which case keep theirs.
+- Write as the artist (I, we), never as Piper or an AI. Plain text email body only: no subject line, no signature block unless the draft has one, no markdown. About 60 to 140 words unless the artist asks otherwise.
+- Never sign with a name: not Piper, not a made-up name. End with a short closing line and stop (the artist's own footer adds their name), unless the draft already ends with a signature, in which case keep theirs.
 - Write dates and times the way a person would (Monday, December 21 and 2 PM), never 2026-12-21 or 14:00. The same goes for your why note.
 - Keep every {{PLACEHOLDER}} exactly as written (for example {{FIRST}} or {{CUSTOMER}}) and every web address exactly, character for character; they are filled in later.
 - Use only facts from the ORDER, the DRAFT and your lookups: never invent prices, dates, times, flavors, discounts, deadlines, policies or promises. If the message needs a fact you do not have, leave a clear gap like [pickup time] in the exact spot it belongs, and never write that a gap is confirmed, attached or below. Use no gap for a fact the ORDER already gives.
@@ -99,18 +99,18 @@ Deno.serve(async (req) => {
     if (ue || !u.user) return reply(401, { error: "Sign in required" });
     const user = u.user, uid = user.id;
     const raw = await req.text();
-    if (raw.length > 40000) return reply(413, { error: "That message is too long for Penny." });
+    if (raw.length > 40000) return reply(413, { error: "That message is too long for Piper." });
     const body = raw ? JSON.parse(raw) : {};
     const draftText = clean(body.draft, 4000), ask = clean(body.ask, 400), ord = clean(body.order, 2600), tpl = clean(body.tpl, 80);
     const toEmail = clean(body.to, 200).toLowerCase(), oid = clean(String(body.orderId || ""), 40), custId = clean(String(body.customerId || ""), 40);
     const hideList: string[] = (Array.isArray(body.hide) ? body.hide : []).map((x: any) => clean(String(x), 80)).filter((x: string) => x.length > 1).slice(0, 6);
-    if (!apiKey()) return reply(503, { error: "Penny is not set up yet." });
+    if (!apiKey()) return reply(503, { error: "Piper is not set up yet." });
 
     let bizId = "";
     { const own = await admin.from("shop_businesses").select("id").eq("owner_id", uid).maybeSingle();
       if (own.data) bizId = own.data.id;
       else { const st = await admin.from("shop_staff").select("business_id").eq("user_id", uid).eq("active", true).limit(1).maybeSingle(); if (st.data) bizId = st.data.business_id; } }
-    if (!bizId) return reply(403, { error: "Penny needs your shop to be set up first." });
+    if (!bizId) return reply(403, { error: "Piper needs your shop to be set up first." });
 
     const [{ data: isAdmin }, { data: tester }, { data: subs }, { data: testFlag }] = await Promise.all([
       admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle(),
@@ -123,11 +123,11 @@ Deno.serve(async (req) => {
     const ownerOf = (await admin.from("shop_businesses").select("owner_id").eq("id", bizId).maybeSingle()).data as any;
     const tr = await admin.rpc("dcb_tier_for", { p_user: ownerOf?.owner_id || uid });
     const tier = tr.error ? 2 : Number(tr.data) || 0;
-    if (!isAdmin && tier < 2) return reply(403, { error: "Penny comes with a plan that includes Orders." });
+    if (!isAdmin && tier < 2) return reply(403, { error: "Piper comes with a plan that includes Orders." });
     const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 500 : live.some((s: any) => /business/i.test(s.plan_key)) ? 250 : 100;
     const limit = isAdmin ? 500 : Math.max(planCap, tester ? 150 : 0);
     const mk = monthKey(), pd = (user.app_metadata as any)?.penny_draft, used = pd && pd.m === mk ? Number(pd.n) || 0 : 0;
-    if (used >= limit) return reply(429, { error: "Penny has written all her drafts for this month. Your templates still work." });
+    if (used >= limit) return reply(429, { error: "Piper has written all her drafts for this month. Your templates still work." });
     await admin.auth.admin.updateUserById(uid, { app_metadata: { penny_draft: { m: mk, n: used + 1 } } });
 
     // Names and contact details never reach the model: anything the browser listed is swapped out of looked-up text too.
@@ -176,10 +176,10 @@ Deno.serve(async (req) => {
     }
     console.log("penny-draft usage", MODEL, "lookups", lookups, "in", tin, "out", tout);
     const text = fixDays(clean(out?.body, 4000).replace(/^subject:.*\n+/i, ""), today());
-    if (!text) return reply(502, { error: "Penny couldn't write that one. Try again." });
+    if (!text) return reply(502, { error: "Piper couldn't write that one. Try again." });
     return reply(200, { body: text, why: fixDays(clean(out?.why, 180), today()), lookups, remaining: limit - used - 1 });
   } catch (e) {
     console.error("penny-draft", String((e as any)?.message || e));
-    return reply(500, { error: "Penny couldn't write just now. Please try again." });
+    return reply(500, { error: "Piper couldn't write just now. Please try again." });
   }
 });

@@ -400,3 +400,8 @@
 }
 @media screen{#ov#ov .rqlist:has(>.empty){overflow:visible!important}
 #ov#ov#ov .rqstripa .rqpill.pri{background:#46425a!important;border-color:#46425a!important;color:#fff!important}}
+@media screen{
+#ov .iesaved{margin-top:8px}#ov .iesaved>summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 4px}#ov .iesaved .iechips{margin-top:8px}
+#ov .sideal{margin:10px 0;padding:10px 12px;border:1px solid #e3b04b;border-left-width:4px;border-radius:8px;background:#fff6e0;color:#3d2a00;font-size:15px;line-height:1.4;display:flex;flex-direction:column;gap:4px;text-align:left}#ov .sideal[hidden]{display:none}
+#ov#ov .btn:disabled{opacity:.45;cursor:default}
+}
