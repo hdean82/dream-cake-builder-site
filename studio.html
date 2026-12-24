@@ -3681,7 +3681,7 @@ function sunLook(){const sc=design.scene,st=sc.strength/100,K=2.1;
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05*lerp(.7,1.2,sc.bright/100)/lerp(.7,1.2,.81)}
 
 // ---- The titanium cake stand under the board on the new screens: beveled plate, fluted tapered column, weighted round foot. One unit is the plate's radius and the top of the plate is 0. It is only scenery: the board and every saved position stay where they were. Built once.
-window.__nxPedestal=()=>{const m=new T.MeshPhysicalMaterial({color:'#9aa3b0',metalness:.88,roughness:.22,envMap:ENV,envMapIntensity:1.25}),all=new T.Group(),solid=new T.Group();
+window.__nxPedestal=()=>{const m=new T.MeshPhysicalMaterial({color:'#9ea7b4',metalness:.88,roughness:.22,envMap:ENV,envMapIntensity:1.25}),all=new T.Group(),solid=new T.Group();
  const put=g=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;solid.add(o)},turn=P=>put(new T.LatheGeometry(P.map(p=>new V2(p[0],p[1])),128));
  turn([[0,-.085],[.9,-.085],[.955,-.078],[.985,-.064],[1,-.046],[1,-.018],[.992,-.006],[.975,0],[0,0]]);
  turn([[0,-.125],[.19,-.125],[.25,-.11],[.34,-.092],[.36,-.085],[0,-.085]]);
@@ -9354,9 +9354,6 @@ html.nxph #nx #nxShut{animation:nxin .25s .12s both}
 @keyframes nxin{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){html.nxph #nx #nxPanel,html.nxph.nxshut #nx #nxPanel{transition:none}html.nxph #nx #nxShut{animation:none}}
 html.nxph #nxTop{border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 0 0 .5px rgba(201,169,110,.5),0 10px 26px rgba(36,28,44,.09),inset 0 1px 0 #fff!important}
-#nx #nxPip2 .gem{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 30% 25%,#FFFFFF 0%,#E7DEFF 45%,#7C5CE6 100%);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(201,169,110,.65),0 4px 12px rgba(109,75,181,.30)}
-#nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:#fff;stroke-width:1.4;paint-order:stroke}
-
 /* PEARL HOLOGRAPHIC AND TITANIUM (owner, Dec 24) */
 html.nx.nx.nx.nxph #nxTop,html.nx.nx.nx #nx #nxStrip,html.nx.nx.nx #nx #nxFoot,html.nx.nx.nx #nx #nxPanel{
   background:linear-gradient(145deg,rgba(255,255,255,.48) 0%,rgba(240,244,252,.24) 100%)!important;
@@ -9380,9 +9377,6 @@ html.nxph #nx #nxPanel>.seg9:first-child,html.nxph #nx #nxPanel>.hd:first-child{
 #nx .stick .find9 .lk{flex:none;font-size:15px;white-space:nowrap}
 html.nxph #nx #nxPanel .stick{top:-36px;margin:-6px -12px 0;padding:6px 12px 6px;background:rgba(241,243,248,.97)!important}
 html.nxph #nx #nxPanel .shd{min-height:30px;padding-right:0}
-/* Ask Piper: a clear glass lens with a prism rim */
-html.nx.nx #nx #nxFoot #nxPip2 .gem{border:1.5px solid transparent;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98) 0%,rgba(236,240,255,.55) 46%,rgba(196,208,255,.45) 100%) padding-box,conic-gradient(from 210deg,#a8ecff,#cbb8ff,#ffc4e6,#ffe9b8,#bdf5d8,#a8ecff) border-box;box-shadow:inset 0 1px 2px #fff,0 3px 10px rgba(70,84,150,.22)}
-html.nx.nx #nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:none}
 
 /* Phone: clearer refracting glass on the top bar, card and dock (owner, Dec 24) */
 html.nx.nxph #nx #nxTop,
@@ -9399,6 +9393,43 @@ html.nx.nxph:not(.nxdeep) #nx #nxPanel:not(:is([data-v="1"],[data-v="2"],[data-v
 html.nx.nxph:not(.nxdeep) #nx #nxPanel .stick { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
 /* the tier name's Copy and Remove stay clear of the close button */
 html.nx.nxph #nx #nxPanel > .hd:first-child > .r { padding-right: 44px; }
+
+/* ==========================================================================
+   PRISMATIC CRYSTAL AND BRUSHED TITANIUM (owner, Dec 24)
+   ========================================================================== */
+/* Picture cards: the picture fills the card, its name sits on a strip of frosted glass */
+html.nx.nx.nx #nx #nxPanel :is(.tl button,.fx .grp button,.sh button,.dc button){position:relative;overflow:hidden;border-radius:16px!important;border:1px solid rgba(255,255,255,.85)!important;background:rgba(255,255,255,.34)!important;box-shadow:0 2px 8px rgba(30,38,56,.06)!important;padding:0!important;transition:transform .18s ease,box-shadow .18s ease}
+html.nx.nx.nx #nx #nxPanel .tl button img,html.nx.nx.nx #nx #nxPanel .fx .grp button img{display:block;width:100%;margin:0!important;border-radius:0!important;aspect-ratio:1.55!important;object-fit:cover;outline:0!important}
+html.nx.nx.nx #nx #nxPanel .tl .ft{height:64px!important;margin:0;padding-bottom:18px;border-radius:0;box-shadow:none;background:rgba(255,255,255,.5);outline:0!important}
+html.nx.nx.nx #nx #nxPanel .cap9{position:absolute;left:0;right:0;bottom:0;padding:3px 4px 4px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:12px;font-weight:600;line-height:1.15;text-align:center;color:var(--ink9)}
+html.nx.nx.nx #nx #nxPanel .sh button{align-content:center;padding:7px 0 6px!important}
+html.nx.nx.nx #nx #nxPanel .dc button{padding:3px!important}
+/* picked: it lifts, with a thin holographic rim */
+html.nx.nx.nx #nx #nxPanel :is(.tl button,.fx .grp button,.sh button,.dc button):is(.on,[aria-pressed="true"]){transform:translateY(-2px);border-color:rgba(255,255,255,.95)!important;background:rgba(255,255,255,.6)!important;box-shadow:0 0 0 1.5px rgba(142,118,255,.8),0 8px 20px rgba(118,96,220,.16)!important}
+html.nx.nx.nx #nx #nxPanel .sh button[aria-pressed="true"] svg{fill:rgba(203,194,255,.28);stroke:#4a3f86;stroke-width:1.5}
+html.nx.nx.nx #nx #nxPanel .sw .on9{outline:1.5px solid rgba(142,118,255,.85);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html.nx.nx.nx #nx #nxPanel :is(.tl button,.fx .grp button,.sh button,.dc button){transition:none}}
+
+/* The top bar's Show button and every two or three way switch */
+html.nx.nx.nx #nx #nxTop #nxShow{border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.9) 0%,rgba(224,230,240,.75) 100%)!important;color:#1e222d!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 4px 14px rgba(30,38,56,.08),inset 0 1px 0 #fff!important}
+html.nx.nx.nx #nx .seg9{background:rgba(232,236,244,.45)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:none!important}
+html.nx.nx.nx #nx .seg9 button.on{background:rgba(255,255,255,.92)!important;color:#1e222d!important;box-shadow:0 2px 8px rgba(30,38,56,.08)!important}
+
+/* Ask Piper: a crystal capsule with a pearl, ice and lavender rim */
+html.nx.nx.nx #nx #nxFoot #nxPip2{flex:0 0 auto!important;width:auto!important;display:flex;align-items:center;gap:5px!important;height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid transparent;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#fdfbff,#c9f1ff,#cbb8ff,#fdfbff) border-box;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 4px 16px rgba(130,110,230,.18),inset 0 1px 0 #fff;color:#2c2550;font-size:11.5px!important;font-weight:600;white-space:nowrap}
+html.nx.nx.nx #nx #nxPip2 .pipcake{width:20px;height:20px;flex:none;fill:none;stroke:#3b3170;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+html.nx.nx.nx #nx #nxPip2 .pipcake .sp{fill:#8e76ff;stroke:none}
+
+/* Phone: the first row of a tool and the close button share one line */
+html.nx.nx.nx.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="2"],[data-v="fx"]){padding-top:20px!important}
+html.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="2"],[data-v="fx"])::before{position:absolute;top:7px;left:50%;margin:0 0 0 -17px}
+html.nxph:not(.nxdeep) #nx #nxPanel .row9{position:sticky;top:-20px;z-index:3;margin:-20px -16px 6px;padding:20px 54px 0 16px;background:rgba(241,243,248,.96)}
+html.nxph #nx #nxPanel .row9 .seg9{margin:0}
+html.nxph #nx #nxPanel .row9 .hd{min-height:32px;margin:0;padding:0}
+html.nxph #nx #nxPanel .row9 .all9{white-space:nowrap}
+html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13px}
+html.nx.nx.nx #nx .tabs9.kinds9 button.on{background:rgba(255,255,255,.92)!important;color:#1e222d!important;border-color:transparent!important;box-shadow:0 0 0 1.5px rgba(142,118,255,.8),0 4px 12px rgba(118,96,220,.16)!important}
+html.nx.nx.nx #nx .tabs9.kinds9{padding-top:3px;padding-bottom:3px;padding-left:3px}
 </style>
 <script id="nxjs">
 /* Porcelain and Brass (owner, Dec 24; before it The Labeled Cake with its step ruler): the screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -9433,7 +9464,7 @@ const btn=(a,h,c='',x='')=>`<button type="button" data-a="${a}" class="${c}" ${x
 const sw=(list,cur,a,cols,o={})=>`<div class="sw" style="grid-template-columns:repeat(${cols},1fr);${o.st||''}">${list.map(([c,n])=>btn(a+':'+c,'',same(c,cur)?'on9':'',`style="background:${c};${o.h?`height:${o.h}px`:''}" aria-label="${n}" title="${n}" aria-pressed="${same(c,cur)}"`)).join('')}${o.mix?`<label title="Mix My Own Color" class="${list.some(x=>same(x[0],cur))?'':'on9'}" ${o.h?`style="height:${o.h}px"`:''}><input type="color" data-c="${a}" value="${/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#efcf7c'}" aria-label="Mix My Own Color"></label>`:''}</div>`;
 const sl=(id,n,v,lo,hi,st,fmt)=>`<label class="sl"><span>${n}<em>${fmt(v)}</em></span><input type="range" data-s="${id}" min="${lo}" max="${hi}" step="${st}" value="${v}" style="--v:${(v-lo)/(hi-lo)*100}%"></label>`;
 const FM={w:v=>inch(v)+' in',h:v=>inch(v)+' in',s:v=>Math.round(v*100)+'%',rot:v=>Math.round(v)+'°',tz:v=>Math.round(v)+'°',ms:v=>Math.round(v*100)+'%',ps:v=>Math.round(v*100)+'%',nh:v=>v+' in'};
-const pics=(list,cols,gap,x='')=>`<div class="tl" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}">${list.map(([a,src,n,o])=>btn(a,`<img src="${src}" alt="" ${x}>${n}`,'',`aria-pressed="${!!o}"`)).join('')}</div>`;
+const pics=(list,cols,gap,x='')=>`<div class="tl" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}">${list.map(([a,src,n,o])=>btn(a,`<img src="${src}" alt="" ${x}><span class="cap9">${n}</span>`,'',`aria-pressed="${!!o}"`)).join('')}</div>`;
 const shapes=(list,cols,cur)=>`<div class="sh" style="grid-template-columns:repeat(${cols},1fr);gap:14px 6px">${list.map(k=>btn('shape:'+k,`<svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true">${SH[k]}</svg>${N.SHAPES[k]}`,'',`aria-pressed="${k===cur}"`)).join('')}${cols===5?lk('deep:tiers:shape of','See All'):''}</div>`;
 const decs=(list,cols)=>`<div class="dc" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(k=>btn('dec:'+k,`<span class="pic">${N.decIcon(k)}</span><span class="sr9">${esc(cap(N.decName(k)))}</span>`,'',`data-dec="${k}" title="${esc(cap(N.decName(k)))}"`)).join('')}</div>`;
 const find=(id,v,t='Find anything')=>`<div class="fd">${ic('search')}<input type="search" id="${id}" value="${esc(v)}" placeholder="${t}" aria-label="${t}" autocomplete="off"></div>`;
@@ -9444,7 +9475,7 @@ const cust=()=>{const c=((D().order||{}).client||'').trim().split(/\s+/)[0];retu
 // ---- the choices for each step; phone gets one stack, a computer gets left and right
 const FINS=(n)=>FIN.slice(0,n).map(k=>['fin:'+k,thumb(k),esc({knife:'Palette Knife',rosettes:'Rosettes'}[k]||N.TEXTURES[k]||k),tier().texture===k]);
 const pipeList=()=>part==='side'?SID.map(k=>['pipe:'+k,'/assets/tex/pipe/s_'+k+'.webp',{lambeth:'Lambeth',fruffles:'Ruffle Layers',quilted:'Quilted Pearls',strings:'Drop Strings',drapes:'Drapes',swags:'Swags'}[k],tier().side===k]):BOR.map(k=>['pipe:'+k,'/assets/tex/pipe/b_'+k+'.webp',N.BORDERS[k],tier()[part]===k]);
-const letters=(cols,gap)=>{const cur=(D().message||{}).font||'vibes',w=((D().message||{}).text||'Ruth').split(' ')[0].slice(0,7);return`<div class="tl" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}">${FNT.map(k=>{const f=mfont(k);return btn('font:'+k,`<span class="ft" style='font-family:${f.css};font-size:${({pacifico:21,cinzel:19,playfair:23}[k]||27)-(w.length>5?5:0)}px;${k==='playfair'?'font-style:italic':''}'>${esc(w)}</span>${esc(f.label)}`,'',`aria-pressed="${cur===k}"`)}).join('')}</div>`};
+const letters=(cols,gap)=>{const cur=(D().message||{}).font||'vibes',w=((D().message||{}).text||'Ruth').split(' ')[0].slice(0,7);return`<div class="tl" style="grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap}">${FNT.map(k=>{const f=mfont(k);return btn('font:'+k,`<span class="ft" style='font-family:${f.css};font-size:${({pacifico:21,cinzel:19,playfair:23}[k]||27)-(w.length>5?5:0)}px;${k==='playfair'?'font-style:italic':''}'>${esc(w)}</span><span class="cap9">${esc(f.label)}</span>`,'',`aria-pressed="${cur===k}"`)}).join('')}</div>`};
 const KINDS=[['msg','Piped Message','Lettering on the cake'],['plaque','Name Plaque','A little fondant sign'],['topper','Name Topper','Stands on top'],['candles','Number Candles','For birthdays']];
 const CHIPS=[['_recent','Used Lately'],['flowers','Flowers'],['?topper','Toppers'],['?pearl','Pearls'],['m_bows','Ribbons']];
 const cats=()=>{const top=[...CHIPS.filter(c=>!c[0].startsWith('m_')||N.DECOR_CATS.some(x=>x.key===c[0]))],pop=['','Popular'];recent().length?top.push(pop):top.unshift(pop);return[...top,...N.DECOR_CATS.filter(c=>!top.some(t=>t[0]===c.key)).map(c=>[c.key,c.label])]};
@@ -9475,14 +9506,14 @@ const V={
  0(){const t=tier(),n=D().tiers.length,i=N.sel,sheet=t.shape==='sheet',wh=sl('w',sheet?'Long Side':'Width',t.d,4,sheet?26:18,.5,FM.w)+sl('h','Height',t.h,t.lid?.5:2.5,9,.25,FM.h),ts=ib('cptier','copy','Copy This Tier',n>=8?'disabled':'')+ib('rmtier','trash','Remove This Tier',n<2?'disabled':'');
   return{P:`<div class="hd"><h1>${tname(i)}</h1><span class="r">${ts}</span></div>${n>1?seg(D().tiers.map((x,k)=>k).reverse().map(k=>['tier:'+k,tname(k).replace(' Tier','').replace(' Inch',' in'),k===i])):''}<div class="cols" style="gap:20px;padding-top:4px">${wh}</div><div style="padding:10px 0 2px">${shapes(['round','square','heart','hexagon'],5,t.shape||'round')}</div><div class="hd">${lk('addtier',ic('plus',22)+'Add a Tier')}${lk('board','Board')}</div>`}},
  1(){const t=tier(),many=D().tiers.length>1;
-  return{P:`${seg([['go:1','Frosting',1],['fx','Effects',0]])}<div class="hd"><h1>${where(N.sel)}</h1>${many?btn('every','Apply to All Tiers','all9'):''}</div><div style="padding:6px 4px 12px">${sw(COL.slice(0,11),t.color,'color',6,{mix:1})}</div><div class="hd"><b style="font-size:19px;font-weight:600">Finish</b>${lk('deep:frost','See All')}</div>${pics(FINS(3),3,'12px','style="aspect-ratio:2.05"')}`}},
+  return{P:`<div class="row9">${seg([['go:1','Frosting',1],['fx','Effects',0]])}</div><div class="hd"><h1>${where(N.sel)}</h1>${many?btn('every','Apply to All Tiers','all9'):''}</div><div style="padding:6px 4px 12px">${sw(COL.slice(0,11),t.color,'color',6,{mix:1})}</div><div class="hd"><b style="font-size:19px;font-weight:600">Finish</b>${lk('deep:frost','See All')}</div>${pics(FINS(3),3,'12px','style="aspect-ratio:2.05"')}`}},
  fx(){const t=tier(),x=String(t.texture||''),on=v=>!!v&&v!=='none';
   const A=[['drip','tog:drip','Drip',on(t.drip),1],['ombre','tog:ombre','Ombre',on(t.ombre),1],['marble','marble','Marble',/^paint(marble|carved)/.test(x),1],['stencil','tool:stencil','Stencils',on(t.stencil),1],['gold','tog:gold','Gold Leaf',on(t.goldLeaf),1],['sketch','sketch','3D Sketch',on(t.sk),1],['pattern','tool:pattern','Printed Pattern',on(t.print)],['lace','tool:lace','Edible Lace',on(t.lace)],['glitter','tool:glitter','Sugar Sparkle',0],['fault','tool:fault','Fault Line',on(t.fl||t.fault)],['geode','tool:geode','Geode',on(t.ge)],['wafer','tool:wafer','Wafer Bar Wall',on(t.wafer)],['cutout','tool:cutout','Faux Cut-Out',on(t.cutout)]];
-  const card=([k,a,n,v])=>btn(a,`<img src="/assets/studio-fx/${k}.webp?v=1" alt="">${n}${v?'<em>On</em>':''}`,v?'on':'',`aria-pressed="${!!v}"`);
+  const card=([k,a,n,v])=>btn(a,`<img src="/assets/studio-fx/${k}.webp?v=1" alt=""><span class="cap9">${n}</span>${v?'<em>On</em>':''}`,v?'on':'',`aria-pressed="${!!v}"`);
   const ctl=(on(t.drip)?`<div class="ctl"><b>Drip</b>${sw(PIPE.slice(1,6).concat([['#c9a24e','Gold']]),t.dripColor,'dcol',6,{h:44})}${seg([[30,'Short'],[55,'Medium'],[85,'Long']].map(([v,n])=>['dlen:'+v,n,Math.abs((t.dripLen??55)-v)<13]))}${lk('tool:drip','All Drip Options')}</div>`:'')+(on(t.ombre)?`<div class="ctl"><b>Ombre Fades Into</b>${sw(COL.slice(0,6),t.ombreColor,'ocol',6,{h:44})}${lk('tool:ombre','All Ombre Options')}</div>`:'')+(on(t.goldLeaf)?`<div class="ctl pop"><b>Gold Leaf Coverage</b>${seg(['light','medium','heavy'].map(k=>['glamt:'+k,k[0].toUpperCase()+k.slice(1),(t.glAmt||'medium')===k]))}${lk('tool:gold','All Gold Leaf Options')}</div>`:'');
-  const rest=A.filter(a=>!a[4]&&(more9||a[3]));return{P:`<div class="hd"><h1>Effects &amp; Finishes</h1>${lk('go:1','Colors')}</div>${D().tiers.length>1?`<p class="on9t">${where(N.sel)}</p>`:''}<div class="fx"><div class="grp">${A.filter(a=>a[4]).map(card).join('')}</div>${ctl}${rest.length?`<div class="grp">${rest.map(card).join('')}</div>`:''}</div><div class="links9">${lk('fxmore',more9?'Fewer':'More Effects')}</div>`,fixed:1}},
+  const rest=A.filter(a=>!a[4]&&(more9||a[3]));return{P:`<div class="row9"><div class="hd"><h1>Effects &amp; Finishes</h1>${lk('go:1','Colors')}</div></div>${D().tiers.length>1?`<p class="on9t">${where(N.sel)}</p>`:''}<div class="fx"><div class="grp">${A.filter(a=>a[4]).map(card).join('')}</div>${ctl}${rest.length?`<div class="grp">${rest.map(card).join('')}</div>`:''}</div><div class="links9">${lk('fxmore',more9?'Fewer':'More Effects')}</div>`,fixed:1}},
  2(){const t=tier(),i=N.sel,c=t[part+'Color']||t.pipe,has=t[part]&&t[part]!=='none';
-  return{P:`<div class="hd"><h1>${pt()}</h1>${D().tiers.length>1?btn('everypipe','Apply to All Tiers','all9'):''}</div>${seg(['top','side','bottom'].map(k=>['part:'+k,{top:'Top',side:'Side',bottom:'Bottom'}[k],k===part]))}<div style="padding:8px 4px 12px">${pics(pipeList(),3,'10px 12px','style="aspect-ratio:2.1"')}</div><div style="padding:0 4px 4px">${sw(PIPE.slice(0,5),c,'pcolor',6,{mix:1})}</div>${has&&part!=='side'?sl('ps','Size',+(t[part+'Scale']??1),.5,2,.05,FM.ps):''}<div class="hd">${lk('morepipe','Size and More')}${has?lk('nopipe','Take It Off'):''}</div>`}},
+  return{P:`<div class="row9"><div class="hd"><h1>${pt()}</h1>${D().tiers.length>1?btn('everypipe','Apply to All Tiers','all9'):''}</div></div>${seg(['top','side','bottom'].map(k=>['part:'+k,{top:'Top',side:'Side',bottom:'Bottom'}[k],k===part]))}<div style="padding:8px 4px 12px">${pics(pipeList(),3,'10px 12px','style="aspect-ratio:2.1"')}</div><div style="padding:0 4px 4px">${sw(PIPE.slice(0,5),c,'pcolor',6,{mix:1})}</div>${has&&part!=='side'?sl('ps','Size',+(t[part+'Scale']??1),.5,2,.05,FM.ps):''}<div class="hd">${lk('morepipe','Size and More')}${has?lk('nopipe','Take It Off'):''}</div>`}},
  3(){return{P:shelf(),fixed:1}},
  all(){return{P:shelf(),fixed:1}},
  own(){const b=[['topper','With Piper, Our AI Helper','Say it, she makes it in 3D'],['tool:topper','Upload My Own','A picture or a 3D file'],['sketch','Sketch on the Cake','Draw with a finger or pen'],['click:topGalBtn','My Toppers','The ones you already made']].map(([a,t,s])=>btn(a,`<span class="lb"><b>${t}</b><span>${s}</span></span>`)).join('');return{P:`<h1>Make My Own</h1><div style="display:grid;gap:16px;padding-top:12px">${b}</div>`}},
@@ -9507,7 +9538,7 @@ const cur=()=>{if(mode==='menu'||mode==='views'||mode==='own'||mode==='fx')retur
 const put=(e,h)=>{if(e.__h===h)return false;const st=e.scrollTop,k=e.__k;e.innerHTML=h;e.__h=h;e.scrollTop=k===e.__n?st:0;e.__k=e.__n;return true};
 function foot(c){const at=ph&&shut&&c!=='deep'?-1:c==='pick'||c==='more'?3:c==='fx'?1:c==='all'?3:c==='deep'?({tiers:0,frost:1,fx:1,pipe:2,decor:3,write:3}[deep]??-1):['menu','views','own'].includes(c)?-1:step;
  const T=[[0,'Tiers','cake'],[1,'Frosting<br>& FX','drop'],[2,'Piping','nib'],[3,'Decor<br>& Text','four']];
- F.__n='f';put(F,`<button type="button" id="nxPip2" data-a="piper" aria-label="Ask Piper, Our AI Helper"><i class="gem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c1 6.200 3.800 9 10 10-6.200 1-9 3.800-10 10-1-6.200-3.800-9-10-10 6.200-1 9-3.800 10-10z"/></svg></i><span>Ask Piper</span></button><i class="rule" aria-hidden="true"></i>${T.map(([i,n,g])=>{const o=i===at||i===3&&at===4;return`<button type="button" class="tb${o?' on':''}" data-a="go:${i}" ${o?'aria-current="step"':''}>${ic(g,24)}<span>${n}</span></button>`}).join('')}`)}
+ F.__n='f';put(F,`<button type="button" id="nxPip2" data-a="piper" aria-label="Ask Piper, Our AI Helper"><svg class="pipcake" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21v-5.500a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1V21M8 14.500V10.500a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v4M11.500 9.500V7"/><path class="sp" d="M18.500 2c.4 2.300 1.200 3.100 3.500 3.500-2.300.4-3.100 1.200-3.500 3.500-.4-2.300-1.200-3.100-3.500-3.500 2.300-.4 3.100-1.200 3.500-3.500z"/></svg><span>Ask Piper</span></button><i class="rule" aria-hidden="true"></i>${T.map(([i,n,g])=>{const o=i===at||i===3&&at===4;return`<button type="button" class="tb${o?' on':''}" data-a="go:${i}" ${o?'aria-current="step"':''}>${ic(g,24)}<span>${n}</span></button>`}).join('')}`)}
 let lastPan=-1,lastIns='';
 // servings, price and margin, for the artist only: never on Show Customer, never on a customer's screens
 const money=()=>{const n=serves(),p=Math.round(N.quote()),c=N.cost();return`<i aria-hidden="true"></i>${n} Servings${p>0?` • $${p.toLocaleString()} • ${c?Math.round((p-n*c)/p*100)+'% Margin':'Add Cost'}`:''}`};
