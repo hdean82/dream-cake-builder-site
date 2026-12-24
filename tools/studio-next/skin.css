@@ -844,3 +844,22 @@ html.nxph #nx #nxShut{animation:nxin .25s .12s both}
 html.nxph #nxTop{border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 0 0 .5px rgba(201,169,110,.5),0 10px 26px rgba(36,28,44,.09),inset 0 1px 0 #fff!important}
 #nx #nxPip2 .gem{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 30% 25%,#FFFFFF 0%,#E7DEFF 45%,#7C5CE6 100%);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(201,169,110,.65),0 4px 12px rgba(109,75,181,.30)}
 #nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:#fff;stroke-width:1.4;paint-order:stroke}
+
+/* PHONE OVERLAPS (owner, Dec 24) */
+html.nxph #nx #nxPanel{max-height:43vh!important;-webkit-overflow-scrolling:touch}
+html.nxph:not(.nxdeep) #nx #nxPanel{overflow-y:auto!important}
+/* Decorations: title and close button on their own row, then search beside Add Writing; nothing shows through while the cards scroll under it */
+html.nxph #nx #nxPanel .shd{padding-right:40px}
+#nx .stick .find9{display:flex;align-items:center;gap:12px}
+#nx .stick .find9 .fd{flex:1;min-width:0}
+#nx .stick .find9 .lk{flex:none;font-size:15px;white-space:nowrap}
+html.nxph #nx #nxPanel .stick{background:#FFFDF9!important;margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+html.nxph #nx #nxPanel .dc button,html.nxph #nx #nxPanel .kinds9 button{position:relative;overflow:hidden}
+html.nxph #nx #nxPanel .dc button:not([aria-pressed="true"]),html.nxph #nx #nxPanel .kinds9 button:not(.on){background:#FFFDF9!important}
+/* Frosting and Effects: the close button gets its own strip, clear of the color swatches */
+html.nxph #nx #nxPanel:is([data-v="1"],[data-v="fx"]){padding-top:36px!important}
+html.nxph #nx #nxPanel:is([data-v="1"],[data-v="fx"])>.seg9:first-child{margin-right:0;padding-right:3px}
+/* Ask Piper's rim matches the brass on the cake board */
+html.nxph #nx #nxFoot #nxPip2 .gem{border:1.5px solid #DFC9A6;box-shadow:inset 0 1px 2px rgba(255,238,205,.95),0 0 0 1px rgba(201,169,110,.35),0 4px 12px rgba(109,75,181,.30)}
+html.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="fx"])::before{margin:-30px auto 30px}
+html.nxph #nx #nxPanel .stick{top:-8px;padding-top:10px}
