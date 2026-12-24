@@ -1,7 +1,9 @@
 // ---- Names you can read (owner, Dec 24). Test: names.js.
 // The front of a heart is its point. A word or plaque there would fold in two, so it moves onto the flat side next to it, as close to its spot as it fits. A piece the artist dragged stays where they put it.
 // The wall of a heart, measured from the point: how far along it an angle is, and back. In tier radiuses, positive to the right.
-let HEART_W=null;function heartWall(){if(HEART_W)return HEART_W;const N=720,A=[0];let far=0,wide=0,p=null;for(let i=0;i<=N;i++){const a=PI/2-i*PI/N,q=radial(a).multiplyScalar(shapeK('heart')(a));if(p)A[i]=A[i-1]+q.distanceTo(p);if(q.x>far){far=q.x;wide=i}p=q}return HEART_W={N,A,all:A[N],flat:A[wide]}}
+let HEART_W=null;function heartWall(){if(HEART_W)return HEART_W;const N=720,A=[0],X=[];let far=0,wide=0,p=null;for(let i=0;i<=N;i++){const a=PI/2-i*PI/N,q=radial(a).multiplyScalar(shapeK('heart')(a));X[i]=q.x;if(p)A[i]=A[i-1]+q.distanceTo(p);if(q.x>far){far=q.x;wide=i}p=q}return HEART_W={N,A,X,wide,all:A[N],flat:A[wide]}}
+// Where a spot seen from the front is on a heart, in degrees (90 is the point, positive u is to the right): the place on the front that is seen u of the way to the widest.
+const heartTurn=u=>{const{N,X,wide}=heartWall(),v=Math.min(1,Math.abs(u))*X[wide];let lo=0,hi=wide;while(hi-lo>1){const m=(lo+hi)>>1;if(X[m]<=v)lo=m;else hi=m}const g=(lo+(v-X[lo])/Math.max(1e-9,X[hi]-X[lo]))*180/N;return u<0?90+g:90-g};
 const heartArc=a=>{const{N,A}=heartWall();let g=(PI/2-a)%(2*PI);if(g>PI)g-=2*PI;if(g<-PI)g+=2*PI;const f=Math.min(N,Math.abs(g)/PI*N),i=Math.min(N-1,Math.floor(f));return(g<0?-1:1)*(A[i]+(A[i+1]-A[i])*(f-i))};
 const heartAngle=s=>{const{N,A,all}=heartWall();s=((s+all)%(2*all)+2*all)%(2*all)-all;const v=Math.abs(s);let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=v)lo=m;else hi=m}return PI/2-(s<0?-1:1)*(lo+(v-A[lo])/Math.max(1e-9,A[hi]-A[lo]))*PI/N};
 function heartClear(a,half,r){const s=heartArc(a)*r,L=half+.25,mid=Math.max(L,heartWall().flat*r*.5),n=Math.abs(s);return n>=L?a:heartAngle((s<-.001?-1:1)*(mid+(L-mid)*n/L)/r)}

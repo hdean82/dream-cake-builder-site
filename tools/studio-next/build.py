@@ -189,7 +189,7 @@ sw("if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';","if(isFig(D)&&(x.i
 sw("aiFace(x,b.d)})})}\nasync function aiCropArt","aiFace(x,b.d)});figStand(b.d,t)})}\nasync function aiCropArt")
 sw("if(ext>.02)todo.push([ti,dc.id,dc.aiIn/ext])","if(ext>.02)todo.push([ti,dc.id,dc.aiIn/ext,Math.max(x1-x0,z1-z0)])")
 sw("todo.forEach(([ti,id,k])=>{const g=","todo.forEach(([ti,id,k,w])=>{const g=")
-sw("if(k>1.18||k<.85)g.size=Math.max(25,Math.min(600,Math.round((g.size||100)*Math.max(.4,Math.min(5,k)))))})}","const s0=g.size||100;if(k>1.18||k<.85)g.size=Math.max(25,Math.min(600,Math.round(s0*Math.max(.4,Math.min(5,k)))));if(g.put!=null&&w)g.fw=+(w*g.size/s0||w).toFixed(2)});d.tiers.forEach(t=>figStand(d,t))}")
+sw("if(k>1.18||k<.85)g.size=Math.max(25,Math.min(600,Math.round((g.size||100)*Math.max(.4,Math.min(5,k)))))})}","const s0=g.size||100;if(k>1.18||k<.85)g.size=Math.max(25,Math.min(600,Math.round(s0*Math.max(.4,Math.min(5,k)))));if(g.put!=null&&w){const b=figBox(g);if(b){g.fw=b[0];g.fd=b[1]}else{g.fw=+(w*g.size/s0||w).toFixed(2);delete g.fd}}});d.tiers.forEach(t=>figStand(d,t))}")
 sw("n+=aiCheckMore(fx,d,round);","figPlace(fx,d);n+=aiCheckMore(fx,d,round,rm);")
 sw("x.fillText('This is a virtual design made in a 3D cake studio. Your finished cake is handmade, so colors, sizes and details may look a little different.',82,by+45)","wrapText(x,DISCLAIMER,W-164).forEach((l,k)=>x.fillText(l,82,by+45+k*19))")
 sw("{const by=H-96;x.fillStyle='#fbf3f5';x.beginPath();x.roundRect(60,by,W-120,58,12)","{const by=H-108;x.fillStyle='#fbf3f5';x.beginPath();x.roundRect(60,by,W-120,78,12)")
