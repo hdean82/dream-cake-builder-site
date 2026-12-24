@@ -16,6 +16,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { btn, bodyHtml, cleanBrand, frame, type Brand } from "./frame.ts";
 import { careCardPdf, cleanCard, cleanDoc, docPdf, fileAttachments } from "./attach.ts";
+import { exportLayoutForShop } from "../_shared/invoice-guard.ts";
 import { dcbH2, dcbLead, dcbLines, dcbMail, dcbP, dcbQuote, dcbRows, dcbWarn, dcbGap, VIO } from "../_shared/dcb.ts";
 import { nudgeDays, prettyDate, yearlyDue } from "../_shared/yearly.ts";
 
@@ -356,6 +357,7 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
     // The order itself as a quote or invoice PDF.
     if (order && (tpl.pdf ?? PDF_TPL.includes(tplId))) {
       const doc = cleanDoc(orderDoc(order, d, tplId, v));
+      if (doc) doc.layout = await exportLayoutForShop(admin, businessId, st.doc?.pdfLayout); // the plan decides the style
       if (doc) extra.push({ filename: `${doc.title}${doc.no ? " #" + doc.no : ""}.pdf`, content: await docPdf(doc, accent !== "#c12c7e" ? accent : brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
     }
     if (extra.length) mail.attachments = [...((mail.attachments as any[]) || []), ...extra];

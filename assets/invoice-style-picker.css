@@ -1,0 +1,11 @@
+/* The PDF Style pictures in Branding and in Change Style (assets/invoice-style-picker.js). */
+.pdfstyles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.pdfst{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}.pdfst.on{border-color:#6d4bb5;box-shadow:0 0 0 2px #dbd3ea}.pdfst b{font-size:15.5px}.pdfst small{font-size:15px;color:#625c6b;line-height:1.3}.pdfst svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:4px;background:#fff}
+@media (max-width:600px){.pdfstyles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.pdfst{padding:6px!important}.pdfst small{display:none}}.pdfgrp{margin:10px 0 8px;font-size:16px;font-weight:600}.pdfink{margin-top:14px}
+/* a style that comes with the Business plan: still easy to see, with a small lock on its picture */
+.pdfst{position:relative}
+.pdfst.prolock svg:first-child{opacity:.72}
+.pdfpro{position:absolute;top:13px;right:13px;display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border:1px solid #6d4bb5;border-radius:4px;background:#fff;color:#4f3391;font-size:15px;font-weight:700;line-height:1.25}
+.pdfst .pdfpro svg{width:13px;height:13px;margin:0;border:0;border-radius:0;background:none;flex:none}
+.pdflkpic{padding:14px 0 6px}
+.pdflkpic svg{display:block;width:130px;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+@media (max-width:600px){.pdfpro{top:9px;right:9px}}

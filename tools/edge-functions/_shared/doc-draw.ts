@@ -78,7 +78,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   let t3 = a3; while (onWhite(t3) < 5.6) t3 = t3.map((v) => v * .94) as C3;
   const light = onWhite(a3) < 4.5, acc = K(a3), accT = K(t3), on = ink ? accT : light ? INK : white, on2 = ink ? INK : on, line = K(mix(a3, .62));
   // A solid shape in the artist's color, or only its outline with Save Ink.
-  const solid = (d: string, o: { w?: number } = {}) => pen.path(d, ink ? { stroke: accT, w: o.w || 1.3 } : { fill: acc });
+  const solid = (d: string, o: { w?: number } = {}) => pen.path(d, ink ? { stroke: accT, w: o.w || .9 } : { fill: acc });
 
   let M = ({ side: 250, box: 54 } as Record<string, number>)[st] ?? 42, R = ({ side: 582, box: 558 } as Record<string, number>)[st] ?? 570;
   const BOT = st === "box" ? H - 50 : st === "biz" ? H - 30 : H - 40;
@@ -172,10 +172,16 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   // The allergy line comes inside the notes; it gets its own box on page one.
   let notes = latin(doc.notes), allergy = "";
   notes = notes.replace(/^ALLERGY & INTOLERANCE ALERT: *(.+)$/m, (_, a) => { allergy = a; return ""; }).trim();
+  // The box is the only place allergies are said: a note line like "Allergies: Peanuts, Egg" goes when it only repeats the box. A line that says anything more stays.
+  if (allergy) {
+    const words = (t: string) => t.toLowerCase().split(/[^a-z]+/).filter((w) => w && w !== "and").map((w) => w.replace(/s$/, "")), told = new Set(words(allergy));
+    notes = notes.split("\n").filter((l) => { const m = /^\W*(?:food )?allerg(?:y|ies|ens?)(?: alert)?\s*:\s*(.+)$/i.exec(l); return !m || /[^a-z\s,.&;\/-]/i.test(m[1]) || !words(m[1]).every((w) => told.has(w)); }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  let warned = false; // one box on a paper, never two
   const allergyBox = (x0 = M, x1 = R) => {
-    if (!allergy) return;
+    if (!allergy || warned) return; warned = true;
     const w = x1 - x0 - 50, s = 13.5, ls = wrap(allergy, "bold", s, w), h = 31 + ls.length * 17;
-    pen.path(round4(x0, y, x1 - x0, h, 7), { fill: white, stroke: RED, w: 1.8 });
+    pen.path(round4(x0, y, x1 - x0, h, 7), { fill: white, stroke: RED, w: ink ? 1 : 1.8 });
     const cx = x0 + 22, cy = y + h / 2;
     pen.path(`M${n2(cx)} ${n2(cy - 11)}L${n2(cx + 12)} ${n2(cy + 9)}H${n2(cx - 12)}Z`, { fill: RED, stroke: RED, w: 2 });
     pen.path(`M${n2(cx)} ${n2(cy - 4)}V${n2(cy + 2)}`, { stroke: white, w: 2.2, cap: true }); pen.path(dot(cx, cy + 6, 1.3), { fill: white });
@@ -285,11 +291,11 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
     const tS = fit(title, "disp", 20, 170), tw = Math.max(width(title, "disp", tS), width(no, "reg", 11.5));
     const g = putLogo(M + 5, 19, 74, 46, true), lx = M + (g.w ? g.w + 22 : 0), nw = R - lx - tw - 24, { s: nS, l: two } = nameIn(doc.biz || "", "disp", 27, 17, nw);
     const cS = fit(contact, "reg", 11.5, nw, 9);
-    // sprinkles, kept away from the words
+    // sprinkles, kept away from the words; none with Save Ink
     const words = lx + Math.max(...two.map((l) => width(l, "disp", nS)), width(contact, "reg", cS)) + 12;
-    for (const [x, d, r, c] of [[430, 12, 20, "#ffd45c"], [358, 50, -35, "#ffb9d6"], [390, 19, 60, "#9fe0dc"], [417, 68, 10, "#ffffff"], [301, 66, -60, "#9fe0dc"], [442, 36, -20, "#ffb9d6"], [252, 12, 45, "#ffffff"], [225, 79, -15, "#ffd45c"], [22, 79, 30, "#ffb9d6"], [594, 82, -40, "#ffd45c"], [480, 78, 55, "#9fe0dc"], [525, 12, -10, "#ffd45c"], [157, 10, -30, "#9fe0dc"], [591, 38, 70, "#ffffff"], [18, 20, 70, "#ffd45c"], [330, 29, 15, "#ffd45c"], [90, 81, -20, "#ffffff"]] as [number, number, number, string][]) {
+    if (!ink) for (const [x, d, r, c] of [[430, 12, 20, "#ffd45c"], [358, 50, -35, "#ffb9d6"], [390, 19, 60, "#9fe0dc"], [417, 68, 10, "#ffffff"], [301, 66, -60, "#9fe0dc"], [442, 36, -20, "#ffb9d6"], [252, 12, 45, "#ffffff"], [225, 79, -15, "#ffd45c"], [22, 79, 30, "#ffb9d6"], [594, 82, -40, "#ffd45c"], [480, 78, 55, "#9fe0dc"], [525, 12, -10, "#ffd45c"], [157, 10, -30, "#9fe0dc"], [591, 38, 70, "#ffffff"], [18, 20, 70, "#ffd45c"], [330, 29, 15, "#ffd45c"], [90, 81, -20, "#ffffff"]] as [number, number, number, string][]) {
       if (d > 13 && d < 76 && x > 34 && (x < words || x > R - tw - 14) && x < R + 8) continue;
-      const c3 = hex3(c); if (Math.hypot(...c3.map((v, i) => v - (ink ? 1 : a3[i]))) < .33) continue;
+      const c3 = hex3(c); if (Math.hypot(...c3.map((v, i) => v - a3[i])) < .33) continue;
       const q = r * Math.PI / 180, dx = 4.4 * Math.cos(q), dy = 4.4 * Math.sin(q); pen.path(`M${n2(x - dx)} ${n2(d + dy)}L${n2(x + dx)} ${n2(d - dy)}`, { stroke: c, w: 3.8, cap: true });
     }
     let ny = two.length > 1 ? 29 : 46; for (const l of two) { text(l, lx, ny, { f: "disp", s: nS, c: on }); ny += nS * 1.08; }
