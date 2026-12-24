@@ -93,7 +93,7 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nxTags .tr,#nxTags .br{right:0;text-align:right}#nxTags .tl9,#nxTags .tr{top:0}#nxTags .bl,#nxTags .br{bottom:0}#nxTags .tl9,#nxTags .bl{left:0}
 /* the dock: Piper and four tabs */
 #nx #nxFoot{position:fixed;z-index:5;display:flex;align-items:center;gap:6px;height:60px;padding:0 7px;bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px}
-#nx #nxPip2{width:44px;height:52px}#nx #nxPip2 img{filter:drop-shadow(0 0 7px #d9779f99)}
+#nx #nxPip2{width:44px;height:52px}
 #nx #nxFoot .tb{flex:1 1 0;min-width:0;height:48px;border-radius:18px;text-align:center;font-size:15px;line-height:1.12;font-weight:600;color:var(--mut9)}
 #nx #nxFoot .tb.on{background:var(--drop);color:var(--dropink);box-shadow:var(--dropfx)}
 /* the one card */
@@ -308,7 +308,6 @@ html.nxph #nx #nxPanel .dc .pic,html.nxph #nx #nxPanel .dc .pic>*{width:66px!imp
 /* the bottom bar: Piper's orb, a line, then the four tools */
 #nx #nxFoot,html.nx.nxph #nx #nxFoot{height:74px;padding:0 6px;gap:2px}
 #nx #nxPip2{flex:0 0 70px;display:grid;justify-items:center;gap:3px;font-size:15px;font-weight:600;line-height:1.1;white-space:nowrap;color:var(--dropink)}
-#nx #nxPip2 .orb{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 6%,#cdbcf4 22%,#8d6fd2 52%,#5c3da2 82%,#47297f 100%);box-shadow:0 0 16px 3px rgba(125,88,210,.55),inset 0 -3px 6px rgba(30,10,70,.35)}
 #nx #nxFoot .rule{flex:0 0 1px;align-self:stretch;margin:14px 2px;background:var(--brass)}
 #nx #nxFoot .tb{height:66px;display:grid;justify-items:center;align-content:center;gap:2px}
 #nx #nxFoot .tb.on{background:none;box-shadow:none;color:var(--act9)}
@@ -573,12 +572,6 @@ html.nx.nxph #nx #nxFoot {
   gap: 3px !important;
 }
 
-#nx #nxPip2 .orb {
-  width: 30px !important;
-  height: 30px !important;
-  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EDE7FC 36%, #B9A2EB 75%, #8D6FD2 100%) !important;
-  box-shadow: 0 0 12px 2px rgba(154, 126, 224, 0.42), inset 0 -2px 4px rgba(92, 61, 162, 0.25) !important;
-}
 
 #nx #nxFoot .tb {
   height: 54px !important;
@@ -602,7 +595,7 @@ html.nxpc #nx #nxStrip{top:76px!important}
    ========================================================================== */
 
 html.nx {
-  --page: radial-gradient(80% 60% at 50% 34%, #FCF9F2 0%, #F2ECE1 56%, #E5DDD0 100%);
+  --page: radial-gradient(ellipse 90% 55% at 50% 36%, #FFFDF9 0%, #F4EFE6 52%, #E5DDD0 100%);
   --glass-frosted: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 238, 0.52) 100%);
   --glass-rim: 1px solid rgba(255, 255, 255, 0.88);
   --glass-elevation: 0 12px 32px rgba(36, 28, 44, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(201, 169, 110, 0.24);
@@ -695,32 +688,10 @@ html.nxph #nx #nxPanel .cols{gap:6px}
 html.nxph #nx #nxPanel .cols > button,html.nxph #nx #nxPanel .cols > div{padding:5px 9px;column-gap:8px}
 html.nxph #nx #nxPanel .cols span{line-height:1.2}
 
-/* ==========================================================================
-   SUNLIT PATISSERIE BACKDROP (owner, Dec 24)
-   The 3D view is solid, so the same wall, window light, counter line and counter shadow are also painted inside it (skin.js, __nxBg).
-   ========================================================================== */
+/* LUMINOUS ALABASTER SWEEP (owner, Dec 24). The 3D view is solid, so the same gradient is painted inside it (skin.js, __nxBg). */
 html.nx.nx.nx body {
-  background:
-    radial-gradient(65% 45% at 78% 18%, rgba(255, 252, 245, 0.95) 0%, rgba(255, 252, 245, 0) 70%),
-    radial-gradient(95% 75% at 50% 35%, rgba(250, 246, 238, 0.4) 0%, rgba(214, 204, 189, 0.65) 100%),
-    linear-gradient(180deg, #F7F3EB 0%, #EFE9DD 44.5%, #DFD6C7 45.8%, #ECE5D8 47.5%, #E3DACB 100%) fixed !important;
+  background: radial-gradient(ellipse 90% 55% at 50% 36%, #FFFDF9 0%, #F4EFE6 52%, #E5DDD0 100%) fixed !important;
 }
-
-html.nx.nx.nx body #view::after {
-  content: "";
-  position: fixed;
-  left: 50%;
-  top: 44%;
-  transform: translate(-50%, -50%);
-  width: 320px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(68, 54, 42, 0.14) 0%, rgba(68, 54, 42, 0) 72%);
-  pointer-events: none;
-  z-index: 0;
-}
-/* that shadow would sit ON TOP of the cake here, so it is painted behind the cake in the 3D view instead */
-html.nx.nx.nx body #view::after { content: none; }
 
 /* Keep Ask Piper orb (24px) aligned with the 4 dock icons */
 #nx #nxPip2 {
@@ -730,12 +701,6 @@ html.nx.nx.nx body #view::after { content: none; }
   gap: 4px !important;
 }
 
-#nx #nxPip2 .orb {
-  width: 24px !important;
-  height: 24px !important;
-  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EDE7FC 38%, #B9A2EB 75%, #8D6FD2 100%) !important;
-  box-shadow: 0 0 8px 1px rgba(154, 126, 224, 0.35), inset 0 -1.5px 3px rgba(92, 61, 162, 0.22) !important;
-}
 
 /* shift the width label below the top capsule: only the label and its ruler, so the lines that point at tiers stay on the cake */
 html.nxph #nxLines .ld,
@@ -861,13 +826,21 @@ html.nx.nxph #nx #nxFoot {
   font-size: 10.5px !important;
   gap: 3px !important;
 }
-#nx #nxPip2 .orb {
-  width: 24px !important;
-  height: 24px !important;
-  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #EFE9FD 36%, #B69CEB 72%, #8A6AD0 100%) !important;
-  box-shadow: 0 0 10px 2px rgba(154, 126, 224, 0.42), inset 0 1px 2px #FFFFFF, inset 0 -2px 4px rgba(92, 61, 162, 0.25) !important;
-}
 #nx #nxFoot .tb {
   height: 48px !important;
   font-size: 10.5px !important;
 }
+
+/* ==========================================================================
+   SHOWCASE OPENING, PIPER'S SPARKLE (owner, Dec 24)
+   ========================================================================== */
+/* a phone opens on the cake alone; the card waits below and slides up */
+html.nxph #nx #nxPanel{height:var(--sheet,238px);padding-bottom:18px!important;transition:transform .32s cubic-bezier(.22,.8,.3,1),visibility 0s}
+html.nxph.nxshut #nx #nxPanel{display:block;visibility:hidden;pointer-events:none;transform:translateY(calc(100% + 110px));transition:transform .32s cubic-bezier(.4,0,.6,1),visibility 0s .32s}
+html.nxph.nxshut #nx #nxFullBtn{display:none}
+html.nxph #nx #nxShut{animation:nxin .25s .12s both}
+@keyframes nxin{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){html.nxph #nx #nxPanel,html.nxph.nxshut #nx #nxPanel{transition:none}html.nxph #nx #nxShut{animation:none}}
+html.nxph #nxTop{border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 0 0 .5px rgba(201,169,110,.5),0 10px 26px rgba(36,28,44,.09),inset 0 1px 0 #fff!important}
+#nx #nxPip2 .gem{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 30% 25%,#FFFFFF 0%,#E7DEFF 45%,#7C5CE6 100%);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(201,169,110,.65),0 4px 12px rgba(109,75,181,.30)}
+#nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:#fff;stroke-width:1.4;paint-order:stroke}
