@@ -972,7 +972,7 @@ function hi(){if(Y)return;const L=IDEAS(),was=openCake();Y=document.createElemen
 window.__nxHi=hi;
 /* links that open something of their own (a theme, a request, a piece, or a cake sent over from Orders) go straight there; back from the Gemini app after a reload, the idea is still open */
 const sent=(()=>{try{return!!(localStorage.getItem('dcs-open-code')||localStorage.getItem('dcs-new-design'))}catch{return false}})();
-if(!window.__nxNoHi&&!sent&&!/^#tab=/.test(location.hash)&&!document.documentElement.matches('.no3d')&&!/[?&](theme|request|piece|review|view|shot|code|edit-themes)\b/.test(location.search)){if(kept(OPEN))window.__nxIdea();else hi()}
+if(!window.__nxNoHi&&!sent&&!/^#tab=/.test(location.hash)&&!document.documentElement.matches('.no3d')&&!/[?&](theme|request|piece|review|view|shot|code|edit-themes)\b/.test(location.search)){if(kept(OPEN))window.__nxIdea();/* a phone opens on the cake (owner, Dec 24); the welcome is in the menu there */else if(!matchMedia('(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:561px)').matches)hi()}
 })();
 </script>
 <script src="assets/dcb-auth.js"></script>
