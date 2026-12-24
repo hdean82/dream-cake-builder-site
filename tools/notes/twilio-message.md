@@ -6,6 +6,9 @@ Please connect me with a person at Twilio Support. Your assistant answered my qu
 2. What is the monthly campaign fee for a Sole Proprietor, and for a business with an EIN?
 3. If a registration is declined, exactly which fees do we pay again to resubmit?
 4. We have a new EIN from December 2026. When is it safe to ask for our profile to change to ISV/Reseller?
+5. When a registration is declined, do we get a reason code? Is there a list of all the codes?
+6. Every bakery will use the same campaign description, sample messages and consent wording. Is that allowed?
+7. Customers agree by checking a box on the bakery's order form. What does the reviewer need to see: a live page, or is a picture enough?
 
 Thank you,
 Heather
