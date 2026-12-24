@@ -1,0 +1,29 @@
+{
+ "sweet": {
+  "quote": "Hi {first}, it's {from}! Your quote is ready, and I can't wait for you to see it: {link}",
+  "due": "Hi {first}, it's {from}! Just a little reminder that your payment of {amount} is due {due}. You can pay here: {link}",
+  "details": "Hi {first}, it's {from}! Your delivery is coming up {date}, and I want it to be just right. Please check your address, time and who to call that day: {link}",
+  "pickup": "Hi {first}, it's {from}! Your order will be ready for you tomorrow, {date}, at {time}. I can't wait for you to see it!",
+  "deliver": "Hi {first}, it's {from}! I'm bringing your order tomorrow, {date}, around {time} to {address}. Reply YES if that looks right, or tell me what changed.",
+  "way": "Hi {first}, it's {from}! I'm on my way with your order and should be there around {time}. See you soon!",
+  "delivered": "Hi {first}, it's {from}! Your order has been delivered. Thank you for letting me make it for you!"
+ },
+ "simple": {
+  "quote": "Hi {first}, this is {from}. Your quote is ready: {link}",
+  "due": "Hi {first}, this is {from}. Your payment of {amount} is due {due}. Pay here: {link}",
+  "details": "Hi {first}, this is {from}. Your delivery is coming up {date}. Please check your address, time and who to call: {link}",
+  "pickup": "Hi {first}, this is {from}. Your order will be ready for pickup tomorrow, {date}, at {time}.",
+  "deliver": "Hi {first}, this is {from}. Your delivery is tomorrow, {date}, around {time} to {address}. Reply YES to confirm, or tell me what changed.",
+  "way": "Hi {first}, this is {from}. I'm on my way with your order and should be there around {time}.",
+  "delivered": "Hi {first}, this is {from}. Your order has been delivered. Thank you!"
+ },
+ "fun": {
+  "quote": "Hi {first}, it's {from}! Your quote is fresh out of the oven. Take a look: {link}",
+  "due": "Hi {first}, it's {from}! One quick thing before the sprinkles: your payment of {amount} is due {due}. You can pay here: {link}",
+  "details": "Hi {first}, it's {from}! Your delivery is coming up {date}, and I don't want to ring the wrong doorbell! Please check your address, time and who to call that day: {link}",
+  "pickup": "Hi {first}, it's {from}! Your order can't wait to meet you! Pick it up tomorrow, {date}, at {time}.",
+  "deliver": "Hi {first}, it's {from}! Your order has a ride to {address} tomorrow, {date}, around {time}. Reply YES if that works, or tell me what changed.",
+  "way": "Hi {first}, it's {from}! Your order is buckled in. I'm on my way and should be there around {time}.",
+  "delivered": "Hi {first}, it's {from}! Your order made it safe and sound. Thank you, and enjoy every bite!"
+ }
+}
