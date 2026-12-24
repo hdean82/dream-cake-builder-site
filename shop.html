@@ -1469,7 +1469,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-trial.js?v=7" defer></script>
 <script src="assets/dcb-site.js?v=m200" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
-<script src="assets/dcb-texts.js?v=1" defer></script>
+<script src="assets/dcb-texts.js?v=2" defer></script>
 <script src="assets/dcb-signed.js?v=7" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script src="assets/dcb-labels.js?v=20" defer></script>
@@ -7566,32 +7566,24 @@ const TL_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function tlSection(){if(!window.DCBTexts||!TL.line&&!NB.row)return"";
  if(!TL.line||!nbTexts())return `<div id="tlSec"><h2 class="tplh"><span class="hic">${TL_IC}</span>Texts Sent for You</h2><p class="hint">From your bakery's own number, only to customers who say yes.</p>${nbCard()}</div>`;
  const x=S.settings.txt||{},n=tlUsed(),lim=tlLimit(),st=TL.line;
- return `<div id="tlSec"><h2 class="tplh"><span class="hic">${TL_IC}</span>Texts Sent for You</h2><p class="hint">Only to customers who checked the box, and only from 9 AM to 8 PM. Tap one to change its words.</p>
+ return `<div id="tlSec"><h2 class="tplh"><span class="hic">${TL_IC}</span>Texts Sent for You</h2><p class="hint">Only to customers who checked the box, and only from 9 AM to 8 PM.</p>
  ${nbCard()}${st.status!=="on"&&NB.row?`<p class="hint" style="margin:0 0 10px"><b>Texts are off.</b> Nothing below goes out until you turn them on.</p>`:st.status!=="on"?`<p class="hint" style="margin:0 0 10px"><b>Not on yet.</b> Your number is waiting for approval, so no texts go out.</p>`:st.test?`<p class="hint" style="margin:0 0 10px"><b>Practice mode.</b> Everything runs, but no text leaves.</p>`:""}
  <div class="field" style="max-width:320px"><label for="tlNm">Your First Name in Texts</label><input type="text" id="tlNm" maxlength="40" value="${esc(x.name||"")}" autocomplete="given-name"></div>
+ <div class="field" style="max-width:560px"><span class="lbl" id="tlStL">Style of Your Texts</span><div class="seg" role="group" aria-labelledby="tlStL">${DCBTexts.STYLES.map(([v,l])=>`<button type="button" class="${DCBTexts.style(x)===v?"on":""}" data-a="tlStyle" data-v="${v}" style="min-height:44px" aria-pressed="${DCBTexts.style(x)===v}">${l}</button>`).join("")}</div><div style="display:flex;flex-direction:column;margin-top:8px"><div class="rqm customer" id="tlStP">${esc(DCBTexts.fill("quote",tlSample("quote"),x))}</div></div><p class="hint" style="margin:8px 0 0">Tap a text below to read it in this style.</p></div>
  <div class="tpllist">${DCBTexts.KINDS.map(k=>`<div class="tplcard" role="button" tabindex="0" data-a="tlEdit" data-k="${k[0]}"><span class="tic">${TL_IC}</span><span class="bd"><span class="t">${esc(k[1])}</span><span class="d">${esc(k[2])}</span></span><label class="sw2" onclick="event.stopPropagation()" title="Send this text"><input type="checkbox" data-tlon="${k[0]}"${DCBTexts.on(x,k[0])?" checked":""} aria-label="Send the ${esc(k[1])} text"><i></i></label><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>`).join("")}</div>
  <p class="hint" style="margin:10px 0 0">${n>=lim?`<b>You reached ${lim} texts this month, so texts are paused until next month.</b>`:`${n} text${n===1?"":"s"} sent this month. They stop at ${lim}, so there are no surprise bills.`} <button type="button" class="linkbtn" data-a="tlLim">Change the Limit</button></p></div>`}
 const tlSample=k=>{const d=addDays(todayISO(),k==="details"?7:1),day=x=>new Date(x+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});return{first:"Jamie",name:(S.settings.txt||{}).name||"",bakery:S.settings.biz||"",date:day(d),time:"2:00 PM",due:day(addDays(todayISO(),2)),amount:"$150",address:"12 Garden Lane",link:"yourbakery.com/q/k7m2x9p4ab"}};
-let TLK="";
-function tlEdit(k){const d=DCBTexts.KINDS.find(x=>x[0]===k);if(!d)return;TLK=k;const used=DCBTexts.words(null,k),tk=DCBTexts.TOKENS.filter(t=>used.includes("{"+t[0]+"}")||["first","bakery"].includes(t[0]));
+function tlEdit(k){const d=DCBTexts.KINDS.find(x=>x[0]===k);if(!d)return;const x=S.settings.txt||{},m=DCBTexts.fill(k,tlSample(k),x),n=DCBTexts.parts(m+"\n"+DCBTexts.STOPLINE);
  $("dialog").innerHTML=`<div class="dhead"><div><h2>${esc(d[1])}</h2><p class="hint">${esc(d[2])}</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
- <div class="dbody"><div class="field"><label for="tlTx">Your Words</label><textarea id="tlTx" rows="5" maxlength="400">${esc(DCBTexts.words(S.settings.txt,k))}</textarea></div>
- <span class="lbl">Tap to Add</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px">${tk.map(t=>`<button type="button" class="btn sm" data-a="tlTok" data-v="${t[0]}">${esc(t[1])}</button>`).join("")}</div>
- <span class="lbl">What They Get</span><div style="display:flex;flex-direction:column;margin-top:4px"><div class="rqm customer" id="tlPv"></div></div><p class="hint" id="tlNt" style="margin:8px 0 0"></p></div>
- <div class="dfoot"><button class="btn" data-a="tlReset">Use Our Words</button><button class="btn primary" data-a="tlSave">Save</button></div>`;
- $("dialog").classList.remove("wide");$("modal").classList.add("on");tlPrev()}
-function tlPrev(){const t=$("tlTx");if(!t)return;const o=Object.assign({},S.settings.txt,{words:{[TLK]:t.value}}),m=DCBTexts.fill(TLK,tlSample(TLK),o)+"\n"+DCBTexts.STOPLINE,n=DCBTexts.parts(m);$("tlPv").textContent=m;$("tlNt").textContent=`The STOP line is on the first text of each order. ${n>1?`At this length it is billed as ${n} texts.`:""}`}
-function tlSaveW(){const v=DCBTexts.clean($("tlTx").value,400).trim(),bad=(v.match(/\{[^}]*\}?/g)||[]).find(x=>!DCBTexts.TOKENS.some(t=>"{"+t[0]+"}"===x)&&x!=="{me}");if(!v){toast("Write the text first");$("tlTx").focus();return}if(bad){toast(`${bad} isn't one we can fill in. Use the buttons`);$("tlTx").focus();return}
- if((DCBTexts.NEEDS[TLK]||[]).some(k=>!v.includes("{"+k+"}"))){toast("This text needs the link. Tap Link to add it");$("tlTx").focus();return}
- const x=tlSet();x.words=Object.assign({},x.words);if(v===DCBTexts.words(null,TLK))delete x.words[TLK];else x.words[TLK]=v;save();closeM();render();toast("Text saved")}
+ <div class="dbody"><span class="lbl">What They Get</span><div style="display:flex;flex-direction:column;margin-top:4px"><div class="rqm customer" id="tlPv">${esc(m+"\n"+DCBTexts.STOPLINE)}</div></div><p class="hint" id="tlNt" style="margin:8px 0 0">The STOP line is on the first text of each order. ${n>1?`At this length it is billed as ${n} texts.`:""}</p></div>
+ <div class="dfoot"><button class="btn primary" data-a="closeM">Done</button></div>`;
+ $("dialog").classList.remove("wide");$("modal").classList.add("on")}
 function tlLimOpen(){const cap=(TL.line||{}).cap||1000;$("dialog").innerHTML=`<div class="dhead"><div><h2>Monthly Text Limit</h2><p class="hint">Texts pause when you reach it and start again next month. We'll tell you if that happens.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div><div class="dbody"><div class="field"><label for="tlLm">Texts a Month</label><input type="number" id="tlLm" min="0" max="${cap}" step="10" inputmode="numeric" value="${tlLimit()}"><p class="hint" style="margin:6px 0 0">Up to ${cap}.</p></div></div><div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="tlLimSave">Save</button></div>`;$("dialog").classList.remove("wide");$("modal").classList.add("on")}
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="tlTx")tlPrev();if(t.id==="tlNm"){tlSet().name=t.value.slice(0,40).trim();save()}});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="tlNm"){tlSet().name=t.value.slice(0,40).trim();save();if($("tlStP"))$("tlStP").textContent=DCBTexts.fill("quote",tlSample("quote"),S.settings.txt)}});
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.tlon;if(!k)return;const x=tlSet();x.on=Object.assign({},x.on,{[k]:e.target.checked});save()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a^=tl]");if(!b||e.target.closest(".sw2"))return;const a=b.dataset.a;
  if(a==="tlEdit")tlEdit(b.dataset.k);
- else if(a==="tlTok"){const t=$("tlTx"),v="{"+b.dataset.v+"}",i=t.selectionStart;t.value=(t.value.slice(0,i)+v+t.value.slice(t.selectionEnd)).slice(0,400);t.focus();t.setSelectionRange(i+v.length,i+v.length);tlPrev()}
- else if(a==="tlReset"){$("tlTx").value=DCBTexts.words(null,TLK);tlPrev()}
- else if(a==="tlSave")tlSaveW();
+ else if(a==="tlStyle"){const x=tlSet();if(DCBTexts.style(x)===b.dataset.v)return;x.style=b.dataset.v;delete x.words;save();render();const n=document.querySelector(`[data-a=tlStyle][data-v="${b.dataset.v}"]`);if(n)n.focus({preventScroll:true});toast("Style saved")}
  else if(a==="tlLim")tlLimOpen();
  else if(a==="tlLimSave"){const cap=(TL.line||{}).cap||1000,v=$("tlLm").value.trim(),n=Math.floor(+v);if(v===""||!(n>=0&&n<=cap)){toast(`Pick a number from 0 to ${cap}`);$("tlLm").focus();return}tlSet().limit=n;save();closeM();render();toast("Limit saved")}
  else if(a==="tlWay"){const o=S.orders.find(x=>x.id===b.dataset.id);if(!o)return;b.disabled=true;b.textContent="Sending…";tlSend(o,"way").then(()=>{const bd=$("dialog").querySelector(".rlist");if(bd&&$("modal").classList.contains("on")){RUNTOP=$("dialog").querySelector(".dbody").scrollTop;runOpen()}})}});

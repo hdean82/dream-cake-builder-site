@@ -28,9 +28,9 @@ const flat = o => Object.values(o).flat().join('\n');
 ok('no blanks left in the words', !/[{}]|undefined/.test(flat(js)), js); ok('long enough, short enough', js.messageFlow.length >= 40 && js.messageFlow.length <= 2048);
 ok('3 to 5 samples, each names the bakery and says STOP', js.samples.length === 5 && js.samples.every(s => /Junie Marlowe Cakes/.test(s) && /Reply STOP/.test(s)), js.samples);
 ok('says how, where, not required, not shared, and both links', /optin=1/.test(js.messageFlow) && /starts unchecked/.test(js.messageFlow) && /order without it/.test(js.messageFlow) && /not shared/.test(js.messageFlow) && /\/terms/.test(js.messageFlow) && /\/privacy/.test(js.messageFlow));
-ok('a baker\'s own words are ignored', JSON.stringify(W.forBakery({ bakery: 'A', slug: 'a', description: 'BUY NOW', samples: ['x'], words: { quote: 'x' } })) === JSON.stringify(W.forBakery({ bakery: 'A', slug: 'a' })));
+ok('a baker\'s own words are ignored', JSON.stringify(W.forBakery({ bakery: 'A', slug: 'a', description: 'BUY NOW', samples: ['x'], words: { quote: 'x' }, style: 'fun' })) === JSON.stringify(W.forBakery({ bakery: 'A', slug: 'a' })));
 ok('a name can\'t sneak in blanks', !/[{}]/.test(flat(W.forBakery({ bakery: '{optin} $& Cakes', slug: 'a&b' }))) && /shop=a%26b/.test(W.reviewerLink('a&b')));
-ok('one changed letter changes the fingerprint', await W.fingerprint({ ...w, consent: w.consent + '.' }) !== print && await W.fingerprint() === print);
+ok('one changed letter changes the fingerprint', await W.fingerprint({ ...w, consent: w.consent + '.' }) !== print && await W.fingerprint({ ...w, texts: { ...w.texts, fun: { ...w.texts.fun, delivered: 'x' } } }) !== print && await W.fingerprint() === print);
 { const pageBox = fs.readFileSync(new URL('../../../request.html', import.meta.url), 'utf8'); ok('the order form uses the same box name and words', pageBox.includes(`<b>${w.box}</b>`) && pageBox.includes('DCBTexts.consent(info.business)')); }
 
 const can = (l, bakeryId, p = print) => W.canSend(l, { bakeryId, print: p }).code || 'yes';

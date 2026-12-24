@@ -9,20 +9,22 @@ const T = globalThis.DCBTexts, SITE = 'https://www.dreamcakebuilder.com';
 /* The reviewer's link: the bakery's real order form with the Text Me box showing, before texts are on. Nothing sends from it. */
 export const reviewerLink = slug => `${SITE}/request?shop=${encodeURIComponent(slug)}&optin=1`;
 
-/* DRAFT: the owner has not approved these words yet. {bakery} and {optin} are the only parts that change. */
+/* The texts are approved (owner, Dec 24). The description and messageFlow are still a DRAFT the owner has not read.
+   {bakery} and {optin} are the only parts that change. Five samples is the most they take, so they are mixed from all three styles. */
 export function wording() {
-  const sample = k => `${T.words(null, k)} ${T.STOPLINE}`;
+  const sample = ([style, kind]) => `${T.SAY[style][kind]} ${T.STOPLINE}`;
   return {
-    description: "{bakery} is a bakery that makes custom cakes. It texts its own customers about a cake they asked for: the quote, payments that are due, delivery details, and a reminder before pickup or delivery. Only customers who checked the box on the bakery's order form get these texts. No ads.",
+    description: "{bakery} is a bakery that makes custom cakes and treats. It texts its own customers about an order they asked for: the quote, payments that are due, delivery details, and a reminder before pickup or delivery. Only customers who checked the box on the bakery's order form get these texts. No ads.",
     messageFlow: `Customers say yes on the bakery's own order form, which opens without signing in: {optin} . Under the phone number is a box named "Text Me About My Order". It starts unchecked. The customer checks it and sends the form. It is optional, and they can order without it. Beside the box it says: "${T.consent('{bakery}')}" Terms: ${SITE}/terms Privacy: ${SITE}/privacy#text-messages Mobile numbers and consent are not shared with third parties or affiliates for marketing.`,
-    samples: ['quote', 'due', 'details', 'pickup', 'deliver'].map(sample),
+    samples: [['sweet', 'quote'], ['simple', 'due'], ['fun', 'details'], ['sweet', 'pickup'], ['fun', 'deliver']].map(sample),
+    texts: T.SAY, // every text in every style: part of the fingerprint, not sent as samples
     box: 'Text Me About My Order',
     consent: T.consent('{bakery}'),
   };
 }
 
 export async function fingerprint(w = wording()) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([w.description, w.messageFlow, w.samples, w.box, w.consent])));
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([w.description, w.messageFlow, w.samples, w.texts, w.box, w.consent])));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
@@ -32,7 +34,7 @@ export function forBakery({ bakery, slug }, w = wording()) {
   if (!name || !slug) throw new Error('The bakery needs a name and an order form link.');
   const put = s => s.replaceAll('{bakery}', () => name).replaceAll('{optin}', () => reviewerLink(slug));
   const v = { first: 'Jamie', name: 'Alex', bakery: name, date: 'Saturday, January 16', due: 'Friday, January 8', time: '2:00 PM', amount: '$120.00', address: '12 Garden Lane', link: `${SITE}/quote?sample=1` };
-  const samples = w.samples.map(s => T.fill('quote', v, { words: { quote: s } }));
+  const samples = w.samples.map(s => T.put(s, v));
   return { description: put(w.description), messageFlow: put(w.messageFlow), samples, box: w.box, consent: put(w.consent) };
 }
 
