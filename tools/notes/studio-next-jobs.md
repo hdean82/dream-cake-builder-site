@@ -2,6 +2,17 @@
 
 For the next Studio chat. Read the Studio line in CLAUDE.md first, then this. Job 2 and part of job 6 are done (see each).
 
+## START HERE (Dec 24): SIX FIXES, owner said yes to make and publish them. Nothing coded yet
+They come from an outside code review. Each point was checked against the real code first; its file names were partly wrong, the ones here are right. Everything else in that review: leave alone (owner). After these are live: declutter the Decor and Effects screens (ask the owner what bothers them there first).
+1. HEART CAKES, the big one. piper.js, aiTurn(u,t): a heart uses the round formula, so side pieces land too near the middle. Measured, asked for / seen now / with heartAngle(u*heartWall().flat): .4/.26/.42, .6/.37/.67, .8/.50/.90, .92/.63/.98. The last one is the review's idea; better is to solve for the angle whose seen x (cos(a)*shapeK('heart')(a), widest is 1) equals u, on the front side of the heart. aiTurn gives whole degrees with 90 at the front, positive u = right = smaller angle. Also used by aiLoose, pearl strands and sprays. names.js reaches it through clear(). Look at strands on hearts too: about 3% of the strand measured inside the cake, not seen in the picture.
+2. STILL TO ADD list. keep.js, aiLeft: a piece whose iv covers more than one number counts as enough (99), the way aiMissing in piper.js already does.
+3. HER SECOND LOOK. keep.js, aiDraftFit: strip order becomes alternatives, tall, size, centered, color, where, at. Check that parts still go first.
+4. FOLDED BLANKETS. parts.js, end of ppPanel: skip p.rx when p.fold is set. Found by reading, not drawn yet: make a before and after picture first.
+5. WIDE, THIN FIGURES. x.fw is the larger of width and depth, so each figure is a circle in figStand (figures.js). Also keep the depth (fd) and keep them apart as boxes or ovals. Measured in aiFitSizes (the swap in build.py near line 192), not in aiDrawn. Mind the turn (rot, spin) of each figure. Old saved cakes have no fd: fall back to fw.
+6. RECOLORED FIGURES. pieces.js, AUTO_TINT grows until the page closes: cap at 40, dispose the oldest materials and their own map. Never dispose the model's own map (a material without a map of its own shares nothing, but check), and keep the null entries working.
+Tests: add checks for each to names.js, kept.js and figures.js (lib.js opens window.__names, __kept, __fit). Then build.py, names.js, spots.js, and all Studio checks; pictures at 1280 and 390; check-names.py; publish; check live. No edge function changes, no paid test.
+Looked at and left alone: strand step between tiers (already there), sketch cleanup (disposeGroup does it at every redraw), board sprinkles guard (cannot hang), curved board words (6.14 became 6.17 inches), bigger first size for figures, gold frame depth, other caches, cut-short answers (all 7 reads in the last day finished), photo boxes and photo colors (a paid test, later, only if the owner asks).
+
 ## Where this comes from
 The owner asked for three random cakes from their own gallery (PC055, PC130, PC214), run through the live Studio with no edits by us. All three have a famous character on top. Cost 32.5 cents: 12.2, 13.0 and 7.3. The first pays for storing her instructions; PC130 needed two second looks. Live then: page from commit fe21d7d, cake-from-photo version 86. The owner has the answers and pictures; they are not in this public repo (names on cakes).
 
