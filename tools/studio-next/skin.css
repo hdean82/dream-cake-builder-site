@@ -1,6 +1,6 @@
-/* The Labeled Cake (Look 1). Only acts under html.nx, which skin.js puts on for artists on phones held upright and on computers. */
+/* Porcelain and Brass. Only acts under html.nx, which skin.js puts on for artists on phones held upright and on computers. */
 #nx{display:none}
-html.nx{--ink9:#221d29;--mut9:#625c6b;--link9:#6d4bb5;--act9:#6d4bb5;--line9:#e9e5ee;--page:radial-gradient(90% 70% at 50% 34%,#f1eff5 0,#faf8fc 55%,#ffffff 100%);background:#ffffff!important}
+html.nx{--ink9:#241c2c;--mut9:#625a69;--link9:#6d4bb5;--act9:#6d4bb5;--line9:#e6dccb;--brass:#c9a96e73;--porc:#ffffffe0;--page:radial-gradient(90% 70% at 50% 34%,#f8f6f2 0,#f2efe9 55%,#e9e5dd 100%);background:#f1eee8!important}
 html.nx.nx.nx body{background:var(--page) fixed!important;overflow:hidden!important;margin:0!important;color:var(--ink9)}
 html.nx.nx.nx body .app{display:block!important;height:auto!important;background:none!important}
 html.nx.nx.nx body .app>header,html.nx.nx.nx body aside.right,html.nx.nx.nx body main>.float,html.nx.nx.nx body main>.vbar,html.nx.nx.nx body #movePad,html.nx.nx.nx body #selBar,html.nx.nx.nx body #tapEdit,html.nx.nx.nx body #studioBar:not(.x),html.nx.nx.nx body .pph-btn.st,html.nx.nx.nx body #pvHandle,html.nx.nx.nx body #wlCard,html.nx.nx.nx body #blankHint{display:none!important}
@@ -15,7 +15,7 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nx button:focus-visible,#nx input:focus-visible,#nx select:focus-visible{outline:2.5px solid var(--link9)!important;outline-offset:3px}
 #nx h1{font-family:'Playfair Display',Georgia,serif;font-variant-numeric:lining-nums;font-weight:500;font-size:38px;line-height:1.08;letter-spacing:-.02em;margin:0;color:var(--ink9)}
 #nx p{margin:0;color:var(--mut9);font-size:17px;line-height:1.4}
-#nx .lk{color:var(--link9);font-weight:600;font-size:18px;min-height:36px;display:inline-flex;align-items:center;gap:7px}
+#nx .lk{color:var(--link9);font-weight:600;font-size:17px;min-height:44px;display:inline-flex;align-items:center;gap:7px}
 #nx .bt{background:var(--act9);color:#fff;font-weight:600;font-size:17px;height:46px;padding:0 20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
 #nx .bt[hidden]{display:none}
 #nx .ib{width:44px;height:44px;display:inline-grid;place-items:center;flex:none}
@@ -26,8 +26,8 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nx .hd .r .ib{margin:0 -4px}
 #nx .hd .r:has(.ib){gap:2px}
 /* parts */
-#nx .sw{display:grid;gap:11px}
-#nx .sw button,#nx .sw label{display:block;width:100%!important;min-width:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;height:46px;border-radius:6px;box-shadow:inset 0 0 0 1px #221d2924;position:relative}
+#nx .sw{display:grid;gap:8px}
+#nx .sw button,#nx .sw label{display:block;width:100%!important;min-width:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px #221d2924;position:relative}
 #nx .on9{outline:2px solid var(--act9);outline-offset:3px}
 #nx .sw label{background:conic-gradient(#d9574a,#efcf7c,#a9bf9b,#8fb0c4,#8a4a78,#d9574a);cursor:pointer;overflow:hidden}
 #nx .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -69,15 +69,19 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nx .fine{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}
 #nx .fine button{display:flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:500}
 #nx .fine button svg,#nx .fine button i{width:22px;flex:none;font-style:normal;text-align:center}
-/* top */
-#nxTop{position:fixed;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;pointer-events:none}
-#nxTop>*{pointer-events:auto}
-#nx #nxName{border:0;background:none;padding:0;box-shadow:none;height:44px;min-width:0;border-radius:4px;font-weight:600;text-overflow:ellipsis;color:var(--ink9)}
-#nxTop .sp{flex:1;pointer-events:none}
-#nxSaved{color:var(--mut9);font-size:16px;white-space:nowrap}
+/* porcelain: every floating piece */
+#nx .gl{background:var(--porc);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--brass);box-shadow:0 10px 28px #3c28141c;border-radius:18px}
+#nxTop{position:fixed;z-index:6;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+#nxTop>.gl{pointer-events:auto;display:flex;align-items:center;gap:4px;height:54px;padding:4px;min-width:0}
+#nxTop>.l{flex:0 1 auto}#nxTop>.r{flex:none}
+#nx #nxName{border:0;background:none;padding:0 6px;box-shadow:none;height:44px;min-width:0;border-radius:8px;font-weight:600;text-overflow:ellipsis;color:var(--ink9)}
+#nx #nxShow{border-radius:13px;padding:0 14px;height:44px;font-size:16px}
+#nxSaved{color:var(--mut9);font-size:16px;white-space:nowrap;padding-right:10px}
+#nxLogo{font:500 21px 'Playfair Display',Georgia,serif;letter-spacing:-.01em;color:var(--ink9);text-decoration:none;white-space:nowrap;padding:0 14px 0 4px;border-right:1px solid var(--brass)}
+#nx #nxFullBtn{position:fixed;z-index:5;right:8px;top:calc(70px + env(safe-area-inset-top));border-radius:14px}
 #nxLines{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
-#nxLines .ld{fill:none;stroke:#6d4bb5;stroke-width:1.4}#nxLines .lq{fill:none;stroke:#a79bc0;stroke-width:1.2}
-#nxLines .dt{fill:#6d4bb5}#nxLines .dq{fill:#fff;stroke:#a79bc0;stroke-width:1.2}
+#nxLines .ld{fill:none;stroke:#6d4bb5;stroke-width:1.4}#nxLines .lq{fill:none;stroke:#b39358;stroke-width:1.1}
+#nxLines .dt{fill:#6d4bb5}#nxLines .dq{fill:#fff;stroke:#b39358;stroke-width:1.2}
 #nxLines .ot{fill:none;stroke:#6d4bb5;stroke-width:2.4;stroke-linejoin:round}
 #nxLines .hd{fill:#fff;stroke:#6d4bb5;stroke-width:2.4;pointer-events:auto;cursor:ew-resize;touch-action:none}
 #nxLines .hh{fill:transparent;pointer-events:auto;cursor:ew-resize;touch-action:none}
@@ -85,8 +89,52 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nxTags{position:fixed;z-index:3;pointer-events:none}
 #nxTags>div{position:absolute;max-width:46%}#nxTags b{display:block;font-size:19px;font-weight:600;line-height:1.2}#nxTags span{display:block;font-size:17px;color:var(--mut9)}
 #nxTags .tr,#nxTags .br{right:0;text-align:right}#nxTags .tl9,#nxTags .tr{top:0}#nxTags .bl,#nxTags .br{bottom:0}#nxTags .tl9,#nxTags .bl{left:0}
-#nxFoot{position:fixed;left:0;right:0;bottom:0;z-index:5}
-#nxFoot svg.rl{display:block;overflow:visible}
+/* the dock: Piper and four tabs */
+#nx #nxFoot{position:fixed;z-index:5;display:flex;align-items:center;gap:6px;height:60px;padding:0 7px;bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px}
+#nx #nxPip2{width:44px;height:52px}#nx #nxPip2 img{filter:drop-shadow(0 0 7px #d9779f99)}
+#nx #nxFoot .tb{flex:1 1 0;min-width:0;height:48px;border-radius:13px;text-align:center;font-size:15px;line-height:1.12;font-weight:600;color:var(--mut9)}
+#nx #nxFoot .tb.on{background:var(--act9);color:#fff}
+/* the one card */
+#nx #nxPanel{position:fixed;z-index:4;height:var(--pan,300px);overflow:hidden auto;overscroll-behavior:contain;padding:10px 14px;scrollbar-width:thin;scrollbar-color:#d6c7a6 transparent}
+#nx #nxPanel h1{font-size:24px;padding:4px 0}
+#nx #nxPanel>:first-child{padding-right:48px}
+#nx #nxPanel>.seg9:first-child,#nx #nxPanel>.stick:first-child>.seg9{padding-right:2px;margin-right:52px}
+#nx #nxPanel>.stick:first-child{padding-right:0}
+#nx #nxShut{position:fixed;z-index:5;border-radius:12px}
+html.nxshut #nx #nxPanel,html.nxshut #nx #nxShut{display:none}
+#nx .seg9{display:flex;gap:4px;border:1px solid var(--brass);border-radius:14px;padding:3px;margin:0 0 8px;background:#fff}
+#nx .seg9 button{flex:1;min-width:0;min-height:40px;border-radius:10px;text-align:center;font-weight:600;font-size:16px;color:var(--mut9);white-space:nowrap}
+#nx .seg9 button.on{background:var(--act9);color:#fff}
+#nx .stick{position:sticky;top:-10px;z-index:2;background:#fffffffa;margin:-10px -2px 0;padding:10px 2px 6px}
+#nx .stick .find9{margin:0 0 8px}#nx .stick>.find9:first-child{margin-right:52px}
+#nx .stick .fd{border:1px solid var(--brass);border-radius:13px;padding:0 12px;height:44px;background:#fff}
+#nx .tabs9{display:flex;gap:8px}
+#nx .tabs9 button,#nx .kind9{flex:0 0 auto;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--brass);background:#fff;font-size:16px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#nx .kind9{flex:1 1 0;min-width:0;gap:5px}#nx .kind9>span{overflow:hidden;text-overflow:ellipsis}#nx .kind9>svg{flex:none}
+#nx .tabs9 button.on,#nx .kind9.on{background:var(--act9);border-color:var(--act9);color:#fff}
+#nx .sr9{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0!important}
+#nx .links9{display:flex;flex-wrap:wrap;gap:8px 22px;padding-top:10px}
+#nx .fx .grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 8px}
+#nx .fx .grp button{display:block;min-height:62px;padding:5px;border:1px solid var(--brass);border-radius:13px;background:#fff;text-align:center;font-size:15px;font-weight:600;line-height:1.15}
+#nx .fx .grp button.on{border:2px solid var(--act9);padding:4px}
+#nx .fx .grp em{display:block;margin:2px 0 0}
+#nx .sw9{display:block;height:20px;border-radius:8px;margin-bottom:4px;background:#f1ede7}
+#nx .s-drip{background:radial-gradient(circle at 30% 62%,#6b4028 4px,transparent 5px),radial-gradient(circle at 68% 74%,#6b4028 4px,transparent 5px),linear-gradient(#6b4028 46%,#f3d6dc 46%)}
+#nx .s-ombre{background:linear-gradient(#fff,#8f72c9)}
+#nx .s-marble{background:linear-gradient(115deg,#f4f1ee 35%,#a99cc0 38%,#f4f1ee 46%,#f4f1ee 63%,#c9a24e 66%,#f4f1ee 70%)}
+#nx .s-stencil{background:radial-gradient(circle,#0000 35%,#8f72c9 38%,#8f72c9 48%,#f4f1ee 52%) 0 0/15px 15px}
+#nx .s-gold{background:linear-gradient(130deg,#f4f1ee 20%,#d4a93c 38%,#f7e7ae 48%,#f4f1ee 58%,#c9a24e 78%,#f4f1ee 85%)}
+#nx .s-sketch{background:linear-gradient(160deg,#f4f1ee 45%,#241c2c 48%,#f4f1ee 52%)}
+#nx .s-pattern{background:repeating-linear-gradient(90deg,#f3d6dc 0 9px,#fff 9px 18px)}
+#nx .s-lace{background:radial-gradient(circle,#fff 40%,#cbbfe0 45%) 0 0/11px 11px}
+#nx .s-glitter{background:radial-gradient(#c9a24e 25%,#0000 28%) 0 0/9px 9px,#f7f3ec}
+#nx .s-fault{background:linear-gradient(#f4f1ee 30%,#d4a93c 31% 68%,#f4f1ee 69%)}
+#nx .s-geode{background:radial-gradient(ellipse at 60% 50%,#4b2a8a 10%,#8f72c9 30%,#d9c9f5 40%,#d4a93c 43%,#f4f1ee 46%)}
+#nx .s-wafer{background:repeating-linear-gradient(90deg,#c39a78 0 7px,#7a4a32 7px 8px)}
+#nx .s-cutout{background:radial-gradient(circle at 50% 50%,#8f72c9 0 11px,#f4f1ee 12px)}
+#nx .ctl{display:grid;gap:6px;padding:6px 2px 4px;border-top:1px solid var(--brass)}#nx .ctl>b{font-weight:600}#nx .ctl .sw{padding:3px}#nx .ctl .seg9{margin:0}
+#nx .angle9{display:flex;align-items:flex-end;gap:12px}#nx .angle9>div{flex:1;min-width:0}
+#nx .three9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#nx .three9 button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:6px 0;border:1px solid var(--brass);border-radius:13px;background:#fff;font-weight:600;font-size:16px;text-align:center}
 /* deep tools: the full panels, in the new colors */
 html.nx.nx.nx body aside.left{display:none!important}
 html.nx.nx.nx.nxdeep body aside.left{display:block!important;position:fixed!important;z-index:4;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important;overflow:hidden auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0 4px 20px!important;font-family:'Source Sans 3',sans-serif!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--pink:#6d4bb5;--accent:#6d4bb5;--line:#e9e5ee;--muted:#625c6b;--ink:#221d29;--soft:#f2effa;scrollbar-width:thin;scrollbar-color:#a79bc0 transparent}
@@ -110,50 +158,49 @@ html.nx.nx.nx body aside.left .pane :is(.textile,.libtile,.stcake){background:no
 html.nx.nx.nx body aside.left .pane .textile.on .tth{outline:2.5px solid #6d4bb5!important;outline-offset:2px}
 html.nx.nx.nx body aside.left .pane :is(.textiles,.libgrid,.lib){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html.nx.nx.nx body .toast{background:#6d4bb5!important;color:#fff!important;border-radius:6px!important;font:500 16px/1.35 'Source Sans 3',sans-serif!important}
-html.nx.nx.nx body .dcb-lookbar{bottom:auto!important;top:4px!important;border-color:#cfc8da!important;border-radius:6px!important;background:#ffffff!important;font:600 15px/1.25 'Source Sans 3',sans-serif!important;box-shadow:none!important}
+html.nx.nx.nx body .dcb-lookbar{bottom:auto!important;top:4px!important;z-index:2;border-color:#cfc8da!important;border-radius:6px!important;background:#ffffff!important;font:600 15px/1.25 'Source Sans 3',sans-serif!important;box-shadow:none!important}
+html.nx.nxpc.nx.nx body .dcb-lookbar{top:76px!important}
 html.nx.nx.nx body .dcb-lookbar a{background:#6d4bb5!important;border-radius:6px!important}
 html.nx.nx.nx body .tourring{border-color:#6d4bb5!important}
 /* full screen: only the cake and a way back */
 #nx #nxFullX{display:none;position:fixed;z-index:8;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
 html.nxfull #nx #nxFullX{display:inline-grid}
 #nx #nxFullN{display:none;z-index:8}html.nxfull #nx #nxFullN{display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);width:min(92vw,1120px);margin:0;text-align:center;font-size:12.5px;line-height:1.4;color:#4b4453;pointer-events:none}
-html.nxfull #nx>*:not(#nxFullX):not(#nxFullN),html.nx.nx.nx.nxfull body aside.left,html.nxfull body .refcard{display:none!important}
+html.nxfull #nx>*:not(#nxFullX):not(#nxFullN):not(#_),html.nxfull #nx #nxFullBtn,html.nx.nx.nx.nxfull body aside.left,html.nxfull body .refcard{display:none!important}
 html.nx.nxfull.nx.nx.nx.nx body main{inset:0!important}
 /* phone */
-html.nxph #nxTop{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0 20px}
-html.nxph #nx #nxName{font-size:20px;width:0;flex:1 1 0}
-html.nxph #nxTop .sp,html.nxph #nxSaved,html.nxph #nxRedo,html.nxph #nx #nxShow{display:none}
-html.nx.nxph.nx.nx body main{left:0!important;right:0!important;top:calc(56px + env(safe-area-inset-top))!important;bottom:calc(var(--foot,82px) + var(--pan,300px))!important}
-html.nxph #nxPanel{position:fixed;z-index:4;left:0;right:0;bottom:var(--foot,82px);height:var(--pan,300px);padding:4px 20px 6px;overflow:hidden auto;overscroll-behavior:contain}
-html.nxph #nxPanel h1{font-size:28px}html.nxph #nxPanel .lb b{font-size:19px}
+html.nx.nxph.nx.nx body main{left:0!important;right:0!important;top:calc(66px + env(safe-area-inset-top))!important;bottom:calc(var(--foot,60px) + var(--pan,300px) + 20px)!important}
+html.nxph #nx #nxPanel{left:8px;right:8px;bottom:calc(var(--foot,60px) + 16px + env(safe-area-inset-bottom))}
+html.nxph #nx #nxShut{right:16px;bottom:calc(var(--foot,60px) + var(--pan,300px) + env(safe-area-inset-bottom) - 37px)}
+html.nxph #nx #nxName{font-size:16px;width:100%;flex:1 1 0;padding:0 2px}
+html.nxph #nx #nxShow{font-size:15px;padding:0 10px}
+html.nxph #nxTop{left:6px;right:6px;gap:6px}html.nx.nxph #nxTop>.gl{gap:0;padding:4px 3px}
+html.nx.nxph[data-nxc="5"] #nx #nxFullBtn{top:calc(13px + env(safe-area-inset-top));right:11px;box-shadow:none;border:0;background:none}
+html.nx.nxph[data-nxc="5"] #nx #nxFullBtn{z-index:7}
+html.nxph #nxTop>.l{flex:1 1 0}
+html.nxph #nxSaved,html.nxph #nxRedo,html.nxph #nxLogo{display:none}
+html.nxph #nxPanel .lb b{font-size:19px}
 html.nxph #nxPanel .tl button,html.nxph #nxPanel .dc button,html.nxph #nxPanel .sh button{font-size:15px}
-html.nxph #nxPanel .dc .pic,html.nxph #nxPanel .dc .pic>*{width:62px!important;height:62px!important}
-html.nxph #nxFoot{box-sizing:border-box;height:calc(88px + env(safe-area-inset-bottom));padding:6px 20px env(safe-area-inset-bottom)}
-html.nxph #nxFoot .row{box-sizing:border-box;height:60px;padding:4px 0 6px;margin:0}
-html.nxph #nxCur{font-size:21px;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:46px}
-html.nxph #nxL,html.nxph #nxR,html.nxph #nxPip2{display:none}
-html.nx.nxph.nxdeep.nx.nx body aside.left{left:16px!important;right:16px!important;width:auto!important;top:auto!important;bottom:var(--foot,82px)!important;height:calc(var(--pan) - 48px)!important}
-/* the panel is only the title behind the full controls: one layer under them, or its white covers them */
-html.nxph.nxdeep #nxPanel{overflow:hidden;z-index:3}
-html.nx.nxph.nx.nx body .toast{top:auto!important;bottom:calc(var(--foot) + var(--pan) + 8px)!important;max-width:calc(100vw - 40px)!important}
+html.nxph #nxPanel .dc .pic,html.nxph #nxPanel .dc .pic>*{width:58px!important;height:58px!important}
+html.nxph #nxPanel .dc{gap:10px 6px}
+html.nxph #nxPanel .tl .ft{height:44px}
+html.nx.nxph.nxdeep.nx.nx body aside.left{left:18px!important;right:18px!important;width:auto!important;top:auto!important;bottom:calc(var(--foot,60px) + 20px)!important;height:calc(var(--pan) - 64px)!important}
+/* the card is only the title behind the full controls: one layer under them, or it covers them */
+html.nxph.nxdeep #nx #nxPanel{overflow:hidden;z-index:3}
+html.nx.nxph.nx.nx body .toast{top:auto!important;bottom:calc(var(--foot) + var(--pan) + 28px)!important;max-width:calc(100vw - 40px)!important}
 /* computer */
-html.nxpc #nxTop{height:92px;padding:0 56px;gap:4px}
-html.nxpc #nx #nxName{font-size:22px;width:270px}
-html.nxpc #nxTop #nxMenuBtn{margin-right:12px}html.nxpc #nxTop #nxPip{display:none}
-html.nx.nxpc.nx.nx body main{left:0!important;right:0!important;top:0!important;bottom:96px!important}
-html.nxpc #nxPanel{display:none}
-html.nxpc #nxL,html.nxpc #nxR{position:fixed;z-index:4;top:104px;max-height:calc(100vh - 104px - 118px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cfc8da transparent;padding:6px 5px 8px}
-html.nxpc #nxL{left:51px;width:calc(var(--lw) + 10px)}html.nxpc #nxR{right:51px;width:calc(var(--rw) + 10px)}
-html.nxpc #nxFoot{height:96px;padding:0 56px}
-html.nxpc #nxSteps{position:relative;height:50px;margin-top:8px}
-html.nxpc #nxSteps button{position:absolute;transform:translateX(-50%);font-size:18px;color:var(--mut9);white-space:nowrap;min-height:36px;padding:0 6px}
-html.nxpc #nxSteps .nx1{color:var(--link9);font-weight:600}html.nxpc #nxSteps .cu{color:var(--ink9);font-weight:700;font-size:21px}
-html.nxpc #nxPip2{position:fixed;right:52px;bottom:104px;z-index:5;width:52px;height:60px;display:grid;place-items:center}
+html.nx.nxpc.nx.nx body main{inset:0!important}
+html.nxpc #nxTop{left:20px;right:20px;top:14px}
+html.nxpc #nx #nxName{font-size:18px;width:220px;margin-left:8px}
+html.nxpc #nx #nxFullBtn{right:auto;left:20px;top:80px}
+html.nxpc #nx #nxPanel{right:20px;top:80px;width:var(--rw,340px)}
+html.nxpc #nx #nxShut{right:30px;top:89px}
+html.nxpc #nx #nxFoot{left:50%;right:auto;transform:translateX(-50%);width:min(620px,calc(100vw - 40px));bottom:18px}
 html.nxpc #nxTags{display:none}
-html.nx.nxpc.nxdeep.nx.nx body aside.left{right:44px!important;left:auto!important;width:calc(var(--rw) + 24px)!important;top:156px!important;bottom:176px!important}
-html.nx.nxpc.nx.nx body .toast{bottom:112px!important}
-@media (max-height:760px){html.nxpc #nx h1{font-size:32px}html.nxpc #nxL,html.nxpc #nxR{top:84px;max-height:calc(100vh - 84px - 112px)}}
-@media (max-width:1180px){html.nxpc #nxTop{padding:0 28px}html.nxpc #nxL{left:23px}html.nxpc #nxR{right:23px}html.nxpc #nxPip2{right:24px}html.nxpc #nx h1{font-size:30px}html.nx.nxpc.nxdeep.nx.nx body aside.left{right:18px!important}html.nxpc #nx #nxName{width:190px}}
+html.nx.nxpc.nxdeep.nx.nx body aside.left{right:24px!important;left:auto!important;width:calc(var(--rw) - 8px)!important;top:140px!important;height:calc(var(--pan) - 68px)!important;bottom:auto!important}
+html.nxpc.nxdeep #nx #nxPanel{z-index:3;overflow:hidden}
+html.nx.nxpc.nx.nx body .toast{bottom:92px!important}
+@media(max-width:1000px){html.nxpc #nxLogo{display:none}html.nxpc #nx #nxName{width:150px}}
 /* the site's own styles color every slider and small button pink; keep these plain */
 html.nx #nx button.lk.lk{color:var(--link9)}
 html.nx.nx body #nx .sl input[type=range]{background:linear-gradient(var(--act9),var(--act9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#cfc8da,#cfc8da) 0 50%/100% 2px no-repeat!important;height:32px!important;border:0!important;box-shadow:none!important;accent-color:var(--act9)}
@@ -185,18 +232,6 @@ html.nx.nx.nx body aside.left #p-decor .libbar input[type=search]:not(#_){height
 /* one look with the new website: hairlines, sample pictures in plain icing instead of pink, and the site's name on computers */
 #nx .tl button img{filter:grayscale(1) sepia(.14) brightness(.9) contrast(1.22)}
 #nx .dc button>span:last-child{text-wrap:balance}
-html.nxph #nxPanel .tl .ft{height:44px}
-#nxLogo{font:500 23px 'Playfair Display',Georgia,serif;letter-spacing:-.01em;color:var(--ink9);text-decoration:none;white-space:nowrap}
-html.nxph #nxLogo{display:none}
-html.nxph #nx #nxName{font-size:17.5px}
-html.nxph #nxTop{border-bottom:1px solid var(--line9);background:#ffffff}
-html.nxph #nxPanel{background:#ffffff;border-top:1px solid var(--line9);padding-top:8px}
-html.nxph #nxFoot{background:#ffffff}
-html.nxph #nxPanel.nxmore{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),#0000);mask-image:linear-gradient(#000 calc(100% - 34px),#0000)}
-html.nxpc #nxTop{height:76px;border-bottom:1px solid var(--line9);background:#ffffff;gap:6px}
-html.nxpc #nx #nxName{font-size:18px;font-weight:600;margin-left:26px;padding-left:26px;border-left:1px solid var(--line9);border-radius:0;height:30px}
-html.nxpc #nxR{background:none}
-@media(max-width:1000px){html.nxpc #nxLogo{font-size:19px}html.nxpc #nx #nxName{margin-left:14px;padding-left:14px;width:150px}}
 /* pop-up windows (Themes, Cake Box, Summary and the rest) in the same look */
 html.nx.nx body .modal{font-family:'Source Sans 3',system-ui,sans-serif;color:#221d29;--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--pink:#6d4bb5;--accent:#6d4bb5}
 html.nx.nx.nx body .modal :is(button,input,select,textarea,p,label,summary,small,a,.btn,.hint):not(.ico,svg *,#_){font-family:'Source Sans 3',system-ui,sans-serif!important}
@@ -213,7 +248,7 @@ html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range
 #nx .fx .grp h2{padding-top:12px}
 /* Piper's double-check card: under the top bar, over the middle, never cut off */
 /* off the cake: by Piper in the lower right on a computer, one slim line at the top of a phone */
-html.nx .piperbz{left:auto;right:72px;top:auto;bottom:125px;transform:none;white-space:nowrap;max-width:calc(100% - 24px)}
+html.nx .piperbz{left:20px;right:auto;top:auto;bottom:92px;transform:none;white-space:nowrap;max-width:calc(100% - 24px)}
 html.nx .piperbz .pbzt,html.nx .piperbz .aiload,html.nx .piperbz .aiload *{font-size:15px;line-height:1.35}
-html.nx.nxph .piperbz{left:50%;right:auto;top:6px;bottom:auto;transform:translateX(-50%);padding:4px 14px}html.nx.nxph .piperbz .ailt{display:none}
+html.nx.nxph .piperbz{left:50%;right:auto;top:70px;bottom:auto;transform:translateX(-50%);padding:4px 14px}html.nx.nxph .piperbz .ailt{display:none}
 html.nx.nxfull:not(.nxph) .piperbz{bottom:24px;right:24px}

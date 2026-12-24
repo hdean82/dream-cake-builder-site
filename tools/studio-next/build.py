@@ -40,11 +40,11 @@ sw("function finishGroup()",bridge+"function finishGroup()")
 # the tour points at the new screens
 a=s.index("  ['.tab[data-tab=\"start\"]|.startbar'"); b=s.index(" ];\n let i=0;const ring",a)
 old=s[a:b]
-new="""  ['#nxPanel|#nxL','Pick a Starting Point','Start with the blank cake, a finished theme, one of your saved cakes, or a photo. Piper, our AI helper, builds a start from the photo.',()=>window.__nxGo(0,'start')],
-  ['#nxFoot','Six Steps, Any Order','Size, Frosting, Piping, Decorations, Writing, Show. The bar tells you where you are and what comes next. Tap a step name to jump.',()=>window.__nxGo(1)],
+new="""  ['#nxPanel','Pick a Starting Point','Start with the blank cake, a finished theme, one of your saved cakes, or a photo. Piper, our AI helper, builds a start from the photo.',()=>window.__nxGo(0,'start')],
+  ['#nxFoot','Four Tabs, Any Order','Tiers, Frosting and Effects, Piping, Decorations and Writing. Tap one to open its tools. Close them with the X to see just the cake.',()=>window.__nxGo(1)],
   ['#view|main','Tap the Cake','Tap a tier, a border or a decoration and its tool opens. Drag to turn the cake, pinch or scroll to zoom. Drag a picked piece to move it.',()=>window.__nxGo(3)],
   ['#nxMenuBtn','Everything Else','Save, Cake Box, photos, views, layers and help are in this menu. Type what you need to find any tool.'],
-  ['#nxNext|#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the proof. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
+  ['#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the proof. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
 """
 s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:]
 sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None

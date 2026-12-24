@@ -2,8 +2,8 @@
 
 For the next Studio chat. Read the Studio line in CLAUDE.md first, then this. Job 2 and part of job 6 are done (see each).
 
-## START HERE (Dec 24): DECLUTTER the Decor and Effects screens
-Ask the owner what bothers them there first, then show a picture of the idea before building. After it: LEAVES (job 4 below). On hold: the tap-to-upload topper and frame slot, and the Gemini split. Split and half-and-half cakes come last.
+## START HERE (Dec 24): the new screens are LIVE, ask what to change
+Decluttering is DONE (history.md, PORCELAIN AND BRASS). Step two needs a picture and a yes: see-through inspiration photo, Servings and Quote card, sketch replay. Then LEAVES (job 4 below). On hold: the tap-to-upload topper and frame slot, and the Gemini split. Split and half-and-half cakes come last.
 The six fixes from the outside review are DONE and LIVE (history.md, SIX FIXES). The rest of that review: leave alone (owner).
 
 ## Where this comes from
