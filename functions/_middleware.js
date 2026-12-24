@@ -245,6 +245,15 @@ async function ownAccount(token) {
   const u = r && r.ok ? await r.json().catch(() => null) : null;
   return !!(u && u.email_confirmed_at && /@dreamcakebuilder\.com$/i.test(u.email || ''));
 }
+// VIEW-ONLY STUDIO LINK for a reviewer (owner, Dec 24: access for Gemini). /studio?guest=CODE opens the Studio and nothing else;
+// signed out there, so it is look-only. This repo is public, so only the code's fingerprint is here. Ends by itself on the date.
+// To end it sooner: const GUEST = null.
+const GUEST = { print: '334b1c88760ed6f87af163bbe49c65192bce05bd249a90c0653658b680718337', until: Date.parse('2027-01-08T06:00:00Z') };
+async function guestView(request, url) {
+  const code = url.searchParams.get('guest');
+  if (!GUEST || !code || !['GET', 'HEAD'].includes(request.method) || !/^\/studio(\.html)?\/?$/i.test(url.pathname) || Date.now() > GUEST.until) return false;
+  return same(await sha256('dcb-guest|' + code), GUEST.print);
+}
 // On an artist's own web address only these paths are handled here; the rest are plain files, as before.
 const ARTIST_PATHS = new Set(["/", "/.gitignore", "/AGENTS.md", "/CLAUDE.md", "/README.md", "/about", "/about-heather", "/about-heather.html", "/about.html", "/app-version", "/apple-touch-icon.png", "/beta-admin", "/beta-admin.html", "/beta-admin/", "/cake-guides", "/cake-guides.html", "/cake-pops", "/cake-pops.html", "/calendar", "/calendar.html", "/contact", "/contact.html", "/cookies", "/cookies.html", "/cupcakes", "/cupcakes.html", "/faq", "/faq.html", "/favicon.ico", "/favicon.png", "/flavor-shop", "/flavor-shop.html", "/flavors", "/flavors.html", "/gallery", "/gallery.html", "/index", "/index.html", "/links", "/links.html", "/lollipops", "/lollipops.html", "/menu", "/menu.html", "/misc-designs", "/misc-designs.html", "/order", "/order.html", "/party-cakes", "/party-cakes.html", "/portfolio", "/portfolio.html", "/pretzels", "/pretzels.html", "/pricing", "/pricing.html", "/pricing/", "/privacy-policy", "/privacy-policy.html", "/quote", "/quote.html", "/request", "/request.html", "/reviews", "/reviews.html", "/rice-krispie-treats", "/rice-krispie-treats.html", "/robots.txt", "/sculpted-cakes", "/sculpted-cakes.html", "/share-img", "/share.jpg", "/shop", "/shop.html", "/shop/", "/site", "/site-icon", "/site.html", "/site.webmanifest", "/sitemap.xml", "/sweet-words", "/sweet-words.html", "/team", "/team/", "/team/auth", "/team/out", "/wedding-cakes", "/wedding-cakes.html"]);
 const artistPath = p => ARTIST_PATHS.has(p) || ["/tools/", "/scripts/", "/.github/", "/.claude/", "/s/"].some(x => p.startsWith(x));
@@ -268,6 +277,12 @@ export async function onRequest({ request, next, env }) {
 
   // Build files (scripts, tools, workflows) live in the repo but are not part of the website.
   if (/^\/(tools|scripts|\.github)(\/|$)/i.test(path) || /^\/(README\.md|CLAUDE\.md|AGENTS\.md|\.gitignore)$/i.test(path) || /^\/\.claude(\/|$)/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
+
+  if (await guestView(request, url)) {
+    const res = await next(), out = new Response(res.body, res);
+    for (const [k, v] of [['Cache-Control', 'private, no-store'], ['X-Robots-Tag', 'noindex, nofollow'], ['Referrer-Policy', 'no-referrer']]) out.headers.set(k, v);
+    return out;
+  }
 
   if (await closedTo(request, env, url)) {
     if (path !== '/') return go('/', ...clear, 'dcb_beta=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax', 'dcb_beta_ui=; Path=/; Max-Age=0; Secure; SameSite=Lax');
