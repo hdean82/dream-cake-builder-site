@@ -3671,6 +3671,14 @@ function aiAdds(fx,d,round,rm){const spec=(AI_LAST||{}).spec||{},inv=Array.isArr
  // A swap that did not work out keeps the piece that was there.
  if(rm)for(let i=rm.length-1;i>=0;i--){const N=rm[i][1].iv==null?[]:aiNums(rm[i][1].iv);if(N.length&&L.some(cu=>cu.n!=null&&aiNums(cu.n).some(k=>N.includes(k)))&&!N.some(k=>put.has(k)||full(k))){rm.splice(i,1);n--}}
  return n}
+
+// ---- The new screens' patisserie rig (owner, Dec 24): champagne key from the top front right, lavender rim behind, warm bounce fill, and the studio dome (ENV) for reflections in metal. Only on the everyday lights (Neutral and Soft Daylight). K lifts her three strengths together: as written they left white buttercream gray. A new cake opens with her balance; the light sliders still move them.
+function sunLook(){const sc=design.scene,st=sc.strength/100,K=2.1;
+ key.color.set('#fff6e8');key.position.set(14,19,13);key.intensity=1.4*K*lerp(.6,1.3,st)/1.3;
+ rim.color.set('#ede8ff');rim.position.set(-5,13,-16);rim.intensity=.75*K;
+ fillL.color.set('#f5efe6');fillL.position.set(-13,5,11);fillL.intensity=.55*K;
+ amb.intensity=0;sky.intensity=0;S.environmentIntensity=.42;
+ R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05*lerp(.7,1.2,sc.bright/100)/lerp(.7,1.2,.81)}
 // ---- Nothing is cut off without a word (owner, Dec 24). Every list Piper sends goes through here. The limits only guard a phone against a runaway answer,
 // and whatever still does not fit is named: on the review, in the last message and in the cake's notes. Test: keep.js.
 const AI_KINDS=60,AI_OWN=40,AI_LOAD=2700;let AI_CUT=[],AI_PARTS=0,AI_THINGS=new Map();
@@ -6156,8 +6164,6 @@ const msgWhere=D=>D.message.place==='top'?'on top of the cake':'on tier '+tierNo
 
 // ---------------------------------------------------------------- Scene / lighting
 const lerp=(a,b,t)=>a+(b-a)*t;
-// The new Studio screens' sunlit patisserie (owner, Dec 24): warm sun from the upper right, soft alabaster and lavender fill. Only on the everyday lights (Neutral and Soft Daylight); the other presets stay as they are.
-function sunLook(){key.color.set('#fff5e4');key.position.x=Math.abs(key.position.x);key.intensity*=1.04;fillL.color.set('#eae4f5');fillL.position.set(-10,8,-8);fillL.intensity*=1.1;rim.color.set('#eae4f5');sky.intensity=.34;amb.intensity*=.4;S.environmentIntensity*=.84;R.toneMappingExposure*=.95}
 function applyScene(){if(typeof invalidate==='function')invalidate(1500);const sc=design.scene,p=PRESETS[sc.preset]||PRESETS.soft,st=sc.strength/100;WARM.value=sc.preset==='neutral'?0:.135;
  makeBackground();
  key.color.set(p.key);key.position.set(...p.pos);key.intensity=p.k*lerp(.6,1.3,st);fillL.color.set(p.fill);fillL.intensity=p.f*lerp(2,.45,st);amb.intensity=lerp(.22,.04,st);S.environmentIntensity=lerp(.78,.45,st);

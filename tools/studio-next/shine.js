@@ -87,3 +87,11 @@ function aiAdds(fx,d,round,rm){const spec=(AI_LAST||{}).spec||{},inv=Array.isArr
  // A swap that did not work out keeps the piece that was there.
  if(rm)for(let i=rm.length-1;i>=0;i--){const N=rm[i][1].iv==null?[]:aiNums(rm[i][1].iv);if(N.length&&L.some(cu=>cu.n!=null&&aiNums(cu.n).some(k=>N.includes(k)))&&!N.some(k=>put.has(k)||full(k))){rm.splice(i,1);n--}}
  return n}
+
+// ---- The new screens' patisserie rig (owner, Dec 24): champagne key from the top front right, lavender rim behind, warm bounce fill, and the studio dome (ENV) for reflections in metal. Only on the everyday lights (Neutral and Soft Daylight). K lifts her three strengths together: as written they left white buttercream gray. A new cake opens with her balance; the light sliders still move them.
+function sunLook(){const sc=design.scene,st=sc.strength/100,K=2.1;
+ key.color.set('#fff6e8');key.position.set(14,19,13);key.intensity=1.4*K*lerp(.6,1.3,st)/1.3;
+ rim.color.set('#ede8ff');rim.position.set(-5,13,-16);rim.intensity=.75*K;
+ fillL.color.set('#f5efe6');fillL.position.set(-13,5,11);fillL.intensity=.55*K;
+ amb.intensity=0;sky.intensity=0;S.environmentIntensity=.42;
+ R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05*lerp(.7,1.2,sc.bright/100)/lerp(.7,1.2,.81)}
