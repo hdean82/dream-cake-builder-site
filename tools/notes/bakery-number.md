@@ -52,7 +52,7 @@ Owner approved the drawings and rules Dec 23. Drawings: `tools/sim/texts/number-
   7. If it is Dream's fault: no Pay button. The page says This One Is on Us, nothing to fix or pay. If both were wrong, Dream pays that try.
   8. One no about Dream's words stops every new sign-up before anyone pays, and the owner gets an alert. It opens again when the words are fixed.
   9. Before a free try, their own information is checked too, so Dream does not pay twice. Every $15 Dream pays is written down.
-  Not decided: does the $9 a month pause while Dream fixes its own mistake.
+  10. The $9 a month pauses while Dream fixes its own mistake (owner yes, Dec 24). It starts again when Dream sends the sign-up back in, and the days they lost are added to their paid month. The page says so.
 - DREAM ALREADY HAS A TWILIO ACCOUNT (emails go to the support inbox): one toll-free number, approved Dec 13 for sign-in codes only, not in use (history.md, "Decided Dec 13"). So the owner can log in and open a ticket at help.twilio.com. Not known: whose legal name that account is in; it must match the EIN letter. The owner confirmed Dec 23 that the person named on the letter is the legal owner of Dream.
 - DECLINED AND SENT AGAIN (owner yes, Dec 23; changed Dec 24, see WHO PAYS THE $15): the artist pays each try, $15 now, and sees the price first. Column retry_cents; the database refuses a resend unless the price shown matches. It is on One Thing to Fix and in the small print on Check and Pay. The $15 waits on Twilio saying exactly which fees repeat.
 - Under Your Cell Number, sole owners only (they get the YES text): app numbers like Google Voice won't work (owner yes, Dec 23).
