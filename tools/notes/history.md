@@ -1,6 +1,8 @@
 # History: Finished Work and Old Handoffs
 
 Moved out of CLAUDE.md on Dec 22, 2026, word for word, newest first. This file is big on purpose: search it for a feature name, never read it whole.
+
+- HANDOFF (Dec 24, PEARL AND TITANIUM, LIVE; her request). Done: tools/studio-next/shine.js (titanium fluted stand, cool pearl lights), skin.js (stand replaces the turntable, cards stop at 40%, Apply to All Tiers for frosting and piping), skin.css (Pearl Mist backdrop, clear glass, no inner boxes, prism Ask Piper), build.py (camera fits the stand). Current state: no database change; the stand is scenery, saved cakes and boards unchanged; hidden with a cake stand or table. Next: her iPhone look. Checked: 390 and 1280 pictures, customer screens, no console errors; full Studio set NOT run. Not checked: real iPhone, Safari.
 Older entries can be out of date. Where two disagree, the newer one wins, and CLAUDE.md wins over both.
 Add newly finished Handoff entries right under this line.
 - STUDIO, PATISSERIE LIGHTS AND PHONE OPENING (Dec 24, LIVE; her two specs). sunLook() moved from studio-old into tools/studio-next/shine.js: key #FFF6E8, rim #EDE8FF, fill #F5EFE6 in her balance 1.4/.75/.55, all x2.1 (as written, white frosting went gray), reflections .42, exposure 1.05, Neutral and Soft only. Phones open with the card tucked (skin.js peeked, shut, tuck; --sheet keeps the card height so it slides); Tiers is no longer held to 238px; Piper orb is now .gem; backdrop is her alabaster ellipse, the counter line is gone.

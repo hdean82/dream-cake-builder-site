@@ -871,3 +871,19 @@ html.nxph #nx #nxPanel .shd{min-height:30px;padding-right:0}
 /* Ask Piper: a clear glass lens with a prism rim */
 html.nx.nx #nx #nxFoot #nxPip2 .gem{border:1.5px solid transparent;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98) 0%,rgba(236,240,255,.55) 46%,rgba(196,208,255,.45) 100%) padding-box,conic-gradient(from 210deg,#a8ecff,#cbb8ff,#ffc4e6,#ffe9b8,#bdf5d8,#a8ecff) border-box;box-shadow:inset 0 1px 2px #fff,0 3px 10px rgba(70,84,150,.22)}
 html.nx.nx #nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:none}
+
+/* Phone: clearer refracting glass on the top bar, card and dock (owner, Dec 24) */
+html.nx.nxph #nx #nxTop,
+html.nx.nxph #nx #nxPanel,
+html.nx.nxph #nx #nxFoot {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.44) 0%, rgba(242, 245, 252, 0.26) 100%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+  backdrop-filter: blur(26px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+}
+/* a tighter card; the views with a pinned header keep their top room */
+html.nx.nxph #nx #nxPanel:not(.nxdeep) { padding-left: 16px; padding-right: 16px; padding-bottom: 14px; }
+html.nx.nxph:not(.nxdeep) #nx #nxPanel:not(:is([data-v="1"],[data-v="2"],[data-v="3"],[data-v="all"],[data-v="fx"])) { padding-top: 12px; }
+html.nx.nxph:not(.nxdeep) #nx #nxPanel .stick { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+/* the tier name's Copy and Remove stay clear of the close button */
+html.nx.nxph #nx #nxPanel > .hd:first-child > .r { padding-right: 44px; }
