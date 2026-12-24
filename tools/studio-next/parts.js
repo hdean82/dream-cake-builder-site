@@ -88,7 +88,7 @@ function capBand(c){const{R_at,add,mat,Rr,s,A0,AS,yTop}=c,ht=.8*s,rAt=(a,v)=>R_a
 // Words cut from fondant: up to four lines, any lettering, flat to chunky, with an outline layer behind, bent into an arch or laid along the edge of the board.
 const WORD_THICK={flat:'Flat',raised:'Raised',chunky:'Chunky'},WORD_CUT={flat:{depth:.012,bevelEnabled:true,bevelThickness:.014,bevelSize:.006,bevelSegments:2,curveSegments:8},chunky:{depth:.16,bevelEnabled:true,bevelThickness:.07,bevelSize:.03,bevelSegments:5,curveSegments:8}};
 function wordParts(q,c,mode,dc){dc=dc||{};const MF=MSG_FONTS[dc.font]||MSG_FONTS.baloo,ff={css:MF.css,w:MF.w||''};fontWait((ff.w?ff.w+' ':'')+'80px '+MF.css);
- const L=String(dc.text??'ABC').slice(0,40).split('|').map(x=>x.trim()).filter(Boolean).slice(0,4);if(!L.length)return[];
+ const L=String(dc.text??'ABC').slice(0,80).split('|').map(x=>x.trim()).filter(Boolean).slice(0,6);if(!L.length)return[];
  const cut=WORD_CUT[dc.thick]||(dc.puff?{depth:.05,bevelEnabled:true,bevelThickness:.065,bevelSize:.034,bevelSegments:5,curveSegments:8}:{depth:.07,bevelEnabled:true,bevelThickness:.02,bevelSize:.015,bevelSegments:2,curveSegments:6}),front=[],back=[];
  L.forEach((t,i)=>{const sh=NUM_FONT.generateShapes(t,.9,ff);if(!sh.length)return;const g=new T.ExtrudeGeometry(sh,cut);g.computeBoundingBox();const b=g.boundingBox,x=-(b.min.x+b.max.x)/2,y=L.length>1?((L.length-1)/2-i)*(dc.outline?1.24:1.14):0;g.translate(x,y,dc.outline?.045:0);front.push(g);
   if(dc.outline){const o=new T.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:true,bevelThickness:.02,bevelSize:.085,bevelSegments:2,curveSegments:8});o.translate(x,y,0);back.push(o)}});

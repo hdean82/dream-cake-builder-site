@@ -50,17 +50,17 @@ s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:
 sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
 if 'Source+Sans+3' not in s: s=s.replace("</head>","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n</head>",1)
 assert 'Source+Sans+3' in s
-# Piper's own pieces go through aiCustom (piper.js): up to 8 on a tier, 12 on a cake, and big ones such as a blanket or sleep mask
+# Piper's own pieces go through aiCustom (piper.js): up to 40 on a cake (keep.js), and big ones such as a blanket or sleep mask
 a0="  (Array.isArray(t.custom)?t.custom:[]).slice(0,3).forEach(cu=>{const R=aiRecipe(cu);"
 i0=s.index(a0);i1=s.index("AI_NUM(cu.count,1,8,1),ex))});\n",i0)+len("AI_NUM(cu.count,1,8,1),ex))});\n");assert s.count(a0)==1 and i1-i0<2500,i1-i0
-s=s[:i0]+"  (Array.isArray(t.custom)?t.custom:[]).slice(0,8).forEach(cu=>aiCustom(cu,o));aiShiny(o,String((j.look||[])[i]||''));\n"+s[i1:]
+s=s[:i0]+"  aiOwn(t,o);aiShiny(o,String((j.look||[])[i]||''));\n"+s[i1:]
 # marbled fondant on Piper's own pieces: a part may carry "marble", its second color
 sw("finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',w:N(","finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',...(/^#?[0-9a-f]{6}$/i.test(String(p.marble||''))&&p.finish!=='metal'?{marble:'#'+String(p.marble).replace('#','').toLowerCase()}:{}),w:N(")
 sw("const k=p.color+'|'+p.finish;if(!by.has(k))","const k=p.color+'|'+p.finish+'|'+(p.marble||'');if(!by.has(k))")
 sw(".map(({p,g})=>[dmat(p.color,p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6}),mg(g)])",".map(({p,g})=>{const o=p.finish==='metal'?{r:.28,metal:.85,cc:.5}:p.finish==='shiny'?{r:.2,cc:.8}:{r:.6};return p.marble?[aiMarbMat(p,o),aiMarbUV(mg(g),dc)]:[dmat(p.color,o),mg(g)]})")
 # Piper's exact spots, figures that face the front, and a whole-cake picture for her double-check (piper.js)
 # new building blocks: soft panels, pleated fringe, raised patterns, gold balls, board trim, whole-pillow tiers
-sw("const PIPER_SHAPES=['sphere',",rd(HERE/'parts.js')+rd(HERE/'pieces.js')+rd(HERE/'more.js')+rd(HERE/'figures.js')+rd(HERE/'shine.js')+"const PIPER_SHAPES=['panel','bow','sphere',")
+sw("const PIPER_SHAPES=['sphere',",rd(HERE/'parts.js')+rd(HERE/'pieces.js')+rd(HERE/'more.js')+rd(HERE/'figures.js')+rd(HERE/'shine.js')+rd(HERE/'keep.js')+"const PIPER_SHAPES=['panel','bow','sphere',")
 sw("grass:'Piped Grass'};","grass:'Piped Grass',fringe:'Pleated Fringe',cap:'Smooth Fondant Cap',jflowers:'Jeweled Flower Trim',droplace:'Long-Drop Lace'};")
 sw("const BORDER_ICONS={","const BORDER_ICONS={droplace:ic('<path d=\"M2 4h44\"/>'+[4,16,28,40].map(x=>'<path d=\"M'+x+' 5v9\"/><ellipse cx=\"'+x+'\" cy=\"17\" rx=\"2.2\" ry=\"4.5\"/>').join('')+[10,22,34].map(x=>'<path d=\"M'+(x-4)+' 5a4 5 0 0 0 8 0\"/>').join('')),jflowers:ic('<g>'+[8,24,40].map(x=>[0,1,2,3,4,5].map(k=>'<circle cx=\"'+(x+4.6*Math.cos(k*Math.PI/3)).toFixed(1)+'\" cy=\"'+(12+4.6*Math.sin(k*Math.PI/3)).toFixed(1)+'\" r=\"2.2\"/>').join('')+'<circle cx=\"'+x+'\" cy=\"12\" r=\"2.6\"/>').join('')+'</g>'),cap:ic('<path d=\"M4 5h40v9q-5 4-10 1t-10 1-10-1-10 1z\"/>'),fringe:ic('<path d=\"M4 6h40M7 6v12M12 6v12M17 6v12M22 6v12M27 6v12M32 6v12M37 6v12M42 6v12\"/>'),")
 sw("   else if(type==='grass')grassRing(","   else if(type==='cap'){if(top)capBand({R_at,add,mat,Rr,s,yTop:y+h,A0:0,AS:2*PI})}\n   else if(type==='fringe')fringeRing({R_at,add,mat,Rr,yy,s,top,yTop:y+h,A0:AR?PI/2+(AR.center||0)*PI/180-AR.span*PI/360:0,AS:AR?AR.span*PI/180:2*PI});\n   else if(type==='jflowers')jewelRing({R_at,add,color:(top?t.topColor:t.bottomColor)||t.pipe||'#d4ae5a',yy:top?yy:y,s,top,yTop:y+h,inArc});\n   else if(type==='droplace')dropLace({R_at,add,color:(top?t.topColor:t.bottomColor)||t.pipe||'#d4ae5a',s,top,y0:y,yTop:y+h,both:t.top==='droplace'&&t.bottom==='droplace',inArc});\n   else if(type==='grass')grassRing(")
@@ -79,7 +79,7 @@ sw("if(t.prof)P.push({half:'Dome',pillow:'Pillow Sides',bucket:'Bucket Shape',ro
 sw("const by=new Map();for(const p of R.parts){const k=p.color","const by=new Map(),panels=R.parts.filter(p=>p.shape==='panel'||p.shape==='bow').flatMap(p=>{try{return p.shape==='bow'?ppBow(p,dc):ppPanel(p)}catch(e){console.error(e);return[]}});for(const p of R.parts){if(p.shape==='panel'||p.shape==='bow')continue;const k=p.color")
 sw("// A piece pressed on the side wall is a flat fondant cut-out","out.push(...panels);if(R.lean||R.turn)aiLean(R,out);\n // A piece pressed on the side wall is a flat fondant cut-out")
 sw("if(dc&&dc.layout==='band'&&out.length){const bb","if(dc&&dc.layout==='band'&&out.length&&!R.big){const bb")
-sw("for(const p of raw.parts.slice(0,16)){","const big=!!raw.big||raw.parts.some(p=>p&&p.shape==='panel'),M=big?10:4,XZ=big?6:3;for(const p of raw.parts.slice(0,big?28:16)){")
+sw("for(const p of raw.parts.slice(0,16)){","const big=!!raw.big||raw.parts.some(p=>p&&p.shape==='panel'),M=big?10:4,XZ=big?6:3;for(const p of raw.parts.slice(0,60)){")
 sw("w:N(p.w,.05,4,.5),h:N(p.h,.05,4,.5),d:N(p.d,.05,4,N(p.w,.05,4,.5)),x:N(p.x,-3,3,0),y:N(p.y,0,5,.25),z:N(p.z,-3,3,0),","w:N(p.w,.05,M,.5),h:N(p.h,.05,M,.5),d:N(p.d,.05,M,N(p.w,.05,M,.5)),x:N(p.x,-XZ,XZ,0),y:N(p.y,0,big?9:5,.25),z:N(p.z,-XZ,XZ,0),")
 sw("const L=parts[parts.length-1];if(p.shape==='ribbon'","const L=parts[parts.length-1];if(p.shape==='panel')aiPanel(p,L);if(p.shape==='ribbon'")
 sw(".map(a=>[N(a[0],-4,4,0),N(a[1],0,5,0),N(a[2],-4,4,0)])",".map(a=>[N(a[0],-XZ-1,XZ+1,0),N(a[1],0,big?9:5,0),N(a[2],-XZ-1,XZ+1,0)])")
@@ -104,7 +104,7 @@ sw("make:(q,c)=>animalParts(k,c||col)","make:(q,c,mode,dc)=>animalParts(k,c||col
 sw("SUIT=c,NV='#2f3f6b',OR='#e8762c'","SUIT=c,NV='#2f3f6b',OR=TR||'#e8762c'")
 sw("kind==='astro'){","kind==='astro'&&PV){const S=c,W=TR||c,yH=1.06,R=0.23;sph(S,R,0,yH,0);{const r=new T.TorusGeometry(R*.76,.028,12,40);r.translate(0,yH,R*.6);put(S,r)}sph(PV,R*.8,0,yH,R*.34,1,1,1);for(const s of[-1,1]){sph(S,.06,s*R,yH,0,.55,1,1);sph(S,0.0792,s*0.1476,0.7305,0,1,.95,.95);sph(S,0.066,s*0.2016,0.5705,.03,.95,2,1);sph(W,0.05676,s*0.216,0.3905,.06,1,1.15,1);sph(S,0.094,s*0.092,0.254,0,.98,2,1);sph(W,.088,s*0.1,.06,.045,1,.68,1.45)}{const r=new T.TorusGeometry(0.115,.034,12,32);r.rotateX(PI/2);r.translate(0,0.8346,0);put(S,r)}sph(S,0.18,0,0.6,0,1,1.45,0.82);HY=yH;HR=R}\n else if(kind==='astro'){")
 # words: more letters, more lines, every lettering, an outline, a curve, and lying on the board along its edge
-sw("sp:3.8,side:'face',sink:0,embed:-.01,roll:0,faceFront:true,nameText:'Letters or a name (up to 16)',textDef:'ABC',textMax:16,fontPick:true,fontDef:'baloo',make:sideLetterParts}","sp:3.8,side:'face',sink:0,embed:-.01,roll:0,spin:0,tilt:[0,0],faceFront:true,nameText:'Your words (up to 40 letters)',textDef:'ABC',textMax:40,fontPick:true,fontDef:'baloo',make:wordParts}")
+sw("sp:3.8,side:'face',sink:0,embed:-.01,roll:0,faceFront:true,nameText:'Letters or a name (up to 16)',textDef:'ABC',textMax:16,fontPick:true,fontDef:'baloo',make:sideLetterParts}","sp:3.8,side:'face',sink:0,embed:-.01,roll:0,spin:0,tilt:[0,0],faceFront:true,nameText:'Your words (up to 80 letters)',textDef:'ABC',textMax:80,fontPick:true,fontDef:'baloo',make:wordParts}")
 sw("const SS=S*(aj?.s||1),FC=dc.face","const SS=S*(aj?.s||1),WB=!side&&dc.type==='sideletters'&&(dc.where==='board'||aj?.at?.m==='b'),FC=WB&&dc.curve==null&&design.boardShape!=='square'?null:dc.face")
 sw("parts=trimStem(def.make(q,c,side?'side':'top',dc),dc,def);","parts=trimStem(def.make(q,c,side?'side':'top',WB&&design.boardShape!=='square'?{...dc,_d:d/SS}:dc),dc,def);")
 sw("    if(dc.type==='sideletters')posSlider(b,'Turn letters',","    if(dc.type==='sideletters'){b.appendChild(el('<p class=\"hint\">Type | to start a new line, like Happy|Birthday.</p>'));label(b,'Thickness');b.appendChild(seg(WORD_THICK,dc.thick||'raised',v=>set('thick',v)));b.appendChild(toggle('Shiny metal',!!dc.metal,v=>set('metal',v)));b.appendChild(toggle('Outline behind the letters',!!dc.outline,v=>set('outline',v?'#fbf7f1':null)));if(dc.outline)b.appendChild(swatches(['#fbf7f1','#2f2a2c','#d4ae5a','#b3122d','#f29bb4','#3f6fb0','#f2c230','#5f9e45'],dc.outline,v=>set('outline',v)));b.appendChild(toggle('Lay it on the board',dc.where==='board',v=>set('where',v?'board':null)));posSlider(b,'Curve',dc.curve||0,-180,180,5,v=>Math.round(v)+'°',v=>{gref().curve=Math.round(v)})}\n    if(dc.type==='sideletters')posSlider(b,'Turn letters',")
@@ -140,11 +140,11 @@ sw("D.tiers[0].decor.filter(d=>DECOR[d.type]).map(d=>decName(d.type)).join(', ')
 sw("(t.decor||[]).forEach(dc=>DECOR[dc.type]&&parts.push(decName(dc.type)+(dc.nonEdible?' (non-edible)':'')))","parts.push(...itemWords(t.decor,dc=>dc.nonEdible?' (non-edible)':''))")
 sw("const dec=(t.decor||[]).filter(dc=>DECOR[dc.type]).map(dc=>dc.count+' '+decName(dc.type)+(dc.nonEdible?' (NON-EDIBLE, remove before serving)':''));","const dec=itemWords(t.decor,dc=>dc.nonEdible?' (NON-EDIBLE, remove before serving)':'');")
 sw("(t.decor||[]).map(x=>x.count+' '+(x.recipe?x.recipe.name+' (made by Piper)':decName(x.type)))","itemWords(t.decor,x=>x.recipe?' (made by Piper)':'')")
-sw("und=(spec.understood||[]).map(x=>plain(x).slice(0,90)).slice(0,8),um=(spec.unmatched||[]).map(x=>String(x).slice(0,100)).slice(0,6),ap=(spec.approximated||[]).map(x=>plain(x).slice(0,110)).slice(0,5)","und=sameLines((spec.understood||[]).map(x=>plain(x).slice(0,90))).slice(0,8),um=sameLines((spec.unmatched||[]).map(x=>String(x).slice(0,100)),1).slice(0,6),ap=sameLines((spec.approximated||[]).map(x=>plain(x).slice(0,110))).slice(0,5)")
-sw("const und=(plan.understood||[]).map(x=>String(x).slice(0,80)).slice(0,8),um=(plan.unmatched||[]).map(x=>String(x).slice(0,80)).slice(0,6);","const und=sameLines((plan.understood||[]).map(x=>String(x).slice(0,80))).slice(0,8),um=sameLines((plan.unmatched||[]).map(x=>String(x).slice(0,80)),1).slice(0,6);")
+sw("und=(spec.understood||[]).map(x=>plain(x).slice(0,90)).slice(0,8),um=(spec.unmatched||[]).map(x=>String(x).slice(0,100)).slice(0,6),ap=(spec.approximated||[]).map(x=>plain(x).slice(0,110)).slice(0,5)","und=sameLines((spec.understood||[]).map(x=>plain(x).slice(0,90))).slice(0,20),um=sameLines((spec.unmatched||[]).map(x=>String(x).slice(0,100)),1).slice(0,60),ap=sameLines((spec.approximated||[]).map(x=>plain(x).slice(0,110))).slice(0,20)")
+sw("const und=(plan.understood||[]).map(x=>String(x).slice(0,80)).slice(0,8),um=(plan.unmatched||[]).map(x=>String(x).slice(0,80)).slice(0,6);","const und=sameLines((plan.understood||[]).map(x=>String(x).slice(0,80))).slice(0,8),um=sameLines((plan.unmatched||[]).map(x=>String(x).slice(0,80)),1).slice(0,60);")
 sw("const nm=u.split(':')[0].trim(),","const nm=u.split(':')[0].replace(/ × \\d+$/,'').trim(),")
 sw("const ut=(spec.unmatchedTier||[])[ui];","const ut=(spec.unmatchedTier||[])[lineFrom(spec.unmatched,u)];")
-sw("const um=(plan.unmatched||[]).map(x=>String(x).slice(0,80)).slice(0,6);","const um=sameLines((plan.unmatched||[]).map(x=>String(x).slice(0,80)),1).slice(0,6);")
+sw("const um=(plan.unmatched||[]).map(x=>String(x).slice(0,80)).slice(0,6);","const um=sameLines((plan.unmatched||[]).map(x=>String(x).slice(0,80)),1).slice(0,60);")
 sw("const dec=Object.entries(DECOR).filter(([k,v])=>!v.model&&!v.hidden)","const dec=Object.entries(DECOR).filter(([k,v])=>!isFig(v)&&!v.hidden)",2)
 sw("decor:dec,models:mods}}","decor:dec,models:aiFigs()}}")
 sw("if(photo&&spec.sculpted!==true)aiSelfCheck(photo);","if(photo)aiCheckAndLearn(photo);")
@@ -179,12 +179,13 @@ sw("if(window.DCS_REVIEW||window.DCS_VIEWER)return;const rc=new T.Raycaster(),b=
 sw("setTimeout(()=>{try{goView(aiView())}catch{}},400);m.classList.remove('on')}}","setTimeout(()=>{try{window.__nxGo&&window.__nxGo(3);goView(aiView())}catch{}},400);m.classList.remove('on')}}")
 # ask Piper for up to 6 (cake-from-photo keeps 3 for the live Studio), and let her double-check see all of them
 sw("{action:'build',request:SKT+req,","{action:'build',pieces:6,...(()=>{const k=window.__nxDesign,f=$('#aiPhoto')?.files?.[0];return k&&f&&k.name===f.name&&k.size===f.size?{design:k.text}:{}})(),request:SKT+req,")
-sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,14000)")
+sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternatives:alt&&alt.length?alt:undefined}})})))")
+sw("const draft=JSON.stringify(design.tiers.map(","const draft=aiDraftFit(design.tiers.map(")
 # the first-time tour waits for the welcome and the idea window (html.ni)
 sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")
 sw("const maybeTour=()=>{if(!tourOff()","const maybeTour=()=>{if(document.documentElement.matches('.ni')){setTimeout(maybeTour,1500);return}if(!tourOff()")
 # Dec 23: figures keep their count and their place, the count is of what is really drawn, and the owner's note is on every preview and printout (figures.js)
-sw("if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';","if(isFig(D)&&x.iv!=null)figKeep(x);else if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';")
+sw("if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';","if(isFig(D)&&(x.iv!=null||x.put!=null))figKeep(x);else if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';")
 sw("aiFace(x,b.d)})})}\nasync function aiCropArt","aiFace(x,b.d)});figStand(b.d,t)})}\nasync function aiCropArt")
 sw("if(ext>.02)todo.push([ti,dc.id,dc.aiIn/ext])","if(ext>.02)todo.push([ti,dc.id,dc.aiIn/ext,Math.max(x1-x0,z1-z0)])")
 sw("todo.forEach(([ti,id,k])=>{const g=","todo.forEach(([ti,id,k,w])=>{const g=")
@@ -278,7 +279,13 @@ sw("const parts=[[mat,mg(gl.map(o=>o.g))]],wk=[],fl=[];","const parts=c2?numBand
 sw("gl.forEach(o=>{const cx=o.cx+off,tp=o.top;","if(!dc||dc.wick!==false)gl.forEach(o=>{const cx=o.cx+off,tp=o.top;")
 sw("parts.push([dm.wick(),mg(wk)]);if(fl.length)","if(wk.length)parts.push([dm.wick(),mg(wk)]);if(fl.length)")
 sw("    if(dc.type==='candles'||dc.type==='numcandle')b.appendChild(","    if(dc.type==='numcandle')numTwoUI(b,dc,set);if(dc.type==='piperpiece')pieceUI(b,dc);\n    if(dc.type==='candles'||dc.type==='numcandle')b.appendChild(")
-sw("function aiToTheme(j,req){AI_CUSTOM=0;aiBlankBrands(j);","function aiToTheme(j,req){AI_CUSTOM=0;aiBlankBrands(j);aiFill(j);")
+sw("function aiToTheme(j,req){AI_CUSTOM=0;aiBlankBrands(j);","function aiToTheme(j,req){AI_CUSTOM=0;aiBlankBrands(j);aiFill(j);aiRoom(j);")
+sw(".filter(x=>DECOR[x?.type]).slice(0,12).map(x=>{","@@")
+sw("o.decor=(Array.isArray(t.decor)?t.decor:[])@@","o.decor=aiKept(t).map(x=>{")
+sw(" return{name:String(j.name||'Photo Cake')"," aiLongMsg(j,d);return{name:String(j.name||'Photo Cake')")
+sw("(Array.isArray(fx.decor)?fx.decor:[]).slice(0,12).forEach(f=>{const t=d.tiers[f&&f.tier],x=t&&(t.decor||[])[f.index];if(!x)return;if(f.remove","(Array.isArray(fx.decor)?fx.decor:[]).slice(0,60).forEach(f=>{const t=d.tiers[f&&f.tier],x=t&&(t.decor||[])[f.index];if(!x)return;if(f.remove")
+sw("if(DECO_CACHE.size>160)","if(DECO_CACHE.size>Math.max(160,design.tiers.reduce((n,t)=>n+(t.decor||[]).length,40)))",2)
+sw(" {const ck=(aiLast()||{}).check;"," {const L=(spec.cut||[]).map(c=>c.thing);if(L.length)list(sec('Still to Add',true,L.length+' to add yourself','plus'),L)}\n {const ck=(aiLast()||{}).check;")
 sw("...(x.type==='mane'&&!","...(x.type==='numcandle'?aiNumber(x):{}),...((x.type==='dragees'||x.type==='spheres')&&aiGoldish(x.color)?{color:aiGold(x.color)}:{}),...(x.type==='mane'&&!")
 sw("  return newTier(o.d,o.h,{texture:'smooth',...o});","  if(o.color&&shinyTier(o))o.color=aiBright(o.color);return newTier(o.d,o.h,{texture:'smooth',...o});")
 sw("(Array.isArray(fx.tiers)?fx.tiers:[]).slice(0,8).forEach(f=>{const t=d.tiers[f&&f.tier];if(!t)return;const c=AI_HEX(f.color);","(Array.isArray(fx.tiers)?fx.tiers:[]).slice(0,8).forEach(f=>{const t=d.tiers[f&&f.tier];if(!t)return;let c=AI_HEX(f.color);if(c&&shinyTier(t))c=aiBright(c);")

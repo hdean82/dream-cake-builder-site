@@ -319,7 +319,7 @@ function dcbClean(h){h=String(h||'');if(/^(https?:|mailto:|tel:|#|\/\/)/.test(h)
 (() => {
   const LINKS = [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['request.html', 'Order Form Page'], ['quote.html', 'Customer Quote Page'], ['portfolio.html', 'Gallery Page'], ['beta-admin', 'Beta Admin'], ['beta-board', 'See All Feedback'], ['queue', 'Work Queue'], ['social', 'Social Queue'], ['pricing', 'Pricing (Draft)'], ['studio.html?edit-themes', 'Edit Themes and Starter Cakes']];
   function add() {
-    if (!document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
+    if (window.DCS_GUEST || !document.documentElement.classList.contains('team') || document.querySelector('.dcb-priv')) return;
     const st = document.createElement('style');
     st.textContent = `.dcb-priv{position:relative}.dcb-priv>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#9a1b5f;border:1px dashed #e3a8c7;border-radius:8px;padding:6px 11px;font-size:14px}.dcb-priv>summary::-webkit-details-marker{display:none}
 .dcb-priv .pp{position:absolute;right:0;top:calc(100% + 6px);z-index:60;max-height:calc(100vh - 90px);overflow-y:auto;background:#fff;border:1px solid #eed3e3;border-radius:14px;box-shadow:0 18px 40px -20px #4b103d88;padding:6px;min-width:200px;display:flex;flex-direction:column}
@@ -587,6 +587,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 
 // Sign Out in every menu (site menu, Studio menu, Orders app) for anyone signed in.
 (() => {
+  if (window.DCS_GUEST) return; // the Studio, opened by an artist's customer: no menu of ours
   const STORE = 'sb-gcorvodfcxhumesttwvj-auth-token';
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem(STORE)); return !!(s && s.access_token); } catch (e) { return false; } };
   const ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>';
@@ -615,6 +616,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 
 // One app menu: signed-in cake artists (owner or beta) see the same menu everywhere, in the same order as Orders.
 (() => {
+  if (window.DCS_GUEST) return; // the Studio, opened by an artist's customer: never the artist's menu
   const MENU = [
     ['', [['studio.html', 'Open the Studio']]],
     ['Today', [['shop.html#today', 'Today'], ['shop.html#kitchen', 'Kitchen'], ['shop.html#new-order', 'New Order'], ['shop.html#messages', 'Messages']]],
@@ -671,6 +673,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
 
 // Every menu looks like the Orders app drawer: sections, an icon beside each link, and a search box.
 (() => {
+  if (window.DCS_GUEST) return; // an artist's customer has two help rows, nothing to search
   const S = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = {
     sun: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
