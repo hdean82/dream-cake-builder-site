@@ -118,7 +118,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m157" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
-<script src="assets/dcb-signed.js?v=10" defer></script>
+<script src="assets/dcb-signed.js?v=11" defer></script>
 <script>
 {
 // SAMPLE: the made-up quote behind the links in our sample texts (assets/dcb-sample.js). In this mode the page can't reach the server at all.
@@ -261,9 +261,10 @@ const nameOpen=()=>{if($('nmBox'))$('nmBox').hidden=false;if($('sgAs'))$('sgAs')
 document.addEventListener('click',e=>{if(!e.target.closest('[data-notme]'))return;nameOpen();$('a-first').focus();$('a-first').select()});
 document.addEventListener('input',e=>{if(!/^a-(first|last)$/.test(e.target.id)||SIG.text!=null||!$('sgName'))return;$('sgName').value=sigName();$('sgName').dispatchEvent(new Event('input'));SIG.text=null});
 // The totals: a deposit still to pay shows with what is left after it, so the two never look like they add up to more than the total.
-function totDraw(){const d=Q.doc,B=$('balAmt');if(!B)return;const isQ=d.kind==='quote',neg=/^\s*[-−]/.test(d.bal||''),bal=neg?0:centsOf(d.bal),tot=centsOf(d.total),on=Math.max(PAID||0,(PAY&&PAY.paid)||0),left=Math.max(0,bal-on),ask=!d.full&&!d.cancelled&&!neg,dep=ask?Math.max(0,Math.min(left,centsOf(d.dep)-on)):0,live=isQ&&!Q.expired&&Q.status!=='declined',p=tot?Math.round(dep/tot*100):0,pct=!on&&bal===tot&&p>0&&p<100&&Math.abs(dep-tot*p/100)<1?` (${p}%)`:'';
- $('depRow').hidden=!dep;$('balRow').classList.toggle('tot',!dep);if(dep){$('depLbl').textContent=live?'Deposit Due Today'+pct:d.depLabel||'Deposit';$('depAmt').textContent=fm(dep)}
- $('balLbl').innerHTML=dep?'Remaining Balance <i>(After Deposit)</i>':'Balance Due';B.textContent=dep||on?fm(left-dep):d.bal}
+// est: not approved yet (or it needs their signature again), so the percent and an estimate. Same words in doc-draw.ts and dcb-signed.js.
+function totDraw(){const d=Q.doc,B=$('balAmt');if(!B)return;const isQ=d.kind==='quote',neg=/^\s*[-−]/.test(d.bal||''),bal=neg?0:centsOf(d.bal),tot=centsOf(d.total),on=Math.max(PAID||0,(PAY&&PAY.paid)||0),left=Math.max(0,bal-on),ask=!d.full&&!d.cancelled&&!neg,dep=ask?Math.max(0,Math.min(left,centsOf(d.dep)-on)):0,dead=isQ&&(Q.expired||Q.status==='declined'),est=isQ&&(Q.status!=='approved'||needSign()),p=tot?Math.round(dep/tot*100):0,pct=est&&!on&&bal===tot&&p>0&&p<100&&Math.abs(dep-tot*p/100)<1?` (${p}%)`:'';
+ $('depRow').hidden=!dep;$('balRow').classList.toggle('tot',!dep);if(dep){$('depLbl').textContent=dead?'Deposit'+pct:'Deposit Due Today'+pct;$('depAmt').textContent=fm(dep)}
+ $('balLbl').innerHTML=!dep?'Balance Due':est?'Estimated Remaining Balance':'Remaining Balance <i>(After Deposit)</i>';B.textContent=dep||on?fm(left-dep):d.bal}
 // Signed just now: go straight to paying. With online payment on, that is the Pay box; without it, How to Pay. Asked for add-ons: the total will change, so stay on the approved note.
 let NEXT=false;
 function payNext(){const box=$('payBox'),go=box&&box.querySelector('[data-pay],.ppbox a'),how=$('howPay'),st=document.querySelector('.state.ok'),at=Q.asked?null:go?box:PAYCHK&&how&&!how.hidden?how:null;NEXT=!PAYCHK&&!at&&!Q.asked;

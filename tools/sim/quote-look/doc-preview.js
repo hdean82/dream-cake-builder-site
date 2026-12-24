@@ -14,7 +14,7 @@ if(require.main===module)(async()=>{await Promise.all([[390,844],[1280,900]].map
  await E('PAYST={state:"ready",data:{}};SQST={state:"ready",data:{}};CV.state="error";0');
  const open=async(st,more='')=>{await E(`closeM();S.settings.doc.pdfLayout="${st}";draft=${MESSY};${more};openDoc();0`);await p.waitForSelector('#docPrint');await p.waitForTimeout(150)};
  const seen=new Set();for(const [st,label] of [['drip','Icing Drip'],['trim','Little Scallop'],['biz','Business'],['side','Frosted Side'],['cake','Big Cake'],['box','Cake Box']]){await open(st);const r=await p.evaluate(READ),head=await p.locator('#dialog .dhead').innerText();seen.add(r.fill.length);
-  ok(n+st+' the preview is the picked style',r.style===st&&head.includes(label),head);ok(n+st+' the deposit is the biggest number',/^\$837\.78$/.test(r.big[0]?.t)&&(!r.big[1]||r.big[0].s>r.big[1].s+4)&&/Deposit Due Now/.test(r.words),r.big);
+  ok(n+st+' the preview is the picked style',r.style===st&&head.includes(label),head);ok(n+st+' the deposit is the biggest number',/^\$837\.78$/.test(r.big[0]?.t)&&(!r.big[1]||r.big[0].s>r.big[1].s+4)&&/Deposit Due Today/.test(r.words),r.big);
   ok(n+st+' How to Pay on page 1',/How to Pay/.test(r.words)&&/Cash App/.test(r.words));ok(n+st+' allergy alert on page 1',/Allergy Alert/.test(r.words)&&/Peanuts, Tree Nuts, Egg/.test(r.words),r.words);ok(n+st+' the setup notes are there',/loading dock/.test(r.all));
   ok(n+st+' fits the screen',await p.evaluate(()=>{const d=document.querySelector('#dialog'),v=document.querySelector('.docpg').getBoundingClientRect();return v.width>200&&v.right<=innerWidth&&d.scrollWidth<=d.clientWidth+1}));
   if(SHOT)await p.screenshot({path:`${SHOT}/prev-${n.trim()}-${st}.png`})}

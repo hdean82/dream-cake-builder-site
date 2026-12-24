@@ -1,5 +1,5 @@
 /* Deposits on quotes and invoices: 50%, 25%, a flat $200, odd cents, part paid, payment schedules. The app (preview, print, emails the artist sends) and the server (automatic emails) must
-   agree to the cent, and on the finished PDF: Deposit Due Now + Left After Deposit = Total - Paid.
+   agree to the cent, and on the finished PDF: Deposit Due Today + the remaining balance = Total - Paid.
    Start node tools/sim/server.js first. In a folder outside the project: npm i esbuild pdf-lib@1.17.1 @pdf-lib/fontkit@1.1.1, then WORK=<folder> node tools/sim/quote-look/deposit-math.mjs (needs pdftotext) */
 import fs from 'fs';import {createRequire} from 'module';import {pathToFileURL} from 'url';import {execFile} from 'child_process';import {promisify} from 'util';
 const W=process.env.WORK.replace(/\/?$/,'/'),R=new URL('../../../',import.meta.url).pathname,rq=createRequire(import.meta.url),{build}=createRequire(W)('esbuild'),{shop}=rq('../../guides/shop.js'),X=promisify(execFile);globalThis.Deno={serve(){},env:{get:()=>'x'}};
@@ -20,7 +20,7 @@ const jobs=[];L.forEach(({id,o,set},i)=>{const a=app[i].d,s=N.cleanDoc(N.orderDo
 // and what the PDFs really say, in all six styles
 const ST=['drip','trim','biz','side','cake','box'];fs.mkdirSync(W+'dm',{recursive:true});const usd=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),num=s=>+s.replace(/[$,]/g,'');let seen={ask:0,paid:0,bal:0};
 const one=async([id,a],i)=>{const f=`${W}dm/${i}.pdf`;fs.writeFileSync(f,Buffer.from(await N.docPdf(N.cleanDoc({...a,layout:ST[i%6]}),'#6d4bb5',null),'base64'));const t=(await X('pdftotext',['-layout',f,'-'])).stdout,get=l=>{const m=[...t.matchAll(new RegExp(l+'\\s+(-?\\$[\\d,.]+)','g'))].pop();return m?num(m[1]):null};
- const T=get('Total'),D=get('Deposit Due Now')??get('Deposit to Book'),LF=get('Left After Deposit'),P=Math.abs(get('Paid')||0);if(LF!=null){seen.ask++;ok(`${ST[i%6]} ${id} deposit + left = total - paid`,D!=null&&c(D+LF)===c(T-P)&&c(LF)===c(a.balance-a.deposit),{T,D,LF,P})}
- else if(a.balance<=.004){seen.paid++;ok(`${ST[i%6]} ${id} paid`,/Paid in Full/.test(t))}else{seen.bal++;ok(`${ST[i%6]} ${id} asks for the whole balance`,t.includes(usd(c(a.balance)))&&!/Deposit Due Now/.test(t))}};
+ const T=get('Total'),D=get('Deposit Due Today(?: \\(\\d+%\\))?'),EST=get('Estimated Remaining Balance'),LF=EST??get('Remaining Balance \\(After Deposit\\)'),P=Math.abs(get('Paid')||0);if(LF!=null){seen.ask++;ok(`${ST[i%6]} ${id} deposit + left = total - paid`,D!=null&&c(D+LF)===c(T-P)&&c(LF)===c(a.balance-a.deposit),{T,D,LF,P});ok(`${ST[i%6]} ${id} the right words for a quote or an order`,(EST!=null)===/Quote$/.test(id)&&!/Deposit Due Now|Deposit to Book|Left After/.test(t)&&(/Quote$/.test(id)||!/%\)/.test(t)),t.slice(0,900))}
+ else if(a.balance<=.004){seen.paid++;ok(`${ST[i%6]} ${id} paid`,/Paid in Full/.test(t))}else{seen.bal++;ok(`${ST[i%6]} ${id} asks for the whole balance`,t.includes(usd(c(a.balance)))&&!/Deposit Due Today/.test(t))}};
 const pj=jobs.flatMap(j=>/sugar|odd[134]/.test(j[0])?[j]:[]);for(let i=0;i<pj.length;i+=6)await Promise.all(pj.slice(i,i+6).map((j,k)=>one(j,i+k+Math.floor(i/6))));
 console.log(L.length+' orders,',pj.length+' PDFs',JSON.stringify(seen),n+' checks,',bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);

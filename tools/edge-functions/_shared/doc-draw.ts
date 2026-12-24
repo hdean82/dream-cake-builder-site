@@ -26,7 +26,7 @@ export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; looks
 export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
-  balance?: number; deposit?: number; depDue?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
+  balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
   layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean; ink?: boolean; valid?: string;
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
@@ -43,7 +43,7 @@ export function cleanDoc(d: any): Doc | null {
     title: s(d.title, 30) || "Invoice", no: s(d.no, 20), issued: s(d.issued, 10), date: s(d.date, 10), time: s(d.time, 20),
     customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
     items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], ...looksIn(it?.looks), qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
-    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true,
+    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true, approved: d.approved === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
     layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
@@ -160,13 +160,15 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   const bal = doc.balance || 0, dep = doc.deposit || 0, paidUp = (doc.total || 0) > 0 && bal <= .005;
   // What is due now. A deposit that is due is the big number; the full total stays right under it.
   const asks = !paidUp && dep > .004 && dep < bal - .004 && (!!doc.depDue || !doc.paid);
-  const due = paidUp ? { l: "Balance", v: "Paid in Full", n: "" } : asks ? { l: doc.depDue ? "Deposit Due Now" : "Deposit to Book", v: usd(dep), n: `of ${usd(doc.total || 0)} total` } : { l: "Balance Due", v: usd(bal), n: "" };
+  // The words match totDraw in quote.html: until the customer says yes, the percent and an estimate; after that, what is left after the deposit.
+  const est = !doc.depDue && !doc.approved, pc = Math.round(dep / (doc.total || 1) * 100), pct = est && !doc.paid && pc > 0 && pc < 100 && Math.abs(dep - (doc.total || 0) * pc / 100) < .01 ? ` (${pc}%)` : "";
+  const due = paidUp ? { l: "Balance", v: "Paid in Full", n: "" } : asks ? { l: "Deposit Due Today", v: usd(dep), n: `of ${usd(doc.total || 0)} total` } : { l: "Balance Due", v: usd(bal), n: "" };
   const sums: [string, string, boolean?][] = [["Subtotal", usd(doc.sub || 0)]];
   if (doc.tax) sums.push(["Tax", usd(doc.tax)]);
   if (doc.fee) sums.push(["Delivery", usd(doc.fee)]);
   sums.push(["Total", usd(doc.total || 0), true]);
   if (doc.paid) sums.push(["Paid", "-" + usd(doc.paid)]);
-  if (asks) sums.push([doc.depDue ? "Deposit Due Now" : "Deposit to Book", usd(dep)], ["Left After Deposit", usd(bal - dep)]);
+  if (asks) sums.push(["Deposit Due Today" + pct, usd(dep), true], [est ? "Estimated Remaining Balance" : "Remaining Balance (After Deposit)", usd(bal - dep)]);
   else if (doc.paid) sums.push([due.l, due.v, true]);
 
   // The allergy line comes inside the notes; it gets its own box on page one.
@@ -272,7 +274,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   const sumsAt = (x0: number, x1: number, yy: number, g = 18) => { for (const [k, v, strong] of sums) { text(k, x0, yy, { f: strong ? "bold" : "reg", c: strong ? INK : muted }); text(v, x1, yy, { f: strong ? "bold" : "reg", right: true }); yy += g; } return yy; };
   // Items down the page. two = the sums stand beside them at the top; otherwise the sums come after.
   const body = (scale: number, two: boolean) => {
-    const sw = 180, first = pages, pad = table ? 8 : 0; let end = y;
+    const sw = Math.max(180, ...sums.map(([k, v, b]) => width(k, b ? "bold" : "reg", 12) + width(v, b ? "bold" : "reg", 12) + 16)), first = pages, pad = table ? 8 : 0; let end = y;
     if (two) end = sumsAt(R - sw, R, y);
     for (let i = 0; i < items.length; i++) {
       const at = (max?: number) => itemAt(i, M + pad, two && pages === first ? R - sw - 30 : R - pad, scale, max); let it = at();
@@ -342,7 +344,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   } else if (st === "box") {
     const cx = R - 66, cy = 122, r = 66, n = 26, seal = `M` + Array.from({ length: n }, (_, i) => { const p = (j: number) => `${n2(cx + (r + 3) * Math.cos(j / n * 2 * Math.PI))} ${n2(cy + (r + 3) * Math.sin(j / n * 2 * Math.PI))}`; return (i ? "" : p(0)) + `A8.6 8.6 0 0 1 ${p(i + 1)}`; }).join("") + "Z";
     solid(seal); pen.path(dot(cx, cy, 60), { stroke: ink ? accT : on, w: .9 });
-    const dy = due.n ? -6 : 0; text(due.l, cx, cy - 19 + dy, { f: "bold", s: 12.5, c: on2, mid: true }); text(due.v, cx, cy + 12 + dy, { f: "disp", s: fit(due.v, "disp", 31, 110), c: on, mid: true }); if (due.n) text(due.n, cx, cy + 24, { s: fit(due.n, "reg", 11.5, 100), c: on2, mid: true });
+    const dy = due.n ? -6 : 0; text(due.l, cx, cy - 19 + dy, { f: "bold", s: fit(due.l, "bold", 12.5, 90), c: on2, mid: true }); text(due.v, cx, cy + 12 + dy, { f: "disp", s: fit(due.v, "disp", 31, 110), c: on, mid: true }); if (due.n) text(due.n, cx, cy + 24, { s: fit(due.n, "reg", 11.5, 100), c: on2, mid: true });
     let py = 56; const g = putLogo(M, py - 4, 120, 44), nw = R - M - 160; if (g.h) py += g.h + 2;
     const { s: nS, l: two } = nameIn(doc.biz || "", "disp", 30, 20, nw); py += nS * .8; for (const l of two) { text(l, M, py, { f: "disp", s: nS, c: accT }); py += nS * 1.1; }
     py += 13 - nS * .85 + 4; const tn = [title, no].filter(Boolean).join(" "); text(tn, M, py, { f: "bold" }); const tx = M + width(tn, "bold", 11.5) + 12; text(contact, tx, py, { s: fit(contact, "reg", 11.5, M + nw - tx, 8.5), c: muted }); py += 15;
