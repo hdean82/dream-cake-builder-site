@@ -19,6 +19,14 @@ Tier count, sizes and main colors on all three. Names and board words spelled ri
 
 8. AFTER THE GOLD AND BLACK CAKE (Dec 24): done, see history.md, RIGHT THE FIRST TIME. Next: read the log line leftOut after a few real cakes. If it is often not empty, her rules still need work, even though the Studio fills the gap.
 
+9. CUSTOMERS SEE PIPER (found Dec 24, not fixed). On /studio?attach=1 (a customer designing from an order form) the welcome tour, step 1, says "Piper, our AI helper, can also start a cake from a photo". The rule is that customers never see Piper. Check the other tour steps and view=1 and review links too.
+
+## Where it stands (Dec 24)
+The visual fixes are LIVE (gold 1.7, soft shadows on phones; history.md, STUDIO, VISUAL FIXES). Waiting on the owner's iPhone test: does the cake turn smoothly, do the shadows look right when the finger lifts, is the white board too gray. The owner has not picked the next job: ask first. On hold: the tap-to-upload topper and frame slot, and the Gemini split. Split and half-and-half cakes come last.
+
+## Running the checks (free)
+In the repo folder: python3 -m http.server 8765. Then, in tools/sim/studio, three at a time, with 1280 900 and 390 844 after the name: figures, fine, counted, learn, spots, idea, deep, full, polish, honest, swapin, and next (add steps, pieces or menu). words takes only a width; learn-fn and script take nothing. Set NODE_PATH=$(npm root -g), ESBUILD=<esbuild>, DRACO=<folder, see lib.js>, and NODE_USE_ENV_PROXY=1 for script. Do not set OUT for idea.js. next.js leaves next-*-sketch.jpg in its folder: delete them, never publish them. While the site is closed, check the live page at /studio?attach=1 (same file, plain customer screens).
+
 ## Rules for this work
 - No paid test without the cost and the owner's yes. Playing kept answers back is free (AGAIN=1).
 - The relay cake-compare is switched off. Open it only for an approved test: one-time word, a few minutes, a call limit, then off again.
