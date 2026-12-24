@@ -405,3 +405,29 @@
 #ov .sideal{margin:10px 0;padding:10px 12px;border:1px solid #e3b04b;border-left-width:4px;border-radius:8px;background:#fff6e0;color:#3d2a00;font-size:15px;line-height:1.4;display:flex;flex-direction:column;gap:4px;text-align:left}#ov .sideal[hidden]{display:none}
 #ov#ov .btn:disabled{opacity:.45;cursor:default}
 }
+/* Today, bakery workspace (Dec 24). Today only: the Calendar page keeps the event-type colors. */
+#ov .tdn :is(.fig b,.monthcard b,.mc-s,.rowi .v,.tlo time,.tlt small,.mcb .cchip small,.mcs .mg b){font-variant-numeric:lining-nums tabular-nums}
+#ov .fig .fic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#f4f1f6;color:#46425a;margin-bottom:6px}
+#ov .fig .fic svg{width:16px;height:16px}
+#ov #main .mcb .cgrid{border-color:#e9e5ee!important}
+#ov #main .mcb .cgrid :is(.cday,.dow){border-color:#e9e5ee!important}
+#ov #main .mcb .cday{min-height:114px}
+#ov #main .mcb .cday.today{outline:0!important;background:#fffaf1!important;box-shadow:inset 0 0 0 2px #8d88a3,inset 0 0 0 5px #fbf0dc!important}
+#ov #main .mcb .cchip{--e:#c9778f;position:relative;padding:3px 3px!important;border-radius:8px!important;background:#fbedf0!important;color:#6e2f42!important}
+#ov #main .mcb .cchip::before{content:"";position:absolute;right:3px;bottom:4px;width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V12h16v9M2 21h20M4 16c3 2 5-2 8 0s5 2 8 0M12 12V8M12 5v.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V12h16v9M2 21h20M4 16c3 2 5-2 8 0s5 2 8 0M12 12V8M12 5v.01'/%3E%3C/svg%3E") center/contain no-repeat}
+#ov #main .mcb .cchip.kd{--e:#6f9a7c;background:#e9f2ea!important;color:#2f5540!important}
+#ov #main .mcb .cchip.kd::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a2 2 0 100-.01M17 19a2 2 0 100-.01'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a2 2 0 100-.01M17 19a2 2 0 100-.01'/%3E%3C/svg%3E")}
+#ov #main .mcb .cchip.ts{--e:#77719a;background:#efedf6!important;color:#3f3a5c!important}
+#ov #main .mcb .cchip.ts::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9h12v5a5 5 0 01-5 5h-2a5 5 0 01-5-5zM17 10h1a3 3 0 010 6h-1M9 3v3M13 3v3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9h12v5a5 5 0 01-5 5h-2a5 5 0 01-5-5zM17 10h1a3 3 0 010 6h-1M9 3v3M13 3v3'/%3E%3C/svg%3E")}
+#ov #main .mcb .cchip.qt{background:#fff!important}
+#ov #main .mcb .cday{padding:6px 2px!important}
+#ov #main .mcb .cchip .cnm{white-space:normal;overflow-wrap:break-word;line-height:1.2;font-size:13.5px;letter-spacing:-.01em;max-height:none}
+#ov #main .mcb .cchip small{font-size:13px!important;white-space:nowrap}
+#ov #main .mcb .cchip.qt{padding-bottom:18px!important}
+#ov .mc .mh .mhn{display:inline-flex;gap:12px;margin-left:8px}
+#ov .tdn .oph{border-radius:12px!important;overflow:hidden}
+#ov .tdn .tl>li{align-items:center}
+#ov .tdn .tla{align-self:center}
+#ov .mc .clm .gar{height:28px;margin:0 0 8px}
+#ov .mcs .gar{height:24px;margin:0 0 8px}
+#ov .trimt{display:block;margin:6px 0 0 auto;font-size:15px}
