@@ -7678,6 +7678,12 @@ function vMessages(){if(RQ.state==="idle")setTimeout(loadRequests,0);if(CLOUD.st
   :`<div class="card empty" style="margin-top:12px"><p style="margin:0">${none}</p></div>`}</div>`}
 // A customer with nothing yet, opened from their page.
 function mxBlank(k){const c=k.startsWith("c:")&&S.customers.find(x=>x.id===k.slice(2));return c?{k,c,name:fullName(c)||"Customer",email:c.email||"",phone:c.phone||c.phone2||"",ev:[],un:0}:null}
+/* A sent message keeps one blank line at most, and a long web address shows as a short label that still opens the exact address. The customer's own messages are never turned into links. */
+const mxLinkName=u=>{let x;try{x=new URL(u)}catch{return u}const ours=x.host===location.host||/^(www\.)?dreamcakebuilder\.com$/i.test(x.host);
+ if(ours){const n={quote:"View Quote",chat:"Reply Page",portal:"Order Page",request:"Order Form",review:"Leave a Review",voucher:"Gift Voucher"}[x.pathname.split("/").pop().replace(/\.html$/,"")];if(n)return n}
+ const t=x.host.replace(/^www\./,"")+(x.pathname==="/"?"":x.pathname);return (t.length>34?t.slice(0,33):t)+(t.length>34||x.search||x.hash?"…":"")};
+function mxBody(e){const t=String(e.text||"");if(e.dir!=="out")return esc(t);
+ return t.replace(/\r/g,"").replace(/\n(?:[^\S\n]*\n){2,}/g,"\n\n").trim().split(/(https?:\/\/[^\s<>"']+)/).map((x,i)=>{if(!(i%2))return esc(x);const u=x.replace(/[.,;:!?)\]]+$/,"");return `<a class="mxlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${esc(mxLinkName(u))}</a>${esc(x.slice(u.length))}`}).join("")}
 function mxThread(p){const td=todayISO(),os=S.orders.filter(o=>o.status!=="Cancelled"&&mxKeyO(o)===p.k).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,4);
  // An Order Request Reply goes only to a request that is this exact person's: their saved customer, or the same email as every request in this chat.
  const rqMine=r=>!!(r&&r.email&&r.chat_token!==undefined)&&(p.c?((rqMatch(r)||{}).id===p.c.id||S.orders.some(o=>o.requestId===r.id&&(portalCust(o)||{}).id===p.c.id)):(p.rqs||[]).every(x=>lc(x.email)===lc(r.email)));
@@ -7685,7 +7691,7 @@ function mxThread(p){const td=todayISO(),os=S.orders.filter(o=>o.status!=="Cance
  const li=[...p.ev].reverse().find(e=>e.dir==="in"),def=li&&li.line&&ways.some(w=>w[0]==="line")?"line":li&&li.chan==="text"&&ways.some(w=>w[0]==="text")?"text":ways[0]&&ways[0][0]||"";if(!ways.some(w=>w[0]===MX.ch))MX.ch=def;
  let day="";const bub=p.ev.slice(-200).map(e=>{const d=new Date(e.at),ds=d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",...(d.getFullYear()===new Date().getFullYear()?{}:{year:"numeric"})}),h=ds!==day?`<div class="mxday">${esc(ds)}</div>`:"";day=ds;const o=e.oid&&S.orders.find(x=>x.id===e.oid),tm=d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
   if(e.mini)return `${h}<div class="mxmini">${esc(e.ch)}: ${esc(e.text)} · ${esc(tm)}</div>`;
-  return `${h}<div class="rqm ${e.dir==="out"?"artist":"customer"}">${e.subject?`<b>${esc(e.subject)}</b>\n`:""}${esc(e.text)}${(e.imgs||[]).length?`<span class="mximgs">${e.imgs.map(x=>`<button type="button" data-a="mxPic" data-p="${esc(x)}" aria-label="Open photo">${imgTag("sb:"+x,"Saved photo")}</button>`).join("")}</span>`:""}<small>${esc(e.ch)} · ${esc(tm)}${o&&!/#/.test(e.ch)?` · #${esc(o.no)}`:""}${e.first&&e.rid&&!(p.rq&&p.rq.id===e.rid)?` · <button type="button" class="mxdel" data-a="mxRq" data-id="${esc(e.rid)}">Open Request</button>`:""}${e.mid&&e.chan!=="email"?` · <button type="button" class="mxdel" data-a="mxDel" data-id="${esc(e.mid)}">Remove</button>`:""}</small></div>`}).join("");
+  return `${h}<div class="rqm ${e.dir==="out"?"artist":"customer"}">${e.subject?`<b>${esc(e.subject)}</b>\n`:""}${mxBody(e)}${(e.imgs||[]).length?`<span class="mximgs">${e.imgs.map(x=>`<button type="button" data-a="mxPic" data-p="${esc(x)}" aria-label="Open photo">${imgTag("sb:"+x,"Saved photo")}</button>`).join("")}</span>`:""}<small>${esc(e.ch)} · ${esc(tm)}${o&&!/#/.test(e.ch)?` · #${esc(o.no)}`:""}${e.first&&e.rid&&!(p.rq&&p.rq.id===e.rid)?` · <button type="button" class="mxdel" data-a="mxRq" data-id="${esc(e.rid)}">Open Request</button>`:""}${e.mid&&e.chan!=="email"?` · <button type="button" class="mxdel" data-a="mxDel" data-id="${esc(e.mid)}">Remove</button>`:""}</small></div>`}).join("");
  $("main").innerHTML=`<div class="wrap mxw"><div class="ctop"><button class="back" data-a="mxBack" style="margin:0;white-space:nowrap">‹ Messages</button><span class="sp"></span>${p.c?`<button class="btn sm" data-a="mxCust">Customer Page</button>`:""}<button class="btn sm" data-a="mxAdd">＋ Save a Message</button></div>
  <h1 style="margin:6px 0 2px">${esc(p.name)}</h1>${mxFlags(p)}<p class="hint" style="margin:0 0 8px">${[p.phone?`<a href="tel:${esc(telOf(p.phone))}">${esc(p.phone)}</a>`:"",esc(p.email)].filter(Boolean).join(" · ")||"No phone or email saved yet"}</p>
  ${(()=>{const r=p.rq;if(!r)return"";const made=S.orders.some(o=>o.requestId===r.id&&o.status!=="Cancelled"),st=r.status!=="converted"&&!made;
@@ -10345,7 +10351,7 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 .ppi{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
-<link rel="stylesheet" href="assets/dcb-orders.css?v=24" media="screen">
+<link rel="stylesheet" href="assets/dcb-orders.css?v=25" media="screen">
 <link rel="stylesheet" href="assets/dcb-docs.css?v=2">
 <link rel="stylesheet" href="assets/invoice-style-picker.css?v=1">
 <link rel="stylesheet" href="assets/invoice-print.css?v=1">

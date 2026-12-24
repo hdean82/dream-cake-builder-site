@@ -464,3 +464,13 @@ html#ov.pearl.pearl body #dialog:has(.rlist) .btn.go:not(.doc *){background:#464
 #ov #main .mxflag.ai{background:#eceaf2;color:#46425a}
 #ov #main .msgrow .mxneed{padding:5px 14px;border:1px solid #c9c4d6;border-radius:8px;background:#fff;color:#46425a;line-height:1.2}
 #ov #main .msgrow:is(:hover,:focus-visible) .mxneed{background:#46425a;border-color:#46425a;color:#fff}
+/* Messages thread: short links, even day lines, and a message box with edges you can see (Dec 24). */
+#ov #main .mxth .rqm{min-width:0;overflow-wrap:anywhere}
+#ov #main .mxth .mxlink{font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#ov #main .mxth .mxday{align-self:stretch;text-align:center;margin:8px 0}
+#ov #main .mxth>.mxday:first-child{margin-top:0}
+html#ov.pearl.pearl body #main .mxcomp :is(#mxTxt,#mxCh){border:1px solid #8b849c!important;border-radius:8px;background-color:#fff!important;color:#241c2c}
+html#ov.pearl.pearl body #main .mxcomp :is(#mxTxt,#mxCh):focus{border-color:#46425a!important;outline:2px solid #46425a!important;outline-offset:1px!important;box-shadow:none!important}
+html#ov.pearl.pearl body #main .mxcomp #mxSendB{background:#46425a!important;border:1px solid #46425a!important;color:#fff!important}
+html#ov.pearl.pearl body #main .mxcomp #mxSendB:focus-visible{outline:2px solid #46425a;outline-offset:2px}
+html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
