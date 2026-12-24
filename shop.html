@@ -4749,8 +4749,10 @@ const NUMW=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine",
 const m0=x=>money(x).replace(/\.00$/,"");
 const tierN=o=>(o.items||[]).reduce((a,i)=>Math.max(a,(i.tiers||[]).length),0);
 const handWord=o=>({Delivered:"Delivery",Shipped:"Shipping"}[o.handoff]||"Pickup");
-const evIco=(o,e)=>`<span class="oph oph0" style="background:${esc(e&&e.color||"#8a8194")}1f">${esc(rowIco(o,e))}</span>`;
-const ordPic=o=>{const e=evt(o.eventId),p=(o.images||[])[0];return p?`<span class="oph">${imgTag(p,"")}</span>`:evIco(o,e)};
+/* No photo yet: one plain badge that says how the cake leaves (cake, truck or box), never a stand-in picture (Dec 24). */
+const ORD_BADGE={Collected:'<path d="M5 20v-6h14v6M8 14v-5h8v5M3 20h18M12 9V6M12 3.6v.01"/>',Delivered:'<path d="M3 6h11v10H3zM14 9h4l3 4v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',Shipped:'<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>'};
+const ordBadge=o=>{const k=ORD_BADGE[o.handoff]?o.handoff:"Collected";return `<span class="oph oph0 ob${k[0]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ORD_BADGE[k]}</svg></span>`};
+const ordPic=o=>{const p=(o.images||[])[0];return p?`<span class="oph">${imgTag(p,"")}</span>`:ordBadge(o)};
 const ordWhat=o=>{const L=(o.items||[]).filter(i=>!i.discount&&!i.rush),n=tierN(o),e=evt(o.eventId),w=n?`${n} tier${n===1?"":"s"}`:L.length?itemTitle(L[0]):"No items yet";return [e&&e.name,w+(L.length>1?` and ${L.length-1} more`:"")].filter(Boolean).join(", ")};
 const dueLine=o=>{const b=oweNow(o);return b?`<span class="due">${m0(b)} due</span>`:totals(o).total>0?`<span class="ok">Paid</span>`:""};
 const garland=(y,m)=>festOn(y,m)&&WCM[m]?`<div class="gar" style="background-image:url(assets/holiday/${WCM[m]}-run.webp?v=1)" aria-hidden="true"></div>`:"";
@@ -10329,7 +10331,7 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 .ppi{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
-<link rel="stylesheet" href="assets/dcb-orders.css?v=20" media="screen">
+<link rel="stylesheet" href="assets/dcb-orders.css?v=21" media="screen">
 <link rel="stylesheet" href="assets/dcb-docs.css?v=2">
 <link rel="stylesheet" href="assets/invoice-style-picker.css?v=1">
 <link rel="stylesheet" href="assets/invoice-print.css?v=1">

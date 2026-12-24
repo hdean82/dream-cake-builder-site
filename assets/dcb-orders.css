@@ -431,3 +431,5 @@
 #ov .mc .clm .gar{height:28px;margin:0 0 8px}
 #ov .mcs .gar{height:24px;margin:0 0 8px}
 #ov .trimt{display:block;margin:6px 0 0 auto;font-size:15px}
+/* Order rows with no photo: a soft badge for how it leaves (Dec 24). */
+#ov .oph.obC{background:#efedf6;color:#46425a}#ov .oph.obD{background:#e9f2ea;color:#2f5540}#ov .oph.obS{background:#fbf3e4;color:#6e5526}#ov .oph0 svg{width:54%;max-width:34px;height:auto}
