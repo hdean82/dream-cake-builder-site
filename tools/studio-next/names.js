@@ -1,0 +1,28 @@
+// ---- Names you can read (owner, Dec 24). Test: names.js.
+// The front of a heart is its point. A word or plaque there would fold in two, so it moves onto the flat side next to it, as close to its spot as it fits. A piece the artist dragged stays where they put it.
+// The wall of a heart, measured from the point: how far along it an angle is, and back. In tier radiuses, positive to the right.
+let HEART_W=null;function heartWall(){if(HEART_W)return HEART_W;const N=720,A=[0];let far=0,wide=0,p=null;for(let i=0;i<=N;i++){const a=PI/2-i*PI/N,q=radial(a).multiplyScalar(shapeK('heart')(a));if(p)A[i]=A[i-1]+q.distanceTo(p);if(q.x>far){far=q.x;wide=i}p=q}return HEART_W={N,A,all:A[N],flat:A[wide]}}
+const heartArc=a=>{const{N,A}=heartWall();let g=(PI/2-a)%(2*PI);if(g>PI)g-=2*PI;if(g<-PI)g+=2*PI;const f=Math.min(N,Math.abs(g)/PI*N),i=Math.min(N-1,Math.floor(f));return(g<0?-1:1)*(A[i]+(A[i+1]-A[i])*(f-i))};
+const heartAngle=s=>{const{N,A,all}=heartWall();s=((s+all)%(2*all)+2*all)%(2*all)-all;const v=Math.abs(s);let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(A[m]<=v)lo=m;else hi=m}return PI/2-(s<0?-1:1)*(lo+(v-A[lo])/Math.max(1e-9,A[hi]-A[lo]))*PI/N};
+function heartClear(a,half,r){const s=heartArc(a)*r,L=half+.25,mid=Math.max(L,heartWall().flat*r*.5),n=Math.abs(s);return n>=L?a:heartAngle((s<-.001?-1:1)*(mid+(L-mid)*n/L)/r)}
+const partsWide=parts=>{let w=0;for(const[,g]of parts){g.computeBoundingBox();w=Math.max(w,g.boundingBox.max.x,-g.boundingBox.min.x)}return w};
+const heartRead=(dc,D)=>!!(D.nameText||/plaque|poplabel/i.test(dc.type)||(dc.recipe&&(dc.recipe.parts||[]).some(p=>p.text||p.blank||(p.shape==='panel'&&!p.fold))));
+function heartSide(a,dc,D,aj,parts,r){if(aj&&aj.at||!heartRead(dc,D))return a;const w=partsWide(parts),u=((aj&&aj.u)||0)/r;return heartClear(a-u,w,r)+u}
+// Piped writing on the front of a heart: laid along the wall by its length, on the flat side.
+function heartPiped(gp,mid,arc,r,ink,t){const flat=heartWall().flat*t.d/2,wide=r*arc,fit=Math.min(1,flat*.94/Math.max(.1,wide*ink)),c=heartArc(heartClear(PI/2-mid,wide*ink*fit/2,t.d/2))*t.d/2;let y0=1e9,y1=-1e9;for(let k=0;k<gp.count;k++){y0=Math.min(y0,gp.getY(k));y1=Math.max(y1,gp.getY(k))}
+ return k=>{let u=Math.atan2(gp.getX(k),gp.getZ(k))-mid;u=Math.atan2(Math.sin(u),Math.cos(u));return[heartAngle((c+u*r*fit)/(t.d/2)),(y0+y1)/2+(gp.getY(k)-(y0+y1)/2)*fit]}}
+
+// ---- Words that lie on the board stay on the board, in the first build and when she adds or moves them later. Her numbered list says which ones they are.
+const aiBoardSaid=x=>!!x&&(x.where==='board'||/\b(on|along|across|around) the (front of the )?(cake )?board\b|^(cake )?board (words?|name|letters?|lettering|message|writing)\b/i.test(String(x.thing||x.name||'')));
+const aiBoardList=inv=>new Set((Array.isArray(inv)?inv:[]).filter(aiBoardSaid).map(x=>+x.n));
+const aiIsWord=x=>!!x&&x.type==='sideletters';
+let AI_SQ=false;
+function aiOnBoard(j){AI_SQ=(j.base==null?j.boardShape:design.boardShape)==='square';const TT=Array.isArray(j.tiers)?j.tiers:[];if(j.base!=null||!TT.length)return;const B=aiBoardList(j.inventory),mine=x=>x.n!=null&&aiNums(x.n).length>0&&aiNums(x.n).every(n=>B.has(n));
+ TT.forEach((t,i)=>{for(const k of['decor','custom']){if(!Array.isArray(t&&t[k]))continue;const go=[];t[k]=t[k].filter(x=>{if(!x||typeof x!=='object')return true;if(x.where!=='board'&&mine(x)&&(aiIsWord(x)||!(Array.isArray(x.spots)&&x.spots.length)))x.where='board';if(x.where==='board'&&i){go.push(x);return false}return true});if(go.length)TT[0][k]=[...(Array.isArray(TT[0][k])?TT[0][k]:[]),...go]}});
+ const m=String(j.message||'').trim(),N=aiNums(j.messageN);if(m&&j.messageN!=null&&N.length&&N.every(n=>B.has(n))){const x=j.inventory.find(v=>+v.n===N[0])||{};TT[0].decor=[...(Array.isArray(TT[0].decor)?TT[0].decor:[]),{n:N[0],type:'sideletters',layout:'band',count:1,text:m,where:'board',across:aiN(x.across,-1,1)||0,color:AI_HEX(j.messageColor)||AI_HEX(x.color)||null,...(j.messageFont?{font:j.messageFont}:{}),...(aiN(x.inches,.4,16)?{inches:+x.inches}:{})}];j.message=''}}
+// A word she adds in her second look goes on the board when her list, her own words or the piece it replaces says so.
+function aiAddBoard(cu,inv,rm){const B=aiBoardList(inv),T=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,''),word=aiIsWord(cu),said=cu.n!=null&&aiNums(cu.n).length&&aiNums(cu.n).every(n=>B.has(n))&&(word||!(cu.spots||[]).length),was=word&&(rm||[]).some(([,x])=>x.where==='board'&&aiIsWord(x)&&(T(x.text)===T(cu.text)||(cu.n!=null&&x.iv!=null&&aiNums(x.iv).some(n=>aiNums(cu.n).includes(n)))));if(cu.where!=='board'&&(said||was||(word&&aiBoardSaid({thing:cu.name}))))cu.where='board';if(cu.where==='board')cu.tier=0;return cu}
+const aiMissSay=L=>L.map(({board,...m})=>board?{...m,thing:m.thing.replace(/,? *\b(lying )?(on|along|across) the (cake )?board\b/i,'').slice(0,36)+', lying on the board'}:m);
+// How big words on the board may be: as wide as she measured, bent along the edge, and never wider than the front of the board. The board grows for words on several lines.
+function aiBoardFit(x,o,bw,bh,w,one){const d=+o.d||8,sq=!!x.aiW.sq,R=d/2*(o.shape==='square'?1.415:o.shape==='sheet'?1.2:1)+1,lines=String(x.text||'').split('|').length,round=!sq&&(!o.shape||o.shape==='round'),tall=round?Math.min(3,.2+1.25*lines):1.6,most=sq?2*(R+1)*.9:2.3*R,want=v=>sq?Math.min(v,most):Math.min(most,2*R*Math.asin(Math.min(.95,v/2/R)));
+ /* letters under half an inch cannot be read there */const k=Math.min(Math.max(one?(w||1.4)/bh:want(w||d*.9)/bw,.5*lines/bh),most/bw,tall/bh);x.bdMax=Math.round(Math.min(most/bw,tall/bh)*100);return k}
