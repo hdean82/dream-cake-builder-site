@@ -40,12 +40,12 @@
     walk(d.body.firstChild, false); if (cur.t.trim()) push();
     while (out.length && !out[out.length - 1].t) out.pop(); return out;
   }
-  const when = iso => new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const when = iso => new Date(iso).toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }); // the time on the clock of whoever opens it
   async function make(c) {
     const d = c.doc || {}, all = clean(JSON.stringify([d, c.name, c.proof])), keys = ['SansR', 'SansB', 'Disp'].concat(other(all) ? ['NotoR', 'NotoB'] : []);
     const [J, ...F] = await Promise.all([loadLib(), ...keys.map(loadFont)]), pdf = new J({ unit: 'pt', format: 'letter', compress: true });
     keys.forEach((k, i) => { pdf.addFileToVFS(k + '.ttf', F[i]); pdf.addFont(k + '.ttf', k, 'normal'); });
-    const INK = '#221d29', MUTED = '#625c6b', LINE = '#ddd8e6', W = 612, H = 792, M = 54, TOP = 46, R = W - M, IN = W - M * 2, BOT = H - 54, isQ = d.kind === 'quote', nu = !(Date.parse(c.signed_at) < NEWWORDS);
+    const INK = '#221d29', MUTED = '#625c6b', LINE = '#ddd8e6', W = 612, H = 792, M = 54, TOP = 40, R = W - M, IN = W - M * 2, BOT = H - 64, NOTE = '#3d3747', isQ = d.kind === 'quote', nu = !(Date.parse(c.signed_at) < NEWWORDS);
     const hex = readable(/^#[0-9a-f]{6}$/i.test(d.accent || '') && d.accent.toLowerCase() !== '#c12c7e' ? d.accent : '#6d4bb5'); let y = TOP;
     // b: true for bold, 'd' for the display letters
     const font = (t, s, b, col) => { const o = other(t); pdf.setFont(o ? (b ? 'NotoB' : 'NotoR') : b === 'd' ? 'Disp' : b ? 'SansB' : 'SansR', 'normal'); pdf.setFontSize(o ? s * .92 : s); pdf.setTextColor(col || INK); };
@@ -69,7 +69,11 @@
     // what was ordered
     const QX = R - 150, PX = R - 74, cols = () => { need(60); line(M, y + 2); y += 6; put('Item', M, y + 11, 10.5, 0, MUTED); put('Qty', QX, y + 11, 10.5, 0, MUTED, { align: 'right' }); put('Price', PX, y + 11, 10.5, 0, MUTED, { align: 'right' }); put('Total', R, y + 11, 10.5, 0, MUTED, { align: 'right' }); y += 18; line(); y += 7; };
     cols(); (d.items || []).forEach(it => { need(34); const y0 = y; put(it.qty || '1', QX, y0 + 12, 12, 0, INK, { align: 'right' }); put(it.price || '', PX, y0 + 12, 12, 0, INK, { align: 'right' }); put(it.total || '', R, y0 + 12, 12, 0, INK, { align: 'right' }); text(it.title || 'Item', { s: 12, b: 1, w: QX - M - 36 });
-      const k = window.cakeSplit ? window.cakeSplit(it.lines) : { loose: it.lines || [], rows: [] }; k.loose.forEach(l => text(l, { s: 10.5, c: MUTED, w: QX - M - 36 })); k.rows.forEach(b => { const hw = Math.min(120, Math.max(56, ...wrap(b.h, 10.5, 1, 120).map(l => pdf.getTextWidth(l) + 12))); need(16); put(b.h, M, y + 10.5, 10.5, 1); const y1 = y; text(b.l.join(' · '), { s: 10.5, c: MUTED, x: M + hw, w: IN - hw }); y = Math.max(y, y1 + 14.3); }); y += 6; });
+      const k = window.cakeSplit ? window.cakeSplit(it.lines) : { loose: it.lines || [], rows: [] }; k.loose.forEach(l => text(l, { s: 10.5, c: MUTED, w: QX - M - 36 })); 
+      // each tier in the words beside the cake drawing on the page (DCBCake.plan): 6" Vanilla — Raspberry filling
+      let say = null; try { say = window.DCBCake && k.bl && DCBCake.plan(it.title || '', k.bl, null, 1); } catch (e) { /* the plain rows below */ }
+      if (say) say.rows.forEach(r => { const rest = r.r.join(', '), a = clean(r.a) + (rest ? ' — ' : ''); font(a, 11, 1); const w = pdf.getTextWidth(a); if (w > 300) { text(a.replace(/ — $/, ''), { s: 11, b: 1 }); if (rest) text(rest, { s: 11, x: M + 14 }); return; } need(15); put(a, M, y + 11, 11, 1); if (rest) text(rest, { s: 11, x: M + w }); else y += 15; });
+      else k.rows.forEach(b => { const hw = Math.min(120, Math.max(56, ...wrap(b.h, 10.5, 1, 120).map(l => pdf.getTextWidth(l) + 12))); need(16); put(b.h, M, y + 10.5, 10.5, 1); const y1 = y; text(b.l.join(' · '), { s: 10.5, c: MUTED, x: M + hw, w: IN - hw }); y = Math.max(y, y1 + 14.3); }); y += 6; });
     // the totals stay together, and add up the same way as on the page (totDraw in quote.html)
     const LX = R - 232, moves = Array.isArray(d.moves) ? d.moves : d.paid ? [['Paid', d.paid]] : [], bal = cents(d.bal), tot = cents(d.total), dep = d.full ? 0 : Math.min(bal, cents(d.dep)), p = tot ? Math.round(dep / tot * 100) : 0, pct = bal === tot && p > 0 && p < 100 && Math.abs(dep - tot * p / 100) < 1 ? ' (' + p + '%)' : '';
     const pair = (k, v, b, over) => { if (!v) return; if (over) { line(LX, y + 1); y += 5; } put(k, LX, y + 12, 12, b); put(v, R, y + 12, 12, b, INK, { align: 'right' }); y += 18; }, big = (k, v) => { line(LX, y + 1); y += 6; put(k, LX, y + 15, 12, 1); put(v, R, y + 17, 19, 'd', INK, { align: 'right' }); y += 26; };
@@ -85,15 +89,15 @@
     (d.policies || []).forEach(p => { if (p && p.h) { head(p.t || 'Policy'); rich(p.h); } });
     if (d.terms) { head('Full Terms & Conditions'); rich(d.terms); }
     // the signature on the left, when and how it was signed on the right, always together
-    need(188); y += 8; rule(); text('Signature', { s: 15, b: 'd' }); y += 4; const y1 = y;
-    if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(230 / p.width, 76 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 3; } else y += 30;
+    need(182); y += 8; rule(); text('Signature', { s: 15, b: 'd' }); y += 4; const y1 = y;
+    if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(230 / p.width, 70 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 3; } else y += 30;
     pdf.setDrawColor(hex); pdf.setLineWidth(.9); pdf.line(M, y, M + 230, y); y += 4; text(c.name || '', { s: 12, b: 1, w: 230 }); const y2 = y; y = y1;
     const say = t => text(t, { s: 10, x: M + 256 }), pf = c.proof; say('Signed electronically on ' + when(c.signed_at)); if (c.style) say(c.style.startsWith('typed') ? 'Signature typed by the signer' : 'Signature drawn by the signer');
     if (pf && pf.email) say(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.');
     y = Math.max(y, y2) + 6;
-    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 9.5, c: MUTED });
-    if (c.seal) text('Copy ID: ' + String(c.seal).slice(0, 16).toUpperCase(), { s: 9.5, c: MUTED });
-    const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); put(`${d.biz || ''} · Signed Copy · #${d.no || ''}`, M, H - 30, 9, 0, MUTED); put(`Page ${i} of ${n}`, R, H - 30, 9, 0, MUTED, { align: 'right' }); }
+    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 10.5, c: NOTE });
+    if (c.seal) text('Copy ID: ' + String(c.seal).slice(0, 16).toUpperCase(), { s: 10.5, c: NOTE });
+    const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); put(`${d.biz || ''} · Signed Copy #${d.no || ''}`, M, H - 40, 10.5, 0, NOTE); put(`Page ${i} of ${n}`, R, H - 40, 10.5, 0, NOTE, { align: 'right' }); }
     pdf.setProperties({ title: `Signed Copy #${d.no || ''}` }); return pdf;
   }
   async function download(c) {
