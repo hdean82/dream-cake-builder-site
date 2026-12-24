@@ -3,7 +3,7 @@
    Account page: the "Your Plan" card with Manage Billing. Needs assets/dcb-auth.js. */
 (() => {
   const SB = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
-  const NAMES = { studio: 'Studio', orders: 'Orders', business: 'Business', bakery: 'Bakery', decorator_pro: 'Orders', playground_plus: 'Studio' };
+  const NAMES = { studio: 'Studio', orders: 'Orders', business: 'Pro', bakery: 'Bakery', decorator_pro: 'Orders', playground_plus: 'Studio' };
   const RANK = { studio: 1, orders: 2, business: 3, bakery: 4, playground_plus: 1, decorator_pro: 2 };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = c => '$' + (c / 100).toFixed(2).replace(/\.00$/, '');
@@ -125,7 +125,7 @@
       chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Free Access') + '</span>');
     } else line = p.free_trial_ended ? 'Your 14 days free have ended. Your cakes, orders and customers stay saved for 30 days and come right back when you pick a plan.' : 'No plan yet. Pick one on the Pricing page.';
     if (p.test) chips.push('<span class="warn">Test Mode</span>');
-    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? 'Free Trial' : 'Business') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
+    box.innerHTML = `<h2>Your Plan</h2><div class="planbox"><div><div class="pn">${esc(has ? NAMES[p.plan] : p.grant ? (p.grant_ends ? 'Free Trial' : 'Pro') : 'No Plan Yet')}</div><div class="ps">${esc(line)}</div>${chips.length ? `<div class="planchips">${chips.join('')}</div>` : ''}</div>
       <div class="planbtns"><a class="btn${has ? '' : ' primary'}" href="pricing.html">${has ? 'Change Plan' : 'See Plans'}</a>${p.status ? '<button class="btn" type="button" data-billportal>Manage Billing</button>' : ''}</div></div>
       <p class="msg" id="billMsg" hidden></p>`;
     if (q.get('billing') === 'success') toast(p.status === 'trialing' ? 'Your free trial has started.' : 'Your plan is on.');

@@ -3655,7 +3655,7 @@ function richHtml(h){const d=document.createElement('div');clean(new DOMParser()
 
 // Editorial dresses in the artist's own Form look; the others bring their own fonts and colors.
 const TEMPLATES=['boutique','classic','editorial','soft','modern','whimsy','rustic','minimal','luxe','pastel','garden','coastal','retro','parisian','bubblegum','cocoa','berry','citrus','marble','vintage','gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen','painted','patisserie','whipped','dollhouse','teacake','tilework'];
-// Full-page templates (Dec 21): come with Business and the free trial; five still being redesigned stay hidden (shop_private.site checks).
+// Full-page templates (Dec 21): come with Pro and the free trial; five still being redesigned stay hidden (shop_private.site checks).
 const PREMIUM=['gingham','candy','sunburst','atelier','hearth','mocha','midnight','lavender','farmhouse','linen','painted','patisserie','whipped','dollhouse','teacake','tilework'];
 // Drawn as pages of their own, with their own header, gallery and photo shapes: every premium template, and Classic and Soft (Dec 22).
 const FULLK=[...PREMIUM,'classic','soft'];
@@ -5231,7 +5231,7 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
  const E=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${E(l)}</option>`).join('');
  const SEL=[['dTpl','tpl','Template'],['dHero','hero','Top of the Home Page',HM],['dHead','head','Header',HD],['dHf','hf','Heading Font',FN],['dBf','bf','Text Font',FN],['dGal','gal','Gallery Photos',GL],['dPat','pat','Background Pattern',PT],['dHph','hph','Home Page Photo Style',PS],['dAph','aph','About Photo Style',PS]];
- const tplList=()=>TN.filter(([k])=>!HIDDEN.includes(k)||k===DS.tpl).map(([k,n])=>[k,n+(LITE.includes(k)?' · All Plans':' · Business')]);
+ const tplList=()=>TN.filter(([k])=>!HIDDEN.includes(k)||k===DS.tpl).map(([k,n])=>[k,n+(LITE.includes(k)?' · All Plans':' · Pro')]);
  // A template name we don't know: say so, rather than quietly showing another template.
  const asked=new URLSearchParams(location.search).get('tpl'),bad=asked&&!TEMPLATES.includes(tplKey(asked))?String(asked).replace(/[^\w -]/g,'').slice(0,30):'';
  if(bad){delete DS.tpl;try{sessionStorage.setItem('dcb-demo',JSON.stringify(DS))}catch{}}
@@ -5239,7 +5239,7 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
  const bar=document.createElement('div');bar.className='demobar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Demo Website');
  bar.innerHTML='<span class="t"><i aria-hidden="true">✨ </i><b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><span class="bt"><button type="button" id="demoTry" aria-expanded="false" aria-controls="demoPanel"><span aria-hidden="true">🎨&nbsp;</span>Try It</button><a class="go" href="https://www.dreamcakebuilder.com/beta#apply">Start Free Trial</a></span>';
  const pn=document.createElement('div');pn.className='demopanel';pn.id='demoPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Make It Yours');
- pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Business extra, like star reviews, menu checkout and holiday pre-orders.</p>${bad?`<p class="dno">We couldn’t find a template called “${E(bad)}”, so this is Boutique. Pick one below.</p>`:''}
+ pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Pro extra, like star reviews, menu checkout and holiday pre-orders.</p>${bad?`<p class="dno">We couldn’t find a template called “${E(bad)}”, so this is Boutique. Pick one below.</p>`:''}
   <label for="dName">Your Bakery Name</label><input id="dName" type="text" maxlength="40" placeholder="Sugar & Bloom Cakery" autocomplete="off" value="${E(DS.name||'')}">
   <label id="dColL">Main Color</label><div class="cols" role="group" aria-labelledby="dColL">${COLS.map(c=>`<button type="button" data-dc="${c}" aria-pressed="${(DS.color||'')===c}" aria-label="${c?'Color '+c:'Template Color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div>
   ${SEL.map(([id,k,l,L])=>`<label for="${id}">${l}</label><select id="${id}">${k==='tpl'?opt(tplList(),DS.tpl||'boutique'):opt(L,DS[k])}</select>`).join('')}

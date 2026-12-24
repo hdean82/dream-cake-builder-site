@@ -1,4 +1,4 @@
-/* The PDF Style picker: the small pictures in Branding, the Change Style window in the quote and invoice preview, and the window for a style that comes with the Business plan.
+/* The PDF Style picker: the small pictures in Branding, the Change Style window in the quote and invoice preview, and the window for a style that comes with the Pro plan.
    Used by shop.html, which hands over its own data as app. The styles and their plans are in invoice-templates.js; who may use what is in invoice-export-guard.js; the look is in invoice-style-picker.css. */
 // A small picture of each style, in the artist's color.
 function invoicePic(v,c){const a=/^#[0-9a-f]{6}$/i.test(c)?c:"#6d4bb5",G="#d9d5e0",D="#8b8595",b=(x,y,w,f=G,h=2.6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.3" fill="${f}"/>`,T=(f,k)=>`<rect width="102" height="132" fill="${f}" opacity="${k}"/>`,

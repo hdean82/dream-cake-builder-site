@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
       return respond(200, { domain: null });
     }
     const plan = await admin.rpc("shop_has_business", { p_business: bid });
-    if (plan.data !== true) return respond(403, { error: "Sending from your own domain is part of the Business plan" });
+    if (plan.data !== true) return respond(403, { error: "Sending from your own domain is part of the Pro plan" });
 
     if (action === "local") {
       const local = String(p?.local || "").trim().toLowerCase();

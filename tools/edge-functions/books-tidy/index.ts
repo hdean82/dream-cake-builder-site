@@ -78,8 +78,8 @@ Deno.serve(async (req) => {
       if (own.data) bizId = own.data.id;
       else { const st = await admin.from("shop_staff").select("business_id").eq("user_id", uid).eq("active", true).limit(1).maybeSingle(); if (st.data) bizId = st.data.business_id; } }
     if (!bizId) return reply(403, { error: "Piper needs your shop to be set up first." });
-    // Bringing in statements is part of Full Books (Business plan and the free trial, Dec 17). The shop's plan counts, so staff can use it too.
-    if ((await admin.rpc("shop_has_business", { p_business: bizId })).data !== true) return reply(403, { error: "Piper's tidy-up comes with the Business plan." });
+    // Bringing in statements is part of Full Books (Pro plan and the free trial, Dec 17). The shop's plan counts, so staff can use it too.
+    if ((await admin.rpc("shop_has_business", { p_business: bizId })).data !== true) return reply(403, { error: "Piper's tidy-up comes with the Pro plan." });
     const [{ data: isAdmin }, { data: tester }, { data: subs }, { data: testFlag }] = await Promise.all([
       admin.from("site_admins").select("user_id").eq("user_id", uid).maybeSingle(),
       admin.from("beta_testers").select("id").eq("user_id", uid).eq("active", true).maybeSingle(),

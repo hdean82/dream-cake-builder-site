@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
       return respond(200, { domain: null, ready });
     }
     const plan = await admin.rpc("shop_has_business", { p_business: bid });
-    if (plan.data !== true) return respond(403, { error: "Your own web address is part of the Business plan" });
+    if (plan.data !== true) return respond(403, { error: "Your own web address is part of the Pro plan" });
     if (!ready) return respond(503, { error: "Own web addresses aren't switched on for Dream Cake Builder yet" });
 
     if (action === "add") {
