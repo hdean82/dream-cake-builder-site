@@ -1,5 +1,7 @@
 # History: Finished Work and Old Handoffs
 
+- STUDIO HANDOFF (Dec 24, PHONE WINDOWS IN GLASS, LIVE; her request). Done: skin.css (Ask Piper chat and every Studio window are pearl glass on phones, capsule buttons), skin.js (chat lifts above the keyboard), How to Cut now opens above the Summary, tools/sim/studio showcase.js (new) and effects.js. Current state: no database change. All Studio checks pass; full, honest and effects at 1280 need running alone on a slow machine. Next: her iPhone look, keyboard included. Not checked: real iPhone, Safari.
+
 Moved out of CLAUDE.md on Dec 22, 2026, word for word, newest first. This file is big on purpose: search it for a feature name, never read it whole.
 
 - HANDOFF (Dec 24, PIPER IN THE TOP BAR, LIVE; her request). Done: skin.js (on phones the Piper capsule sits beside Show, computers keep it in the dock), skin.css (four even dock tabs; under 420px the Show icon is dropped and top buttons are narrower so the cake name fits). Current state: no database change. Next: her iPhone look at this and the crystal controls. Checked: 360, 390, 430, 1280, no console errors, Piper opens; full Studio set NOT run. Not checked: real iPhone, Safari.

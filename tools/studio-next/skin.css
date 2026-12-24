@@ -1,7 +1,6 @@
 /* Luminous Alabaster and Liquid Glass (Dec 24; before it, Porcelain and Brass). Only acts under html.nx, which skin.js puts on for artists on phones held upright and on computers. */
 #nx{display:none}
-html.nx{--ink9:#241c2c;--mut9:#625a69;--link9:#6d4bb5;--act9:#6d4bb5;--line9:#e6dccb;--brass:#c9a96e8c;--glass:linear-gradient(145deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.42) 100%);--frost:blur(24px) saturate(160%);--glint:0 14px 36px rgba(36,28,44,.10),inset 0 1.5px 1px rgba(255,255,255,.92),inset 0 -1px 1px rgba(201,169,110,.25);--chip:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.36));--drop:linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(109,75,181,.17) 44%,rgba(109,75,181,.30) 100%);--dropink:#3f2785;--dropfx:inset 0 1.5px 1px #fff,inset 0 0 0 1px rgba(109,75,181,.42),0 4px 10px rgba(109,75,181,.20);--gloss:linear-gradient(180deg,#8d6fd2 0%,#6d4bb5 46%,#5c3da2 100%);--glossfx:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(36,28,44,.22),0 6px 16px rgba(109,75,181,.32);--page:radial-gradient(90% 70% at 50% 34%,#f8f6f2 0,#f2efe9 55%,#e9e5dd 100%);background:#f1eee8!important}
-html.nx.nx.nx body{background:var(--page) fixed!important;overflow:hidden!important;margin:0!important;color:var(--ink9)}
+html.nx.nx.nx body{overflow:hidden!important;margin:0!important;color:var(--ink9)}
 html.nx.nx.nx body .app{display:block!important;height:auto!important;background:none!important}
 html.nx.nx.nx body .app>header,html.nx.nx.nx body aside.right,html.nx.nx.nx body main>.float,html.nx.nx.nx body main>.vbar,html.nx.nx.nx body #movePad,html.nx.nx.nx body #selBar,html.nx.nx.nx body #tapEdit,html.nx.nx.nx body #studioBar:not(.x),html.nx.nx.nx body .pph-btn.st,html.nx.nx.nx body #pvHandle,html.nx.nx.nx body #wlCard,html.nx.nx.nx body #blankHint{display:none!important}
 html.nx.nx.nx body main{position:fixed!important;display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important;width:auto!important;z-index:1}
@@ -33,38 +32,48 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nx .sw label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #nx .tl{display:grid;gap:12px}
 #nx .tl button{display:block;font-size:16px;line-height:1.25;color:var(--mut9);min-width:0}
-#nx .tl button img,#nx .tl .ft{display:block;width:100%;border-radius:6px;margin-bottom:6px;aspect-ratio:1.785;object-fit:cover;background:rgba(255,255,255,.55)}
+#nx .tl button img{display:block;width:100%;border-radius:6px;margin-bottom:6px;aspect-ratio:1.785;object-fit:cover;background:rgba(255,255,255,.55)}
 #nx .tl button[aria-pressed=true]{color:var(--ink9);font-weight:700}
 #nx .tl button[aria-pressed=true]>:first-child{outline:2px solid var(--act9);outline-offset:3px}
-#nx .tl .ft{display:grid;place-items:center;aspect-ratio:auto;height:52px;box-shadow:inset 0 0 0 1px #221d291f;color:var(--ink9);font-weight:400;overflow:hidden;white-space:nowrap}
+#nx .tl .ft{width:100%;border-radius:6px;margin-bottom:6px;object-fit:cover;background:rgba(255,255,255,.55);display:grid;place-items:center;aspect-ratio:auto;height:52px;box-shadow:inset 0 0 0 1px #221d291f;color:var(--ink9);font-weight:400;overflow:hidden;white-space:nowrap}
 #nx .dc{display:grid;gap:10px 8px}
 #nx .dc button{display:grid;justify-items:center;align-content:start;gap:4px;font-size:16px;font-weight:500;text-align:center;line-height:1.2;touch-action:pan-y;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #nx .dc .pic{width:78px;height:78px;display:grid;place-items:center;pointer-events:none}
-#nx .dc .pic>*{width:78px!important;height:78px!important;max-width:none}
 #nx .dc .pic .dthumb{display:block;mix-blend-mode:multiply}
-#nx .dc .pic>*{filter:brightness(.969) sepia(.1)}/* some pictures have a pale square baked in: match the glass, and round photo ones into droplets */
-#nx .dc .pic>svg:has(image){clip-path:circle(39%)}/* some pictures have a white square baked in: this brings it to the glass color */
+#nx .dc .pic>*{width:78px!important;height:78px!important;max-width:none;filter:brightness(.969) sepia(.1)}
+/* some pictures have a pale square baked in: match the glass, and round photo ones into droplets */
+#nx .dc .pic>svg:has(image){clip-path:circle(39%)}
+/* some pictures have a white square baked in: this brings it to the glass color */
 .nxghost{position:fixed;z-index:900;width:78px;height:78px;margin:-70px 0 0 -39px;pointer-events:none;filter:drop-shadow(0 9px 9px #221d2940)}
-.nxghost>*{width:78px!important;height:78px!important}.nxghost .dthumb{display:block;mix-blend-mode:multiply}
+.nxghost>*{width:78px!important;height:78px!important}
+.nxghost .dthumb{display:block;mix-blend-mode:multiply}
 #nx .sh{display:grid}
 #nx .sh button{display:grid;justify-items:center;gap:3px;font-size:16px;color:var(--mut9)}
 #nx .sh button svg{fill:none;stroke:var(--ink9);stroke-width:1.3}
-#nx .sh button[aria-pressed=true]{color:var(--ink9);font-weight:700}#nx .sh button[aria-pressed=true] svg{fill:#f2effa;stroke:var(--act9);stroke-width:1.9}
-#nx .sl{display:block}#nx .sl span{display:flex;justify-content:space-between;font-weight:500}#nx .sl em{font-style:normal;color:var(--mut9)}
+#nx .sh button[aria-pressed=true]{color:var(--ink9);font-weight:700}
+#nx .sh button[aria-pressed=true] svg{fill:#f2effa;stroke:var(--act9);stroke-width:1.9}
+#nx .sl{display:block}
+#nx .sl span{display:flex;justify-content:space-between;font-weight:500}
+#nx .sl em{font-style:normal;color:var(--mut9)}
 #nx .sl input{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--act9),var(--act9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#cfc8da,#cfc8da) 0 50%/100% 2px no-repeat;display:block;border:0;padding:0;box-shadow:none;min-height:0;touch-action:pan-y}
 #nx .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:1.5px solid var(--act9);box-shadow:none;margin:0}
 #nx .sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--act9)}
 #nx .fd{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--brass);height:46px;color:var(--mut9)}
-#nx .fd input{flex:1;min-width:0;border:0;background:none;outline:0!important;padding:0;height:42px;font-size:18px;color:var(--ink9);box-shadow:none;border-radius:0}
+#nx .fd input{flex:1;border:0;background:none;outline:0!important;padding:0;height:42px;font-size:18px;color:var(--ink9);box-shadow:none;border-radius:0}
 #nx .fd input::placeholder{color:var(--mut9);opacity:1}
 #nx .fd.big input{font-size:21px;font-weight:500}
 #nx .pk{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0}
 #nx .pk select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:17px}
-#nx .lb{display:block;width:100%}#nx .lb b{display:block;font-weight:600;font-size:21px;line-height:1.2;letter-spacing:-.01em}#nx .lb span{display:block;font-size:17px;color:var(--mut9);line-height:1.35;margin-top:2px}
+#nx .lb{display:block;width:100%}
+#nx .lb b{display:block;font-weight:600;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+#nx .lb span{display:block;font-size:17px;color:var(--mut9);line-height:1.35;margin-top:2px}
 #nx .lb.cur b{color:var(--link9)}
-#nx .ic2{display:flex;gap:13px;align-items:flex-start}#nx .ic2>svg{flex:none;margin-top:1px}
+#nx .ic2{display:flex;gap:13px;align-items:flex-start}
+#nx .ic2>svg{flex:none;margin-top:1px}
 #nx .list button{display:flex;align-items:center;width:100%;min-height:54px;border-bottom:1px solid var(--brass);border-radius:0;gap:14px}
-#nx .list button b{font-size:20px;font-weight:600}#nx .list button span{margin-left:auto;font-size:17px;color:var(--mut9);text-align:right}#nx .list button.cur b{color:var(--link9);font-weight:700}
+#nx .list button b{font-size:20px;font-weight:600}
+#nx .list button span{margin-left:auto;font-size:17px;color:var(--mut9);text-align:right}
+#nx .list button.cur b{color:var(--link9);font-weight:700}
 #nx .grp h2{font:500 21px 'Playfair Display',Georgia,serif;margin:0 0 4px;color:var(--ink9)}
 #nx .grp button,#nx .grp a{display:flex;align-items:center;min-height:38px;font-size:18px;font-weight:500;color:var(--ink9);text-decoration:none;width:100%}
 #nx .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
@@ -75,51 +84,58 @@ html.nx #nx{display:block;font-family:'Source Sans 3',system-ui,sans-serif;color
 #nx .gl{background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);border:1px solid rgba(255,255,255,.72);box-shadow:var(--glint);border-radius:24px}
 #nxTop{position:fixed;z-index:6;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 #nxTop>.gl{pointer-events:auto;display:flex;align-items:center;gap:4px;height:54px;padding:4px;min-width:0}
-#nxTop>.l{flex:0 1 auto}#nxTop>.r{flex:none}
+#nxTop>.l{flex:0 1 auto}
+#nxTop>.r{flex:none}
 #nx #nxName{border:0;background:none;padding:0 6px;box-shadow:none;height:44px;min-width:0;border-radius:8px;font-weight:600;text-overflow:ellipsis;color:var(--ink9)}
 #nx #nxShow{border-radius:999px;padding:0 16px;height:42px;font-size:16px}
 #nxSaved{color:var(--mut9);font-size:16px;white-space:nowrap;padding-right:10px}
 #nxLogo{font:500 21px 'Playfair Display',Georgia,serif;letter-spacing:-.01em;color:var(--ink9);text-decoration:none;white-space:nowrap;padding:0 14px 0 4px;border-right:1px solid var(--brass)}
 #nx #nxFullBtn{position:fixed;z-index:5;right:8px;top:calc(70px + env(safe-area-inset-top));border-radius:14px}
 #nxLines{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
-#nxLines .ld{fill:none;stroke:#c9a96e;stroke-width:1.5}#nxLines .lq{fill:none;stroke:#c9a96e;stroke-width:1.3}
-#nxLines .dt{fill:#c9a96e}#nxLines .dq{fill:#fff;stroke:#c9a96e;stroke-width:1.4}
+#nxLines .ld{fill:none}
+#nxLines .lq{fill:none}
+#nxLines .dq{fill:#fff;stroke:#c9a96e;stroke-width:1.4}
 #nxLines .ot{fill:none;stroke:#6d4bb5;stroke-width:2.4;stroke-linejoin:round}
 #nxLines .hd{fill:#fff;stroke:#6d4bb5;stroke-width:2.4;pointer-events:auto;cursor:ew-resize;touch-action:none}
 #nxLines .hh{fill:transparent;pointer-events:auto;cursor:ew-resize;touch-action:none}
 #nxLines text{font:600 22px 'Source Sans 3',sans-serif;fill:#241c2c}
 #nxTags{position:fixed;z-index:3;pointer-events:none}
-#nxTags>div{position:absolute;max-width:46%}#nxTags b{display:block;font-size:19px;font-weight:600;line-height:1.2}#nxTags span{display:block;font-size:17px;color:var(--mut9)}
-#nxTags .tr,#nxTags .br{right:0;text-align:right}#nxTags .tl9,#nxTags .tr{top:0}#nxTags .bl,#nxTags .br{bottom:0}#nxTags .tl9,#nxTags .bl{left:0}
+#nxTags>div{position:absolute;max-width:46%}
+#nxTags b{display:block;font-size:19px;font-weight:600;line-height:1.2}
+#nxTags span{display:block;font-size:17px;color:var(--mut9)}
+#nxTags .tr,#nxTags .br{right:0;text-align:right}
+#nxTags .tl9,#nxTags .tr{top:0}
+#nxTags .bl,#nxTags .br{bottom:0}
+#nxTags .tl9,#nxTags .bl{left:0}
 /* the dock: Piper and four tabs */
-#nx #nxFoot{position:fixed;z-index:5;display:flex;align-items:center;gap:6px;height:60px;padding:0 7px;bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px}
+#nx #nxFoot{position:fixed;z-index:5;display:flex;align-items:center}
 #nx #nxPip2{width:44px;height:52px}
-#nx #nxFoot .tb{flex:1 1 0;min-width:0;height:48px;border-radius:18px;text-align:center;font-size:15px;line-height:1.12;font-weight:600;color:var(--mut9)}
-#nx #nxFoot .tb.on{background:var(--drop);color:var(--dropink);box-shadow:var(--dropfx)}
+#nx #nxFoot .tb{flex:1 1 0;min-width:0;border-radius:18px;text-align:center;line-height:1.12;color:var(--mut9)}
 /* the one card */
 #nx #nxPanel{position:fixed;z-index:4;height:var(--pan,300px);overflow:hidden auto;overscroll-behavior:contain;padding:10px 14px;scrollbar-width:thin;scrollbar-color:#d6c7a6 transparent}
-#nx #nxPanel h1{font-size:24px;padding:4px 0}
+#nx #nxPanel h1{padding:4px 0}
 #nx #nxPanel>:first-child{padding-right:48px}
 #nx #nxPanel>.seg9:first-child,#nx #nxPanel>.stick:first-child>.seg9{padding-right:2px;margin-right:52px}
 #nx #nxPanel>.stick:first-child{padding-right:0}
 #nx #nxShut{position:fixed;z-index:5;border-radius:12px}
 html.nxshut #nx #nxPanel,html.nxshut #nx #nxShut{display:none}
-#nx .seg9{display:flex;gap:4px;border:1px solid var(--brass);border-radius:14px;padding:3px;margin:0 0 8px;background:rgba(255,255,255,.34);box-shadow:inset 0 1px 2px rgba(36,28,44,.07)}
-#nx .seg9 button{flex:1;min-width:0;min-height:40px;border-radius:10px;text-align:center;font-weight:600;font-size:16px;color:var(--mut9);white-space:nowrap}
+#nx .seg9{display:flex;gap:4px;margin:0 0 8px}
+#nx .seg9 button{flex:1;min-width:0;text-align:center;font-weight:600;color:var(--mut9);white-space:nowrap}
 #nx .seg9 button.on{background:var(--drop);color:var(--dropink);box-shadow:var(--dropfx)}
-#nx .stick{position:sticky;top:-10px;z-index:2;background:rgba(248,246,242,.80);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:-10px -2px 0;padding:10px 2px 6px}
-#nx .stick .find9{margin:0 0 8px}#nx .stick>.find9:first-child{margin-right:52px}
-#nx .stick .fd{border:1px solid var(--brass);border-radius:13px;padding:0 12px;height:44px;background:rgba(255,255,255,.62)}
+#nx .stick{position:sticky;top:-10px;z-index:2;margin:-10px -2px 0;padding:10px 2px 6px}
+#nx .stick .find9{margin:0 0 8px}
+#nx .stick>.find9:first-child{margin-right:52px}
 #nx .tabs9{display:flex;gap:8px}
-#nx .tabs9 button,#nx .kind9{flex:0 0 auto;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--brass);background:var(--chip);box-shadow:inset 0 1.5px 1px #fff;font-size:16px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
-#nx .kind9{flex:1 1 0;min-width:0;gap:5px}#nx .kind9>span{overflow:hidden;text-overflow:ellipsis}#nx .kind9>svg{flex:none}
-#nx .tabs9 button.on,#nx .kind9.on{background:var(--drop);border-color:transparent;color:var(--dropink);box-shadow:var(--dropfx)}
+#nx .tabs9 button{flex:0 0 auto;border-radius:999px;box-shadow:inset 0 1.5px 1px #fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#nx .kind9{border-radius:999px;box-shadow:inset 0 1.5px 1px #fff;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;gap:5px}
+#nx .kind9>span{overflow:hidden;text-overflow:ellipsis}
+#nx .kind9>svg{flex:none}
+#nx .tabs9 button.on,#nx .kind9.on{box-shadow:var(--dropfx)}
 #nx .sr9{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0!important}
 #nx .links9{display:flex;flex-wrap:wrap;gap:8px 22px;padding-top:10px}
-#nx .fx .grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 8px}
-#nx .fx .grp button{display:block;min-height:62px;padding:5px;border:1px solid var(--brass);border-radius:16px;background:var(--chip);box-shadow:inset 0 1.5px 1px #fff;text-align:center;font-size:15px;font-weight:600;line-height:1.15}
-#nx .fx .grp button.on{border:2px solid var(--act9);padding:4px;background:var(--drop);box-shadow:var(--dropfx)}
-#nx .fx .grp em{display:block;margin:2px 0 0}
+#nx .fx .grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 0 8px}
+#nx .fx .grp button{display:block;text-align:center;line-height:1.15}
+#nx .fx .grp em{display:block}
 #nx .sw9{display:block;height:20px;border-radius:8px;margin-bottom:4px;background:#f1ede7}
 #nx .s-drip{background:radial-gradient(circle at 30% 62%,#6b4028 4px,transparent 5px),radial-gradient(circle at 68% 74%,#6b4028 4px,transparent 5px),linear-gradient(#6b4028 46%,#f3d6dc 46%)}
 #nx .s-ombre{background:linear-gradient(#fff,#8f72c9)}
@@ -134,12 +150,17 @@ html.nxshut #nx #nxPanel,html.nxshut #nx #nxShut{display:none}
 #nx .s-geode{background:radial-gradient(ellipse at 60% 50%,#4b2a8a 10%,#8f72c9 30%,#d9c9f5 40%,#d4a93c 43%,#f4f1ee 46%)}
 #nx .s-wafer{background:repeating-linear-gradient(90deg,#c39a78 0 7px,#7a4a32 7px 8px)}
 #nx .s-cutout{background:radial-gradient(circle at 50% 50%,#8f72c9 0 11px,#f4f1ee 12px)}
-#nx .ctl{display:grid;gap:6px;padding:6px 2px 4px;border-top:1px solid var(--brass)}#nx .ctl>b{font-weight:600}#nx .ctl .sw{padding:3px}#nx .ctl .seg9{margin:0}
-#nx .angle9{display:flex;align-items:flex-end;gap:12px}#nx .angle9>div{flex:1;min-width:0}
-#nx .three9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#nx .three9 button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:6px 0;border:1px solid var(--brass);border-radius:16px;background:var(--chip);box-shadow:inset 0 1.5px 1px #fff;font-weight:600;font-size:16px;text-align:center}
+#nx .ctl{display:grid;gap:6px;padding:6px 2px 4px;border-top:1px solid var(--brass)}
+#nx .ctl>b{font-weight:600}
+#nx .ctl .sw{padding:3px}
+#nx .ctl .seg9{margin:0}
+#nx .angle9{display:flex;align-items:flex-end;gap:12px}
+#nx .angle9>div{flex:1;min-width:0}
+#nx .three9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#nx .three9 button{display:grid;justify-items:center;gap:2px;min-height:58px;padding:6px 0;border:1px solid var(--brass);border-radius:16px;background:var(--chip);box-shadow:inset 0 1.5px 1px #fff;font-weight:600;font-size:16px;text-align:center}
 /* deep tools: the full panels, in the new colors */
 html.nx.nx.nx body aside.left{display:none!important}
-html.nx.nx.nx.nxdeep body aside.left{display:block!important;position:fixed!important;z-index:4;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important;overflow:hidden auto!important;height:auto!important;max-height:none!important;min-height:0!important;padding:0 4px 20px!important;font-family:'Source Sans 3',sans-serif!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--pink:#6d4bb5;--accent:#6d4bb5;--line:#e9e5ee;--muted:#625c6b;--ink:#221d29;--soft:#f2effa;scrollbar-width:thin;scrollbar-color:#a79bc0 transparent}
+html.nx.nx.nx.nxdeep body aside.left{display:block!important;position:fixed!important;z-index:4;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;animation:none!important;overflow:hidden auto!important;max-height:none!important;min-height:0!important;padding:0 4px 20px!important;font-family:'Source Sans 3',sans-serif!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--pink:#6d4bb5;--accent:#6d4bb5;--line:#e9e5ee;--muted:#625c6b;--ink:#221d29;--soft:#f2effa;scrollbar-width:thin;scrollbar-color:#a79bc0 transparent}
 html.nx.nx.nx body aside.left>.tabs.tabs.tabs,html.nx.nx.nx body aside.left>.trayhead,html.nx.nx.nx body aside.left>.findbar,html.nx.nx.nx body aside.left #fpSwitch.fpswitch{display:none!important}
 html.nx.nx.nx body aside.left .pane :is(details.addon,h3){scroll-margin-top:44px}
 html.nx.nx.nx body aside.left .pane{padding:4px 2px 24px!important;background:none!important}
@@ -167,24 +188,17 @@ html.nx.nx.nx body .tourring{border-color:#6d4bb5!important}
 /* full screen: only the cake and a way back */
 #nx #nxFullX{display:none;position:fixed;z-index:8;top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
 html.nxfull #nx #nxFullX{display:inline-grid}
-#nx #nxFullN{display:none;z-index:8}html.nxfull #nx #nxFullN{display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);width:min(92vw,1120px);margin:0;text-align:center;font-size:12.5px;line-height:1.4;color:#4b4453;pointer-events:none}
+#nx #nxFullN{display:none;z-index:8}
+html.nxfull #nx #nxFullN{display:block;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);transform:translateX(-50%);width:min(92vw,1120px);margin:0;text-align:center;font-size:12.5px;line-height:1.4;color:#4b4453;pointer-events:none}
 html.nxfull #nx>*:not(#nxFullX):not(#nxFullN):not(#_),html.nxfull #nx #nxFullBtn,html.nx.nx.nx.nxfull body aside.left,html.nxfull body .refcard{display:none!important}
 html.nx.nxfull.nx.nx.nx.nx body main{inset:0!important}
-/* phone: three glass capsules off the edges. The 3D view runs the same distance (--bleed) behind the top bar and behind the card, so the cake shows through the glass edges and keeps its size and angle. skin.js adds the same distance to its insets */
-html.nx.nxph{--bleed:calc(66px + env(safe-area-inset-top))}
 html.nx.nxph.nx.nx body main{left:0!important;right:0!important;top:var(--bleed)!important;bottom:calc(var(--foot,60px) + var(--pan,300px) + 22px)!important}
 html.nx.nxph.nx.nx:not(.sk) body main{top:0!important;bottom:calc(var(--foot,60px) + var(--pan,300px) + 22px - var(--bleed))!important}
-html.nxph #nx #nxPanel{left:12px;right:12px;bottom:calc(var(--foot,60px) + 18px + env(safe-area-inset-bottom))}
-html.nxph #nx #nxShut{right:22px;bottom:calc(var(--foot,60px) + var(--pan,300px) + env(safe-area-inset-bottom) - 35px)}
-html.nx.nxph #nx #nxFoot{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom))}
-html.nxph #nxTop{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));height:54px;padding:0 5px;gap:2px;pointer-events:auto;background:var(--glass);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);border:1px solid rgba(255,255,255,.72);border-radius:999px;box-shadow:var(--glint)}
 html.nx.nxph #nxTop>.gl{gap:0;padding:0;height:auto;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html.nxph #nxTop>.l{flex:1 1 0}
-html.nxph #nx #nxName{font-size:16px;width:100%;flex:1 1 0;padding:0 2px}
-html.nxph #nx #nxTop .ib{width:40px}
-html.nxph #nx #nxShow{font-size:16px;padding:0 17px;margin-left:4px}
+html.nxph #nx #nxName{width:100%;flex:1 1 0;padding:0 2px}
+html.nxph #nx #nxShow{margin-left:4px}
 html.nxph .sc9{display:none}
-html.nxph #nx #nxFullBtn{right:12px;top:calc(72px + env(safe-area-inset-top));border-radius:999px}
 /* on Show Customer the Show pill is not needed, so Full Screen takes its place and the bar has no gap */
 html.nx.nxph[data-nxc="5"] #nx #nxShow{display:none}
 html.nx.nxph[data-nxc="5"] #nxTop>.r{padding-right:42px}
@@ -214,7 +228,10 @@ html.nxpc #nxTags{display:none}
 html.nx.nxpc.nxdeep.nx.nx body aside.left{right:24px!important;left:auto!important;width:calc(var(--rw) - 8px)!important;top:140px!important;height:calc(var(--pan) - 68px)!important;bottom:auto!important}
 html.nxpc.nxdeep #nx #nxPanel{z-index:3;overflow:hidden}
 html.nx.nxpc.nx.nx body .toast{bottom:92px!important}
-@media(max-width:1000px){html.nxpc #nxLogo{display:none}html.nxpc #nx #nxName{width:150px}}
+@media(max-width:1000px){
+html.nxpc #nxLogo{display:none}
+html.nxpc #nx #nxName{width:150px}
+}
 /* the site's own styles color every slider and small button pink; keep these plain */
 html.nx #nx button.lk.lk{color:var(--link9)}
 html.nx.nx body #nx .sl input[type=range]{background:linear-gradient(var(--act9),var(--act9)) 0 50%/var(--v,50%) 2px no-repeat,linear-gradient(#cfc8da,#cfc8da) 0 50%/100% 2px no-repeat!important;height:32px!important;border:0!important;box-shadow:none!important;accent-color:var(--act9)}
@@ -256,7 +273,6 @@ html.nx.nx.nx body .modal :is(input,textarea)::placeholder{color:#706a7a!importa
 html.nx.nx.nx body .modal .btn{border-radius:6px!important;font-weight:600!important}
 html.nx.nx.nx body .modal .servseg button.on{background:var(--drop)!important;color:var(--dropink)!important;box-shadow:var(--dropfx)!important;border-color:transparent!important}
 html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){border-color:#cfc8da!important;border-radius:6px!important}
-
 #nx .grp em{font-style:normal;font-size:15px;font-weight:600;color:var(--link9);margin-left:8px}
 #nx .lk{white-space:nowrap;flex:none}
 #nx .row>div,#nx .fd input{min-width:0}
@@ -265,572 +281,149 @@ html.nx.nx.nx body .modal :is(input:not([type=checkbox],[type=radio],[type=range
 /* off the cake: by Piper in the lower right on a computer, one slim line at the top of a phone */
 html.nx .piperbz{left:20px;right:auto;top:auto;bottom:92px;transform:none;white-space:nowrap;max-width:calc(100% - 24px)}
 html.nx .piperbz .pbzt,html.nx .piperbz .aiload,html.nx .piperbz .aiload *{font-size:15px;line-height:1.35}
-html.nx.nxph .piperbz{left:50%;right:auto;top:70px;bottom:auto;transform:translateX(-50%);padding:4px 14px}html.nx.nxph .piperbz .ailt{display:none}
+html.nx.nxph .piperbz{left:50%;right:auto;top:70px;bottom:auto;transform:translateX(-50%);padding:4px 14px}
+html.nx.nxph .piperbz .ailt{display:none}
 html.nx.nxfull:not(.nxph) .piperbz{bottom:24px;right:24px}
-
 /* The design picture as drawn (owner, Dec 24): price strip, tier labels, decoration tiles with a sideways row, effect picture cards, Ask Piper orb */
-#nx #nxStrip{position:fixed;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;color:#241c2c;font-variant-numeric:tabular-nums}
+#nx #nxStrip{position:fixed;z-index:3;transform:translateX(-50%);display:flex;align-items:center;border-radius:999px;white-space:nowrap;color:#241c2c;font-variant-numeric:tabular-nums}
 #nx #nxStrip[hidden]{display:none}
-#nx #nxStrip i{width:8px;height:8px;border-radius:50%;background:#2f9e63;box-shadow:0 0 0 3px #2f9e6326}
 #nxCall>button{position:fixed;left:0;top:0;z-index:3;display:block;text-align:left;line-height:1.2;padding:3px 4px;color:#241c2c;text-shadow:0 0 3px #f8f6f2,0 0 8px #f8f6f2;max-width:104px}
 #nxCall>button[data-s="1"]{text-align:right}
-#nxCall b{display:block;font-size:16px;font-weight:700;white-space:nowrap}
-#nxCall span{display:block;font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-#nxCall em{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:15px;color:var(--mut9);white-space:nowrap}
+#nxCall b{display:block;white-space:nowrap}
+#nxCall span{display:block;text-transform:uppercase}
+#nxCall em{display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--mut9);white-space:nowrap}
 #nxCall em i{width:13px;height:13px;border-radius:3px;border:1px solid var(--brass);box-shadow:inset 0 1px 1px #ffffffb0}
 #nxCall>button.on b{color:var(--act9)}
 #nx #nxShow{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 html.nxfull #nxStrip,html.nxfull #nxCall,html.sk #nxStrip,html.sk #nxCall{display:none!important}
-/* the card's handle */
-html.nxph:not(.nxdeep) #nx #nxPanel::before{content:'';display:block;width:42px;height:5px;margin:-2px auto 6px;border-radius:3px;background:#b9b1a5}
-html.nxph #nx #nxPanel .stick{margin-top:0;padding-top:2px}
 /* decorations: a sideways row of kinds, four big tiles across */
 #nx .shd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:50px;min-height:42px}
-#nx #nxPanel .shd h1{font-size:21px;white-space:nowrap;padding:0}
+#nx #nxPanel .shd h1{white-space:nowrap;padding:0}
 #nx .shd .lk{font-size:15px;white-space:nowrap}
 #nx #nxPanel .stick>.find9{margin-right:0}
 #nx .tabs9.kinds9{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -16px;padding:2px 16px 4px;scroll-padding:0 16px}
 #nx .tabs9.kinds9::-webkit-scrollbar{display:none}
 #nx .tabs9.kinds9 button.on{background:var(--gloss);color:#fff;box-shadow:var(--glossfx)}
-#nx #nxPanel .dc{gap:8px;padding-top:4px}
-#nx #nxPanel .dc button{display:grid;place-items:center;aspect-ratio:1;padding:2px;border:1px solid rgba(255,255,255,.85);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.38));box-shadow:0 4px 10px rgba(36,28,44,.08),inset 0 1.5px 1px #fff,inset 0 -1px 1px rgba(201,169,110,.35)}
 #nx #nxPanel .dc .pic,#nx #nxPanel .dc .pic>*{width:68px!important;height:68px!important}
 html.nxph #nx #nxPanel .dc .pic,html.nxph #nx #nxPanel .dc .pic>*{width:66px!important;height:66px!important}
-@media(max-width:374px){html.nxph #nx #nxPanel .dc .pic,html.nxph #nx #nxPanel .dc .pic>*{width:56px!important;height:56px!important}}
+@media(max-width:374px){
+html.nxph #nx #nxPanel .dc .pic,html.nxph #nx #nxPanel .dc .pic>*{width:56px!important;height:56px!important}
+}
 /* effects: picture cards, a check on what is on the tier */
-#nx .fx .grp button{position:relative;min-height:0;padding:5px 5px 7px}
+#nx .fx .grp button{position:relative;min-height:0}
 #nx .fx .grp button img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px;margin-bottom:5px}
-#nx .fx .grp button.on{padding:4px 4px 6px}
-#nx .fx .grp button.on::after{content:'';position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--gloss) ;box-shadow:0 0 0 2px #fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.500l3.500 3.500 6.500-7' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--gloss)}
 #nx .fx .grp em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-#nx .ctl.pop{position:relative;margin-top:4px;padding:10px 10px 8px;border:1px solid var(--brass);border-radius:16px;background:rgba(255,255,255,.72);box-shadow:var(--glint)}
 #nx .ctl.pop::before{content:'';position:absolute;top:-7px;left:calc(50% - 6px);width:12px;height:12px;transform:rotate(45deg);background:#fdfcfb;border-left:1px solid var(--brass);border-top:1px solid var(--brass)}
 /* the bottom bar: Piper's orb, a line, then the four tools */
-#nx #nxFoot,html.nx.nxph #nx #nxFoot{height:74px;padding:0 6px;gap:2px}
-#nx #nxPip2{flex:0 0 70px;display:grid;justify-items:center;gap:3px;font-size:15px;font-weight:600;line-height:1.1;white-space:nowrap;color:var(--dropink)}
+#nx #nxFoot{gap:2px}
 #nx #nxFoot .rule{flex:0 0 1px;align-self:stretch;margin:14px 2px;background:var(--brass)}
-#nx #nxFoot .tb{height:66px;display:grid;justify-items:center;align-content:center;gap:2px}
 #nx #nxFoot .tb.on{background:none;box-shadow:none;color:var(--act9)}
 #nx #nxPanel>p.on9t{margin:-2px 0 4px;font-size:15px}
 #nx .fx .ctl.pop{margin:2px 0 8px}
 #nx .kinds9>.shx{display:none}
-html.nxph #nx .fx .grp button img{aspect-ratio:8/5}
-#nx .ctl.pop{gap:5px;padding:8px 10px 6px}
-
-/* ==========================================================================
-   LIQUID GLASS ATELIER REFINEMENT (Matches Mockup Proportions & Glass)
-   The owner's own style sheet, pasted Dec 24. Kept as written.
-   ========================================================================== */
-
-html.nx {
-  --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(252, 250, 247, 0.72) 100%);
-  --frost: blur(26px) saturate(165%);
-  --glint: 0 10px 28px rgba(36, 28, 44, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(201, 169, 110, 0.22);
-  --page: radial-gradient(85% 65% at 50% 35%, #FFFFFF 0%, #F6F3EE 58%, #EBE6DD 100%);
-  --brass: rgba(201, 169, 110, 0.32);
-}
-
-/* 1. Top Capsule Bar & Show Pill */
-html.nxph #nxTop {
-  left: 14px;
-  right: 14px;
-  top: calc(10px + env(safe-area-inset-top));
-  height: 46px;
-  padding: 0 6px 0 8px;
-}
-
-html.nxph #nx #nxName {
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-html.nxph #nx #nxTop .ib {
-  width: 34px;
-  height: 34px;
-}
-
-html.nxph #nx #nxShow {
-  height: 32px;
-  padding: 0 13px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
+#nx .ctl.pop{position:relative;margin-top:4px;border-radius:16px;box-shadow:var(--glint);gap:5px;padding:8px 10px 6px}
+html.nxph #nx #nxName{font-size:14.5px;font-weight:600;letter-spacing:-0.01em}
+html.nxph #nx #nxTop .ib{width:34px;height:34px}
+html.nxph #nx #nxShow{height:32px;padding:0 13px;font-size:13px;font-weight:600}
 /* 2. Floating Quote Sub-Pill (Servings · Price · Margin) */
-#nx #nxStrip {
-  top: calc(62px + env(safe-area-inset-top)) !important;
-  height: 26px;
-  padding: 0 12px;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 14px rgba(36, 28, 44, 0.06);
-}
-
-#nx #nxStrip i {
-  width: 6px;
-  height: 6px;
-}
-
+#nx #nxStrip{top:calc(62px + env(safe-area-inset-top)) !important;height:26px;padding:0 12px;gap:6px;font-size:11.5px;font-weight:600;letter-spacing:0.01em}
+#nx #nxStrip i{border-radius:50%;background:#2f9e63;box-shadow:0 0 0 3px #2f9e6326;width:6px;height:6px}
 /* 3. Tier Callout Labels & Brass Leader Lines */
-#nxLines .ld,
-#nxLines .lq {
-  stroke: rgba(185, 152, 96, 0.65);
-  stroke-width: 1.1;
-}
-
-#nxLines .dt {
-  fill: #B99860;
-}
-
-#nxCall > button {
-  padding: 2px 4px;
-  line-height: 1.25;
-}
-
-#nxCall b {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-#nxCall span {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--mut9);
-}
-
-#nxCall em {
-  font-size: 10px;
-}
-
+#nxLines .ld,#nxLines .lq{stroke:rgba(185, 152, 96, 0.65);stroke-width:1.1}
+#nxLines .dt{fill:#B99860}
+#nxCall b{font-size:11.5px;font-weight:700;letter-spacing:-0.01em}
+#nxCall span{font-size:10px;font-weight:600;letter-spacing:0.04em;color:var(--mut9)}
+#nxCall em{font-size:10px}
 /* 4. Bottom Sheet Card (#nxPanel) & Circular Close Button (#nxShut) */
-html.nxph #nx #nxPanel {
-  left: 12px;
-  right: 12px;
-  bottom: calc(var(--foot, 64px) + 16px + env(safe-area-inset-bottom));
-  padding: 10px 14px 14px;
-  border-radius: 26px !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(251, 249, 245, 0.82) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 12px 34px rgba(36, 28, 44, 0.09), inset 0 1px 0 #FFFFFF !important;
-}
-
-html.nxph:not(.nxdeep) #nx #nxPanel::before {
-  width: 34px;
-  height: 4px;
-  margin: 0 auto 8px;
-  background: rgba(36, 28, 44, 0.16);
-}
-
-#nx #nxPanel h1,
-#nx #nxPanel .shd h1 {
-  font-size: 18px !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.01em;
-}
-
-html.nxph #nx #nxShut {
-  right: 24px;
-  bottom: calc(var(--foot, 64px) + var(--pan, 300px) + env(safe-area-inset-bottom) - 34px);
-  width: 28px;
-  height: 28px;
-  border-radius: 50% !important;
-  background: rgba(235, 230, 222, 0.75) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow: none !important;
-}
-
+html.nxph #nx #nxPanel{left:12px;right:12px}
+/* the card's handle */
+html.nxph:not(.nxdeep) #nx #nxPanel::before{content:'';display:block;border-radius:3px;width:34px;height:4px;margin:0 auto 8px;background:rgba(36, 28, 44, 0.16)}
+#nx #nxPanel h1,#nx #nxPanel .shd h1{font-size:18px !important;font-weight:600 !important;letter-spacing:-0.01em}
 /* 5. Search Bar & Category Pills */
-#nx .stick {
-  background: transparent !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-#nx .stick .fd {
-  height: 36px;
-  border-radius: 999px !important;
-  border: 1px solid rgba(201, 169, 110, 0.25) !important;
-  background: rgba(238, 234, 227, 0.68) !important;
-  padding: 0 12px;
-}
-
-#nx .stick .fd input {
-  height: 34px;
-  font-size: 13px !important;
-}
-
-#nx .tabs9 button,
-#nx .kind9 {
-  min-height: 30px !important;
-  height: 30px !important;
-  padding: 0 12px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  border: 1px solid rgba(201, 169, 110, 0.3) !important;
-  background: rgba(255, 255, 255, 0.82) !important;
-}
-
-#nx .tabs9 button.on,
-#nx .kind9.on {
-  background: var(--gloss) !important;
-  border-color: transparent !important;
-  color: #FFFFFF !important;
-}
-
+#nx .stick{background:transparent !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+#nx .stick .fd{height:36px;border-radius:999px !important;padding:0 12px}
+#nx .stick .fd input{height:34px;font-size:13px !important}
+#nx .tabs9 button,#nx .kind9{min-height:30px !important;height:30px !important;padding:0 12px !important;font-size:12px !important;font-weight:600 !important;border:1px solid rgba(201, 169, 110, 0.3) !important;background:rgba(255, 255, 255, 0.82) !important}
+#nx .tabs9 button.on,#nx .kind9.on{background:var(--gloss) !important;border-color:transparent !important;color:#FFFFFF !important}
 /* 6. Decorations 4-Column Tile Grid */
-#nx #nxPanel .dc {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-}
-
-#nx #nxPanel .dc button {
-  border-radius: 15px !important;
-  border: 1px solid rgba(201, 169, 110, 0.28) !important;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(248, 245, 240, 0.76)) !important;
-  box-shadow: 0 2px 8px rgba(36, 28, 44, 0.04), inset 0 1px 0 #FFFFFF !important;
-  padding: 4px !important;
-}
-
-#nx #nxPanel .dc button[aria-pressed="true"] {
-  border: 2px solid var(--act9) !important;
-  background: rgba(245, 241, 253, 0.95) !important;
-}
-
+#nx #nxPanel .dc{padding-top:4px;grid-template-columns:repeat(4, minmax(0, 1fr)) !important;gap:8px !important}
+#nx #nxPanel .dc button{display:grid;place-items:center;aspect-ratio:1;border-radius:15px !important;padding:4px !important}
 /* 7. Effects & Finishes 3-Column Picture Cards & Coverage Pill */
-#nx .fx .grp {
-  gap: 9px !important;
-}
-
-#nx .fx .grp button {
-  border-radius: 15px !important;
-  border: 1px solid rgba(201, 169, 110, 0.3) !important;
-  background: rgba(255, 255, 255, 0.88) !important;
-  box-shadow: 0 3px 10px rgba(36, 28, 44, 0.05) !important;
-  padding: 5px 5px 7px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-}
-
-html.nxph #nx .fx .grp button img {
-  aspect-ratio: 4 / 3 !important;
-  border-radius: 10px !important;
-  margin-bottom: 5px !important;
-}
-
-#nx .fx .grp button.on {
-  border: 2px solid var(--act9) !important;
-  background: rgba(247, 243, 255, 0.96) !important;
-  padding: 4px 4px 6px !important;
-}
-
-#nx .fx .grp button.on::after {
-  top: 7px;
-  right: 7px;
-  width: 18px;
-  height: 18px;
-}
-
-#nx .seg9 {
-  border-radius: 999px !important;
-  padding: 2px !important;
-  background: rgba(238, 234, 227, 0.72) !important;
-  border: 1px solid rgba(201, 169, 110, 0.25) !important;
-}
-
-#nx .seg9 button {
-  min-height: 28px !important;
-  height: 28px !important;
-  border-radius: 999px !important;
-  font-size: 12px !important;
-}
-
+#nx .fx .grp{gap:9px !important}
+#nx .fx .grp button{border-radius:15px !important;padding:5px 5px 7px !important;font-size:12px !important;font-weight:600 !important}
+#nx .fx .grp button.on{padding:4px 4px 6px !important}
+#nx .fx .grp button.on::after{content:'';position:absolute;border-radius:50%;background:var(--gloss);box-shadow:0 0 0 2px #fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.500l3.500 3.500 6.500-7' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),var(--gloss);top:7px;right:7px;width:18px;height:18px}
+#nx .seg9{border-radius:999px !important;padding:2px !important}
+#nx .seg9 button{min-height:28px !important;height:28px !important;border-radius:999px !important;font-size:12px !important}
 /* 8. Bottom 5-Tab Navigation Dock & Soft Pearl-Lavender Piper Orb */
-#nx #nxFoot,
-html.nx.nxph #nx #nxFoot {
-  left: 12px;
-  right: 12px;
-  bottom: calc(8px + env(safe-area-inset-bottom));
-  height: 62px !important;
-  padding: 0 8px !important;
-  border-radius: 26px !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 247, 242, 0.84) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 10px 28px rgba(36, 28, 44, 0.09) !important;
-}
-
-#nx #nxPip2 {
-  flex: 0 0 62px !important;
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  gap: 3px !important;
-}
-
-
-#nx #nxFoot .tb {
-  height: 54px !important;
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  gap: 3px !important;
-}
-
-#nx #nxFoot .tb svg {
-  width: 20px;
-  height: 20px;
-}
-
+#nx #nxFoot{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));height:62px !important;padding:0 8px !important;border-radius:26px !important;background:linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 247, 242, 0.84) 100%) !important;border:1px solid rgba(255, 255, 255, 0.95) !important;box-shadow:0 10px 28px rgba(36, 28, 44, 0.09) !important}
+#nx #nxFoot .tb svg{width:20px;height:20px}
 /* signed-out look: keep the price strip under the Just Looking bar, as before */
 html.nx:has(.dcb-lookbar) #nx #nxStrip{top:calc(118px + env(safe-area-inset-top))!important}
 /* a computer's top bar is taller: the strip sits under it */
 html.nxpc #nx #nxStrip{top:76px!important}
-
+/* ==========================================================================
+   LIQUID GLASS ATELIER REFINEMENT (Matches Mockup Proportions & Glass)
+   The owner's own style sheet, pasted Dec 24. Kept as written.
+   ========================================================================== */
 /* ==========================================================================
    LIQUID GLASS ATELIER — TRANSLUCENCY, RIM LIGHT & CALLOUT POLISH
    ========================================================================== */
-
-html.nx {
-  --page: radial-gradient(ellipse 92% 58% at 50% 35%, #F8F9FB 0%, #ECEEF2 52%, #DCE1E8 100%);
-  --glass-frosted: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 238, 0.52) 100%);
-  --glass-rim: 1px solid rgba(255, 255, 255, 0.88);
-  --glass-elevation: 0 12px 32px rgba(36, 28, 44, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(201, 169, 110, 0.24);
-}
-
+html.nx{--ink9:#241c2c;--mut9:#625a69;--link9:#6d4bb5;--act9:#6d4bb5;--line9:#e6dccb;--chip:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.36));--drop:linear-gradient(180deg,rgba(255,255,255,.86) 0%,rgba(109,75,181,.17) 44%,rgba(109,75,181,.30) 100%);--dropink:#3f2785;--dropfx:inset 0 1.5px 1px #fff,inset 0 0 0 1px rgba(109,75,181,.42),0 4px 10px rgba(109,75,181,.20);--gloss:linear-gradient(180deg,#8d6fd2 0%,#6d4bb5 46%,#5c3da2 100%);--glossfx:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(36,28,44,.22),0 6px 16px rgba(109,75,181,.32);background:#f1eee8!important;--glass:linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(252, 250, 247, 0.72) 100%);--frost:blur(26px) saturate(165%);--glint:0 10px 28px rgba(36, 28, 44, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(201, 169, 110, 0.22);--brass:rgba(201, 169, 110, 0.32);--page:radial-gradient(ellipse 92% 58% at 50% 35%, #F8F9FB 0%, #ECEEF2 52%, #DCE1E8 100%);--glass-frosted:linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 238, 0.52) 100%);--glass-rim:1px solid rgba(255, 255, 255, 0.88);--glass-elevation:0 12px 32px rgba(36, 28, 44, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(201, 169, 110, 0.24)}
 /* 1. True Frosted Translucent Glass on Top Bar, Quote Pill, Sheet & Dock */
-html.nxph #nxTop,
-#nx #nxStrip,
-html.nxph #nx #nxPanel,
-html.nx.nxph #nx #nxFoot {
-  background: var(--glass-frosted) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-  backdrop-filter: blur(28px) saturate(180%) !important;
-  border: var(--glass-rim) !important;
-  box-shadow: var(--glass-elevation) !important;
-}
-
 /* 2. Frosted Pill Backing on Tier Callouts */
-#nxCall > button {
-  padding: 4px 8px !important;
-  border-radius: 10px !important;
-  background: rgba(255, 255, 255, 0.62) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.82) !important;
-  box-shadow: 0 3px 10px rgba(36, 28, 44, 0.06) !important;
-  text-shadow: none !important;
-}
-
+#nxCall > button{line-height:1.25;padding:4px 8px !important;border-radius:10px !important;text-shadow:none !important}
 /* 3. Circular Frosted Close Button Inside Panel Top-Right */
-html.nxph #nx #nxShut {
-  display: grid !important;
-  place-items: center !important;
-  width: 28px !important;
-  height: 28px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: rgba(232, 226, 216, 0.72) !important;
-  border: 1px solid rgba(255, 255, 255, 0.9) !important;
-  color: var(--ink9) !important;
-  box-shadow: 0 2px 6px rgba(36, 28, 44, 0.06) !important;
-}
-
+html.nxph #nx #nxShut{display:grid !important;place-items:center !important;padding:0 !important;border-radius:50% !important;color:var(--ink9) !important}
 /* 4. Frosted Inner Cards (Decorations, Effects, Piping Borders) */
-#nx #nxPanel .dc button,
-#nx .fx .grp button,
-#nx .tl button {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(250, 246, 240, 0.56)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow: 0 3px 10px rgba(36, 28, 44, 0.05), inset 0 1px 0 #FFFFFF !important;
-}
-
-#nx #nxPanel .dc button[aria-pressed="true"],
-#nx .fx .grp button.on,
-#nx .tl button[aria-pressed="true"] {
-  border: 2px solid var(--act9) !important;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.9), rgba(238, 231, 253, 0.75)) !important;
-  box-shadow: 0 4px 14px rgba(109, 75, 181, 0.16) !important;
-}
-
 /* 5. Recessed Frosted Search Input & Segmented Controls */
-#nx .stick .fd,
-#nx .seg9 {
-  background: rgba(226, 219, 208, 0.55) !important;
-  border: 1px solid rgba(255, 255, 255, 0.75) !important;
-  box-shadow: inset 0 1px 3px rgba(36, 28, 44, 0.07) !important;
-}
-
 /* a closed card takes its close button with it (the rule above would leave the button floating) */
 html.nx.nxshut #nx #nxShut,html.nx.sk #nx #nxShut{display:none!important}
-
 /* Optional Polish: Start-screen frosted option cards & clean top-right viewport */
-html.nxph #nx #nxFullBtn {
-  opacity: 0.72;
-  transform: scale(0.86);
-  top: calc(64px + env(safe-area-inset-top));
-  right: 14px;
-}
-
-#nx #nxPanel .cols > button,
-#nx #nxPanel .cols > div {
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.52);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 3px 10px rgba(36, 28, 44, 0.04);
-}
+html.nxph #nx #nxFullBtn{border-radius:999px;opacity:0.72;transform:scale(0.86);top:calc(64px + env(safe-area-inset-top));right:14px}
+#nx #nxPanel .cols > button,#nx #nxPanel .cols > div{padding:10px 12px;border-radius:16px}
 /* tighter on phones, so the taller cards don't push the cake's size label under the top bar */
 html.nxph #nx #nxPanel .cols{gap:6px}
 html.nxph #nx #nxPanel .cols > button,html.nxph #nx #nxPanel .cols > div{padding:5px 9px;column-gap:8px}
 html.nxph #nx #nxPanel .cols span{line-height:1.2}
-
 /* PEARL MIST SWEEP (owner, Dec 24). The 3D view is solid, so the same gradient is painted inside it (skin.js, __nxBg). */
-html.nx.nx.nx body {
-  background: radial-gradient(ellipse 92% 58% at 50% 35%, #F8F9FB 0%, #ECEEF2 52%, #DCE1E8 100%) fixed !important;
-}
-
-/* Keep Ask Piper orb (24px) aligned with the 4 dock icons */
-#nx #nxPip2 {
-  flex: 0 0 60px !important;
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  gap: 4px !important;
-}
-
-
+html.nx.nx.nx body{background:radial-gradient(ellipse 92% 58% at 50% 35%, #F8F9FB 0%, #ECEEF2 52%, #DCE1E8 100%) fixed !important}
 /* shift the width label below the top capsule: only the label and its ruler, so the lines that point at tiers stay on the cake */
-html.nxph #nxLines .ld,
-html.nxph #nxLines text {
-  transform: translateY(14px);
-}
-
+html.nxph #nxLines .ld,html.nxph #nxLines text{transform:translateY(14px)}
+/* phone: three glass capsules off the edges. The 3D view runs the same distance (--bleed) behind the top bar and behind the card, so the cake shows through the glass edges and keeps its size and angle. skin.js adds the same distance to its insets */
 /* ==========================================================================
    COMPACT EDITING VIEWPORT & CRYSTAL LIQUID GLASS POLISH
    The owner's block. The compact card height lives in skin.js (editing cards only), so start and Show keep their full height and a closed card gives the cake the room.
    ========================================================================== */
-
-html.nx.nxph {
-  --foot: 56px !important;
-  --liquid-clear: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(252, 249, 243, 0.34) 52%, rgba(246, 240, 230, 0.44) 100%);
-  --liquid-rim-spec: 1px solid rgba(255, 255, 255, 0.94);
-  --liquid-shadow-deep:
-    0 14px 36px rgba(36, 28, 44, 0.11),
+html.nx.nxph{--bleed:calc(66px + env(safe-area-inset-top));--foot:56px !important;--liquid-clear:linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(252, 249, 243, 0.34) 52%, rgba(246, 240, 230, 0.44) 100%);--liquid-rim-spec:1px solid rgba(255, 255, 255, 0.94);--liquid-shadow-deep:0 14px 36px rgba(36, 28, 44, 0.11),
     0 2px 6px rgba(36, 28, 44, 0.04),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
     inset 0 -1px 1.5px rgba(201, 169, 110, 0.30),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55);
-}
-
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55)}
+/* 1. Top Capsule Bar & Show Pill */
 /* 1. Crystal-Clear Translucent Liquid Glass Surfaces */
-html.nxph #nxTop,
-#nx #nxStrip,
-html.nxph #nx #nxPanel,
-html.nx.nxph #nx #nxFoot {
-  background: var(--liquid-clear) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(195%) brightness(1.03) !important;
-  backdrop-filter: blur(32px) saturate(195%) brightness(1.03) !important;
-  border: var(--liquid-rim-spec) !important;
-  box-shadow: var(--liquid-shadow-deep) !important;
-}
-
+html.nxph #nxTop{gap:2px;pointer-events:auto;border-radius:999px;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top));height:46px;padding:0 6px 0 8px;background:var(--liquid-clear) !important;-webkit-backdrop-filter:blur(32px) saturate(195%) brightness(1.03) !important;backdrop-filter:blur(32px) saturate(195%) brightness(1.03) !important}
+#nx #nxStrip,html.nxph #nx #nxPanel{background:var(--liquid-clear) !important;-webkit-backdrop-filter:blur(32px) saturate(195%) brightness(1.03) !important;backdrop-filter:blur(32px) saturate(195%) brightness(1.03) !important;border:var(--liquid-rim-spec) !important;box-shadow:var(--liquid-shadow-deep) !important}
 /* 2. Compact Bottom Sheet so the 3D Cake Stays Large While Editing */
-html.nxph #nx #nxPanel {
-  padding: 8px 12px 10px !important;
-  bottom: calc(var(--foot) + 12px + env(safe-area-inset-bottom)) !important;
-  border-radius: 26px !important;
-}
-
-html.nxph #nx #nxShut {
-  right: 22px !important;
-  bottom: calc(var(--foot) + var(--pan, 238px) + env(safe-area-inset-bottom) - 30px) !important;
-  width: 26px !important;
-  height: 26px !important;
-  background: rgba(255, 255, 255, 0.52) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.92) !important;
-  box-shadow: 0 2px 8px rgba(36, 28, 44, 0.08), inset 0 1px 0 #FFFFFF !important;
-}
-
+html.nxph #nx #nxPanel{padding:8px 12px 10px !important;bottom:calc(var(--foot) + 12px + env(safe-area-inset-bottom)) !important;border-radius:26px !important}
+html.nxph #nx #nxShut{right:22px !important;bottom:calc(var(--foot) + var(--pan, 238px) + env(safe-area-inset-bottom) - 30px) !important;width:26px !important;height:26px !important;background:rgba(255, 255, 255, 0.52) !important;-webkit-backdrop-filter:blur(16px) !important;backdrop-filter:blur(16px) !important;border:1px solid rgba(255, 255, 255, 0.92) !important;box-shadow:0 2px 8px rgba(36, 28, 44, 0.08), inset 0 1px 0 #FFFFFF !important}
 /* 3. Translucent Glass Inner Cards (Decorations, Effects, Piping, Start Options) */
-#nx #nxPanel .dc button,
-#nx .fx .grp button,
-#nx .tl button,
-#nx #nxPanel .cols > button,
-#nx #nxPanel .cols > div {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.62), rgba(250, 246, 240, 0.36)) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
-  backdrop-filter: blur(14px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
-  box-shadow: 0 4px 12px rgba(36, 28, 44, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(201, 169, 110, 0.18) !important;
-}
-
-#nx #nxPanel .dc button[aria-pressed="true"],
-#nx .fx .grp button.on,
-#nx .tl button[aria-pressed="true"] {
-  border: 2px solid var(--act9) !important;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(235, 226, 253, 0.58)) !important;
-  box-shadow: 0 6px 16px rgba(109, 75, 181, 0.18), inset 0 1px 1px #FFFFFF !important;
-}
-
+#nx #nxPanel .dc button,#nx .fx .grp button,#nx .tl button,#nx #nxPanel .cols > button,#nx #nxPanel .cols > div{background:linear-gradient(155deg, rgba(255, 255, 255, 0.62), rgba(250, 246, 240, 0.36)) !important;-webkit-backdrop-filter:blur(14px) saturate(160%) !important;backdrop-filter:blur(14px) saturate(160%) !important;border:1px solid rgba(255, 255, 255, 0.88) !important;box-shadow:0 4px 12px rgba(36, 28, 44, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(201, 169, 110, 0.18) !important}
+#nx #nxPanel .dc button[aria-pressed="true"],#nx .fx .grp button.on,#nx .tl button[aria-pressed="true"]{border:2px solid var(--act9) !important;background:linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(235, 226, 253, 0.58)) !important;box-shadow:0 6px 16px rgba(109, 75, 181, 0.18), inset 0 1px 1px #FFFFFF !important}
 /* Tighter Effects Cards & Popover Controls so Cake Viewport Stays Open */
-html.nxph #nx .fx .grp {
-  gap: 7px !important;
-}
-html.nxph #nx .fx .grp button {
-  padding: 4px 4px 5px !important;
-  font-size: 11.5px !important;
-}
-html.nxph #nx .fx .grp button img {
-  aspect-ratio: 16 / 10 !important;
-  margin-bottom: 3px !important;
-}
-#nx .ctl.pop {
-  background: rgba(255, 255, 255, 0.54) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(170%) !important;
-  backdrop-filter: blur(20px) saturate(170%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
-}
-
+html.nxph #nx .fx .grp{gap:7px !important}
+html.nxph #nx .fx .grp button{padding:4px 4px 5px !important;font-size:11.5px !important}
+html.nxph #nx .fx .grp button img{border-radius:10px !important;aspect-ratio:16 / 10 !important;margin-bottom:3px !important}
+#nx .ctl.pop{background:rgba(255, 255, 255, 0.54) !important;-webkit-backdrop-filter:blur(20px) saturate(170%) !important;backdrop-filter:blur(20px) saturate(170%) !important;border:1px solid rgba(255, 255, 255, 0.88) !important}
 /* 4. Frosted Jewel-Like Tier Callout Chips & Expand Button */
-#nxCall > button,
-html.nxph #nx #nxFullBtn {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(250, 246, 238, 0.36)) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
-  backdrop-filter: blur(18px) saturate(175%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.9) !important;
-  box-shadow: 0 4px 14px rgba(36, 28, 44, 0.07), inset 0 1px 0 #FFFFFF !important;
-}
-
+#nxCall > button,html.nxph #nx #nxFullBtn{background:linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(250, 246, 238, 0.36)) !important;-webkit-backdrop-filter:blur(18px) saturate(175%) !important;backdrop-filter:blur(18px) saturate(175%) !important;border:1px solid rgba(255, 255, 255, 0.9) !important;box-shadow:0 4px 14px rgba(36, 28, 44, 0.07), inset 0 1px 0 #FFFFFF !important}
 /* 5. Recessed Crystal Search Bar & Segmented Controls */
-#nx .stick .fd,
-#nx .seg9 {
-  background: rgba(232, 225, 214, 0.42) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.82) !important;
-  box-shadow: inset 0 1.5px 3px rgba(36, 28, 44, 0.07), 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-}
-
+#nx .stick .fd,#nx .seg9{background:rgba(232, 225, 214, 0.42) !important;-webkit-backdrop-filter:blur(12px) !important;backdrop-filter:blur(12px) !important;border:1px solid rgba(255, 255, 255, 0.82) !important;box-shadow:inset 0 1.5px 3px rgba(36, 28, 44, 0.07), 0 1px 0 rgba(255, 255, 255, 0.6) !important}
 /* 6. Slimmer 56px Dock & 24px Luminous Pearl Piper Orb */
-html.nx.nxph #nx #nxFoot {
-  height: var(--foot) !important;
-  bottom: calc(6px + env(safe-area-inset-bottom)) !important;
-}
-#nx #nxPip2 {
-  flex: 0 0 60px !important;
-  font-size: 10.5px !important;
-  gap: 3px !important;
-}
-#nx #nxFoot .tb {
-  height: 48px !important;
-  font-size: 10.5px !important;
-}
-
+html.nx.nxph #nx #nxFoot{left:12px;right:12px;padding:0 8px !important;border-radius:26px !important;height:var(--foot) !important;bottom:calc(6px + env(safe-area-inset-bottom)) !important}
+/* Keep Ask Piper orb (24px) aligned with the 4 dock icons */
+#nx #nxPip2{display:grid;justify-items:center;line-height:1.1;white-space:nowrap;color:var(--dropink);font-weight:600 !important;flex:0 0 60px !important;font-size:10.5px !important;gap:3px !important}
+#nx #nxFoot .tb{display:grid;justify-items:center;align-content:center;font-weight:600 !important;gap:3px !important;height:48px !important;font-size:10.5px !important}
 /* ==========================================================================
    SHOWCASE OPENING, PIPER'S SPARKLE (owner, Dec 24)
    ========================================================================== */
@@ -840,14 +433,13 @@ html.nxph.nxshut #nx #nxPanel{display:block;visibility:hidden;pointer-events:non
 html.nxph.nxshut #nx #nxFullBtn{display:none}
 html.nxph #nx #nxShut{animation:nxin .25s .12s both}
 @keyframes nxin{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){html.nxph #nx #nxPanel,html.nxph.nxshut #nx #nxPanel{transition:none}html.nxph #nx #nxShut{animation:none}}
+@media(prefers-reduced-motion:reduce){
+html.nxph #nx #nxPanel,html.nxph.nxshut #nx #nxPanel{transition:none}
+html.nxph #nx #nxShut{animation:none}
+}
 html.nxph #nxTop{border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 0 0 .5px rgba(201,169,110,.5),0 10px 26px rgba(36,28,44,.09),inset 0 1px 0 #fff!important}
 /* PEARL HOLOGRAPHIC AND TITANIUM (owner, Dec 24) */
-html.nx.nx.nx.nxph #nxTop,html.nx.nx.nx #nx #nxStrip,html.nx.nx.nx #nx #nxFoot,html.nx.nx.nx #nx #nxPanel{
-  background:linear-gradient(145deg,rgba(255,255,255,.48) 0%,rgba(240,244,252,.24) 100%)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(190%)!important;backdrop-filter:blur(28px) saturate(190%)!important;
-  border:1px solid rgba(255,255,255,.88)!important;
-  box-shadow:0 8px 28px rgba(30,42,68,.08),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 rgba(255,255,255,.95)!important}
+html.nx.nx.nx.nxph #nxTop,html.nx.nx.nx #nx #nxStrip,html.nx.nx.nx #nx #nxFoot,html.nx.nx.nx #nx #nxPanel{background:linear-gradient(145deg,rgba(255,255,255,.48) 0%,rgba(240,244,252,.24) 100%)!important;-webkit-backdrop-filter:blur(28px) saturate(190%)!important;backdrop-filter:blur(28px) saturate(190%)!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 8px 28px rgba(30,42,68,.08),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 rgba(255,255,255,.95)!important}
 /* controls sit straight on the glass; only what is picked gets a shape */
 html.nx.nx #nx #nxPanel :is(.dc button,.tl button,.fx .grp button,.cols>button,.cols>div,.kinds9 button):not(.on,[aria-pressed="true"]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.nx.nx #nx #nxPanel .kinds9 button:not(.on){border-color:rgba(120,134,170,.22)!important}
@@ -865,23 +457,14 @@ html.nxph #nx #nxPanel>.seg9:first-child,html.nxph #nx #nxPanel>.hd:first-child{
 #nx .stick .find9 .lk{flex:none;font-size:15px;white-space:nowrap}
 html.nxph #nx #nxPanel .stick{top:-36px;margin:-6px -12px 0;padding:6px 12px 6px;background:rgba(241,243,248,.97)!important}
 html.nxph #nx #nxPanel .shd{min-height:30px;padding-right:0}
-
 /* Phone: clearer refracting glass on the top bar, card and dock (owner, Dec 24) */
-html.nx.nxph #nx #nxTop,
-html.nx.nxph #nx #nxPanel,
-html.nx.nxph #nx #nxFoot {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.44) 0%, rgba(242, 245, 252, 0.26) 100%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-  backdrop-filter: blur(26px) saturate(185%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.88) !important;
-}
+html.nx.nxph #nx #nxTop{background:linear-gradient(155deg, rgba(255, 255, 255, 0.44) 0%, rgba(242, 245, 252, 0.26) 100%) !important;-webkit-backdrop-filter:blur(26px) saturate(185%) !important;backdrop-filter:blur(26px) saturate(185%) !important;border:1px solid rgba(255, 255, 255, 0.88) !important}
 /* a tighter card; the views with a pinned header keep their top room */
-html.nx.nxph #nx #nxPanel:not(.nxdeep) { padding-left: 16px; padding-right: 16px; padding-bottom: 14px; }
-html.nx.nxph:not(.nxdeep) #nx #nxPanel:not(:is([data-v="1"],[data-v="2"],[data-v="3"],[data-v="all"],[data-v="fx"])) { padding-top: 12px; }
-html.nx.nxph:not(.nxdeep) #nx #nxPanel .stick { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+html.nx.nxph #nx #nxPanel:not(.nxdeep){padding-left:16px;padding-right:16px;padding-bottom:14px}
+html.nx.nxph:not(.nxdeep) #nx #nxPanel:not(:is([data-v="1"],[data-v="2"],[data-v="3"],[data-v="all"],[data-v="fx"])){padding-top:12px}
+html.nx.nxph:not(.nxdeep) #nx #nxPanel .stick{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
 /* the tier name's Copy and Remove stay clear of the close button */
-html.nx.nxph #nx #nxPanel > .hd:first-child > .r { padding-right: 44px; }
-
+html.nx.nxph #nx #nxPanel > .hd:first-child > .r{padding-right:44px}
 /* ==========================================================================
    PRISMATIC CRYSTAL AND BRUSHED TITANIUM (owner, Dec 24)
    ========================================================================== */
@@ -896,18 +479,17 @@ html.nx.nx.nx #nx #nxPanel .dc button{padding:3px!important}
 html.nx.nx.nx #nx #nxPanel :is(.tl button,.fx .grp button,.sh button,.dc button):is(.on,[aria-pressed="true"]){transform:translateY(-2px);border-color:rgba(255,255,255,.95)!important;background:rgba(255,255,255,.6)!important;box-shadow:0 0 0 1.5px rgba(142,118,255,.8),0 8px 20px rgba(118,96,220,.16)!important}
 html.nx.nx.nx #nx #nxPanel .sh button[aria-pressed="true"] svg{fill:rgba(203,194,255,.28);stroke:#4a3f86;stroke-width:1.5}
 html.nx.nx.nx #nx #nxPanel .sw .on9{outline:1.5px solid rgba(142,118,255,.85);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){html.nx.nx.nx #nx #nxPanel :is(.tl button,.fx .grp button,.sh button,.dc button){transition:none}}
-
+@media(prefers-reduced-motion:reduce){
+html.nx.nx.nx #nx #nxPanel :is(.tl button,.fx .grp button,.sh button,.dc button){transition:none}
+}
 /* The top bar's Show button and every two or three way switch */
 html.nx.nx.nx #nx #nxTop #nxShow{border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.9) 0%,rgba(224,230,240,.75) 100%)!important;color:#1e222d!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 4px 14px rgba(30,38,56,.08),inset 0 1px 0 #fff!important}
 html.nx.nx.nx #nx .seg9{background:rgba(232,236,244,.45)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:none!important}
 html.nx.nx.nx #nx .seg9 button.on{background:rgba(255,255,255,.92)!important;color:#1e222d!important;box-shadow:0 2px 8px rgba(30,38,56,.08)!important}
-
 /* Ask Piper: a crystal capsule with a pearl, ice and lavender rim */
 html.nx.nx.nx #nx #nxFoot #nxPip2{flex:0 0 auto!important;width:auto!important;display:flex;align-items:center;gap:5px!important;height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid transparent;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#fdfbff,#c9f1ff,#cbb8ff,#fdfbff) border-box;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 4px 16px rgba(130,110,230,.18),inset 0 1px 0 #fff;color:#2c2550;font-size:11.5px!important;font-weight:600;white-space:nowrap}
 html.nx.nx.nx #nx #nxPip2 .pipcake{width:20px;height:20px;flex:none;fill:none;stroke:#3b3170;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 html.nx.nx.nx #nx #nxPip2 .pipcake .sp{fill:#8e76ff;stroke:none}
-
 /* Phone: the first row of a tool and the close button share one line */
 html.nx.nx.nx.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="2"],[data-v="fx"]){padding-top:20px!important}
 html.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="2"],[data-v="fx"])::before{position:absolute;top:7px;left:50%;margin:0 0 0 -17px}
@@ -918,7 +500,6 @@ html.nxph #nx #nxPanel .row9 .all9{white-space:nowrap}
 html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13px}
 html.nx.nx.nx #nx .tabs9.kinds9 button.on{background:rgba(255,255,255,.92)!important;color:#1e222d!important;border-color:transparent!important;box-shadow:0 0 0 1.5px rgba(142,118,255,.8),0 4px 12px rgba(118,96,220,.16)!important}
 html.nx.nx.nx #nx .tabs9.kinds9{padding-top:3px;padding-bottom:3px;padding-left:3px}
-
 /* Phone: Ask Piper is a small crystal capsule in the top bar; the dock is four even tabs (owner, Dec 24) */
 html.nx.nx.nx.nxph #nx #nxTop #nxPipT{display:flex;flex:none;margin-left:2px}
 html.nx.nx.nx.nxph #nx #nxTop #nxPip2{flex:none!important;width:auto!important;height:32px;display:flex;align-items:center;gap:4px!important;padding:6px 11px;border-radius:999px;border:1.5px solid transparent;background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#fdfbff,#c9f1ff,#cbb8ff,#fdfbff) border-box;box-shadow:0 4px 14px rgba(130,110,230,.18),inset 0 1px 0 #fff;color:#1e222d;font-size:13px!important;font-weight:600;line-height:1;white-space:nowrap}
@@ -930,19 +511,15 @@ html.nx.nx.nx.nxph #nx #nxTop .ib{width:30px}
 html.nx.nx.nx.nxph #nx #nxTop #nxShow svg{display:none}
 html.nx.nx.nx.nxph #nx #nxTop #nxPip2{padding:6px 9px}
 }
-
 /* ==========================================================================
-   PHONE WINDOWS: ASK PIPER AND SHOW, PEARL HOLOGRAPHIC GLASS (owner, Dec 24)
+   WINDOWS: ASK PIPER AND SHOW, PEARL HOLOGRAPHIC GLASS (owner, Dec 24)
+   Glass, capsules and chat: phones and computers (html.nx). Sizes, stacked buttons, sticky bars: phones only (html.nxph).
    ========================================================================== */
 @media screen{
-html.nx.nx.nx.nxph body .modal{align-items:center!important;justify-content:center;padding:10px!important;background:rgba(34,30,54,.30)!important}
-html.nx.nx.nx.nxph body .modal>.dialog,html.nx.nx.nx.nxph body .pph{
-  background:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(242,245,252,.52) 100%)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);
-  border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
-  box-shadow:0 18px 50px rgba(30,42,68,.18),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 #fff!important}
-html.nx.nx.nx.nxph body .modal>.dialog:not(.ai2.notes){height:auto!important;max-height:84vh!important;max-height:84dvh!important;width:100%;min-width:0;box-sizing:border-box;padding:18px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-html.nx.nx.nx.nxph body #aiModal>.dialog:not(.notes){max-height:82vh!important;max-height:82dvh!important}
+html.nx.nx.nx.nxph body .modal{align-items:center!important;justify-content:center;padding:10px 10px calc(10px + var(--nxkb, 0px))!important;background:rgba(34,30,54,.30)!important}
+html.nx.nx.nx.nx body .modal>.dialog,html.nx.nx.nx.nx body .pph{background:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(242,245,252,.52) 100%)!important;-webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:0 18px 50px rgba(30,42,68,.18),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 #fff!important}
+html.nx.nx.nx.nxph body .modal>.dialog:not(.ai2.notes){height:auto!important;max-height:calc(84vh - var(--nxkb, 0px))!important;max-height:calc(84dvh - var(--nxkb, 0px))!important;width:100%;min-width:0;box-sizing:border-box;padding:18px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.nx.nx.nx.nxph body #aiModal>.dialog:not(.notes){max-height:calc(82vh - var(--nxkb, 0px))!important;max-height:calc(82dvh - var(--nxkb, 0px))!important}
 html.nx.nx.nx.nxph body .modal .dialog *{min-width:0;max-width:100%;box-sizing:border-box}
 html.nx.nx.nx.nxph body .modal .dialog :is(img,canvas,video):not(.ico,.cthumb){height:auto}
 html.nx.nx.nx.nxph body .modal .dialog :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]){font-size:16px!important}
@@ -952,38 +529,36 @@ html.nx.nx.nx.nxph body #designList .design{background:rgba(255,255,255,.66);bor
 html.nx.nx.nx.nxph body #designList .design .n{overflow-wrap:anywhere;word-break:break-word}
 /* the inspiration photo: one wide dropzone */
 html.nx.nx.nx.nxph body #aiModal .ai2photo>label{flex:1 1 100%;display:flex;align-items:center;justify-content:center;min-height:64px;border:1.5px dashed rgba(118,96,220,.45)!important;border-radius:18px!important;background:rgba(255,255,255,.55)!important}
-
 html.nx.nx.nx.nxph body #aiModal .ai2photo>label.btn:not(#_){border:1.5px dashed rgba(118,96,220,.55)!important;border-radius:18px!important;background:rgba(255,255,255,.55)!important;min-height:64px}
 /* the whole picture and its button fit; on a long proof the buttons stay at the foot */
 html.nx.nx.nx.nxph body #photoModal .dialog img#photoImg{display:block;width:auto!important;max-height:48vh;max-height:48dvh;margin:10px auto;object-fit:contain}
 html.nx.nx.nx.nxph body .modal .dialog .row:has(>:is(#photoSave,#proofPrint,#cutPrint)){position:sticky;bottom:-18px;z-index:3;width:calc(100% + 32px);max-width:none;margin:8px -16px -18px;padding:10px 16px 14px;flex-direction:column;background:rgba(240,242,249,.96);border-top:1px solid rgba(255,255,255,.9)}
 html.nx.nx.nx.nxph body .modal .dialog .row>:is(#photoSave,#proofPrint,#cutPrint){order:-1}
 /* the summary's own heading sits on the glass too, and How to Cut opens above it */
-html.nx.nx.nx.nxph body #sumModal .dialog>:first-child,html.nx.nx.nx.nxph body #sumModalBody>:first-child{background:rgba(238,240,248,.96)!important}
+html.nx.nx.nx.nx body #sumModal .dialog>:first-child,html.nx.nx.nx.nx body #sumModalBody>:first-child{background:rgba(238,240,248,.96)!important}
 html.nx.nx.nx body #cutModal{z-index:52}
 /* titanium capsules with a prism rim; the main one in each window is full width */
-html.nx.nx.nx.nxph body .modal .dialog .btn:not(#_),html.nx.nx.nx.nxph body .pph :is(.pph-do,.pph-go,.pph-tour,.pph-row button:not(.pph-mic,.pph-cam)){
-  border:1.5px solid transparent!important;border-radius:999px!important;min-height:44px;
-  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(224,230,240,.86)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#e6e9f2,#c9f1ff,#cbb8ff,#fdfbff) border-box!important;
-  color:#1e222d!important;box-shadow:0 4px 14px rgba(30,38,56,.10),inset 0 1px 0 #fff!important;text-shadow:none!important}
-html.nx.nx.nx.nxph body .modal .dialog .btn:disabled:not(#_),html.nx.nx.nx.nxph body .pph button:disabled{opacity:.55}
+html.nx.nx.nx.nx body .modal .dialog .btn:not(#_),html.nx.nx.nx.nx body .pph :is(.pph-do,.pph-go,.pph-tour,.pph-row button:not(.pph-mic,.pph-cam)){border:1.5px solid transparent!important;border-radius:999px!important;min-height:44px;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(224,230,240,.86)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#e6e9f2,#c9f1ff,#cbb8ff,#fdfbff) border-box!important;color:#1e222d!important;box-shadow:0 4px 14px rgba(30,38,56,.10),inset 0 1px 0 #fff!important;text-shadow:none!important}
+html.nx.nx.nx.nx body .modal .dialog .btn:disabled:not(#_),html.nx.nx.nx.nx body .pph button:disabled{opacity:.55}
 html.nx.nx.nx.nxph body .modal .dialog :is(#photoSave,#proofPrint,#cutPrint,#aiGo):not(#_){width:100%;min-height:50px;font-size:17px!important}
 html.nx.nx.nx.nxph body .modal .row:has(>:is(#photoSave,#proofPrint,#cutPrint,#aiGo)){flex-direction:column-reverse;align-items:stretch;gap:8px}
 html.nx.nx.nx.nxph body #aiModal .row:has(>#aiGo){flex-direction:column}
 html.nx.nx.nx.nxph body .modal .row>:is(#photoSave,#proofPrint,#cutPrint,#aiGo)~.btn{width:100%}
-
 /* Ask Piper's chat: the same glass; --nxkb is the room the keyboard takes (skin.js) */
 html.nx.nx.nx.nxph body .pph-back{align-items:flex-end;justify-content:center;padding:8px!important;bottom:var(--nxkb,0px);background:rgba(34,30,54,.24)}
-html.nx.nx.nx.nxph body .pph{width:100%;max-height:min(82dvh,calc(100% - 4px))!important;overflow-x:hidden;overflow-y:auto!important;color:#221d29;font-family:'Source Sans 3',system-ui,sans-serif}
+html.nx.nx.nx.nx body .pph{color:#221d29;font-family:'Source Sans 3',system-ui,sans-serif}
+html.nx.nx.nx.nxph body .pph{width:100%;max-height:min(82dvh,calc(100% - 4px))!important;overflow-x:hidden;overflow-y:auto!important}
 html.nx.nx.nx.nxph body .pph .pph-log{min-height:0;flex:1 1 auto}
-html.nx.nx.nx.nxph body .pph :is(.pph-h,.pph-f){flex:none;background:transparent!important;border-color:rgba(120,134,170,.18)!important}
-html.nx.nx.nx.nxph body .pph :is(.pph-h b){color:#221d29;font-family:'Playfair Display',Georgia,serif;font-weight:500}
-html.nx.nx.nx.nxph body .pph :is(.pph-m.p,.pph-sug button,.pph-x,.pph-row,.pph-pv){background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;color:#221d29!important;box-shadow:0 1px 6px rgba(30,38,56,.07)}
-html.nx.nx.nx.nxph body .pph .pph-m.u{background:rgba(226,231,242,.95)!important;color:#1e222d!important;border:1px solid #fff}
-html.nx.nx.nx.nxph body .pph .pph-row:focus-within{border-color:rgba(142,118,255,.8)!important}
-html.nx.nx.nx.nxph body .pph :is(.pph-cam,.pph-mic){color:#3b3170!important;background:transparent!important;border-color:transparent!important}
-html.nx.nx.nx.nxph body .pph .pph-mic.on{background:#6d4bb5!important;color:#fff!important}
-html.nx.nx.nx.nxph body .pph :is(.pph-m a:not(.pph-do,.pph-go),.pph-more,.pph-n a){color:#5b3da6}
+html.nx.nx.nx.nx body .pph :is(.pph-h,.pph-f){flex:none;background:transparent!important;border-color:rgba(120,134,170,.18)!important}
+html.nx.nx.nx.nx body .pph :is(.pph-h b){color:#221d29;font-family:'Playfair Display',Georgia,serif;font-weight:500}
+html.nx.nx.nx.nx body .pph :is(.pph-m.p,.pph-sug button,.pph-x,.pph-row,.pph-pv){background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;color:#221d29!important;box-shadow:0 1px 6px rgba(30,38,56,.07)}
+html.nx.nx.nx.nx body .pph .pph-m.u{background:rgba(226,231,242,.95)!important;color:#1e222d!important;border:1px solid #fff}
+html.nx.nx.nx.nx body .pph .pph-row:focus-within{border-color:rgba(142,118,255,.8)!important}
+html.nx.nx.nx.nx body .pph :is(.pph-cam,.pph-mic){color:#3b3170!important;background:transparent!important;border-color:transparent!important}
+html.nx.nx.nx.nx body .pph .pph-mic.on{background:#6d4bb5!important;color:#fff!important}
+html.nx.nx.nx.nx body .pph :is(.pph-m a:not(.pph-do,.pph-go),.pph-more,.pph-n a){color:#5b3da6}
 html.nx.nx.nx.nxph body .pph .pph-row input{font-size:16px!important}
-@media(prefers-reduced-transparency:reduce){html.nx.nx.nx.nxph body .modal>.dialog,html.nx.nx.nx.nxph body .pph{background:#f6f7fb!important}}
+@media(prefers-reduced-transparency:reduce){
+html.nx.nx.nx.nx body .modal>.dialog,html.nx.nx.nx.nx body .pph{background:#f6f7fb!important}
+}
 }
