@@ -909,6 +909,7 @@ const amb=new T.AmbientLight('#ffffff',.05);S.add(amb);
 const key=new T.DirectionalLight('#fff6ec',3);key.castShadow=true;key.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);Object.assign(key.shadow.camera,{left:-20,bottom:-20,right:20,top:20,near:2,far:100});key.target.position.set(0,4,0);key.shadow.bias=-.0003;key.shadow.normalBias=.02;S.add(key);S.add(key.target);
 const fillL=new T.DirectionalLight('#ffeef3',.3);fillL.position.set(10,8,-8);S.add(fillL);
 const rim=new T.DirectionalLight('#ffffff',1.2);rim.position.set(6,12,-16);S.add(rim);
+const sky=new T.HemisphereLight('#fffbf5','#e6dfd3',0);S.add(sky);
 // Ambient occlusion is the costliest part of a frame. On tablets and phones it is skipped while you drag, turn or zoom (and while a piece pulses as selected), then drawn once the view settles.
 var lastInteract=0;['pointermove','wheel','touchmove'].forEach(e=>addEventListener(e,ev=>{if(ev.type!=='pointermove'||ev.buttons||ev.pointerType!=='mouse')lastInteract=performance.now()},{passive:true,capture:true}));
 // A phone gets a lighter version, and only on a still cake: never while it is dragged, pinched, turning or gliding, or while theme pictures are made.
@@ -5401,6 +5402,8 @@ const msgWhere=D=>D.message.place==='top'?'on top of the cake':'on tier '+tierNo
 
 // ---------------------------------------------------------------- Scene / lighting
 const lerp=(a,b,t)=>a+(b-a)*t;
+// The new Studio screens' sunlit patisserie (owner, Dec 24): warm sun from the upper right, soft alabaster and lavender fill. Only on the everyday lights (Neutral and Soft Daylight); the other presets stay as they are.
+function sunLook(){key.color.set('#fff5e4');key.position.x=Math.abs(key.position.x);key.intensity*=1.04;fillL.color.set('#eae4f5');fillL.position.set(-10,8,-8);fillL.intensity*=1.1;rim.color.set('#eae4f5');sky.intensity=.34;amb.intensity*=.4;S.environmentIntensity*=.84;R.toneMappingExposure*=.95}
 function applyScene(){if(typeof invalidate==='function')invalidate(1500);const sc=design.scene,p=PRESETS[sc.preset]||PRESETS.soft,st=sc.strength/100;WARM.value=sc.preset==='neutral'?0:.135;
  makeBackground();
  key.color.set(p.key);key.position.set(...p.pos);key.intensity=p.k*lerp(.6,1.3,st);fillL.color.set(p.fill);fillL.intensity=p.f*lerp(2,.45,st);amb.intensity=lerp(.22,.04,st);S.environmentIntensity=lerp(.78,.45,st);
@@ -5415,6 +5418,7 @@ function applyScene(){if(typeof invalidate==='function')invalidate(1500);const s
  key.shadow.radius=lerp(1,10,sc.softness/100);
  aoLook();
  R.toneMappingExposure=lerp(.7,1.2,sc.bright/100)*(sc.preset==='moody'?.95:1);
+ fillL.position.set(10,8,-8);rim.color.set('#ffffff');sky.intensity=0;if(window.__nxOn&&window.__nxOn()&&(sc.preset==='soft'||sc.preset==='neutral'))sunLook();
  contact.material.opacity=sc.table2===true?1:(sc.preset==='moody'?1:.85);applyShine()}
 
 // ---------------------------------------------------------------- Camera

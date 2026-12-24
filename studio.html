@@ -1120,6 +1120,7 @@ const amb=new T.AmbientLight('#ffffff',.05);S.add(amb);
 const key=new T.DirectionalLight('#fff6ec',3);key.castShadow=true;key.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);Object.assign(key.shadow.camera,{left:-20,bottom:-20,right:20,top:20,near:2,far:100});key.target.position.set(0,4,0);key.shadow.bias=-.0003;key.shadow.normalBias=.02;S.add(key);S.add(key.target);
 const fillL=new T.DirectionalLight('#ffeef3',.3);fillL.position.set(10,8,-8);S.add(fillL);
 const rim=new T.DirectionalLight('#ffffff',1.2);rim.position.set(6,12,-16);S.add(rim);
+const sky=new T.HemisphereLight('#fffbf5','#e6dfd3',0);S.add(sky);
 // Ambient occlusion is the costliest part of a frame. On tablets and phones it is skipped while you drag, turn or zoom (and while a piece pulses as selected), then drawn once the view settles.
 var lastInteract=0;['pointermove','wheel','touchmove'].forEach(e=>addEventListener(e,ev=>{if(ev.type!=='pointermove'||ev.buttons||ev.pointerType!=='mouse')lastInteract=performance.now()},{passive:true,capture:true}));
 // A phone gets a lighter version, and only on a still cake: never while it is dragged, pinched, turning or gliding, or while theme pictures are made.
@@ -6155,6 +6156,8 @@ const msgWhere=D=>D.message.place==='top'?'on top of the cake':'on tier '+tierNo
 
 // ---------------------------------------------------------------- Scene / lighting
 const lerp=(a,b,t)=>a+(b-a)*t;
+// The new Studio screens' sunlit patisserie (owner, Dec 24): warm sun from the upper right, soft alabaster and lavender fill. Only on the everyday lights (Neutral and Soft Daylight); the other presets stay as they are.
+function sunLook(){key.color.set('#fff5e4');key.position.x=Math.abs(key.position.x);key.intensity*=1.04;fillL.color.set('#eae4f5');fillL.position.set(-10,8,-8);fillL.intensity*=1.1;rim.color.set('#eae4f5');sky.intensity=.34;amb.intensity*=.4;S.environmentIntensity*=.84;R.toneMappingExposure*=.95}
 function applyScene(){if(typeof invalidate==='function')invalidate(1500);const sc=design.scene,p=PRESETS[sc.preset]||PRESETS.soft,st=sc.strength/100;WARM.value=sc.preset==='neutral'?0:.135;
  makeBackground();
  key.color.set(p.key);key.position.set(...p.pos);key.intensity=p.k*lerp(.6,1.3,st);fillL.color.set(p.fill);fillL.intensity=p.f*lerp(2,.45,st);amb.intensity=lerp(.22,.04,st);S.environmentIntensity=lerp(.78,.45,st);
@@ -6169,6 +6172,7 @@ function applyScene(){if(typeof invalidate==='function')invalidate(1500);const s
  key.shadow.radius=lerp(1,10,sc.softness/100);
  aoLook();
  R.toneMappingExposure=lerp(.7,1.2,sc.bright/100)*(sc.preset==='moody'?.95:1);
+ fillL.position.set(10,8,-8);rim.color.set('#ffffff');sky.intensity=0;if(window.__nxOn&&window.__nxOn()&&(sc.preset==='soft'||sc.preset==='neutral'))sunLook();
  contact.material.opacity=sc.table2===true?1:(sc.preset==='moody'?1:.85);applyShine()}
 
 // ---------------------------------------------------------------- Camera
@@ -6294,7 +6298,7 @@ function startGroup(){if(!SELI||SELI.kind!=='deco')return;let gid=grpOf(SELI);if
 window.__nx={get design(){return design},get sel(){return sel},set sel(v){sel=v},get SELI(){return SELI},get SELM(){return SELM},get SELG(){return SELG},get GP(){return GROUP_PICK},get TAP(){return TAP},get ITEMS(){return ITEMS},get tierShapes(){return tierShapes},get boardR(){return boardR},get boardTopY(){return boardTopY},get totalH(){return totalH},
 T,cam,ctl,cake,view,tierMeshes,FROSTING,PIPING,BORDERS,SIDES,TEXTURES,TEX_POP,FAM_OF,IMGTEX,TEX_THUMB,SHAPES,MSG_FONTS,DECOR,THEMES,DECOR_CATS,LAYOUTS,
 commit:(f,o)=>commit(f,o),undo:()=>$('#undo').click(),selectItem:i=>selectItem(i),nudge:a=>nudge(a),adjOf:(d,i)=>adjOf(d,i),tapSpot:t=>tapSpot(t),tapShow:t=>tapShow(t),tapName:t=>tapName(t),clearTap:()=>{TAP=null;tapSync()},
-renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),finFind:q=>{TEX_Q=q;renderPanels();goSection('Surface texture')},texClear:()=>{if(TEX_Q){TEX_Q='';renderPanels()}},goView:(k,i)=>goView(k,i),/* fit the whole cake again from the side you are looking at */showAll:()=>{if(autoFit||!lastView)return goView(autoFit||'three',true);const f=fitCake(cam.position.clone().sub(ctl.target),cake.rotation.y);if(!f)return goView('three',true);tween=null;const dr=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(f.tgt);cam.position.copy(f.tgt).add(dr.multiplyScalar(f.dist));ctl.update()},makeBackground:()=>makeBackground(),render:()=>render(),resize:()=>resize(),
+renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),finFind:q=>{TEX_Q=q;renderPanels();goSection('Surface texture')},texClear:()=>{if(TEX_Q){TEX_Q='';renderPanels()}},goView:(k,i)=>goView(k,i),/* fit the whole cake again from the side you are looking at */showAll:()=>{if(autoFit||!lastView)return goView(autoFit||'three',true);const f=fitCake(cam.position.clone().sub(ctl.target),cake.rotation.y);if(!f)return goView('three',true);tween=null;const dr=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(f.tgt);cam.position.copy(f.tgt).add(dr.multiplyScalar(f.dist));ctl.update()},makeBackground:()=>makeBackground(),applyScene:()=>applyScene(),render:()=>render(),resize:()=>resize(),
 decIcon:k=>decIcon(k),decName:k=>decName(k),decFam:k=>decFam(k),decorFind:q=>decorFind(q),dead:k=>deadModel(k),fixedThumb:t=>fixedThumb(t),applyTheme:t=>applyTheme(t),keepFirst:f=>keepFirst(f),addTiers:f=>addTiersSafely(f),itemCenter:i=>itemCenter(i),screenOf:(x,y,z)=>screenOf(x,y,z),surfaceAt:(e,t,b)=>surfaceAt(e,t,b),servings:t=>servings(t),summary:()=>{openModal('#sumModal');renderSummary()},quote:()=>quoteLines(design).sum,cost:()=>+getRates().cost||0,busy:()=>!!thumbJob||!!window.__thumbFit,dimT:t=>dimT(t),tierNo:i=>tierNo(i),findDraw:()=>findDraw(),toast:(m,t)=>toast(m,t),msgStart:(d,w)=>msgStart(d,w),topGallery:()=>openTopGallery(),makeTopper:()=>tgOpenDecor(),tour:()=>startTour(),snap:()=>snap(),
 type:v=>{hist.push(snap());if(hist.length>80)hist.shift();fut.length=0;const w=design.message.text;design.message.text=v;msgStart(design,w);store.set('dcs-autosave',design);afterChange(true)},retype:v=>{design.message.text=v;store.set('dcs-autosave',design);afterChange(true)},
 quiet:f=>{f(design);store.set('dcs-autosave',design);afterChange(true)},
@@ -9182,6 +9186,54 @@ html.nxph #nx #nxFullBtn {
 html.nxph #nx #nxPanel .cols{gap:6px}
 html.nxph #nx #nxPanel .cols > button,html.nxph #nx #nxPanel .cols > div{padding:5px 9px;column-gap:8px}
 html.nxph #nx #nxPanel .cols span{line-height:1.2}
+
+/* ==========================================================================
+   SUNLIT PATISSERIE BACKDROP (owner, Dec 24)
+   The 3D view is solid, so the same wall, window light, counter line and counter shadow are also painted inside it (skin.js, __nxBg).
+   ========================================================================== */
+html.nx.nx.nx body {
+  background:
+    radial-gradient(65% 45% at 78% 18%, rgba(255, 252, 245, 0.95) 0%, rgba(255, 252, 245, 0) 70%),
+    radial-gradient(95% 75% at 50% 35%, rgba(250, 246, 238, 0.4) 0%, rgba(214, 204, 189, 0.65) 100%),
+    linear-gradient(180deg, #F7F3EB 0%, #EFE9DD 44.5%, #DFD6C7 45.8%, #ECE5D8 47.5%, #E3DACB 100%) fixed !important;
+}
+
+html.nx.nx.nx body #view::after {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: 320px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(68, 54, 42, 0.14) 0%, rgba(68, 54, 42, 0) 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* that shadow would sit ON TOP of the cake here, so it is painted behind the cake in the 3D view instead */
+html.nx.nx.nx body #view::after { content: none; }
+
+/* Keep Ask Piper orb (24px) aligned with the 4 dock icons */
+#nx #nxPip2 {
+  flex: 0 0 60px !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  gap: 4px !important;
+}
+
+#nx #nxPip2 .orb {
+  width: 24px !important;
+  height: 24px !important;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EDE7FC 38%, #B9A2EB 75%, #8D6FD2 100%) !important;
+  box-shadow: 0 0 8px 1px rgba(154, 126, 224, 0.35), inset 0 -1.5px 3px rgba(92, 61, 162, 0.22) !important;
+}
+
+/* shift the width label below the top capsule: only the label and its ruler, so the lines that point at tiers stay on the cake */
+html.nxph #nxLines .ld,
+html.nxph #nxLines text {
+  transform: translateY(14px);
+}
 </style>
 <script id="nxjs">
 /* Porcelain and Brass (owner, Dec 24; before it The Labeled Cake with its step ruler): the screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -9306,7 +9358,7 @@ function turntable(){if(!N||!N.cake.parent)return;if(!TT){const T=N.T,S=1024,cv=
   for(let i=0;i<26;i++){let px=q()*S,py=q()*S,a=q()*6.3;x.strokeStyle=`rgba(120,112,108,${.05+q()*.13})`;x.lineWidth=.6+q()*3;x.beginPath();x.moveTo(px,py);for(let k=0;k<40;k++){a+=(q()-.5)*.8;px+=Math.cos(a)*14;py+=Math.sin(a)*14;x.lineTo(px,py)}x.stroke()}
   x.translate(S/2,S/2);x.strokeStyle='#b8965a';for(let i=0;i<120;i++){x.rotate(Math.PI/60);x.lineWidth=i%5?2:4;x.beginPath();x.moveTo(S*.485,0);x.lineTo(S*(i%5?.468:.452),0);x.stroke()}
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const top=new T.MeshPhysicalMaterial({map,roughness:.22,clearcoat:.7,clearcoatRoughness:.15}),side=new T.MeshPhysicalMaterial({color:'#e9e6e0',roughness:.3}),gold=new T.MeshPhysicalMaterial({color:'#cfa95f',metalness:.9,roughness:.3});
-  TT=new T.Group();const slab=new T.Mesh(new T.CylinderGeometry(1,1,.5,128),[side,top,side]);slab.position.y=-.25;slab.receiveShadow=true;const rim=new T.Mesh(new T.TorusGeometry(1,.012,16,160),gold);rim.rotation.x=Math.PI/2;rim.position.y=-.03;const foot=new T.Mesh(new T.CylinderGeometry(.55,.62,.4,96),gold);foot.position.y=-.7;TT.add(slab,rim,foot);TT.position.y=-.06;
+  TT=new T.Group();const slab=new T.Mesh(new T.CylinderGeometry(1,1,.5,128),[side,top,side]);slab.position.y=-.25;slab.receiveShadow=slab.castShadow=true;const rim=new T.Mesh(new T.TorusGeometry(1,.012,16,160),gold);rim.rotation.x=Math.PI/2;rim.position.y=-.03;const foot=new T.Mesh(new T.CylinderGeometry(.55,.62,.4,96),gold);foot.position.y=-.7;foot.castShadow=rim.castShadow=true;const counter=new T.Mesh(new T.PlaneGeometry(14,14),new T.ShadowMaterial({color:'#4a3826',opacity:.12,depthWrite:false}));counter.rotation.x=-Math.PI/2;counter.position.y=-.91;counter.receiveShadow=true;TT.add(slab,rim,foot,counter);TT.position.y=-.06;
   Object.defineProperty(TT,'visible',{get:()=>on&&!shoot&&!N.busy()&&!H.classList.contains('sk')&&(D().boardStand||'none')==='none',set(){}});N.cake.parent.add(TT)}
  const k=N.boardR*1.1;if(TT.scale.x!==k){TT.scale.set(k,1,k);lines=true}}
 function draw(){dirty=false;if(!on||!N||drag)return;if(H.classList.contains('sk')){/* Sketch fills the screen with its own buttons */window.__nxInsets=null;lastIns='';LN.innerHTML='';ST.hidden=true;CO.innerHTML='';CO.__h='';return}
@@ -9366,7 +9418,12 @@ window.__tray=n=>{if(!on)return oT&&oT(n);if(N&&N.SELI&&noTray<performance.now()
 window.__trayPhone=()=>on||!!(oP&&oP());window.__trayClose=()=>on?(mode='',ask()):oC&&oC();
 window.__nxDraw=()=>{lines=true;selC={};decC={};ask()};window.__nxOn=()=>on;
 window.__nxGo=(i,m)=>{step=i;mode=m||'';shut=false;cat='';q='';swap=false;if(N.SELI)N.nudge('close');if(m==='start'&&!fresh())mode='';ask()};
-window.__nxBg=(x,w,h)=>{if(!on||shoot)return false;const b=N?N.view.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},k=w/(b.width||1),W=innerWidth*k,HH=innerHeight*k;x.save();x.translate(-b.left*k,-b.top*k);x.translate(W*.5,HH*.34);x.scale(W*.9,HH*.7);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#f8f6f2');g.addColorStop(.55,'#f2efe9');g.addColorStop(1,'#e9e5dd');x.fillStyle=g;x.fillRect(-3,-3,6,6);x.restore();return true};
+window.__nxBg=(x,w,h)=>{if(!on||shoot)return false;const b=N?N.view.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight},k=w/(b.width||1),W=innerWidth*k,HH=innerHeight*k;x.save();x.translate(-b.left*k,-b.top*k);
+ // the sunlit patisserie: wall, counter line, evening-out wash and the window's light, the same layers as the page behind (skin.css)
+ const l=x.createLinearGradient(0,0,0,HH);[[0,'#f7f3eb'],[.445,'#efe9dd'],[.458,'#dfd6c7'],[.475,'#ece5d8'],[1,'#e3dacb']].forEach(([o,c])=>l.addColorStop(o,c));x.fillStyle=l;x.fillRect(-W,-HH,W*3,HH*3);
+ const glow=(cx,cy,rx,ry,stops)=>{x.save();x.translate(W*cx,HH*cy);x.scale(W*rx,HH*ry);const g=x.createRadialGradient(0,0,0,0,0,1);stops.forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillRect(-6,-6,12,12);x.restore()};
+ glow(.5,.35,.95,.75,[[0,'rgba(250,246,238,.4)'],[1,'rgba(214,204,189,.65)']]);glow(.78,.18,.65,.45,[[0,'rgba(255,252,245,.95)'],[.7,'rgba(255,252,245,0)']]);
+ x.translate(W*.5,HH*.44);x.scale(160*k,45*k);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(68,54,42,.14)');g.addColorStop(.72,'rgba(68,54,42,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore();return true};
 let shoot=false;const oldScene=f=>{shoot=true;try{N.makeBackground();f()}finally{shoot=false;N.makeBackground();lines=true}};
 // ---- what every button does
 const tset=(k,v)=>N.commit(d=>{const t=d.tiers[N.sel];if(v===undefined)delete t[k];else t[k]=v});
@@ -9428,7 +9485,7 @@ function setFull(v){if(v===full||v&&!on)return;full=v;if(v){if(N.SELI)N.nudge('c
  if(!v)fitMode();lastPan=0;lastIns='';draw();N.resize();N.showAll();lines=true;(v?E('nxFullX'):E('nxFullBtn')).focus({preventScroll:true})}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&full&&!ph)setFull(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&full&&!Q('.modal.on')){e.stopPropagation();setFull(false)}},true);
-function fitMode(){const ok=!H.matches('.client,.viewer,.no3d');if(full){if(ok){setTimeout(()=>{if(full){N.resize();N.showAll()}},120);return}full=false;H.classList.remove('nxfull')}const p=ok&&PHQ.matches,c=ok&&!p&&PCQ.matches,was=on+''+ph;on=p||c;ph=p;H.classList.toggle('nx',on);H.classList.toggle('nxph',p);H.classList.toggle('nxpc',c);if(!on){H.classList.remove('nxdeep');window.__nxInsets=null}P.__h=F.__h=null;lastPan=0;lastIns='';if(N){N.resize();if(was!==on+''+ph)N.makeBackground();if(!on)setTimeout(()=>window.__refitAuto&&window.__refitAuto(),80)}ask()}
+function fitMode(){const ok=!H.matches('.client,.viewer,.no3d');if(full){if(ok){setTimeout(()=>{if(full){N.resize();N.showAll()}},120);return}full=false;H.classList.remove('nxfull')}const p=ok&&PHQ.matches,c=ok&&!p&&PCQ.matches,was=on+''+ph;on=p||c;ph=p;H.classList.toggle('nx',on);H.classList.toggle('nxph',p);H.classList.toggle('nxpc',c);if(!on){H.classList.remove('nxdeep');window.__nxInsets=null}P.__h=F.__h=null;lastPan=0;lastIns='';if(N){N.resize();if(was!==on+''+ph)N.applyScene();if(!on)setTimeout(()=>window.__refitAuto&&window.__refitAuto(),80)}ask()}
 [PHQ,PCQ].forEach(m=>m.addEventListener('change',fitMode));let wt=0;addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(()=>{if(full){N.resize();N.showAll();return}if(on){lastPan=0;F.__h=null;ask()}},80)});
 let hc='',skOn=false;new MutationObserver(()=>{const k=H.classList.contains('sk');if(k!==skOn){skOn=k;ask();if(k)setTimeout(refit,120)}const c=['client','viewer','no3d'].map(x=>H.classList.contains(x)).join();if(c!==hc){hc=c;fitMode()}}).observe(H,{attributes:true,attributeFilter:['class']});
 const sv=Q('#saveState');if(sv)new MutationObserver(()=>{E('nxSaved').textContent=sv.textContent}).observe(sv,{childList:true,characterData:true,subtree:true});
