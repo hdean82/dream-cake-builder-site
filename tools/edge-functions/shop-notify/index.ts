@@ -173,7 +173,7 @@ function mailFit(str: string, m: Fit) {
 }
 // Does this shop take payments online (Stripe, Square, PayPal or its own payment link)? Unknown counts as yes, so nothing is reworded by mistake.
 async function paysOnline(businessId: string, st: any) {
-  if (st.doc?.payLink || (st.paypalOn && st.paypalMe)) return true;
+  if (st.doc?.payLink || st.venmo || st.cashtag || (st.paypalOn && st.paypalMe)) return true;
   const [a, b] = await Promise.all([
     admin.from("shop_payment_accounts").select("enabled,charges_enabled").eq("business_id", businessId),
     admin.from("shop_square_accounts").select("enabled").eq("business_id", businessId),
@@ -282,7 +282,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
     total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? (o.payFull ? 0 : dep) : depNow, depDue: !isQ && depNow > 0, approved: tplId === "autoinv" || o.approval?.status === "approved", depPaid: t.paid > 0.004 && dep > 0.004 && left <= 0.004 && t.bal > 0.004, // autoinv goes out right after a yes, before the saved order says so
     biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
-    payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
+    payNote: plain(dc.payNote || ""), venmo: String(st.venmo || ""), cashapp: String(st.cashtag || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
     notes: [Array.isArray(o.allergens) && o.allergens.length ? "ALLERGY & INTOLERANCE ALERT: " + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
     terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
     photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]), ai: ai.length > 0,

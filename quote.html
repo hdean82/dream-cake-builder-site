@@ -78,7 +78,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 .paybtn{display:inline-flex;align-items:center;gap:6px}
 .empty{text-align:center;padding:40px 20px;color:var(--muted)}.big{font-family:Fraunces,Georgia,serif;font-size:26px;color:var(--ink);margin-bottom:6px}
 @media print{.site-head,.site-foot,.answer,.noprint{display:none!important}body{background:#fff!important}.doc{border:0;box-shadow:none}}
-.paybox{margin:14px 0 0;padding:14px 16px;border:1.5px solid var(--acc,#c12c7e);border-radius:14px;background:#fff}.payrow{display:flex;gap:8px;flex-wrap:wrap}.payrow .btn{min-height:46px;padding:0 18px}.paydone{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#e3f5e8;color:#22703c}
+.paybox{margin:14px 0 0;padding:14px 16px;border:1.5px solid var(--acc,#c12c7e);border-radius:14px;background:#fff}.payrow{display:flex;gap:8px;flex-wrap:wrap}.vcrow{display:flex;gap:18px;flex-wrap:wrap}.vcway{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:150px}.vcqr svg{display:block;width:132px;height:132px}.vcway .btn{min-height:46px;padding:0 18px}.vcway small{font-size:15px;overflow-wrap:anywhere}.payrow .btn{min-height:46px;padding:0 18px}.paydone{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#e3f5e8;color:#22703c}
 
 /* Customer pages: no site header, just the artist's quote or invoice */
 .custpage .site-head{display:none!important}.custpage main{padding-top:20px}
@@ -118,6 +118,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m157" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
+<script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-signed.js?v=11" defer></script>
 <script>
 {
@@ -267,7 +268,7 @@ function totDraw(){const d=Q.doc,B=$('balAmt');if(!B)return;const isQ=d.kind==='
  $('balLbl').innerHTML=!dep?'Balance Due':est?'Estimated Remaining Balance':'Remaining Balance <i>(After Deposit)</i>';B.textContent=dep||on?fm(left-dep):d.bal}
 // Signed just now: go straight to paying. With online payment on, that is the Pay box; without it, How to Pay. Asked for add-ons: the total will change, so stay on the approved note.
 let NEXT=false;
-function payNext(){const box=$('payBox'),go=box&&box.querySelector('[data-pay],.ppbox a'),how=$('howPay'),st=document.querySelector('.state.ok'),at=Q.asked?null:go?box:PAYCHK&&how&&!how.hidden?how:null;NEXT=!PAYCHK&&!at&&!Q.asked;
+function payNext(){const box=$('payBox'),go=box&&box.querySelector('[data-pay],.ppbox a,.vcbox a'),how=$('howPay'),st=document.querySelector('.state.ok'),at=Q.asked?null:go?box:PAYCHK&&how&&!how.hidden?how:null;NEXT=!PAYCHK&&!at&&!Q.asked;
  if(!at){if(st)st.scrollIntoView({behavior:'smooth',block:'center'});return}
  const old=$('payNext');if(old)old.remove();const dep=!$('depRow').hidden;at.insertAdjacentHTML('beforebegin',`<div class="paydone noprint" id="payNext" role="status"><b>${Q.doc.kind==='quote'?'Quote Approved!':'Signed!'}</b> ${dep?'Last step: pay your deposit to book your date.':'You can pay here when you\u2019re ready.'}</div>`);
  $('payNext').scrollIntoView({behavior:'smooth',block:'start'});if(go)go.focus({preventScroll:true})}
@@ -388,7 +389,7 @@ function schedDraw(){const box=$('schedBox');if(!box)return;const d=Q.doc,sc=Arr
 function payDraw(){schedDraw();totDraw();const box=$('payBox');if(!box)return;const d=Q.doc;let h='';
  const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cents=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0;
  // Nobody has told them how to pay: say who will, so they aren't left wondering.
- if(PAYCHK&&d.kind==='quote'&&!d.cancelled&&!online&&cents(d.dep)>0&&!d.payNote&&!safeLink(d.payLink)&&!d.paypal&&!(PAY&&PAY.enabled))document.querySelectorAll('.depnote').forEach(x=>{if(x.textContent.trim()&&!x.querySelector('.who'))x.insertAdjacentHTML('beforeend',` <span class="who">${esc(d.biz)} will tell you how to pay it.</span>`)});
+ if(PAYCHK&&d.kind==='quote'&&!d.cancelled&&!online&&cents(d.dep)>0&&!d.payNote&&!safeLink(d.payLink)&&!d.paypal&&!d.venmo&&!d.cashapp&&!(PAY&&PAY.enabled))document.querySelectorAll('.depnote').forEach(x=>{if(x.textContent.trim()&&!x.querySelector('.who'))x.insertAdjacentHTML('beforeend',` <span class="who">${esc(d.biz)} will tell you how to pay it.</span>`)});
  if(online>0&&$('paidRow')){$('paidRow').hidden=false;$('paidAmt').textContent='−'+fm(online);const left=Math.max(0,cents(d.bal)-online);if(!left){if($('howPay'))$('howPay').hidden=true;document.querySelectorAll('.depnote').forEach(x=>x.textContent=' Your date is booked.')}
   if(!PAID)h+=`<div class="paydone"><b>${left?'Payment received.':'Paid in full, thank you!'}</b> ${esc(fm(online))} paid online to ${esc(d.biz)}.</div>`}
  if(PAID)h+=`<div class="paydone"><b>Payment received, thank you!</b> ${esc(fm(PAID))}${TIPPED?` plus your ${esc(fm(TIPPED))} tip`:''} went to ${esc(d.biz)}. Keep this page for your records.</div>`;
@@ -397,7 +398,10 @@ function payDraw(){schedDraw();totDraw();const box=$('payBox');if(!box)return;co
   ${PAY.tips&&!PAY.deposit&&PAY.balance?tipHtml():''}<div class="payrow">${PAY.deposit?`<button class="btn primary" type="button" data-pay="deposit">Pay deposit ${esc(fm(PAY.deposit))}</button>`:''}${PAY.balance?`<button class="btn${PAY.deposit?'':' primary'}" type="button" data-pay="balance" id="payBal">Pay ${(PAY.deposit||d.full)?'in full':'balance'} ${esc(fm(PAY.balance+(PAY.deposit?0:tipCents())))}</button>`:''}</div><p class="note" id="payMsg" role="status" style="margin:8px 0 0"></p></div>`}
  {const pp=(d.paypal||'').replace(/[^A-Za-z0-9]/g,''),online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cn=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0,left=Math.max(0,cn(d.bal)-online),dep=Math.max(0,Math.min(left,cn(d.dep)-online));
   if(pp&&left>0&&!d.cancelled&&!shut()){const amt=c=>(c/100).toFixed(2);h+=`<div class="paybox ppbox"><b>Pay with PayPal</b><p class="note" style="margin:2px 0 10px">Opens PayPal with the amount filled in. ${esc(d.biz)} will mark it paid once it arrives.</p><div class="payrow">${dep>0&&dep<left?`<a class="btn" href="https://www.paypal.com/paypalme/${pp}/${amt(dep)}USD" target="_blank" rel="noopener">PayPal Deposit ${esc(fm(dep))}</a>`:''}<a class="btn${dep>0&&dep<left?'':' primary'}" href="https://www.paypal.com/paypalme/${pp}/${amt(left)}USD" target="_blank" rel="noopener">PayPal ${dep>0&&dep<left?'in Full ':''}${esc(fm(left))}</a></div></div>`}}
- if(signFirst()&&!d.cancelled&&!Q.expired&&Q.status!=='declined'&&cents(d.bal)-online>0&&(PAY&&PAY.enabled||d.paypal||d.payLink))h+=`<div class="paybox first"><p class="note"><b>Pay Online</b> ${needSign()?'Sign the contract first, then you can pay here.':'Sign to approve your quote first, then you can pay here.'}</p><button type="button" class="btn sm" data-toans="${needSign()?1:'s'}">${needSign()?'Read and Sign':'Approve and Sign'}</button></div>`;
+ if(signFirst()&&!d.cancelled&&!Q.expired&&Q.status!=='declined'&&cents(d.bal)-online>0&&(PAY&&PAY.enabled||d.paypal||d.venmo||d.cashapp||d.payLink))h+=`<div class="paybox first"><p class="note"><b>Pay Online</b> ${needSign()?'Sign the contract first, then you can pay here.':'Sign to approve your quote first, then you can pay here.'}</p><button type="button" class="btn sm" data-toans="${needSign()?1:'s'}">${needSign()?'Read and Sign':'Approve and Sign'}</button></div>`;
+ {const online=Math.max(PAID||0,(PAY&&PAY.paid)||0),cn=v=>/^\s*[-−]/.test(String(v||''))?0:Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))*100)||0,left=Math.max(0,cn(d.bal)-online),v=/^[A-Za-z0-9_-]{5,30}$/.test(d.venmo||'')?d.venmo:'',c=/^[A-Za-z0-9_-]{1,20}$/.test(d.cashapp||'')?d.cashapp:'';
+  const ways=[v&&['Venmo','https://venmo.com/u/'+v,'@'+v],c&&['Cash App','https://cash.app/$'+c,'$'+c]].filter(Boolean);
+  if(ways.length&&left>0&&!d.cancelled&&!shut())h+=`<div class="paybox vcbox"><b>Pay with ${ways.map(w=>w[0]).join(' or ')}</b><p class="note" style="margin:2px 0 10px">Tap a button, or scan the code with your phone. ${esc(d.biz)} will mark it paid once it arrives.</p><div class="vcrow">${ways.map(([n,u,at])=>`<div class="vcway">${window.DCBQR?`<span class="vcqr" role="img" aria-label="${esc(n)} code for ${esc(at)}">${DCBQR.svg(u)}</span>`:''}<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Pay with ${n}</a><small>${esc(at)}</small></div>`).join('')}</div></div>`}
  box.innerHTML=h}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;const m=$('payMsg');document.querySelectorAll('[data-pay]').forEach(x=>x.disabled=true);b.textContent='Opening secure checkout…';
  try{const tip=b.dataset.pay==='balance'?tipCents():0;const j=await payCall({action:'checkout',token,what:b.dataset.pay,...(tip?{tip}:{})});if(!/^https:\/\/(checkout\.stripe\.com|([a-z0-9-]+\.)*(square\.link|squareup\.com|squareupsandbox\.com|square\.site))\//.test(j.url||''))throw new Error('Payments are unavailable right now.');location.href=j.url}

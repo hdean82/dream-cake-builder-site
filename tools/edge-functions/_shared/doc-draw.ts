@@ -5,6 +5,7 @@
 // Rules for every style (owner, Dec 23): white paper behind the cake; the amount due now is the biggest number on the page (a deposit when one is due)
 // with How to Pay beside it on page one; the allergy alert is a red box on page one. doc.ink (Save Ink) turns solid color into outlines.
 // y goes down from the top of the page, in points (a Letter page is 612 by 792).
+import "../../../assets/dcb-qr.js"; // codes to scan for Venmo and Cash App
 import "../../../assets/dcb-cake-draw.js"; // the cut-open cake, the same drawing as the quote page
 
 export const PDF_STYLES = ["drip", "side", "cake", "box", "trim", "biz"];
@@ -26,7 +27,7 @@ export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; looks
 export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
-  balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; depPaid?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
+  balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; depPaid?: boolean; biz?: string; contact?: string; payNote?: string; venmo?: string; cashapp?: string; footer?: string;
   layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean; ink?: boolean; valid?: string;
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
@@ -44,7 +45,7 @@ export function cleanDoc(d: any): Doc | null {
     customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
     items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], ...looksIn(it?.looks), qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
     sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true, approved: d.approved === true, depPaid: d.depPaid === true,
-    biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
+    biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), venmo: /^[A-Za-z0-9_-]{5,30}$/.test(d.venmo) ? d.venmo : "", cashapp: /^[A-Za-z0-9_-]{1,20}$/.test(d.cashapp) ? d.cashapp : "", footer: s(d.footer, 600),
     layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
     photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [], ai: d.ai === true, ink: d.ink === true, valid: s(d.valid, 10),
@@ -197,7 +198,18 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   // How to Pay in a space w wide and at most max tall. What can't fit even in small letters goes on further down, so nothing is ever lost.
   let payLeft = "";
   const payOf = (w: number, max = 150, s0 = 12.5, f: Face = "bold") => {
-    const t = paidUp ? "" : latin(doc.payNote).replace(/\n\s*\n/g, "\n"); if (!t && !badge) return { h: 0, draw: (_x: number, _y: number, _c?: string, _l?: string) => {} };
+    const t = paidUp ? "" : latin(doc.payNote).replace(/\n\s*\n/g, "\n");
+    // Codes to scan, side by side under the words. Their room comes out of the words' room first.
+    const ways = paidUp ? [] : [doc.venmo ? ["Venmo", "https://venmo.com/u/" + doc.venmo, "@" + doc.venmo] : null, doc.cashapp ? ["Cash App", "https://cash.app/$" + doc.cashapp, "$" + doc.cashapp] : null].filter(Boolean) as string[][];
+    const cell = ways.length ? Math.min(104, w / ways.length) : 0, qs = Math.min(60, cell - 8), long = ways.some((z) => width(z[2], "reg", 8) > cell - 4), qh = ways.length ? qs + (long ? 42 : 30) : 0; max -= qh; // a long name goes on two lines
+    const codes = (x: number, top: number, c: string) => ways.forEach(([n, u, at], i) => {
+      const M = (globalThis as any).DCBQR.matrix(u), k = qs / (M.length + 4), cx = x + i * cell; let d = "";
+      M.forEach((r: boolean[], yy: number) => r.forEach((on, xx) => { if (on) d += `M${xx + 2} ${yy + 2}h1v1h-1z`; }));
+      pen.path(round4(cx, top, qs, qs, 3), { fill: white }); pen.path(d, { x: cx, y: top, k, fill: INK });
+      text(n, cx, top + qs + 11, { f: "bold", s: 9.5, c }); const half = Math.ceil(at.length / 2);
+      (width(at, "reg", 8) > cell - 4 ? [at.slice(0, half), at.slice(half)] : [at]).forEach((part, j) => text(part, cx, top + qs + 22 + j * 12, { s: fit(part, "reg", 9.5, cell - 4, 6), c }));
+    });
+    if (!t && !badge && !ways.length) return { h: 0, draw: (_x: number, _y: number, _c?: string, _l?: string) => {} };
     const say = wrap(next, "reg", 12, w), top0 = badge ? 28 + say.length * 15.5 + (t ? 6 : 0) : 0; max = Math.max(48, max - top0);
     const mark = (x: number, top: number, c: string, label: string) => {
       if (!badge) return; const bw = width(badge, "bold", 12.5) + 34;
@@ -205,10 +217,10 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
       pen.path(`M${n2(x + 9)} ${n2(top + 11)}l3.6 3.8l7 -8.4`, { stroke: label, w: 2, cap: true }); text(badge, x + 25, top + 15, { f: "bold", s: 12.5, c: label });
       say.forEach((l, i) => text(l, x, top + 37 + i * 15.5, { s: 12, c }));
     };
-    if (!t) return { h: top0, draw: (x: number, top: number, c = INK, label = accT) => mark(x, top, c, label) };
+    if (!t) return { h: top0 + (ways.length ? 17 + qh : 0), draw: (x: number, top: number, c = INK, label = accT) => { mark(x, top, c, label); if (ways.length) { text(howTo, x, top + top0 + 11, { f: "bold", s: 12.5, c: label }); codes(x, top + top0 + 17, c); } } };
     let s = s0, ls = wrap(t, f, s, w); while (s > 10 && ls.length * s * 1.28 > max) { s -= .5; ls = wrap(t, f, s, w); }
     const g = s * 1.28, m = Math.max(1, Math.floor(max / g)); if (ls.length > m) { payLeft = ls.slice(m).join("\n"); ls = ls.slice(0, m); }
-    return { h: top0 + 17 + ls.length * g, draw: (x: number, top: number, c = INK, label = accT) => { mark(x, top, c, label); top += top0; text(howTo, x, top + 11, { f: "bold", s: 12.5, c: label }); ls.forEach((l, i) => text(l, x, top + 17 + s + i * g, { f, s, c })); } };
+    return { h: top0 + 17 + ls.length * g + (qh ? qh + 6 : 0), draw: (x: number, top: number, c = INK, label = accT) => { mark(x, top, c, label); top += top0; text(howTo, x, top + 11, { f: "bold", s: 12.5, c: label }); ls.forEach((l, i) => text(l, x, top + 17 + s + i * g, { f, s, c })); if (qh) codes(x, top + 22 + ls.length * g, c); } };
   };
 
   const pic = logo ? await pen.load(logo.type, logo.b64).catch(() => null) : null;
