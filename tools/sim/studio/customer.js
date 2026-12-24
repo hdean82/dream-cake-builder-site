@@ -1,0 +1,40 @@
+/* An artist's customers never meet Piper (owner's rule). Opens the Studio every way a customer can, watches the whole time, from the loading screen on, for her name,
+   her face or her friends, and presses everything they can press: the welcome tour, every tool, the menus, the Find box.   node customer.js 1280 900   (and 390 844; ONLY=form, review, view) */
+const fs=require('fs'),path=require('path'),[,,W=1280,H=900]=process.argv;let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok  ':'BAD ',n,v?'':JSON.stringify(x,null,1)||'')};
+const NAME='Rose Garden · Piper Draft',PIECE={name:'Pink Ribbon',parts:[{shape:'sphere',w:1,h:1,d:1,x:0,y:0,z:0,color:'#ff88bb'}]};
+const C={name:NAME,tiers:[{d:8,h:5,color:'#aabbcc',decor:[{id:'a1',type:'piperpiece',layout:'cluster',count:1,size:100,seed:1,recipe:PIECE},{id:'a2',type:'piperpiece',layout:'cluster',count:1,size:60,seed:2,rot:90,recipe:{parts:PIECE.parts}}]},{d:6,h:4,color:'#ffffff',decor:[]}]};
+const watch=()=>{const seen=window.__saw=new Map(),BAD=/piper|\bask ai\b|\bAI (cake )?helper/i,PIC=/piper|friends\/(3d\/)?(dot|rosie|penny)/i;
+ const say=(k,e)=>{if(!seen.has(k))seen.set(k,(window.__at||'loading')+' > '+(e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).join('.'):'')))};
+ const shows=e=>{if(!e.isConnected||!e.checkVisibility||!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
+ window.__look=()=>{if(!document.body)return;if(BAD.test(document.title))say('title: '+document.title,document.documentElement);
+  for(const e of document.querySelectorAll('body *')){if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(e.tagName))continue;let t='';for(const n of e.childNodes)if(n.nodeType===3)t+=n.data;if(e.value&&/INPUT|TEXTAREA/.test(e.tagName)&&!window.__typed)t+=' '+e.value;
+   for(const a of['title','aria-label','alt','placeholder','data-w'])t+=' '+(e.getAttribute(a)||'');const p=(e.getAttribute('src')||'')+(e.tagName==='IMG'?'':e.style.backgroundImage||'');
+   t=t.replace(/"piper"/g,'');/* the word this test typed, said back */if(BAD.test(t)&&shows(e))say('words: '+t.trim().replace(/\s+/g,' ').slice(0,140),e);if(PIC.test(p)&&shows(e))say('picture: '+p.slice(0,80)+' in '+(e.parentElement?e.parentElement.className+' < '+(e.parentElement.parentElement||{}).className:''),e)}};
+ setInterval(window.__look,120);new MutationObserver(()=>{clearTimeout(window.__lk);window.__lk=setTimeout(window.__look,0)}).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style','open']})};
+const door=async(n,q,after)=>{if(process.env.ONLY&&!n.startsWith(process.env.ONLY))return;delete require.cache[require.resolve('./lib')];const L=require('./lib'),J=(r,b)=>r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},contentType:'application/json',body:r.request().method()==='OPTIONS'?'':JSON.stringify(b)});
+ L.mock=async(c,p)=>{await p.addInitScript(watch);await p.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.4}));
+  await c.route(/rpc\/shop_design_view/,r=>J(r,{name:NAME,design:C,status:'sent',artist:'Test Bakery',business:'Test Bakery'}));
+  await c.route(/rest\/v1\/piper_pieces/,r=>J(r,[{id:'11111111-1111-4111-8111-111111111111',name:'Pink Ribbon',recipe:PIECE,shared:true,created_by:null}]))};
+ const{b,p}=await L.open(+W,+H,{q,look:true});await p.evaluate(()=>{window.__at='open'});await p.waitForTimeout(2500);
+ const look=async w=>{await p.evaluate(w=>{window.__at=w;window.__look()},w)};
+ const steps=after?await after(p,look):0;await p.waitForTimeout(400);await p.evaluate(()=>window.__look());
+ const saw=await p.evaluate(()=>[...window.__saw].map(([k,v])=>v+' | '+k));if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-'+n.split(':')[0]+'-'+W+'.png'});
+ ok(n+(steps?' ('+steps+' presses)':''),!saw.length&&!p.errs.length,{saw,errs:p.errs.slice(0,3)});await b.close()};
+/* press everything once, wherever it is, and look after each one */
+const press=async(p,look)=>{const done=new Set();let n=0;const T0=Date.now();
+ for(let i=0;i<400&&Date.now()-T0<(+process.env.SECS||150)*1000;i++){const k=await p.evaluate(d=>{const S=new Set(d),key=e=>(e.id||e.dataset.tab||e.dataset.k||e.dataset.cat||'')+'|'+e.tagName+'|'+(e.className.baseVal??e.className)+'|'+(e.textContent||e.title||'').trim().replace(/\s+/g,' ').slice(0,40);
+   const no=/attach to my request|^close$|reload|download|print|sign in|start free|see plans/i,seen={};
+   for(const e of document.querySelectorAll('.tab,summary,button,[role=button],select')){if(!e.checkVisibility||!e.checkVisibility({checkVisibilityCSS:true})||e.disabled||e.closest('.attachbar,a[href]')||no.test(e.textContent.trim()))continue;const c=(e.className.baseVal??e.className)||e.tagName;const t=key(e);if(S.has(t))continue;
+    /* a hundred tiles that do the same thing count as three */const fam='f:'+c+(e.closest('[id]')||{}).id;if(!e.matches('.tab,summary')&&!e.id&&(d.filter(x=>x===fam).length>=3))continue;
+    window.__at='press '+t.slice(0,60);try{if(e.tagName!=='SELECT')e.click()}catch(x){}return[t,fam]}return null},[...done.list||[]]);
+  if(!k)break;(done.list=done.list||[]).push(...k);n++;await p.waitForTimeout(60);await p.evaluate(()=>{window.__look();const m=document.querySelector('.modal.on');if(m&&++window.__mo>25){m.classList.remove('on');window.__mo=0}window.__mo=window.__mo||(m?1:0)})}return n};
+const form=async(p,look)=>{await look('tour');await p.evaluate(()=>{document.querySelectorAll('.tour').forEach(x=>x.querySelector('[data-t=x]').click());window.__dcsTour()});const words=[];for(let i=0;i<9;i++){await p.waitForTimeout(250);const t=await p.evaluate(()=>{const b=document.querySelector('.tour');if(!b)return null;window.__look();return b.querySelector('b').textContent+': '+b.querySelector('p').textContent});if(!t)break;words.push(t);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-tour'+(i+1)+'-'+W+'.png'});await p.evaluate(()=>{const b=document.querySelector('.tour [data-t=next]');window.__at='tour '+b.textContent;b.click()})}
+ console.log(words.map(x=>'     '+x).join('\n'));ok('the tour never sends a customer to a button they do not have',words.length>2&&!/cake box|your customer|\bSave\b|\bSend puts/.test(words.join(' ')),words);
+ for(const q of['zzzqq','photo','ai','piper','topper']){await look('find '+q);await p.evaluate(q=>{for(const i of document.querySelectorAll('input[type=search],input[placeholder*="ind"]')){window.__typed=1;i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}},q);await p.waitForTimeout(500)}
+ await look('a handmade piece');const got=await p.evaluate(async C=>{const N=window.__t;N.commit(d=>{d.tiers=JSON.parse(JSON.stringify(C.tiers)).map((t,i)=>({...d.tiers[0],...t}));d.name=C.name});document.querySelector('.tab[data-tab=decor]').click();await new Promise(r=>setTimeout(r,600));document.querySelectorAll('#p-decor details,#p-decor .item,#p-decor .card>*').forEach(e=>{if(e.tagName==='DETAILS')e.open=true});let m=null;const o={closed:false,postMessage:x=>m=x,focus(){}};Object.defineProperty(window,'opener',{value:o,configurable:true});document.querySelector('.attachbar .btn').click();return{name:m&&m.name,summary:m&&m.summary,cats:[...document.querySelectorAll('#p-decor button,#p-decor option,#p-decor summary')].map(e=>e.textContent.trim()).filter(x=>/pieces/i.test(x))}},C);
+ ok('what lands on the order form has no Piper in it',got.name==='Rose Garden'&&got.summary&&!/piper/i.test(JSON.stringify(got)),got);
+ return words.length+await press(p,look)};
+(async()=>{await door('form: designing from an order form','?attach=1&shop=demo',form);
+ await door('review: the link an artist sends','?review=11111111-1111-4111-8111-111111111111',press);
+ await door('view: a cake on a quote','?view=1&theme=sig_peony',press);
+ console.log(W,'customers',bad?bad+' BAD':'ALL OK');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack.slice(0,600));process.exit(1)});

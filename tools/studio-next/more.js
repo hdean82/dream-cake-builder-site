@@ -72,7 +72,7 @@ Object.assign(DECOR_ICONS,{bagshop:di('<path d="M13 12q-2-5 1-5 1-4 4-2 2-3 4 0 
 const isFig=D=>!!D&&!!(D.model||D.fig);
 
 // ---- Repeated pieces are counted once: fourteen coins put down one by one read "14 Beaded Coin Medallions", not fourteen lines.
-const pieceName=dc=>dc.recipe&&dc.recipe.name?capWords(String(dc.recipe.name)):decName(dc.type);
+const pieceName=dc=>dc.recipe&&dc.recipe.name?capWords(String(dc.recipe.name)):dc.type==='piperpiece'?'Handmade Piece':decName(dc.type);
 const pieceWords=dc=>dc.recipe?'':String(dc.text||'').trim();
 function sameItems(list,mark){const M=new Map();(list||[]).forEach(dc=>{if(!DECOR[dc.type])return;const w=DECOR[dc.type].nameText?pieceWords(dc):'',k=[pieceName(dc),w,mark?mark(dc):''].join('|'),g=M.get(k);if(g){g.count+=+dc.count||1;g.all.push(dc)}else M.set(k,{dc,count:+dc.count||1,all:[dc],name:pieceName(dc)+(w?' "'+w.replace(/\s*\|\s*/g,' ')+'"':'')})});return[...M.values()]}
 const rowMark=x=>[x.color||'',x.where||x.layout||'',x.center?1:0,x.off?1:0,x.nonEdible?1:0].join(),sumMark=x=>[x.color||'',x.where||x.layout||'',x.text||'',x.age||'',x.nonEdible?1:0].join();
