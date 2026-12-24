@@ -1,7 +1,7 @@
 /* The customer's quote and invoice page (quote.html) in Violet and Timeless (owner yes, Dec 23, 2026). Loaded last, screen and print.
    The colors come from quote.html accSet(): --acc is the artist's own color, --acct is that color dark enough to read as words,
    --accb and --acco are the button and the words on it. Artists who never picked a color get violet. */
-html:root{color-scheme:only light!important}
+html:root{color-scheme:only light!important;scroll-padding-top:0!important}
 .custpage{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--panel:#fff;--bg:#fff;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;background:#fff!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums}
 .custpage::before,.custpage::after{display:none!important}
 .custpage *{letter-spacing:normal!important}
@@ -27,7 +27,9 @@ html:root{color-scheme:only light!important}
 .custpage .tierb b{font-size:16px!important;min-width:130px;color:var(--ink)!important}
 .custpage .dtot{max-width:340px;font-size:17px}.custpage .kv{padding:6px 0}
 .custpage .kv.tot{border-top:1px solid var(--line)!important;padding-top:10px}
-.custpage .dtot .kv.tot:last-child span:last-child{font:500 27px/1.1 var(--d)!important;font-variant-numeric:lining-nums!important}
+.custpage .dtot .kv:is(.due,.tot:last-child) span:last-child{font:500 27px/1.1 var(--d)!important;font-variant-numeric:lining-nums!important}
+.custpage .sigwrap{outline:none!important}.custpage .sigwrap:focus .sigpad{border-color:var(--acct)!important;box-shadow:0 0 0 1px var(--acct)}
+@media screen and (max-width:640px){.custpage .dtop{padding-bottom:12px}.custpage .dmeta{gap:6px 18px;padding:12px 0!important;margin-bottom:10px!important}.custpage .dmeta .lbl{margin-bottom:0;line-height:1.3}.custpage .dmeta b{line-height:1.25}}
 .custpage :is(.dpics img,.proof img){border-radius:8px!important;border:0!important}
 .custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,420px)}.custpage .dpics img:only-child{aspect-ratio:auto;height:auto}
 .custpage .vdisc{border:0!important;background:none!important;padding:8px 0 0!important}
@@ -91,4 +93,4 @@ html:root{color-scheme:only light!important}
 .custpage :is(td,.kv,.rich,.pre,.dsec){font-size:10.5pt!important}.custpage :is(.note,.lbl,th,.tierb,.tierb b,.stag,.srow small){font-size:9.5pt!important}.custpage td{padding:7px 4px}
 .custpage :is(.dpicw>.lbl,.doc>.lbl,#schedBox .lbl,.proofh .lbl,.dsec h4){font-size:14pt!important;margin-top:14px!important}.custpage .dmeta b{font-size:11pt}.custpage .dmeta{padding:10px 0!important;margin-bottom:10px!important}
 .custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,170px)}.custpage .dpicw,.custpage .proof,.custpage .dtot{break-inside:avoid}.custpage .proof img{max-height:230px}
-.custpage .dsecs{margin-top:16px}.custpage :is(.state .btn,.payjump){display:none!important}.custpage .dfold>summary{min-height:0;font-size:11pt!important}.custpage .dfold>summary:after{content:none!important}.custpage .state{margin-top:12px;font-size:10.5pt!important;padding:8px 12px!important}.custpage .dsec{padding:9px 0!important}.custpage .dtot .kv.tot:last-child span:last-child{font-size:16pt!important}}
+.custpage .dsecs{margin-top:16px}.custpage .state .btn{display:none!important}.custpage .dfold>summary{min-height:0;font-size:11pt!important}.custpage .dfold>summary:after{content:none!important}.custpage .state{margin-top:12px;font-size:10.5pt!important;padding:8px 12px!important}.custpage .dsec{padding:9px 0!important}.custpage .dtot .kv:is(.due,.tot:last-child) span:last-child{font-size:16pt!important}}

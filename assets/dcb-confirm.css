@@ -28,4 +28,5 @@ html:root{color-scheme:only light!important}
 @media(max-width:340px){.c-two{grid-template-columns:1fr;gap:0}}
 .c-facts+.c-btns{margin-top:24px}
 /* the cut-open cake, the same drawing as on the quote */
+.c-facts>div:last-child:has(.ckd){padding-bottom:28px}
 .c-facts .ckd{font-size:19px;padding:12px 0 8px;color:var(--ink)}.c-facts .ckd b{font-size:18px;line-height:1.25}.c-facts .ckd span{font-size:16px;color:var(--muted)}
