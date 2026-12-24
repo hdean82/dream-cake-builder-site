@@ -17,6 +17,8 @@ Tier count, sizes and main colors on all three. Names and board words spelled ri
 6. LOOKS THAT CAME OUT WRONG. Done Dec 23: painted leaf veins (stencil tropical) and several soft colors on one tier (stencil color2 and color3). Still open: Sand on a ledge came out as chunky rocks in front only: needs fine crumbs all the way around. The rope border at the foot of the purple tier hardly shows: find out why. Tall separate sticks around a tier (bamboo, logs) do not exist. A plaque with a scalloped edge does not exist. A braid made of parts looks like bent pipe.
 7. TEST TOOL. real.js stops too early: it does not wait for a second look that starts late, so its cost and picture can be wrong. Make it wait until Piper Is Double-Checking is gone, and count every call.
 
+8. AFTER THE GOLD AND BLACK CAKE (Dec 24): done, see history.md, RIGHT THE FIRST TIME. Next: read the log line leftOut after a few real cakes. If it is often not empty, her rules still need work, even though the Studio fills the gap.
+
 ## Rules for this work
 - No paid test without the cost and the owner's yes. Playing kept answers back is free (AGAIN=1).
 - The relay cake-compare is switched off. Open it only for an approved test: one-time word, a few minutes, a call limit, then off again.

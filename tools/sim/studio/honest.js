@@ -25,9 +25,10 @@ await p.evaluate(()=>__nxGo(0,'start'));await btn('Upload Cake Photo');await p.s
 const box=await p.evaluate(()=>{const c=[...document.querySelectorAll('#aiModal .ainpick input[type=checkbox]')];return[/Close Matches in Your 3D Library/.test(document.querySelector('#aiModal').textContent),c.filter(x=>x.checked).length,c.length]});ok('near matches are offered, none ticked',box[0]&&!box[1]&&box[2]>0,box);
 if(process.env.TICK)await p.evaluate(()=>document.querySelector('#aiModal .ainpick input[type=checkbox]').click());
 await btn('Build This Cake');
-await p.waitForTimeout(process.env.TICK?26000:9000);const d=await D(),T=d.tiers,B=asks.find(x=>x.kind==='build'),C=asks.filter(x=>x.kind==='check'),sys=JSON.stringify(B.b.system)+B.t,fig=t=>(t.decor||[]).filter(x=>x.type!=='nameplaque').map(x=>x.type),all=()=>T.flatMap(fig);
+await p.waitForTimeout(process.env.TICK?26000:9000);const d=await D(),T=d.tiers,B=asks.find(x=>x.kind==='build'),C=asks.filter(x=>x.kind==='check'),sys=JSON.stringify(B.b.system)+B.t,fig=t=>(t.decor||[]).filter(x=>x.type!=='nameplaque'&&!(x.recipe&&x.recipe.name==='gold name plaque')).map(x=>x.type),all=()=>T.flatMap(fig);
 if(process.env.TICK){ok('the ticked figure is on the cake',all().length===1,all());ok('and is no longer called missing',!/Not matched/.test(d.notes)&&C.every(c=>!/LEFT EMPTY ON PURPOSE \(untrusted/.test(c.t)),d.notes)}else{
 ok('the princess spot stays empty',!all().length&&(!d.topper||d.topper==='none'),[all(),d.topper]);
+ok('the plaque she listed and forgot is built, and only that',T[0].decor.length===1&&T.slice(1).every(t=>!(t.decor||[]).length),T.map(t=>t.decor));
 ok('she is still named as missing',/princess/i.test(d.notes)&&await p.evaluate(()=>/could not|but not|Not matched/i.test(document.body.textContent)),d.notes);
 ok('the second look is told which spots are empty on purpose',C.length>0&&C.every(c=>/LEFT EMPTY ON PURPOSE \(untrusted\)[^]*princess/.test(c.t)),C.map(c=>c.t.length));}
 ok('paintwater stays paintwater, also after the second look',T[0].texture==='paintwater',T[0].texture);ok('its shade is the one picked in the second look',T[0].color==='#2a5a9a'&&T[0].wcTrue===1&&!T[0].ombre,[T[0].color,T[0].wcB,T[0].wcC,T[0].ombre]);ok('its second shade is the one she saw',T[0].wcB==='#42c3b4',T[0].wcB);
