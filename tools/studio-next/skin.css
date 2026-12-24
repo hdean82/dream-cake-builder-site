@@ -673,3 +673,24 @@ html.nxph #nx #nxShut {
 
 /* a closed card takes its close button with it (the rule above would leave the button floating) */
 html.nx.nxshut #nx #nxShut,html.nx.sk #nx #nxShut{display:none!important}
+
+/* Optional Polish: Start-screen frosted option cards & clean top-right viewport */
+html.nxph #nx #nxFullBtn {
+  opacity: 0.72;
+  transform: scale(0.86);
+  top: calc(64px + env(safe-area-inset-top));
+  right: 14px;
+}
+
+#nx #nxPanel .cols > button,
+#nx #nxPanel .cols > div {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 3px 10px rgba(36, 28, 44, 0.04);
+}
+/* tighter on phones, so the taller cards don't push the cake's size label under the top bar */
+html.nxph #nx #nxPanel .cols{gap:6px}
+html.nxph #nx #nxPanel .cols > button,html.nxph #nx #nxPanel .cols > div{padding:5px 9px;column-gap:8px}
+html.nxph #nx #nxPanel .cols span{line-height:1.2}
