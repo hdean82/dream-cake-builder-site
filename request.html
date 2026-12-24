@@ -257,6 +257,8 @@ function likeDraft(d){const t=$('f-details'),was=String(d.lk||'');LIKEU=String(d
  if(t&&was!==like){const old=was?likeLine(was):'';t.value=old&&t.value.includes(old)?t.value.replace(old,()=>likeLine()):t.value.includes(likeLine())?t.value:likeLine()+(t.value.trim()?'\n\n'+t.value:'\n\n')}}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-unlike]'))return;LIKED=false;LIKEU=like;const c=document.querySelector('.like'),t=$('f-details');if(c)c.remove();if(t){t.value=t.value.replace(likeLine(),'').replace(/^\s+/,'');draftSave()}if(STEP===4)stepShow(4,true);sizeUp()});
 let info=null,pics=[],busy=false,lastPv='',PVIMG={};
+/* OPTIN: the link the phone companies' reviewers open (&optin=1). It shows the Text Me box before texts are on, and nothing can be sent from it. */
+const OPTIN=params.get('optin')==='1';
 const PREVIEW=params.get('preview')==='1',EMBED=params.get('embed')==='1'||PREVIEW&&false;
 if(params.get('embed')==='1')document.documentElement.classList.add('embed');
 // Card 774d8a98: on an artist website made here (&host=site) the page has its own title and Dream Cake Builder line, so the form leaves its own out.
@@ -408,11 +410,11 @@ function linkGuests(){const el=$('f-serv');if(!guests||!el||LINKG===guests)retur
 function txWords(){return window.DCBTexts?DCBTexts.consent(info.business):''}
 function txBox(){return info.texts&&txWords()?`<div class="field txtbox"><label for="f-txt"><input type="checkbox" id="f-txt"><b>Text Me About My Order</b></label><div class="fine" id="f-txtw">${esc(txWords())} <a href="https://www.dreamcakebuilder.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://www.dreamcakebuilder.com/privacy#text-messages" target="_blank" rel="noopener">Privacy</a></div></div>`:''}
 function draftKey(el){if(el.id==='f-txt')return'';return el.id?'#'+el.id:el.name?'@'+el.name+'='+el.value:''}
-function draftSave(){if(PREVIEW)return;const f=$('rf');if(!f)return;const o={};let any=false;
+function draftSave(){if(PREVIEW||OPTIN)return;const f=$('rf');if(!f)return;const o={};let any=false;
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
  try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD,ls:LINKS,lg:LINKG,lk:LIKEK,lu:LIKEU})):localStorage.removeItem(DKEY())}catch{}}
-function draftInit(){const f=$('rf');if(!f||PREVIEW)return;let d=null;LINKD='';LINKS='';LINKG='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
+function draftInit(){const f=$('rf');if(!f||PREVIEW||OPTIN)return;let d=null;LINKD='';LINKS='';LINKG='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
  if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');LINKG=String(d.lg||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
@@ -751,7 +753,7 @@ addEventListener('message',async e=>{if(e.origin!==location.origin||!e.data||e.d
  const det=$('f-details');if(det&&typeof d.summary==='string'){const sm=d.summary.slice(0,1500),cur=det.value.replace(/\n*3D design[\s\S]*$/,'').trim();det.value=(cur?cur+'\n\n':'')+sm;det.dispatchEvent(new Event('input',{bubbles:true}))}
  const o=$('d3Ok');if(o)o.textContent='✓ Your 3D design is attached. Its picture is with your photos and its details are in the box below.';sizeUp()});
 // Form stats for the artist: opened, started and sent (once each per visit).
-function track(kind){if(PREVIEW||!slug)return;const k='dcb-ft:'+slug+':'+kind;try{if(kind!=='send'&&sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}rpc('shop_form_track',{p_slug:slug,p_kind:kind}).catch(()=>{})}
+function track(kind){if(PREVIEW||OPTIN||!slug)return;const k='dcb-ft:'+slug+':'+kind;try{if(kind!=='send'&&sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}rpc('shop_form_track',{p_slug:slug,p_kind:kind}).catch(()=>{})}
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#rf'))track('start')},{passive:true});
 // Editor preview: jump to and highlight whatever the artist is editing.
 if(PREVIEW)addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='dcb-form-focus')return;const d=e.data;let el=null,step=d.step||0;
@@ -761,7 +763,11 @@ if(PREVIEW)addEventListener('message',e=>{if(e.origin!==location.origin||!e.data
  if(el&&!el.closest('[hidden]')){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,r.top+scrollY-(innerHeight-r.height)/2),behavior:'smooth'});el.classList.remove('pvflash');void el.offsetWidth;el.classList.add('pvflash')}
  else if(step===1)scrollTo({top:0,behavior:'smooth'})});
 // Test mode (?test=1 from Send Me a Test Request): fills in sample answers so the artist can try the whole flow.
-function testFill(){if(PREVIEW||params.get('test')!=='1'||!$('rf')||$('testNote'))return;const set=(id,v)=>{const el=$(id);if(el&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
+function optinView(){const f=$('rf');if(!f)return;const h=document.createElement('meta');h.name='robots';h.content='noindex';document.head.append(h);
+ f.insertAdjacentHTML('beforebegin','<p id="optinNote" style="font-size:17px;line-height:1.45;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:14px 0"><b>For Reviewers:</b> this is the bakery\'s real order form. The text message box is under the phone number. Nothing is sent from this page. <button type="button" class="linkish" id="optinGo" style="display:block;min-height:44px">Show the Text Message Box</button></p>');
+ $('optinGo').onclick=()=>{try{stepGo(1)}catch(e){}const b=$('f-txt');if(b){b.closest('.txtbox').scrollIntoView({block:'center'});b.focus({preventScroll:true})}};
+ f.addEventListener('submit',ev=>{ev.stopImmediatePropagation();ev.preventDefault();$('rmsg').className='msg';$('rmsg').textContent='This page is for reviewers. Nothing was sent.'},true);sizeUp()}
+function testFill(){if(PREVIEW||OPTIN||params.get('test')!=='1'||!$('rf')||$('testNote'))return;const set=(id,v)=>{const el=$(id);if(el&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
  set('f-first','Test');set('f-last','Customer');set('f-email',(params.get('te')||'').slice(0,254));set('f-phone','555-555-0100');set('f-addr','123 Test Street, Southaven, MS 38671');set('f-serv','20');
  const ev=$('f-event');if(ev&&ev.options.length>1&&!ev.value){ev.selectedIndex=1;ev.dispatchEvent(new Event('change',{bubbles:true}))}
  const open=[...document.querySelectorAll('#cal .cd:not(.past):not(.full)')][0];if(open)open.click();
@@ -778,12 +784,12 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
  if(!slug){info={shop_id:'preview',business:'your cake artist',accepting:true,event_types:[{id:'',name:'Birthday'},{id:'',name:'Wedding'}],questions:[{id:'p1',q:'Cake flavor',type:'choice',options:['Vanilla','Chocolate','Not sure yet']},{id:'p2',q:'Pickup or delivery?',type:'choice',options:['Pickup','Delivery'],required:true}],full_dates:[]};form();const n=document.createElement('p');n.className='msg';n.textContent='Preview: add ?shop=your-shop-link to the address to use a real order form.';app.prepend(n);const f=$('rf');f.addEventListener('submit',ev=>{ev.stopImmediatePropagation();ev.preventDefault();$('rmsg').className='msg';$('rmsg').textContent='Preview only. Nothing was sent.'},true);return}
  try{const fk=(params.get('form')||'').replace(/[^a-z0-9-]/g,'').slice(0,30),ask=()=>rpc('shop_form_info2',{p_slug:slug,p_form:fk}),pre=window.DCBFI&&window.DCBFI.k===slug+'|'+fk?window.DCBFI.p:null;window.DCBFI=null;
   // The early ask from the top of the page is used once; if it failed or is slow, ask again the usual way.
-  const r=pre?await Promise.race([pre,new Promise((_,no)=>setTimeout(no,15000))]).catch(ask):await ask();if(!r.ok)throw 0;info=await r.json();if(info&&info.texts)info.questions=(info.questions||[]).filter(q=>q.id!=='f_textok');
+  const r=pre?await Promise.race([pre,new Promise((_,no)=>setTimeout(no,15000))]).catch(ask):await ask();if(!r.ok)throw 0;info=await r.json();if(info&&OPTIN){info.texts=true;info.accepting=true}if(info&&info.texts)info.questions=(info.questions||[]).filter(q=>q.id!=='f_textok');
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
   // Dec 22 (card e09f2972): 30 days after the artist's trial or plan ends, the server closes the form (closed true) and refuses sends.
   if(info.closed){const fm=info.form||{},em=String(fm.email||'').trim(),mail=/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(em)?em:'',ph=String(fm.phone||'').trim(),tel=ph.replace(/[^\d+]/g,'').length>=7?ph.replace(/[^\d+]/g,''):'';closed(`This bakery isn't taking online orders right now`,mail||tel?`You can still reach ${info.business} directly:`:'Please check back later.');if(mail||tel){const m=app.querySelector('.done .muted');if(m)m.insertAdjacentHTML('afterend',`<p style="margin-top:8px;font-weight:600">${mail?`<a href="mailto:${esc(mail)}">${esc(mail)}</a>`:''}${mail&&tel?' · ':''}${tel?`<a href="tel:${esc(tel)}">${esc(ph)}</a>`:''}</p>`)}return}
   if(!info.accepting){const fm=info.form||{},ro=/^\d{4}-\d\d-\d\d$/.test(fm.reopenOn||'')?new Date(fm.reopenOn+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';return closed(`${info.business} isn't taking requests right now`,(fm.pauseMsg||'Please check back soon or contact them directly.')+(ro?` Requests open again on ${ro}.`:''))}
-  siteLook();form();track('open');testFill();
+  siteLook();form();if(OPTIN)optinView();else track('open');testFill();
   if(info.business)document.title=WD('Order a cake')+' from '+info.business;
   rpc('shop_reviews_public',{p_slug:slug}).then(r=>r.ok?r.json():null).then(j=>{const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(!R.length||!app.querySelector('#rf'))return;
    const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.filter(x=>+x.rating>=4&&x.body).slice(0,2);
