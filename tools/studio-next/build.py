@@ -282,6 +282,13 @@ sw("((t.stencil.size||1.6)/(STEN_ACROSS[t.stencil.pattern]||1)).toFixed(1)+' inc
 sw("'wcB','wcC','wcSeed','tzA'","'wcB','wcC','wcTrue','wcSeed','tzA'")
 sw("bt.onclick=()=>{const bb=aiWithPicks(b,spec);","bt.onclick=()=>{const bb=aiWithPicks(b,spec),left=aiTicked(spec,um);")
 sw("'Built from a cake photo')+(um.length?'\\n\\nNot matched: '+um.join('; '):'')","'Built from a cake photo')+(left.length?'\\n\\nNot matched: '+left.join('; '):'')")
+# The stand's shadow sheet stays out of the depth shading, like the floor, or it draws a line across the backdrop
+sw("const flat=[floor,contact].filter(","const flat=[floor,contact,window.__nxStandObj&&window.__nxStandObj.parent.children[1]].filter(o=>o&&")
+sw("filter(o=>o&&o=>o.visible)","filter(o=>o&&o.visible)")
+
+# The titanium stand (shine.js) is part of the picture: the camera makes room for it
+sw(" walk(cake);const good="," walk(cake);if(window.__nxStandShown&&window.__nxStandShown())walk(window.__nxStandObj);const good=")
+
 # Dec 23, after the owner's gold and black cake (shine.js): sparkle, bright gold, bow tails, scalloped plaques, two-color numbers, forgotten pieces, swaps in both looks
 sw("m.userData.finish=f;return warm(m,f.metal?.5:1.15)})}","m.userData.finish=f;tierShine(m,t);return sugarGlints(warm(m,f.metal?.5:1.15))})}")
 sw("finish:['matte','shiny','metal'].includes(p.finish)?p.finish:'matte',","finish:partFin(p.finish),")

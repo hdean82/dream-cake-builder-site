@@ -88,10 +88,21 @@ function aiAdds(fx,d,round,rm){const spec=(AI_LAST||{}).spec||{},inv=Array.isArr
  if(rm)for(let i=rm.length-1;i>=0;i--){const N=rm[i][1].iv==null?[]:aiNums(rm[i][1].iv);if(N.length&&L.some(cu=>cu.n!=null&&aiNums(cu.n).some(k=>N.includes(k)))&&!N.some(k=>put.has(k)||full(k))){rm.splice(i,1);n--}}
  return n}
 
-// ---- The new screens' patisserie rig (owner, Dec 24): champagne key from the top front right, lavender rim behind, warm bounce fill, and the studio dome (ENV) for reflections in metal. Only on the everyday lights (Neutral and Soft Daylight). K lifts her three strengths together: as written they left white buttercream gray. A new cake opens with her balance; the light sliders still move them.
+// ---- The new screens' Pearl Gallery rig (owner, Dec 24): daylight pearl key from the top front right, lavender-cyan rim behind, neutral bounce fill, and the studio dome (ENV) for reflections in metal. Only on the everyday lights (Neutral and Soft Daylight), so frosting reads in its true color. A new cake opens with this balance; the light sliders still move it.
 function sunLook(){const sc=design.scene,st=sc.strength/100,K=2.1;
- key.color.set('#fff6e8');key.position.set(14,19,13);key.intensity=1.4*K*lerp(.6,1.3,st)/1.3;
- rim.color.set('#ede8ff');rim.position.set(-5,13,-16);rim.intensity=.75*K;
- fillL.color.set('#f5efe6');fillL.position.set(-13,5,11);fillL.intensity=.55*K;
- amb.intensity=0;sky.intensity=0;S.environmentIntensity=.42;
+ key.color.set('#f8faff');key.position.set(14,19,13);key.intensity=1.38*K*lerp(.6,1.3,st)/1.3;
+ rim.color.set('#e4e8ff');rim.position.set(-5,13,-16);rim.intensity=.8*K;
+ fillL.color.set('#f4f4f5');fillL.position.set(-13,5,11);fillL.intensity=.55*K;
+ amb.intensity=0;sky.intensity=0;S.environmentIntensity=.42;WARM.value=0;
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05*lerp(.7,1.2,sc.bright/100)/lerp(.7,1.2,.81)}
+
+// ---- The titanium cake stand under the board on the new screens: beveled plate, fluted tapered column, weighted round foot. One unit is the plate's radius and the top of the plate is 0. It is only scenery: the board and every saved position stay where they were. Built once.
+window.__nxPedestal=()=>{const m=new T.MeshPhysicalMaterial({color:'#d8dee6',metalness:.82,roughness:.24,envMap:ENV,envMapIntensity:1.25}),all=new T.Group(),solid=new T.Group();
+ const put=g=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;solid.add(o)},turn=P=>put(new T.LatheGeometry(P.map(p=>new V2(p[0],p[1])),128));
+ turn([[0,-.085],[.9,-.085],[.955,-.078],[.985,-.064],[1,-.046],[1,-.018],[.992,-.006],[.975,0],[0,0]]);
+ turn([[0,-.125],[.19,-.125],[.25,-.11],[.34,-.092],[.36,-.085],[0,-.085]]);
+ {const H=.46,g=new T.CylinderGeometry(.165,.27,H,240,10,true),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),k=1-.11*Math.sqrt(Math.abs(Math.sin(Math.atan2(z,x)*10)));a.setX(i,x*k);a.setZ(i,z*k)}g.computeVertexNormals();g.translate(0,-.125-H/2,0);put(g)}
+ turn([[0,-.68],[.6,-.68],[.625,-.668],[.628,-.65],[.6,-.638],[.44,-.622],[.34,-.602],[.29,-.585],[0,-.585]]);
+ const counter=new T.Mesh(new T.PlaneGeometry(6,6),new T.ShadowMaterial({color:'#1e2a44',opacity:.13,depthWrite:false}));counter.rotation.x=-PI/2;counter.position.y=-.682;counter.receiveShadow=true;all.add(solid,counter);all.userData.solid=solid;return all};
+// The plain floor shadow sits at board height, so it steps aside while the stand is showing.
+{let on9=floor.visible;Object.defineProperty(floor,'visible',{get:()=>on9&&!(window.__nxStandShown&&window.__nxStandShown()),set(v){on9=v}})}

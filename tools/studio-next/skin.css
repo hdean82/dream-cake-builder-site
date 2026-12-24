@@ -595,7 +595,7 @@ html.nxpc #nx #nxStrip{top:76px!important}
    ========================================================================== */
 
 html.nx {
-  --page: radial-gradient(ellipse 90% 55% at 50% 36%, #FFFDF9 0%, #F4EFE6 52%, #E5DDD0 100%);
+  --page: radial-gradient(ellipse 92% 58% at 50% 35%, #F8F9FB 0%, #ECEEF2 52%, #DCE1E8 100%);
   --glass-frosted: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 246, 238, 0.52) 100%);
   --glass-rim: 1px solid rgba(255, 255, 255, 0.88);
   --glass-elevation: 0 12px 32px rgba(36, 28, 44, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(201, 169, 110, 0.24);
@@ -688,9 +688,9 @@ html.nxph #nx #nxPanel .cols{gap:6px}
 html.nxph #nx #nxPanel .cols > button,html.nxph #nx #nxPanel .cols > div{padding:5px 9px;column-gap:8px}
 html.nxph #nx #nxPanel .cols span{line-height:1.2}
 
-/* LUMINOUS ALABASTER SWEEP (owner, Dec 24). The 3D view is solid, so the same gradient is painted inside it (skin.js, __nxBg). */
+/* PEARL MIST SWEEP (owner, Dec 24). The 3D view is solid, so the same gradient is painted inside it (skin.js, __nxBg). */
 html.nx.nx.nx body {
-  background: radial-gradient(ellipse 90% 55% at 50% 36%, #FFFDF9 0%, #F4EFE6 52%, #E5DDD0 100%) fixed !important;
+  background: radial-gradient(ellipse 92% 58% at 50% 35%, #F8F9FB 0%, #ECEEF2 52%, #DCE1E8 100%) fixed !important;
 }
 
 /* Keep Ask Piper orb (24px) aligned with the 4 dock icons */
@@ -845,21 +845,29 @@ html.nxph #nxTop{border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 0
 #nx #nxPip2 .gem{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 30% 25%,#FFFFFF 0%,#E7DEFF 45%,#7C5CE6 100%);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(201,169,110,.65),0 4px 12px rgba(109,75,181,.30)}
 #nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:#fff;stroke-width:1.4;paint-order:stroke}
 
-/* PHONE OVERLAPS (owner, Dec 24) */
-html.nxph #nx #nxPanel{max-height:43vh!important;-webkit-overflow-scrolling:touch}
+/* PEARL HOLOGRAPHIC AND TITANIUM (owner, Dec 24) */
+html.nx.nx.nx.nxph #nxTop,html.nx.nx.nx #nx #nxStrip,html.nx.nx.nx #nx #nxFoot,html.nx.nx.nx #nx #nxPanel{
+  background:linear-gradient(145deg,rgba(255,255,255,.48) 0%,rgba(240,244,252,.24) 100%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%)!important;backdrop-filter:blur(28px) saturate(190%)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 8px 28px rgba(30,42,68,.08),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 rgba(255,255,255,.95)!important}
+/* controls sit straight on the glass; only what is picked gets a shape */
+html.nx.nx #nx #nxPanel :is(.dc button,.tl button,.fx .grp button,.cols>button,.cols>div,.kinds9 button):not(.on,[aria-pressed="true"]){background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.nx.nx #nx #nxPanel .kinds9 button:not(.on){border-color:rgba(120,134,170,.22)!important}
+#nx #nxPanel .dc .pic>*{filter:brightness(.98)}
+#nx #nxPanel .all9{flex:none;min-height:32px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--act9);background:rgba(255,255,255,.4);border:1px solid rgba(109,75,181,.35);box-shadow:inset 0 1px 0 #fff}
+/* phones: the card stops at 40%, and the close button has its own strip above every tool tab */
+html.nxph #nx #nxPanel{max-height:40vh!important;-webkit-overflow-scrolling:touch}
 html.nxph:not(.nxdeep) #nx #nxPanel{overflow-y:auto!important}
-/* Decorations: title and close button on their own row, then search beside Add Writing; nothing shows through while the cards scroll under it */
-html.nxph #nx #nxPanel .shd{padding-right:40px}
+html.nx.nx.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="2"],[data-v="3"],[data-v="all"],[data-v="fx"]){padding-top:36px!important}
+html.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="2"],[data-v="3"],[data-v="all"],[data-v="fx"])::before{margin:-30px auto 30px}
+html.nxph #nx #nxPanel>.seg9:first-child,html.nxph #nx #nxPanel>.hd:first-child{margin-right:0;padding-right:3px}
+/* Decorations: title, then search beside Add Writing. The header holds its place, so it is the one solid patch */
 #nx .stick .find9{display:flex;align-items:center;gap:12px}
 #nx .stick .find9 .fd{flex:1;min-width:0}
 #nx .stick .find9 .lk{flex:none;font-size:15px;white-space:nowrap}
-html.nxph #nx #nxPanel .stick{background:#FFFDF9!important;margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
-html.nxph #nx #nxPanel .dc button,html.nxph #nx #nxPanel .kinds9 button{position:relative;overflow:hidden}
-html.nxph #nx #nxPanel .dc button:not([aria-pressed="true"]),html.nxph #nx #nxPanel .kinds9 button:not(.on){background:#FFFDF9!important}
-/* Frosting and Effects: the close button gets its own strip, clear of the color swatches */
-html.nxph #nx #nxPanel:is([data-v="1"],[data-v="fx"]){padding-top:36px!important}
-html.nxph #nx #nxPanel:is([data-v="1"],[data-v="fx"])>.seg9:first-child{margin-right:0;padding-right:3px}
-/* Ask Piper's rim matches the brass on the cake board */
-html.nxph #nx #nxFoot #nxPip2 .gem{border:1.5px solid #DFC9A6;box-shadow:inset 0 1px 2px rgba(255,238,205,.95),0 0 0 1px rgba(201,169,110,.35),0 4px 12px rgba(109,75,181,.30)}
-html.nxph:not(.nxdeep) #nx #nxPanel:is([data-v="1"],[data-v="fx"])::before{margin:-30px auto 30px}
-html.nxph #nx #nxPanel .stick{top:-8px;padding-top:10px}
+html.nxph #nx #nxPanel .stick{top:-36px;margin:-6px -12px 0;padding:6px 12px 6px;background:rgba(241,243,248,.97)!important}
+html.nxph #nx #nxPanel .shd{min-height:30px;padding-right:0}
+/* Ask Piper: a clear glass lens with a prism rim */
+html.nx.nx #nx #nxFoot #nxPip2 .gem{border:1.5px solid transparent;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.98) 0%,rgba(236,240,255,.55) 46%,rgba(196,208,255,.45) 100%) padding-box,conic-gradient(from 210deg,#a8ecff,#cbb8ff,#ffc4e6,#ffe9b8,#bdf5d8,#a8ecff) border-box;box-shadow:inset 0 1px 2px #fff,0 3px 10px rgba(70,84,150,.22)}
+html.nx.nx #nx #nxPip2 .gem svg{width:15px;height:15px;fill:#3d2178;stroke:none}
