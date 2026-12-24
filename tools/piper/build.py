@@ -95,7 +95,7 @@ MY=dict(Dot=lambda:bigdot(85,152,12,"#7fdcbf"),Rosie=lambda:own(FR['Rosie'][1],2
 VBS=dict(Piper="33 14 100 146",Dot="44 45 78 115",Rosie="28 14 98 148",Penny="56 14 122 148")
 for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Rosie, a lavender piping bag with a petal tip"),("Penny","Penny, a yellow piping bag with glasses and a writing tip")):
     # <name>.svg pipes on her own (still for people who turn motion off); <name>-still.svg never moves
-    sh={'Dot':shadow(84,155,32),'Rosie':shadow(84,154,42),'Penny':shadow(95,154,34)}[n]; f=(sh,MY[n]())+FR[n][2:]
+    sh={'Dot':shadow(84,155,30),'Rosie':shadow(84,154,33),'Penny':shadow(95,154,31)}[n]; f=(sh,MY[n]())+FR[n][2:]
     open(f'{OUT}/friends/{n.lower()}-still.svg','w').write(svg(VBS[n],f[0]+f[1]+f[2],lab))
     open(f'{OUT}/friends/{n.lower()}.svg','w').write(svg(VBS[n],friend(*f,write=(n=="Penny")),lab,FCSS+_RM))
 open(f'{OUT}/friends/piper.svg','w').write(svg(VBS['Piper'],piper(True),"Piper, a smiling pink piping bag",CSS))
