@@ -13,6 +13,13 @@ Tier count, sizes and main colors on all three. Names and board words spelled ri
 2. STAND-INS FOR CHARACTERS: DONE (owner's rule, Dec 23). A figure she cannot make leaves its spot empty and is named as missing. Near matches from the library are listed, never ticked. Test: tools/sim/studio/honest.js.
 3. BOARD WORDS STAY ON THE BOARD: DONE Dec 24, with names on heart cakes (history.md, NAMES YOU CAN READ). Test: names.js.
 4. LEAVES. Fondant Leaves draws a sprig of three. Add one single long leaf and one monstera leaf with cut holes. Both showed up often here.
+   NEXT, owner said yes Dec 24, nothing coded. Plan:
+   - New file tools/studio-next/leaves.js, added beside names.js in build.py. Two pieces: longleaf (Long Leaf, about 2.6 inches, folded along its middle vein) and monstera (Monstera Leaf, about 2 inches, open splits at the edge and small holes by the middle vein). Copy how beadcoin in more.js adds its piece, icon (di) and place in DECOR_CATS; put them in flowers and jungle.
+   - side 'face', layouts band, cascade, cluster, crown, scatter, so aiPlace puts each on its own spot. Both must take the color asked for, metals too (METALS).
+   - Let a leaf keep an angle: "turn" on a spot, saved on the piece and added to RT where side pieces are drawn. No angle given: a small random one.
+   - Piper gets the names by herself (aiOpts). cake-from-photo still says tropical plants are jungleplant and a leaf is built by hand, so it needs one line for these two, then a deploy.
+   - Test: new leaves.js on side, top, board and heart, in several colors; look at pictures.
+   - Found while reading: Fondant Leaves always draws green (fondantLeafParts uses dm.leaf() and ignores the color), so fall leaves in themes look green in the code. Fixing it changes saved cakes: ask the owner first.
 5. FIGURES IN THE COLOR SHE ASKED FOR. The towers were asked for in lavender three times and stayed white and pink, because autoTint leaves figures of several colors alone. Let a clear request for one color win.
 6. LOOKS THAT CAME OUT WRONG. Done Dec 23: painted leaf veins (stencil tropical) and several soft colors on one tier (stencil color2 and color3). Still open: Sand on a ledge came out as chunky rocks in front only: needs fine crumbs all the way around. The rope border at the foot of the purple tier hardly shows: find out why. Tall separate sticks around a tier (bamboo, logs) do not exist. A plaque with a scalloped edge does not exist. A braid made of parts looks like bent pipe.
 7. TEST TOOL. real.js stops too early: it does not wait for a second look that starts late, so its cost and picture can be wrong. Make it wait until Piper Is Double-Checking is gone, and count every call.
