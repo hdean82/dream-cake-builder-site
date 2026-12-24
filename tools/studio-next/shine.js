@@ -8,10 +8,10 @@ if(h1<uGl.y){vec3 rn=vec3(glH(gc+17.),glH(gc+41.),glH(gc+73.));float d=length(gf
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'glint|'+key;return m}
 const linLum=c=>{const k=new T.Color(c);return .2126*k.r+.7152*k.g+.0722*k.b},darkOf=c=>1-smooth(.05,.4,linLum(c));
 // Sugar and sequins on a tier. Sanding sugar on a dark color is rough grains with bright points, not smooth bumps. A sequin tier is as light as the color picked for it.
-const SEQ_GAIN={paintsequin1:1.75,paintsequin2:1.5};
-function tierShine(m,t){const I=IMGTEX[t.texture];if(!I)return;if(I.sparkle){const k=darkOf(t.color);m.userData.finish={rough:.32+.4*k,clear:.5-.44*k,clearR:.15+.35*k};m.sheen=.9-.75*k;m.normalScale.multiplyScalar(1-.78*k);m.userData.sugar=k}
- if(I.sequin){const g=SEQ_GAIN[t.texture]||1.5,c=new T.Color(t.color);m.color.copy(c).multiplyScalar(g);m.metalness=.55;m.envMapIntensity=2.3;m.emissive=c.clone().multiplyScalar(.3*g);m.emissiveMap=m.map;m.userData.finish={rough:.24,clear:.5,clearR:.1}}}
-const sugarGlints=m=>m.userData.sugar==null?m:glints(m,{per:20,share:.22+.26*m.userData.sugar,power:.35+2.3*m.userData.sugar});
+const SEQ_GAIN={paintsequin1:1.75,paintsequin2:1.7};
+function tierShine(m,t){const I=IMGTEX[t.texture];if(!I)return;if(I.sparkle){const k=darkOf(t.color);m.userData.finish={rough:.32+.4*k,clear:Math.max(.18,.5-.44*k),clearR:.15+.35*k};m.sheen=.9-.75*k;m.normalScale.multiplyScalar(1-.78*k);m.userData.sugar=k}
+ if(I.sequin){const g=SEQ_GAIN[t.texture]||1.5,c=new T.Color(t.color);m.color.copy(c).multiplyScalar(g);m.metalness=.58;m.envMapIntensity=2.3;m.emissive=c.clone().multiplyScalar(.3*g);m.emissiveMap=m.map;m.userData.finish={rough:.22,clear:.5,clearR:.1}}}
+const sugarGlints=m=>m.userData.sugar==null?m:glints(m,{per:20,share:.22+.26*m.userData.sugar,power:.35+2.7*m.userData.sugar});
 // Gold sampled from the shadow side of a shiny tier is lifted to how it looks in good light. The shade itself stays.
 function aiBright(c){if(!aiGoldish(c))return c;const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),k=212/Math.max(...v);return k>1?'#'+v.map(x=>Math.min(255,Math.round(x*k)).toString(16).padStart(2,'0')).join(''):c}
 const shinyTier=t=>t.finish==='metallic'||!!(IMGTEX[t.texture]||{}).sequin;
