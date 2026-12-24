@@ -9198,7 +9198,8 @@ let lastPan=-1,lastIns='';
 // servings, price and margin, for the artist only: never on Show Customer, never on a customer's screens
 /* phones: the tier outline and handles show when a tier is picked or touched, then fade so the cake reads clean */
 let wakeT=0,wakeK='';const wake=()=>{LN.classList.add('awake');clearTimeout(wakeT);wakeT=setTimeout(()=>{if(drag)wake();else LN.classList.remove('awake')},2500)};
-addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#view,#nxLines'))wake()},true);
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#view,#nxLines,#nxPanel input[type=range]'))wake()},true);
+addEventListener('input',e=>{if(e.target.matches&&e.target.matches('#nxPanel input[type=range]'))wake()},true);
 const money=()=>{const n=serves(),p=Math.round(N.quote()),c=N.cost();return`<em>Estimate</em>${n} Servings${p>0?` • $${p.toLocaleString()} • ${c?Math.round((p-n*c)/p*100)+'% Margin':'Add Cost'}`:''}`};
 const rgb=c=>(String(c).match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16)),near=c=>{const a=rgb(c);if(a.length!==3)return'Ivory';let best=['Custom',26];for(const[h,n]of COL){const b=rgb(h),d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d<best[1])best=[n,d]}return best[0]};
 const label=(t,i)=>`<b>${t.shape==='sheet'?esc(N.dimT(t)):`${inch(t.d)}" × ${inch(t.h)}"`}</b><span>${esc(t.goldLeaf?'Gold Leaf':near(t.color||'#fbf8f0'))}</span><em><i style="background:${esc(t.color||'#fbf8f0')}"></i>${esc(String(t.color||'#fbf8f0').toUpperCase())}</em>`;
