@@ -1,0 +1,124 @@
+/* Pearl Holographic and Titanium (owner, Dec 24): the Studio's glass (tools/studio-next/skin.css) on Dream's own pages.
+   Every rule starts with html.pearl (our pages) or html.client / html.viewer (the Studio a client looks at).
+   Never add it to pages in an artist's own colors (order form, quote, portal, review, links, artist websites).
+   Screen only, so printed papers keep their own look. */
+@media screen{
+html.pearl.pearl{--ink9:#241c2c;--mut9:#625a69;--ink:#241c2c;--muted:#625a69;--serif9:'Playfair Display',Georgia,serif;--sans9:'Source Sans 3',system-ui,sans-serif;
+ --stage:radial-gradient(ellipse 92% 58% at 50% 35%,#F8F9FB 0%,#ECEEF2 52%,#DCE1E8 100%);
+ --glass:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(242,245,252,.52) 100%);
+ --navglass:linear-gradient(145deg,rgba(255,255,255,.48) 0%,rgba(240,244,252,.24) 100%);
+ --lift:0 18px 50px rgba(30,42,68,.12),0 0 22px rgba(176,190,255,.18),inset 0 1px 0 #fff;
+ --titan:linear-gradient(135deg,rgba(255,255,255,.94),rgba(224,230,240,.86)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#e6e9f2,#c9f1ff,#cbb8ff,#fdfbff) border-box;
+ color-scheme:only light;background:var(--stage) fixed #ECEEF2!important}
+html.pearl.pearl body{background:transparent!important;color:var(--ink9);font-family:var(--sans9)!important}
+html.pearl.pearl :is(button,input,select,textarea,nav,.btn):not(.pph-h *){font-family:var(--sans9)!important}
+html.pearl.pearl :is(h1,h2,h3):not(.doc *){font-family:var(--serif9)!important;font-weight:500!important;font-variant-numeric:lining-nums}
+html.pearl.pearl :is(.site-foot,.site-head){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html.pearl.pearl :is(.site-foot){border-top:1px solid rgba(120,134,170,.22)!important}
+
+/* floating glass navigation and the owner bar. The blur sits on a layer behind, so menus inside the bar still open over the page */
+html.pearl.pearl :is(.site-head .head-in,header.in,header.top){position:relative;isolation:isolate;margin-top:8px;margin-bottom:8px}
+html.pearl.pearl :is(.site-head .head-in,header.in,header.top)::before{content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;border-radius:999px;background:var(--navglass);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.88);box-shadow:var(--lift)}
+html.pearl.pearl .site-head .head-in{height:68px;width:calc(100% - 24px);max-width:1240px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+html.pearl.pearl header.in{height:68px;padding:0 20px;box-sizing:border-box;width:min(1240px,100% - 24px)}
+html.pearl.pearl header.top{padding-left:20px;padding-right:20px}
+html.pearl.pearl #mine{display:none;background:var(--navglass);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.88);border-radius:24px;box-shadow:var(--lift);padding:12px 20px}
+html.pearl.pearl.team #mine{display:block}
+html.pearl.pearl #mine nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+html.pearl.pearl #mine nav a{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center;line-height:1.15;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid #fff;text-decoration:none;color:var(--ink9)}
+
+html.pearl.pearl :is(header.in,header.top,.site-head .head-in){background:transparent!important;border:0!important;box-shadow:none!important}
+/* glass cards */
+html.pearl.pearl :is(.card,.plan,.fc,.st-row,body>.l>main):not(.doc,.doc *){background:var(--glass)!important;-webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:var(--lift)!important}
+html.pearl.pearl :is(.card,.fc,body>.l>main):not(.doc,.doc *){padding:24px!important}
+html.pearl.pearl .st-row{padding:16px 20px;margin-bottom:12px}
+html.pearl.pearl .plan{padding:28px 26px 34px!important}
+html.pearl.pearl .plans{gap:18px}
+html.pearl.pearl body>.l>main{box-sizing:border-box;margin:auto 0}
+
+/* titanium buttons with a prism rim; the rest are frosted capsules */
+html.pearl.pearl :is(.btn,.pph-do,.pph-go,.pph-tour,button.nb,a.B,.fc #go):not(.doc *){border-radius:999px!important;background:rgba(255,255,255,.78)!important;border:1px solid #fff!important;color:#1e222d!important;box-shadow:0 2px 10px rgba(30,38,56,.09),inset 0 1px 0 #fff!important;text-shadow:none!important}
+html.pearl.pearl :is(.btn.primary,.btn.pri,.btn.main,.pph-do,.pph-go,#askPiper,a.B,.fc #go):not(.doc *){background:var(--titan)!important;border:1.5px solid transparent!important;box-shadow:0 4px 14px rgba(30,38,56,.12),inset 0 1px 0 #fff!important}
+html.pearl.pearl .btn:disabled{opacity:.55}
+html.pearl.pearl :is(.seg2,.seg,.bill,.rqtabs) button{border-radius:999px!important}
+html.pearl.pearl :is(.seg2,.seg) button.on{background:var(--titan)!important;border:1.5px solid transparent!important;color:#1e222d!important}
+html.pearl.pearl .site-head :is(.pph-btn,.dockd){border-radius:999px!important;background:rgba(255,255,255,.78)!important;border-color:#fff!important}
+html.pearl.pearl .menu-panel{border-radius:24px!important;background:rgba(248,249,253,.96)!important;border:1px solid #fff!important}
+
+/* fields */
+html.pearl.pearl :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea):not(.doc *,.pph-row input){border-radius:14px!important;background-color:rgba(255,255,255,.86)!important}
+
+/* windows and Ask Piper, the same glass as the Studio; --nxkb is the room the keyboard takes (pearl-glass.js) */
+html.pearl.pearl :is(.modal .dialog,.sheet,dialog,.pph):not(.doc *){background:var(--glass)!important;-webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:0 18px 50px rgba(30,42,68,.18),0 0 22px rgba(176,190,255,.20),inset 0 1px 0 #fff!important}
+html.pearl.pearl .pph-back{background:rgba(34,30,54,.30);align-items:center;justify-content:center;bottom:var(--nxkb,0px)}
+html.pearl.pearl .pph{color:#221d29;font-family:var(--sans9)}
+html.pearl.pearl .pph :is(.pph-h,.pph-f){background:transparent!important;border-color:rgba(120,134,170,.18)!important}
+html.pearl.pearl .pph .pph-h b{color:#221d29;font-family:var(--serif9);font-weight:500}
+html.pearl.pearl .pph :is(.pph-m.p,.pph-sug button,.pph-x,.pph-row,.pph-pv){background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.95)!important;color:#221d29!important;box-shadow:0 1px 6px rgba(30,38,56,.07)}
+html.pearl.pearl .pph .pph-m.u{background:rgba(226,231,242,.95)!important;color:#1e222d!important;border:1px solid #fff}
+html.pearl.pearl .pph .pph-row:focus-within{border-color:rgba(142,118,255,.8)!important}
+html.pearl.pearl .pph :is(.pph-cam,.pph-mic){color:#3b3170!important;background:transparent!important;border-color:transparent!important}
+html.pearl.pearl .pph .pph-mic.on{background:#6d4bb5!important;color:#fff!important}
+/* the Orders app: its look sits under html#ov, so these do too. Customer papers (.doc) keep the artist's own look */
+html#ov.pearl.pearl{background:var(--stage)!important}
+html#ov.pearl.pearl body{background:transparent!important}
+html#ov.pearl.pearl :is(#main,#nav,#side){background:transparent!important}
+html#ov.pearl.pearl :is(#appbar,#qfab){background:rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border-color:rgba(255,255,255,.9)!important}
+html#ov.pearl.pearl #appbar{margin:8px 8px 0;border-radius:999px;box-shadow:var(--lift)}
+html#ov.pearl.pearl body :is(.site-head,.head-in,main,.app,.wrap,.sbar){background-color:transparent!important;border-color:transparent}
+html#ov.pearl.pearl .site-head .head-in::before{content:""!important;display:block!important}
+html#ov.pearl.pearl #main :is(.card,ul.tl):not(.doc,.doc *){background:var(--glass)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:var(--lift)!important;padding:8px 18px!important}
+html#ov.pearl.pearl #main ul.tl>li:is(:first-child){border-top:0}
+html#ov.pearl.pearl #main ul.tl>li:last-child{border-bottom:0}
+html#ov.pearl.pearl body :is(.btn,button.gsbtn):not(.doc *){border-radius:999px!important;background:rgba(255,255,255,.78)!important;border:1px solid #fff!important;color:#1e222d!important;box-shadow:0 2px 10px rgba(30,38,56,.09),inset 0 1px 0 #fff!important}
+html#ov.pearl.pearl body :is(.btn.primary,#qfab .qfnew):not(.doc *){background:var(--titan)!important;border:1.5px solid transparent!important}
+html#ov.pearl.pearl body .modal .dialog:not(.doc){background:var(--glass)!important;-webkit-backdrop-filter:blur(28px) saturate(185%)!important;backdrop-filter:blur(28px) saturate(185%)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;box-shadow:var(--lift)!important}
+html#ov.pearl.pearl body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea):not(.doc *,.pph-row input){border-radius:14px!important}
+html#ov.pearl.pearl body #qfab .qfnew{border-radius:999px!important;color:#1e222d!important}
+html.pearl.pearl .bar:has(>header.in){background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.pearl.pearl .st-row{padding-left:16px!important;padding-right:16px!important}
+html.pearl.pearl section.calc.card{margin-left:8px!important;margin-right:8px!important;width:auto!important}
+html.pearl.pearl :is(h1,h2){overflow-wrap:anywhere}
+html.pearl.pearl section.calc.card{padding:20px 14px!important}
+html.pearl.pearl .calc select{padding-left:8px!important;padding-right:4px!important}
+html#ov.pearl.pearl body .btn.primary:not(.doc *){color:#1e222d!important}
+html#ov.pearl.pearl body #qfab :is(button,a){border-radius:999px!important}
+@media(max-width:820px){
+ html.pearl.pearl :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):not(.doc *){font-size:max(16px,1em)!important}
+ html.pearl.pearl .site-head .head-in,html.pearl.pearl header.in{width:calc(100% - 16px);height:62px;padding:0 10px 0 14px;gap:8px}
+ html.pearl.pearl .site-head .brand,html.pearl.pearl .site-head .brand .bn{font-size:19px!important}
+ html.pearl.pearl .site-head .brand img{width:40px!important;height:40px!important}
+ html.pearl.pearl .pph-back{align-items:flex-end;padding:8px}
+ html.pearl.pearl .pph{width:100%;max-height:min(82dvh,calc(100% - 4px));overflow-y:auto}
+ html.pearl.pearl .modal{padding-bottom:calc(10px + var(--nxkb,0px))!important}
+ html.pearl.pearl .modal .dialog{max-height:calc(84dvh - var(--nxkb,0px))!important;overflow-y:auto}
+}
+
+/* the Studio a client looks at (?attach=1, review links): the same buttons and windows. The 3D view is left alone */
+html:not(.nx):not(.ny) :is(.btn,.tbtn){border-radius:999px!important}
+html:not(.nx):not(.ny) body :is(.btn,.tbtn):not(#_){background:rgba(255,255,255,.82)!important;border:1px solid #fff!important;color:#1e222d!important;box-shadow:0 2px 10px rgba(30,38,56,.10),inset 0 1px 0 #fff!important;font-family:'Source Sans 3',system-ui,sans-serif!important}
+html:not(.nx):not(.ny) body .btn.primary:not(#_){background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(224,230,240,.86)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#e6e9f2,#c9f1ff,#cbb8ff,#fdfbff) border-box!important;border:1.5px solid transparent!important}
+html:not(.nx):not(.ny) body .modal .dialog{background:linear-gradient(155deg,rgba(255,255,255,.86),rgba(242,245,252,.74))!important;-webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);border:1px solid #fff!important;border-radius:24px!important}
+
+@media(prefers-reduced-transparency:reduce){
+ html.pearl.pearl :is(.card,.plan,.fc,.st-row,body>.l>main,.modal .dialog,.sheet,dialog,.pph,#mine,.menu-panel){background:#f6f7fb!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html.pearl.pearl :is(.site-head .head-in,header.in,header.top)::before{background:#f6f7fb;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html:not(.nx):not(.ny) body .modal .dialog{background:#f6f7fb!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(prefers-reduced-motion:no-preference){html.pearl.pearl :is(.btn,.card,.plan){transition:box-shadow .2s,transform .2s,opacity .2s}}
+@media(prefers-reduced-motion:reduce){html.pearl.pearl :is(.btn,.card,.plan,.pph,.pph-back,.dialog){transition:none!important;animation:none!important}}
+}
+@media screen{
+html.pearl.pearl #stSum{font-size:clamp(20px,5.2vw,36px)!important;line-height:1.25!important;overflow-wrap:anywhere}
+html.pearl.pearl section.calc.card{margin-top:12px!important}
+html#ov.pearl.pearl #main :is(.btn.primary,.btn.primary *):not(.doc *){color:#1e222d!important}
+}
+@media screen{html.pearl.pearl #stSum{max-width:none!important;width:100%!important}}
+@media screen{html#ov.pearl.pearl body:not(#_) :is(.btn.primary,.btn.primary *):not(.doc *){color:#1e222d!important}}
+@media screen{
+/* the customer's Studio view (order form, review and view links) */
+html:not(.nx):not(.ny){--bg:#eceef2;--panel:#fbfcfe;--ink:#241c2c;--muted:#625a69;--line:#e2e5ee;--rose:#4b4560;--rose-soft:#eceef6;--rose-ink:#2f2a3d}
+html:not(.nx):not(.ny) body header{background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border-color:#fff!important}
+html:not(.nx):not(.ny) body .dcb-lookbar a:not(#_){background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(224,230,240,.86)) padding-box,conic-gradient(from 210deg,#fdfbff,#bfeeff,#d8caff,#e6e9f2,#c9f1ff,#cbb8ff,#fdfbff) border-box!important;border:1.5px solid transparent!important;color:#1e222d!important;border-radius:999px!important}
+}
+@media screen{html:not(.nx):not(.ny) body .tab.on svg:not(#_){background:linear-gradient(145deg,#5a5470,#3a3550)!important;box-shadow:none!important}}

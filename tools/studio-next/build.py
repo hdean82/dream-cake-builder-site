@@ -320,6 +320,8 @@ s=s.replace("</head>","<style>html body .loading{position:fixed;inset:0;z-index:
 # the welcome runs before the heavy 3D code, so it is up while the cake warms up
 sw('<script src="assets/dcb-auth.js"></script>','<script id="nxidea">\n'+rd(HERE/'idea.js')+'</script>\n<script src="assets/dcb-auth.js"></script>')
 k=s.rindex("</body>")
+# the client's view (attach, review links) wears the site's glass (assets/pearl-glass.css)
+s=s[:k]+"<link rel=\"stylesheet\" href=\"/assets/pearl-glass.css?v=1\">\n"+s[k:]; k+=len('<link rel="stylesheet" href="/assets/pearl-glass.css?v=1">\n')
 s=s[:k]+"<style id=\"nxcss\">\n"+rd(HERE/'skin.css')+"</style>\n<script id=\"nxjs\">\n"+rd(HERE/'skin.js')+"</script>\n"+s[k:]
 # a page with a typing slip in its code never opens, so it is never written (Dec 23)
 import re,shutil,subprocess,tempfile
