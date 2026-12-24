@@ -433,3 +433,14 @@
 #ov .trimt{display:block;margin:6px 0 0 auto;font-size:15px}
 /* Order rows with no photo: a soft badge for how it leaves (Dec 24). */
 #ov .oph.obC{background:#efedf6;color:#46425a}#ov .oph.obD{background:#e9f2ea;color:#2f5540}#ov .oph.obS{background:#fbf3e4;color:#6e5526}#ov .oph0 svg{width:54%;max-width:34px;height:auto}
+/* Calendar in the site's pearl glass: one rounded panel, soft day tiles (owner, Dec 24). Today and the Calendar page. */
+#ov.pearl #main .cgrid.joined{gap:6px!important;padding:10px!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;background:var(--glass)!important;box-shadow:var(--lift)!important}
+#ov.pearl #main .cgrid.joined .dow{border:0!important}
+#ov.pearl #main .cgrid.joined .cday{border:0!important;border-radius:14px!important;background:rgba(255,255,255,.74)!important;box-shadow:0 1px 6px rgba(30,38,56,.07),inset 0 1px 0 #fff!important}
+#ov.pearl #main .cgrid.joined .cday.out{background:rgba(255,255,255,.3)!important;box-shadow:none!important}
+#ov.pearl #main .cgrid.joined .cday.hol{background:rgba(233,245,238,.85)!important}
+#ov.pearl #main .cgrid.joined .cday.off{background:repeating-linear-gradient(135deg,rgba(231,234,242,.8) 0 8px,rgba(255,255,255,.7) 8px 16px)!important}
+#ov.pearl #main .cgrid.joined .cday.sel{box-shadow:inset 0 0 0 2px #46425a!important}
+#ov.pearl #main .cgrid.joined .cday.today{outline:0!important;background:#fffaf1!important;box-shadow:inset 0 0 0 2px #8d88a3,0 4px 14px rgba(30,38,56,.12)!important}
+@media(max-width:900px){#ov.pearl #main .cgrid.joined{gap:3px!important;padding:6px!important;border-radius:18px!important}#ov.pearl #main .cgrid.joined .cday{border-radius:10px!important}}
+@media(min-width:901px){#ov.pearl #main .cgrid.joined .cday :is(.n,.chol){padding-left:5px!important}}
