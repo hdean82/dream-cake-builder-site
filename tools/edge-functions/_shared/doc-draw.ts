@@ -26,7 +26,7 @@ export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; looks
 export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
-  balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
+  balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; depPaid?: boolean; biz?: string; contact?: string; payNote?: string; footer?: string;
   layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean; ink?: boolean; valid?: string;
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
@@ -43,7 +43,7 @@ export function cleanDoc(d: any): Doc | null {
     title: s(d.title, 30) || "Invoice", no: s(d.no, 20), issued: s(d.issued, 10), date: s(d.date, 10), time: s(d.time, 20),
     customer: s(d.customer, 120), email: s(d.email, 200), phone: s(d.phone, 40), handoff: s(d.handoff, 20), address: s(d.address, 300),
     items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], ...looksIn(it?.looks), qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
-    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true, approved: d.approved === true,
+    sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true, approved: d.approved === true, depPaid: d.depPaid === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), footer: s(d.footer, 600),
     layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
@@ -163,6 +163,9 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   // The words match totDraw in quote.html: until the customer says yes, the percent and an estimate; after that, what is left after the deposit.
   const est = !doc.depDue && !doc.approved, pc = Math.round(dep / (doc.total || 1) * 100), pct = est && !doc.paid && pc > 0 && pc < 100 && Math.abs(dep - (doc.total || 0) * pc / 100) < .01 ? ` (${pc}%)` : "";
   const due = paidUp ? { l: "Balance", v: "Paid in Full", n: "" } : asks ? { l: "Deposit Due Today", v: usd(dep), n: `of ${usd(doc.total || 0)} total` } : { l: "Balance Due", v: usd(bal), n: "" };
+  // After a yes: a badge over How to Pay, the next step, and a heading that says what the money is for. Paid in Full already says it all.
+  const badge = paidUp ? "" : doc.depPaid ? "Deposit Paid" : doc.approved ? "Approved" : "", next = !badge ? "" : doc.depPaid ? "Thank you! We got your deposit." : asks ? "Last step: pay your deposit to book your date." : "";
+  const howTo = doc.depPaid ? "How to Pay the Balance" : badge && asks ? "How to Pay Your Deposit" : "How to Pay";
   const sums: [string, string, boolean?][] = [["Subtotal", usd(doc.sub || 0)]];
   if (doc.tax) sums.push(["Tax", usd(doc.tax)]);
   if (doc.fee) sums.push(["Delivery", usd(doc.fee)]);
@@ -194,10 +197,18 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   // How to Pay in a space w wide and at most max tall. What can't fit even in small letters goes on further down, so nothing is ever lost.
   let payLeft = "";
   const payOf = (w: number, max = 150, s0 = 12.5, f: Face = "bold") => {
-    const t = paidUp ? "" : latin(doc.payNote).replace(/\n\s*\n/g, "\n"); if (!t) return { h: 0, draw: (_x: number, _y: number, _c?: string, _l?: string) => {} };
+    const t = paidUp ? "" : latin(doc.payNote).replace(/\n\s*\n/g, "\n"); if (!t && !badge) return { h: 0, draw: (_x: number, _y: number, _c?: string, _l?: string) => {} };
+    const say = wrap(next, "reg", 12, w), top0 = badge ? 28 + say.length * 15.5 + (t ? 6 : 0) : 0; max = Math.max(48, max - top0);
+    const mark = (x: number, top: number, c: string, label: string) => {
+      if (!badge) return; const bw = width(badge, "bold", 12.5) + 34;
+      pen.path(round4(x, top, bw, 21, 4), { ...(ink || label !== accT ? {} : { fill: K(mix(a3, .88)) }), stroke: label, w: 1 });
+      pen.path(`M${n2(x + 9)} ${n2(top + 11)}l3.6 3.8l7 -8.4`, { stroke: label, w: 2, cap: true }); text(badge, x + 25, top + 15, { f: "bold", s: 12.5, c: label });
+      say.forEach((l, i) => text(l, x, top + 37 + i * 15.5, { s: 12, c }));
+    };
+    if (!t) return { h: top0, draw: (x: number, top: number, c = INK, label = accT) => mark(x, top, c, label) };
     let s = s0, ls = wrap(t, f, s, w); while (s > 10 && ls.length * s * 1.28 > max) { s -= .5; ls = wrap(t, f, s, w); }
     const g = s * 1.28, m = Math.max(1, Math.floor(max / g)); if (ls.length > m) { payLeft = ls.slice(m).join("\n"); ls = ls.slice(0, m); }
-    return { h: 17 + ls.length * g, draw: (x: number, top: number, c = INK, label = accT) => { text("How to Pay", x, top + 11, { f: "bold", s: 12.5, c: label }); ls.forEach((l, i) => text(l, x, top + 17 + s + i * g, { f, s, c })); } };
+    return { h: top0 + 17 + ls.length * g, draw: (x: number, top: number, c = INK, label = accT) => { mark(x, top, c, label); top += top0; text(howTo, x, top + 11, { f: "bold", s: 12.5, c: label }); ls.forEach((l, i) => text(l, x, top + 17 + s + i * g, { f, s, c })); } };
   };
 
   const pic = logo ? await pen.load(logo.type, logo.b64).catch(() => null) : null;
@@ -389,7 +400,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   };
   block("More Ways to Pay", payLeft);
   block("Inquiry Notes", notes);
-  const good = paidUp ? "" : day(doc.valid, { month: "long", day: "numeric", year: "numeric" });
+  const good = paidUp || badge ? "" : day(doc.valid, { month: "long", day: "numeric", year: "numeric" });
   if (good) { need(20); text(`This ${title.toLowerCase()} is good until ${good}.`, M, y, { f: "bold", s: 12 }); y += 24; }
   const thanks = latin(doc.footer);
   if (thanks && thanks.length <= 110 && !table) { const ls = wrap(thanks, "disp", 16, inner()); need(ls.length * 20 + 6); y += 3; for (const l of ls) { text(l, M, y, { f: "disp", s: 16, c: accT }); y += 20; } y += 8; } else block("Note", thanks);
