@@ -78,6 +78,14 @@ function withTax(o: any, taxes: any[]) {
 }
 
 const customSched = (o: any) => o && o.plan === "c" && Array.isArray(o.sched) && o.sched.length > 0;
+// The deposit, the same as totals in shop.html (keep the two the same): the first line of the order's own payment schedule, else the amount typed on the order, else the shop's usual percent.
+function depOf(o: any, st: any, total: number) {
+  const top = Math.max(0, total), f = customSched(o) ? o.sched[0] : null, name = f ? f.label || f.type : "";
+  if (o.payFull) return total;
+  if (f && f.kind !== "rest" && (!name || /fee|deposit|full/i.test(name))) return Math.min(top, cents(f.kind === "pct" ? total * (+f.value || 0) / 100 : +f.value || 0));
+  const pct = st.payFull ? 100 : !st.autoDep ? 0 : (+st.fullUnder > 0 && total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
+  return Math.min(top, Math.max(0, cents(o.deposit != null && o.deposit !== "" ? +o.deposit : total * pct / 100)));
+}
 // Dec 20: money paid fills the schedule from the top; payments are never tied to a line (old for/pre fields are ignored).
 // Orders the app has not tidied yet (no schedV) are still filled top to bottom, as before.
 function schedRows(o: any, total: number, paid = 0) {
@@ -113,8 +121,7 @@ function firstName(o: any, d: any) {
 }
 function vars(o: any, d: any, link: string) {
   const st = d.settings || {}, t = withTax(o, d.taxes || []);
-  const pct = st.payFull ? 100 : !st.autoDep ? 0 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
-  const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
+  const dep = depOf(o, st, t.total);
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
   const addr = (o.handoff === "Collected" && o.pickupAlt && String(o.pickupAddr || "").trim()) || st.address || "";
@@ -212,8 +219,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const sub = (o.items || []).reduce((a: number, it: any) => a + line(it), 0);
   const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * (it.taxRate != null ? +it.taxRate || 0 : rate(it.tax)) / 100, 0);
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
-  const pct = st.payFull ? 100 : !st.autoDep ? 0 : (+st.fullUnder > 0 && t.total < +st.fullUnder) ? 100 : (+st.depositPct || 0);
-  const dep = o.payFull ? t.total : Math.min(Math.max(0, t.total), Math.max(0, o.deposit != null && o.deposit !== "" ? +o.deposit : Math.round(t.total * pct) / 100));
+  const dep = depOf(o, st, t.total);
   // An invoice before the event asks for what is left of the deposit, the same as the email around it.
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), left = cents(dep - t.paid);
   const depNow = left > 0.004 && left < t.bal - 0.004 && o.status !== "Completed" && !(o.date && o.date <= today) ? left : 0;
@@ -273,7 +279,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     title: isQ ? (dc.quoteTitle || "Quote") : (dc.invoiceTitle || "Invoice"), no: String(o.no || ""), issued: o.issued || new Date().toISOString().slice(0, 10),
     date: o.date || "", time: o.time ? t12(o.time) : "", customer: o.customer || "", email: o.email || "", phone: o.phone || "", handoff: o.handoff || "",
     address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
-    total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? dep : depNow, depDue: !isQ && depNow > 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
+    total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? (o.payFull ? 0 : dep) : depNow, depDue: !isQ && depNow > 0, biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
     payNote: plain(dc.payNote || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
     notes: [Array.isArray(o.allergens) && o.allergens.length ? "ALLERGY & INTOLERANCE ALERT: " + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
     terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],

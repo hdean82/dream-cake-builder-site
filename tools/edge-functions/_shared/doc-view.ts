@@ -15,7 +15,8 @@ async function pages(raw: unknown, accent: string, logo: string) {
   const pen: Pen = {
     width: (f, t, s) => { let w = 0; for (const c of t) { if (W[f][c] == null) { g.font = `1000px "${FAM[f]}"`; W[f][c] = g.measureText(c).width; } w += W[f][c]; } return w * s / 1000; },
     page: () => { out.push(""); },
-    text: (t, x, y, s, f, c) => add(`<text x="${n(x)}" y="${n(y)}" font-size="${n(s)}" font-family="${FAM[f]}" fill="${c}">${esc(t)}</text>`),
+    // textLength holds each line to its PDF width, so small letters never spread into the words beside them (seen in WebKit at phone size)
+    text: (t, x, y, s, f, c) => { const w = pen.width(f, t, s); if (w > 0) add(`<text x="${n(x)}" y="${n(y)}" font-size="${n(s)}" font-family="${FAM[f]}" fill="${c}"${[...t].length > 1 ? ` textLength="${n(w)}"` : ""}>${esc(t)}</text>`); },
     path: (d, o) => add(`<path d="${esc(d)}"${o.x || o.y || o.k ? ` transform="translate(${n(o.x || 0)} ${n(o.y || 0)}) scale(${+(o.k || 1).toFixed(4)})"` : ""} fill="${o.fill || "none"}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.w || 1}"${o.cap ? ' stroke-linecap="round"' : ""}` : ""}${o.op != null ? ` opacity="${o.op}"` : ""}/>`),
     image: (p, x, y, w, h) => add(`<image href="${esc(p.ref)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`),
     load: (type, b64) => new Promise((ok) => { const i = new Image(), ref = `data:image/${type === "png" ? "png" : "jpeg"};base64,${b64}`; i.onload = () => ok(i.naturalWidth ? { w: i.naturalWidth, h: i.naturalHeight, ref } : null); i.onerror = () => ok(null); i.src = ref; }),
