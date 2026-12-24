@@ -457,3 +457,10 @@ html#ov.pearl.pearl body #dialog:has(.rlist) .btn.go:not(.doc *){background:#464
  #ov#ov #dialog .rlist .racts>*{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:44px;margin:0;padding:4px 6px!important;line-height:1.2}
  #ov#ov #dialog .rlist .racts>:last-child:nth-child(odd){grid-column:1/-1}
 }
+/* Messages: one-run previews, caution tags, and a Reply that looks tappable (Dec 24). */
+#ov #main .msgrow .msgtx{white-space:normal}
+#ov #main .mxflags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+#ov #main .mxflag{font:600 15px/1.3 var(--rd);letter-spacing:0;padding:1px 8px;border-radius:6px;background:#fdf0d8;color:#7a4b00}
+#ov #main .mxflag.ai{background:#eceaf2;color:#46425a}
+#ov #main .msgrow .mxneed{padding:5px 14px;border:1px solid #c9c4d6;border-radius:8px;background:#fff;color:#46425a;line-height:1.2}
+#ov #main .msgrow:is(:hover,:focus-visible) .mxneed{background:#46425a;border-color:#46425a;color:#fff}
