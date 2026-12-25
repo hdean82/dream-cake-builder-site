@@ -45,7 +45,7 @@ Done Dec 23: our own emails wear The First Day look (tools/notes/email-demos.md)
   - Sunday, December 27, 2:00 PM Central: the Sprinkle Me Silly post ("7 days before pickup" fits orders of $200 and up; smaller orders, or ones within 2 weeks, pay in full).
   - Before January 1: cancel the Stripe Business trial.
   - Before opening: Resend Pro ($20 a month) and one real purchase.
-  - Twilio: a person answered the fees on Dec 24; the last 5 questions are in twilio-message.md, to send as a reply. No inbox check is set now. Register from mid January, only with the owner's yes.
+  - Twilio: a person answered the fees on Dec 24; the last 5 questions (twilio-message.md) were sent, waiting for the answer in the support inbox. No inbox check is set now. Register from mid January, only with the owner's yes.
   - EIN letter saved; Stripe has the same legal owner as the EIN.
 
 ## Next jobs, in order (Dec 23)
