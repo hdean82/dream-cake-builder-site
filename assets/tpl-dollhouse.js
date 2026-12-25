@@ -2,7 +2,7 @@
    and the porch windows. site.html draws every page as before, then this dresses it, using only the artist's own words and data plus plain labels.
    Without this file the earlier Dollhouse pages show. CSS: tpl-dollhouse.css. */
 window.DCBDollhouse=function(x){
- const {esc,linkTx,money,href,WD,C,flav,FP,revs,faq,serv,MK,VIEWS,S,showForm,minD,todayS,dayState,slug,DRAFT,reqUrl,likeHref}=x,MAX=240;
+ const {esc,linkTx,money,href,WD,C,flav,FP,revs,faq,serv,MK,VIEWS,S,showForm,minD,todayS,dayState,slug,DRAFT,reqUrl,likeHref,waitlist}=x,MAX=240;
  const key='dcb-dx-'+slug,R=(()=>{try{return JSON.parse((!DRAFT&&sessionStorage.getItem(key))||'{}')||{}}catch{return{}}})();
  const st={picks:{},size:null,date:/^20\d\d-\d\d-\d\d$/.test(R.date)&&R.date>=minD?R.date:'',g:+R.g>=1&&+R.g<=9999?Math.round(+R.g):''};
  const two=t=>String(t).replace(/["“”]/g,'″').replace(/\s*\+\s*/g,'+');
@@ -74,13 +74,14 @@ window.DCBDollhouse=function(x){
  const servRows=()=>{const out=$1('#servOut');if(!out||!S.accepting)return;$$('.servrow',out).forEach(r=>{if(r.classList.contains('dx-size'))return;const n=two($1('b',r).textContent),z=serv.find(z=>two(z.n)===n);
    sizeData(r,n,z?+z.s:0,!z);r.setAttribute('role','button');r.tabIndex=0});refresh()};
 
- /* ---- staircase frames and gallery frames open in the parlor ---- */
+ /* ---- staircase frames open in the parlor (the gallery keeps the site's own photo viewer) ---- */
  const info=new Map((x.photos||[]).map(p=>[p.path||p.thumb,p]));
  let dlg=null;
  const openCake=(path,title,img,from)=>{const p=info.get(path)||{},cat=String(p.cat||p.event||'').trim();
   if(!dlg){dlg=el('<dialog class="dx-dlg" aria-labelledby="dxT"></dialog>');document.body.append(dlg);dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-shut]'))dlg.close()})}
   const like=S.accepting?likeHref(title,path,x.signed(path)):'';
   dlg.innerHTML=`<div class="dx-card"><button type="button" data-shut aria-label="Close">✕</button><div class="dx-ph"><img src="${esc(img)}" alt="${esc(title||WD('Cake'))}"></div><div class="dx-tx">${cat?`<p class="dx-cat">${esc(cat)}</p>`:''}<h2 id="dxT">${esc(title||WD('This Cake'))}</h2>${like?`<a class="btn" href="${esc(like)}">Request a Similar ${WD('Cake')}</a>`:''}</div></div>`;
+  const go=$1('.btn',dlg);if(go)go.addEventListener('click',()=>x.like());x.seen(path);
   dlg.onclose=()=>{if(from&&from.isConnected)from.focus({preventScroll:true})};dlg.showModal()};
  const frames=()=>{$$('.dh-up button.dh-fr').forEach(b=>{const p=b.dataset.hero;if(!p||/^stock\//.test(p)||b.disabled)return;b.dataset.dx=p;b.dataset.dxt=b.dataset.ht||'';b.removeAttribute('data-hero');b.setAttribute('aria-haspopup','dialog')})};
 
@@ -90,7 +91,7 @@ window.DCBDollhouse=function(x){
  const notes=()=>`${care.map(c=>`<p>${c.n?`<b>${esc(c.n)}</b> `:''}${esc(c.b)}</p>`).join('')}${alB||alH.length?`<p><b>Allergens</b> ${esc([alB,alH.join(', ')].filter(Boolean).join(' '))}</p>`:''}`;
  // The story's parts move into the first page; the heading stays above the two buttons.
  const tabs=(box,keep)=>{if(!hasNotes||!box)return;const story=el('<div class="dx-pg"></div>');[...box.childNodes].filter(n=>!(n.nodeType===1&&n.matches(keep))).forEach(n=>story.append(n));
-  const nb=el(`<div class="dx-pg dx-notes" hidden>${notes()}</div>`);box.append(el('<div class="dx-tabs" role="group" aria-label="Story or kitchen notes"><button type="button" data-tab="0" aria-pressed="true">My Story</button><button type="button" data-tab="1" aria-pressed="false">Kitchen Notes</button></div>'),story,nb)};
+  const nb=el(`<div class="dx-pg dx-notes" hidden>${notes()}</div>`);box.append(el('<div class="dx-tabs" role="group" aria-label="Story or kitchen notes"><button type="button" data-tab="0" aria-pressed="true">Story</button><button type="button" data-tab="1" aria-pressed="false">Kitchen Notes</button></div>'),story,nb)};
 
  /* ---- the mantel: reviews in a gold frame, with dots ---- */
  const mantel=()=>{const pa=$1('.dh-pa'),qs=pa&&$1('.qs',pa);if(!qs)return;const Q=$$('blockquote',qs);
@@ -113,26 +114,40 @@ window.DCBDollhouse=function(x){
  const porch=()=>{const end=$1('.dh-end');if(!end||!S.accepting)return;end.classList.add('dx-porch');
   const f=el(`<div class="dx-wins"><label class="dx-win l"><span>Event Date</span><input type="date" id="dxDate" min="${esc(minD)}" value="${esc(st.date)}"></label><label class="dx-win r"><span>Guest Count</span><input type="number" id="dxGuests" min="1" max="9999" inputmode="numeric" placeholder="Like 40" value="${esc(st.g)}"></label><p class="dx-say" role="status" aria-live="polite" hidden></p></div>`);
   $1('.im',end).after(f);f.after(el('<svg class="dx-knock" viewBox="0 0 40 44" aria-hidden="true"><circle cx="20" cy="7" r="6" fill="#c9973f"/><circle cx="20" cy="25" r="15" fill="none" stroke="#8a5a1c" stroke-width="6"/><circle cx="20" cy="25" r="15" fill="none" stroke="#e9c675" stroke-width="3"/></svg>'));
-  const say=$1('.dx-say',f),check=()=>{const d=st.date,s=d?dayState(d):'';const t=s==='soon'?(d<todayS?'That day has passed. Pick another day.':`The first day you can pick is ${new Date(minD+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}.`):s==='closed'?'That day is closed. Pick another day.':s==='full'?'That day is booked. You can still join the waitlist on the order form.':'';say.textContent=t;say.hidden=!t};
+  const say=$1('.dx-say',f),check=()=>{const d=st.date,s=d?dayState(d):'';const t=s==='soon'?(d<todayS?'That day has passed. Pick another day.':`The first day you can pick is ${new Date(minD+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})}.`):s==='closed'?'That day is closed. Pick another day.':s==='full'?`That day is booked.${waitlist?' You can still join the waitlist on the order form.':''}`:'';say.textContent=t;say.hidden=!t};
   f.addEventListener('input',e=>{const t=e.target;if(t.id==='dxDate')st.date=/^20\d\d-\d\d-\d\d$/.test(t.value)&&t.value>=todayS?t.value:'';else st.g=+t.value>=1&&+t.value<=9999?Math.round(+t.value):'';save();refresh();
    const k=$1('.dx-knock');if((st.date||st.g)&&k){k.classList.remove('rap');void k.getBoundingClientRect();k.classList.add('rap')}});
   f.addEventListener('change',check);check()};
 
+ /* ---- on a wide screen the bowl sits in the dining room, in the space beside the taller kitchen ---- */
+ const seat=()=>{const din=$1('.dh-din'),kit=$1('.dh-kit'),b=$1('.dx-bowl'),carry=din&&$1('.dx-carry',din);if(!b||!kit||!carry)return;const mq=matchMedia('(min-width:700px)');
+  const move=()=>{const w=mq.matches;if(w)carry.after(b);else $1('.go',kit).after(b);carry.hidden=w;$1('.btn',b).textContent=w?'Carry Selections to Request a Cake':WD('Request a Cake')};
+  move();if(mq.addEventListener)mq.addEventListener('change',()=>{move();dispatchEvent(new Event('dhfit'))})};
+
+ /* ---- built-in lines that would speak for the baker are dropped or made plain; the artist's own words are never touched ---- */
+ const plain=()=>{const swap=(s,was,now)=>$$(s).forEach(n=>{const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))if(t.data.includes(was))t.data=t.data.replace(was,now);if(!n.textContent.trim())n.remove()});
+  swap('.ctaband p.muted','Share your celebration details and get a personal quote.','');
+  if(!C.ordI)swap('.pagehead p','Share your celebration details, and you’ll get a personal quote once the date is checked.','');
+  swap('.pagehead p','Real messages from happy customers. Tap one to read it bigger.','Tap a message to read it bigger.');
+  swap('.sec p.muted','Dates fill up fast. ','');swap('.sec p.muted',' Your final size gets confirmed with your quote.','');
+  if(!waitlist){swap('.sec p.muted','Booked dates can still join the waitlist on the order form.','');swap('.calkey span','Booked (Join the Waitlist)','Booked')}
+  swap('.signup p.muted','Holiday dates, pre-orders and new treats, straight to your inbox.','Get email updates.');
+  swap('.osteps span','Tell me the date, guest count and the look you love.','The date, guest count and look.');swap('.osteps span','I check the date and send a personal price.','A price for your cake.');swap('.osteps span','Your date is held once the deposit is paid.','Confirm your date.')};
+
  const run=()=>{document.documentElement.classList.add('dhx');
   if($1('.dh-kit')){jars();shelfNotes();const kit=$1('.dh-kit');if(S.accepting)$1('.go',kit).after(bowl());
    const sv=$1('.sv',kit);new MutationObserver(()=>{jars();shelfNotes();refresh()}).observe(sv,{childList:true})}
-  stands();frames();tabs($1('.dh-wk .me .t'),'h2');mantel();keys();porch();
+  stands();seat();plain();frames();tabs($1('.dh-wk .me .t'),'h2');mantel();keys();porch();
   if(x.v==='flavors')flavPage();
   if(x.v==='faq')faqPage();
   if(x.v==='about')tabs($1('#app main .about'),'h2');
   if(x.v==='servings'&&$1('#servOut')){const out=$1('#servOut');new MutationObserver(servRows).observe(out,{childList:true});servRows();if(S.accepting)out.after(bowl())}
   if(x.v==='reviews')$$('#app main .rev').forEach(a=>{const m=a.lastElementChild,r=revs.find(r=>r.cake&&m.textContent.includes(r.cake)&&m.textContent.includes(r.name||''));if(!r)return;m.textContent=m.textContent.split(' · ').filter(t=>t!==r.cake).join(' · ');a.append(el(`<p class="dx-tag">${esc(r.cake)}</p>`))});
-  // Frames on the staircase and the gallery grid open the parlor card. Every way to the order form carries what was picked.
+  // Frames on the staircase open the parlor card. Every way to the order form carries what was picked.
   const link=e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const now=a.getAttribute('href');if(a.dataset.dxSet!==now)a.dataset.dxRaw=now;const raw=a.dataset.dxRaw;if(!/[?&]v=order\b|\/request\.html\?/.test(raw))return;a.href=orderLink(raw);a.dataset.dxSet=a.getAttribute('href')};
   document.addEventListener('auxclick',link,true);document.addEventListener('contextmenu',link,true);
   document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let b;
    if(b=c('.dh-up [data-dx]')){openCake(b.dataset.dx,b.dataset.dxt,($1('img',b)||{}).currentSrc||'',b);return}
-   if(b=c('#grid button[data-i]')){const f=b.closest('figure'),img=$1('img',b);if(img&&img.currentSrc&&!f.classList.contains('veil')&&!f.querySelector('em')){e.preventDefault();e.stopPropagation();openCake(img.dataset.cover,($1('figcaption strong',f)||{}).textContent||'',img.currentSrc,b)}return}
    if(b=c('.dx-jar')){const k=b.dataset.k,n=b.dataset.n;if(isPicked(k,n))delete st.picks[k];else st.picks[k]={n,t:b.dataset.t,menu:!!b.dataset.menu};save();refresh();return}
    if(b=c('.dx-size')){const n=b.dataset.size;st.size=st.size&&st.size.n===n?null:{n,s:+b.dataset.s||0,list:b.dataset.list?1:0};save();refresh();return}
    if(b=c('[data-out]')){const k=b.dataset.out;if(k==='size')st.size=null;else delete st.picks[k];save();refresh();return}
