@@ -1,5 +1,10 @@
 # History: Finished Work and Old Handoffs
 
+- TODAY RESTYLE (Dec 24, LIVE). Done: shop.html, dcb-orders.css v23 (Delivery Day window: filled main button, no bottom Close, 2 by 2 on phones; glass calendar like the rest of the site; no-photo rows show a cake, truck or box badge; typed calendar tags, figure icons, clearer money labels, Hide Holiday Trim). Current state: new setting noTrim; slate, not violet. Next: her look. Not checked: iPhone, Safari, signed in.
+- MESSAGES (Dec 24, LIVE): mxSnip, mxFlags (allergy, No AI), mxBody (short links in sent bubbles), composer edges, v25. Next: her look. Not checked: signed in, iPhone.
+- VENMO AND CASH APP (Dec 24, LIVE): Settings row, buttons and QR on quote.html (web) and PDFs; S.settings.venmo and cashtag; DOCVIEW_V 5. Next: she types her names; then emails and portal (second round).
+- HOME PREVIEW POLISH (Dec 24, LIVE). Done: home-next.html sample (Ruby $320 due, Still Owed $535, fondant line), home.css v14 (phone starts at the top on screens up to 980px tall). No database change. Next: her look on a laptop.
+
 - HOLDING PAGE (Dec 24, LIVE). Done: closed.html headline We're Working on a New Look, owner links built by script (not in visitors' page), Home Preview label, more space. No database change. Next: her yes or no on the Beta Update tag and preview words.
 
 - PLAN NAME PRO (Dec 24, LIVE, daily queue run). Done: the tier 3 plan says Pro wherever artists read it: pricing.html (also "3 PDF styles" on Orders, "All 6" on Pro, a Compare Plans row), index, home-next, shop.html, site.html, site-templates.html, request.html, help.json, guides.json, dcb-billing.js, invoice-templates.js PLAN_NAMES, style-lock.js; ask-piper, books-tidy, shop-domain, shop-site-domain redeployed at 846b1a9. Current state: no database change; keys, tiers, the Business PDF style, Business Settings and Business Name stay. Rule: new plan words say Pro. Next step: studio card (Studio words, custom-piece) and a Needs You card (live Stripe name, billing messages, untouched). Daily error check: the Studio N.SELI error came back once; added to its studio card.

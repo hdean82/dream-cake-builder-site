@@ -163,6 +163,7 @@ async function artistSite(host, url, request, env, next) {
   if (/^\/assets\/dollhouse\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the painted rooms of the Dollhouse template
   if (/^\/assets\/teacake\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the counter and frosting of the Teacake template
   if (path === '/assets/dcb-tilework.js') return next(); // draws the Tilework template
+  if (/^\/assets\/(tpl-boutique\.(js|css)|dcb-cake-draw\.js)$/.test(path)) return next(); // the Boutique home page
   if (/^\/assets\/whipped\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the whipped cream edges of the Whipped template
   if (/^\/assets\/patisserie\/[a-z0-9-]{2,20}\.(webp|svg)$/.test(path)) return next(); // the shopfront art of the Patisserie Window template
   if (/^\/assets\/stock\/[a-z0-9-]{3,34}\.webp$/.test(path)) return next(); // stock photos for premium templates
