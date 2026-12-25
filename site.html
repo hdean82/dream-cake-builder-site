@@ -4051,7 +4051,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  let LK=null;
  if(MZ){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
-  const got=await Promise.all([load('link','/assets/tpl-lookbook.css?v=1'),load('script','/assets/tpl-lookbook.js?v=1')]);
+  const got=await Promise.all([load('link','/assets/tpl-lookbook.css?v=2'),load('script','/assets/tpl-lookbook.js?v=2')]);
   if(got[0]&&got[1]&&window.DCBLookbook)LK=window.DCBLookbook({esc,href,WD,MK,flav,FP,fdesc:FD,revs,serv:MK?[]:serv,money,S,minD,slug,DRAFT,v:pg||NF?'':v,photos:lib?G.items||[]:items,showForm,cats,signed:p=>urls[p]})}
  let body='',bcRun=null,TWX='';
  if(NF){document.title=`Page Not Found · ${name}`;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
@@ -5234,7 +5234,7 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
  // Larger photo with Back and Next
  const lb=$('lb');
  // ONE: the photos shown on this page outside the gallery grid (template sections), so they get Previous, Next and a count too.
- let ONE=null;const pagePics=()=>{const seen=new Set(),A=[];document.querySelectorAll('#app [data-hero]').forEach(b=>{const p=b.dataset.hero;if(!p||b.disabled||seen.has(p)||!b.getClientRects().length)return;seen.add(p);const x=heroPics.find(y=>y.path===p),t=b.dataset.ht||x&&x.title||'';A.push({blur:b.dataset.hb==='1',path:p,title:t===name?'':t,cat:b.dataset.hc,note:b.dataset.hn})});return A};
+ let ONE=null;const pagePics=plates=>{const seen=new Set(),A=[];(plates?plates.querySelectorAll('[data-hero]'):document.querySelectorAll('#app [data-hero]')).forEach(b=>{const p=b.dataset.hero;if(!p||b.disabled||seen.has(p)||!b.getClientRects().length)return;seen.add(p);const x=heroPics.find(y=>y.path===p),t=b.dataset.ht||x&&x.title||'';A.push({blur:b.dataset.hb==='1',path:p,title:t===name?'':t,cat:b.dataset.hc,note:b.dataset.hn})});return A};
  async function show(i){const L=ONE||shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open],gl=lib&&!ONE,n=gl?Math.max(LB.found,L.length):L.length;if(!urls[x.path])await sign([x.path]);
   $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):ONE?esc(x.title||''):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;$('lbC').textContent=n>1?`${(open+1).toLocaleString()} of ${n.toLocaleString()}`:'';if(GX&&!lb.classList.contains('veil'))$('lbCap').innerHTML=GX.caption(x.title,x.cat||x.event);if(CX&&!lb.classList.contains('veil')&&!x.nolike)$('lbCap').innerHTML=CX.placard(x.title,x.cat||x.event,x.note);
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
@@ -5255,7 +5255,7 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
   if(e.target.id==='more'){if(lib){e.target.disabled=true;await libLoad(false);e.target.disabled=false}else{shown+=12;draw()}return}
   const z=e.target.closest('[data-i]');if(z){from=z;ONE=null;show(+z.dataset.i);return}
   const one=e.target.closest('[data-one]');if(one){from=one;showOne(one.dataset.one,'',true);return}
-  const h=e.target.closest('[data-hero]');if(h){from=h;ONE=pagePics();const i=ONE.findIndex(p=>p.path===h.dataset.hero);if(i<0){const x=heroPics.find(p=>p.path===h.dataset.hero);showOne(h.dataset.hero,x&&x.title||h.dataset.ht||'')}else show(i);return}
+  const h=e.target.closest('[data-hero]');if(h){from=h;ONE=pagePics(LK&&h.closest('.mz-look'));/* Maison's tear sheets count only the plates */const i=ONE.findIndex(p=>p.path===h.dataset.hero);if(i<0){const x=heroPics.find(p=>p.path===h.dataset.hero);showOne(h.dataset.hero,x&&x.title||h.dataset.ht||'')}else show(i);return}
   if(e.target.id==='lbO')hit(['like']);
   {const a=e.target.closest('a[data-like]');if(a){hit(['like']);const u=urls[a.dataset.like];if(u&&/^https:/.test(u)&&/\/request\.html\?/.test(a.href)&&!/[?&]img=/.test(a.href))a.href+=`&img=${encodeURIComponent(u)}`}}
   if(e.target.id==='lbP'){show(open-1);return}if(e.target.id==='lbN'){if(lib&&!ONE&&open===LB.list.length-1&&LB.list.length<LB.found){await libLoad(false)}show(open+1);return}
