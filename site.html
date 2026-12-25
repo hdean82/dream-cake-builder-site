@@ -4046,6 +4046,13 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const got=await Promise.all([load('link','/assets/tpl-noir.css?v=1'),load('script','/assets/tpl-noir.js?v=2')]);
   const on=k=>!!(form.f&&form.f[k]&&form.f[k].on);
   if(got[0]&&got[1]&&window.DCBNoir)NX=window.DCBNoir({esc,href,WD,MK,flav,FP,fdesc:FD,revs,serv:MK?[]:serv,money,S,minD,minDays:+form.minDays||0,full:fullDates,slug,DRAFT,v:pg||NF?'':v,photos:lib?G.items||[]:items,showForm,likeHref:(t,p)=>likeHref(t,p),kindOf:p=>String(p.cat||p.event||'').replace(/ cakes$/i,m=>/['’]s? cakes$/i.test(p.cat||p.event)?m:''),facts:{pay:payLines,pickAt,handoff:on('handoff'),photos:on('photos'),budget:on('budget'),orders:!hide('orders')}})}
+ // Maison's lookbook you can touch (assets/tpl-lookbook.js + .css, card 8c209c93). No artist site used Maison when it was added.
+ // If the files can't load, the earlier Maison pages show.
+ let LK=null;
+ if(MZ){
+  const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
+  const got=await Promise.all([load('link','/assets/tpl-lookbook.css?v=1'),load('script','/assets/tpl-lookbook.js?v=1')]);
+  if(got[0]&&got[1]&&window.DCBLookbook)LK=window.DCBLookbook({esc,href,WD,MK,flav,FP,fdesc:FD,revs,serv:MK?[]:serv,money,S,minD,slug,DRAFT,v:pg||NF?'':v,photos:lib?G.items||[]:items,showForm,cats,signed:p=>urls[p]})}
  let body='',bcRun=null,TWX='';
  if(NF){document.title=`Page Not Found · ${name}`;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
   body=`<section class="sec"><div class="wrap narrow"><div class="nf404"><h1>Page Not Found</h1><p class="muted">That page has moved or the link has a typo.</p><div class="nfb">${S.accepting?`<a class="btn" href="${orderHref}">${WD('Request a Cake')}</a>`:''}<a class="btn${S.accepting?' ghost':''}" href="${href()}">Home</a></div></div></div></section>`}
@@ -4710,6 +4717,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
  if(GX)GX.run();
  if(FX)FX.run();
  if(NX)NX.run();
+ if(LK)LK.run();
  if(DX)DX.run();
 if(WX)WX.run();
  // Whipped: wherever two sections of different colors meet, whipped cream in the lower one's color is piped over the seam.
@@ -5230,7 +5238,7 @@ const stockTag=()=>document.querySelectorAll('img[data-cover^="stock/"],[data-he
  async function show(i){const L=ONE||shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open],gl=lib&&!ONE,n=gl?Math.max(LB.found,L.length):L.length;if(!urls[x.path])await sign([x.path]);
   $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):ONE?esc(x.title||''):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;$('lbC').textContent=n>1?`${(open+1).toLocaleString()} of ${n.toLocaleString()}`:'';if(GX&&!lb.classList.contains('veil'))$('lbCap').innerHTML=GX.caption(x.title,x.cat||x.event);if(CX&&!lb.classList.contains('veil')&&!x.nolike)$('lbCap').innerHTML=CX.placard(x.title,x.cat||x.event,x.note);
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
-  const o=$('lbO');if(TK)o.textContent=WD('Request a Cake')+' Like This';else if(bqBuild)o.textContent=WD('Customize a Cake Like This');else if(CX)o.textContent=WD('Commission a Similar Cake');else if(DX)o.textContent=WD('Request a Similar Cake');else if(GX||FX)o.textContent=WD('Request a Cake')+' Like This';else if(NX)o.textContent='Commission Similar';o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
+  const o=$('lbO');if(TK)o.textContent=WD('Request a Cake')+' Like This';else if(bqBuild)o.textContent=WD('Customize a Cake Like This');else if(CX)o.textContent=WD('Commission a Similar Cake');else if(DX)o.textContent=WD('Request a Similar Cake');else if(GX||FX||LK)o.textContent=WD('Request a Cake')+' Like This';else if(NX)o.textContent='Commission Similar';o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
   $('lbP').hidden=$('lbN').hidden=n<2;lb.classList.add('on');$('lbX').focus()}
  if(MK)$('lbV').querySelector('b').textContent=WD('Tap to View This Cake');
  $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=(ONE||shownList())[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});

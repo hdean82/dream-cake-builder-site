@@ -1,0 +1,133 @@
+/* Maison, the lookbook you can touch (assets/tpl-lookbook.js). Everything sits in the flow: nothing here lies over words, buttons or photos. */
+html.lkb .mbar{display:none}
+html.lkb :is(.lk-run,.lk-led,.lk-mx,.lk-dr,.lk-notes,.lk-tabs,.lk-picks,.lk-page) button{font-family:var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.lkb .mz-ln{min-height:32px}
+/* the runway */
+html.lkb .lk-run{background:var(--accent);color:var(--btnink);padding:clamp(64px,8vw,130px) var(--g);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,80px);align-items:center}
+html.lkb .lk-run ul{list-style:none;margin:0;padding:0;min-width:0}
+html.lkb .lk-run ul button{display:block;max-width:100%;border:0;background:none;color:inherit;padding:.06em 0;text-align:left;font:400 clamp(44px,6.6vw,108px)/1.1 var(--hfont);letter-spacing:-.03em;overflow-wrap:anywhere;opacity:.66;transition:opacity .35s}
+html.lkb .lk-run ul button.mine{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+html.lkb .lk-run ul button[aria-pressed=true]{opacity:1;font-style:italic}
+html.lkb .lk-run :is(button,a):focus-visible{outline:2px solid var(--btnink);outline-offset:4px}
+html.lkb .lk-stage{width:100%;max-width:460px;justify-self:end;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 20px}
+html.lkb .lk-frame{position:relative;width:100%;aspect-ratio:3/4;margin-bottom:12px}
+html.lkb .lk-frame button{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;opacity:0;transition:opacity .6s;cursor:zoom-in;pointer-events:none}
+html.lkb .lk-frame button.on{opacity:1;pointer-events:auto}
+html.lkb .lk-frame img{width:100%;height:100%;object-fit:cover;display:block}
+html.lkb .lk-n{margin:0;font-size:16px}
+html.lkb .lk-view{color:inherit;font-size:17px;font-weight:500;text-decoration:none;border-bottom:1px solid currentColor;min-height:36px;display:inline-flex;align-items:center}
+/* craft notes: the photo and the oxblood card stand side by side */
+html.lkb .mz-det{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:stretch}
+html.lkb .mz-det .ph{height:auto;min-height:min(78vh,760px)}
+html.lkb .mz-det .ph img{position:absolute;inset:0}
+html.lkb .mz-det .bx{position:static;width:auto;margin:0;align-self:center;padding:clamp(40px,5vw,80px) var(--g) clamp(40px,5vw,80px) clamp(28px,4vw,64px)}
+html.lkb .lk-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0}
+html.lkb .lk-tabs button{min-width:52px;min-height:44px;border:1px solid color-mix(in srgb,var(--btnink) 45%,transparent);border-radius:0;background:none;color:var(--btnink);font-size:16px}
+html.lkb .lk-tabs button[aria-selected=true]{background:var(--btnink);color:var(--accent);border-color:var(--btnink)}
+html.lkb .lk-notes{display:grid}
+html.lkb .lk-notes p{grid-area:1/1;visibility:hidden;font-size:18px}
+html.lkb .lk-notes p.on{visibility:visible;animation:lkin .4s ease}
+/* the flavor ledger */
+html.lkb .lk-page{padding:clamp(56px,7vw,100px) var(--g) 0;max-width:980px}
+html.lkb .lk-page h2{font-size:clamp(38px,4.6vw,70px);margin:0 0 28px}
+html.lkb ul.lk-led{list-style:none;margin:0 0 34px;padding:0;border-bottom:1px solid var(--hair);text-align:left}
+html.lkb ul.lk-led>li{display:block;padding:0;border:0;border-top:1px solid var(--hair)}
+html.lkb .lk-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 18px;align-items:center;width:100%;min-height:68px;padding:12px 0;border:0;background:none;color:inherit;text-align:left}
+html.lkb .lk-row b{font:400 25px/1.2 var(--hfont);overflow-wrap:anywhere}
+html.lkb .lk-row .d{font-size:17px;line-height:1.45;color:var(--soft)}
+html.lkb .lk-row .d em{display:block;font-style:normal;color:var(--ink);font-size:15px}
+html.lkb .lk-row .more{font-size:15px;white-space:nowrap}html.lkb .lk-row .more i{font-style:normal;font-size:20px;display:inline-block;width:1em;text-align:right}
+html.lkb li.mine>.lk-row b{font-style:italic;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+html.lkb .lk-strip{padding:4px 0 20px;animation:lkin .3s ease}
+html.lkb .lk-strip[hidden],html.lkb .lk-mx[hidden]{display:none}
+html.lkb .lk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+html.lkb :is(.lk-chips button,.lk-take,.lk-nums button){min-height:46px;padding:8px 16px;border:1px solid var(--hair);border-radius:0;background:none;color:inherit;font-size:16px;line-height:1.25;text-align:left}
+html.lkb .lk-chips em{display:block;font-style:normal;font-size:15px}
+html.lkb .lk-take{border-color:currentColor;font-weight:500}
+html.lkb :is(.lk-chips button,.lk-take,.lk-nums button)[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+/* reviews trading places */
+html.lkb .mz-qu .two{align-items:stretch}
+html.lkb .mz-qu .two button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border:0;border-top:1px solid var(--hair);border-radius:0;padding:22px 0 0;background:none;color:inherit;text-align:left;font:400 17px/1.55 var(--font);cursor:pointer}
+html.lkb .mz-qu .two button .w{color:var(--soft);font-size:15.5px}
+html.lkb .mz-qu .two button .up{margin-top:auto;font-size:15px;font-weight:500;border-bottom:1px solid currentColor;padding-bottom:3px}
+html.lkb .mz-qu .in{animation:lkin .45s ease}
+/* sizes in place, guides in a drawer */
+html.lkb .plan button.plancard{font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%}
+html.lkb .lk-mx{grid-column:1/-1;min-width:0;animation:lkin .3s ease}
+html.lkb .lk-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:640px}
+html.lkb .lk-nums button{text-align:center;font:400 30px/1.1 var(--hfont);padding:12px 4px}
+html.lkb .lk-nums span{display:block;font:400 15px/1.4 var(--font)}
+html.lkb .lk-fit{min-height:1.6em;margin:14px 0}
+html.lkb .lk-mx ul{list-style:none;margin:0 0 30px;padding:0;border-bottom:1px solid var(--hair)}
+html.lkb .lk-mx li{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;padding:12px 8px;border-top:1px solid var(--hair)}
+html.lkb .lk-mx li.fit{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+html.lkb .lk-mx .stack{display:flex;flex-direction:column;align-items:center;gap:2px}
+html.lkb .lk-mx .stack i{display:block;height:9px;background:var(--accent)}
+html.lkb .lk-mx b{font:400 23px/1.2 var(--hfont);overflow-wrap:anywhere}
+html.lkb dialog.lk-dr{margin:0 0 0 auto;height:100%;max-height:100%;width:min(440px,100%);max-width:100%;box-sizing:border-box;border:0;padding:24px clamp(16px,4vw,36px);background:var(--bg);color:var(--mzi)}
+html.lkb dialog.lk-dr::backdrop{background:#1d0f12aa}
+html.lkb .lk-dr>div{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+html.lkb .lk-dr h2{font-size:34px;margin:0}
+html.lkb .lk-dr .x{min-height:44px;border:1px solid var(--hair);background:none;color:inherit;padding:0 14px;font-size:15px}
+html.lkb .lk-dr ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--hair)}
+html.lkb .lk-dr li{border-top:1px solid var(--hair)}
+html.lkb .lk-dr a{display:block;padding:18px 0;color:inherit;text-decoration:none;font:400 23px/1.25 var(--hfont)}
+/* picks above the last button */
+html.lkb .lk-picks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;max-width:100%}
+html.lkb .lk-picks:empty{display:none}
+html.lkb .lk-picks button{display:flex;align-items:center;gap:12px;min-height:44px;max-width:100%;padding:8px 18px;border:1px solid color-mix(in srgb,var(--btnink) 50%,transparent);border-radius:999px;background:none;color:var(--btnink);font-size:15.5px;text-align:left}
+html.lkb .lk-picks span{overflow-wrap:anywhere;min-width:0}html.lkb .lk-picks i{font-style:normal}
+/* the tear sheet */
+html.lkb #lb{background:var(--bg);color:var(--ink);justify-content:safe center;overflow-y:auto}
+html.lkb #lb img{max-height:62svh;border-radius:0;flex:none}
+html.lkb #lb .lbc{order:0;margin:4px 0 0;color:var(--ink);opacity:1;font:400 30px/1 var(--hfont);letter-spacing:0}
+html.lkb #lb .cap{color:var(--ink);font:400 27px/1.2 var(--hfont)}
+html.lkb #lb .cap small{opacity:1;font:400 16px/1.5 var(--font);margin-top:6px}
+html.lkb #lb .lbb{background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:0;font-size:15px}
+html.lkb #lb .nav :is(button,a){border:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);font-size:15px;min-height:46px}
+html.lkb #lb .nav a{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+html.lkb #lb .nav .lk-pin[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (min-width:861px){
+ html.lkb #lb.on{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:48px;row-gap:18px;justify-items:start;align-items:center;padding:70px 6vw 30px}
+ html.lkb #lb img{grid-column:1;grid-row:1/-1;justify-self:end;max-height:calc(100svh - 110px)}
+ html.lkb #lb .lbc{grid-column:2;grid-row:2;font-size:54px}
+ html.lkb #lb .cap{grid-column:2;grid-row:3;text-align:left}
+ html.lkb #lb .nav{grid-column:2;grid-row:4;justify-content:flex-start;align-self:start}
+}
+html.lkb .signup .wrap{flex-wrap:wrap}html.lkb .signup h2{max-width:100%}
+html.lkb .foot .fine,html.lkb .foot .fine *{font-size:15px}
+@media (max-width:860px){
+ html.lkb .lk-run{display:flex;flex-direction:column;align-items:stretch;padding:44px 16px 52px}
+ html.lkb .lk-run ul{display:flex;flex-wrap:wrap;gap:0 22px}
+ html.lkb .lk-run ul button{font-size:clamp(34px,10.5vw,56px)}
+ html.lkb .lk-stage{max-width:420px;align-self:center}
+ html.lkb .lk-frame{aspect-ratio:4/5}
+ /* phones: every caption and card gets its own room, never on a photo */
+ html.lkb .mz-look :is(.a,.e) figcaption{position:static;padding:12px 16px 4px;color:var(--ink);background:none}
+ html.lkb .mz-look :is(.a,.e) figcaption b{font-size:30px;line-height:1.1}
+ html.lkb .mz-look .a button{height:auto;aspect-ratio:4/5}html.lkb .mz-look .e button{height:auto;aspect-ratio:4/5}
+ html.lkb .mz-det{display:block}html.lkb .mz-det .ph{height:58svh;min-height:300px}html.lkb .mz-det .bx{margin:0;padding:34px 16px 44px}
+ html.lkb .lk-notes p{font-size:17px}
+ html.lkb .mz-art .t{margin:0;padding:30px 16px 0}
+ html.lkb .mz-fl{padding-bottom:0}html.lkb .mz-fl .t{margin:0;padding:36px 16px 40px;box-shadow:none;background:none;text-align:left}
+ html.lkb .lk-page{padding:44px 16px 0}
+ html.lkb .lk-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
+ html.lkb .lk-row .d{grid-column:1/-1;grid-row:2}html.lkb .lk-row .d:empty{display:none}html.lkb .lk-row .more{grid-column:2;grid-row:1}
+ html.lkb .mz-qu .two span.w{font-size:15.5px}
+ html.lkb .lk-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.lkb .lk-mx li{grid-template-columns:56px minmax(0,1fr);gap:2px 14px}html.lkb .lk-mx .stack{grid-row:1/3}html.lkb .lk-mx li>span:last-child{font-size:17px}
+}
+@keyframes lkin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.lkb *{animation:none!important;transition:none!important}}
+html.lkb .signup .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:28px}html.lkb .signup form{width:100%;max-width:720px}
+html.lkb .mz-qu .two button .t{color:var(--ink);font-size:17px}
+/* the shared small print on inner pages, at reading size */
+html.lkb :is(.fbtn small,.servrow small,.gtabs i,.gtabs small,main .muted){font-size:15px!important}
+html.lkb.pv-gallery :is(.fbtn,.fbtn small),html.lkb.pv-guides :is(.gbtn,.gtabs *,.sheet small,.sheet span){font-size:15px!important}
+html.lkb.pv-guides .sheet p{font-size:17px!important}
+@media (min-width:861px){html.lkb .lk-mx{order:9}}
+@media (max-width:860px){
+ html.lkb #lb img{max-height:max(140px,calc(100svh - 390px));min-height:0}html.lkb #lb{gap:8px}
+ html.lkb #lb .nav{width:100%;max-width:420px}html.lkb #lb .nav :is(a,button){flex:1 1 40%;justify-content:center}html.lkb #lb .nav a{order:-1;flex-basis:100%;display:flex;align-items:center}
+}
+html.lkb.pv-gallery #count,html.lkb.pv-guides .sheet :is(div,label,span,b){font-size:15px!important}
