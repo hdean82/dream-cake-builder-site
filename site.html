@@ -4060,9 +4060,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  let PX=null;
  if(HZ){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
-  const got=await Promise.all([load('link','/assets/tpl-hooray.css?v=1'),load('script','/assets/tpl-hooray.js?v=1')]);
+  const got=await Promise.all([load('link','/assets/tpl-hooray.css?v=2'),load('script','/assets/tpl-hooray.js?v=2')]);
   const on=k=>!!(form.f&&form.f[k]&&form.f[k].on),K=C.know&&typeof C.know==='object'&&!Array.isArray(C.know)?C.know:{};
-  if(got[0]&&got[1]&&window.DCBHooray)PX=window.DCBHooray({esc,href,WD,MK,flav,FP,fdesc:FD,serv:MK?[]:serv,money,S,minD,minDays:+form.minDays||0,full:fullDates,slug,DRAFT,v:pg||NF?'':v,photos:lib?G.items||[]:items,cats:lib?cats:[],lib,total:lib?G.total:items.length,showForm,hasGal,orderHref,signed:p=>urls[p],sign:ps=>sign(ps),color:HZC,know:{al:hide('k-al')?null:K.al,care:hide('k-care')?[]:K.care},facts:{pay:payLines,handoff:on('handoff'),photos:on('photos')}})}
+  if(got[0]&&got[1]&&window.DCBHooray)PX=window.DCBHooray({esc,href,WD,MK,flav,FP,fdesc:FD,serv:MK?[]:serv,money,S,minD,minDays:+form.minDays||0,full:fullDates,slug,DRAFT,v:pg||NF?'':v,photos:lib?G.items||[]:items,cats:lib?cats:[],lib,total:lib?G.total:items.length,showForm,hasGal,orderHref,signed:p=>urls[p],sign:ps=>sign(ps),color:HZC,more:c=>rpc('shop_gallery_page',{p_slug:slug,p_cat:c,p_q:'',p_offset:0,p_limit:12}),know:{al:hide('k-al')?null:K.al,care:hide('k-care')?[]:K.care},facts:{pay:payLines,handoff:on('handoff'),photos:on('photos')}})}
  let body='',bcRun=null,TWX='';
  if(NF){document.title=`Page Not Found · ${name}`;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
   body=`<section class="sec"><div class="wrap narrow"><div class="nf404"><h1>Page Not Found</h1><p class="muted">That page has moved or the link has a typo.</p><div class="nfb">${S.accepting?`<a class="btn" href="${orderHref}">${WD('Request a Cake')}</a>`:''}<a class="btn${S.accepting?' ghost':''}" href="${href()}">Home</a></div></div></div></section>`}

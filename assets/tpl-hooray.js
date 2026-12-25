@@ -2,7 +2,7 @@
    fillings, story tabs, candle steps, a guest count and an event date that travel to the order form. site.html draws the page as before, then this recuts
    it using only the artist's own words and data plus plain labels. Everything sits in the flow. Without this file the earlier pages show. */
 window.DCBHooray=function(x){
- const {esc,href,WD,MK,flav,FP,fdesc,serv,money,S,minD,minDays,full,slug,DRAFT,v,photos,cats,lib,total,showForm,hasGal,signed,sign,facts,know,color}=x,MAX=240;
+ const {esc,href,WD,MK,flav,FP,fdesc,serv,money,S,minD,minDays,full,slug,DRAFT,v,photos,cats,lib,total,showForm,hasGal,signed,sign,facts,know,color,more}=x,MAX=240;
  const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
  const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
  const pathOf=p=>p.path||p.thumb,all=photos.filter(p=>!p.blur),kindOf=p=>String(p.cat||p.event||'').trim();
@@ -16,7 +16,7 @@ window.DCBHooray=function(x){
  const cakeG=MK?null:flav.find(g=>g.items.length&&/^(cakes?)?[\s:·-]*flavou?rs?$|^cakes?$/i.test(String(g.t).trim())&&!NOT.test(g.t))||flav.find(g=>g.items.length&&/cake|flavou?r|sponge/i.test(g.t)&&!NOT.test(g.t));
  const fillG=cakeG&&flav.find(g=>g!==cakeG&&g.items.length&&/fill/i.test(g.t));
  const FL=cakeG?cakeG.items.map(String):[],FI=fillG?fillG.items.map(String):[];
- const extra=(g,n)=>{const p=FP&&g&&g.p&&typeof g.p==='object'?+g.p[n]||0:0;return p>0?`+${money(p)} extra${g.u==='tier'?' per tier':g.u==='dozen'?' per dozen':''}`:''};
+ const extra=(g,n)=>{const p=FP&&g&&g.p&&typeof g.p==='object'?+g.p[n]||0:0;return p>0?`+${money(p)} Extra${g.u==='tier'?' per Tier':g.u==='dozen'?' per Dozen':''}`:''};
  const KN=cats.map(c=>String(c.name));
  const GUESTS=[['10–15',15],['20–30',30],['40–50',50],['60+',60]];
 
@@ -69,7 +69,7 @@ window.DCBHooray=function(x){
   const K=(lib?cats.map(c=>({name:c.name,n:+c.n||0})):[...new Set(all.map(kindOf).filter(Boolean))].map(n=>({name:n,n:all.filter(p=>kindOf(p)===n).length}))).slice(0,6);
   const slice=p=>/\b(slice|sliced|inside)\b/i.test(p.title||''),front=$1('.hz-hero button[data-hp-cake]'),hp=$1('.hz-hp button');
   const main=hp&&(hp.dataset.hpCake||hp.dataset.hero);let kind='';
-  const wall=el('<div class="hp-bento"></div>'),say=el('<p class="hz-sr mz-sr" role="status"></p>');
+  const fetched=new Set(),wall=el('<div class="hp-bento"></div>'),say=el('<p class="hz-sr mz-sr" role="status"></p>');
   const draw=()=>{const list=(kind?all.filter(p=>kindOf(p)===kind):all.filter(p=>pathOf(p)!==main&&!slice(p))).slice(0,6);
    const P=(list.length?list:kind?[]:all.slice(0,6)).map(p=>{const t=p.title||'',path=pathOf(p);return `<figure class="hp-ph"><button type="button" data-hero="${esc(path)}" data-ht="${esc(t)}" data-hc="${esc(kindOf(p))}" aria-label="View ${esc(t||WD('cake'))} larger">${img(path,(t||WD('Cake')))}</button>${t?`<figcaption>${esc(t)}</figcaption>`:''}</figure>`});
    const C=K.length>1?K.map((c,i)=>`<button type="button" class="hp-cat s${i%3}" data-k="${i}" aria-pressed="${kind===c.name}"><b>${esc(c.name)}</b><span>${kind===c.name?'Show All ✕':`${c.n.toLocaleString()} ${c.n===1?'Photo':'Photos'}`}</span></button>`):[];
@@ -78,7 +78,11 @@ window.DCBHooray=function(x){
    if(hasGal)out.push(`<a class="hp-all" href="${esc(href(kind?{v:'gallery',cat:kind}:{v:'gallery'}))}"><b>See All${n?` ${n.toLocaleString()}`:''}</b><span>${kind?esc(kind):'The Whole Gallery'} →</span></a>`);
    wall.innerHTML=out.join('');const a=$1('.hp-all',wall),len=out.length-1;
    if(a){a.style.setProperty('--r4',4-len%4);a.style.setProperty('--r2',2-len%2)}};
-  wall.addEventListener('click',e=>{const b=e.target.closest('.hp-cat');if(!b)return;const n=K[+b.dataset.k].name;kind=kind===n?'':n;draw();fillIn(wall);say.textContent=kind?`Showing ${kind}`:'Showing all';$1(`[data-k="${b.dataset.k}"]`,wall).focus({preventScroll:true})});
+  wall.addEventListener('click',e=>{const b=e.target.closest('.hp-cat');if(!b)return;const n=K[+b.dataset.k].name;kind=kind===n?'':n;const k=kind,i=b.dataset.k,c=K[+i],show=()=>{draw();fillIn(wall);say.textContent=kind?`Showing ${kind}`:'Showing all';$1(`[data-k="${i}"]`,wall).focus({preventScroll:true})};
+   // A big gallery hands the page only its newest photos, so a kind with few of them here asks for its own.
+   const have=all.filter(p=>kindOf(p)===k).length;
+   if(k&&lib&&total>photos.length&&have<Math.min(6,c.n)&&!fetched.has(k)){fetched.add(k);say.textContent=`Loading ${k}`;more(k).then(r=>{if(!r||!r.items)fetched.delete(k);else r.items.forEach(p=>{if(!p.blur&&!all.some(q=>pathOf(q)===pathOf(p)))all.push(p)});if(kind===k)show()});if(!have)return}
+   show()});
   draw();$1('.hz-wall',sec).replaceWith(wall);sec.append(say)};
 
  /* ---- pop-a-flavor: a circle opens its fillings and makes the party combo ---- */
@@ -104,7 +108,7 @@ window.DCBHooray=function(x){
  const story=()=>{const home=$1('.hz-me .t'),page=v==='about'&&$1('#app .about'),box=home||page;if(!box)return;
   const ph=facts.photos?'You can add photos of ideas you like to the order form.':'';
   const custom=[minDays?`Orders need at least ${minDays} ${minDays===1?'day’s':'days’'} notice.`:'',...facts.pay,facts.handoff?'Choose pickup or delivery on the order form.':'',ph].filter(Boolean);
-  const good=[...(know.al&&String(know.al.body||'').trim()?[String(know.al.body).trim()]:[]),...(Array.isArray(know.care)?know.care:[]).filter(c=>c&&(c.n||c.r)).map(c=>[c.n,c.r].filter(Boolean).join(': '))].slice(0,6);
+  const good=[...(know.al&&String(know.al.body||'').trim()?[String(know.al.body).trim()]:[]),...(Array.isArray(know.care)?know.care:[]).filter(c=>c&&(c.n||c.b)).map(c=>[c.n,c.b].filter(Boolean).join(': '))].slice(0,6);
   const T=[['The Story',null],custom.length&&S.accepting?['Custom Orders',custom]:0,good.length?['Good to Know',good]:0].filter(Boolean);if(T.length<2)return;
   const story=el('<div class="hp-pan" id="hpP0" role="tabpanel" aria-labelledby="hpT0"></div>');
   if(home)$$(':scope>p,:scope>.hz-ln',box).forEach(n=>story.append(n));else{while(box.firstChild)story.append(box.firstChild)}
