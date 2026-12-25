@@ -4411,7 +4411,7 @@ function socFeed(k,u){u=String(u||"").trim();let m;
     if(b.k==='steps'&&its.length)HS[b.id]=`<section class="mz-ord"><div><h2>${t||'How to Order'}</h2>${tx}</div><div><ol>${its.slice(0,6).map(x=>`<li><b>${esc(x.n||'')}</b>${x.r?`<span>${esc(x.r)}</span>`:''}</li>`).join('')}</ol>${goBtn(b,WD('Request a Cake'))}</div></section>`})}
   // Boutique's home page is its own build (assets/tpl-boutique.js + .css, Dec 25). Live Boutique websites from before the rebuild keep the page
   // they had (no artist's page changes on its own); ?tpl=boutique shows them the new one. If the files can't load, the shared page shows.
-  const BQKEEP=['cakes-fi47j','sprinklemesilly'];
+  const BQKEEP=['cakes-fi47j'];
   let BQH=null;
   if(style==='boutique'&&(TPLQ||!BQKEEP.includes(slug))){
    const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
