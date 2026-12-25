@@ -707,7 +707,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     globe: S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>'),
   };
   const RULES = [
-    [/site-templates|^demo$/, 'globe'], [/calculator/, 'coin'], [/deposit-policy/, 'doc'], [/#piper/, 'chat'], [/^help$/, 'help'], [/find-orders/, 'cake'], [/^story$/, 'star'],
+    [/^demo$/, 'globe'], [/calculator/, 'coin'], [/deposit-policy/, 'doc'], [/#piper/, 'chat'], [/^help$/, 'help'], [/find-orders/, 'cake'], [/^story$/, 'star'],
     [/#today\b/, 'sun'], [/#new-order/, 'plus'], [/#orders|^orders$/i, 'list'], [/#calendar|calendar/i, 'cal'], [/#customers/, 'user'],
     [/#requests|requests?$/i, 'inbox'], [/#messages/, 'chat'], [/#reqform|order form/i, 'form'], [/studio\.html|^studio$/i, 'cube'],
     [/#website/, 'globe'], [/portfolio/i, 'pic'], [/#bake|#kitchen/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
@@ -723,7 +723,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     return a.closest('.dcb-privm') ? IC.lock : IC.doc;
   };
   // Signed-out menus get the same sections as the app.
-  const GROUPS = [['Explore', /^(index(\.html)?)?$|everything|how-it-works|#piper|studio|pricing|site-templates|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
+  const GROUPS = [['Explore', /^(index(\.html)?)?$|everything|how-it-works|#piper|studio|pricing|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
   // Every public page, so the menu is the same on every page (owner, Dec 14: the menu didn't list all the pages). Pages a page already lists keep its own wording.
   const PUBLIC = [['index.html', 'Home'], ['index.html#everything', 'Everything It Does'], ['index.html#how-it-works', 'How It Works'], ['studio.html', 'Studio'], ['pricing.html', 'Pricing'], ['site-templates.html', 'Website Templates'],
     ['cake-pricing-calculator.html', 'Cake Pricing Calculator'], ['cake-deposit-policy.html', 'Cake Deposit Policies'],

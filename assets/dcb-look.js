@@ -2,7 +2,7 @@
    Never list the Studio or a page an artist's customers see. Notes: tools/notes/new-look.md */
 (function () {
   var LIVE = true, V = '9';
-  var PAGES = ['pricing', 'site-templates', 'cake-pricing-calculator', 'help', 'contact', 'beta',
+  var PAGES = ['pricing', 'cake-pricing-calculator', 'help', 'contact', 'beta',
     'story', 'community', 'account', 'status', 'privacy', 'terms', 'cake-deposit-policy', '404', 'sms-consent', 'leave-list', 'beta-board'];
   var page = location.pathname.replace(/\.html$/, '').replace(/\/$/, '').slice(1), ask = (/[?&]look=(violet|old)\b/.exec(location.search) || [])[1], on = LIVE;
   var me = document.currentScript; if (me && me.dataset.page) page = me.dataset.page; // 404.html answers at any address

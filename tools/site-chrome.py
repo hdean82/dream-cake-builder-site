@@ -9,19 +9,18 @@ Customer pages (quote, request, portal, review, links, voucher, find-orders, sit
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ['index', 'pricing', 'site-templates', 'help', 'contact', 'community', 'story', 'beta', 'beta-board', 'account',
+PAGES = ['index', 'pricing', 'help', 'contact', 'community', 'story', 'beta', 'beta-board', 'account',
          'status', 'privacy', 'terms', 'cake-pricing-calculator', 'cake-deposit-policy', '404', 'coming-soon', 'leave-list', 'sms-consent', 'new-look']
 
 MENU_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
 
 # The Studio is left out everywhere until the owner relaunches it (Dec 23): put ('/studio', 'Studio') back in NAV, GROUPS and FOOT_LINKS then.
 # Top bar on computers: short words only (it must fit from 1020px, with Ask Piper and the bell beside it).
-NAV = [('/site-templates', 'Templates'), ('/pricing', 'Pricing'), ('/cake-pricing-calculator', 'Calculator'), ('/help', 'Help')]
+NAV = [('/pricing', 'Pricing'), ('/cake-pricing-calculator', 'Calculator'), ('/help', 'Help')]
 
 # Phone menu: four short groups. data-k holds extra search words so the menu search finds more than the names.
 GROUPS = [
     ('Explore', [('/', 'Home', ''), ('/#how-it-works', 'How It Works', 'steps approve'), 
-                 ('/site-templates', 'Website Templates', 'site page'),
                  ('/demo', 'Demo Website', 'example sample site'), ('/pricing', 'Pricing', 'plans cost price month')]),
     ('Free Tools', [('/cake-pricing-calculator', 'Cake Pricing Calculator', 'price tiered servings'),
                     ('/cake-deposit-policy', 'Cake Deposit Policies', 'deposit refund cancel policy')]),
@@ -31,7 +30,7 @@ GROUPS = [
                         ('/find-orders', 'Find a Cake I Ordered', 'customer my order'), ('/account', 'Sign In', 'account log in password')]),
 ]
 
-FOOT_LINKS = [('/site-templates', 'Templates', ''), ('/demo', 'Demo Website', ''), ('/pricing', 'Pricing', ' data-hide-in'),
+FOOT_LINKS = [('/demo', 'Demo Website', ''), ('/pricing', 'Pricing', ' data-hide-in'),
               ('/cake-pricing-calculator', 'Calculator', ''), ('/help', 'Help', ''), ('/help#guides', 'Guides', ''), ('/contact', 'Contact', ''),
               ('/free-trial', 'Start Free Trial', ' data-trial'), ('/status', 'Status', ''), ('/privacy', 'Privacy', ''), ('/terms', 'Terms', '')]
 SOCIAL = [('https://www.instagram.com/dreamcakebuilder/', 'Instagram'), ('https://www.facebook.com/Dreamcakebuilder', 'Facebook'),

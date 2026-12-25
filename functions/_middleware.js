@@ -162,17 +162,7 @@ async function artistSite(host, url, request, env, next) {
   if (/^\/assets\/classic\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the frames, floor and plain cakes of the Classic template
   if (/^\/assets\/dollhouse\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the painted rooms of the Dollhouse template
   if (/^\/assets\/teacake\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the counter and frosting of the Teacake template
-  if (path === '/assets/dcb-tilework.js') return next(); // draws the Tilework template
   if (/^\/assets\/(tpl-boutique\.(js|css)|dcb-cake-draw\.js)$/.test(path)) return next(); // the Boutique home page
-  if (/^\/assets\/tpl-dollhouse\.(js|css)$/.test(path)) return next(); // the Dollhouse template's rooms you can touch
-  if (/^\/assets\/tpl-binder\.(js|css)$/.test(path)) return next(); // the Teacake template's binder pieces
-  if (/^\/assets\/tpl-exhibit\.(js|css)$/.test(path)) return next(); // the Classic template's exhibition
-  if (/^\/assets\/tpl-whipped\.(js|css)$/.test(path)) return next(); // the Whipped template's parts you can touch
-  if (/^\/assets\/tpl-farmhouse\.(js|css)$/.test(path)) return next(); // the Farmhouse template's parts you can touch
-  if (/^\/assets\/tpl-painted\.(js|css)$/.test(path)) return next(); // the Painted Garden template's parts you can touch
-  if (/^\/assets\/tpl-noir\.(js|css)$/.test(path)) return next(); // the Noir Bakehouse template's parts you can touch
-  if (/^\/assets\/tpl-lookbook\.(js|css)$/.test(path)) return next(); // the Maison template's lookbook
-  if (/^\/assets\/tpl-hooray\.(js|css)$/.test(path)) return next(); // the Hooray template's parts you can touch
   if (/^\/assets\/whipped\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the whipped cream edges of the Whipped template
   if (/^\/assets\/patisserie\/[a-z0-9-]{2,20}\.(webp|svg)$/.test(path)) return next(); // the shopfront art of the Patisserie Window template
   if (/^\/assets\/stock\/[a-z0-9-]{3,34}\.webp$/.test(path)) return next(); // stock photos for premium templates
