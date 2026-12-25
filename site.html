@@ -4021,7 +4021,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  let WX=null;
  if(WH){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
-  const got=await Promise.all([load('link','/assets/tpl-whipped.css?v=1'),load('script','/assets/tpl-whipped.js?v=2')]);
+  const got=await Promise.all([load('link','/assets/tpl-whipped.css?v=2'),load('script','/assets/tpl-whipped.js?v=2')]);
   if(got[0]&&got[1]&&window.DCBWhipped)WX=window.DCBWhipped({esc,linkTx,money,href,WD,MK,C,flav,FP,fdesc:FD,revs,faq,menu,cats,plist,sl,S,showForm,showContact,minD,minDays:+form.minDays||0,todayS,dayState,slug,DRAFT,reqUrl,v:pg||NF?'':v,waitlist:!(form.f&&form.f.date&&form.f.date.on===false)})}
  let body='',bcRun=null,TWX='';
  if(NF){document.title=`Page Not Found · ${name}`;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}

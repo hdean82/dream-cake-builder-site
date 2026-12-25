@@ -10,7 +10,7 @@ html.wh.whx .wx-dot{position:absolute;width:44px;height:44px;padding:0;border:0;
 html.wh.whx .wx-dot span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fffdfbee;color:#5c0e2a;font:600 23px/1 var(--font);box-shadow:0 2px 8px #0005;animation:wxp 2.4s ease-out infinite}
 html.wh.whx .wx-dot[aria-expanded=true] span{background:#f1d08f;rotate:45deg;animation:none}
 @keyframes wxp{0%{box-shadow:0 2px 8px #0005,0 0 0 0 #fff9}70%,100%{box-shadow:0 2px 8px #0005,0 0 0 12px #fff0}}
-html.wh.whx .wx-dot.d0{left:18%;top:62%}html.wh.whx .wx-dot.d1{left:70%;top:58%}html.wh.whx .wx-dot.d2{left:46%;top:72%}
+html.wh.whx .wx-dot.d0{left:14%;top:57%}html.wh.whx .wx-dot.d1{left:70%;top:54%}html.wh.whx .wx-dot.d2{left:42%;top:49%}
 html.wh.whx .wx-tip{position:absolute;box-sizing:border-box;width:min(270px,calc(100% - 24px));background:#fffdfb;color:#3a1022;border:2px solid #c99a4d;border-radius:14px;padding:12px 16px;box-shadow:0 14px 30px #0006;pointer-events:auto;text-align:left}
 html.wh.whx .wx-tip b{display:block;font:400 21px/1.2 var(--hfont)}html.wh.whx .wx-tip span{display:block;font-size:17px;line-height:1.4;margin-top:4px}
 /* pick a card */
