@@ -137,7 +137,7 @@
 <main class="cm" id="app"><p class="empty">Loading the community…</p></main>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast" role="status"></div>
-<aside class="palrow" style="display:none"><img class="pal piperslim" src="/assets/friends/piper.svg?v=2" alt="Piper, a pink piping bag" width="267" height="390"><div><b>A Question About the App?</b><p>Piper, our AI helper, answers how-to questions any time, day or night.</p></div><button type="button" class="btn" data-askp>Ask Piper</button></aside>
+<aside class="palrow" style="display:none"><img class="pal piperslim" src="/assets/friends/piper.svg?v=4" alt="Piper, a pink piping bag" width="267" height="390"><div><b>A Question About the App?</b><p>Piper, our AI helper, answers how-to questions any time, day or night.</p></div><button type="button" class="btn" data-askp>Ask Piper</button></aside>
 <footer class="site-foot" data-mkt>
  <div class="foot-in">
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
@@ -148,7 +148,7 @@
 </footer>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-appnav.js?v=8" data-active="community"></script>
-<script src="assets/dcb-site.js?v=m199" defer></script>
+<script src="assets/dcb-site.js?v=m203" defer></script>
 <script src="assets/dcb-canva.js?v=5" defer></script>
 <script>
 (()=>{
@@ -191,7 +191,7 @@ const FB=()=>'';
 // Site admins can speak as themselves, the team, or one of the mascots. The name always says Dream Cake Builder, so nobody mistakes a mascot for an artist.
 const VOICES=[['','Me'],['team','Dream Cake Builder Team'],['piper','Piper'],['dot','Dot'],['penny','Penny'],['rosie','Rosie']];
 const voiceSel=(id,cur)=>ST.admin?`<label class="vsel">Post As <select id="${id}">${VOICES.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
-const face=v=>v==='team'?'<img class="vface" src="lilac/assets/favicon.svg" alt="">':v?`<img class="vface" src="assets/friends/${v}.svg?v=2" alt="">`:'';
+const face=v=>v==='team'?'<img class="vface" src="lilac/assets/favicon.svg" alt="">':v?`<img class="vface" src="assets/friends/${v}.svg?v=4" alt="">`:'';
 const who=x=>x.sim?String(x.author).replace(/ \(Simulated\)$/,''):x.author;
 const SIMB='<span class="badge simb" title="Written by the Dream Cake Builder test panel, not a real artist">Simulated</span>';
 const badges=p=>FB(p.founding)+(p.sim?' '+SIMB:'')+(p.status==='pending'?' <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' <span class="badge hid">Hidden</span>':'')+(STUDIO&&p.has_design?' <span class="badge sd">Studio Design</span>':'');
