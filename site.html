@@ -3989,10 +3989,10 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  // Boutique is its own build (assets/tpl-boutique.js + .css, Dec 25): the home page and every inner page. Live Boutique websites from before the
  // rebuild keep what they had (no artist's site changes on its own); ?tpl=boutique shows them the new one. If the files can't load, the shared pages show.
  const BQKEEP=['cakes-fi47j'];
- let bqBuild=null;
+ let bqBuild=null,bqBrief='';
  if(style==='boutique'&&(TPLQ||!BQKEEP.includes(slug))){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=9'),load('script','/assets/tpl-boutique.js?v=9'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
+  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=10'),load('script','/assets/tpl-boutique.js?v=10'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
    bqBuild=more=>window.DCBBoutique.build(Object.assign({esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
  // Classic is the Curated Cake Exhibition (assets/tpl-exhibit.js + .css, Dec 25). No published website used Classic when it changed, so nobody keeps the
@@ -4494,13 +4494,17 @@ function socFeed(k,u){u=String(u||"").trim();let m;
   if(bqBuild){
    const out=bqBuild({BL,goBtn,teaseFlav});
    ['gallery','plan','about','flavors','reviews'].forEach(k=>{if(HS[k]&&out[k])HS[k]=out[k]});Object.entries(out.steps).forEach(([k,h])=>{if(HS[k])HS[k]=h});
+   // Boutique ends one way: the follow bar stands in for feed boxes that stay blank, then How Much Cake runs straight into the cake brief
+   BL.filter(b=>b.k==='social'&&HS[b.id]).forEach(b=>{if(!(Array.isArray(b.posts)&&b.posts.some(socPost)))HS[b.id]=SOC.length?`<section class="sec bq-s bq-follow" data-ek="${esc(b.id)}"><div class="bq-in"><h2>${esc(b.t||'Follow Along')}</h2><ul class="soc sbtns">${socHtml()}</ul></div></section>`:''});
+   if(out.brief&&HS.plan){ORD.splice(ORD.indexOf('plan'),1);ORD.push('plan')}
+   bqBrief=out.brief||'';
    // the welcome styles that play a video or fill the screen keep their own welcome
    if(!['full','fullscreen','slide','video','text'].includes(heroMode))BQH=out.hero}
   ['gallery','plan','about','flavors','reviews','faq'].forEach(k=>{if(HS[k])HS[k]=shdSet(k,HS[k])});
   body=`<section class="hero"><div class="wrap"><div class="txt">${C.tagline&&style!=='boutique'?`<p class="eyebrow">${esc(C.tagline)}</p>`:style==='boutique'?WD('<p class="eyebrow">Custom Cakes & Sweet Treats</p>'):''}${LOGO&&C.logoHero?`<img class="herologo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':`<p class="muted">${esc(String(form.pauseMsg||'').trim()||WD('Online cake requests are closed right now.'))}${showContact&&!String(form.pauseMsg||'').trim()?` You can still <a href="${href({v:'info'})}">get in touch</a>.`:''}</p>`}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
 ${preOn?`<section class="sec band preband"><div class="wrap"><div class="head"><div><p class="eyebrow">Pre-Order Now · Order by ${new Date(PREC.by+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</p><h2>${esc(PREC.t)}</h2>${PREC.note?`<p class="muted">${esc(PREC.note)}</p>`:''}</div><a class="link" href="${href({v:'preorder'})}">${preLeft!=null&&preLeft<=10&&preLeft>0?`Only ${preLeft} Left`:'See the Pre-Order'}</a></div><div class="menu">${preItems.slice(0,3).map(preCard).join('')}</div></div></section>`:''}
 ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
-  ${ctaBand}`;
+  ${bqBrief||ctaBand}`;
   if(BQH)body=body.replace(/^<section class="hero">[\s\S]*?<\/section>/,()=>BQH);
   if(TW)TWX=(preOn?`<section class="tw-x g-f x-pre"><h2 class="tw-h">${esc(PREC.t||'Pre-Orders')}</h2>${PREC.note?`<p>${esc(PREC.note)}</p>`:''}<p>Order by ${esc(new Date(PREC.by+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}.</p><a class="tw-b" href="${href({v:'preorder'})}"><span>See the Pre-Order Menu</span></a></section>`:'')+BL.map(b=>BH(b)).join('');
   if(NB){const tg=String(C.tagline||'').trim(),HL=tg&&tg.length<=44&&!/[·|•]/.test(tg)?tg:name,A=(lib?G.items||[]:items).filter(x=>!x.blur),hp=heroImg||(A[0]||{}).path||'',eA=A.filter(x=>x.path!==hp),ep=(eA[3]||eA[eA.length-1]||{}).path||hp,intro=String(C.intro||'').trim(),pi=(p)=>stockUrl(p)?`<div class="still"><img data-cover="${esc(p)}" alt="" style="visibility:hidden"></div>`:`<button type="button" data-hero="${esc(p)}" data-ht="${esc(name)}" aria-label="View the main photo larger"><img data-cover="${esc(p)}" alt="${WD('Cake by')} ${esc(name)}" style="visibility:hidden"></button>`;
