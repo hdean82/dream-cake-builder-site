@@ -47,7 +47,7 @@ window.DCBExhibit=function(x){
 
  // Steps open for a tip and the timing. Timing lines only come from the artist's own settings.
  const stepInfo=s=>{const t=(s.n+' '+s.r).toLowerCase(),nd=Math.trunc(+form.minDays||0),n=up(s.n).toLowerCase(),is=re=>re.test(n),care=(C.know&&Array.isArray(C.know.care)?C.know.care:[]).filter(c=>c&&up(c.b)).slice(0,2);
-  const kind=is(/pick|pickup|deliver|celebrat|enjoy|collect/)?'get':is(/book|deposit|pay|reserve|secure|hold/)?'book':is(/quote|price|estimate|review|approve/)?'quote':is(/idea|request|send|tell|form|order|ask|reach|contact|choose|pick/)?'ask':
+  const kind=is(/pick ?up|deliver|celebrat|enjoy|collect/)?'get':is(/book|deposit|pay|reserve|secure|hold/)?'book':is(/quote|price|estimate|review|approve/)?'quote':is(/idea|request|send|tell|form|order|ask|reach|contact|choose|pick/)?'ask':
    /pick ?up|deliver/.test(t)?'get':/deposit/.test(t)?'book':/quote/.test(t)?'quote':'';
   if(kind==='ask')return{tip:'Have your date, guest count and a picture or two ready.',time:nd>0?`This bakery asks for ${nd} day${nd===1?'':'s'} of notice.`:''};
   if(kind==='quote')return{tip:'Check the date, size and flavors before you say yes, and mention any allergy.',time:''};
@@ -99,7 +99,7 @@ window.DCBExhibit=function(x){
    sec.querySelectorAll('[data-cx-f]').forEach(b=>{const on=!!hit&&hit.test(b.dataset.cxF.toLowerCase())&&!/^(no |none)/i.test(b.dataset.cxF);b.classList.toggle('rec',on);b.querySelector('.cx-rec').hidden=!on;if(on)rec.push(b.dataset.cxF)});
    const none=/^(no |none)/i.test(f),combo=c+(/cake/i.test(c)?'':' cake')+(f?none?', '+f.toLowerCase():' with '+f+(/filling/i.test(f)?'':' filling'):'');
    sec.querySelector('.cx-combo').textContent=combo;
-   sec.querySelector('.cx-say').innerHTML=[c,f].map(n=>n&&FD[n]?`<p><b>${esc(n)}:</b> ${esc(FD[n])}</p>`:'').join('')+(rec.length?`<p>Classic pairings for ${esc(c)}: ${rec.map(esc).join(', ')}. Pick any filling you like.</p>`:'');
+   sec.querySelector('.cx-say').innerHTML=[c,f].map(n=>n&&FD[n]?`<p><b>${esc(n)}:</b> ${esc(FD[n])}</p>`:'').join('')+(rec.length?`<p>Classic pairings for ${esc(c)}: ${rec.map(esc).join(', ')}.</p>`:'');
    const a=sec.querySelector('.cx-go');if(a){a.textContent=f?'Request This Pairing':'Request This Flavor';let t=combo;if(t.length>80)t=t.replace(/ filling$/,'');a.href=orderUrl({slice:t.slice(0,80)})}};
   taste();
 
