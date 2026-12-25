@@ -29,6 +29,8 @@
 .way:hover{border-color:#e2b4ca;background:#fffafb}
 .way .wi{width:38px;height:38px;border-radius:10px;background:var(--rose-soft);color:var(--rose-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .way .wi svg{width:20px;height:20px}
+.way:has(.copy){display:grid;grid-template-columns:38px minmax(0,1fr);row-gap:8px}.way .copy{grid-column:2;justify-self:start;margin:0!important}
+.way [data-mail]{display:block;overflow-wrap:normal;word-break:keep-all;font-size:clamp(.82rem,4vw,.95rem)}
 .way b{display:block}
 .way span{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
 .copy{margin-left:auto}
@@ -62,7 +64,7 @@
 </style>
 <script src="/assets/dcb-look.js?v=12"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/pearl-glass.css?v=3">
+<link rel="stylesheet" href="/assets/pearl-glass.css?v=4">
 <script src="/assets/pearl-glass.js?v=1" defer></script>
 </head>
 <body>
@@ -109,7 +111,7 @@
   <aside class="card c-side">
    <h2>Other ways to reach us</h2>
    <div class="ways">
-    <a class="way" href="mailto:support@dreamcakebuilder.com?subject=Dream%20Cake%20Builder%20support"><span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Email Support</b><span>support@<wbr>dreamcakebuilder.com</span></span><button type="button" class="btn sm copy" data-copy="support@dreamcakebuilder.com">Copy</button></a>
+    <a class="way" href="mailto:support@dreamcakebuilder.com?subject=Dream%20Cake%20Builder%20support"><span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Email Support</b><span data-mail>support@<wbr>dreamcakebuilder.com</span></span><button type="button" class="btn sm copy" data-copy="support@dreamcakebuilder.com">Copy</button></a>
         <a class="way" href="tel:+19016545912"><span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></span><span><b>Call Us</b><span>(901) 654-5912</span></span></a>
     <a class="way" href="sms:+19016545912"><span class="wi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></svg></span><span><b>Text Us</b><span>(901) 654-5912</span></span></a>
 <a class="way beta" href="beta"><span class="wi"><img src="lilac/assets/favicon.svg" alt="" width="26" height="26"></span><span><b>Start Free Trial</b><span>Cake artist? Try everything, no card needed</span></span></a>
@@ -151,7 +153,7 @@
 </script>
 <script src="assets/dcb-guard.js?v=3" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfContact');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'contact')});</script>
-<script src="assets/dcb-site.js?v=m203" defer></script>
+<script src="assets/dcb-site.js?v=m204" defer></script>
 <script>
 {
  document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const out=document.getElementById('copied');

@@ -41,7 +41,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <link rel="stylesheet" href="assets/dcb-candy.css?v=3">
 <script src="/assets/dcb-look.js?v=12"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/pearl-glass.css?v=3">
+<link rel="stylesheet" href="/assets/pearl-glass.css?v=4">
 <script src="/assets/pearl-glass.js?v=1" defer></script>
 </head>
 <body>
@@ -78,7 +78,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=19" defer></script>
-<script src="assets/dcb-site.js?v=m203" defer></script>
+<script src="assets/dcb-site.js?v=m204" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -156,7 +156,7 @@ function emailCodeScreen(email){
  <button class="btn primary wide" type="submit">Sign In</button><p id="amsg" class="msg" role="status" aria-live="polite" hidden></p></form>
  <div class="alt"><button class="linkbtn" type="button" id="ecResend">Send a New Code</button><button class="linkbtn" data-mode="password">Sign In With a Password</button></div>
  <p class="note" style="margin-top:12px;font-size:12.5px;color:var(--muted)">Don't see it? Check your junk or spam folder. The code works once and expires soon.</p>`;
- const i=$('e-code');i.focus();
+ const i=$('e-code');i.focus({preventScroll:true});
  $('ecf').addEventListener('submit',async ev=>{ev.preventDefault();const t=i.value.replace(/\D/g,'');if(t.length<6){say('Type the code from the email.');return}const btn=ev.target.querySelector('button');btn.disabled=true;say('');try{await A.verifyCode(email,t);await draw()}catch(err){say(err.message)}finally{btn.disabled=false}});
  $('ecResend').addEventListener('click',async ev=>{ev.target.disabled=true;try{await A.sendCode(email);say('A new code is on its way.',true)}catch(err){say(err.message)}finally{setTimeout(()=>{ev.target.disabled=false},20000)}});
 }
@@ -169,7 +169,7 @@ function codeScreen(fac){
  <div class="alt">${sms?'<button class="linkbtn" type="button" id="mfResend">Send a New Code</button>':''}<button class="linkbtn" data-out>Sign out</button></div>`;
  const sendText=async()=>{try{cid=await A.mfaSendCode(fid);say('Code sent.',true)}catch(err){say(err.message)}};
  if(sms){sendText();const rb=$('mfResend');rb.addEventListener('click',()=>{rb.disabled=true;sendText();setTimeout(()=>{rb.disabled=false},30000)})}
- const i=$('m-code');i.focus();i.addEventListener('input',()=>{if(i.value.replace(/\D/g,'').length===6)$('mf').requestSubmit()});
+ const i=$('m-code');i.focus({preventScroll:true});i.addEventListener('input',()=>{if(i.value.replace(/\D/g,'').length===6)$('mf').requestSubmit()});
  $('mf').addEventListener('submit',async ev=>{ev.preventDefault();const b=ev.target.querySelector('button');if(b.disabled)return;const c=i.value.replace(/\D/g,'');if(c.length!==6){say('Enter all 6 digits.');return}b.disabled=true;say('');try{await A.mfaVerify(fid,c,cid);await draw()}catch(err){say(err.message);i.select()}finally{b.disabled=false}});
 }
 
