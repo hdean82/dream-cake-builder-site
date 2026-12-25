@@ -3992,7 +3992,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  let bqBuild=null;
  if(style==='boutique'&&(TPLQ||!BQKEEP.includes(slug))){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=2'),load('script','/assets/tpl-boutique.js?v=2'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
+  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=9'),load('script','/assets/tpl-boutique.js?v=2'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
    bqBuild=more=>window.DCBBoutique.build(Object.assign({esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
  let body='',bcRun=null,TWX='';

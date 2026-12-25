@@ -253,3 +253,9 @@ html.bq .sec .head h2{text-wrap:balance}
 }
 @media(prefers-reduced-motion:reduce){html.bq :is(.bq-s,.bq-modal) *,html.bq :is(#grid>.cake,.rev,.fbtn){animation:none!important;transition:none!important}}
 html.bq #grid .cake.veil figcaption{display:none}
+
+/* Phones: gallery names sit under the photo so the whole cake shows */
+@media (max-width:600px){
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid .cake figcaption{position:static;background:none;padding:6px 2px 0;border-radius:0}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid .cake figcaption *{color:var(--ink)}
+}
