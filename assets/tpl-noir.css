@@ -180,3 +180,4 @@ html.nbx .fbtn{min-height:44px}
 @media (max-width:520px){html.nbx .nx-nav{flex-wrap:nowrap;gap:10px}html.nbx .nx-nav button{padding:0 14px}html.nbx .nx-nav span{flex:1;min-width:0;font-size:26px;white-space:nowrap}}
 html.nbx :is(.cake figcaption strong,.cake figcaption small,.gcap,.gbtn,#guide label,#guide small){font-size:15px!important}
 html.nbx #guide span:not(.fl),html.nbx #guide .gcap{font-size:15px!important}
+html.nbx :is(.count,.gfoot){font-size:15px!important}
