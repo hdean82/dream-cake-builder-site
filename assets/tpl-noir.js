@@ -58,12 +58,12 @@ window.DCBNoir=function(x){
  /* ---- the darkroom: one large print, four squares, and the kinds under the large one ---- */
  const dark=()=>{const sec=$1('.nb-gal'),old=sec&&$1('.nb-sheet',sec);if(!old)return;
   const used=new Set($$('.nb-hero [data-cover],.nb-fr [data-cover]').map(i=>i.dataset.cover)),rest=all.filter(p=>!used.has(pathOf(p)));if(rest.length<2)return;
-  const big=rest[0],N={};rest.slice(1).forEach(p=>{const k=kindOf(p);if(k)N[k]=(N[k]||0)+1});
-  const cats=Object.keys(N).sort((a,b)=>N[b]-N[a]).slice(0,4),view=c=>rest.slice(1).filter(p=>!c||kindOf(p)===c).slice(0,4);
+  const N={};rest.forEach(p=>{const k=kindOf(p);if(k)N[k]=(N[k]||0)+1});
+  const cats=Object.keys(N).sort((a,b)=>N[b]-N[a]).slice(0,4),view=c=>rest.filter(p=>!c||kindOf(p)===c).slice(0,5);
   const list=[...new Set([view(''),...cats.map(view)].flat())];
-  const box=el(`<div class="nx-dark"><div class="nx-l">${shot(big,'nx-big1')}${cats.length>1?`<div class="nx-kinds" role="group" aria-label="Filter Photos">${['',...cats].map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c||'All Cakes')}</button>`).join('')}</div>`:''}</div><div class="nx-four">${list.map(p=>shot(p)).join('')}</div></div>`);
-  old.replaceWith(box);const tiles=$$('.nx-four button',box);
-  const show=(c,anim)=>{const L=view(c);tiles.forEach((b,i)=>{const n=L.indexOf(list[i]);b.hidden=n<0;b.style.order=n;b.classList.remove('dev');if(anim&&n>=0){void b.offsetWidth;b.classList.add('dev')}});
+  const box=el(`<div class="nx-dark"><div class="nx-l"><div class="nx-big1">${list.map(p=>shot(p)).join('')}</div>${cats.length>1?`<div class="nx-kinds" role="group" aria-label="Filter Photos">${['',...cats].map(c=>`<button type="button" data-cat="${esc(c)}">${esc(c||'All Cakes')}</button>`).join('')}</div>`:''}</div><div class="nx-four">${list.map(p=>shot(p)).join('')}</div></div>`);
+  old.replaceWith(box);const big=$$('.nx-big1 button',box),tiles=$$('.nx-four button',box);
+  const show=(c,anim)=>{const L=view(c);[...big,...tiles].forEach((b,k)=>{const i=k%list.length,at=L.indexOf(list[i]),n=k<big.length?(at===0?0:-1):at-1;b.hidden=n<0;b.style.order=n;b.classList.remove('dev');if(anim&&n>=0){void b.offsetWidth;b.classList.add('dev')}});
    $$('.nx-kinds button',box).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===c)))};
   box.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)show(b.dataset.cat,true)});show('');
   const ul=$1('.nb-all ul',sec);if(ul&&cats.length>1)ul.replaceWith(el('<span></span>'))};
@@ -101,7 +101,7 @@ window.DCBNoir=function(x){
   const notes=li.map((l,i)=>{const own=(($1('span',l)||{}).textContent||'').trim();
    const tip=i===0?[minDays?`Orders need at least ${minDays} ${minDays===1?'day’s':'days’'} notice.`:'',facts.photos?'You can add photos of ideas you like to the order form.':'']
     :i===li.length-1?[...facts.pay,facts.handoff?'Choose pickup or delivery on the order form.':'']
-    :[facts.budget?'The order form asks about your budget.':'',facts.orders?'Your quotes and invoices can be opened later under My Orders.':''];
+    :i!==1?[]:[facts.budget?'The order form asks about your budget.':'',facts.orders?'Your quotes and invoices can be opened later under My Orders.':''];
    return[own,...tip].filter(Boolean)});
   if(!notes.some(n=>n.length))return;
   const tabs=el(`<div class="nx-tabs k${li.length}" role="tablist" aria-label="Ordering Steps">${li.map((l,i)=>`<button type="button" role="tab" id="nxT${si}-${i}" aria-controls="nxP${si}"><small aria-hidden="true">${String(i+1).padStart(2,'0')}</small>${esc((($1('b',l)||{}).textContent)||'Step '+(i+1))}</button>`).join('')}</div>`);
