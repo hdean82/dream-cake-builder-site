@@ -164,6 +164,7 @@ async function artistSite(host, url, request, env, next) {
   if (/^\/assets\/teacake\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the counter and frosting of the Teacake template
   if (path === '/assets/dcb-tilework.js') return next(); // draws the Tilework template
   if (/^\/assets\/(tpl-boutique\.(js|css)|dcb-cake-draw\.js)$/.test(path)) return next(); // the Boutique home page
+  if (/^\/assets\/tpl-dollhouse\.(js|css)$/.test(path)) return next(); // the Dollhouse template's rooms you can touch
   if (/^\/assets\/tpl-binder\.(js|css)$/.test(path)) return next(); // the Teacake template's binder pieces
   if (/^\/assets\/tpl-exhibit\.(js|css)$/.test(path)) return next(); // the Classic template's exhibition
   if (/^\/assets\/whipped\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the whipped cream edges of the Whipped template
