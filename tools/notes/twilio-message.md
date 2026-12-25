@@ -1,7 +1,7 @@
 # Message for Twilio
 
 For the owner, not part of the message:
-- A person at Twilio Support answered the fee and profile questions by email on Dec 24 (support inbox; answers in bakery-number.md). The ones below were SENT on Dec 24 from the support inbox, on the same ticket (owner asked Claude to reply). Waiting for the answer. Do not send them again.
+- A person at Twilio Support answered the fee and profile questions by email on Dec 24 (support inbox; answers in bakery-number.md). The ones below were SENT on Dec 24 from the support inbox, on the same ticket (owner asked Claude to reply). ANSWERED on Dec 25 (bakery-number.md). Nothing is waiting. Do not send them again.
 
 ---
 
