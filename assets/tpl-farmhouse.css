@@ -1,0 +1,73 @@
+/* Farmhouse, the parts you can touch (assets/tpl-farmhouse.js). Everything sits in the flow: nothing here lies over words, buttons or photos. */
+html.fhx .fx-occ{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+html.fhx .fx-occ button{font:600 16px/1.2 var(--ui);min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--fhs);background:none;color:var(--btnink);cursor:pointer;transition:background .2s,color .2s}
+html.fhx .fx-occ button[aria-pressed=true]{background:var(--btnink);border-color:var(--btnink);color:var(--accent)}
+html.fhx .fx-occ+.btn{margin-top:20px}
+html.fhx .fx-tabs{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 30px;text-align:left}
+html.fhx .fx-tabs button{font:600 16px/1.3 var(--ui);min-height:44px;padding:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--ink);cursor:pointer}
+html.fhx .fx-tabs button[aria-pressed=true]{border-bottom-color:var(--accent)}
+html.fhx .fh-gr figure[hidden]{display:none}
+html.fhx .fh-gr.n1 figure{grid-column:1/-1}
+/* what's baking */
+html.fhx .fh-fl ul [data-fl]{display:block;width:100%;text-align:left;background:none;border:0;border-left:5px solid transparent;border-radius:0;padding:2px 0 2px 14px;min-height:44px;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+html.fhx .fh-fl ul [data-fl][aria-pressed=true]{border-left-color:var(--accent);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+html.fhx .fh-fl li b{display:block}
+html.fhx .fh-fl li em,html.fhx .fx-note em{display:inline-block;font:600 15px/1.35 var(--ui);font-style:normal;border:1.5px solid var(--line);border-radius:var(--rs,6px);padding:3px 9px;margin:6px 6px 0 0}
+html.fhx .fx-left{display:flex;flex-direction:column;min-width:0}
+html.fhx .fh-fl .fx-left .ph{flex:1;min-height:360px}
+html.fhx .fh-fl.solo .fx-left{padding:28px 24px 0}
+html.fhx .fx-note{padding:24px clamp(20px,3vw,36px) 28px;border-top:3px solid var(--accent);text-align:left}
+html.fhx .fx-note small{display:block;font:600 15px/1.3 var(--ui)}
+html.fhx .fx-note>b{display:block;font:400 30px/1.12 var(--hfont);margin-top:6px;overflow-wrap:break-word}
+html.fhx .fx-note p{margin:8px 0 0;font-size:17px}
+html.fhx .fx-note label{display:block;font:600 15px/1.3 var(--ui);margin-top:14px}
+html.fhx .fx-note select{display:block;width:100%;min-height:48px;margin-top:6px;font-size:17px;padding:0 10px}
+html.fhx .fx-pin{margin-top:14px;min-height:48px;padding:0 20px;font:600 16px/1.2 var(--ui);border:1.5px solid var(--ink);border-radius:var(--rs,6px);background:none;color:var(--ink);cursor:pointer}
+html.fhx .fx-pin[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+/* picks */
+html.fhx .fx-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+html.fhx .fx-pills:empty{display:none}
+html.fhx .fx-pills button{display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:100%;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px/1.3 var(--ui);cursor:pointer;text-align:left;overflow-wrap:anywhere}
+html.fhx .fx-pills i{font-style:normal}
+html.fhx .ctaband .fx-pills{justify-content:center}
+html.fhx .fh-end .fx-fit{margin:0 0 14px;font:600 17px/1.45 var(--ui);max-width:none}
+/* what's included */
+html.fhx .fx-box{grid-area:1/2/5/3;display:flex;flex-direction:column;min-width:0}
+html.fhx .fh-me .fx-box .ph{flex:1}
+html.fhx .fx-pill{align-self:flex-start;margin:14px var(--g) 0 14px;min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 16px/1.2 var(--ui);cursor:pointer}
+html.fhx .fx-pill[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+html.fhx .fx-inc{margin:14px 14px 0;border:1.5px solid var(--ink);border-radius:var(--r,6px);background:var(--card);color:#1b2a45;padding:6px 22px 20px;animation:fxin .35s ease}
+html.fhx .fx-inc h3{font-size:26px;margin:16px 0 6px;color:inherit}
+html.fhx .fx-inc p{font-size:17px;margin:0 0 6px;max-width:none;overflow-wrap:break-word}
+html.fhx .fx-inc[hidden],html.fhx .fx-tip[hidden]{display:none}
+/* how to order */
+html.fhx .fh-how li.tap{cursor:pointer}
+html.fhx .fh-how li.on i{color:var(--btnink)}
+html.fhx .fx-more{display:inline-block;margin-top:14px;min-height:44px;padding:0 18px;border:1.5px solid var(--fhn);border-radius:999px;background:none;color:var(--btnink);font:600 16px/1.2 var(--ui);cursor:pointer}
+html.fhx .fx-more[aria-expanded=true]{background:var(--btnink);border-color:var(--btnink);color:var(--accent)}
+html.fhx .fx-tip{margin:36px 0 0;border-top:3px solid var(--fhn);padding:20px 0 0;animation:fxin .35s ease}
+html.fhx .fx-tip p{margin:0 0 8px;font-size:18px;max-width:40em}
+/* reviews */
+html.fhx .fh-rv>p span{display:inline-block;margin:4px 6px}
+html.fhx .fh-rv>p .fx-tag{font-size:15px;border:1.5px solid var(--line);border-radius:999px;padding:3px 12px}
+html.fhx .fx-nav{display:flex;justify-content:center;align-items:center;gap:22px;margin:10px 0;font:600 15px/1.2 var(--ui)}
+html.fhx .fx-nav button{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 16px/1.2 var(--ui);text-decoration:underline;text-underline-offset:6px;cursor:pointer}
+/* the photo viewer reads like a note from the kitchen */
+html.fhx .lb .cap small{font:600 15px/1.3 var(--ui);display:block;margin-top:4px}
+/* gallery page filters: underlines, like the home page */
+html.fhx .fbtn{border:0;border-bottom:3px solid transparent;border-radius:0;padding-left:2px;padding-right:2px;margin-right:18px}
+html.fhx .fbtn[aria-pressed=true],html.fhx .fbtn.on{background:none;border-color:var(--accent);color:var(--ink)}
+@keyframes fxin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+ html.fhx .fx-tabs{padding:0 20px;margin-bottom:22px;gap:4px 22px}
+ html.fhx .fh-gr span{font-size:15px}
+ html.fhx .pan.lg p,html.fhx .fh-fl li span{font-size:17px}
+ html.fhx .fh-fl .fx-left .ph{flex:none;min-height:0}
+ html.fhx .fh-fl.solo .fx-left{padding:0}
+ html.fhx .fx-note{margin:8px 0 6px;padding:16px 14px 18px;border:1.5px solid var(--line);border-top:3px solid var(--accent)}
+ html.fhx .fx-left>.fx-note{display:none}
+ html.fhx .fx-box{display:block}
+ html.fhx .fx-pill{margin:14px 20px 0}
+ html.fhx .fx-tip{margin-top:20px}
+}
+@media (prefers-reduced-motion:reduce){html.fhx .fx-inc,html.fhx .fx-tip{animation:none}html.fhx *{transition:none!important}}

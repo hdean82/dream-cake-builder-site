@@ -168,6 +168,7 @@ async function artistSite(host, url, request, env, next) {
   if (/^\/assets\/tpl-binder\.(js|css)$/.test(path)) return next(); // the Teacake template's binder pieces
   if (/^\/assets\/tpl-exhibit\.(js|css)$/.test(path)) return next(); // the Classic template's exhibition
   if (/^\/assets\/tpl-whipped\.(js|css)$/.test(path)) return next(); // the Whipped template's parts you can touch
+  if (/^\/assets\/tpl-farmhouse\.(js|css)$/.test(path)) return next(); // the Farmhouse template's parts you can touch
   if (/^\/assets\/tpl-painted\.(js|css)$/.test(path)) return next(); // the Painted Garden template's parts you can touch
   if (/^\/assets\/whipped\/[a-z0-9-]{2,20}\.webp$/.test(path)) return next(); // the whipped cream edges of the Whipped template
   if (/^\/assets\/patisserie\/[a-z0-9-]{2,20}\.(webp|svg)$/.test(path)) return next(); // the shopfront art of the Patisserie Window template
