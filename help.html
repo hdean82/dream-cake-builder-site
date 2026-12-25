@@ -118,7 +118,7 @@
   <div id="list" class="hlist"><p class="muted" style="padding:12px 14px;margin:0">Loading…</p></div>
   </div>
   <div class="gvw" id="gvw" hidden><a class="gbk" href="#">← Back to Help</a><a class="gbk" id="gbkall" href="#guides" hidden>All Guides</a><div id="pick" class="gpick" role="tablist" aria-label="Guides"></div><div id="guide"><p class="muted">Loading…</p></div></div>
-  <div class="hend"><img class="pal piperslim" src="assets/friends/piper.svg?v=2" alt="Piper, a pink piping bag" width="267" height="390"><div><b>Still Stuck?</b><span>Ask Piper, or send us a message and we'll reply by email, usually within 1 business day.</span></div><button type="button" class="btn" id="askPiper2">Ask Piper</button><a class="btn primary" href="/contact">Send Us a Message</a></div>
+  <div class="hend"><img class="pal piperslim" src="assets/friends/piper.svg?v=4" alt="Piper, a pink piping bag" width="267" height="390"><div><b>Still Stuck?</b><span>Ask Piper, or send us a message and we'll reply by email, usually within 1 business day.</span></div><button type="button" class="btn" id="askPiper2">Ask Piper</button><a class="btn primary" href="/contact">Send Us a Message</a></div>
  </div>
 </main>
 <script src="assets/dcb-friends.js?v=2" defer></script>
@@ -131,7 +131,7 @@
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
-<script src="assets/dcb-site.js?v=m199" defer></script>
+<script src="assets/dcb-site.js?v=m203" defer></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -182,7 +182,7 @@ function draw(){const q=qi.value.trim().toLowerCase();let rows,head,tag=false;
 function hash(){if(gshow())return;const id=location.hash.slice(1);if(!id)return;const x=items.find(y=>y.id===id);if(!x)return;qi.value='';cur=x.cat;draw();const e=document.getElementById(id);if(e){e.open=true;e.scrollIntoView({block:'center'})}}
 tp.addEventListener('click',e=>{const b=e.target.closest('.ht');if(!b)return;cur=cur===b.dataset.c?'':b.dataset.c;qi.value='';draw();if(cur)lt.scrollIntoView({behavior:'smooth',block:'start'})});
 list.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.classList&&d.classList.contains('hq'))list.querySelectorAll('.hq[open]').forEach(o=>{if(o!==d)o.open=false})},true);
-fetch('assets/help.json?v=g161').then(r=>r.json()).then(j=>{items=(j.items||[]).filter(x=>!hid(x)||x.id==='piper');{const sq=new URLSearchParams(location.search).get('q');if(sq)qi.value=sq.slice(0,80)}draw();hash();loadG().then(glinks).catch(()=>{});
+fetch('assets/help.json?v=g162').then(r=>r.json()).then(j=>{items=(j.items||[]).filter(x=>!hid(x)||x.id==='piper');{const sq=new URLSearchParams(location.search).get('q');if(sq)qi.value=sq.slice(0,80)}draw();hash();loadG().then(glinks).catch(()=>{});
  const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:items.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:String(x.a||'').replace(/\s*\n\s*\n\s*/g,' ')}}))});document.head.appendChild(ld)})
  .catch(()=>{list.innerHTML='<p class="muted" style="padding:12px 14px;margin:0">The answers didn’t load. Please refresh, or <a href="/contact">send us a message</a>.</p>'});
 qi.addEventListener('input',draw);addEventListener('hashchange',hash);

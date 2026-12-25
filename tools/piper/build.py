@@ -1,4 +1,5 @@
 # Builds the site's Piper and Friends SVGs. Run: python3 tools/piper/build.py (from the repo root).
+# Since Dec 25 the friends are the owner's picture: picture.py (run at the end of this file) writes over the drawn files.
 import os,re,math
 H=os.path.dirname(os.path.abspath(__file__)); g={}; exec(open(os.path.join(H,'base.py')).read(),g)
 bag2,face2,tipxy,T,shadow,spark,heart,defs3d,frdefs,C=[g[k] for k in "bag2 face2 tipxy T shadow spark heart defs3d frdefs C".split()]
@@ -101,3 +102,4 @@ for n,lab in(("Dot","Dot, a tiny mint piping bag with a round tip"),("Rosie","Ro
 open(f'{OUT}/friends/piper.svg','w').write(svg(VBS['Piper'],piper(True),"Piper, a smiling pink piping bag",CSS))
 open(f'{OUT}/friends/piper-still.svg','w').write(svg(VBS['Piper'],piper(),"Piper, a smiling pink piping bag"))
 print({f:os.path.getsize(f'{OUT}/{f}') for f in('piper.svg','piper-wave.svg','piper-friends.svg','friends/dot.svg','friends/rosie.svg','friends/penny.svg')})
+exec(open(os.path.join(H,'picture.py')).read())
