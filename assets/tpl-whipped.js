@@ -87,7 +87,7 @@ window.DCBWhipped=function(x){
  /* ---- Pick Your Layers: a cake cut open ---- */
  const stack=()=>{if(!slots.length)return null;let at=0;
   const names=slots.map((k,i)=>k==='c'?['Top','Middle','Bottom'][i/(fillG?2:1)]+' Layer':(i===1?'Upper':'Lower')+' Filling');
-  const box=el(`<div class="wx-stack"><div class="wx-cake" role="group" aria-label="Layers of the cake"><i class="wx-ice" aria-hidden="true"></i>${slots.map((k,i)=>`<button type="button" class="wx-l ${k}" data-i="${i}"></button>`).join('')}<i class="wx-board" aria-hidden="true"></i></div><div class="wx-ch"><div class="wx-cyc"><button type="button" class="wx-nav" data-cy="-1" aria-label="Previous flavor">‹</button><p aria-live="polite"><small></small><b></b></p><button type="button" class="wx-nav" data-cy="1" aria-label="Next flavor">›</button></div><p class="wx-desc"></p><div class="wx-chips" role="group" aria-label="Flavors for this layer"></div></div><div class="wx-sum" role="status" aria-live="polite"></div></div>`);
+  const box=el(`<div class="wx-stack"><div class="wx-cake" role="group" aria-label="Layers of the cake"><i class="wx-ice" aria-hidden="true"></i>${slots.map((k,i)=>`<button type="button" class="wx-l ${k}" data-l="${i}"></button>`).join('')}<i class="wx-board" aria-hidden="true"></i></div><div class="wx-ch"><div class="wx-cyc"><button type="button" class="wx-nav" data-cy="-1" aria-label="Previous flavor">‹</button><p aria-live="polite"><small></small><b></b></p><button type="button" class="wx-nav" data-cy="1" aria-label="Next flavor">›</button></div><p class="wx-desc"></p><div class="wx-chips" role="group" aria-label="Flavors for this layer"></div></div><div class="wx-sum" role="status" aria-live="polite"></div></div>`);
   const draw=()=>{const L=$$('.wx-l',box);L.forEach((b,i)=>{const n=st.layers[i],c=hue(n);b.style.backgroundColor=c;b.style.color=ink(c);b.textContent=n;b.setAttribute('aria-pressed',String(i===at));b.setAttribute('aria-label',`${names[i]}: ${n}`)});
    const k=slots[at],g=G(k),n=st.layers[at];$1('small',box).textContent=names[at];$1('.wx-cyc b',box).textContent=n;
    const d=String((x.fdesc||{})[n]||'').trim();$1('.wx-desc',box).textContent=d.length>120?d.slice(0,117).replace(/\s+\S*$/,'')+'…':d;
@@ -98,7 +98,7 @@ window.DCBWhipped=function(x){
     +(S.accepting?`<a class="btn" href="${esc(orderUrl())}">${WD('Request a Cake')}</a>`:'')};
   const set=f=>{st.layers[at]=f;st.made=true;save();draw();links()};
   box.addEventListener('click',e=>{const c=s=>e.target.closest(s);let b;
-   if(b=c('.wx-l')){at=+b.dataset.i;draw()}
+   if(b=c('.wx-l')){at=+b.dataset.l;draw()}
    else if(b=c('[data-cy]')){const L=G(slots[at]).items.map(String);set(L[(L.indexOf(st.layers[at])+ +b.dataset.cy+L.length)%L.length])}
    else if(b=c('[data-f]')){const f=b.dataset.f;set(f);const again=$$('[data-f]',box).find(y=>y.dataset.f===f);if(again)again.focus({preventScroll:true})}});
   draw();return box};
@@ -113,7 +113,7 @@ window.DCBWhipped=function(x){
   if(care.length)T.push(['Good to Know',el(`<div>${care.map(c=>`<p>${c.n?`<b>${esc(c.n)}</b> `:''}${esc(c.b)}</p>`).join('')}</div>`)]);
   if(alB||alH.length)T.push(['Allergens',el(`<div>${alB?`<p>${esc(alB)}</p>`:''}${alH.length?`<p>${esc(alH.join(', '))}</p>`:''}</div>`)]);
   if(!T.length)return;if(hw)hw.remove();
-  const h2=$1(':scope>h2',box),story=el('<div></div>');[...box.childNodes].filter(n=>n!==h2).forEach(n=>story.append(n));T.unshift(['My Story',story]);
+  const h2=$1(':scope>h2',box),story=el('<div></div>');[...box.childNodes].filter(n=>n!==h2).forEach(n=>story.append(n));T.unshift(['Story',story]);
   const bar=el(`<div class="wx-tabs" role="group" aria-label="About topics">${T.map(([t],i)=>`<button type="button" aria-pressed="${!i}">${esc(t)}</button>`).join('')}</div>`);box.append(bar);
   T.forEach(([,p],i)=>{p.className='wx-pg';p.hidden=!!i;box.append(p)});
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...bar.children].indexOf(b);[...bar.children].forEach((y,k)=>y.setAttribute('aria-pressed',String(k===i)));T.forEach(([,p],k)=>p.hidden=k!==i);dispatchEvent(new Event('resize'))})};
@@ -137,7 +137,7 @@ window.DCBWhipped=function(x){
   const card=d=>{const s=d<todayS?'past':dayState(d),lead=+minDays>0?`${minDays} ${+minDays===1?'day':'days'}`:'';
    const [t,p]=s==='past'?['That Day Has Passed','Pick another day.']:s==='soon'?['Sooner Than the Usual Notice',`${lead?`Requests need ${lead} of notice. `:''}The first date you can pick is ${day(minD)}.`]:s==='closed'?['That Day Is Closed','Pick another day.']:s==='full'?['That Day Is Booked',waitlist?'You can still join the waitlist, or pick another day.':'Pick another day.']:['That Date Can Be Requested',`${day(d)}${lead?` meets the ${minDays}-day notice.`:' is open for requests.'}`];
    st.date=s==='open'||s==='full'?d:'';save();
-   const go=s==='open'||s==='full'&&waitlist?`<a class="btn" href="${esc(showForm?href({v:'order',date:d}):x.reqUrl+'&date='+d)}">Continue to ${WD('Request a Cake')}</a>`:s==='soon'&&showContact?`<a class="btn" href="${esc(href({v:'info'}))}">Ask About a Rush Order</a>`:'';
+   const go=s==='open'||s==='full'&&waitlist?`<a class="btn" href="${esc(showForm?href({v:'order',date:d}):x.reqUrl+'&date='+d)}">Continue to ${WD('Request a Cake')}</a>`:s==='soon'&&showContact?`<a class="btn" href="${esc(href({v:'info'}))}">Contact Us</a>`:'';
    out.innerHTML=`<span class="wx-st ${s}"><b>${t}</b><span>${esc(p)}</span>${go}</span>`;links()};
   document.addEventListener('submit',e=>{if(e.target!==f)return;e.preventDefault();e.stopPropagation();if(inp.value)card(inp.value);else{out.innerHTML='<span class="wx-st"><b>Pick a Date First</b></span>';inp.focus()}},true);
   inp.addEventListener('input',()=>{out.textContent='';st.date='';save();links()})};
