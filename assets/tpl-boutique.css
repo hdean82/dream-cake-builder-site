@@ -195,4 +195,61 @@ html.bq .bq-mnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8
  html.bq .bq-big-ph img{height:70vh;height:70dvh}
  html.bq .bq-info{grid-column:2;grid-row:2;align-self:center}
 }
-@media(prefers-reduced-motion:reduce){html.bq :is(.bq-s,.bq-modal) *{animation:none!important;transition:none!important}}
+/* ---- inner pages: the same blush heads, rounded picks and soft cards on the shared pages ---- */
+html.bq .pagehead{background:var(--band);padding:40px 0 34px;text-align:center}
+html.bq .pagehead .wrap{align-items:center}
+html.bq .pagehead h1{font:500 clamp(38px,9.5vw,64px)/1.08 var(--hfont);color:var(--ink);text-wrap:balance;overflow-wrap:break-word;max-width:100%}
+html.bq .pagehead .eyebrow{font:600 15px/1.4 var(--font);letter-spacing:.06em;text-transform:none;color:var(--actx);margin:0}
+html.bq .pagehead p.muted{font-size:17px;margin:0 auto}
+html.bq .pagehead .eyebrow::before,html.bq .pagehead .eyebrow::after,html.bq .pagehead h1::after{display:none}
+html.bq :is(.fbtn,.gtabs button,.sheet .gbtn){font:500 16px/1.25 var(--font);min-height:46px;padding:8px 18px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--card,#fff);color:var(--ink);transition:background-color .25s,color .25s,border-color .25s}
+html.bq :is(.fbtn[aria-pressed=true],.gtabs button[aria-selected=true],.sheet .gbtn[aria-pressed=true]){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+html.bq .gtabs button{border-radius:var(--r);text-align:left}
+html.bq .gtabs button :is(b,small,i){color:inherit}
+html.bq .filters{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;overflow:visible}
+html.bq .filters .fbtn{flex:0 0 auto;width:auto;max-width:100%}
+html.bq .gqw{margin:0 auto}
+html.bq .gq{border-radius:999px;padding-inline:20px;font-size:17px}
+html.bq .gqx{border-radius:999px}
+html.bq :is(.count,.lb .lbc,.calkey){font-size:15px}
+/* gallery: staggered, names on the photo. Square photos stay square; the other gallery layouts an artist can pick are left as they are. */
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;padding-bottom:26px}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake{position:relative;display:block;min-width:0}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake:nth-child(even){top:26px}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid .cake button{border:0;padding:0;background:var(--band);border-radius:var(--r);overflow:hidden}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid .cake figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;border-radius:0 0 var(--r) var(--r);background:linear-gradient(transparent,#1d1119e0);color:#fff;font-size:15px;pointer-events:none;overflow-wrap:anywhere}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid .cake figcaption *{color:#fff}
+html.bq #grid>.cake{animation:bqIn .45s ease both}
+/* a larger photo, on the site's own light page like the quick view */
+html.bq .lb{background:var(--bg);color:var(--ink);overflow:auto;justify-content:flex-start}
+html.bq .lb>*{flex:none}
+html.bq .lb #lbImg{margin-top:auto;max-height:62vh;max-height:62dvh;border-radius:var(--r)}
+html.bq .lb .nav{margin-bottom:auto}
+html.bq .lb :is(.cap,.lbc){color:var(--ink)}
+html.bq .lb .cap{font:600 22px/1.25 var(--hfont)}
+html.bq .lb .cap small{font:600 15px/1.4 var(--font);opacity:1}
+html.bq .lb :is(.lbb,.nav button,.nav a){background:var(--card,#fff);color:var(--ink);border:1px solid var(--actx);border-radius:var(--rs);font-size:16px;min-height:48px}
+html.bq .lb .nav a{order:-1;flex:0 0 100%;justify-content:center;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* soft cards */
+html.bq :is(.rev,.paybox,.contactcard,.plancard,.mi,.flav,.sheet,.servrow,.ocard,.oside,details.pol){background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 34px -30px #36232f66}
+html.bq details.pol{margin:0 0 10px;padding:0 16px}
+html.bq details.pol summary{font-size:17px;min-height:56px}
+html.bq .faqgrp h3{margin:22px 0 10px}
+html.bq .revs{grid-template-columns:minmax(0,1fr);gap:14px}
+html.bq .rev{text-align:center;padding:22px 20px;animation:bqIn .45s ease both}
+html.bq .rev .stars{color:var(--actx);font-size:20px;letter-spacing:3px}
+html.bq .shots button{border-radius:var(--r);overflow:hidden}
+html.bq :is(.calc,.myord){margin-inline:auto;text-align:center}
+html.bq :is(.calc input,.myord input){border-radius:999px;text-align:center}
+html.bq .bq-calc+.sec{border-top:0}
+html.bq .bq-me .soc{justify-content:center}
+html.bq .about{font-size:18px}
+html.bq .sec .head h2{text-wrap:balance}
+@media(min-width:700px){html.bq .revs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:861px){
+ html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ html.bq .revs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html.bq .lb .nav a{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){html.bq :is(.bq-s,.bq-modal) *,html.bq :is(#grid>.cake,.rev,.fbtn){animation:none!important;transition:none!important}}
+html.bq #grid .cake.veil figcaption{display:none}

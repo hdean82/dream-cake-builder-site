@@ -1,4 +1,4 @@
-/* Boutique (Blush & Gold) home page, rebuilt Dec 25 so visitors can play with it: category hero, filtered gallery with a quick view,
+/* Boutique (Blush & Gold) website: the home page and, on inner pages (x.page), the same calculator, slice builder and artist card. Rebuilt Dec 25 so visitors can play with it: category hero, filtered gallery with a quick view,
    cake size calculator, Build Your Slice, ordering steps with a date check, story tabs and reviews. Used by site.html for this template only
    (styles: assets/tpl-boutique.css). build(x) returns HTML for the sections it replaces; a key it leaves out keeps the shared section.
    run(y) wires them up after the page is drawn. Every word about the bakery comes from the artist's own data. */
@@ -15,7 +15,7 @@ const art=w=>/^[aeiou]/i.test(w)?'an ':'a ';
 let D=null;
 
 function build(x){
- const{esc,linkTx,C,WD,MK,href,money}=x,out={steps:{}};
+ const{esc,linkTx,C,WD,MK,href,money}=x,out={steps:{}},page=x.page||'';
  const gl=x.gl.filter(p=>p.path||p.thumb),clean=gl.filter(p=>!p.blur);
  const pathOf=p=>p.path||p.thumb;
  // Categories: the big gallery's own, else the groups on the portfolio photos.
@@ -50,11 +50,11 @@ function build(x){
   const mine=x.serv.map(s=>({d:dia(s.n),s:+s.s,p:x.FP?+s.p||0:0})).filter(s=>s.d&&s.s>0);
   D.sizes=(mine.length?mine:STD.map(d=>({d,s:d.reduce((a,n)=>a+PARTY[n],0),p:0}))).sort((a,b)=>a.s-b.s||a.d.length-b.d.length);
   const cards=[x.VIEWS.dates?[href({v:'dates'}),'Open Dates','See the Calendar']:null,x.VIEWS.guides?[href({v:'guides'}),'Cake Guides',WD('How to cut your cake')]:null,x.VIEWS.servings?[href({v:'servings'}),'All Sizes','See every size that fits']:null,x.VIEWS.gifts?[href({v:'gifts'}),'Gift Vouchers',WD('Give the gift of cake')]:null].filter(Boolean);
-  out.plan=`<section class="sec band bq-s bq-calc" data-ek="plan"><div class="bq-in"><div class="bq-head"><p class="bq-eye">${WD('Plan Your Cake')}</p><h2>How Much Cake Do I Need?</h2></div>
+  out.plan=`<section class="sec band bq-s bq-calc" data-ek="plan"><div class="bq-in">${page?'':`<div class="bq-head"><p class="bq-eye">${WD('Plan Your Cake')}</p><h2>How Much Cake Do I Need?</h2></div>`}
    <div class="bq-two"><div class="bq-ctl"><label for="bqG">Guest Count</label><output id="bqGn" for="bqG">40</output><input type="range" id="bqG" min="15" max="150" step="1" value="40">
     <div class="bq-presets" role="group" aria-label="Common party sizes">${[20,40,60,100,150].map(n=>`<button type="button" class="bq-chip" data-bq-g="${n}" aria-pressed="${n===40}">${n} Guests</button>`).join('')}</div></div>
     <div class="bq-card bq-tier" aria-live="polite"><div id="bqArt"></div><p class="bq-big" id="bqSize"></p><p id="bqServ"></p>${x.S.accepting?`<a class="btn" id="bqSizeGo" href="${esc(x.orderHref)}">Request This Size</a>`:''}</div></div>
-   ${cards.length?`<ul class="bq-links">${cards.map(([u,t,s])=>`<li><a href="${u}"><b>${esc(t)}</b><span>${esc(s)}</span></a></li>`).join('')}</ul>`:''}<div id="bqDateSlot"></div></div></section>`;
+   ${!page&&cards.length?`<ul class="bq-links">${cards.map(([u,t,s])=>`<li><a href="${u}"><b>${esc(t)}</b><span>${esc(s)}</span></a></li>`).join('')}</ul>`:''}${page?'':'<div id="bqDateSlot"></div>'}</div></section>`;
  }
 
  // Build Your Slice
@@ -67,10 +67,10 @@ function build(x){
    const opts=(list,part)=>list.map(g=>{const P=g.p&&typeof g.p==='object'?g.p:{},btn=(n,prem)=>`<button type="button" class="bq-opt" data-bq-${part}="${esc(n)}" data-up="${prem?+P[n]:0}" data-u="${esc(g.u||'')}" aria-pressed="false"><i aria-hidden="true" style="background:${K.inside(part,String(n),looks)[1]}"></i><span>${esc(n)}${prem?`<small>Premium${x.FP?` +${money(P[n])} extra${extra(g)}`:''}</small>`:''}</span></button>`,plain=g.items.filter(n=>!(+P[n]>0)),pr=g.items.filter(n=>+P[n]>0);
      return `<fieldset class="bq-set"><legend>${esc(g.t)}</legend><div class="bq-opts">${plain.map(n=>btn(n,0)).join('')}${pr.map(n=>btn(n,1)).join('')}</div></fieldset>`}).join('');
    D.looks=looks;
-   out.flavors=`<section class="sec bq-s bq-slice" data-ek="flavors"><div class="bq-in"><div class="bq-head"><p class="bq-eye">Build Your Slice</p><h2>${fill.length?'Flavors & Fillings':'Flavors'}</h2></div>
+   out.flavors=`<section class="sec bq-s bq-slice" data-ek="flavors"><div class="bq-in">${page?'<div class="bq-head"><h2>Build Your Slice</h2></div>':`<div class="bq-head"><p class="bq-eye">Build Your Slice</p><h2>${fill.length?'Flavors & Fillings':'Flavors'}</h2></div>`}
     <div class="bq-two"><div>${opts(cake,'c')}${opts(fill,'f')}${rest.map(g=>`<div class="bq-rest"><h3>${esc(g.t)}</h3><p>${g.items.map(n=>esc(n)+(+(g.p||{})[n]>0?` <small>(Premium${x.FP?` +${money(g.p[n])}${extra(g)}`:''})</small>`:'')).join(', ')}</p></div>`).join('')}</div>
      <div class="bq-card bq-cut" aria-live="polite"><h3>Your Slice</h3><div id="bqCut"></div><p class="bq-big" id="bqCombo"></p><div id="bqNotes"></div><p id="bqUp" class="bq-up"></p>${x.S.accepting?`<a class="btn" id="bqSliceGo" href="${esc(x.orderHref)}">Request This Flavor</a>`:''}</div></div>
-    <p class="bq-more"><a class="bq-ln" href="${x.fvHref}">See All Flavors</a>${x.flavPgs.slice(0,3).map(i=>` <a class="bq-ln" href="${href({page:i+1})}">${esc(x.pages[i].t)}</a>`).join('')}</p></div></section>`;
+    ${page?'':`<p class="bq-more"><a class="bq-ln" href="${x.fvHref}">See All Flavors</a>${x.flavPgs.slice(0,3).map(i=>` <a class="bq-ln" href="${href({page:i+1})}">${esc(x.pages[i].t)}</a>`).join('')}</p>`}</div></section>`;
   }
  }
 
@@ -88,11 +88,11 @@ function build(x){
  if(x.about){
   const Kn=C.know&&typeof C.know==='object'?C.know:{},al=Kn.al&&typeof Kn.al==='object'?Kn.al:{},paras=t=>t.split(/\n\s*\n/).filter(s=>s.trim()).map(s=>`<p>${linkTx(s.trim()).replace(/\n/g,'<br>')}</p>`).join('');
   const has=(Array.isArray(al.has)?al.has:[]).map(up).filter(Boolean).slice(0,16),care=(Array.isArray(Kn.care)?Kn.care:[]).filter(c=>c&&up(c.b)).slice(0,8);
-  const long=x.plainTx(x.about).length>700,story=long?x.about.slice(0,x.about.lastIndexOf(' ',600))+'…':x.about;
+  const long=!page&&x.plainTx(x.about).length>700,story=long?x.about.slice(0,x.about.lastIndexOf(' ',600))+'…':x.about;
   const tabs=[['My Story',paras(story)+(long?`<p><a class="bq-ln" href="${href({v:'about'})}">Read My Story</a></p>`:'')],
    ...(up(al.body)||has.length?[['Allergens',(up(al.body)?paras(up(al.body)):'')+(has.length?`<p>${has.map(esc).join(', ')}</p>`:'')]]:[]),
    ...(care.length?[['Cake Care',care.map(c=>`${up(c.n)?`<h3>${esc(c.n)}</h3>`:''}${paras(up(c.b))}`).join('')]]:[])];
-  out.about=`<section class="sec band bq-s bq-me" data-ek="about"><div class="bq-in${x.aboutImg?' two':''}">${x.aboutImg?`<div class="bq-ap"><img data-cover="${esc(x.aboutImg)}" alt="${esc(x.name)}" style="visibility:hidden"></div>`:''}<div class="bq-card"><h2>Meet the Artist</h2>${tabs.length>1?`<div class="bq-tabs" role="tablist" aria-label="About the artist">${tabs.map(([t],i)=>`<button type="button" class="bq-chip" role="tab" id="bqT${i}" aria-controls="bqP${i}" aria-selected="${!i}" tabindex="${i?-1:0}">${t}</button>`).join('')}</div>`:''}${tabs.map(([,h],i)=>`<div class="bq-pane"${tabs.length>1?` role="tabpanel" id="bqP${i}" aria-labelledby="bqT${i}" tabindex="0"`:''}${i?' hidden':''}>${h}</div>`).join('')}</div></div></section>`;
+  out.about=`<section class="sec band bq-s bq-me" data-ek="about"><div class="bq-in${x.aboutImg?' two':''}">${x.aboutImg?`<div class="bq-ap"><img data-cover="${esc(x.aboutImg)}" alt="${esc(x.name)}" style="visibility:hidden"></div>`:''}<div class="bq-card">${page?'':'<h2>Meet the Artist</h2>'}${tabs.length>1?`<div class="bq-tabs" role="tablist" aria-label="About the artist">${tabs.map(([t],i)=>`<button type="button" class="bq-chip" role="tab" id="bqT${i}" aria-controls="bqP${i}" aria-selected="${!i}" tabindex="${i?-1:0}">${t}</button>`).join('')}</div>`:''}${tabs.map(([,h],i)=>`<div class="bq-pane"${tabs.length>1?` role="tabpanel" id="bqP${i}" aria-labelledby="bqT${i}" tabindex="0"`:''}${i?' hidden':''}>${h}</div>`).join('')}${page&&x.socials?`<ul class="soc">${x.socials}</ul>`:''}</div></div></section>`;
  }
 
  // Kind Words: a swipe row on phones. A little category photo only when the review's cake really is one of the categories.
@@ -109,6 +109,7 @@ function build(x){
 }
 
 function run(y){
+ if(!D)return;
  const x=D.x,{esc,WD}=x,root=document.querySelector('#app main');if(!root)return;
  const q=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],urls=y.urls;
  const press=(list,b)=>list.forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
@@ -171,7 +172,10 @@ function run(y){
   q('#bqSize').textContent=`${sizeName(s.d)} ${['','Single Tier','Two Tier','Three Tier','Four Tier'][s.d.length]}`;
   q('#bqServ').textContent=fit?`Serves about ${s.s}.${s.p?` From ${x.money(s.p)}.`:''}`:`This serves about ${s.s}. For ${g} guests, say your guest count in your request and ask about extra cake.`;
   const a=q('#bqSizeGo');if(a)a.href=D.orderUrl({guests:String(g)})};
- if(slider){slider.addEventListener('input',()=>size(+slider.value));size(+slider.value)}
+  // On the How Much Cake page the slider also fills the exact-number box under it, and a number typed there moves the slider.
+ const exact=q('#guests'),tell=()=>{if(exact){exact.value=slider.value;exact.dispatchEvent(new Event('input',{bubbles:true}))}};
+ if(slider){slider.addEventListener('input',e=>{size(+slider.value);tell()});size(+slider.value);
+  if(exact)exact.addEventListener('input',e=>{const g=+exact.value;if(e.isTrusted&&g>=15&&g<=150){slider.value=g;size(g)}})}
 
  // Slice
  let cake=null,fill=null;
@@ -219,7 +223,7 @@ function run(y){
   else if(b=t('[data-bq-hero]')){const v=D.views[cur],p=D.clean.find(o=>D.pathOf(o)===v.photo)||{path:v.photo,title:'',cat:v.key};if(v.photo)open([p],0,b)}
   else if(b=t('[data-bq-cat]')){press(all('[data-bq-cat]'),b);draw(b.dataset.bqCat)}
   else if(b=t('[data-bq-i]'))open(shown,+b.dataset.bqI,b);
-  else if(b=t('[data-bq-g]')){slider.value=b.dataset.bqG;size(+slider.value)}
+  else if(b=t('[data-bq-g]')){slider.value=b.dataset.bqG;size(+slider.value);tell()}
   else if(b=t('[data-bq-c]')){press(all('[data-bq-c]'),b);cake=b;slice()}
   else if(b=t('[data-bq-f]')){press(all('[data-bq-f]'),b);fill=b;slice()}
   else if(b=t('.bq-step[aria-expanded]')){const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));document.getElementById(b.getAttribute('aria-controls')).hidden=!o}
