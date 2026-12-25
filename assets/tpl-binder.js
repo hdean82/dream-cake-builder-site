@@ -20,14 +20,20 @@ window.DCBBinder=function(x){
  const note=()=>{const lc=t=>t===t.toUpperCase()?t:t.toLowerCase(),P=picked(),parts=[];
   const c=P.find(p=>p.k==='cake'),f=P.find(p=>p.k==='fill'),noun=MK?WD('cakes'):'cake';
   let s=c?(new RegExp(noun.replace(/s$/,'')+'s?\\b','i').test(c.n)?lc(c.n):`${lc(c.n)} ${noun}`):'';if(f)s=`${s||WD('a cake')} with ${lc(f.n)}`;
-  if(s)parts.push(`I'd like ${s}.`);
+  // The kind of cake picked on the order card.
+  const sel=document.querySelector('#tk-s-o'),o=sel?sel.value:String(read(base).o||'');
+  if(o)parts.push(s?`I'd like ${s}, like your ${o}.`:`I'd like something from your ${o}.`);else if(s)parts.push(`I'd like ${s}.`);
   if(st.idea.trim())parts.push(`Idea: ${st.idea.trim()}.`);
   P.filter(p=>p!==c&&p!==f).forEach(p=>parts.push(`${p.g.t}: ${p.n}.`));
   const pins=st.pins.map(p=>p.t).filter(Boolean);if(pins.length)parts.push(`Pinned: ${pins.join(', ')}.`);
-  let out='';for(const p of parts){const n=out?out+' '+p:p;if(n.length<=MAX)out=n}
-  return out&&!/^i'd like/i.test(out)?`I'd like ${WD('a cake')}. ${out}`.slice(0,MAX):out};
- const url=(d,g)=>{const q={date:d,guests:g,slice:note()},p=st.pins[0];if(p&&p.t){q.like=p.t;q.pic=p.p}
-  if(showForm)return href(Object.assign({v:'order'},q));delete q.pic;return reqUrl+Object.entries(q).filter(([,v])=>v).map(([k,v])=>`&${k}=${encodeURIComponent(v)}`).join('')};
+  let out=parts.join(' ');if(out&&!/^i'd like/i.test(out))out=`I'd like ${WD('a cake')}. ${out}`;
+  // Too long for the form: stop at the last whole word.
+  return out.length>MAX?out.slice(0,MAX+1).replace(/\s+\S*$/,'').slice(0,MAX):out};
+ // A pinned photo goes along: by name on the website's own form, with its picture's signed link on the plain form.
+ const addPin=(u,own)=>{const p=st.pins[0];if(!p||!p.t||u.searchParams.has('like'))return;u.searchParams.set('like',p.t);if(own)u.searchParams.set('pic',p.p);else{const i=x.signed(p.p);if(/^https:/.test(i||''))u.searchParams.set('img',i)}};
+ // Built from the link as the site wrote it, so a changed or removed choice never lingers.
+ const orderLink=(h,own)=>{const u=new URL(h,location.href),add=(k,v)=>{if(v&&!u.searchParams.has(k))u.searchParams.set(k,v)};add('date',st.date);add('guests',st.g);add('slice',note());addPin(u,own);return u.href};
+ const url=(d,g)=>{const u=new URL(showForm?href({v:'order'}):reqUrl,location.href);Object.entries({date:d,guests:g,slice:note()}).forEach(([k,v])=>{if(v)u.searchParams.set(k,v)});addPin(u,showForm);return u.href};
 
  /* ---- the order slip ---- */
  const slipRows=()=>[st.date&&['Date',day(st.date)],st.g&&['Guests',st.g],st.idea.trim()&&['Idea',st.idea.trim()],...picked().map(p=>[p.g.t,p.n+(extra(p.g,p.n)?` (+${money(extra(p.g,p.n))}${per(p.g)})`:'')])].filter(Boolean);
@@ -70,8 +76,10 @@ window.DCBBinder=function(x){
  /* ---- the reference sheet: the artist's sizes, care words and allergens ---- */
  const know=C.know&&typeof C.know==='object'?C.know:{},care=(Array.isArray(know.care)?know.care:[]).filter(c=>c&&String(c.b||'').trim()).slice(0,8),al=know.al&&typeof know.al==='object'?know.al:{},alB=String(al.body||'').trim(),alH=(Array.isArray(al.has)?al.has:[]).map(String).filter(Boolean).slice(0,16);
  const DIAG='<figure><svg viewBox="0 0 200 200" role="img" aria-label="Cutting diagram: a round cake seen from above, cut into straight strips and then pieces"><circle cx="100" cy="100" r="92" fill="var(--band)" stroke="var(--ink)" stroke-width="2"/><g stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5" fill="none"><path d="M46 26v148M82 11v178M118 11v178M154 26v148"/><path d="M14 72h32M14 128h32M46 62h36M46 100h36M46 138h36M82 48h36M82 82h36M82 118h36M82 152h36M118 62h36M118 100h36M118 138h36M154 72h32M154 128h32"/></g></svg><figcaption>Cutting Diagram</figcaption></figure>';
+ // General cutting facts, the same as the Cake Guides page. They go when the artist hides the guides.
+ const TIPS='<h4 class="rb-th">Slicing Tips</h4><ul class="rb-tips"><li>Take out all dowels, straws and toppers before slicing.</li><li>Cut straight across in strips about 2 inches wide, then cut each strip into pieces.</li><li>Wipe the knife clean between cuts.</li></ul>';
  const sheet=()=>{const sizes=MK?[]:serv.slice().sort((a,b)=>a.s-b.s).slice(0,10),T=[];
-  if(sizes.length)T.push(['Sizes and Slicing',`<div class="rb-cut">${DIAG}<ul>${sizes.map(z=>`<li><b>${esc(String(z.n).replace(/"/g,'″'))}</b><span>feeds ${+z.s}</span></li>`).join('')}</ul></div>`]);
+  if(sizes.length)T.push(['Sizes and Slicing',`<div class="rb-cut">${DIAG}<ul>${sizes.map(z=>`<li><b>${esc(String(z.n).replace(/"/g,'″'))}</b><span>feeds ${+z.s}</span></li>`).join('')}</ul></div>${VIEWS.guides?TIPS:''}`]);
   if(care.length||alB||alH.length)T.push(['Care',`${care.length?`<ul class="rb-check">${care.map((c,i)=>`<li><label><input type="checkbox" data-care="${i}"${st.done.includes(String(c.n||c.b))?' checked':''}><span>${c.n?`<b>${esc(c.n)}</b>`:''}${esc(c.b)}</span></label></li>`).join('')}</ul>`:''}${alB||alH.length?`<div class="rb-al"><h4>Allergens</h4>${alB?`<p>${esc(alB)}</p>`:''}${alH.length?`<p>${alH.map(esc).join(', ')}</p>`:''}</div>`:''}`]);
   if(!T.length)return null;
   return el(`<section class="rb-sheet"><h3>Kitchen Reference</h3>${T.length>1?`<div class="rb-tabs2" role="group" aria-label="Reference pages">${T.map((t,i)=>`<button type="button" data-sheet="${i}" aria-pressed="${!i}">${t[0]}</button>`).join('')}</div>`:''}${T.map((t,i)=>`<div class="rb-pg"${i?' hidden':''}>${t[1]}</div>`).join('')}${VIEWS.guides?`<p class="rb-more"><a href="${esc(href({v:'guides'}))}">Open ${esc(x.guides||'Cake Guides')}</a></p>`:''}</section>`)};
@@ -120,8 +128,8 @@ window.DCBBinder=function(x){
    if(b=c('.rb-post')){if(c('[data-next]')||c('.rb-stack'))next(b);return}
    if(b=c('[data-sheet]')){const s=b.closest('.rb-sheet');$$('[data-sheet]',s).forEach(y=>y.setAttribute('aria-pressed',String(y===b)));$$('.rb-pg',s).forEach((y,i)=>y.hidden=i!==+b.dataset.sheet);return}
    // Every way to the order form carries what was filled in.
-   const a=c('a[href]');if(!a)return;const h=a.getAttribute('href');if(!/[?&]v=order\b|\/request\.html\?/.test(h))return;
-   const u=new URL(h,location.href),add=(k,v)=>{if(v&&!u.searchParams.has(k))u.searchParams.set(k,v)};add('date',st.date);add('guests',st.g);add('slice',note());if(st.pins[0]&&st.pins[0].t&&!u.searchParams.has('like')){add('like',st.pins[0].t);if(showForm&&u.searchParams.get('v')==='order')add('pic',st.pins[0].p)}a.href=u.href},true);
+   const a=c('a[href]');if(!a)return;const now=a.getAttribute('href');if(a.dataset.rbSet!==now)a.dataset.rbRaw=now;const raw=a.dataset.rbRaw;if(!/[?&]v=order\b|\/request\.html\?/.test(raw))return;
+   a.href=orderLink(raw,showForm&&/[?&]v=order\b/.test(raw));a.dataset.rbSet=a.getAttribute('href')},true);
   const input=e=>{const t=e.target,k=t.dataset&&t.dataset.rb;
    if(k){st[k]=k==='g'?(+t.value||''):t.value;$$(`[data-rb="${k}"]`).forEach(o=>{if(o!==t)o.value=t.value});if(k!=='idea')toBlank(k,st[k]);else save();refresh();return}
    const q=t.dataset&&t.dataset.k;

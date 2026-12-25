@@ -4008,7 +4008,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  if(TK){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
   const got=await Promise.all([load('link','/assets/tpl-binder.css?v=1'),load('script','/assets/tpl-binder.js?v=1')]);
-  if(got[0]&&got[1]&&window.DCBBinder)RB=window.DCBBinder({esc,money,href,WD,C,flav,FP,revs,serv,MK,VIEWS,S,showForm,minD,slug,DRAFT,reqUrl,v:pg||NF?'':v,guides:nm('guides','Cake Guides'),photos:lib?G.items||[]:items})}
+  if(got[0]&&got[1]&&window.DCBBinder)RB=window.DCBBinder({esc,money,href,WD,C,flav,FP,revs,serv,MK,VIEWS,S,showForm,minD,slug,DRAFT,reqUrl,v:pg||NF?'':v,guides:nm('guides','Cake Guides'),signed:p=>urls[p],photos:lib?G.items||[]:items})}
  let body='',bcRun=null,TWX='';
  if(NF){document.title=`Page Not Found · ${name}`;{const m=document.createElement('meta');m.name='robots';m.content='noindex';document.head.append(m)}
   body=`<section class="sec"><div class="wrap narrow"><div class="nf404"><h1>Page Not Found</h1><p class="muted">That page has moved or the link has a typo.</p><div class="nfb">${S.accepting?`<a class="btn" href="${orderHref}">${WD('Request a Cake')}</a>`:''}<a class="btn${S.accepting?' ghost':''}" href="${href()}">Home</a></div></div></div></section>`}

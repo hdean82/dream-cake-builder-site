@@ -155,3 +155,4 @@ html.tk.rb .grid figure.cake.rb-card .rb-bk button{width:100%;padding:6px 8px;bo
 html.tk.rb .grid figure.cake.rb-card .rb-bk button.rb-pin{background:var(--accent);color:var(--btnink)}
 html.tk.rb .grid figure.cake.rb-card .rb-bk button.rb-pin[aria-pressed=true]{background:var(--rb-note);color:#2f2a12}
 html.tk.rb .grid figure.cake.rb-card .rb-bk button.rb-turn{border:0;background:none}
+html.rb .rb-sheet .rb-th{margin-top:18px;font:600 17px/1.4 var(--font)}html.rb .rb-sheet ul.rb-tips{list-style:disc;padding-left:20px;font:400 17px/1.5 var(--font)}
