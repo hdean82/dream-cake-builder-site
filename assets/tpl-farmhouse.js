@@ -28,7 +28,7 @@ window.DCBFarm=function(x){
   const out=p.join(' ');return out.length>MAX?out.slice(0,MAX+1).replace(/\s+\S*$/,'').slice(0,MAX):out};
  const ORDER=/[?&]v=order\b|\/request\.html\?/;
  const link=a=>{const now=a.getAttribute('href');if(a.dataset.fxSet!==now)a.dataset.fxRaw=now;const raw=a.dataset.fxRaw;if(!ORDER.test(raw))return;
-  const u=new URL(raw,location.href),had=u.href,add=(k,val)=>{if(val&&!u.searchParams.has(k))u.searchParams.set(k,val)};add('date',st.date);add('guests',st.guests);add('slice',note());
+  const u=new URL(raw,location.href),had=u.href,add=(k,val)=>{if(val&&!u.searchParams.has(k))u.searchParams.set(k,val)};add('date',st.date);add('guests',st.guests);add('occasion',st.occ);add('slice',note());
   const next=u.href===had?raw:u.href;a.setAttribute('href',next);a.dataset.fxSet=next};
 
  /* ---- the guest count: the smallest of the artist's own sizes that feeds that many ---- */
@@ -42,7 +42,7 @@ window.DCBFarm=function(x){
   $$('[data-occ]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.occ===st.occ)));
   const say=$1('.fh-top .pan p');if(say&&say.dataset.own!=null)say.textContent=st.occ?`Your request will say it’s for ${OCC[st.occ][1]}.`:say.dataset.own;
   if(say&&say.dataset.own==='')say.hidden=!st.occ;
-  const f=$1('#fhD');if(f){f.dataset.slice=note();const d=$1('#fhDate'),g=$1('#fhGuests');if(st.date&&d.value!==st.date)d.value=st.date;if(!st.date&&d.value>=minD)d.value='';if(g&&g.value!==st.guests)g.value=st.guests;
+  const f=$1('#fhD');if(f){f.dataset.slice=note();f.dataset.fxoc=st.occ;const d=$1('#fhDate'),g=$1('#fhGuests');if(st.date&&d.value!==st.date)d.value=st.date;if(!st.date&&d.value>=minD)d.value='';if(g&&g.value!==st.guests)g.value=st.guests;
    const s=$1('.fx-fit',f);if(s){const t=fit(+st.guests);s.textContent=t;s.hidden=!t}}
   draws.forEach(d=>d());
   $$('a[href]').forEach(link)};

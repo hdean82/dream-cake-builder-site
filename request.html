@@ -405,6 +405,9 @@ let LINKD='';
 let LINKS='';
 // LINKG: the same for &guests= (How Much Cake on the website).
 let LINKG='';const guests=/^\d{1,4}$/.test(params.get('guests')||'')&&+params.get('guests')>0?String(+params.get('guests')):'';
+// &occasion=birthday|wedding|because (from a website's occasion buttons): picks that Occasion only when the bakery's own list has it.
+let LINKO='';const OCCQ={birthday:/birthday/i,wedding:/^wedding/i,because:/just.?because/i}[params.get('occasion')]||null;
+function linkOccasion(){const el=$('f-event'),k=params.get('occasion');if(!OCCQ||!el||LINKO===k)return;const o=[...el.options].find(o=>o.value&&OCCQ.test(o.text.trim()));if(!o)return;el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));LINKO=k;draftSave()}
 function linkGuests(){const el=$('f-serv');if(!guests||!el||LINKG===guests)return;if(!el.value||el.value===LINKG){el.value=guests;servHelp()}LINKG=guests;draftSave()}
 // The bakery's own texting (Texting First): shown only while the bakery has a number. Never checked for them, not even from a saved draft.
 function txWords(){return window.DCBTexts?DCBTexts.consent(info.business):''}
@@ -413,15 +416,15 @@ function draftKey(el){if(el.id==='f-txt')return'';return el.id?'#'+el.id:el.name
 function draftSave(){if(PREVIEW||OPTIN)return;const f=$('rf');if(!f)return;const o={};let any=false;
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
- try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD,ls:LINKS,lg:LINKG,lk:LIKEK,lu:LIKEU})):localStorage.removeItem(DKEY())}catch{}}
-function draftInit(){const f=$('rf');if(!f||PREVIEW||OPTIN)return;let d=null;LINKD='';LINKS='';LINKG='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
- if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');LINKG=String(d.lg||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
+ try{any?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,ld:LINKD,ls:LINKS,lg:LINKG,lo:LINKO,lk:LIKEK,lu:LIKEU})):localStorage.removeItem(DKEY())}catch{}}
+function draftInit(){const f=$('rf');if(!f||PREVIEW||OPTIN)return;let d=null;LINKD='';LINKS='';LINKG='';LINKO='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
+ if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');LINKG=String(d.lg||'');LINKO=String(d.lo||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
   const pt=$('q-f_ptime');if(pt){ptUpdate();put(pt);ptChipsDraw()}
   if(Object.keys(d.o).length>1){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time.'+(d.n?' Please add your photo'+(d.n===1?'':'s')+' again.':'')+' <button type="button" class="linkish" id="draftClear">Start Over</button>';f.prepend(n);
    $('draftClear').onclick=()=>{WAIT=false;try{localStorage.removeItem(DKEY())}catch{};form()}}}
- if(d&&d.o&&Date.now()-d.t<30*864e5)likeDraft(d);linkSlice();linkGuests();
+ if(d&&d.o&&Date.now()-d.t<30*864e5)likeDraft(d);linkSlice();linkGuests();linkOccasion();
  let tm;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)});f.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)})}
 // A new slice goes first in the details box and takes the place of the last one; what the customer typed stays. The same link never puts back words they took out.
 function linkSlice(){const el=$('f-details');if(!SLTX||!el||LINKS===SLTX)return;const cur=el.value,old=LINKS&&cur.includes(LINKS)?LINKS:'';el.value=(cur.includes(SLTX)?cur:old?cur.replace(old,()=>SLTX):SLTX+(cur.trim()?'\n\n'+cur:'\n')).slice(0,5000);LINKS=SLTX;draftSave()}
