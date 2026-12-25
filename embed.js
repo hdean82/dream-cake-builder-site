@@ -11,7 +11,7 @@
   var date = (me.getAttribute("data-date") || "").match(/^\d{4}-\d{2}-\d{2}$/);
   var guests = (me.getAttribute("data-guests") || "").match(/^\d{1,4}$/);
   var slice = (me.getAttribute("data-slice") || "").replace(/\s+/g, " ").trim();
-  slice = Array.from(slice).slice(0, 80).join("");
+  slice = Array.from(slice).slice(0, 240).join("");
   var like = Array.from((me.getAttribute("data-like") || "").replace(/\s+/g, " ").trim()).slice(0, 80).join("");
   var img = like && /^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(me.getAttribute("data-img") || "") ? me.getAttribute("data-img") : "";
   var fam = function (n) { var v = (me.getAttribute(n) || "").trim(); return /^[A-Za-z0-9 ]{1,40}$/.test(v) ? v : ""; }, hex = function (n) { var v = (me.getAttribute(n) || "").trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : ""; };

@@ -1,0 +1,157 @@
+/* Recipe Binder pieces of the Teacake template. Everything starts with html.rb. */
+html.rb{--rb-ink:var(--ink);--rb-red:#8c4a3f;--rb-note:#fbeea1}
+html.rb :is(.rb-slip,.rb-pad,.rb-post,.rb-sheet,.rb-folder,.rb-pager,.rb-card,.rb-idea,.rb-pick),html.rb :is(.rb-slip,.rb-pad,.rb-post,.rb-sheet,.rb-card,.rb-idea,.rb-pick) *{box-sizing:border-box;min-width:0}
+html.rb :is(.rb-slip,.rb-post,.rb-sheet) :is(h3,h4,p,ul,dl,dd,figure,blockquote){margin:0;padding:0}html.rb :is(.rb-slip,.rb-sheet) ul{list-style:none}
+
+/* The pager sits under the card, so it never covers anything. */
+html.rb #tk .tk-box{padding-bottom:28px}
+html.rb #tk .tk-lip{position:relative;bottom:auto;height:auto;margin:40px 0 4px;border-radius:0 0 10px 10px}
+html.rb #tk .tk-lip>div{height:auto;padding:14px 16px 16px}
+html.rb #tk .tk-turn{font-size:16px}
+html.rb.tk{scroll-padding:16px 0 24px}
+html.rb #tk.tk-typing .tk-lip{display:block;visibility:visible;translate:none;transform:none}
+
+/* Folder tabs slide sideways. */
+html.rb #tk .tk-row{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html.rb #tk .tk-row .tk-off{display:flex}
+html.rb #tk .tk-row::-webkit-scrollbar,html.rb .rb-folder>div::-webkit-scrollbar{display:none}
+
+/* You Bring, written in pen */
+html.rb .rb-pad{display:grid;gap:12px}
+html.rb .rb-pad label,html.rb .rb-idea{display:block;font:600 15px/1.3 var(--font)}
+html.rb :is(.rb-pad,.rb-idea) :is(input,select){display:block;width:100%;min-height:46px;margin-top:2px;padding:4px 2px;border:0;border-bottom:2px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:0;background:transparent;color:#2f4a6d;font:400 21px/1.3 var(--sfont)}
+html.rb .rb-idea{margin:0 0 22px}
+
+/* Photos that turn over */
+html.rb #tk .tk-pr.rb-card,html.rb figure.cake.rb-card{padding:0;background:none;box-shadow:none;perspective:1100px}
+html.rb .rb-card .rb-in{display:grid;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+html.rb .rb-card.rb-on .rb-in{transform:rotateY(180deg)}
+html.rb .rb-card .rb-face{grid-area:1/1;display:block;width:100%;margin:0;padding:9px 9px 6px;border:0;border-radius:0;background:#fff;color:var(--ink);box-shadow:0 1px 2px #3a312f33,0 12px 22px -12px #3a312f73;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:left}
+html.rb .rb-card .rb-fr{cursor:pointer;align-self:stretch}
+html.rb .rb-card .rb-bk{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:8px;padding:12px 10px;transform:rotateY(180deg);background:repeating-linear-gradient(#fffdf6 0 29px,#dfe4ea 29px 30px)}
+html.rb .rb-card .rb-bk p{margin:0;text-align:center;overflow-wrap:anywhere}
+html.rb .rb-cat{font:600 15px/1.25 var(--font)}
+html.rb .rb-ttl{font:400 20px/1.25 var(--sfont)}
+html.rb .rb-bk button{min-height:44px;padding:6px 8px;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:22px;background:#fff;color:var(--ink);font:600 15px/1.2 var(--font);cursor:pointer}
+html.rb .rb-bk .rb-pin{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+html.rb .rb-bk .rb-pin[aria-pressed=true]{background:var(--rb-note);border-color:#8a7a22;color:#2f2a12}
+html.rb .rb-bk .rb-turn{border:0;background:none;text-decoration:underline;min-height:36px}
+html.rb #tk .tk-pr.rb-card::before{content:"";position:absolute;z-index:2;left:var(--cx,58%);top:-18px;width:15px;height:48px;border:3px solid #b98a80;border-radius:9px;pointer-events:none;background:none}
+html.rb #tk .tk-pr.rb-card.rb-on::before{opacity:0}
+html.rb figure.cake.rb-card figcaption{display:block;padding:8px 2px 2px}
+html.rb figure.cake.rb-card .rb-fr img{display:block;width:100%}
+
+/* Index cards */
+html.rb .rb-index{position:relative;align-self:start;padding:30px 14px 12px!important;border:0;border-radius:6px!important;background:#fffdf6!important;box-shadow:0 1px 2px #3a312f33,0 14px 24px -18px #3a312f}
+html.rb .rb-index::before{content:"";position:absolute;left:12px;right:12px;top:7px;height:12px;background:radial-gradient(circle,#7c746a 0 4px,transparent 4.5px) 0 0/24px 12px repeat-x}
+html.rb .rb-index li{list-style:none;margin:0;padding:0;border-bottom:1px solid #d5dde8}
+html.rb .rb-index li::before,html.rb .rb-index li::after{display:none}
+html.rb .rb-index ul{display:block;margin:0;padding:0;columns:auto}
+html.rb .rb-pick{position:relative;display:block;width:100%;min-height:52px;padding:10px 2px;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+html.rb .rb-pick>span{display:block}
+html.rb .rb-pick small,html.rb .rb-pick .fd{display:block;font:400 15px/1.35 var(--font)!important}
+html.rb .rb-pick[aria-pressed=true]{padding-right:66px}
+html.rb .rb-stamp{position:absolute;right:4px;top:50%;width:62px;height:62px;margin-top:-31px;display:none;place-items:center;color:#4d6b4a;font-style:normal;rotate:-9deg;pointer-events:none}
+html.rb .rb-stamp svg{grid-area:1/1;width:100%;height:100%}
+html.rb .rb-stamp b{grid-area:1/1;align-self:end;padding:0 4px;background:#fffdf6;font:700 15px/1.1 var(--font)}
+html.rb .rb-pick[aria-pressed=true] .rb-stamp{display:grid;animation:rb-stamp .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rb-stamp{from{scale:1.8;opacity:0}}
+html.rb .rb-badge{display:none;width:max-content;max-width:100%;margin-top:5px;padding:2px 10px;border:1.5px dashed var(--rb-red);border-radius:12px;color:var(--rb-red);font:700 15px/1.3 var(--font)}
+html.rb .rb-pick[aria-pressed=true] .rb-badge{display:block}
+
+/* The pinned yellow order slip */
+html.rb .rb-slip{position:relative;justify-self:end;width:min(100%,340px);margin:26px 0 6px auto;padding:26px 18px 18px;background:var(--rb-note);color:#2f2a12;rotate:1deg;box-shadow:0 12px 20px -14px #3a312f}
+html.rb .rb-slip[hidden]{display:none}
+html.rb .rb-slip::before{content:"";position:absolute;left:50%;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#b5544a;box-shadow:0 2px 3px #0005}
+html.rb .rb-slip h3{font:600 18px/1.3 var(--font);margin-bottom:8px;border:0}
+html.rb .rb-slip :is(dl>div,li){display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #2f2a1230}
+html.rb .rb-slip dt{flex:none;max-width:45%;font:600 15px/1.3 var(--font)}
+html.rb .rb-slip :is(dd,li span){font:400 19px/1.3 var(--sfont);overflow-wrap:anywhere;text-align:right}
+html.rb .rb-slip li span{text-align:left}
+html.rb .rb-slip li button{flex:none;width:40px;height:40px;border:0;background:none;color:inherit;font-size:17px;cursor:pointer}
+html.rb .rb-slip p{font:400 19px/1.4 var(--sfont)}
+html.rb .rb-slip .rb-go{display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:12px;border-radius:24px;background:var(--accent);color:var(--btnink);font:600 17px/1.2 var(--font);text-decoration:none}
+@media(min-width:1000px){html.rb [data-card="flavors"] h2+.rb-slip{float:right;margin:-40px 0 16px 30px;width:280px}html.rb [data-card="flavors"] .rb-slip~:is(.tk-size,.tk-rule,.tk-go){clear:both}}
+
+/* Review postcards */
+html.rb .rb-post{margin:34px 0 8px}
+html.rb .rb-stack{display:grid;cursor:pointer;margin:0 8px 12px 0}
+html.rb .rb-stack blockquote{grid-area:1/1;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:24px 22px;background:#fffdf6;border:1px solid #d9cfc0;box-shadow:6px 6px 0 -1px var(--tk-oat,#eee),6px 6px 0 0 #d9cfc0;opacity:0;translate:22px 0;rotate:3deg;transition:opacity .35s,translate .35s,rotate .35s;font-style:normal}
+html.rb .rb-stack blockquote.on{opacity:1;translate:none;rotate:-.6deg}
+html.rb .rb-stack p{font:400 20px/1.45 var(--sfont);overflow-wrap:anywhere}
+html.rb .rb-stack footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font:600 15px/1.4 var(--font);padding-top:10px;border-top:1px dashed #b9ab98}
+html.rb .rb-stack small{font:600 15px/1.4 var(--font);padding:1px 10px;border-radius:12px;background:var(--band)}
+html.rb .rb-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+html.rb .rb-row p{font:400 15px/1.3 var(--font)}
+html.rb :is(.rb-row button,.rb-tabs2 button){min-height:46px;padding:8px 20px;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:23px;background:#fff;color:var(--ink);font:600 16px/1.2 var(--font);cursor:pointer}
+
+/* Kitchen reference sheet */
+html.rb .rb-sheet{margin:26px 0 30px;padding:22px 18px;border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-7px;background:#fffdf8}
+html.rb .rb-sheet h3{font:400 26px/1.2 var(--hfont);margin-bottom:14px;border:0}
+html.rb .rb-tabs2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+html.rb .rb-tabs2 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+html.rb .rb-pg[hidden]{display:none}
+html.rb .rb-cut{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center}
+html.rb .rb-cut svg{display:block;width:100%;max-width:200px;margin:0 auto}
+html.rb .rb-cut figcaption{text-align:center;font:400 15px/1.6 var(--font)}
+html.rb .rb-cut li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent);font:400 17px/1.35 var(--font)}
+html.rb .rb-check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dotted color-mix(in srgb,var(--ink) 40%,transparent);font:400 17px/1.45 var(--font);cursor:pointer}
+html.rb .rb-check input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--accent)}
+html.rb .rb-check b{display:block}
+html.rb .rb-al{margin-top:16px;font:400 17px/1.45 var(--font)}html.rb .rb-al h4{font:600 17px/1.4 var(--font)}
+html.rb .rb-more{margin-top:14px;font:600 17px/1.4 var(--font)}html.rb .rb-more a{color:var(--ink);display:inline-block;padding:8px 0}
+
+/* Sticky notes */
+html.rb #tk ul.tk-ask.rb-notes,html.rb .faqgrp>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px;align-items:start;border:0;margin-top:30px;perspective:1000px}
+html.rb #tk .rb-notes li{display:block;padding:0;border:0;rotate:-1.4deg}
+html.rb #tk .rb-notes li:nth-child(even){rotate:1.3deg}
+html.rb #tk .rb-notes details,html.rb .faqgrp details.pol{position:relative;margin:0;padding:0;border:0;border-radius:2px;background:#fbeea1;color:#2f2a2a;box-shadow:0 12px 20px -14px #3a312f;transform-origin:top}
+html.rb #tk .rb-notes li:nth-child(4n+2) details,html.rb .faqgrp details.pol:nth-child(4n+2){background:#f6dcdc}
+html.rb #tk .rb-notes li:nth-child(4n+3) details,html.rb .faqgrp details.pol:nth-child(4n+3){background:#dce8d6}
+html.rb #tk .rb-notes li:nth-child(4n) details,html.rb .faqgrp details.pol:nth-child(4n){background:#e4dcee}
+html.rb #tk .rb-notes details::before,html.rb .faqgrp details.pol::before{content:"";position:absolute;left:50%;top:-9px;width:66px;height:20px;margin-left:-33px;background:#fff9;box-shadow:0 1px 3px #0002;rotate:-2deg}
+html.rb #tk .rb-notes summary,html.rb .faqgrp details.pol summary{display:block;list-style:none;min-height:96px;padding:26px 18px 34px;cursor:pointer;position:relative;color:inherit}
+html.rb .rb-notes summary::-webkit-details-marker,html.rb .faqgrp summary::-webkit-details-marker{display:none}
+html.rb #tk .rb-notes summary::after,html.rb .faqgrp details.pol summary::after{content:"Tap to Flip";position:absolute;left:auto;top:auto;right:14px;bottom:8px;width:auto;height:auto;border:0;transform:none;font:600 15px/1.3 var(--font)}
+html.rb #tk .rb-notes details[open] summary::after,html.rb .faqgrp details.pol[open] summary::after{content:"Close"}
+html.rb #tk .rb-notes summary h3{font:600 17px/1.4 var(--font);margin:0;border:0;padding:0}
+html.rb .faqgrp details.pol summary{font:600 17px/1.4 var(--font)}
+html.rb #tk .rb-ans,html.rb .faqgrp details.pol .ans{margin:0;padding:0 18px 36px;font:400 17px/1.55 var(--font);overflow-wrap:anywhere;color:inherit}
+html.rb #tk .rb-ans p{font:inherit;color:inherit}
+html.rb :is(#tk .rb-notes details,.faqgrp details.pol)[open]{animation:rb-flip .45s ease}
+@keyframes rb-flip{from{transform:rotateX(-35deg)}}
+html.rb .faqgrp{max-width:none}html.rb.pv-faq main .wrap.narrow>*{max-width:none}
+
+/* Inner pages: folder tabs on top of the sheet, pager under it */
+html.rb .rb-folder{max-width:1240px;width:calc(100% - 2*var(--tk-side));margin:18px auto 0;padding:0 8px}
+html.rb .rb-folder>div{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;align-items:flex-end}
+html.rb .rb-folder a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px 8px 0 0;background:var(--band);color:var(--ink);font:600 15px/1.2 var(--font);text-decoration:none}
+html.rb .rb-folder a:nth-child(3n+2){background:#ddd0dd}html.rb .rb-folder a:nth-child(3n){background:#f4eee6}
+html.rb .rb-folder a[aria-current]{background:var(--tk-paper);min-height:50px}
+html.rb.tk[class*=" pv-"] .rb-folder+main{margin-top:0}
+html.rb .rb-pager{display:flex;justify-content:space-between;gap:12px;max-width:1240px;width:calc(100% - 2*var(--tk-side));margin:-18px auto 50px}
+html.rb .rb-pager a{display:flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:24px;background:var(--accent);color:var(--btnink);font:600 16px/1.25 var(--font);text-decoration:none;max-width:48%}
+
+@media(max-width:900px){html.rb #tk ul.tk-ask.rb-notes,html.rb .faqgrp>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ html.rb #tk ul.tk-ask.rb-notes,html.rb .faqgrp>div{grid-template-columns:minmax(0,1fr)}
+ html.rb #tk :is(.tk-toss,.tk-lead,.tk-line){grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px}
+ html.rb #tk :is(.tk-toss,.tk-lead,.tk-line)>*{margin-inline:0}
+ html.rb #tk .tk-row a{min-height:44px}html.rb #tk .tk-tabs a.go{min-height:44px;margin-bottom:0}
+ html.rb #tk .tk-lip{margin-top:30px}
+ html.rb .rb-cut{grid-template-columns:minmax(0,1fr)}
+ html.rb .rb-slip{margin-inline:auto;width:100%}
+}
+@media(prefers-reduced-motion:reduce){html.rb *,html.rb *::before{animation:none!important;transition:none!important}}
+html.rb .rb-index .prem{font-size:15px}html.rb .flav .prem{font-size:15px}
+/* Every tab keeps its own width, and the pager always says where it goes. */
+html.rb #tk .tk-row a{flex:0 0 auto;min-width:max-content}
+html.rb #tk .tk-lip .tk-turn span{display:block;position:static;width:auto;height:auto;clip:auto;clip-path:none;opacity:1;visibility:visible;white-space:normal;text-align:left;line-height:1.25}
+@media(max-width:700px){html.rb #tk .tk-lip>div{grid-template-columns:1fr 1fr;gap:8px 10px}
+ html.rb #tk .tk-lip .tk-name{grid-column:1/-1;grid-row:1;justify-self:center}
+ html.rb #tk .tk-lip .tk-turn{grid-row:2;min-width:0}html.rb #tk .tk-lip .tk-turn[data-t="1"]{justify-self:end}html.rb #tk .tk-lip .tk-turn[data-t="1"] span{text-align:right}}
+html.rb figure.cake.rb-card .rb-fr figcaption :is(strong,span){display:block;margin:0}html.rb figure.cake.rb-card .rb-fr figcaption span{font:400 15px/1.3 var(--font)}
+html.tk.rb .grid figure.cake.rb-card .rb-bk button{width:100%;padding:6px 8px;border-radius:22px;box-shadow:none;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);text-align:center}
+html.tk.rb .grid figure.cake.rb-card .rb-bk button.rb-pin{background:var(--accent);color:var(--btnink)}
+html.tk.rb .grid figure.cake.rb-card .rb-bk button.rb-pin[aria-pressed=true]{background:var(--rb-note);color:#2f2a12}
+html.tk.rb .grid figure.cake.rb-card .rb-bk button.rb-turn{border:0;background:none}
