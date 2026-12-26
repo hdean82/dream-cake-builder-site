@@ -55,11 +55,11 @@ async function recipient(businessId: string) {
   return { biz: b.data, settings: st, data: snap.data?.data || {}, to };
 }
 
-async function send(to: string, subject: string, html: string, text: string, key: string) {
+async function send(to: string, subject: string, html: string, text: string, key: string, replyTo = "") {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", signal: AbortSignal.timeout(10000),
     headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json", "Idempotency-Key": key },
-    body: JSON.stringify({ from: "Dream Cake Builder <hello@dreamcakebuilder.com>", to: [to], subject, html, text, tags: [{ name: "kind", value: "alert" }] }),
+    body: JSON.stringify({ from: "Dream Cake Builder <hello@dreamcakebuilder.com>", to: [to], subject, html, text, tags: [{ name: "kind", value: "alert" }], ...(EMAIL.test(replyTo) ? { reply_to: replyTo } : {}) }),
   });
   return r.ok;
 }
@@ -773,7 +773,7 @@ Deno.serve(async (req) => {
         after: dcbGap(22) + dcbRows(rows.map(([k, v]) => [k, k === "From" ? esc(v).replace(/ · /g, "<br>") : esc(v)] as [string, string])), help: false, foot: ALERT_FOOT });
       const title = bl ? `Blacklisted customer: new cake request from ${n.name}` : `New cake request from ${n.name}`;
       await send(who.to, title, html,
-        (bl ? `BLACKLISTED CUSTOMER${bl.blReason ? " (" + bl.blReason + ")" : ""}\n\n` : "") + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${n.details || ""}\n\nSee it: ${SITE}/shop.html#requests`, `request/${p.id}`);
+        (bl ? `BLACKLISTED CUSTOMER${bl.blReason ? " (" + bl.blReason + ")" : ""}\n\n` : "") + rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${n.details || ""}\n\nSee it: ${SITE}/shop.html#requests`, `request/${p.id}`, n.email || "");
       return respond(200, { ok: true });
     }
     if (p?.kind === "ccomment" && UUID.test(p.id || "")) {

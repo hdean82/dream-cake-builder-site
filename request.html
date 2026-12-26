@@ -245,7 +245,9 @@ const app=$('app');
 const params=new URLSearchParams(location.search.slice(1)||location.hash.slice(1));
 const slug=(params.get('shop')||'').trim().toLowerCase();
 // &slice= (from a website's Build Your Slice): the flavors the customer picked, like "strawberry cake with lemon curd". It starts the details box.
-const slice=[...(params.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,240).join('').trim(),SLTX=slice?(/^i['’]d (like|love)\b/i.test(slice)?slice:`I'd like ${slice}`).replace(/[.!\s]*$/,'.'):'';
+/* An allergy note from the website's cake builder comes after the #, so it never reaches a server log. */
+const ALG=[...(new URLSearchParams(location.hash.slice(1)).get('allergy')||'').replace(/\s+/g,' ').trim()].slice(0,320).join('');if(ALG)history.replaceState(history.state,'',location.pathname+location.search);
+const slice=[...(params.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,240).join('').trim(),SLTX=[slice?(/^i['’]d (like|love)\b/i.test(slice)?slice:`I'd like ${slice}`).replace(/[.!\s]*$/,'.'):'',ALG?`Allergies or dietary needs: ${ALG}`:''].filter(Boolean).join('\n');
 const like=(params.get('like')||'').slice(0,80),likeImg=/^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(params.get('img')||'')?params.get('img'):'';
 // The gallery cake they liked is its own part of the request: its name and photo go with it even when they rewrite the sentence, unless they tap Remove.
 let LIKED=!!like,LIKEP=null;const likeLine=n=>`I'd love something like "${n||like}" from your gallery.`;
