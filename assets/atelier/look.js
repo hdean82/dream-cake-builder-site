@@ -293,7 +293,7 @@ function byId(id) { return document.getElementById(id); }
 
   function fill() {
     var name = D.name, words = String(D.tagline || 'Cakes Made to Order').trim().split(' '), last = words.pop();
-    var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    var ini = D.ini || name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
     all('.sa-brand-name').forEach(function (e) { e.textContent = name; });
     /* The baker's own logo takes the crest's place in the header; no logo keeps the crest. */
     var crest = $('.sa-brand-crest');
@@ -303,7 +303,9 @@ function byId(id) { return document.getElementById(id); }
     $('.sa-hero-lead').textContent = D.intro || '';
     var badge = $('.sa-hero-badge'); if (D.area) badge.lastElementChild.textContent = D.area; else badge.remove();
     $('.sa-hero-stamp-title').textContent = name;
-    $('.sa-hero-stamp-sub').textContent = 'Cakes Made to Order';
+    $('.sa-hero-stamp-sub').textContent = D.baker ? 'By ' + D.baker : 'Cakes Made to Order';
+    /* House signature: a small line under the name in the header. */
+    $('.sa-nav-brand .sa-brand-name').insertAdjacentHTML('afterend', '<span class="sa-brand-kicker">' + esc(D.kicker || 'Cake Atelier') + '</span>');
     var pillars = [['Made to Order', 'Each cake is planned for your celebration.'], ['Your Size', 'One, two or three tiers.'], [lead + ' Days’ Notice', 'Ask early for busy weekends.'], D.delivery ? ['Delivery', 'Delivery is quoted separately.'] : ['Pickup', 'Details come with your order.']];
     all('.sa-manifesto-item').forEach(function (m, i) { m.querySelector('.sa-manifesto-title').textContent = pillars[i][0]; m.querySelector('.sa-manifesto-sub').textContent = pillars[i][1]; });
     var dlv = $('#sa-dlv'); if (!D.delivery) dlv.remove();
@@ -325,8 +327,9 @@ function byId(id) { return document.getElementById(id); }
     }
     var shape = ['sa-gal-wide', 'sa-gal-tall', 'sa-gal-tall', 'sa-gal-wide', 'sa-gal-half', 'sa-gal-half'];
     var gal = (D.gallery || []).filter(function (g) { return g.url; }).slice(0, 6);
+    if (D.titles && D.sampleGal) gal = gal.map(function (g, i) { return { url: g.url, title: D.titles[i] }; });
     if (gal.length) $('#sa-gallery .sa-gal-grid, #sa-gallery-grid').innerHTML = gal.map(function (g, i) {
-      return '<article class="sa-gal-card ' + (gal.length === 6 ? shape[i] : 'sa-gal-half') + '"><div class="sa-gal-media"><img class="sa-gal-photo" loading="lazy" src="' + esc(g.url) + '" alt="' + esc(g.title || 'Cake') + '"></div>' + (g.title ? '<div class="sa-gal-body"><div class="sa-gal-meta"><h3 class="sa-gal-title">' + esc(g.title) + '</h3></div></div>' : '') + '</article>';
+      return '<article class="sa-gal-card ' + (gal.length === 6 ? shape[i] : 'sa-gal-half') + '"><div class="sa-gal-media"><img class="sa-gal-photo" decoding="sync" src="' + esc(g.url) + '" alt="' + esc(g.title || 'Cake') + '"></div>' + (g.title ? '<div class="sa-gal-body"><div class="sa-gal-meta"><h3 class="sa-gal-title">' + esc(g.title) + '</h3></div></div>' : '') + '</article>';
     }).join(''); else gone('#sa-gallery');
     if (groups.length) $('.sa-menu-grid').innerHTML = groups.slice(0, 3).map(function (g, i) {
       return '<div class="sa-menu-col"><div class="sa-menu-col-head"><span class="sa-menu-num">0' + (i + 1) + '</span><h3 class="sa-menu-col-title">' + esc(g.t) + '</h3></div><ul class="sa-menu-list">' + g.items.map(function (x) { return '<li class="sa-menu-item"><button type="button" class="sa-menu-pick" data-fl="' + i + '" data-v="' + esc(x) + '" aria-pressed="false"><div class="sa-menu-row-top"><span class="sa-menu-name">' + esc(x) + '</span>' + tags(x) + '</div></button></li>'; }).join('') + '</ul></div>';
@@ -335,7 +338,7 @@ function byId(id) { return document.getElementById(id); }
     var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
     if (about.length) {
       $('#sa-story-section .sa-eyebrow').textContent = 'The Studio';
-      $('#sa-story-heading').textContent = 'About ' + name;
+      $('#sa-story-heading').textContent = D.baker ? 'Meet ' + D.baker : 'About ' + name;
       $('.sa-story-body').textContent = about.join('\n\n'); $('.sa-story-body').style.whiteSpace = 'pre-line';
     } else gone('#sa-story-section');
     var revs = (D.reviews || []).slice(0, 3);
@@ -346,15 +349,20 @@ function byId(id) { return document.getElementById(id); }
     if (faq.length) $('#sa-faq-list').innerHTML = faq.map(function (f, i) {
       return '<div class="sa-faq-item"><h3 class="sa-faq-h"><button type="button" class="sa-faq-btn" aria-expanded="false" aria-controls="sa-faq-p' + i + '"><span>' + esc(f.q) + '</span><span class="sa-faq-icon" aria-hidden="true"></span></button></h3><div class="sa-faq-panel" id="sa-faq-p' + i + '" hidden><p class="sa-faq-ans" style="white-space:pre-line">' + esc(f.a) + '</p></div></div>';
     }).join(''); else gone('#sa-faq');
-    $('#sa-foot-name').textContent = name;
+    /* The footer is its own composition: seal, name, where and when, one row of links, then the fine print. */
+    var links = ['<a class="sa-foot-link" id="sa-foot-req">Send a Request</a>'];
+    (D.links || []).forEach(function (l) { links.push('<a class="sa-foot-link" href="' + l[1].replace('#', '#sa-') + '">' + esc(l[0]) + '</a>'); });
+    if (D.policies) links.push('<a class="sa-foot-link" href="' + esc(D.policies) + '">Policies</a>');
+    (D.social || []).forEach(function (s) { links.push('<a class="sa-foot-link" href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'); });
+    if (D.email) links.push('<a class="sa-foot-link" href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a>');
+    if (D.phone) links.push('<a class="sa-foot-link" href="tel:' + esc(D.phone.replace(/[^0-9+]/g, '')) + '">' + esc(D.phone) + '</a>');
+    var where = [D.place || D.area, D.hours].filter(Boolean).map(esc).join('<br>');
+    var seal = D.logo ? '<img class="sa-foot-logo" alt="" src="' + esc(D.logo) + '">' : '<span class="sa-foot-seal" aria-hidden="true">' + esc(ini) + '</span>';
+    $('#sa-site-footer .sa-container').innerHTML = '<div class="sa-foot-house">' + seal + '<p class="sa-foot-title">' + esc(name) + '</p>' + (where ? '<p class="sa-foot-where">' + where + '</p>' : '') +
+      '<nav class="sa-foot-nav" aria-label="Footer">' + links.join('') + '</nav><a class="sa-back-link" href="#sa-root">Back to Builder ↑</a>' +
+      '<p class="sa-foot-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' +
+      (D.brand ? '<p class="sa-foot-fine"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</div>';
     $('#sa-foot-req').href = D.reqUrl;
-    var lis = [];
-    if (D.email) lis.push('<a class="sa-foot-link" href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a>');
-    if (D.phone) lis.push('<a class="sa-foot-link" href="tel:' + esc(D.phone.replace(/[^0-9+]/g, '')) + '">' + esc(D.phone) + '</a>');
-    (D.social || []).forEach(function (s) { lis.push('<a class="sa-foot-link" href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'); });
-    if (D.policies) lis.push('<a class="sa-foot-link" href="' + esc(D.policies) + '">Policies</a>');
-    if (lis.length) $('.sa-site-footer-grid').insertAdjacentHTML('beforeend', '<div class="sa-foot-col"><h3 class="sa-foot-heading">Say Hello</h3>' + lis.map(function (a) { return '<p class="sa-foot-text">' + a + '</p>'; }).join('') + '</div>');
-    if (D.brand) $('#sa-site-footer .sa-container').insertAdjacentHTML('beforeend', '<p class="sa-cta-note"><a class="sa-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>');
     if (D.ann) $('#sa-nav').insertAdjacentHTML('beforebegin', '<p class="sa-annbar">' + esc(D.ann) + '</p>');
     if (!D.accepting) {
       all('.sa-nav-cta, #sa-foot-req, .sa-hero-btn-primary').forEach(function (a) { a.remove(); });

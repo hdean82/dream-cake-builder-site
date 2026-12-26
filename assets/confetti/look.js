@@ -73,7 +73,10 @@
   function fill() {
     var name = D.name;
     all('[data-cp="name"]').forEach(function (e) { e.textContent = name; });
-    $('#cp-ini').textContent = name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    var mark = D.ini || name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    $('#cp-ini').textContent = mark;
+    /* House signature: a ribbon word under the name in the header. */
+    var hn = $('header [data-cp="name"]'), sub = hn.nextElementSibling; if (sub) { sub.textContent = D.kicker || 'Celebration Cakes'; sub.classList.remove('hidden'); sub.classList.add('cp-kicker'); }
     /* The baker's own logo takes the initials' place; no logo keeps the initials. */
     if (D.logo) { var ini = $('#cp-ini'); ini.style.background = 'transparent'; ini.style.width = 'auto'; ini.style.flexShrink = '0'; ini.innerHTML = '<img alt="" style="height:100%;width:auto;max-width:72px;object-fit:contain" src="' + esc(D.logo) + '">'; }
     var words = String(D.tagline || 'Cakes That Make the Whole Party Pop!').trim().split(' '), at = D.tagline ? [Math.max(0, words.length - 1), words.length] : [4, 6];
@@ -101,7 +104,7 @@
 
     if (!gal.length) { gone('#gallery'); $('#cp-see') && $('#cp-see').remove(); }
     else {
-      if (D.sampleGal) { $('#cp-gtitle').textContent = 'Party Cake Ideas'; $('#cp-gnote').textContent = 'These are sample photos to spark ideas, not cakes made by ' + name + '.'; all('a[href="#gallery"]').forEach(function (a) { a.textContent = a.textContent.replace('See Our Cakes', 'See Cake Ideas').replace('Recent ', ''); }); }
+      if (D.sampleGal) { $('#cp-gtitle').textContent = 'Party Cake Ideas'; $('#cp-gnote').textContent = ('These are sample photos to spark ideas, not cakes made by ' + name).replace(/\.?$/, '.'); all('a[href="#gallery"]').forEach(function (a) { a.textContent = a.textContent.replace('See Our Cakes', 'See Cake Ideas').replace('Recent ', ''); }); }
       else $('#cp-gnote').remove();
       $('#galleryGrid').innerHTML = gal.map(function (g) {
         return '<article class="cp-gallery-card" data-cat="' + esc((g.cats || []).join('|')) + '">' + photo(g, '') + (g.title ? '<div class="p-5"><h3 class="cp-font-display font-extrabold text-lg">' + esc(g.title) + '</h3>' + (g.line ? '<p class="text-xs font-semibold mt-0.5" style="color:var(--cp-muted)">' + esc(g.line) + '</p>' : '') + '</div>' : '') + '</article>';
@@ -112,14 +115,15 @@
 
     var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
     if (about.length) {
-      $('#cp-hi').textContent = 'Meet ' + name;
+      $('#cp-hi').textContent = 'Meet ' + (D.baker || name);
       $('#cp-story').innerHTML = about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
-      if (D.aboutImg) $('#cp-face').outerHTML = '<img id="cp-face" class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl object-cover" src="' + esc(D.aboutImg) + '" alt="' + esc(name) + '">';
+      if (D.persona) D.aboutImg = '/assets/confetti/stock/cherry.webp';
+      if (D.aboutImg) $('#cp-face').outerHTML = '<img id="cp-face" class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl object-cover" src="' + esc(D.aboutImg) + '" alt="' + esc(D.persona ? 'Sample cake photo' : name) + '">';
     } else { $('#cp-baker').remove(); all('a[href="#about"]').forEach(function (a) { a.remove(); }); }
 
     var revs = (D.reviews || []).filter(function (r) { return r.body; }).slice(0, 4);
     if (revs.length) $('#cp-revs').innerHTML = revs.map(function (r, i) {
-      return '<blockquote class="rounded-3xl p-6 sm:p-7 bg-white border-2" style="border-color:var(' + (i % 2 ? '--cp-pop-soft' : '--cp-tint') + ')"><p class="cp-font-display font-bold text-lg sm:text-xl leading-snug mb-4">“' + esc(r.body) + '”</p><footer class="text-sm font-extrabold" style="color:var(' + (i % 2 ? '--cp-pop' : '--cp-primary') + ')">— ' + esc(r.name) + (r.cake ? ' · ' + esc(r.cake) : '') + '</footer></blockquote>';
+      return '<blockquote class="cp-bubble rounded-3xl p-6 sm:p-7 bg-white border-2" style="border-color:var(' + (i % 2 ? '--cp-pop-soft' : '--cp-tint') + ')"><p class="cp-font-display font-bold text-lg sm:text-xl leading-snug mb-4">“' + esc(r.body) + '”</p><footer class="text-sm font-extrabold" style="color:var(' + (i % 2 ? '--cp-pop' : '--cp-primary') + ')">— ' + esc(r.name) + (r.cake ? ' · ' + esc(r.cake) : '') + '</footer></blockquote>';
     }).join(''); else $('#cp-reviews').remove();
 
     var faq = D.faq || [];
@@ -127,13 +131,20 @@
       return '<div class="cp-faq-item' + (i ? '' : ' is-open') + ' rounded-2xl bg-white border-2 overflow-hidden" style="border-color:var(--cp-hairline)"><button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 cp-font-display font-extrabold text-base sm:text-lg cursor-pointer" aria-expanded="' + !i + '"><span>' + esc(f.q) + '</span><span class="cp-faq-icon text-2xl leading-none transition-transform" aria-hidden="true">+</span></button><div class="cp-faq-body px-5 pb-4 text-sm font-medium" style="color:var(--cp-muted);white-space:pre-line">' + esc(f.a) + '</div></div>';
     }).join(''); else gone('#faq');
 
-    var lk = 'class="hover:opacity-80" ', links = [];
-    if (D.email) links.push('<a ' + lk + 'href="mailto:' + esc(D.email) + '">Email Us</a>');
-    if (D.phone) links.push('<a ' + lk + 'href="tel:' + esc(D.phone.replace(/[^0-9+]/g, '')) + '">' + esc(D.phone) + '</a>');
-    (D.social || []).forEach(function (s) { links.push('<a ' + lk + 'href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'); });
-    if (D.policies) links.push('<a ' + lk + 'href="' + esc(D.policies) + '">Policies</a>');
-    $('#cp-links').innerHTML = links.join('');
-    if (!D.brand) $('#cp-brand').remove();
+    /* The footer is its own composition: scalloped edge, sticker mark, where and when, a row of pills, fine print. */
+    var links = [];
+    (D.links || []).forEach(function (l) { links.push('<a href="' + l[1] + '">' + esc(l[0]) + '</a>'); });
+    if (D.policies) links.push('<a href="' + esc(D.policies) + '">Policies</a>');
+    (D.social || []).forEach(function (s) { links.push('<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'); });
+    if (D.email) links.push('<a href="mailto:' + esc(D.email) + '">Email Us</a>');
+    if (D.phone) links.push('<a href="tel:' + esc(D.phone.replace(/[^0-9+]/g, '')) + '">' + esc(D.phone) + '</a>');
+    var where = [D.place || D.area, D.hours].filter(Boolean).map(esc).join('<br>');
+    var sticker = D.logo ? '<img class="cp-foot-logo" alt="" src="' + esc(D.logo) + '">' : '<span class="cp-foot-sticker" aria-hidden="true">' + esc(mark) + '</span>';
+    $('footer.py-12').innerHTML = '<div class="cp-foot-house">' + sticker + '<p class="cp-font-display cp-foot-title">' + esc(name) + '</p>' + (where ? '<p class="cp-foot-where">' + where + '</p>' : '') +
+      (links.length ? '<nav class="cp-foot-nav" aria-label="Footer">' + links.join('') + '</nav>' : '') +
+      '<div class="cp-tag-btn-wrap"><a href="#builder" class="cp-btn-ribbon cp-btn-ribbon-sm">Back to Builder ↑</a></div>' +
+      '<p class="cp-foot-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' +
+      (D.brand ? '<p class="cp-foot-fine"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</div>';
     if (D.ann) $('#main-content').insertAdjacentHTML('beforebegin', '<p class="cp-ann">' + esc(D.ann) + '</p>');
     if (!D.accepting) $('#request-cta p').textContent = name + ' is not taking new requests right now.';
   }

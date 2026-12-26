@@ -540,3 +540,30 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-sample-tag{z-index:3}
 .sa-theme-wrap[hidden]{display:none!important}
 @media (max-width: 640px) { .sa-brand-logo { max-width: 64px; } .sa-brand:has(.sa-brand-logo) { min-width: 0; gap: 8px; } .sa-brand-logo ~ .sa-brand-name { white-space: normal; line-height: 1.15; font-size: 18px; } }
+/* Atelier house signature: stacked masthead, double rules, matted frames, centered pull quotes, seal footer. */
+.sa-nav { border-bottom: 3px double var(--sa-line-strong); }
+.sa-nav-brand { flex-wrap: wrap; row-gap: 0; column-gap: 10px; }
+.sa-nav-brand { display: grid; grid-template-columns: auto auto; align-items: center; }
+.sa-nav-brand > svg, .sa-nav-brand > img { grid-row: 1 / span 2; }
+.sa-brand-kicker { grid-column: 2; font-family: var(--sa-font-mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sa-ink-muted); line-height: 1.3; white-space: nowrap; }
+.sa-gal-card { padding: 10px; border-radius: 4px; box-shadow: inset 0 0 0 4px var(--sa-bg), inset 0 0 0 5px var(--sa-line); }
+.sa-gal-card .sa-gal-media { border: 1px solid var(--sa-line); border-radius: 160px 160px 2px 2px; }
+.sa-gal-card .sa-gal-body { text-align: center; }
+.sa-gal-card .sa-gal-meta { justify-content: center; }
+.sa-reviews-grid { grid-template-columns: 1fr; border: 0; max-width: 720px; margin: 0 auto; }
+.sa-review-card, .sa-review-card:first-child, .sa-review-card:last-child { padding: 40px 12px 32px; border: 0; text-align: center; align-items: center; gap: 18px; }
+.sa-review-card + .sa-review-card { border: 0; border-top: 1px solid var(--sa-line-strong); }
+.sa-review-card::before { content: "❦"; font-family: var(--sa-font-serif); font-size: 26px; color: var(--sa-accent); line-height: 1; }
+.sa-review-quote, .sa-review-feature .sa-review-quote { font-style: italic; font-size: 23px; line-height: 1.45; }
+.sa-review-meta { align-items: center; }
+.sa-site-footer { border-top: 3px double var(--sa-line-strong); }
+.sa-foot-house { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.sa-foot-seal { width: 78px; height: 78px; border-radius: 999px; display: grid; place-items: center; font-family: var(--sa-font-serif); font-size: 26px; color: var(--sa-accent); border: 1px solid var(--sa-accent); box-shadow: 0 0 0 4px var(--sa-surface-soft), 0 0 0 5px var(--sa-accent); margin-bottom: 6px; }
+.sa-foot-logo { height: 70px; width: auto; max-width: 200px; object-fit: contain; }
+.sa-foot-title { margin: 0; font-family: var(--sa-font-serif); font-size: 30px; font-weight: 600; color: var(--sa-ink); }
+.sa-foot-where { margin: 0; font-size: 16px; line-height: 1.7; color: var(--sa-ink-muted); }
+.sa-foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; padding: 16px 0; border-top: 1px solid var(--sa-line-strong); border-bottom: 1px solid var(--sa-line-strong); width: 100%; max-width: 640px; }
+.sa-foot-fine { margin: 0; font-size: 15px; line-height: 1.6; color: var(--sa-ink-muted); }
+.sa-foot-fine a { color: var(--sa-accent-deep); text-decoration: none; }
+@media (max-width: 640px) { .sa-brand-kicker { font-size: 10px; letter-spacing: 0.16em; } .sa-brand-logo ~ .sa-brand-kicker { display: none; } .sa-nav-brand .sa-brand-name { font-size: 19px; } .sa-review-quote, .sa-review-feature .sa-review-quote { font-size: 21px; } }
+@media (min-width: 641px) { .sa-gal-card .sa-gal-media { border-radius: 2px; } .sa-gal-card.sa-gal-tall .sa-gal-media { border-radius: 160px 160px 2px 2px; } }

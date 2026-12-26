@@ -262,7 +262,7 @@ const likePics=()=>LIKED&&LIKEP&&arts.length+pics.length<8?[LIKEP]:[];
 function likeDraft(d){const t=$('f-details'),was=String(d.lk||'');LIKEU=String(d.lu||'');if(!like){LIKEK=was;return}if(LIKEU===like){LIKED=false;const c=document.querySelector('.like');if(c)c.remove();return}
  if(t&&was!==like){const old=was?likeLine(was):'';t.value=old&&t.value.includes(old)?t.value.replace(old,()=>likeLine()):t.value.includes(likeLine())?t.value:likeLine()+(t.value.trim()?'\n\n'+t.value:'\n\n')}}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-unlike]'))return;LIKED=false;LIKEU=like;const c=document.querySelector('.like'),t=$('f-details');if(c)c.remove();if(t){t.value=t.value.replace(likeLine(),'').replace(/^\s+/,'');draftSave()}if(STEP===4)stepShow(4,true);sizeUp()});
-let info=null,pics=[],busy=false,lastPv='',PVIMG={};
+let STAGED=null,info=null,pics=[],busy=false,lastPv='',PVIMG={};
 /* OPTIN: the link the phone companies' reviewers open (&optin=1). It shows the Text Me box before texts are on, and nothing can be sent from it. */
 const OPTIN=params.get('optin')==='1';
 const PREVIEW=params.get('preview')==='1',EMBED=params.get('embed')==='1'||PREVIEW&&false;
@@ -796,6 +796,14 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   const r=pre?await Promise.race([pre,new Promise((_,no)=>setTimeout(no,15000))]).catch(ask):await ask();if(!r.ok)throw 0;info=await r.json();
   // Template websites (Split Atelier, Confetti Pop): 7 days' notice unless the baker set more, no automatic prices and no phone number (owner, Dec 26).
   if(info&&/\b(atl|cp-look)\b/.test(document.documentElement.className)){const fm=info.form=info.form||{};if(!(+fm.minDays>0))fm.minDays=7;fm.estimate=false;fm.tierPrices=false;delete fm.phone}
+  // Design previews (Test Client with &stock=1 only): the form wears the sample bakery's name and words too.
+  const STG=/(^|&)stock=1(&|$)/.test(location.search.slice(1))&&slug==='dcb-test-client'&&/\b(atl|cp-look)\b/.test(document.documentElement.className);
+  if(info&&STG){const look=document.documentElement.classList.contains('atl')?'atelier':'confetti';
+    await new Promise(ok=>{const s=document.createElement('script');s.src='/assets/personas.js?v=1';s.onload=ok;s.onerror=ok;document.head.append(s)});
+    const P=(window.DCB_PERSONAS||{})[look];
+    if(P){const o=info.form||{};info.business=P.name;info.showcase=[];info.gallery_url='https://www.dreamcakebuilder.com/site?shop=dcb-test-client&look='+look+'&stock=1#'+(look==='atelier'?'sa-gallery':'gallery');
+      info.form={v:o.v,f:o.f,steps:o.steps,servHelp:o.servHelp,minDays:7,estimate:false,tierPrices:false,header:o.header,align:'left'};
+      STAGED=P}}
   if(info&&OPTIN){info.texts=true;info.accepting=true}if(info&&info.texts)info.questions=(info.questions||[]).filter(q=>q.id!=='f_textok');
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
   // Dec 22 (card e09f2972): 30 days after the artist's trial or plan ends, the server closes the form (closed true) and refuses sends.
@@ -803,7 +811,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   if(!info.accepting){const fm=info.form||{},ro=/^\d{4}-\d\d-\d\d$/.test(fm.reopenOn||'')?new Date(fm.reopenOn+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';return closed(`${info.business} isn't taking requests right now`,(fm.pauseMsg||'Please check back soon or contact them directly.')+(ro?` Requests open again on ${ro}.`:''))}
   siteLook();form();if(OPTIN)optinView();else track('open');testFill();
   if(info.business)document.title=WD('Order a cake')+' from '+info.business;
-  rpc('shop_reviews_public',{p_slug:slug}).then(r=>r.ok?r.json():null).then(j=>{const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(!R.length||!app.querySelector('#rf'))return;
+  (STAGED?Promise.resolve({reviews:STAGED.reviews.map(r=>Object.assign({rating:5,at:'2026-12'},r)),count:STAGED.reviews.length,avg:5}):rpc('shop_reviews_public',{p_slug:slug}).then(r=>r.ok?r.json():null)).then(j=>{const R=(j&&Array.isArray(j.reviews)?j.reviews:[]).filter(x=>x&&+x.rating>=1);if(!R.length||!app.querySelector('#rf'))return;
    const avg=R.reduce((a,x)=>a+ +x.rating,0)/R.length,top=R.filter(x=>+x.rating>=4&&x.body).slice(0,2);
    const d=document.createElement('div');d.className='rvs';d.innerHTML=`<p class="rvsum"><span class="st" aria-hidden="true">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> <b>${avg.toFixed(1)}</b> from ${R.length} review${R.length===1?'':'s'}</p>${top.map(x=>`<blockquote>“${esc(String(x.body).length>140?String(x.body).slice(0,137).trim()+'…':x.body)}”<cite>${esc(x.name||'')}</cite></blockquote>`).join('')}`;
    // Below the form, so the first step is the first thing they see (card 774d8a98).

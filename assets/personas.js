@@ -1,0 +1,61 @@
+/* Sample bakeries for design previews (owner, Dec 26). Used ONLY on the Test Client with &stock=1; a real baker's page never loads this.
+   Everything here is made up, and the footer says so. */
+(function () {
+  var P = {
+    atelier: {
+      name: 'Maison Vellum', baker: 'Claire Beaumont', ini: 'MV', kicker: 'Cake Atelier',
+      tagline: 'Quietly Exquisite Cakes for Meaningful Days',
+      intro: 'Maison Vellum is a small cake atelier for weddings, anniversaries and long-table dinners. Each cake is drawn first, then built by hand, one celebration at a time.',
+      about: 'I trained in pastry kitchens before opening Maison Vellum, and I still sketch every cake on paper before I bake it.\n\nI like restraint: a good crumb, a bright filling, and flowers that look as if they were picked that morning.',
+      ann: 'Now Booking Spring 2027 Weddings and Garden Parties',
+      area: 'By Appointment on Linden Row', place: 'The Atelier on Linden Row', hours: 'Pickup Tuesday to Saturday, 10:00 AM to 5:00 PM',
+      flav: [['Cake', ['Vanilla Bean', 'Brown Butter', 'Earl Grey', 'Dark Chocolate', 'Lemon Olive Oil', 'Almond']], ['Filling', ['Raspberry Preserve', 'Passion Fruit Curd', 'Salted Caramel', 'Vanilla Diplomat', 'Blackcurrant']]],
+      reviews: [
+        { name: 'Elena R.', cake: 'Wedding · Three Tiers', body: 'Claire listened to one rambling description of our garden and drew exactly the cake we had in mind. Guests photographed it before they photographed us.' },
+        { name: 'Jonah and Priya', cake: 'Anniversary Dinner', body: 'Understated, beautiful and every slice tasted even better than it looked.' },
+        { name: 'Margaret T.', cake: '70th Birthday', body: 'My mother asked who made it three times. That is the highest praise in our family.' }],
+      faq: [
+        ['How Far Ahead Should I Order?', 'Please ask at least 7 days ahead. Weddings are happiest with a few months.'],
+        ['How Do We Choose the Design?', 'Send your date, guest count and anything that inspires you. You will receive a sketch with your quote.'],
+        ['Do You Deliver?', 'Yes, within the area. Delivery is quoted separately once we know the venue.'],
+        ['What About Allergies?', 'Note every allergy on your request, including for guests, so we can talk it through before you book.'],
+        ['How Is My Date Held?', 'Your date is yours once you accept the quote and pay any deposit.']],
+      titles: ['Pressed Violet Tiers', 'Ivory Garden Cake', 'Linen and Fig', 'The Long Table', 'Spring Vows', 'Quiet Anniversary']
+    },
+    confetti: {
+      name: 'Sprinkle & Co.', baker: 'Maya Lin', ini: 'S&C', kicker: 'Party Cake Studio',
+      tagline: 'Big Happy Cakes for Loud Little Moments',
+      intro: 'Sprinkle & Co. makes bright, joyful cakes for birthdays, graduations and every excuse to celebrate. Pick your size, your flavors and your date.',
+      about: 'Hi, I’m Maya. I started Sprinkle & Co. after my nephew asked for a cake “with all the colors,” and I have been saying yes ever since.\n\nIf it can be piped, dripped or showered in sprinkles, I am in.',
+      ann: '🎓 Graduation Season Is Filling Up. Save Your Date!',
+      area: 'Fresh From Marigold Market', place: 'Marigold Market Kitchen', hours: 'Pickup Wednesday to Sunday, 11:00 AM to 6:00 PM',
+      flav: [['Cake', ['Funfetti', 'Birthday Vanilla', 'Chocolate Fudge', 'Strawberry Shortcake', 'Cookies and Cream', 'Orange Creamsicle']], ['Filling', ['Strawberry Jam', 'Cookie Crumble', 'Fudge Ripple', 'Lemon Curd', 'Marshmallow']]],
+      reviews: [
+        { name: 'Dani M.', cake: '5th Birthday', body: 'The whole party gasped. Then there was total silence because everyone was eating.' },
+        { name: 'Marcus W.', cake: 'Graduation', body: 'Our school colors, spot on, and it survived a very excited family.' },
+        { name: 'Ana and Leo', cake: 'Baby Shower', body: 'Cheerful without being too much. Maya made picking flavors the fun part.' },
+        { name: 'Ruth K.', cake: 'Office Party', body: 'People who “don’t eat cake” went back for seconds.' }],
+      faq: [
+        ['How Early Should I Ask?', 'At least 7 days ahead. Busy weekends go first.'],
+        ['Can You Match My Party Theme?', 'Yes! Send your colors, theme or invitation and we will plan around it.'],
+        ['Do You Deliver?', 'Yes. Delivery is quoted separately.'],
+        ['What About Allergies?', 'Tell us about every allergy on your request, including for your guests.'],
+        ['What Happens After I Send My Request?', 'You will get questions or a quote back. Your date is held once you accept and pay any deposit.']]
+    }
+  };
+  window.DCB_PERSONAS = P;
+  /* The website: swaps the Test Client's own words for the sample bakery's. Settings such as delivery and accepting stay. */
+  window.DCBPersona = function (look, D) {
+    var p = P[look]; if (!p) return D;
+    var keys = ['name', 'baker', 'ini', 'kicker', 'tagline', 'intro', 'about', 'ann', 'area', 'place', 'hours', 'titles'];
+    keys.forEach(function (k) { D[k] = p[k]; });
+    D.flav = p.flav.map(function (g) { return { t: g[0], u: 'tier', items: g[1], p: {} }; });
+    D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });
+    D.faq = p.faq.map(function (f) { return { q: f[0], a: f[1] }; });
+    D.logo = ''; D.phone = ''; D.email = ''; D.social = []; D.diet = {}; D.minDays = 0; D.full = []; D.brand = true; D.policies = ''; D.persona = true; D.accepting = true; D.delivery = true;
+    D.links = [['Ordering', '#faq'], ['Allergies', '#faq'], ['Delivery', '#faq']];
+    D.reqUrl += '&stock=1';
+    document.title = p.name + ' · Custom Cakes';
+    return D;
+  };
+})();
