@@ -16,7 +16,7 @@ window.DCBConfetti=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=2'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=3'});
  document.body.removeAttribute('style');document.body.className='cf-body';document.body.innerHTML=html;scrollTo(0,0);
  await add('script',{src:'/assets/confetti/look.js?v=2'});
 };
