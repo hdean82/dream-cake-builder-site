@@ -77,7 +77,9 @@ window.WPLayout = function (A) {
   var bring = function () {
     var box = $('.ed-bring'); if (!box) return;
     var p = picked(), labels = { cakes: 'Cake Idea', flight: 'Flavors', dates: 'Pickup Day' };
-    box.innerHTML = STEPS.map(function (s) { return '<div><dt>' + labels[s[0]] + '</dt><dd>' + (p[s[0]] ? esc(p[s[0]]) : '<span>Not chosen yet</span>') + '</dd>' + go(s[0], p[s[0]] ? 'Change' : 'Choose') + '</div>'; }).join('');
+    var chosen = STEPS.filter(function (s) { return p[s[0]]; });
+    box.hidden = !chosen.length;
+    box.innerHTML = chosen.map(function (s) { return '<div><dt>' + labels[s[0]] + '</dt><dd>' + esc(p[s[0]]) + '</dd>' + go(s[0], 'Change') + '</div>'; }).join('');
   };
   var bakerBody = function () { return (D.persona || D.aboutImg ? img(D.persona ? A.sample('honey', '', '') : { url: D.aboutImg }, 'ed-bakerpic') : '') + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="ed-sign">' + esc(D.baker) + '</p>' : ''); };
   var faqBody = function () { return faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join(''); };
@@ -91,7 +93,7 @@ window.WPLayout = function (A) {
       if (s[0] === 'cakes') { var g = cakes.filter(function (c) { return c.title === S.ideaName; })[0] || cakes[0]; face = '<span class="eda-face"><img src="' + esc(g.url) + '" alt=""></span>'; if (g.sample) note = '<em>Sample Photo</em>'; }
       else if (s[0] === 'flight') face = '<span class="eda-face eda-jars">' + [0, 1, 2].map(function (n) { var f = S.flight[n]; return '<i style="background:' + (f ? A.color(f[0]) : 'transparent') + '"></i>'; }).join('') + '</span>';
       else face = '<span class="eda-face eda-date"><b>' + (S.date ? day0(S.date) : '?') + '</b><small>' + (S.date ? part(S.date, { month: 'short' }) : 'Day') + '</small></span>';
-      return go(s[0], face + '<span class="eda-words"><small>Step ' + (i + 1) + '</small><b>' + s[1] + '</b><span>' + (on ? esc(p[s[0]]) : 'Not chosen yet') + '</span>' + note + '</span>', 'eda-card' + (on ? ' is-done' : ''));
+      return go(s[0], face + '<span class="eda-words"><small>Step ' + (i + 1) + note + '</small><b>' + s[1] + '</b><span>' + (on ? esc(p[s[0]]) : 'Not chosen yet') + '</span></span>', 'eda-card' + (on ? ' is-done' : ''));
     }).join('') + (D.accepting ? go('request', '<b>Send Your Request</b><span>' + count() + ' of ' + STEPS.length + ' steps ready</span>', 'eda-send') : closedNote);
   }
   function pageA() {
@@ -113,7 +115,7 @@ window.WPLayout = function (A) {
   function pageB() {
     return '<div data-v="home">' +
       '<section class="edb-hero">' + img(A.hero) + '<div><h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</div></section>' +
-      (cakes.length ? '<section id="ed-cakes" class="edb-sec"><div class="edb-head"><h2>The Cakes</h2><div class="edb-toggle" role="group" aria-label="View"><button type="button" data-shape="shelf">Shelf</button><button type="button" data-shape="list">List</button></div></div>' + sampleNote + '<ul class="edb-cakes"></ul></section>' : '') +
+      (cakes.length ? '<section id="ed-cakes" class="edb-sec"><div class="edb-head"><h2>The Cakes</h2><div class="edb-toggle" role="group" aria-label="View"><button type="button" data-shape="shelf">Shelf</button><button type="button" data-shape="list">List</button></div></div>' + sampleNote + '<ul class="edb-cakes"></ul><div class="edb-pager" hidden><button type="button" data-page="-1" aria-label="Earlier cakes">‹</button><p aria-live="polite"></p><button type="button" data-page="1" aria-label="More cakes">›</button></div></section>' : '') +
       (flavors.length ? '<section id="ed-flight" class="edb-sec edb-dark"><h2>Taste Before You Choose</h2><p>Pick a pairing for your flight.</p><div class="edb-pick">' + select('c', flavors, 'Cake') + (fills.length ? select('f', fills, 'Filling') : '') + addBtn + '</div>' + flavorStatus() + '<div data-mine></div></section>' : '') +
       '<section id="ed-dates" class="edb-sec"><h2>Pickup Days</h2><div data-dates></div><div data-daynote></div></section>' +
       (about.length ? '<section id="ed-baker" class="edb-sec edb-baker"><h2>From ' + esc(first || D.name) + '’s Kitchen</h2>' + bakerBody() + '</section>' : '') +
@@ -153,17 +155,21 @@ window.WPLayout = function (A) {
     all('[data-ledger]').forEach(function (e) { e.innerHTML = ledgerCards(); });
     all('[data-cake]').forEach(function (b) { var on = b.dataset.cake === S.ideaName; b.setAttribute('aria-pressed', String(on)); $('u', b).textContent = on ? 'Chosen' : 'Choose'; });
     var list = $('.edb-cakes');
-    if (list) { list.dataset.shape = S.view; list.innerHTML = cakeTiles(); all('[data-shape]', $('.edb-toggle')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === S.view)); }); peek(list); }
+    if (list) { list.dataset.shape = S.view; list.innerHTML = cakeTiles(); all('[data-shape]', $('.edb-toggle')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === S.view)); }); shelfCount(); }
     all('[data-ready]').forEach(function (e) { var p = picked(), got = STEPS.filter(function (s) { return p[s[0]]; }).map(function (s) { return p[s[0]]; }); e.textContent = got.length ? got.join(' · ') : 'Choose a cake, flavors or a day above, or just tell us about it.'; });
     bring();
   }
-  /* On the shelf, a cake that is only partly in view shows its photo alone, so the edge never cuts through words. */
-  var watch;
-  function peek(list) {
-    if (watch) watch.disconnect();
-    if (list.dataset.shape !== 'shelf' || !window.IntersectionObserver) return;
-    watch = new IntersectionObserver(function (seen) { seen.forEach(function (s) { if (s.rootBounds && s.rootBounds.width) s.target.classList.toggle('is-peek', s.intersectionRatio < 0.95); }); }, { root: list, threshold: [0, 0.95] });
-    all('li', list).forEach(function (li) { watch.observe(li); });
+  /* The shelf turns a full page at a time: only whole cakes show, with arrows and a count under them. */
+  function shelfCount() {
+    var list = $('.edb-cakes'), nav = $('.edb-pager'); if (!list || !nav || !list.clientWidth) return;
+    var items = all('li', list), shelf = list.dataset.shape === 'shelf';
+    var per = items.length ? Math.max(1, Math.round((list.clientWidth + 12) / (items[0].offsetWidth + 12))) : 1;
+    nav.hidden = !shelf || items.length <= per;
+    if (nav.hidden) return;
+    var max = list.scrollWidth - list.clientWidth, at = list.scrollLeft >= max - 2 ? items.length - per : Math.round(list.scrollLeft / (items[0].offsetWidth + 12));
+    $('p', nav).textContent = (at + 1) + (per > 1 ? ' to ' + Math.min(items.length, at + per) : '') + ' of ' + items.length;
+    $('[data-page="-1"]', nav).disabled = at <= 0;
+    $('[data-page="1"]', nav).disabled = at + per >= items.length;
   }
   function menu(open) { var b = $('.ed-menu'); b.setAttribute('aria-expanded', String(open)); $('#ed-nav').classList.toggle('is-open', open); }
   /* In the Editorial Scroll everything but the request is one page, so those menu items scroll to their part. */
@@ -180,6 +186,7 @@ window.WPLayout = function (A) {
       if (frame && frame.getAttribute('src') !== u) frame.remove();
       if (u && !$('#wp-page-form')) { var f = document.createElement('iframe'); f.id = 'wp-page-form'; f.title = 'Cake request form for ' + D.name; f.src = u; box.appendChild(f); }
     }
+    shelfCount();
     document.title = D.name + (v === 'home' ? ' · Custom Cakes' : '');
     menu(false);
     if (!move) return;
@@ -189,6 +196,8 @@ window.WPLayout = function (A) {
   function to(v) { if (v !== view) history.pushState({ wp: v }, '', A.urlFor(v)); show(v, true); }
 
   paint();
+  var shelfRow = $('.edb-cakes');
+  if (shelfRow) { shelfRow.addEventListener('scroll', shelfCount, { passive: true }); addEventListener('resize', shelfCount); if (window.ResizeObserver) new ResizeObserver(shelfCount).observe(shelfRow); }
   if (history.scrollRestoration) history.scrollRestoration = 'manual';
   var here = function () { return new URL(location.href).searchParams.get('wp') || 'home'; };
   show(here(), here() !== 'home');
@@ -198,6 +207,7 @@ window.WPLayout = function (A) {
   document.addEventListener('change', function (e) { var m = /^ed-([cf])$/.exec(e.target.name || ''); if (m) { draft[m[1]] = e.target.value; msg = ''; all('.ed-msg').forEach(function (p) { p.textContent = ''; }); } });
   document.addEventListener('click', function (e) {
     var x;
+    if ((x = e.target.closest('[data-page]'))) { var row = $('.edb-cakes'); row.scrollBy({ left: +x.dataset.page * (row.clientWidth + 12), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     if (e.target.closest('.ed-menu')) { menu($('.ed-menu').getAttribute('aria-expanded') !== 'true'); return; }
     if (!e.target.closest('#ed-nav')) menu(false);
     if ((x = e.target.closest('[data-go]'))) { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); to(x.dataset.go); return; }
