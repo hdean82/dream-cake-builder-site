@@ -1,0 +1,74 @@
+/* Layout studies only. Everything hangs off .wp-v, .wp-v1, .wp-v2 or .wp-v3; look.css still supplies the colors and type. */
+.wp-v .wp-mast{grid-template-columns:auto minmax(0,1fr);padding-bottom:0}
+.wp-v .wp-mast nav{display:flex;flex-wrap:wrap;position:static;grid-column:1/-1;gap:0 20px;background:none;box-shadow:none;padding:0;border-bottom:1px solid var(--ink)}
+.wp-v .wp-mast nav a{padding:11px 0 9px;font:600 16px 'Source Sans 3',sans-serif;border:0;border-bottom:3px solid transparent;background:none}
+.wp-v .wp-mast nav a[aria-current=page]{border-bottom-color:var(--clay);background:none}
+.wp-v [data-wp-pick][aria-pressed=true]{background-size:100% 100%;color:var(--linen)}
+.wp-v a.wp-btn{text-decoration:none;text-align:center;color:var(--ink)}
+.wp-v a.wp-btn:hover{color:var(--linen)}
+
+/* 1. Ledger */
+.wp-v1 .wp-hero{padding-bottom:8px}
+.wp-v1 .wp-hero figure{display:none}
+.wp-v1 .wp-hero h1{font-size:clamp(34px,6vw,58px)}
+.wp-v1 .wp-book h2{margin-bottom:14px}
+.wp-ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);max-width:760px}
+.wp-ledger li{border-bottom:1px solid var(--line)}
+.wp-v1 .wp-ledger a{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:14px 0;text-decoration:none;color:var(--ink)}
+.wp-ledger i{grid-row:1/3;border-right:2px solid var(--clay);font:500 24px var(--serif);font-style:normal}
+.wp-ledger b{font:500 22px/1.25 var(--serif)}.wp-ledger span{color:var(--soft);font-size:16px}
+.wp-next{max-width:760px;margin-top:28px!important;border-top:2px solid var(--ink)}
+.wp-next a{display:block;padding:16px 0;font:500 22px var(--serif)}
+.wp-v1 #wp-flight .wp-next{margin-left:auto!important;margin-right:auto!important}
+
+/* 2. Counter and rail */
+.wp-v2 .wp-mast nav{gap:0 18px}
+.wp-v2 .wp-cards[data-view=shelf]{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+.wp-v2 .wp-cards[data-view=shelf] h3{font-size:19px}.wp-v2 .wp-cards[data-view=shelf] .wp-btn{width:100%}
+.wp-v2 [data-view-name]{scroll-margin-top:8px}
+.wp-rail{background:#FFFDF9;border-top:4px double var(--clay);box-shadow:0 -10px 24px -18px rgba(43,33,28,.7)}
+.wp-body .wp-rail h2{font-size:24px}
+.wp-rail dl{margin:0}
+.wp-rail dl div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.wp-rail dt{font-size:15px;color:var(--soft)}.wp-rail dd{margin:0;font-weight:600;font-size:16px;line-height:1.35}
+.wp-count{font-size:15px;color:var(--soft)}
+@media(max-width:899px){
+ .wp-rail{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+ .wp-rail h2,.wp-rail dl{display:none}
+ .wp-rail .wp-count{order:-1;font-weight:600;color:var(--ink)}
+ body.wp-v2:has(.wp-rail:not([hidden])) .wp-foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:900px){
+ body.wp-v2{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-content:start}
+ .wp-v2 .wp-skip{position:absolute}
+ .wp-v2 .wp-ann,.wp-v2 .wp-mast,.wp-v2 .wp-strip-facts,.wp-v2 .wp-foot{grid-column:1/-1;width:100%}
+ .wp-v2 #wp-main{grid-column:1}
+ .wp-v2:has(.wp-rail[hidden]) #wp-main{grid-column:1/-1}
+ .wp-v2 .wp-rail{grid-column:2;position:sticky;top:16px;align-self:start;margin:32px 24px 32px 0;padding:18px}
+ .wp-v2 .wp-rail .wp-btn{display:block;margin-top:14px}
+ .wp-v2 .wp-count{margin-top:10px!important}
+ .wp-v2 .wp-panel{padding-left:28px;padding-right:28px}
+ .wp-v2 .wp-flight{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 3. Recipe card deck */
+.wp-v3{background:var(--oat)}
+.wp-v3 .wp-mast nav{gap:4px;border-bottom:0;flex-wrap:nowrap;margin-bottom:-1px;position:relative;top:auto;left:auto;right:auto;z-index:1}
+.wp-v3 .wp-mast nav a{flex:1;text-align:center;background:#E8DFD2;padding:12px 2px 10px;border-top:3px solid transparent;border-bottom:0}
+.wp-v3 .wp-mast nav a[aria-current=page]{background:#FFFDF9;border-top-color:var(--clay)}
+.wp-v3 #wp-main{width:calc(100% - 28px);max-width:760px;margin:0 auto;background:#FFFDF9;box-shadow:0 1px 2px rgba(43,33,28,.14),6px 7px 0 -1px #EFE6D8,12px 14px 0 -2px #E6DAC8;min-height:60vh;overflow:hidden}
+.wp-v3 .wp-mast{max-width:788px;padding-left:14px;padding-right:14px}
+.wp-v3 #wp-main>[data-view-name]{margin:0;max-width:none;padding:24px 16px;background:none}
+.wp-v3 #wp-main h2{font-size:31px;padding-bottom:10px;border-bottom:4px double var(--clay)}
+.wp-v3 .wp-hero{grid-template-columns:minmax(0,1fr);padding:0}
+.wp-v3 .wp-hero h1{font-size:clamp(34px,6vw,52px);grid-column:auto}
+.wp-v3 .wp-head{display:block}.wp-v3 .wp-views{display:none}
+.wp-v3 .wp-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px}
+.wp-v3 .wp-cards li{flex:0 0 80%;max-width:340px;scroll-snap-align:start}
+.wp-v3 .wp-flight{grid-template-columns:minmax(0,1fr)}
+.wp-v3 .wp-builder,.wp-v3 .wp-board{box-shadow:inset 0 0 0 1px var(--line)}
+.wp-v3 .wp-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wp-turns{display:flex;justify-content:space-between;gap:12px;margin-top:26px!important;padding-top:16px;border-top:1px solid var(--line)}
+.wp-turns .wp-btn:only-child{margin-right:auto}
+.wp-box{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;padding:30px 20px 8px}.wp-box a{padding:10px 0;font-weight:600}
+.wp-v3 .wp-strip-facts{margin-top:20px}
