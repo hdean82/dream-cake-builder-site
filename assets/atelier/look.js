@@ -254,6 +254,8 @@ function byId(id) { return document.getElementById(id); }
   }
   function picks() { return groups.map(function (g, i) { return state.flavors[i]; }).filter(Boolean); }
 
+  /* dietary tags: only what the baker ticked, and only when their switch is on */
+  function tags(x) { var t = (D.diet || {})[x]; return Array.isArray(t) && t.length ? '<span class="sa-marker-wrap">' + t.slice(0, 5).map(function (n) { return '<span class="sa-marker">' + esc(n) + '</span>'; }).join('') + '</span>' : ''; }
   function renderUI() {
     var t = TIERS[state.tiers], build = t.label + ' · ' + t.dimsText, sv = serves(state.tiers), fl = picks();
     all('.sa-tier-opt').forEach(function (b) { b.setAttribute('aria-checked', String(Number(b.getAttribute('data-sa-tier')) === state.tiers)); });
@@ -278,10 +280,12 @@ function byId(id) { return document.getElementById(id); }
     renderCakeSVG(el.cakeSvg, 'sa-main', true, state.tiers, state.finish);
     renderCakeSVG(el.mobileSvg, 'sa-mini', false, state.tiers, state.finish);
     var u = new URL(D.reqUrl, location.href);
+    u.searchParams.set('c', String(state.themeHex || DEFAULT_THEME_HEX).replace('#', ''));
     u.searchParams.set('slice', 'a ' + t.word.toLowerCase() + ' cake (' + t.dimsText + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' + (fl.length ? ', with ' + fl.join(', ') : ''));
     if (when && !late) u.searchParams.set('date', when);
     if (note) u.hash = new URLSearchParams({ allergy: note }).toString();
-    $('#sa-lock-btn').href = u.href;
+    if ($('#sa-lock-btn')) $('#sa-lock-btn').href = u.href;
+    all('#sa-foot-req, .sa-nav-cta[data-req]').forEach(function (a) { a.href = u.href; });
   }
 
   function fill() {
@@ -308,13 +312,18 @@ function byId(id) { return document.getElementById(id); }
       return '<fieldset class="sa-flgroup" style="border:0;padding:0;min-width:0"><legend class="sa-label">' + esc(g.t) + '</legend><div class="sa-tag-row">' + g.items.map(function (x) { return '<button type="button" class="sa-diet-tag" aria-pressed="false" data-fl="' + i + '" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></fieldset>';
     }).join('');
     function gone(id) { var s = $(id); if (s) s.remove(); all('a[href="' + id + '"]').forEach(function (a) { a.remove(); }); }
+    if (D.sampleGal) {
+      $('#sa-gallery .sa-eyebrow').textContent = 'Sample Photos';
+      $('#sa-gallery-heading').innerHTML = 'Cake <em>Inspiration</em>';
+      $('#sa-gallery-status').insertAdjacentHTML('afterend', '<p class="sa-cta-note sa-sample-note">These are sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>');
+    }
     var shape = ['sa-gal-wide', 'sa-gal-tall', 'sa-gal-tall', 'sa-gal-wide', 'sa-gal-half', 'sa-gal-half'];
     var gal = (D.gallery || []).filter(function (g) { return g.url; }).slice(0, 6);
     if (gal.length) $('#sa-gallery .sa-gal-grid, #sa-gallery-grid').innerHTML = gal.map(function (g, i) {
       return '<article class="sa-gal-card ' + (gal.length === 6 ? shape[i] : 'sa-gal-half') + '"><div class="sa-gal-media"><img class="sa-gal-photo" loading="lazy" src="' + esc(g.url) + '" alt="' + esc(g.title || 'Cake') + '"></div>' + (g.title ? '<div class="sa-gal-body"><div class="sa-gal-meta"><h3 class="sa-gal-title">' + esc(g.title) + '</h3></div></div>' : '') + '</article>';
     }).join(''); else gone('#sa-gallery');
     if (groups.length) $('.sa-menu-grid').innerHTML = groups.slice(0, 3).map(function (g, i) {
-      return '<div class="sa-menu-col"><div class="sa-menu-col-head"><span class="sa-menu-num">0' + (i + 1) + '</span><h3 class="sa-menu-col-title">' + esc(g.t) + '</h3></div><ul class="sa-menu-list">' + g.items.map(function (x) { return '<li class="sa-menu-item"><button type="button" class="sa-menu-pick" data-fl="' + i + '" data-v="' + esc(x) + '" aria-pressed="false"><div class="sa-menu-row-top"><span class="sa-menu-name">' + esc(x) + '</span></div></button></li>'; }).join('') + '</ul></div>';
+      return '<div class="sa-menu-col"><div class="sa-menu-col-head"><span class="sa-menu-num">0' + (i + 1) + '</span><h3 class="sa-menu-col-title">' + esc(g.t) + '</h3></div><ul class="sa-menu-list">' + g.items.map(function (x) { return '<li class="sa-menu-item"><button type="button" class="sa-menu-pick" data-fl="' + i + '" data-v="' + esc(x) + '" aria-pressed="false"><div class="sa-menu-row-top"><span class="sa-menu-name">' + esc(x) + '</span>' + tags(x) + '</div></button></li>'; }).join('') + '</ul></div>';
     }).join(''); else gone('#sa-flavors');
     if (!groups.length) $('#sa-fl-section').remove();
     var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
@@ -333,8 +342,22 @@ function byId(id) { return document.getElementById(id); }
     }).join(''); else gone('#sa-faq');
     $('#sa-foot-name').textContent = name;
     $('#sa-foot-req').href = D.reqUrl;
+    var lis = [];
+    if (D.email) lis.push('<a class="sa-foot-link" href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a>');
+    if (D.phone) lis.push('<a class="sa-foot-link" href="tel:' + esc(D.phone.replace(/[^0-9+]/g, '')) + '">' + esc(D.phone) + '</a>');
+    (D.social || []).forEach(function (s) { lis.push('<a class="sa-foot-link" href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'); });
+    if (D.policies) lis.push('<a class="sa-foot-link" href="' + esc(D.policies) + '">Policies</a>');
+    if (lis.length) $('.sa-site-footer-grid').insertAdjacentHTML('beforeend', '<div class="sa-foot-col"><h3 class="sa-foot-heading">Say Hello</h3>' + lis.map(function (a) { return '<p class="sa-foot-text">' + a + '</p>'; }).join('') + '</div>');
+    if (D.brand) $('#sa-site-footer .sa-container').insertAdjacentHTML('beforeend', '<p class="sa-cta-note"><a class="sa-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>');
+    if (D.ann) $('#sa-nav').insertAdjacentHTML('beforebegin', '<p class="sa-annbar">' + esc(D.ann) + '</p>');
+    if (!D.accepting) {
+      all('.sa-nav-cta, #sa-foot-req, .sa-hero-btn-primary').forEach(function (a) { a.remove(); });
+      $('#sa-lock-btn').remove();
+      $('#sa-builder-form').insertAdjacentHTML('beforeend', '<p class="sa-cta-note">' + esc(name) + ' is not taking new requests right now.</p>');
+      var note = $('#sa-builder-form .sa-cta-note'); if (note && note.textContent.indexOf('next step') > -1) note.remove();
+    }
     var frame = $('#sa-hero-media');
-    if (D.hero) frame.innerHTML = '<img class="sa-hero-photo" src="' + esc(D.hero) + '" alt="A cake by ' + esc(name) + '">'; else $('.sa-hero-showcase').remove();
+    if (D.hero) frame.innerHTML = '<img class="sa-hero-photo" src="' + esc(D.hero) + '" alt="' + (D.sampleHero ? 'Sample cake photo' : 'A cake by ' + esc(name)) + '">' + (D.sampleHero ? '<span class="sa-sample-tag">Sample Photo</span>' : ''); else $('.sa-hero-showcase').remove();
   }
 
   fill();

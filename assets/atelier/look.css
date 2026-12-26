@@ -527,3 +527,13 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 @media(max-width:700px){.sa-section-hint,.sa-field-hint,.sa-cta-note,.sa-label,.sa-toggle-sub,.sa-gal-specs,.sa-review-meta,.sa-manifesto-sub,.sa-hero-stamp-sub,.sa-ledger-label,.sa-mobile-sub,.sa-diet-tag{font-size:15px}}
 
 #sa-lock-btn,#sa-lock-btn:hover{text-decoration:none;box-sizing:border-box}
+
+#sa-event-date{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+#sa-event-date::-webkit-date-and-time-value{text-align:left;margin:0}
+#sa-event-section,#sa-event-section>*{min-width:0;max-width:100%}
+#sa-hero-media{position:relative}
+.sa-sample-tag{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;color:#1c1b1f}
+.sa-sample-note{text-align:left;margin:0 0 16px}
+.sa-annbar{margin:0;padding:10px 16px;text-align:center;background:var(--sa-accent);color:#fff;font-size:15px}
+
+.sa-sample-tag{z-index:3}
