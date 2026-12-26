@@ -48,3 +48,15 @@ body.cp-body footer.py-12::before{content:"";position:absolute;left:0;right:0;bo
 .cp-foot-nav a{padding:8px 16px;border-radius:999px;border:2px solid rgba(255,253,247,.55);font-weight:700;font-size:15px}
 .cp-foot-fine{margin:0;font-size:15px;line-height:1.6}
 body.cp-body .cp-ann{padding-top:16px!important}
+/* Phone audit, Dec 26: the sprinkles were six gradients as big as the whole section, which phones can paint as dark blocks. Small repeating tiles now, on every width. */
+body.cp-body .cp-confetti-bg{background-color:var(--cp-bg);background-image:
+radial-gradient(circle at 42px 80px,var(--cp-primary) 0 4px,transparent 5px),
+radial-gradient(circle at 296px 62px,var(--cp-pop) 0 5px,transparent 6px),
+radial-gradient(circle at 252px 214px,var(--cp-accent) 0 6px,transparent 7px),
+radial-gradient(circle at 62px 340px,var(--cp-accent) 0 5px,transparent 6px),
+radial-gradient(circle at 308px 368px,var(--cp-primary) 0 4px,transparent 5px),
+radial-gradient(circle at 158px 26px,var(--cp-pop) 0 3.5px,transparent 4.5px),
+radial-gradient(rgba(24,24,27,.16) 1.75px,transparent 1.75px);
+background-size:340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,24px 24px}
+/* the cake strip runs to both screen edges on phones, so the next card peeks off the screen instead of being cut in the margin */
+@media (max-width:767px){body.cp-body #cp-show{margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem;scroll-padding-inline:1rem}}
