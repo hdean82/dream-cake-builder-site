@@ -804,7 +804,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
     const P=(window.DCB_PERSONAS||{})[look];
     if(P){const o=info.form||{};info.business=P.name;info.showcase=[];info.gallery_url='https://www.dreamcakebuilder.com/site?shop=dcb-test-client&look='+look+'&stock=1#'+(look==='atelier'?'sa-gallery':look==='pantry'?'wp-shelf':'gallery');
       info.form={v:o.v,f:o.f,steps:o.steps,servHelp:o.servHelp,minDays:7,estimate:false,tierPrices:false,header:o.header,align:'left'};
-      if(look==='pantry'){const d={from:'09:00',to:'14:00'};info.form.slots={days:[null,null,null,null,d,d,d]}}
+      if(look==='pantry'){const d={from:'09:00',to:'14:00'};info.form.slots={days:[null,null,null,null,d,d,d]};info.questions=(info.questions||[]).filter(q=>q.id!=='f_time'&&q.id!=='f_ptime').concat({id:'f_ptime',q:'Pickup time',type:'choice',options:[],required:false,sec:'_event'})}
       STAGED=P}}
   if(info&&OPTIN){info.texts=true;info.accepting=true}if(info&&info.texts)info.questions=(info.questions||[]).filter(q=>q.id!=='f_textok');
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
