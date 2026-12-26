@@ -1,13 +1,15 @@
-# Warm Pantry layout studies (Dec 26, preview only)
+# Warm Pantry editions (Dec 26, preview only)
 
-Test Client, &stock=1, by &wv=. Baker release of Warm Pantry is ON HOLD.
-Files: assets/pantry/variants.js and variants.css. They rearrange the page look.js builds, so
-baker settings, picks (sessionStorage) and the /request payload (slice = cake idea and flavors, date) are shared.
+Test Client, &look=pantry&stock=1, plus &wv=. Baker release of Warm Pantry is ON HOLD.
+assets/pantry/variants.js and variants.css draw each edition on their own (look.css is not loaded);
+look.js hands them the baker settings, picks (sessionStorage) and the /request address, so the payload is the same.
+Every edition: one header row with a dropdown menu (inline from 960px), no second set of section links.
 
-| wv | Name | Navigation | Page flow |
-|----|------|-----------|-----------|
-| ledger | wp-v1 Ledger | Index links | Home is a four-line order ledger; one view per step with a Next line |
-| rail | wp-v2 Counter and Rail | Jump links | One scrolling counter; Your Ticket rail (bottom bar on phones), then Review and Send |
-| deck | wp-v3 Recipe Card Deck | Index tabs | One card at a time, swipeable cakes, Back and Next Card |
+| wv | Edition | Look | Flow |
+|----|---------|------|------|
+| ledger | A, Ledger | Oat, white rounded cards, Young Serif | Step summary cards, one page per step, list of open days |
+| scroll | B, Editorial Scroll (rail also works) | Full-width photos, espresso bands, Gloock | One page; Shelf/List, two drop-downs for the flight, swipe row of days |
+| deck | C, Card Deck | Recipe cards on deep clay, Bitter | One card at a time, month calendar, one send button on the card |
 
-After she picks one: move it into look.js and look.css and delete the other two.
+The first three layout studies were rejected as too similar and plain.
+After she picks one: make it the Pantry and delete the other two.

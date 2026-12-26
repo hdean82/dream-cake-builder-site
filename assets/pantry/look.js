@@ -16,8 +16,7 @@
   var KEY = 'wp:' + (D.slug || D.name), saved = {};
   try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
   var state = { flight: Array.isArray(saved.flight) ? saved.flight.slice(0, 3) : [], date: saved.date || '', idea: typeof saved.idea === 'string' ? saved.idea : '', ideaName: typeof saved.ideaName === 'string' ? saved.ideaName : '', view: saved.view === 'list' ? 'list' : 'shelf' };
-  var keep = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} document.dispatchEvent(new Event('wp-state')); };
-  var lay;
+  var keep = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   var VIEWS = { home: '', flight: 'Tasting Flight', dates: 'Pickup Dates', cakes: 'Cakes', baker: 'The Baker', questions: 'Questions', request: 'Order Form' };
   var has = {}, view = 'home';
   function urlFor(v) { var u = new URL(location.href); u.hash = ''; if (v === 'home') u.searchParams.delete('wp'); else u.searchParams.set('wp', v); return u.pathname + u.search; }
@@ -69,7 +68,7 @@
     return '<svg class="wp-crest" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="var(--ink)"/><circle cx="28" cy="28" r="23" fill="none" stroke="var(--linen)" stroke-width="1" stroke-dasharray="1.5 3"/><text x="28" y="' + (ini.length > 2 ? 30 : 32) + '" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="' + (ini.length > 2 ? 15 : 20) + '" fill="var(--linen)">' + esc(ini) + '</text><path d="M19 39q9 6 18 0M24 41.5l-2-3M28 42v-3.5M32 41.5l2-3" fill="none" stroke="#D99A7F" stroke-width="1.3" stroke-linecap="round"/></svg>';
   }
   function menu(shut) {
-    var b = $('.wp-menu-btn'); if (!b) return; var on = !shut && b.getAttribute('aria-expanded') !== 'true';
+    var b = $('.wp-menu-btn'), on = !shut && b.getAttribute('aria-expanded') !== 'true';
     b.setAttribute('aria-expanded', String(on)); $('.wp-mast nav').classList.toggle('is-open', on);
   }
   var btn = function (label, attrs, solid) { return '<button type="button" class="wp-btn' + (solid ? ' wp-btn-solid' : '') + '" ' + (attrs || '') + '>' + label + '</button>'; };
@@ -153,7 +152,6 @@
       else page.removeAttribute('src');
     }
     document.title = (VIEWS[view] ? VIEWS[view] + ' · ' : '') + name + (VIEWS[view] ? '' : ' · Custom Cakes');
-    if (lay) lay.shown(view, move);
     if (move) { scrollTo(0, 0); var h = $('[data-view-name="' + view + '"] :is(h1,h2)'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   }
   function go(v) { if (v !== view) { history.pushState({ wp: v }, '', urlFor(v)); } show(v, true); }
@@ -229,15 +227,14 @@
     }
   }
 
+  /* Preview editions (variants.js) draw their own page from the same data, picks and request address. */
+  if (window.WPLayout) { window.WPLayout({ D: D, state: state, keep: keep, esc: esc, iso: iso, day: day, say: say, lead: lead, gal: gal, hero: hero, sample: sample, cake: cake, fill: fill, color: color, crest: crest, facts: facts, times: times, urlFor: urlFor, formUrl: formUrl }); return; }
+
   build();
   all('.wp-views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === state.view)); });
   if ($('.wp-cards')) $('.wp-cards').dataset.view = state.view;
   if (state.date) setDay(state.date);
   if (history.scrollRestoration) history.scrollRestoration = 'manual';
-  /* Layout studies (variants.js) rearrange this page; picks and the form stay the ones above. */
-  if (window.WPLayout) lay = window.WPLayout({ D: D, has: has, esc: esc, link: link, urlFor: urlFor,
-    pickCake: function (n) { state.idea = 'something like "' + n + '"'; state.ideaName = n; keep(); },
-    picks: function () { return { cake: state.ideaName, flavors: state.flight.map(function (f) { return f[0] + (f[1] ? ' with ' + f[1] : ''); }).join(', '), day: state.date ? say(state.date) : '' }; } });
   show(new URL(location.href).searchParams.get('wp') || 'home');
   addEventListener('popstate', function () { show(new URL(location.href).searchParams.get('wp') || 'home', true); });
   addEventListener('message', function (e) { var p = $('#wp-page-form'); if (p && e.source === p.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) p.style.height = e.data.h + 'px'; });

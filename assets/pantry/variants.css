@@ -1,74 +1,191 @@
-/* Layout studies only. Everything hangs off .wp-v, .wp-v1, .wp-v2 or .wp-v3; look.css still supplies the colors and type. */
-.wp-v .wp-mast{grid-template-columns:auto minmax(0,1fr);padding-bottom:0}
-.wp-v .wp-mast nav{display:flex;flex-wrap:wrap;position:static;grid-column:1/-1;gap:0 20px;background:none;box-shadow:none;padding:0;border-bottom:1px solid var(--ink)}
-.wp-v .wp-mast nav a{padding:11px 0 9px;font:600 16px 'Source Sans 3',sans-serif;border:0;border-bottom:3px solid transparent;background:none}
-.wp-v .wp-mast nav a[aria-current=page]{border-bottom-color:var(--clay);background:none}
-.wp-v [data-wp-pick][aria-pressed=true]{background-size:100% 100%;color:var(--linen)}
-.wp-v a.wp-btn{text-decoration:none;text-align:center;color:var(--ink)}
-.wp-v a.wp-btn:hover{color:var(--linen)}
+/* Warm Pantry editions, preview only. Stands alone (look.css is not loaded): .ed is shared plumbing, .ed-a, .ed-b and .ed-c are three separate looks. */
+.ed{--ink:#2B211C;--clay:#B85D43;--deep:#8F432E;--soft:#665950;--linen:#FAF7F2;--oat:#F0E8DC;--line:#DDD0BE;--face:'Young Serif';--paper:#fff;margin:0;background:var(--linen);color:var(--ink);font:400 17px/1.5 'Source Sans 3',system-ui,sans-serif;overflow-x:hidden}
+.ed *{box-sizing:border-box}
+.ed [hidden]{display:none!important}
+.ed h1,.ed h2,.ed h3{font-family:var(--face),Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+.ed h1{font-size:clamp(33px,6vw,58px)}.ed h2{font-size:clamp(28px,4vw,40px)}.ed h3{font-size:22px}
+.ed p,.ed figure,.ed blockquote,.ed dl,.ed dd{margin:0}
+.ed ul,.ed ol{list-style:none;margin:0;padding:0}
+.ed a{color:var(--deep);text-underline-offset:3px}
+.ed button,.ed select{font:inherit;color:inherit}
+.ed button{cursor:pointer}.ed button:disabled{cursor:default}
+.ed :focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.ed-ann{background:var(--ink);color:var(--linen);text-align:center;padding:8px 14px;font-size:15px}
+/* one header row, one dropdown */
+.ed-head{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px max(14px,calc(50% - 540px))}
+.ed-head .wp-crest,.ed-head .wp-logo{width:44px;height:44px;flex:none;object-fit:contain}
+.ed-id{flex:1;min-width:0}
+.ed-id p{font:400 20px/1.15 var(--face),Georgia,serif}.ed-id a{color:inherit;text-decoration:none}
+.ed-id span{display:block;font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-menu{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;font-weight:600;font-size:16px}
+.ed-menu i{width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.ed-menu[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
+.ed-head nav{display:none;position:absolute;left:10px;right:10px;top:calc(100% - 4px);background:#FFFDF9;color:var(--ink);box-shadow:0 18px 40px -12px rgba(43,33,28,.45),0 0 0 1px var(--line);padding:6px}
+.ed-head nav.is-open{display:block}
+.ed-head nav a{display:block;padding:13px 14px;color:var(--ink);text-decoration:none;font-size:18px}
+.ed-head nav a[aria-current=page]{background:var(--oat);font-weight:600}
+@media(min-width:960px){.ed-menu{display:none}.ed-head nav{display:flex;position:static;background:none;box-shadow:none;padding:0;gap:2px;color:inherit}.ed-head nav a{font-size:16px;padding:10px 9px;color:inherit;white-space:nowrap}.ed-head nav a[aria-current=page]{background:none;box-shadow:inset 0 -3px 0 var(--clay)}}
+.ed-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 18px;border:1px solid var(--ink);background:none;color:var(--ink);font-weight:600;text-decoration:none}
+.ed a.ed-main{background:var(--deep);border-color:var(--deep);color:#FFF9F2}
+.ed-pic{display:block;position:relative;overflow:hidden;background:var(--oat)}
+.ed-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.ed-pic em{position:absolute;left:0;bottom:0;background:rgba(43,33,28,.82);color:#FAF7F2;font-style:normal;font-size:15px;line-height:1;padding:6px 8px}
+.ed-note,.ed-empty{color:var(--soft);font-size:16px}
+.ed-msg{font-size:16px;min-height:0}.ed-msg:not(:empty){margin-top:8px}
+.ed fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+.ed legend{font-family:var(--face),Georgia,serif;font-size:20px;padding:0;margin-bottom:8px}
+.ed-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ed-chips input{position:absolute;opacity:0;width:1px;height:1px}
+.ed-chips span{display:flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--paper);font-size:16px;cursor:pointer}
+.ed-chips input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--linen)}
+.ed-chips input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.ed-mine li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.ed-mine i{font-style:normal;font-family:var(--face),serif;font-size:22px;width:20px}
+.ed-mine span{flex:1;line-height:1.35}
+.ed-mine button{border:0;background:none;text-decoration:underline;font-size:15px;min-height:44px}
+.ed-daynote{margin-top:12px;font-size:16px;color:var(--soft)}.ed-daynote b{display:block;color:var(--ink);font:400 21px/1.35 var(--face),serif}
+.ed-bring{margin:14px 0}
+.ed-bring div{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid var(--line)}
+.ed-bring dt{font-size:15px;color:var(--soft)}.ed-bring dd{font-weight:600;font-size:16px;line-height:1.3;padding:6px 0}.ed-bring dd span{font-weight:400;color:var(--soft)}
+.ed-bring a{font-size:15px;padding:12px 0}
+#wp-page-form{display:block;width:100%;height:1100px;border:0;background:#FAF7F2}
+.ed-faq details{border-bottom:1px solid var(--line)}
+.ed-faq summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;list-style:none;cursor:pointer;font-weight:600}
+.ed-faq summary::-webkit-details-marker{display:none}
+.ed-faq summary::after{content:'+';font-size:24px;font-weight:400}.ed-faq details[open] summary::after{content:'−'}
+.ed-faq details p{padding:0 0 16px}
+.ed-bakerpic{aspect-ratio:4/3;margin-bottom:14px}
+.ed-bakerpic+p,.ed p+p{margin-top:10px}
+.ed-sign{font:400 22px var(--face),serif}
+.ed .ed-facts{margin:0;text-align:center;padding:14px 18px;font-size:15px;line-height:1.8;background:var(--ink);color:#FAF7F2}
+.ed-facts span{white-space:nowrap}.ed-facts span:not(:last-child)::after{content:' ·'}
+.ed-foot{text-align:center;padding:18px 18px calc(30px + env(safe-area-inset-bottom,0px));font-size:15px;color:var(--soft)}
+.ed-foot div{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px}.ed-foot div a{padding:8px 0}.ed-foot p{margin-top:6px}
 
-/* 1. Ledger */
-.wp-v1 .wp-hero{padding-bottom:8px}
-.wp-v1 .wp-hero figure{display:none}
-.wp-v1 .wp-hero h1{font-size:clamp(34px,6vw,58px)}
-.wp-v1 .wp-book h2{margin-bottom:14px}
-.wp-ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);max-width:760px}
-.wp-ledger li{border-bottom:1px solid var(--line)}
-.wp-v1 .wp-ledger a{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:14px 0;text-decoration:none;color:var(--ink)}
-.wp-ledger i{grid-row:1/3;border-right:2px solid var(--clay);font:500 24px var(--serif);font-style:normal}
-.wp-ledger b{font:500 22px/1.25 var(--serif)}.wp-ledger span{color:var(--soft);font-size:16px}
-.wp-next{max-width:760px;margin-top:28px!important;border-top:2px solid var(--ink)}
-.wp-next a{display:block;padding:16px 0;font:500 22px var(--serif)}
-.wp-v1 #wp-flight .wp-next{margin-left:auto!important;margin-right:auto!important}
+/* ===== A: Ledger. Oat shelf, white label cards, soft corners, Young Serif. ===== */
+.ed-a{--linen:#FAF7F2;background:#EDE4D6}
+.ed-a .ed-head{background:#FFFDF9;box-shadow:0 1px 0 var(--line)}
+.ed-a .ed-menu,.ed-a .ed-btn,.ed-a .ed-chips span{border-radius:999px}
+.ed-a main{max-width:720px;margin:0 auto;padding:12px 12px 28px;min-height:60vh}
+.eda-top{background:#FFFDF9;border-radius:18px;overflow:hidden;padding-bottom:18px}
+.eda-hero{height:clamp(170px,42vw,300px)}
+.eda-top h1{padding:16px 16px 8px;font-size:clamp(29px,5.6vw,44px)}.eda-top p{padding:0 16px}
+.eda-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.ed-a a.eda-card{display:flex;flex-direction:column;background:#FFFDF9;border-radius:18px;padding:10px 10px 14px;color:var(--ink);text-decoration:none;border:2px solid transparent}
+.ed-a a.eda-card.is-done{border-color:var(--clay)}
+.eda-face{display:flex;position:relative;height:88px;border-radius:12px;overflow:hidden;background:var(--oat);margin-bottom:8px}
+.eda-face img{width:100%;height:100%;object-fit:cover}
+.eda-face em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:15px;line-height:1;padding:4px 7px;border-radius:99px;background:#FFFDF9}
+.eda-jars{align-items:center;justify-content:center;gap:8px}.eda-jars i{width:28px;height:44px;border:2px solid var(--ink);border-radius:5px 5px 11px 11px;box-shadow:0 -6px 0 -2px var(--ink)}
+.eda-date{flex-direction:column;align-items:center;justify-content:center}.eda-date b{font:400 40px/1 var(--face),serif}.eda-date small{font-size:15px}
+.eda-card>small{font-size:15px;color:var(--soft)}
+.eda-card>b{font:400 20px/1.2 var(--face),serif}
+.eda-card>span:last-child{font-size:15px;line-height:1.3;color:var(--soft);margin-top:2px}
+.eda-card.is-done>span:last-child{color:var(--deep);font-weight:600}
+.ed-a a.eda-send{grid-column:1/-1;display:block;background:var(--ink);color:#FFF9F2;text-decoration:none;border-radius:18px;padding:16px 18px;text-align:center}
+.eda-send b{display:block;font:400 22px var(--face),serif}.eda-send span{font-size:15px;opacity:.85}
+.eda-page>h2{margin:0 4px 12px}
+.eda-progress{display:flex;align-items:center;gap:5px;padding:4px 4px 10px}.eda-progress span{font-size:15px;margin-right:auto}
+.eda-progress i{width:34px;height:6px;border-radius:9px;background:#CFC0AB}.eda-progress i.on{background:var(--deep)}
+.eda-box{background:#FFFDF9;border-radius:18px;padding:16px;margin-bottom:10px}
+.eda-box .ed-bakerpic{border-radius:12px}
+.eda-cakes{display:grid;gap:8px;margin:8px 0}
+.eda-cakes button{display:grid;grid-template-columns:84px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;text-align:left;background:#FFFDF9;border:2px solid transparent;border-radius:18px;padding:8px}
+.eda-cakes button[aria-pressed=true]{border-color:var(--clay)}
+.eda-cakes .ed-pic{grid-row:1/3;width:84px;height:84px;border-radius:12px}.eda-cakes .ed-pic em{display:none}
+.eda-cakes b{align-self:end;font:400 19px/1.25 var(--face),serif}.eda-cakes button>span:not(.ed-pic){grid-column:2;align-self:start;font-size:15px;color:var(--soft)}
+.eda-cakes u{grid-column:3;grid-row:1/3;text-decoration:none;font-size:15px;font-weight:600;border:1px solid var(--ink);border-radius:99px;padding:6px 12px}
+.eda-cakes [aria-pressed=true] u{background:var(--ink);color:#FFF9F2}
+.ed-daylist{display:grid;gap:6px}
+.ed-daylist button{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:#FFFDF9}
+.ed-daylist button[aria-pressed=true]{background:var(--ink);color:#FFF9F2}.ed-daylist span{font-size:16px}
+.eda-page>.ed-main{margin-top:16px}
+.eda-page.ed-faq details{background:#FFFDF9;border:0;border-radius:14px;padding:0 16px;margin-bottom:8px}
+.eda-page #wp-page-form{border-radius:18px}
 
-/* 2. Counter and rail */
-.wp-v2 .wp-mast nav{gap:0 18px}
-.wp-v2 .wp-cards[data-view=shelf]{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
-.wp-v2 .wp-cards[data-view=shelf] h3{font-size:19px}.wp-v2 .wp-cards[data-view=shelf] .wp-btn{width:100%}
-.wp-v2 [data-view-name]{scroll-margin-top:8px}
-.wp-rail{background:#FFFDF9;border-top:4px double var(--clay);box-shadow:0 -10px 24px -18px rgba(43,33,28,.7)}
-.wp-body .wp-rail h2{font-size:24px}
-.wp-rail dl{margin:0}
-.wp-rail dl div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.wp-rail dt{font-size:15px;color:var(--soft)}.wp-rail dd{margin:0;font-weight:600;font-size:16px;line-height:1.35}
-.wp-count{font-size:15px;color:var(--soft)}
-@media(max-width:899px){
- .wp-rail{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
- .wp-rail h2,.wp-rail dl{display:none}
- .wp-rail .wp-count{order:-1;font-weight:600;color:var(--ink)}
- body.wp-v2:has(.wp-rail:not([hidden])) .wp-foot{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-}
-@media(min-width:900px){
- body.wp-v2{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-content:start}
- .wp-v2 .wp-skip{position:absolute}
- .wp-v2 .wp-ann,.wp-v2 .wp-mast,.wp-v2 .wp-strip-facts,.wp-v2 .wp-foot{grid-column:1/-1;width:100%}
- .wp-v2 #wp-main{grid-column:1}
- .wp-v2:has(.wp-rail[hidden]) #wp-main{grid-column:1/-1}
- .wp-v2 .wp-rail{grid-column:2;position:sticky;top:16px;align-self:start;margin:32px 24px 32px 0;padding:18px}
- .wp-v2 .wp-rail .wp-btn{display:block;margin-top:14px}
- .wp-v2 .wp-count{margin-top:10px!important}
- .wp-v2 .wp-panel{padding-left:28px;padding-right:28px}
- .wp-v2 .wp-flight{grid-template-columns:minmax(0,1fr)}
-}
+/* ===== B: Editorial Scroll. Full-width photos, espresso bands, big Gloock. ===== */
+.ed-b{--face:'Gloock'}
+.ed-b .ed-ann{background:var(--deep)}
+.ed-b .ed-head{border-bottom:1px solid var(--ink)}
+.ed-b .ed-menu{border:0;padding:0 4px}
+.edb-hero{position:relative}
+.edb-hero .ed-pic{height:min(66vh,560px);min-height:330px}
+.edb-hero .ed-pic em{top:0;bottom:auto}
+.edb-hero>div{position:relative;margin:-54px 14px 0;background:var(--linen);padding:18px 14px 4px;max-width:640px}
+.edb-hero h1{font-size:clamp(38px,9vw,68px);line-height:1.02;margin-bottom:10px}
+.edb-sec{padding:30px max(18px,calc(50% - 480px));scroll-margin-top:0}
+.edb-sec>h2{margin-bottom:10px}
+.edb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.edb-toggle{display:flex;border:1px solid var(--ink);border-radius:999px;padding:3px}
+.edb-toggle button{border:0;background:none;border-radius:999px;min-height:38px;padding:0 13px;font-size:15px;font-weight:600}
+.edb-toggle button[aria-pressed=true]{background:var(--ink);color:var(--linen)}
+.edb-cakes button{border:0;background:none;padding:0;text-align:left;width:100%}
+.edb-cakes b{font:400 22px/1.2 var(--face),serif}
+.edb-cakes button>span:not(.ed-pic){font-size:15px;color:var(--soft)}
+.edb-cakes u{font-size:15px;font-weight:600;text-underline-offset:4px;color:var(--deep)}
+.edb-cakes[data-shape=shelf]{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -18px 0;padding:0 18px 6px;scroll-padding:0 18px}
+.edb-cakes[data-shape=shelf] li{flex:0 0 76%;max-width:330px;scroll-snap-align:start}
+.edb-cakes[data-shape=shelf] .ed-pic{aspect-ratio:4/5;margin-bottom:8px}
+.edb-cakes[data-shape=shelf] b,.edb-cakes[data-shape=shelf] button>span:not(.ed-pic),.edb-cakes[data-shape=shelf] u{display:block}
+.edb-cakes[data-shape=list]{margin-top:12px;border-top:1px solid var(--ink)}
+.edb-cakes[data-shape=list] li{border-bottom:1px solid var(--line)}
+.edb-cakes[data-shape=list] button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:11px 0}
+.edb-cakes[data-shape=list] .ed-pic{display:none}
+.edb-cakes[data-shape=list] u{grid-column:2;grid-row:1/3}
+.edb-dark{background:var(--ink);color:#FAF7F2}
+.edb-dark .ed-mine li{border-color:#54443A}.edb-dark .ed-empty{color:#D9CBBB;margin-top:10px}.edb-dark .ed-msg{color:#FAF7F2}
+.edb-pick{display:grid;gap:10px;margin-top:14px;max-width:520px}
+.ed-select span{display:block;font-size:15px;margin-bottom:4px}
+.ed-select select{width:100%;min-height:50px;padding:0 12px;background:#FAF7F2;color:var(--ink);border:0;border-radius:0;font-size:17px}
+.edb-dark .ed-add{background:var(--clay);border-color:var(--clay);color:#1E1613}
+.edb-dark .ed-mine{margin-top:14px}
+.ed-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+.ed-row button{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;min-height:88px;justify-content:center;border:1px solid var(--line);background:#FFFDF9;font-size:15px;line-height:1.2;scroll-snap-align:start}
+.ed-row b{font:400 28px var(--face),serif}
+.ed-row button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#FFF9F2}
+.edb-baker{background:var(--oat)}
+.edb-quote{padding:34px max(24px,calc(50% - 420px));background:var(--deep);color:#FFF9F2}
+.edb-quote p{font:400 26px/1.3 var(--face),serif}.edb-quote footer{margin-top:12px;font-size:16px}
+.edb-end{text-align:center;border-top:1px solid var(--ink)}
+.edb-end p{margin-bottom:14px}.edb-end .ed-btn{max-width:420px;margin:0 auto}
+.ed-b section[data-v=request]{min-height:60vh}
 
-/* 3. Recipe card deck */
-.wp-v3{background:var(--oat)}
-.wp-v3 .wp-mast nav{gap:4px;border-bottom:0;flex-wrap:nowrap;margin-bottom:-1px;position:relative;top:auto;left:auto;right:auto;z-index:1}
-.wp-v3 .wp-mast nav a{flex:1;text-align:center;background:#E8DFD2;padding:12px 2px 10px;border-top:3px solid transparent;border-bottom:0}
-.wp-v3 .wp-mast nav a[aria-current=page]{background:#FFFDF9;border-top-color:var(--clay)}
-.wp-v3 #wp-main{width:calc(100% - 28px);max-width:760px;margin:0 auto;background:#FFFDF9;box-shadow:0 1px 2px rgba(43,33,28,.14),6px 7px 0 -1px #EFE6D8,12px 14px 0 -2px #E6DAC8;min-height:60vh;overflow:hidden}
-.wp-v3 .wp-mast{max-width:788px;padding-left:14px;padding-right:14px}
-.wp-v3 #wp-main>[data-view-name]{margin:0;max-width:none;padding:24px 16px;background:none}
-.wp-v3 #wp-main h2{font-size:31px;padding-bottom:10px;border-bottom:4px double var(--clay)}
-.wp-v3 .wp-hero{grid-template-columns:minmax(0,1fr);padding:0}
-.wp-v3 .wp-hero h1{font-size:clamp(34px,6vw,52px);grid-column:auto}
-.wp-v3 .wp-head{display:block}.wp-v3 .wp-views{display:none}
-.wp-v3 .wp-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px}
-.wp-v3 .wp-cards li{flex:0 0 80%;max-width:340px;scroll-snap-align:start}
-.wp-v3 .wp-flight{grid-template-columns:minmax(0,1fr)}
-.wp-v3 .wp-builder,.wp-v3 .wp-board{box-shadow:inset 0 0 0 1px var(--line)}
-.wp-v3 .wp-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
-.wp-turns{display:flex;justify-content:space-between;gap:12px;margin-top:26px!important;padding-top:16px;border-top:1px solid var(--line)}
-.wp-turns .wp-btn:only-child{margin-right:auto}
-.wp-box{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;padding:30px 20px 8px}.wp-box a{padding:10px 0;font-weight:600}
-.wp-v3 .wp-strip-facts{margin-top:20px}
+/* ===== C: Card Deck. One cream recipe card at a time on a deep clay table, Bitter. ===== */
+.ed-c{--face:'Bitter';--paper:#FFFDF6;background:#4A2A20}
+.ed-c .ed-head{color:#FBF3E6}.ed-c .ed-id span{color:#E6CDBB}
+.ed-c .ed-id p,.ed-c h2,.ed-c legend,.ed-c .ed-mine i{font-weight:600}
+.ed-c .ed-menu{border-color:#C79B86;border-radius:10px}
+.ed-c .wp-crest circle:first-child{fill:#2B211C}
+.ed-c main{max-width:560px;margin:0 auto;padding:18px 14px 34px}
+.edc-card{position:relative;background:var(--paper);border-radius:16px;box-shadow:0 9px 0 -3px #E9D9C3,0 9px 0 -2px rgba(0,0,0,.25),0 18px 0 -7px #D3BBA0,0 30px 40px -16px rgba(0,0,0,.6);animation:edc-in .25s ease-out}
+@keyframes edc-in{from{transform:translateY(14px);opacity:.4}}
+.edc-tab{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0;font-size:15px;color:var(--soft)}
+.edc-tab b{color:var(--deep)}
+.edc-card>h2{padding:8px 16px 12px;font-size:clamp(27px,6vw,36px);border-bottom:2px solid var(--clay)}
+.edc-body{padding:14px 16px 16px;background:repeating-linear-gradient(transparent 0 31px,#EFE4D2 31px 32px)}
+.edc-body>p{background:var(--paper)}
+.edc-body>.ed-pic{aspect-ratio:4/3;border-radius:10px;margin-bottom:14px}
+.edc-foot{display:flex;align-items:center;gap:14px;padding:12px 16px 16px;border-top:1px dashed #C8B49A}
+.edc-foot .ed-btn{flex:1;border-radius:10px}.edc-back{flex:none;padding:12px 4px;font-weight:600}
+.edc-cakes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.edc-cakes button{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;background:#fff;border:2px solid #E6D8C3;border-radius:12px;padding:6px 6px 10px}
+.edc-cakes .ed-pic{aspect-ratio:1;border-radius:8px;margin-bottom:8px}
+.edc-cakes b{font:600 16px/1.25 var(--face),serif}
+.edc-cakes button>span:not(.ed-pic){font-size:15px;color:var(--soft)}
+.edc-cakes u{margin-top:auto;padding-top:6px;text-decoration:none;font-weight:600;font-size:15px;color:var(--deep)}
+.edc-cakes button[aria-pressed=true]{border-color:var(--deep);background:#F7E7DC}
+.ed-c .ed-chips span{border-radius:10px}
+.ed-c .ed-add{border-radius:10px}
+.ed-c [data-mine]{margin-top:12px}
+.ed-cal{background:var(--paper)}
+.ed-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ed-cal-head button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:24px}
+.ed-cal button:disabled{color:#B4A593;background:none;border-color:transparent}
+.ed-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.ed-grid i{font-style:normal;font-size:15px;color:var(--soft)}
+.ed-grid button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.ed-grid button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#FFF9F2}
+.ed-c .ed-facts{background:none;color:#F1DED0}.ed-c .ed-foot{color:#E6CDBB}.ed-c .ed-foot a{color:#FBF3E6}
+@media(prefers-reduced-motion:reduce){.ed *{animation:none!important}}
+@media(max-width:359px){.ed-head{padding-left:10px;padding-right:10px;gap:8px}.ed-head .wp-crest,.ed-head .wp-logo{width:36px;height:36px}.ed-id p{font-size:18px}.ed-menu{padding:0 10px}.eda-cakes button{grid-template-columns:64px minmax(0,1fr) auto;column-gap:8px}.eda-cakes .ed-pic{width:64px;height:64px}.ed-grid{gap:2px}}
+@media(min-width:960px){.edb-hero .ed-pic{height:min(50vh,480px)}}
