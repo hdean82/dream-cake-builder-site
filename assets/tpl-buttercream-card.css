@@ -1,0 +1,690 @@
+/* Buttercream Card (Lower Tier) — Airy single-column editorial layout
+ * Strictly scoped under html.tpl-buttercream-card
+ */
+html.tpl-buttercream-card {
+  --bg: #fffdfb;
+  --surface: #ffffff;
+  --band: #faf7fc;
+  --band2: #f2ecf9;
+  --accent: #6d4bb5;
+  --accent-hover: #58389b;
+  --actx: #5c3da0;
+  --ink: #221d29;
+  --muted: #5d546a;
+  --line: #eae4f2;
+  --btnink: #ffffff;
+  --card: #ffffff;
+  --r: 12px;
+  --rs: 10px;
+}
+
+html.tpl-buttercream-card body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+html.tpl-buttercream-card .top {
+  background: rgba(255, 253, 251, 0.96);
+  border-bottom: 1px solid var(--line);
+}
+
+html.tpl-buttercream-card .ann {
+  background: var(--band);
+  color: var(--actx);
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+
+html.tpl-buttercream-card .btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--btnink);
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+html.tpl-buttercream-card .btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+html.tpl-buttercream-card .btn.ghost {
+  background: #ffffff;
+  color: var(--actx);
+  border-color: #d7cde8;
+}
+
+html.tpl-buttercream-card .btn.ghost:hover {
+  background: var(--band);
+}
+
+/* Shared editorial single-column container */
+html.tpl-buttercream-card .bc-sec {
+  padding: clamp(28px, 4.5vw, 48px) 16px;
+  border-top: 0;
+}
+
+html.tpl-buttercream-card .bc-col {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+html.tpl-buttercream-card .bc-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(22px, 4vw, 38px);
+  box-shadow: 0 10px 30px -24px rgba(34, 29, 41, 0.25);
+}
+
+html.tpl-buttercream-card .bc-eyebrow {
+  margin: 0 0 10px;
+  font: 600 12px/1.2 var(--font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--actx);
+}
+
+html.tpl-buttercream-card .bc-head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+html.tpl-buttercream-card .bc-head h2 {
+  font-size: clamp(28px, 4.2vw, 38px);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+html.tpl-buttercream-card .bc-head p.bc-sub {
+  margin: 0 auto;
+  max-width: 540px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Hero Card */
+html.tpl-buttercream-card .bc-hero {
+  padding-top: clamp(22px, 4vw, 44px);
+}
+
+html.tpl-buttercream-card .bc-hero .bc-card {
+  text-align: center;
+  padding: clamp(28px, 5vw, 52px) clamp(20px, 4vw, 44px);
+}
+
+html.tpl-buttercream-card .bc-hero h1 {
+  font-size: clamp(34px, 6vw, 54px);
+  font-weight: 500;
+  line-height: 1.08;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+html.tpl-buttercream-card .bc-hero .bc-intro {
+  max-width: 540px;
+  margin: 0 auto 20px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+html.tpl-buttercream-card .bc-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  margin: 0 0 22px;
+  border-radius: 999px;
+  background: var(--band);
+  border: 1px solid #e1d8f2;
+  color: var(--actx);
+  font: 600 13.5px/1.2 var(--font);
+  text-decoration: none;
+}
+
+html.tpl-buttercream-card .bc-date-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f9b64;
+  display: inline-block;
+}
+
+html.tpl-buttercream-card .bc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+
+html.tpl-buttercream-card .bc-hero-img {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--band);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 16 / 10;
+}
+
+html.tpl-buttercream-card .bc-hero-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 4-Step Ordering Strip */
+html.tpl-buttercream-card .bc-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  html.tpl-buttercream-card .bc-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  html.tpl-buttercream-card .bc-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+html.tpl-buttercream-card .bc-step {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html.tpl-buttercream-card .bc-step .bc-sn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--band2);
+  color: var(--actx);
+  font: 700 13px/1 var(--font);
+}
+
+html.tpl-buttercream-card .bc-step b {
+  font: 600 15px/1.25 var(--font);
+  color: var(--ink);
+}
+
+html.tpl-buttercream-card .bc-step span {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Editorial Gallery */
+html.tpl-buttercream-card .bc-cats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+html.tpl-buttercream-card .bc-cat-pill {
+  border: 1px solid #dfd7ec;
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: 600 13.5px/1.2 var(--font);
+  cursor: pointer;
+}
+
+html.tpl-buttercream-card .bc-cat-pill small {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+html.tpl-buttercream-card .bc-cat-pill[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+html.tpl-buttercream-card .bc-cat-pill[aria-pressed="true"] small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html.tpl-buttercream-card .bc-gal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 520px) {
+  html.tpl-buttercream-card .bc-gal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html.tpl-buttercream-card .bc-gitem {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+html.tpl-buttercream-card .bc-gbtn {
+  padding: 0;
+  border: 0;
+  background: var(--band);
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+html.tpl-buttercream-card .bc-gbtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+html.tpl-buttercream-card .bc-gbtn:hover img {
+  transform: scale(1.03);
+}
+
+html.tpl-buttercream-card .bc-gcap {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html.tpl-buttercream-card .bc-gcap > div {
+  min-width: 0;
+}
+
+html.tpl-buttercream-card .bc-gcap strong {
+  display: block;
+  font: 600 15px/1.3 var(--font);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.tpl-buttercream-card .bc-gcap small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+html.tpl-buttercream-card .bc-ref-btn {
+  flex: none;
+  border: 1px solid #dcd3ec;
+  background: var(--band);
+  color: var(--actx);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: 600 11.5px/1 var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html.tpl-buttercream-card .bc-ref-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+html.tpl-buttercream-card .bc-gal-more {
+  text-align: center;
+  margin-top: 18px;
+}
+
+/* Expandable Flavor Accordion */
+html.tpl-buttercream-card .bc-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.tpl-buttercream-card details.bc-acc {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+html.tpl-buttercream-card details.bc-acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 17px/1.25 var(--hfont);
+  color: var(--ink);
+}
+
+html.tpl-buttercream-card details.bc-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+html.tpl-buttercream-card details.bc-acc summary .bc-acc-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 13px/1 var(--font);
+  color: var(--muted);
+}
+
+html.tpl-buttercream-card details.bc-acc summary .bc-acc-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--band);
+  color: var(--actx);
+  display: inline-grid;
+  place-items: center;
+  font: 700 15px/1 var(--font);
+  transition: transform 0.2s ease;
+}
+
+html.tpl-buttercream-card details.bc-acc[open] summary {
+  border-bottom: 1px solid var(--line);
+  background: var(--band);
+}
+
+html.tpl-buttercream-card details.bc-acc[open] summary .bc-acc-icon {
+  transform: rotate(45deg);
+}
+
+html.tpl-buttercream-card .bc-flav-items {
+  list-style: none;
+  margin: 0;
+  padding: 8px 18px 16px;
+}
+
+html.tpl-buttercream-card .bc-flav-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f2eef8;
+}
+
+html.tpl-buttercream-card .bc-flav-row:last-child {
+  border-bottom: 0;
+}
+
+html.tpl-buttercream-card .bc-flav-name {
+  font: 600 15px/1.35 var(--font);
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html.tpl-buttercream-card .bc-flav-desc {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+html.tpl-buttercream-card .bc-prem-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--band2);
+  color: var(--actx);
+  font: 700 11.5px/1.2 var(--font);
+}
+
+html.tpl-buttercream-card .bc-pick-btn {
+  flex: none;
+  border: 1px solid #dfd7ec;
+  background: #ffffff;
+  color: var(--actx);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: 600 12px/1 var(--font);
+  cursor: pointer;
+}
+
+html.tpl-buttercream-card .bc-pick-btn:hover {
+  background: var(--band);
+}
+
+/* Compact Quote Form */
+html.tpl-buttercream-card .bc-quote-form {
+  display: grid;
+  gap: 14px;
+}
+
+html.tpl-buttercream-card .bc-qf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  html.tpl-buttercream-card .bc-qf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html.tpl-buttercream-card .bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+html.tpl-buttercream-card .bc-field label {
+  font: 600 13.5px/1.2 var(--font);
+  color: var(--ink);
+}
+
+html.tpl-buttercream-card .bc-field input,
+html.tpl-buttercream-card .bc-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d9d0e8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 400 15px/1.3 var(--font);
+}
+
+html.tpl-buttercream-card .bc-field input:focus,
+html.tpl-buttercream-card .bc-field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+html.tpl-buttercream-card .bc-qf-status {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+html.tpl-buttercream-card .bc-qf-status.is-open {
+  color: #1f7a4d;
+  font-weight: 600;
+}
+
+html.tpl-buttercream-card .bc-qf-status.is-full {
+  color: #b42d4f;
+  font-weight: 600;
+}
+
+html.tpl-buttercream-card .bc-ref-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--band);
+  border: 1px solid #dfd7ec;
+  font-size: 14px;
+}
+
+html.tpl-buttercream-card .bc-ref-chip[hidden] {
+  display: none;
+}
+
+html.tpl-buttercream-card .bc-ref-chip button {
+  border: 0;
+  background: transparent;
+  color: var(--actx);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+/* About, Reviews, FAQ */
+html.tpl-buttercream-card .bc-about-text {
+  color: var(--ink);
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+
+html.tpl-buttercream-card .bc-about-text p + p {
+  margin-top: 12px;
+}
+
+html.tpl-buttercream-card .bc-rev-list {
+  display: grid;
+  gap: 12px;
+}
+
+html.tpl-buttercream-card .bc-rev {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+html.tpl-buttercream-card .bc-rev-stars {
+  color: #6d4bb5;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+html.tpl-buttercream-card .bc-rev p {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+
+html.tpl-buttercream-card .bc-rev small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+html.tpl-buttercream-card .bc-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+html.tpl-buttercream-card .bc-contact-row a {
+  color: var(--actx);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Sticky Mobile "Request a Cake" CTA */
+html.tpl-buttercream-card .bc-sticky-cta {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  html.tpl-buttercream-card .bc-sticky-cta {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--dbv, 0px);
+    z-index: 44;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px -14px rgba(34, 29, 41, 0.35);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  html.tpl-buttercream-card .bc-sticky-cta.is-hidden {
+    transform: translateY(120%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html.tpl-buttercream-card .bc-sticky-cta .bc-st-copy {
+    min-width: 0;
+  }
+
+  html.tpl-buttercream-card .bc-sticky-cta .bc-st-copy b {
+    display: block;
+    font: 600 13.5px/1.2 var(--font);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html.tpl-buttercream-card .bc-sticky-cta .bc-st-copy small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  html.tpl-buttercream-card .bc-sticky-cta .btn {
+    flex: none;
+    min-height: 42px;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+
+  html.tpl-buttercream-card main {
+    padding-bottom: 72px;
+  }
+}
+
+html.tpl-buttercream-card body:has(#drawer.on, #lb.on) .bc-sticky-cta {
+  visibility: hidden;
+}

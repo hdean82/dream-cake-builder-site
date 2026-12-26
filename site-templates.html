@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist Website Templates · Dream Cake Builder</title>
+<meta name="description" content="Explore all 10 Dream Cake Builder artist website templates: 2 Lower Tier and 8 Pro Tier designs sharing one live data schema.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<script src="/assets/dcb-site-templates.js?v=1"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #ffffff;
+    --surface: #faf7fc;
+    --line: #e6def3;
+    --ink: #1e1828;
+    --muted: #5d546a;
+    --accent: #6d4bb5;
+    --accent-dark: #543597;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Source Sans 3", system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .topbar-in {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    text-decoration: none;
+    color: var(--ink);
+    font: 600 22px/1 "Playfair Display", Georgia, serif;
+  }
+  .brand span { color: var(--accent); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px;
+    background: var(--surface);
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font: 600 13.5px "Source Sans 3", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] {
+    background: #ffffff;
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(30, 24, 40, 0.12);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #ffffff;
+    text-decoration: none;
+    font: 600 14px "Source Sans 3", system-ui, sans-serif;
+    border: 1px solid var(--accent);
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .layout {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      padding: 14px;
+    }
+  }
+  .sidebar {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sidebar h1 {
+    margin: 0 0 6px;
+    font: 600 24px/1.15 "Playfair Display", Georgia, serif;
+  }
+  .sidebar > p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .grp-label {
+    margin: 14px 0 8px;
+    font: 700 11.5px/1.2 "Source Sans 3", system-ui, sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .tpl-list {
+    display: grid;
+    gap: 8px;
+  }
+  .tpl-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .tpl-item:hover { border-color: #c3b2e6; }
+  .tpl-item[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px #ece5fa;
+  }
+  .tpl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .tpl-top b { font-size: 15px; }
+  .swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sw {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(30, 24, 40, 0.18);
+  }
+  .badge {
+    display: inline-flex;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font: 700 11px/1.2 "Source Sans 3", system-ui, sans-serif;
+    background: #f2ecfa;
+    color: #543597;
+  }
+  .badge.stub {
+    background: #f4f3f6;
+    color: #625b6e;
+  }
+  .badge.lower {
+    background: #e9f6ef;
+    color: #1f6f46;
+  }
+  .tpl-item p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .stage-head h2 {
+    margin: 0;
+    font: 600 22px/1.2 "Playfair Display", Georgia, serif;
+  }
+  .stage-head p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .frame-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    background: #f2eef9;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 680px;
+  }
+  .frame-wrap iframe {
+    width: 100%;
+    height: 760px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+    transition: width 0.2s ease;
+  }
+  .frame-wrap.mobile iframe {
+    width: 390px;
+    max-width: 100%;
+    height: 844px;
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/">Dream <span>Cake</span> Builder</a>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Viewport size">
+        <button type="button" data-vp="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-vp="mobile" aria-pressed="false">Mobile (390px)</button>
+      </div>
+      <a class="btn" id="useTpl" href="/shop.html#website">Use This Template</a>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <h1>10 Website Templates</h1>
+    <p>Every template shares one data contract so switching preserves gallery items, category counts, reference IDs, flavors, open dates, reviews, FAQ, contact info, and Order Request bindings.</p>
+    <div id="tplGroups"></div>
+  </aside>
+  <section class="stage">
+    <div class="stage-head">
+      <div>
+        <h2 id="activeName">Buttercream Card</h2>
+        <p id="activeMeta"></p>
+      </div>
+      <a class="btn" id="openFull" href="/site.html?shop=demo&tpl=buttercream-card" target="_blank" rel="noopener">Open Live Preview</a>
+    </div>
+    <div class="frame-wrap" id="frameWrap">
+      <iframe id="previewFrame" title="Template live preview" src="/site.html?shop=demo&tpl=buttercream-card"></iframe>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var T = window.DCBSiteTemplates;
+  if (!T) return;
+  var groupsEl = document.getElementById('tplGroups');
+  var frame = document.getElementById('previewFrame');
+  var wrap = document.getElementById('frameWrap');
+  var nameEl = document.getElementById('activeName');
+  var metaEl = document.getElementById('activeMeta');
+  var useEl = document.getElementById('useTpl');
+  var openEl = document.getElementById('openFull');
+  var curId = T.normalizeTemplateId(new URLSearchParams(location.search).get('tpl') || T.DEFAULT_ID);
+
+  function esc(v) {
+    return String(v || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderGroup(label, list) {
+    return '<div class="grp-label">' + esc(label) + '</div><div class="tpl-list">' +
+      list.map(function (t) {
+        return '<button type="button" class="tpl-item" data-tpl="' + esc(t.id) + '" aria-pressed="' + (t.id === curId) + '">' +
+          '<div class="tpl-top"><b>' + esc(t.name) + '</b><span class="swatches">' +
+          '<span class="sw" style="background:' + esc(t.preset.bg) + '"></span>' +
+          '<span class="sw" style="background:' + esc(t.preset.accent) + '"></span>' +
+          '<span class="badge ' + (t.tier === 'lower' ? 'lower' : '') + '">' + (t.tier === 'lower' ? 'Lower' : 'Pro') + '</span>' +
+          (t.status === 'stub' ? '<span class="badge stub">Wave 2</span>' : '') +
+          '</span></div>' +
+          '<p>' + esc(t.summary) + '</p></button>';
+      }).join('') + '</div>';
+  }
+
+  groupsEl.innerHTML =
+    renderGroup('Lower Tier (2 Included)', T.LOWER_TEMPLATES) +
+    renderGroup('Pro Tier (8 Templates)', T.PRO_TEMPLATES);
+
+  function select(id) {
+    curId = T.normalizeTemplateId(id);
+    var t = T.getTemplate(curId);
+    nameEl.textContent = t.name;
+    metaEl.textContent = (t.tier === 'lower' ? 'Lower Tier' : 'Pro Tier') + ' · Wave ' + t.wave + (t.status === 'stub' ? ' (Stub Preview)' : ' (Ready)') + ' · ' + t.summary;
+    var url = '/site.html?shop=demo&tpl=' + encodeURIComponent(curId);
+    frame.src = url;
+    openEl.href = url;
+    useEl.href = '/shop.html?tpl=' + encodeURIComponent(curId) + '#website';
+    document.querySelectorAll('.tpl-item').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.tpl === curId));
+    });
+  }
+
+  groupsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tpl]');
+    if (b) select(b.dataset.tpl);
+  });
+
+  document.querySelectorAll('[data-vp]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mobile = b.dataset.vp === 'mobile';
+      wrap.classList.toggle('mobile', mobile);
+      document.querySelectorAll('[data-vp]').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+    });
+  });
+
+  select(curId);
+})();
+</script>
+</body>
+</html>

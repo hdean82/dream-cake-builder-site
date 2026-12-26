@@ -35,6 +35,8 @@ if(/(^|\.)dreamcakebuilder\.com$|\.pages\.dev$/.test(L.hostname)&&!m&&window.top
 <link rel="preconnect" href="https://gcorvodfcxhumesttwvj.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/assets/dcb-site-templates.js?v=1"></script>
+<script src="/assets/tpl-wave2-stubs.js?v=1"></script>
 <style>
 html{color-scheme:only light}
 :root{--accent:#775b29;--actx:var(--accent);--inkbg:var(--ink);--ink:#33262a;--bg:#fffaf9;--font:"Inter",system-ui,sans-serif;--hfont:"Fraunces",Georgia,serif;--r:10px;
@@ -728,7 +730,7 @@ const DEMO=!OWN&&slug==='demo';let DEMOD=null;
 // gets a small Edit button that opens its setting in Orders (parent.dcbSiteEdit). Anywhere else ?draft=1 does nothing.
 let ORDV=null;
 const DRAFT=(()=>{if(OWN||DEMO||!/[?&]draft=1\b/.test(location.search)||window.parent===window)return null;try{return typeof window.parent.dcbSiteDraft==='function'?window.parent:null}catch{return null}})();
-const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={},top=window.parent===window;let mine=top;try{mine=top||!!window.parent.dcbTryHost}catch{}if(mine)try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['hero','hf','bf','name','color','fpic'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});o.name=String(o.name||'').replace(/[<>"]/g,'').slice(0,40);if(!/^#[0-9a-f]{6}$/i.test(o.color||''))delete o.color;if(top)try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
+const DS=(()=>{if(!DEMO)return{};const q=new URLSearchParams(location.search),o={},top=window.parent===window;let mine=top;try{mine=top||!!window.parent.dcbTryHost}catch{}if(mine)try{Object.assign(o,JSON.parse(sessionStorage.getItem('dcb-demo')||'{}'))}catch{}['tpl','hero','hf','bf','name','color','fpic'].forEach(k=>{if(q.has(k))o[k]=q.get(k)});o.name=String(o.name||'').replace(/[<>"]/g,'').slice(0,40);if(!/^#[0-9a-f]{6}$/i.test(o.color||''))delete o.color;if(top)try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}return o})();
 const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.json',{cache:'no-cache'}).then(r=>r.json());const d=JSON.parse(JSON.stringify(DEMOD));
  if(fn==='shop_gallery_page'){const g=d.gallery,q=String(body.p_q||'').toLowerCase().trim(),f=g.filter(x=>(!body.p_cat||x.cat===body.p_cat)&&(!q||(x.title+' '+x.cat).toLowerCase().includes(q)));const cats=[];g.forEach(x=>{let c=cats.find(c=>c.name===x.cat);if(!c)cats.push(c={name:x.cat,n:0,cover:x.thumb});c.n++});return{total:g.length,found:f.length,cats,items:f.slice(body.p_offset||0,(body.p_offset||0)+(body.p_limit||24))}}
  if(fn==='shop_site'){const c=d.shop_site.site;if(DS.name){d.shop_site.business=DS.name;/* the visitor's own bakery name: the sample baker Maya steps out, so names never mix */c.about=c.about.replace(/Sugar & Bloom( Cakery)?/g,()=>DS.name).replace(/(I[’']m) Maya, (the baker behind)/g,'$1 $2').replace(/\b(Hi|Hello), I[’']m Maya\.\s*/g,'$1! ')}if(DS.hero)c.hero=DS.hero;if(DS.fpic)c.fpic=DS.fpic;if(DS.hf)c.hfont=DS.hf;if(DS.bf)c.font=DS.bf;c.lay=Object.assign({},c.lay||{});['head','gal','pat','hph','aph'].forEach(k=>{if(DS[k])c.lay[k]=DS[k]});return d.shop_site}
@@ -742,7 +744,8 @@ const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 
 
 const SITEP=!OWN&&/^\/s\//.test(location.pathname)?'/site':'';
-const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(DRAFT)s.set('draft','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):SITEP+'?'+t};
+const TPL_QP=String(new URLSearchParams(location.search).get('tpl')||'').trim().toLowerCase();
+const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(DRAFT)s.set('draft','1');if(TPL_QP&&!('tpl' in (q||{})))s.set('tpl',TPL_QP);Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):SITEP+'?'+t};
 // Short address (card afdc4e34): the head script shows /s/<name> in the browser, so links go straight to /site (no extra hop) and
 // in-page address changes keep the short form.
 const short=u=>{if(!SITEP)return u;const p=new URLSearchParams(String(u).split('?')[1]||'');p.delete('shop');const t=p.toString();return '/s/'+slug+(t?'?'+t:'')};
@@ -807,8 +810,19 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  
  if(!OWN&&C.iconImg){const li=document.querySelector('link[rel="icon"]');if(li){li.removeAttribute('type');li.href='/site-icon?shop='+encodeURIComponent(slug)}}
  
- document.documentElement.classList.add('st-'+'boutique');
- look(L,PRESET.boutique,C);
+ const TPL_API=window.DCBSiteTemplates||null;
+ const requestedTpl=String(QP.get('tpl')||(DEMO&&DS.tpl)||C.style||'buttercream-card').trim().toLowerCase();
+ const tierParam=String(QP.get('tier')||'').trim().toLowerCase();
+ const planInfo=DEMO&&tierParam==='lower'?2:DEMO&&tierParam==='pro'?3:(S.plan_tier!=null?S.plan_tier:(S.pro===false?2:3));
+ const allowTplPreview=(DEMO&&!tierParam)||!!DRAFT||QP.get('preview')==='1';
+ const TPL_RES=TPL_API?TPL_API.resolveTemplate(requestedTpl,planInfo,{allowPreview:allowTplPreview}):{template:{id:'buttercream-card',dark:false,status:'ready',preset:PRESET.boutique,assets:{}},effectiveId:'buttercream-card',gated:false,isStub:false};
+ const ACTIVE_TPL=TPL_RES.template;
+ document.documentElement.classList.add('tpl-'+ACTIVE_TPL.id);
+ document.documentElement.setAttribute('data-tpl',ACTIVE_TPL.id);
+ document.documentElement.setAttribute('data-tpl-tier',ACTIVE_TPL.tier||'lower');
+ if(TPL_RES.gated)document.documentElement.setAttribute('data-tpl-gated','1');
+ if(ACTIVE_TPL.dark)document.documentElement.classList.add('tpl-dark');
+ look(L,ACTIVE_TPL.preset||PRESET.boutique,C);
  document.documentElement.classList.add('s-'+slug.replace(/[^a-z0-9-]/gi,''));{const R=document.documentElement,LAY=C.lay&&typeof C.lay==='object'?C.lay:{},COL=C.col&&typeof C.col==='object'?C.col:{},hx=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
   if(hx(COL.accent))R.style.setProperty('--accent',COL.accent);if(hx(COL.ink))R.style.setProperty('--ink',COL.ink);
   if(hx(COL.bg)){R.style.setProperty('--bg',COL.bg);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=COL.bg}
@@ -934,8 +948,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const fvHref=fpI>=0?href({page:fpI+1}):href({v:'flavors'});
  const flavPgs=pages.map((g,i)=>/^\s*\[\[(flavors|prices|menu)\b[^\]]*\]\]\s*$/im.test(g.b)&&i!==fpI?i:-1).filter(i=>i>=0);
  const orderHref=showForm?href({v:'order'}):reqUrl;
- // Order Something Like This: the form opens inside the website, with the cake's name and photo. With no order page here, the plain form gets the signed photo link instead.
- const likeHref=(t,p,u)=>{const n=Array.from(String(t||WD('this cake'))).slice(0,80).join('');return showForm?href({v:'order',like:n,pic:p}):`${reqUrl}&like=${encodeURIComponent(n)}${/^https:/.test(u||'')?`&img=${encodeURIComponent(u)}`:''}`};
+ // Order Something Like This: the form opens inside the website, with the cake's name, Reference ID and photo. With no order page here, the plain form gets the signed photo link instead.
+ const likeHref=(t,p,u,ref)=>{const n=Array.from(String(t||WD('this cake'))).slice(0,80).join(''),rf=TPL_API?TPL_API.sanitizeRef(ref):String(ref||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,24).toUpperCase();return showForm?href({v:'order',like:n,ref:rf,pic:p}):`${reqUrl}&like=${encodeURIComponent(n)}${rf?`&ref=${encodeURIComponent(rf)}`:''}${/^https:/.test(u||'')?`&img=${encodeURIComponent(u)}`:''}`};
  const cta=S.accepting?`<a class="btn cta" href="${orderHref}"><span class="lg">${WD('Request a Cake')}</span><span class="sm">Request</span></a>`:'';
  // Page names the artist chose (Your Website → Setup → Page Names; Dec 15). Empty means the usual name.
  const NMS=C.names&&typeof C.names==='object'?C.names:{},nm=(k,d)=>String(NMS[k]||'').replace(/[<>]/g,'').trim().slice(0,30)||d;
@@ -994,12 +1008,15 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
 
  
  if(!pg&&!v)document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
-  let bqBuild=null,bqBrief='';
- {
+ let bqBuild=null,bqBrief='',tplMod=null,tplOut=null;
+ const SITE_DATA=TPL_API?TPL_API.normalizeSiteData({S,C,form,G,lib,cats,items,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),flav,FD,FP,serv,revs,shots,revAvgTx,faq,pols,payLines,about,aboutImg,heroImg,LOGO,SOC,email,phone,pickAt,AREA,showContact,showForm,orderHref,reqUrl,href,likeHref,minD,todayS,dayState,VIEWS,BL:Array.isArray(C.blocks)?C.blocks:[],WD,MK,money,slug,name}):null;
+ if(TPL_API){
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=10'),load('script','/assets/tpl-boutique.js?v=10'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
-  if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
-   bqBuild=more=>window.DCBBoutique.build(Object.assign({esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
+  if(ACTIVE_TPL.status==='ready'&&ACTIVE_TPL.assets&&ACTIVE_TPL.assets.css&&ACTIVE_TPL.assets.js){
+   await Promise.all([load('link',ACTIVE_TPL.assets.css+'?v=1'),load('script',ACTIVE_TPL.assets.js+'?v=1')]);
+  }
+  tplMod=TPL_API.getRenderer(ACTIVE_TPL.id);
+ }
  
  
  
@@ -1148,7 +1165,21 @@ function socFeed(k,u){u=String(u||"").trim();let m;
   
   
   
-  let BQH=null;
+  let BQH=null,tplBefore='',tplAfter='',tplHideCta=false;
+  if(tplMod&&typeof tplMod.build==='function'&&SITE_DATA){
+   tplOut=tplMod.build({data:SITE_DATA,esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,name,slug,rpc,S,VIEWS,hide,BL,goBtn,teaseFlav,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState});
+   if(tplOut){
+    if(tplOut.sections)Object.keys(tplOut.sections).forEach(k=>{if(tplOut.sections[k]!=null)HS[k]=tplOut.sections[k]});
+    if(Array.isArray(tplOut.order)){
+     const rest=ORD.filter(k=>!tplOut.order.includes(k));
+     ORD.splice(0,ORD.length,...tplOut.order.filter(k=>k in HS),...rest);
+    }
+    if(tplOut.hero&&!['full','fullscreen','slide','video','text'].includes(heroMode))BQH=tplOut.hero;
+    if(tplOut.beforeSections)tplBefore=tplOut.beforeSections;
+    if(tplOut.afterSections)tplAfter=tplOut.afterSections;
+    if(tplOut.hideCtaBand)tplHideCta=true;
+   }
+  }
   if(bqBuild){
    const out=bqBuild({BL,goBtn,teaseFlav});
    ['gallery','plan','about','flavors','reviews'].forEach(k=>{if(HS[k]&&out[k])HS[k]=out[k]});Object.entries(out.steps).forEach(([k,h])=>{if(HS[k])HS[k]=h});
@@ -1159,11 +1190,14 @@ function socFeed(k,u){u=String(u||"").trim();let m;
    // the welcome styles that play a video or fill the screen keep their own welcome
    if(!['full','fullscreen','slide','video','text'].includes(heroMode))BQH=out.hero}
   ['gallery','plan','about','flavors','reviews','faq'].forEach(k=>{if(HS[k])HS[k]=shdSet(k,HS[k])});
-  body=`<section class="hero"><div class="wrap"><div class="txt">${WD('<p class="eyebrow">Custom Cakes & Sweet Treats</p>')}${LOGO&&C.logoHero?`<img class="herologo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':`<p class="muted">${esc(String(form.pauseMsg||'').trim()||WD('Online cake requests are closed right now.'))}${showContact&&!String(form.pauseMsg||'').trim()?` You can still <a href="${href({v:'info'})}">get in touch</a>.`:''}</p>`}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
+  const stubBefore=tplOut&&tplOut.beforeMain?tplOut.beforeMain:'';
+  body=`${stubBefore}<section class="hero"><div class="wrap"><div class="txt">${WD('<p class="eyebrow">Custom Cakes & Sweet Treats</p>')}${LOGO&&C.logoHero?`<img class="herologo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h1>${esc(name)}</h1>${C.intro?`<p class="lead">${esc(C.intro)}</p>`:''}${btns}${S.accepting?'':`<p class="muted">${esc(String(form.pauseMsg||'').trim()||WD('Online cake requests are closed right now.'))}${showContact&&!String(form.pauseMsg||'').trim()?` You can still <a href="${href({v:'info'})}">get in touch</a>.`:''}</p>`}</div>${hasGal||heroImg?`<div class="mosaic" id="mosaic"></div>`:''}</div></section>
+${tplBefore}
 ${preOn?`<section class="sec band preband"><div class="wrap"><div class="head"><div><p class="eyebrow">Pre-Order Now · Order by ${new Date(PREC.by+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</p><h2>${esc(PREC.t)}</h2>${PREC.note?`<p class="muted">${esc(PREC.note)}</p>`:''}</div><a class="link" href="${href({v:'preorder'})}">${preLeft!=null&&preLeft<=10&&preLeft>0?`Only ${preLeft} Left`:'See the Pre-Order'}</a></div><div class="menu">${preItems.slice(0,3).map(preCard).join('')}</div></div></section>`:''}
 ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
-  ${bqBrief||ctaBand}`;
-  if(BQH)body=body.replace(/^<section class="hero">[\s\S]*?<\/section>/,()=>BQH);
+${tplAfter}
+  ${tplHideCta?'':(bqBrief||ctaBand)}`;
+  if(BQH)body=body.replace(/^([\s\S]*?)<section class="hero">[\s\S]*?<\/section>/,(_,pre)=>pre+BQH);
   
   
   
@@ -1184,7 +1218,8 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
  // Fonts first (card afdc4e34): wait a moment (at most 0.6s) for the website's own fonts, so the words do not flash in a plain font.
  try{if(FONTP&&document.fonts)await Promise.race([FONTP.then(()=>Promise.all(FONTS.flatMap(x=>['400 1em "'+x+'"','600 1em "'+x+'"']).map(x=>document.fonts.load(x)))),new Promise(r=>setTimeout(r,600))])}catch{}
  
- app.innerHTML=`${(bcT(head))}<main id="top">${bcT(body)}</main>${bcT(signup)}${(foot)}`;
+ const tplAfterMain=tplOut&&tplOut.afterMain?tplOut.afterMain:'';
+ app.innerHTML=`${(bcT(head))}<main id="top">${bcT(body)}</main>${tplAfterMain}${bcT(signup)}${(foot)}`;
  
  
  
@@ -1454,7 +1489,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
    const a=fam(cs.getPropertyValue('--font')),b=fam(cs.getPropertyValue('--hfont')),c=hx(cs.getPropertyValue('--accent')),d=hx(fb?getComputedStyle(fb).color:cs.getPropertyValue('--ink'));sc.dataset.host='site';if(a)sc.dataset.font=a;if(b)sc.dataset.hfont=b;if(c)sc.dataset.accent=c;if(d)sc.dataset.ink=d}
   // Once the request is sent, "Form not loading?" has nothing left to help with.
   addEventListener('message',e=>{const fb=$('formBox'),f=fb&&fb.querySelector('iframe'),al=$('fbAlt');if(!f||e.source!==f.contentWindow||!e.data||e.data.type!=='dcb-form-sent'||!al)return;const p=al.parentNode;al.remove();if(p&&!p.querySelector('a'))p.remove()});addEventListener('message',e=>{const fb=$('formBox'),f=fb&&fb.querySelector('iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.type==='dcb-form-height'&&+e.data.h>300)fb.classList.remove('ld')});setTimeout(()=>{const fb=$('formBox');if(fb)fb.classList.remove('ld')},8000);{const qd=(QP.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/);if(qd)sc.dataset.date=qd[0];const qg=(QP.get('guests')||'').match(/^\d{1,4}$/);if(qg)sc.dataset.guests=qg[0];const qc=QP.get('occasion')||'';if(/^(birthday|wedding|because)$/.test(qc))sc.dataset.occasion=qc;const qs=(QP.get('slice')||'').trim();if(qs)sc.dataset.slice=qs}
-  const ql=(QP.get('like')||'').trim(),qp=QP.get('pic')||'',put=()=>{if(ql){sc.dataset.like=ql;if(urls[qp]&&/^https:/.test(urls[qp]))sc.dataset.img=urls[qp]}$('formBox').appendChild(sc)};
+  const ql=(QP.get('like')||'').trim(),qref=(QP.get('ref')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,32).toUpperCase(),qp=QP.get('pic')||'',put=()=>{if(ql){sc.dataset.like=ql;if(urls[qp]&&/^https:/.test(urls[qp]))sc.dataset.img=urls[qp]}if(qref)sc.dataset.ref=qref;$('formBox').appendChild(sc)};
   // The liked photo needs its link first; a slow connection never holds the form back for long.
   if(ql&&/^[\w./-]{3,200}$/.test(qp)&&!DEMO)setTimeout(()=>Promise.race([sign([qp]),new Promise(z=>setTimeout(z,4000))]).then(put));else if(ql)setTimeout(put);else put()}
 
@@ -1518,6 +1553,7 @@ const sign=ps=>{if(DEMO){ps.forEach(p=>{if(p&&String(p).startsWith('demo/'))urls
    if(evs.length>1&&items.length>6){$('filters').hidden=false;$('filters').innerHTML=[['','All'],...evs.slice(0,12).map(e=>[e,e])].map(([v,l])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join('')}}}
  if(lib&&LB.cat&&grid&&!homeGrid){draw();libLoad(true);const fb=[...document.querySelectorAll('#filters .fbtn')].find(b=>b.dataset.f===LB.cat);if(fb)fb.scrollIntoView({block:'nearest',inline:'center'})}
 
+ if(tplMod&&typeof tplMod.run==='function')tplMod.run({data:SITE_DATA,urls,sign,hit,esc});
  if(document.documentElement.classList.contains('bq')&&window.DCBBoutique)window.DCBBoutique.run({urls,sign,hit});
  
  // Home page photos: three for the welcome, from the gallery.
@@ -1546,9 +1582,9 @@ const sign=ps=>{if(DEMO){ps.forEach(p=>{if(p&&String(p).startsWith('demo/'))urls
  const lb=$('lb');
  let ONE=null;const pagePics=plates=>{const seen=new Set(),A=[];(plates?plates.querySelectorAll('[data-hero]'):document.querySelectorAll('#app [data-hero]')).forEach(b=>{const p=b.dataset.hero;if(!p||b.disabled||seen.has(p)||!b.getClientRects().length)return;seen.add(p);const x=heroPics.find(y=>y.path===p),t=b.dataset.ht||x&&x.title||'';A.push({blur:b.dataset.hb==='1',path:p,title:t===name?'':t,cat:b.dataset.hc,note:b.dataset.hn})});return A};
  async function show(i){const L=ONE||shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open],gl=lib&&!ONE,n=gl?Math.max(LB.found,L.length):L.length;if(!urls[x.path])await sign([x.path]);
-  $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):ONE?esc(x.title||''):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;$('lbC').textContent=n>1?`${(open+1).toLocaleString()} of ${n.toLocaleString()}`:'';
+  $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));const xRef=TPL_API?TPL_API.makeRefId(x,open):'';$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):ONE?esc(x.title||''):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}${xRef?` · Ref #${esc(xRef)}`:''}</small>`:(xRef?`<small>Ref #${esc(xRef)}</small>`:'')}`;$('lbC').textContent=n>1?`${(open+1).toLocaleString()} of ${n.toLocaleString()}`:'';
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
-  const o=$('lbO');if(bqBuild)o.textContent=WD('Customize a Cake Like This');else {}o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
+  const o=$('lbO');if(bqBuild)o.textContent=WD('Customize a Cake Like This');else {}o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p],xRef)}
   $('lbP').hidden=$('lbN').hidden=n<2;lb.classList.add('on');$('lbX').focus()}
  if(MK)$('lbV').querySelector('b').textContent=WD('Tap to View This Cake');
  $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=(ONE||shownList())[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});
@@ -1619,6 +1655,8 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
  const COLS=['','#775b29','#c12c7e','#d0196d','#8f46c3','#2f7d74','#3d6fb6','#5c7148','#c0392b','#1d1d1f'];
  const E=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const opt=(L,cur)=>L.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${E(l)}</option>`).join('');
+ const TPL_LIST=window.DCBSiteTemplates?window.DCBSiteTemplates.TEMPLATES:[];
+ const TPL_OPT_HTML=TPL_LIST.length?`<label for="dTpl">Website Template</label><select id="dTpl"><optgroup label="Lower Tier (Included)">${TPL_LIST.filter(t=>t.tier==='lower').map(t=>`<option value="${E(t.id)}"${(DS.tpl||'buttercream-card')===t.id?' selected':''}>${E(t.name)}</option>`).join('')}</optgroup><optgroup label="Pro Tier">${TPL_LIST.filter(t=>t.tier==='pro').map(t=>`<option value="${E(t.id)}"${DS.tpl===t.id?' selected':''}>${E(t.name)}${t.status==='stub'?' (Wave 2)':''}</option>`).join('')}</optgroup></select>`:'';
  const SEL=[['dHero','hero','Top of the Home Page',HM],['dHead','head','Header',HD],['dHf','hf','Heading Font',FN],['dBf','bf','Text Font',FN],['dGal','gal','Gallery Photos',GL],['dPat','pat','Background Pattern',PT],['dHph','hph','Home Page Photo Style',PS],['dAph','aph','About Photo Style',PS]];
  const space=document.createElement('div');space.className='demospace';space.setAttribute('aria-hidden','true');
  const bar=document.createElement('div');bar.className='demobar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Demo Website');
@@ -1627,6 +1665,7 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
  pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Pro extra, like star reviews, menu checkout and holiday pre-orders.</p>
   <label for="dName">Your Bakery Name</label><input id="dName" type="text" maxlength="40" placeholder="Sugar & Bloom Cakery" autocomplete="off" value="${E(DS.name||'')}">
   <label id="dColL">Main Color</label><div class="cols" role="group" aria-labelledby="dColL">${COLS.map(c=>`<button type="button" data-dc="${c}" aria-pressed="${(DS.color||'')===c}" aria-label="${c?'Color '+c:'Template Color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div>
+  ${TPL_OPT_HTML}
   ${SEL.map(([id,k,l,L])=>`<label for="${id}">${l}</label><select id="${id}">${opt(L,DS[k])}</select>`).join('')}
   <p class="dst" id="dSt" role="status" aria-live="polite"></p>
   <div class="row"><button type="button" id="dReset">Start Over</button><button type="button" id="dClose">Close</button></div>`;
@@ -1639,7 +1678,7 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
  paint();if(window.ResizeObserver)new ResizeObserver(paint).observe(bar);addEventListener('resize',paint);if(window.visualViewport)visualViewport.addEventListener('resize',paint);
  addEventListener('scroll',()=>{const y=scrollY,dy=y-lastY;if(Math.abs(dy)<8)return;const end=innerHeight+y>=document.documentElement.scrollHeight-4;const was=hideS;hideS=innerWidth<=860&&dy>0&&y>120&&!end;lastY=y;if(was!==hideS)paint()},{passive:true});
  // Try It: the new look loads in a frame behind the one on screen and swaps in when it is ready, so the page never blinks or reloads.
- const KEYS=['hero','hf','bf','name','color','fpic'];let fr=null,seq=0;
+ const KEYS=['tpl','hero','hf','bf','name','color','fpic'];let fr=null,seq=0;
  const here=()=>{let h=location.href;try{if(fr)h=fr.contentWindow.location.href}catch{}const u=new URL(h);KEYS.forEach(k=>u.searchParams.delete(k));return u};
  const sync=()=>{try{const w=fr.contentWindow,u=new URL(w.location.href);if(u.origin!==location.origin)return;KEYS.forEach(k=>u.searchParams.delete(k));history.replaceState(null,'',u.pathname+u.search+u.hash);if(w.document.title)document.title=w.document.title}catch{}};
  const status=t=>{$d('dSt').textContent=t};
@@ -1648,7 +1687,7 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
   f.addEventListener('load',()=>{if(f.classList.contains('nx'))setTimeout(done,250);else if(f===fr){sync();setTimeout(sync,1500)}});setTimeout(done,9000);
   document.querySelectorAll('.demofr.nx').forEach(x=>x.remove());f.src=u.pathname+u.search+u.hash;document.body.appendChild(f)};
  const save=o=>{try{sessionStorage.setItem('dcb-demo',JSON.stringify(o))}catch{}Object.keys(DS).forEach(k=>delete DS[k]);Object.assign(DS,o)};
- const go=col=>{const o={name:$d('dName').value.replace(/[<>"]/g,'').trim().slice(0,40),color:col!==undefined?col:(DS.color||'')};SEL.forEach(([id,k])=>{o[k]=$d(id).value});if(DS.fpic)o.fpic=DS.fpic;if(!/^#[0-9a-f]{6}$/i.test(o.color))delete o.color;
+ const go=col=>{const o={name:$d('dName').value.replace(/[<>"]/g,'').trim().slice(0,40),color:col!==undefined?col:(DS.color||''),tpl:$d('dTpl')?$d('dTpl').value:(DS.tpl||'')};SEL.forEach(([id,k])=>{o[k]=$d(id).value});if(DS.fpic)o.fpic=DS.fpic;if(!/^#[0-9a-f]{6}$/i.test(o.color))delete o.color;
   save(o);pn.querySelectorAll('[data-dc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dc===(o.color||''))));view(here())};
  pn.addEventListener('change',e=>{if(e.target.closest('select,input'))go()});pn.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>go(b.dataset.dc));
  $d('dName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
