@@ -1,6 +1,6 @@
-# Warm Pantry editions (Dec 26, preview only)
+# Warm Pantry editions (Dec 26, released to Pro)
 
-Test Client, &look=pantry&stock=1, plus &wv=. Baker release of Warm Pantry is ON HOLD.
+Preview: Test Client, &look=pantry&stock=1, plus &wv=.
 assets/pantry/variants.js and variants.css draw each edition on their own (look.css is not loaded);
 look.js hands them the baker settings, picks (sessionStorage) and the /request address, so the payload is the same.
 Every edition: one header row with a dropdown menu (inline from 960px), no second set of section links.
