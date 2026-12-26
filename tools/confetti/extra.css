@@ -10,3 +10,14 @@ a.btn-ribbon:not([href]){opacity:.55}
 .cf-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .cf-tags span{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--pop-soft)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sprinkle-float{animation:none}}
+/* her review, Dec 26: no black blocks anywhere, nothing lying over the headline, the bar never cut off */
+:root{color-scheme:only light}
+html{background-color:var(--bg)}
+body.cf-body footer.py-12{background-color:var(--primary-deep)!important;background-image:radial-gradient(rgba(255,255,255,.16) 1.75px,transparent 1.75px)!important;background-size:24px 24px!important;color:#fff!important}
+body.cf-body footer.py-12 .opacity-70,body.cf-body footer.py-12 .opacity-80{opacity:.95}
+body.cf-body footer.py-12 .btn-ribbon,body.cf-body footer.py-12 .btn-ribbon-sm{background-color:var(--accent)!important;color:var(--ink)!important}
+.cf-ann{background:var(--primary-deep)}
+#top .mb-5{margin-bottom:1.6rem}
+#cf-eyebrow{position:relative;z-index:1}
+@media (max-width:767px){#top.confetti-bg{background-image:radial-gradient(rgba(24,24,27,.16) 1.75px,transparent 1.75px);background-size:24px 24px}}
+#stickySummaryText{white-space:normal;overflow:visible;text-overflow:clip;font-size:14px;line-height:1.3}

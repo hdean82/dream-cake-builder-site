@@ -1005,7 +1005,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(mine&&plain&&(QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-confetti.js?v=1')&&window.DCBConfetti){hit();
+   if(await load('script','/assets/tpl-confetti.js?v=2')&&window.DCBConfetti){hit();
     await window.DCBConfetti(Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',stock:QP.get('stock')==='1',picker:true,palette:C.cfColor||'',aboutImg}));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';

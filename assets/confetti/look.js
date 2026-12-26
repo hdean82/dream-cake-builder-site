@@ -43,7 +43,7 @@
 
   function render() {
     var sv = serves(state.tier), picks = [].concat.apply([], state.picks), n = picks.length;
-    $('#stickySummaryText').textContent = [state.tier + ' (' + dims(state.tier) + ')', sv, n === 1 ? '1 pick' : n + ' picks', D.delivery ? 'Delivery is quoted separately.' : ''].filter(Boolean).join(' · ');
+    $('#stickySummaryText').textContent = [state.tier + ' (' + dims(state.tier) + ')', sv, n ? (n === 1 ? '1 pick' : n + ' picks') : ''].filter(Boolean).join(' · ');
     $('#ticketTier').textContent = state.tier + ' · ' + dims(state.tier);
     $('#ticketServings').textContent = sv || 'Ask Us';
     $('#ticketFlavors').textContent = n ? picks.join(' · ') : 'Open to decide';
@@ -64,7 +64,7 @@
     return k ? k[1] : SW[i % SW.length];
   }
 
-  function photo(g, cls) { return '<div class="relative aspect-[4/3] ' + cls + '" style="background:var(--tint)"><img class="cf-ph" loading="lazy" src="' + esc(g.url) + '" alt="' + esc(g.title || (g.sample ? 'Sample cake photo' : 'A cake by ' + D.name)) + '">' + (g.sample ? '<span class="sample-badge">Sample Photo</span>' : '') + '</div>'; }
+  function photo(g, cls) { return '<div class="relative aspect-[4/3] ' + cls + '" style="background:var(--tint)"><img class="cf-ph" decoding="sync" src="' + esc(g.url) + '" alt="' + esc(g.title || (g.sample ? 'Sample cake photo' : 'A cake by ' + D.name)) + '">' + (g.sample ? '<span class="sample-badge">Sample Photo</span>' : '') + '</div>'; }
   function gone(sel) {
     var e = $(sel); if (e) e.remove();
     all('a[href="' + sel + '"]').forEach(function (a) { a.remove(); });

@@ -54,6 +54,7 @@ sub(r'>\s*Sample photos to spark ideas — ready for your own cakes or Eleven st
 sub(r'>Recent Party Cakes</h2>', ' id="cf-gtitle">Recent Party Cakes</h2>')
 between('<div class="flex flex-wrap gap-2" role="tablist"', '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">', '<div class="flex flex-wrap gap-2" role="group" aria-label="Filter party cakes" id="cf-tabs"></div>\n        </div>\n\n        ')
 between('<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">', '</section>', '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid"></div>\n      </div>\n    ')
+b = b.replace('text-xs sm:text-sm font-bold truncate', 'text-xs sm:text-sm font-bold')
 # about, reviews, questions: only the baker's own
 sub(r'<div class="rounded-3xl p-6 sm:p-10 bg-white', '<div id="cf-baker" class="rounded-3xl p-6 sm:p-10 bg-white')
 sub(r'>\s*👩‍🍳\s*</div>', ' id="cf-face">👩‍🍳</div>')
