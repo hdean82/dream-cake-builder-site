@@ -1,0 +1,382 @@
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md" style="background: rgba(255, 253, 247, 0.94); border-color: var(--hairline);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 no-underline text-inherit shrink-0">
+        <span style="background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); color: #FFFFFF;" class="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-extrabold text-sm shadow-sm" id="cf-ini"></span>
+        <div class="leading-tight">
+          <span class="font-display font-extrabold text-base sm:text-lg block" data-cf="name"></span>
+          <span class="text-[11px] font-bold uppercase tracking-wider hidden sm:block" style="color: var(--primary);">Celebration Cakes</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-7 text-sm font-bold">
+        <a href="#builder" class="hover:opacity-70 transition">Build a Cake</a>
+        <a href="#gallery" class="hover:opacity-70 transition">Party Cakes</a>
+        <a href="#about" class="hover:opacity-70 transition">Meet the Baker</a>
+        <a href="#faq" class="hover:opacity-70 transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button hidden id="paletteSwitcher"
+          type="button"
+          aria-label="Switch preview color palette"
+          title="Preview Only — bakers pick their color in Dream Cake Builder settings"
+          style="background-color: var(--cream); border: 2px solid var(--hairline);"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-85 transition"
+        >
+          <span style="background-color: var(--primary);" class="w-3 h-3 rounded-full shrink-0"></span>
+          <span id="paletteLabel">Cherry Coral</span>
+          <span style="background-color: var(--accent);" class="hidden md:inline-block text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded font-extrabold">Preview</span>
+        </button>
+
+        <div class="tag-btn-wrap hidden sm:inline-block">
+          <a href="#builder" class="btn-ribbon btn-ribbon-sm">Design Your Cake</a>
+        </div>
+
+        <button
+          id="mobileMenuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          style="border: 2px solid var(--hairline); background-color: var(--surface);"
+          class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg cursor-pointer"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden lg:hidden border-t px-4 py-4 space-y-3" style="background-color: var(--bg); border-color: var(--hairline);">
+      <a href="#builder" class="block font-bold py-1.5 mobile-link">Build a Cake</a>
+      <a href="#gallery" class="block font-bold py-1.5 mobile-link">Recent Party Cakes</a>
+      <a href="#about" class="block font-bold py-1.5 mobile-link">Meet the Baker</a>
+      <a href="#faq" class="block font-bold py-1.5 mobile-link">Good to Know FAQ</a>
+      <div class="pt-2">
+        <div class="tag-btn-wrap w-full">
+          <a href="#builder" class="btn-ribbon w-full mobile-link">Design Your Cake</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="relative pt-10 pb-12 sm:pt-16 sm:pb-16 px-4 sm:px-6 confetti-bg overflow-hidden">
+      <svg class="hidden md:block absolute top-12 left-10 w-10 h-10 sprinkle-float pointer-events-none" style="--rot: -18deg;" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="14" y="4" width="10" height="28" rx="5" fill="var(--primary)" opacity="0.85"/>
+      </svg>
+      <svg class="hidden md:block absolute top-24 right-14 w-11 h-11 sprinkle-float pointer-events-none" style="--rot: 24deg; animation-delay: 0.8s;" viewBox="0 0 40 40" aria-hidden="true">
+        <polygon points="20,2 24,14 37,14 27,22 31,35 20,27 9,35 13,22 3,14 16,14" fill="var(--accent)"/>
+      </svg>
+      <svg class="hidden md:block absolute bottom-24 left-16 w-9 h-9 sprinkle-float pointer-events-none" style="--rot: 35deg; animation-delay: 1.4s;" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="14" y="6" width="10" height="26" rx="5" fill="var(--pop)" opacity="0.9"/>
+      </svg>
+
+      <div class="max-w-6xl mx-auto relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+          <div class="mb-5">
+            <span class="ribbon-eyebrow" id="cf-eyebrow">🎉 Custom Celebration Cakes</span>
+          </div>
+
+          <h1 id="cf-h1" class="text-4xl sm:text-6xl lg:text-7xl font-extrabold leading-[1.03] mb-5">
+            Cakes That Make the <span class="hero-highlight">Whole Party</span> Pop!
+          </h1>
+
+          <p class="text-base sm:text-lg lg:text-xl max-w-2xl mx-auto mb-8 font-medium" id="cf-lead" style="color: var(--muted);">Custom cakes for birthdays, graduations, baby showers, and milestone moments. Pick your size, flavors, and date in under a minute.</p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+            <div class="tag-btn-wrap w-full sm:w-auto">
+              <a href="#builder" class="btn-ribbon w-full sm:w-auto">Design Your Cake</a>
+            </div>
+            <div class="tag-btn-wrap-soft w-full sm:w-auto">
+              <a href="#gallery" class="btn-ribbon-secondary w-full sm:w-auto" id="cf-see">See Our Cakes</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-strip" id="cf-show" aria-label="Celebration cake showcase"></div>
+      </div>
+    </section>
+
+    
+    <div class="wave-divider" style="background-color: transparent;">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,18 Q75,0 150,18 T300,18 T450,18 T600,18 T750,18 T900,18 T1050,18 T1200,18 L1200,36 L0,36 Z" fill="var(--cream)"/>
+      </svg>
+    </div>
+
+    <section class="py-8 px-4 sm:px-6" style="background-color: var(--cream); background-image: radial-gradient(rgba(24, 24, 27, 0.11) 1.5px, transparent 1.5px); background-size: 24px 24px;">
+      <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--tint);">
+          <span class="inline-block text-xl mb-1">🧁</span>
+          <p class="font-display font-extrabold text-base">Made to Order</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Planned for your celebration.</p>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--accent-soft);">
+          <span class="inline-block text-xl mb-1">🎂</span>
+          <p class="font-display font-extrabold text-base">1 to 3 Tiers</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Intimate dinners to big parties.</p>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--pop-soft);">
+          <span class="inline-block text-xl mb-1">📅</span>
+          <p class="font-display font-extrabold text-base" id="cf-notice">7 Days' Notice</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Book early for busy weekends.</p>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--tint);">
+          <span class="inline-block text-xl mb-1">🚗</span>
+          <p class="font-display font-extrabold text-base" id="cf-dtitle">Delivery</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);" id="cf-dsub">Delivery is quoted separately.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="sticky top-16 sm:top-20 z-30 px-4 sm:px-6 py-2.5 border-y backdrop-blur-md" style="background: rgba(255, 245, 214, 0.95); border-color: var(--hairline);">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--primary);">Your Cake So Far</p>
+          <p id="stickySummaryText" class="text-xs sm:text-sm font-bold truncate"></p>
+        </div>
+        <div class="tag-btn-wrap shrink-0">
+          <a href="#request-cta" class="btn-ribbon btn-ribbon-sm">Request</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="builder" class="py-12 sm:py-16 px-4 sm:px-6 confetti-bg">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="ribbon-eyebrow mb-3">🎨 Custom Cake Builder</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold mb-2">Build Your Dream Party Cake</h2>
+          <p class="text-sm sm:text-base font-medium" style="color: var(--muted);">
+            Four fun steps—no payment needed today. We'll email back a custom quote!
+          </p>
+        </div>
+
+        <div class="space-y-8">
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--tint);">
+            <div class="flex items-center gap-3 mb-5">
+              <span style="background-color: var(--primary); color: #FFFFFF;" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">01</span>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Choose Your Size / Tiers</h3>
+                <p class="text-sm font-medium" style="color: var(--muted);">Pick the height that fits your celebration.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="tierGroup" role="radiogroup" aria-label="Choose Your Size or Tiers">
+              <button type="button" class="tier-swatch" data-tier="1 Tier" data-dims='6"' data-servings="Serves ~12" role="radio" aria-checked="false">
+                <div class="tier-swatch-top" style="background: linear-gradient(135deg, var(--tint) 0%, #FFFFFF 100%);">
+                  <span class="tier-selected-tag">Picked!</span>
+                  <svg viewBox="0 0 80 60" class="w-16 h-12" aria-hidden="true">
+                    <rect x="20" y="26" width="40" height="24" rx="5" fill="var(--primary)" opacity="0.9"/>
+                    <path d="M20 31 Q30 38 40 31 Q50 38 60 31 L60 26 L20 26 Z" fill="#FFFFFF"/>
+                    <line x1="12" y1="53" x2="68" y2="53" stroke="#1F1B24" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="p-4">
+                  <p class="font-display font-extrabold text-lg">1 Tier · 6"</p>
+                  <p class="text-sm font-semibold mt-0.5" style="color: var(--muted);">Serves ~12</p>
+                </div>
+              </button>
+
+              <button type="button" class="tier-swatch is-selected" data-tier="2 Tiers" data-dims='4"+6"' data-servings="Serves ~20" role="radio" aria-checked="true">
+                <div class="tier-swatch-top" style="background: linear-gradient(135deg, var(--accent-soft) 0%, var(--tint) 100%);">
+                  <span class="tier-selected-tag">Picked!</span>
+                  <svg viewBox="0 0 80 60" class="w-16 h-12" aria-hidden="true">
+                    <rect x="18" y="30" width="44" height="20" rx="5" fill="var(--primary)"/>
+                    <rect x="26" y="13" width="28" height="17" rx="5" fill="var(--accent)"/>
+                    <line x1="12" y1="53" x2="68" y2="53" stroke="#1F1B24" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="p-4">
+                  <p class="font-display font-extrabold text-lg">2 Tiers · 4"+6"</p>
+                  <p class="text-sm font-semibold mt-0.5" style="color: var(--muted);">Serves ~20</p>
+                </div>
+              </button>
+
+              <button type="button" class="tier-swatch" data-tier="3 Tiers" data-dims='4"+6"+8"' data-servings="Serves ~40" role="radio" aria-checked="false">
+                <div class="tier-swatch-top" style="background: linear-gradient(135deg, var(--pop-soft) 0%, var(--accent-soft) 100%);">
+                  <span class="tier-selected-tag">Picked!</span>
+                  <svg viewBox="0 0 80 60" class="w-16 h-12" aria-hidden="true">
+                    <rect x="14" y="35" width="52" height="15" rx="4" fill="var(--pop)"/>
+                    <rect x="22" y="21" width="36" height="14" rx="4" fill="var(--accent)"/>
+                    <rect x="30" y="9" width="20" height="12" rx="4" fill="var(--primary)"/>
+                    <line x1="10" y1="53" x2="70" y2="53" stroke="#1F1B24" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="p-4">
+                  <p class="font-display font-extrabold text-lg">3 Tiers · 4"+6"+8"</p>
+                  <p class="text-sm font-semibold mt-0.5" style="color: var(--muted);">Serves ~40</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--accent-soft);">
+            <div class="flex items-center gap-3 mb-6">
+              <span style="background-color: var(--accent); color: var(--ink);" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">02</span>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Choose Your Flavors &amp; Fillings</h3>
+                <p class="text-sm font-medium" style="color: var(--muted);">Mix and match, or leave it open.</p>
+              </div>
+            </div>
+
+            <div id="cf-groups"></div>
+          </div>
+
+          <div class="rounded-3xl p-5 sm:p-6 border-2 border-dashed" style="background-color: var(--cream); border-color: var(--primary);">
+            <p class="text-xs font-extrabold uppercase tracking-widest mb-3" style="color: var(--primary);">✨ Your Cake So Far</p>
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+              <div>
+                <dt class="text-xs font-bold uppercase opacity-60">Size &amp; Tiers</dt>
+                <dd id="ticketTier" class="font-display font-extrabold text-base mt-0.5">2 Tiers · 4"+6"</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase opacity-60">Estimated Servings</dt>
+                <dd id="ticketServings" class="font-display font-extrabold text-base mt-0.5">Serves ~20</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase opacity-60">Flavors &amp; Fillings</dt>
+                <dd id="ticketFlavors" class="font-semibold text-sm mt-0.5">Funfetti Party · Vanilla Buttercream</dd>
+              </div>
+            </dl>
+            <p class="text-xs font-bold mt-4 pt-3 border-t cf-dlv" style="border-color: var(--hairline); color: var(--muted);">
+              Delivery is quoted separately.
+            </p>
+          </div>
+
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--pop-soft);">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <span style="background-color: var(--pop); color: #FFFFFF;" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">03</span>
+                <div>
+                  <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Allergies or Dietary Needs</h3>
+                  <p class="text-sm font-medium" style="color: var(--muted);">Turn on to add an allergy or dietary note.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="allergyToggle"
+                class="toggle-track"
+                role="switch"
+                aria-checked="false"
+                aria-label="Turn on to add an allergy or dietary note"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div id="allergyPanel" class="hidden mt-5 pt-5 border-t" style="border-color: var(--hairline);">
+              <label for="allergyText" class="block text-sm font-bold mb-2">Tell us everything we should know</label>
+              <textarea maxlength="320" id="allergyText"
+                rows="3"
+                placeholder="Share any allergies or dietary notes for your guests..."
+                style="border: 2px solid rgba(31, 27, 36, 0.16); border-radius: 14px;"
+                class="w-full p-3.5 text-sm font-medium bg-white focus:outline-none"
+              ></textarea>
+              <p class="text-xs font-medium mt-2" style="color: var(--muted);">Please tell us about every allergy, including for your guests.</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--tint);">
+            <div class="flex items-center gap-3 mb-4">
+              <span style="background-color: var(--primary); color: #FFFFFF;" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">04</span>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Event Date</h3>
+                <p class="text-sm font-medium" style="color: var(--muted);" id="cf-ahead">Please ask at least 7 days ahead.</p>
+              </div>
+            </div>
+
+            <div class="w-full max-w-full overflow-hidden">
+              <label for="eventDate" class="block text-sm font-bold mb-2">Celebration Date</label>
+              <input type="date" id="eventDate" class="date-field-safe" />
+              <p id="dateError" class="hidden text-xs font-bold mt-2" style="color: var(--primary-deep);" role="alert">
+                Please choose a date at least 7 days from today.
+              </p>
+            </div>
+          </div>
+
+          <div id="request-cta" class="text-center pt-2">
+            <div class="tag-btn-wrap w-full sm:w-auto">
+              <a id="continueBtn" class="btn-ribbon w-full sm:w-auto text-base sm:text-lg px-10 py-4">Continue to Your Request</a>
+            </div>
+            <p class="text-xs sm:text-sm font-medium mt-3" style="color: var(--muted);">
+              Add your name and contact details on the next step. No payment is taken here.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wave-divider" style="background-color: transparent;">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,18 Q75,36 150,18 T300,18 T450,18 T600,18 T750,18 T900,18 T1050,18 T1200,18 L1200,36 L0,36 Z" fill="var(--cream)"/>
+      </svg>
+    </div>
+
+    <section id="gallery" class="py-14 sm:py-20 px-4 sm:px-6" style="background-color: var(--cream); background-image: radial-gradient(rgba(24, 24, 27, 0.11) 1.5px, transparent 1.5px); background-size: 24px 24px;">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+          <div>
+            <span class="ribbon-eyebrow mb-3">📸 Portfolio</span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold" id="cf-gtitle">Recent Party Cakes</h2>
+            <p class="text-sm font-medium mt-1.5" style="color: var(--muted);" id="cf-gnote"></p>
+          </div>
+
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Filter party cakes" id="cf-tabs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <section id="about" class="py-14 sm:py-20 px-4 sm:px-6 confetti-bg">
+      <div class="max-w-5xl mx-auto space-y-16">
+        <div id="cf-baker" class="rounded-3xl p-6 sm:p-10 bg-white border-2 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-center" style="border-color: var(--accent-soft);">
+          <div class="md:col-span-4 flex justify-center">
+            <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl flex items-center justify-center text-6xl" style="background: linear-gradient(135deg, var(--tint) 0%, var(--accent-soft) 100%);" id="cf-face">👩‍🍳</div>
+          </div>
+          <div class="md:col-span-8">
+            <span class="ribbon-eyebrow mb-3">💛 Meet the Baker</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold mb-3" id="cf-hi"></h2>
+            <div id="cf-story" class="text-base leading-relaxed font-medium space-y-3" style="color: var(--muted);"></div>
+          </div>
+        </div>
+
+        <div id="cf-reviews">
+          <div class="text-center mb-8">
+            <span class="ribbon-eyebrow mb-3">💬 Kind Words</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold">Notes From Happy Parties</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="cf-revs"></div>
+        </div>
+
+        <div id="faq" class="max-w-3xl mx-auto">
+          <div class="text-center mb-7">
+            <span class="ribbon-eyebrow mb-3">❓ Good to Know</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold">Questions &amp; Answers</h2>
+          </div>
+
+          <div class="space-y-3" id="cf-faq"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-12 px-4 sm:px-6" style="background-color: var(--ink); color: #FFFDF7;">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+      <div>
+        <p class="font-display font-extrabold text-2xl" data-cf="name"></p>
+        <p class="text-sm opacity-75 mt-1">Custom celebration cakes made to order.</p>
+        <div id="cf-links" class="flex flex-wrap items-center justify-center sm:justify-start gap-5 mt-4 text-sm font-bold"></div>
+      </div>
+
+      <div class="flex flex-col items-center sm:items-end gap-3">
+        <div class="tag-btn-wrap">
+          <a href="#builder" class="btn-ribbon btn-ribbon-sm">Back to Builder ↑</a>
+        </div>
+        <p class="text-xs opacity-70 font-medium" id="cf-brand"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>
+      </div>
+    </div>
+  </footer>
+
+  

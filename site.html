@@ -997,14 +997,21 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   let bqBuild=null,bqBrief='';
  {
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
+  // Confetti Pop (Template 2), PREVIEW ONLY until the owner approves it: the Test Client alone, by ?look=confetti or its own setting.
+  // Both interactive designs read the same baker details.
+  const inter=async()=>({sb:SB,headers:H,name,accepting:showForm,noGallery:hide('gallery'),
+   phone:C.atlPhone===true&&!hide('contact')?phone:'',email:mailOk&&!hide('contact')?email:'',social:SOC.map(([k,l])=>[l,C.social[k]]),ann:ann?ann.t:'',brand:!(F&&F.brand===false),policies:pols.length?href({v:'policies'}):'',diet:C.atlDiet===true&&C.diet&&typeof C.diet==='object'?C.diet:{},minDays:+form.minDays||0,full:[...fullDates],hero:heroImg,tagline:C.tagline,intro:C.intro,about,area:C.area,serv,flav,reviews:revs,faq:hide('faq')?[]:C.faq||[],
+   gallery:lib?G.items||[]:items,delivery:((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery'))});
+  const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
+  const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
+  if(mine&&plain&&(QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
+   if(await load('script','/assets/tpl-confetti.js?v=1')&&window.DCBConfetti){hit();
+    await window.DCBConfetti(Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',stock:QP.get('stock')==='1',picker:true,palette:C.cfColor||'',aboutImg}));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
-  if((C.design==='atelier'||atlTry)&&!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p')){
-   if(await load('script','/assets/tpl-atelier.js?v=5')&&window.DCBAtelier){
-    if(!DEMO&&!DRAFT){let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}}
-    await window.DCBAtelier({sb:SB,headers:H,name,reqUrl:reqUrl+'&look=atelier',accepting:showForm,stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||'',noGallery:hide('gallery'),
-     phone:C.atlPhone===true&&!hide('contact')?phone:'',email:mailOk&&!hide('contact')?email:'',social:SOC.map(([k,l])=>[l,C.social[k]]),ann:ann?ann.t:'',brand:!(F&&F.brand===false),policies:pols.length?href({v:'policies'}):'',diet:C.atlDiet===true&&C.diet&&typeof C.diet==='object'?C.diet:{},minDays:+form.minDays||0,full:[...fullDates],hero:heroImg,tagline:C.tagline,intro:C.intro,about,area:C.area,serv,flav,reviews:revs,faq:hide('faq')?[]:C.faq||[],
-     gallery:lib?G.items||[]:items,delivery:((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery'))});return}}
+  if((C.design==='atelier'||atlTry)&&plain){
+   if(await load('script','/assets/tpl-atelier.js?v=5')&&window.DCBAtelier){hit();
+    await window.DCBAtelier(Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''}));return}}
   const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=10'),load('script','/assets/tpl-boutique.js?v=10'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
    bqBuild=more=>window.DCBBoutique.build(Object.assign({esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}

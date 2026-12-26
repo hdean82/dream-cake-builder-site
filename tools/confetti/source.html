@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confetti Pop Bakery — Dream Cake Builder Template #2</title>
+
+  <!-- Google Fonts: Bricolage Grotesque (Display) & Outfit (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & VIBRANT CONFETTI POP PALETTES
+    ============================================================ */
+    :root {
+      --bg: #FFFDF7;
+      --cream: #FFF6E6;
+      --surface: #FFFFFF;
+      --ink: #1F1B24;
+      --muted: #5C5566;
+      --hairline: rgba(31, 27, 36, 0.10);
+
+      /* Palette 1: Cherry Coral (Default) */
+      --primary: #FF4D6D;
+      --primary-deep: #D92B4B;
+      --accent: #FFD166;
+      --pop: #2EC4B6;
+      --tint: #FFE8EE;
+      --accent-soft: #FFF5D6;
+      --pop-soft: #E3F9F6;
+      --shadow-primary: rgba(255, 77, 109, 0.28);
+    }
+
+    /* Palette 2: Berry Pop */
+    [data-palette="berry"] {
+      --primary: #9B5DE5;
+      --primary-deep: #7B3BC9;
+      --accent: #FEE440;
+      --pop: #F15BB5;
+      --tint: #F3EBFB;
+      --accent-soft: #FFFAD1;
+      --pop-soft: #FDE7F4;
+      --shadow-primary: rgba(155, 93, 229, 0.28);
+    }
+
+    /* Palette 3: Citrus Zest */
+    [data-palette="citrus"] {
+      --primary: #FF6B35;
+      --primary-deep: #DE4E1B;
+      --accent: #FFD166;
+      --pop: #06D6A0;
+      --tint: #FFF0E8;
+      --accent-soft: #FFF5D6;
+      --pop-soft: #E0FBF3;
+      --shadow-primary: rgba(255, 107, 53, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(24, 24, 27, 0.16) 1.75px, transparent 1.75px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    /* Skip to Content Link */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      z-index: 100;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: top 0.15s ease;
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--primary-deep);
+      outline-offset: 3px;
+    }
+
+    /* ============================================================
+       PLAYFUL CONFETTI SPRINKLE BACKGROUNDS & DIVIDERS
+    ============================================================ */
+    .confetti-bg {
+      background-image:
+        radial-gradient(circle at 12% 18%, var(--primary) 0 4px, transparent 5px),
+        radial-gradient(circle at 86% 14%, var(--pop) 0 5px, transparent 6px),
+        radial-gradient(circle at 74% 38%, var(--accent) 0 6px, transparent 7px),
+        radial-gradient(circle at 18% 72%, var(--accent) 0 5px, transparent 6px),
+        radial-gradient(circle at 90% 68%, var(--primary) 0 4px, transparent 5px),
+        radial-gradient(circle at 46% 10%, var(--pop) 0 3.5px, transparent 4.5px),
+        radial-gradient(rgba(24, 24, 27, 0.16) 1.75px, transparent 1.75px);
+      background-size:
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        100% 100%,
+        24px 24px;
+    }
+
+    /* Floating SVG sprinkle pieces */
+    @keyframes floatSprinkle {
+      0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-7px) rotate(calc(var(--rot, 0deg) + 12deg)); }
+    }
+    .sprinkle-float {
+      animation: floatSprinkle 4.5s ease-in-out infinite;
+    }
+
+    /* Playful wavy highlight under hero word */
+    .hero-highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .hero-highlight::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 4px;
+      height: 16px;
+      background-color: var(--accent);
+      border-radius: 999px;
+      z-index: -1;
+      transform: rotate(-1.5deg);
+    }
+
+    /* Scalloped / Wavy Section Dividers */
+    .wave-divider {
+      display: block;
+      width: 100%;
+      height: 36px;
+      line-height: 0;
+      overflow: hidden;
+    }
+    .wave-divider svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============================================================
+       OPTION 3 BESPOKE BUTTONS — GIFT-TAG RIBBON
+       Crisp gift-tag silhouette + notched ribbon-tail + punch-hole eyelet
+       + subtle stitched inset border + smooth slide/lift on hover
+    ============================================================ */
+    .tag-btn-wrap {
+      display: inline-block;
+      filter: drop-shadow(0 8px 18px var(--shadow-primary));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    }
+    .tag-btn-wrap:hover {
+      transform: translateX(4px) translateY(-2px);
+      filter: drop-shadow(0 12px 22px var(--shadow-primary));
+    }
+    .tag-btn-wrap:active {
+      transform: translateX(1px) scale(0.985);
+    }
+
+    .tag-btn-wrap-soft {
+      display: inline-block;
+      filter: drop-shadow(0 6px 14px rgba(31, 27, 36, 0.09));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    }
+    .tag-btn-wrap-soft:hover {
+      transform: translateX(4px) translateY(-2px);
+      filter: drop-shadow(0 10px 18px rgba(31, 27, 36, 0.13));
+    }
+    .tag-btn-wrap-soft:active {
+      transform: translateX(1px) scale(0.985);
+    }
+
+    /* Primary Gift-Tag Ribbon Button */
+    .btn-ribbon {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.95rem 2.25rem 0.95rem 2.35rem;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.1;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%);
+      border-radius: 7px 0 0 7px;
+      transition: background-color 0.2s ease;
+    }
+    .btn-ribbon:hover {
+      background-color: var(--primary-deep);
+    }
+    /* Punched circular eyelet hole on left */
+    .btn-ribbon::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background-color: var(--bg);
+      box-shadow: inset 0 1px 2px rgba(31, 27, 36, 0.28);
+    }
+    /* Subtle stitched inset border */
+    .btn-ribbon::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      right: 17px;
+      border: 1px dashed rgba(255, 255, 255, 0.48);
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+      pointer-events: none;
+    }
+
+    /* Compact Gift-Tag Ribbon Button (Nav / Sticky Bar) */
+    .btn-ribbon-sm {
+      padding: 0.65rem 1.65rem 0.65rem 1.85rem;
+      font-size: 0.86rem;
+      clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%);
+    }
+    .btn-ribbon-sm::before {
+      left: 9px;
+      width: 7px;
+      height: 7px;
+    }
+    .btn-ribbon-sm::after {
+      right: 13px;
+    }
+
+    /* Secondary Gift-Tag Ribbon Button (Butter Yellow / Cream with stitched detail) */
+    .btn-ribbon-secondary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.95rem 2.25rem 0.95rem 2.35rem;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1.1;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      user-select: none;
+      background-color: var(--accent);
+      color: var(--ink);
+      clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%);
+      border-radius: 7px 0 0 7px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .btn-ribbon-secondary::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background-color: var(--bg);
+      box-shadow: inset 0 1px 2px rgba(31, 27, 36, 0.22);
+    }
+    .btn-ribbon-secondary::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      right: 17px;
+      border: 1px dashed rgba(31, 27, 36, 0.28);
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+      pointer-events: none;
+    }
+    .btn-ribbon-secondary:hover {
+      background-color: var(--pop);
+      color: #FFFFFF;
+    }
+    .btn-ribbon-secondary:hover::after {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Ribbon Eyebrow Tag */
+    .ribbon-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 1.3rem 0.42rem 1rem;
+      background-color: var(--accent);
+      color: var(--ink);
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+      border-radius: 5px 0 0 5px;
+    }
+
+    /* ============================================================
+       HERO SHOWCASE CARDS (PLAYFUL TILTS & BOUNCE)
+    ============================================================ */
+    .showcase-strip {
+      display: flex;
+      gap: 1.25rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 1rem 0.5rem 1.5rem;
+    }
+    .showcase-strip::-webkit-scrollbar {
+      height: 6px;
+    }
+    .showcase-strip::-webkit-scrollbar-thumb {
+      background: rgba(31, 27, 36, 0.16);
+      border-radius: 999px;
+    }
+    .showcase-card {
+      flex: 0 0 78%;
+      scroll-snap-align: center;
+      background: var(--surface);
+      border-radius: 24px;
+      border: 2px solid rgba(31, 27, 36, 0.08);
+      box-shadow: 0 14px 30px -14px rgba(31, 27, 36, 0.14);
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+    }
+    .showcase-card:nth-child(odd) { transform: rotate(-1.5deg); }
+    .showcase-card:nth-child(even) { transform: rotate(1.5deg); }
+    .showcase-card:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.02);
+      box-shadow: 0 22px 36px -14px var(--shadow-primary);
+    }
+    @media (min-width: 640px) {
+      .showcase-card { flex: 0 0 44%; }
+    }
+    @media (min-width: 1024px) {
+      .showcase-card { flex: 1 1 0%; }
+    }
+
+    /* Sample Photo Badge */
+    .sample-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(255, 253, 247, 0.94);
+      color: var(--ink);
+      border: 1px solid rgba(31, 27, 36, 0.14);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ============================================================
+       STEP 01: VIBRANT CELEBRATION SWATCH TIER CARDS
+    ============================================================ */
+    .tier-swatch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 2px solid rgba(31, 27, 36, 0.09);
+      border-radius: 22px;
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tier-swatch:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+    .tier-swatch.is-selected {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px -12px var(--shadow-primary);
+    }
+    .tier-swatch-top {
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .tier-selected-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tier-swatch.is-selected .tier-selected-tag {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ============================================================
+       STEP 02: PLAYFUL CONFETTI FLAVOR & FILLING TILES
+    ============================================================ */
+    .flavor-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 2px solid rgba(31, 27, 36, 0.09);
+      border-radius: 16px;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .flavor-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .flavor-tile.is-selected {
+      background: var(--tint);
+      border-color: var(--primary);
+    }
+    .flavor-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 2px solid rgba(31, 27, 36, 0.12);
+    }
+    .flavor-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid rgba(31, 27, 36, 0.18);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .flavor-tile.is-selected .flavor-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      transform: scale(1.08);
+    }
+
+    /* ============================================================
+       PORTFOLIO FILTER TABS & BOUNCY GALLERY CARDS
+    ============================================================ */
+    .filter-tab {
+      padding: 0.55rem 1.1rem;
+      border-radius: 12px;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 2px solid rgba(31, 27, 36, 0.10);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .filter-tab:hover {
+      border-color: var(--primary);
+    }
+    .filter-tab.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border-radius: 24px;
+      border: 2px solid rgba(31, 27, 36, 0.08);
+      overflow: hidden;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.26s ease;
+    }
+    .gallery-card:hover {
+      transform: translateY(-6px) rotate(-0.8deg);
+      box-shadow: 0 18px 32px -14px rgba(31, 27, 36, 0.16);
+    }
+
+    /* ============================================================
+       TOGGLE SWITCH & MOBILE-SAFE DATE INPUT
+    ============================================================ */
+    .toggle-track {
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background-color: rgba(31, 27, 36, 0.18);
+      position: relative;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-track.is-on {
+      background-color: var(--pop);
+    }
+    .toggle-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toggle-track.is-on .toggle-thumb {
+      transform: translateX(22px);
+    }
+
+    /* Strictly mobile-safe date input */
+    .date-field-safe {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+      padding: 0.9rem 1rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      background-color: var(--surface);
+      border: 2px solid rgba(31, 27, 36, 0.16);
+      border-radius: 14px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .date-field-safe:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: var(--tint);
+    }
+
+    /* Accordion */
+    .faq-body { display: none; }
+    .faq-item.is-open .faq-body { display: block; }
+    .faq-item.is-open .faq-icon { transform: rotate(45deg); }
+
+    /* Modal Backdrop */
+    .modal-overlay {
+      background: rgba(31, 27, 36, 0.62);
+      backdrop-filter: blur(5px);
+    }
+
+    /* Confetti Burst Particle */
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      will-change: transform, opacity;
+    }
+  </style>
+</head>
+<body data-palette="cherry">
+  <!-- Skip to Content Link -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- ============================================================
+       TOP NAVIGATION BAR
+  ============================================================ -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md" style="background: rgba(255, 253, 247, 0.94); border-color: var(--hairline);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-2.5 no-underline text-inherit shrink-0">
+        <span style="background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); color: #FFFFFF;" class="w-10 h-10 rounded-2xl flex items-center justify-center font-display font-extrabold text-sm shadow-sm">
+          CP
+        </span>
+        <div class="leading-tight">
+          <span class="font-display font-extrabold text-base sm:text-lg block">Confetti Pop Bakery</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider hidden sm:block" style="color: var(--primary);">Party &amp; Celebration Cakes</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-7 text-sm font-bold">
+        <a href="#builder" class="hover:opacity-70 transition">Build a Cake</a>
+        <a href="#gallery" class="hover:opacity-70 transition">Party Cakes</a>
+        <a href="#about" class="hover:opacity-70 transition">Meet the Baker</a>
+        <a href="#faq" class="hover:opacity-70 transition">FAQ</a>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Preview-Only Palette Switcher -->
+        <button
+          id="paletteSwitcher"
+          type="button"
+          aria-label="Switch preview color palette"
+          title="Preview Only — bakers pick their color in Dream Cake Builder settings"
+          style="background-color: var(--cream); border: 2px solid var(--hairline);"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-85 transition"
+        >
+          <span style="background-color: var(--primary);" class="w-3 h-3 rounded-full shrink-0"></span>
+          <span id="paletteLabel">Cherry Coral</span>
+          <span style="background-color: var(--accent);" class="hidden md:inline-block text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded font-extrabold">Preview</span>
+        </button>
+
+        <!-- Primary Gift-Tag Ribbon CTA -->
+        <div class="tag-btn-wrap hidden sm:inline-block">
+          <a href="#builder" class="btn-ribbon btn-ribbon-sm">Design Your Cake</a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobileMenuToggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          style="border: 2px solid var(--hairline); background-color: var(--surface);"
+          class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg cursor-pointer"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t px-4 py-4 space-y-3" style="background-color: var(--bg); border-color: var(--hairline);">
+      <a href="#builder" class="block font-bold py-1.5 mobile-link">Build a Cake</a>
+      <a href="#gallery" class="block font-bold py-1.5 mobile-link">Recent Party Cakes</a>
+      <a href="#about" class="block font-bold py-1.5 mobile-link">Meet the Baker</a>
+      <a href="#faq" class="block font-bold py-1.5 mobile-link">Good to Know FAQ</a>
+      <div class="pt-2">
+        <div class="tag-btn-wrap w-full">
+          <a href="#builder" class="btn-ribbon w-full mobile-link">Design Your Cake</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ============================================================
+         PLAYFUL CONFETTI HERO + TILTED SWIPEABLE CAKE SHOWCASE
+    ============================================================ -->
+    <section id="top" class="relative pt-10 pb-12 sm:pt-16 sm:pb-16 px-4 sm:px-6 confetti-bg overflow-hidden">
+      <!-- Floating Decorative SVG Sprinkles -->
+      <svg class="hidden md:block absolute top-12 left-10 w-10 h-10 sprinkle-float pointer-events-none" style="--rot: -18deg;" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="14" y="4" width="10" height="28" rx="5" fill="var(--primary)" opacity="0.85"/>
+      </svg>
+      <svg class="hidden md:block absolute top-24 right-14 w-11 h-11 sprinkle-float pointer-events-none" style="--rot: 24deg; animation-delay: 0.8s;" viewBox="0 0 40 40" aria-hidden="true">
+        <polygon points="20,2 24,14 37,14 27,22 31,35 20,27 9,35 13,22 3,14 16,14" fill="var(--accent)"/>
+      </svg>
+      <svg class="hidden md:block absolute bottom-24 left-16 w-9 h-9 sprinkle-float pointer-events-none" style="--rot: 35deg; animation-delay: 1.4s;" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="14" y="6" width="10" height="26" rx="5" fill="var(--pop)" opacity="0.9"/>
+      </svg>
+
+      <div class="max-w-6xl mx-auto relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+          <div class="mb-5">
+            <span class="ribbon-eyebrow">🎉 Scratch-Baked Celebration Cakes</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold leading-[1.03] mb-5">
+            Cakes That Make the <span class="hero-highlight">Whole Party</span> Pop!
+          </h1>
+
+          <p class="text-base sm:text-lg lg:text-xl max-w-2xl mx-auto mb-8 font-medium" style="color: var(--muted);">
+            Joyful, color-drenched custom cakes for birthdays, graduations, baby showers, and milestone moments. Pick your size, flavors, and date in under a minute.
+          </p>
+
+          <!-- Option 3 Gift-Tag Ribbon CTAs -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+            <div class="tag-btn-wrap w-full sm:w-auto">
+              <a href="#builder" class="btn-ribbon w-full sm:w-auto">Design Your Cake</a>
+            </div>
+            <div class="tag-btn-wrap-soft w-full sm:w-auto">
+              <a href="#gallery" class="btn-ribbon-secondary w-full sm:w-auto">See Our Cakes</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Swipeable Tilted Cake Showcase -->
+        <div class="showcase-strip" aria-label="Celebration cake showcase">
+          <!-- Card 1 -->
+          <article class="showcase-card">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #FFE8EE 0%, #FFD166 100%);">
+              <svg viewBox="0 0 200 180" class="w-40 h-36" aria-label="Confetti Drip Birthday Cake">
+                <ellipse cx="100" cy="156" rx="64" ry="10" fill="#FFFFFF" opacity="0.95"/>
+                <rect x="48" y="98" width="104" height="56" rx="10" fill="#FF4D6D"/>
+                <path d="M48 106 Q62 122 76 108 Q90 124 104 108 Q118 124 132 108 Q144 120 152 106 L152 98 L48 98 Z" fill="#FFFDF7"/>
+                <rect x="68" y="54" width="64" height="44" rx="10" fill="#FFD166"/>
+                <rect x="96" y="28" width="8" height="26" rx="3" fill="#FFFFFF"/>
+                <path d="M100 12 Q106 22 100 26 Q94 22 100 12 Z" fill="#FF4D6D"/>
+                <circle cx="68" cy="134" r="4" fill="#FFD166"/>
+                <circle cx="96" cy="140" r="4" fill="#FFFDF7"/>
+                <circle cx="128" cy="132" r="4" fill="#2EC4B6"/>
+                <circle cx="84" cy="76" r="3.5" fill="#FF4D6D"/>
+                <circle cx="116" cy="80" r="3.5" fill="#FFFFFF"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-4">
+              <h2 class="font-display font-extrabold text-base">Confetti Drip Birthday</h2>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">2-Tier Funfetti &amp; Buttercream</p>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="showcase-card">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #E3F9F6 0%, #FFF5D6 100%);">
+              <svg viewBox="0 0 200 180" class="w-40 h-36" aria-label="Three-Tier Milestone Cake">
+                <ellipse cx="100" cy="158" rx="68" ry="10" fill="#FFFFFF" opacity="0.95"/>
+                <rect x="40" y="114" width="120" height="42" rx="8" fill="#2EC4B6"/>
+                <rect x="58" y="76" width="84" height="38" rx="8" fill="#FFFDF7"/>
+                <rect x="76" y="42" width="48" height="34" rx="8" fill="#FF4D6D"/>
+                <path d="M58 92 Q72 104 86 92 Q100 104 114 92 Q128 104 142 92" fill="none" stroke="#FF4D6D" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="100,12 105,26 120,26 108,34 112,48 100,40 88,48 92,34 80,26 95,26" fill="#FFD166"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-4">
+              <h2 class="font-display font-extrabold text-base">Retro Piped Milestone</h2>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">3-Tier Party Showstopper</p>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="showcase-card">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #FFF0E8 0%, #FFE8EE 100%);">
+              <svg viewBox="0 0 200 180" class="w-40 h-36" aria-label="Cherry Ribbon Vintage Cake">
+                <ellipse cx="100" cy="154" rx="60" ry="10" fill="#FFFFFF" opacity="0.95"/>
+                <rect x="52" y="78" width="96" height="74" rx="12" fill="#FFFDF7"/>
+                <rect x="52" y="112" width="96" height="14" fill="#FF4D6D"/>
+                <circle cx="72" cy="72" r="13" fill="#FFFDF7"/>
+                <circle cx="100" cy="68" r="15" fill="#FFFDF7"/>
+                <circle cx="128" cy="72" r="13" fill="#FFFDF7"/>
+                <circle cx="72" cy="62" r="6" fill="#D92B4B"/>
+                <circle cx="100" cy="56" r="7" fill="#D92B4B"/>
+                <circle cx="128" cy="62" r="6" fill="#D92B4B"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-4">
+              <h2 class="font-display font-extrabold text-base">Cherry Ribbon Vintage</h2>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">1-Tier Sweetheart Classic</p>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="showcase-card">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #F3EBFB 0%, #FFFAD1 100%);">
+              <svg viewBox="0 0 200 180" class="w-40 h-36" aria-label="Citrus Swirl Graduation Cake">
+                <ellipse cx="100" cy="156" rx="62" ry="10" fill="#FFFFFF" opacity="0.95"/>
+                <rect x="50" y="96" width="100" height="58" rx="10" fill="#FF6B35"/>
+                <rect x="70" y="54" width="60" height="42" rx="10" fill="#FFFDF7"/>
+                <path d="M50 124 Q75 112 100 124 Q125 136 150 124" fill="none" stroke="#FFD166" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="100" cy="40" r="11" fill="#FFD166"/>
+                <circle cx="84" cy="48" r="7" fill="#FF4D6D"/>
+                <circle cx="116" cy="48" r="7" fill="#2EC4B6"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-4">
+              <h2 class="font-display font-extrabold text-base">Citrus Swirl Bash</h2>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">2-Tier Bold Color-Block</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    /* Wavy Divider into Highlights */
+    <div class="wave-divider" style="background-color: transparent;">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,18 Q75,0 150,18 T300,18 T450,18 T600,18 T750,18 T900,18 T1050,18 T1200,18 L1200,36 L0,36 Z" fill="var(--cream)"/>
+      </svg>
+    </div>
+
+    <!-- ============================================================
+         STUDIO HIGHLIGHTS STRIP
+    ============================================================ -->
+    <section class="py-8 px-4 sm:px-6" style="background-color: var(--cream); background-image: radial-gradient(rgba(24, 24, 27, 0.11) 1.5px, transparent 1.5px); background-size: 24px 24px;">
+      <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--tint);">
+          <span class="inline-block text-xl mb-1">🧁</span>
+          <p class="font-display font-extrabold text-base">Baked From Scratch</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Real butter &amp; fresh fruit fillings.</p>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--accent-soft);">
+          <span class="inline-block text-xl mb-1">🎂</span>
+          <p class="font-display font-extrabold text-base">1 to 3 Tiers</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Intimate dinners to big parties.</p>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--pop-soft);">
+          <span class="inline-block text-xl mb-1">📅</span>
+          <p class="font-display font-extrabold text-base">7 Days' Notice</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Book early for busy weekends.</p>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-white border-2" style="border-color: var(--tint);">
+          <span class="inline-block text-xl mb-1">🚗</span>
+          <p class="font-display font-extrabold text-base">Local Delivery</p>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Delivery is quoted separately.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STICKY LIVE SUMMARY BAR ("YOUR CAKE SO FAR")
+    ============================================================ -->
+    <div class="sticky top-16 sm:top-20 z-30 px-4 sm:px-6 py-2.5 border-y backdrop-blur-md" style="background: rgba(255, 245, 214, 0.95); border-color: var(--hairline);">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--primary);">Your Cake So Far</p>
+          <p id="stickySummaryText" class="text-xs sm:text-sm font-bold truncate">
+            2 Tiers (4"+6") · Serves ~20 · 2 picks · Delivery is quoted separately.
+          </p>
+        </div>
+        <div class="tag-btn-wrap shrink-0">
+          <a href="#request-cta" class="btn-ribbon btn-ribbon-sm">Request</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         INTERACTIVE 4-STEP CAKE BUILDER (NO FINISH STEP)
+    ============================================================ -->
+    <section id="builder" class="py-12 sm:py-16 px-4 sm:px-6 confetti-bg">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="ribbon-eyebrow mb-3">🎨 Custom Cake Builder</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold mb-2">Build Your Dream Party Cake</h2>
+          <p class="text-sm sm:text-base font-medium" style="color: var(--muted);">
+            Four fun steps—no payment needed today. We'll email back a custom quote!
+          </p>
+        </div>
+
+        <div class="space-y-8">
+          <!-- STEP 01: CHOOSE YOUR SIZE / TIERS -->
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--tint);">
+            <div class="flex items-center gap-3 mb-5">
+              <span style="background-color: var(--primary); color: #FFFFFF;" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">01</span>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Choose Your Size / Tiers</h3>
+                <p class="text-sm font-medium" style="color: var(--muted);">Pick the height that fits your celebration.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="tierGroup" role="radiogroup" aria-label="Choose Your Size or Tiers">
+              <!-- 1 Tier -->
+              <button type="button" class="tier-swatch" data-tier="1 Tier" data-dims='6"' data-servings="Serves ~12" role="radio" aria-checked="false">
+                <div class="tier-swatch-top" style="background: linear-gradient(135deg, var(--tint) 0%, #FFFFFF 100%);">
+                  <span class="tier-selected-tag">Picked!</span>
+                  <svg viewBox="0 0 80 60" class="w-16 h-12" aria-hidden="true">
+                    <rect x="20" y="26" width="40" height="24" rx="5" fill="var(--primary)" opacity="0.9"/>
+                    <path d="M20 31 Q30 38 40 31 Q50 38 60 31 L60 26 L20 26 Z" fill="#FFFFFF"/>
+                    <line x1="12" y1="53" x2="68" y2="53" stroke="#1F1B24" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="p-4">
+                  <p class="font-display font-extrabold text-lg">1 Tier · 6"</p>
+                  <p class="text-sm font-semibold mt-0.5" style="color: var(--muted);">Serves ~12</p>
+                </div>
+              </button>
+
+              <!-- 2 Tiers (Default) -->
+              <button type="button" class="tier-swatch is-selected" data-tier="2 Tiers" data-dims='4"+6"' data-servings="Serves ~20" role="radio" aria-checked="true">
+                <div class="tier-swatch-top" style="background: linear-gradient(135deg, var(--accent-soft) 0%, var(--tint) 100%);">
+                  <span class="tier-selected-tag">Picked!</span>
+                  <svg viewBox="0 0 80 60" class="w-16 h-12" aria-hidden="true">
+                    <rect x="18" y="30" width="44" height="20" rx="5" fill="var(--primary)"/>
+                    <rect x="26" y="13" width="28" height="17" rx="5" fill="var(--accent)"/>
+                    <line x1="12" y1="53" x2="68" y2="53" stroke="#1F1B24" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="p-4">
+                  <p class="font-display font-extrabold text-lg">2 Tiers · 4"+6"</p>
+                  <p class="text-sm font-semibold mt-0.5" style="color: var(--muted);">Serves ~20</p>
+                </div>
+              </button>
+
+              <!-- 3 Tiers -->
+              <button type="button" class="tier-swatch" data-tier="3 Tiers" data-dims='4"+6"+8"' data-servings="Serves ~40" role="radio" aria-checked="false">
+                <div class="tier-swatch-top" style="background: linear-gradient(135deg, var(--pop-soft) 0%, var(--accent-soft) 100%);">
+                  <span class="tier-selected-tag">Picked!</span>
+                  <svg viewBox="0 0 80 60" class="w-16 h-12" aria-hidden="true">
+                    <rect x="14" y="35" width="52" height="15" rx="4" fill="var(--pop)"/>
+                    <rect x="22" y="21" width="36" height="14" rx="4" fill="var(--accent)"/>
+                    <rect x="30" y="9" width="20" height="12" rx="4" fill="var(--primary)"/>
+                    <line x1="10" y1="53" x2="70" y2="53" stroke="#1F1B24" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="p-4">
+                  <p class="font-display font-extrabold text-lg">3 Tiers · 4"+6"+8"</p>
+                  <p class="text-sm font-semibold mt-0.5" style="color: var(--muted);">Serves ~40</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 02: CHOOSE YOUR FLAVORS & FILLINGS -->
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--accent-soft);">
+            <div class="flex items-center gap-3 mb-6">
+              <span style="background-color: var(--accent); color: var(--ink);" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">02</span>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Choose Your Flavors &amp; Fillings</h3>
+                <p class="text-sm font-medium" style="color: var(--muted);">Mix and match your favorite cake sponge and fillings.</p>
+              </div>
+            </div>
+
+            <!-- Cake Flavors -->
+            <div class="mb-6">
+              <p class="text-xs font-extrabold uppercase tracking-widest mb-3" style="color: var(--primary);">Cake Flavors</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <button type="button" class="flavor-tile" data-group="flavors" data-value="Vanilla Bean" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#F7E7C4;"></span>Vanilla Bean</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="flavors" data-value="Double Chocolate" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#5A3825;"></span>Double Chocolate</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="flavors" data-value="Strawberry Shortcake" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#FF8FA3;"></span>Strawberry Shortcake</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile is-selected" data-group="flavors" data-value="Funfetti Party" aria-pressed="true">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:conic-gradient(#FF4D6D,#FFD166,#2EC4B6,#9B5DE5);"></span>Funfetti Party</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="flavors" data-value="Lemon Zest" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#FFE066;"></span>Lemon Zest</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="flavors" data-value="Red Velvet" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#B83344;"></span>Red Velvet</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Fillings -->
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-widest mb-3" style="color: var(--pop);">Fillings</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <button type="button" class="flavor-tile is-selected" data-group="fillings" data-value="Vanilla Buttercream" aria-pressed="true">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#FFF8E7;"></span>Vanilla Buttercream</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="fillings" data-value="Chocolate Ganache" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#3F2418;"></span>Chocolate Ganache</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="fillings" data-value="Strawberry Compote" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#E63956;"></span>Strawberry Compote</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="fillings" data-value="Cookies & Cream" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#6B6670;"></span>Cookies &amp; Cream</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="fillings" data-value="Lemon Curd" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#FFD166;"></span>Lemon Curd</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="flavor-tile" data-group="fillings" data-value="Cream Cheese" aria-pressed="false">
+                  <span class="flex items-center gap-2.5 font-bold text-sm"><span class="flavor-dot" style="background:#FAF3E0;"></span>Cream Cheese</span>
+                  <span class="flavor-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE SUMMARY CARD (NO PRICES) -->
+          <div class="rounded-3xl p-5 sm:p-6 border-2 border-dashed" style="background-color: var(--cream); border-color: var(--primary);">
+            <p class="text-xs font-extrabold uppercase tracking-widest mb-3" style="color: var(--primary);">✨ Your Cake So Far</p>
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+              <div>
+                <dt class="text-xs font-bold uppercase opacity-60">Size &amp; Tiers</dt>
+                <dd id="ticketTier" class="font-display font-extrabold text-base mt-0.5">2 Tiers · 4"+6"</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase opacity-60">Estimated Servings</dt>
+                <dd id="ticketServings" class="font-display font-extrabold text-base mt-0.5">Serves ~20</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold uppercase opacity-60">Flavors &amp; Fillings</dt>
+                <dd id="ticketFlavors" class="font-semibold text-sm mt-0.5">Funfetti Party · Vanilla Buttercream</dd>
+              </div>
+            </dl>
+            <p class="text-xs font-bold mt-4 pt-3 border-t" style="border-color: var(--hairline); color: var(--muted);">
+              Delivery is quoted separately.
+            </p>
+          </div>
+
+          <!-- STEP 03: ALLERGIES OR DIETARY NEEDS -->
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--pop-soft);">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <span style="background-color: var(--pop); color: #FFFFFF;" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">03</span>
+                <div>
+                  <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Allergies or Dietary Needs</h3>
+                  <p class="text-sm font-medium" style="color: var(--muted);">Turn on to add an allergy or dietary note.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="allergyToggle"
+                class="toggle-track"
+                role="switch"
+                aria-checked="false"
+                aria-label="Turn on to add an allergy or dietary note"
+              >
+                <span class="toggle-thumb"></span>
+              </button>
+            </div>
+
+            <div id="allergyPanel" class="hidden mt-5 pt-5 border-t" style="border-color: var(--hairline);">
+              <label for="allergyText" class="block text-sm font-bold mb-2">Tell us everything we should know</label>
+              <textarea
+                id="allergyText"
+                rows="3"
+                placeholder="Share any allergies or dietary notes for your guests..."
+                style="border: 2px solid rgba(31, 27, 36, 0.16); border-radius: 14px;"
+                class="w-full p-3.5 text-sm font-medium bg-white focus:outline-none"
+              ></textarea>
+              <p class="text-xs font-medium mt-2" style="color: var(--muted);">
+                Shared-kitchen notice: All cakes are baked in a kitchen that handles wheat, dairy, eggs, soy, and nuts.
+              </p>
+            </div>
+          </div>
+
+          <!-- STEP 04: EVENT DATE (7-DAY LEAD TIME, MOBILE-SAFE) -->
+          <div class="rounded-3xl p-5 sm:p-8 bg-white border-2 shadow-sm" style="border-color: var(--tint);">
+            <div class="flex items-center gap-3 mb-4">
+              <span style="background-color: var(--primary); color: #FFFFFF;" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-extrabold text-sm shrink-0">04</span>
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold leading-tight">Event Date</h3>
+                <p class="text-sm font-medium" style="color: var(--muted);">Please ask at least 7 days ahead.</p>
+              </div>
+            </div>
+
+            <div class="w-full max-w-full overflow-hidden">
+              <label for="eventDate" class="block text-sm font-bold mb-2">Celebration Date</label>
+              <input type="date" id="eventDate" class="date-field-safe" />
+              <p id="dateError" class="hidden text-xs font-bold mt-2" style="color: var(--primary-deep);" role="alert">
+                Please choose a date at least 7 days from today.
+              </p>
+            </div>
+          </div>
+
+          <!-- PRIMARY GIFT-TAG RIBBON CTA -->
+          <div id="request-cta" class="text-center pt-2">
+            <div class="tag-btn-wrap w-full sm:w-auto">
+              <button type="button" id="continueBtn" class="btn-ribbon w-full sm:w-auto text-base sm:text-lg px-10 py-4">
+                Continue to Your Request
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm font-medium mt-3" style="color: var(--muted);">
+              Add your name and contact details on the next step. No payment is taken here.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wavy Divider into Gallery -->
+    <div class="wave-divider" style="background-color: transparent;">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,18 Q75,36 150,18 T300,18 T450,18 T600,18 T750,18 T900,18 T1050,18 T1200,18 L1200,36 L0,36 Z" fill="var(--cream)"/>
+      </svg>
+    </div>
+
+    <!-- ============================================================
+         RECENT PARTY CAKES GALLERY (WITH FILTER TABS)
+    ============================================================ -->
+    <section id="gallery" class="py-14 sm:py-20 px-4 sm:px-6" style="background-color: var(--cream); background-image: radial-gradient(rgba(24, 24, 27, 0.11) 1.5px, transparent 1.5px); background-size: 24px 24px;">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+          <div>
+            <span class="ribbon-eyebrow mb-3">📸 Portfolio</span>
+            <h2 class="text-3xl sm:text-5xl font-extrabold">Recent Party Cakes</h2>
+            <p class="text-sm font-medium mt-1.5" style="color: var(--muted);">
+              Sample photos to spark ideas — ready for your own cakes or Eleven stock photos.
+            </p>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter party cakes">
+            <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-tab" data-filter="birthdays" role="tab" aria-selected="false">Birthdays</button>
+            <button type="button" class="filter-tab" data-filter="tiered" role="tab" aria-selected="false">Tiered</button>
+            <button type="button" class="filter-tab" data-filter="cupcakes" role="tab" aria-selected="false">Cupcakes &amp; Treats</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="galleryGrid">
+          <!-- Gallery Item 1 -->
+          <article class="gallery-card" data-category="birthdays tiered">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #FFE8EE 0%, #FFD166 100%);">
+              <svg viewBox="0 0 200 160" class="w-40 h-32" aria-label="Rainbow Sprinkle Birthday Cake">
+                <ellipse cx="100" cy="140" rx="60" ry="9" fill="#FFFFFF"/>
+                <rect x="52" y="88" width="96" height="50" rx="8" fill="#FF4D6D"/>
+                <rect x="70" y="48" width="60" height="40" rx="8" fill="#FFFDF7"/>
+                <circle cx="80" cy="68" r="4" fill="#FF4D6D"/>
+                <circle cx="100" cy="64" r="4" fill="#2EC4B6"/>
+                <circle cx="118" cy="70" r="4" fill="#FFD166"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-extrabold text-lg">Rainbow Sprinkle Bash</h3>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">Birthdays · 2-Tier</p>
+            </div>
+          </article>
+
+          <!-- Gallery Item 2 -->
+          <article class="gallery-card" data-category="tiered">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #E3F9F6 0%, #FFF5D6 100%);">
+              <svg viewBox="0 0 200 160" class="w-40 h-32" aria-label="Three-Tier Celebration Cake">
+                <ellipse cx="100" cy="142" rx="64" ry="9" fill="#FFFFFF"/>
+                <rect x="44" y="102" width="112" height="38" rx="7" fill="#2EC4B6"/>
+                <rect x="60" y="68" width="80" height="34" rx="7" fill="#FFD166"/>
+                <rect x="76" y="38" width="48" height="30" rx="7" fill="#FF4D6D"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-extrabold text-lg">Color-Block 3-Tier</h3>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">Tiered · Milestone Event</p>
+            </div>
+          </article>
+
+          <!-- Gallery Item 3 -->
+          <article class="gallery-card" data-category="cupcakes">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #F3EBFB 0%, #FFE8EE 100%);">
+              <svg viewBox="0 0 200 160" class="w-40 h-32" aria-label="Swirled Party Cupcakes">
+                <polygon points="44,132 76,132 82,96 38,96" fill="#FF4D6D"/>
+                <path d="M36 96 Q60 56 84 96 Z" fill="#FFFDF7"/>
+                <polygon points="114,132 146,132 152,96 108,96" fill="#9B5DE5"/>
+                <path d="M106 96 Q130 56 154 96 Z" fill="#FFD166"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-extrabold text-lg">Swirled Party Cupcakes</h3>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">Cupcakes &amp; Treats</p>
+            </div>
+          </article>
+
+          <!-- Gallery Item 4 -->
+          <article class="gallery-card" data-category="birthdays">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #FFF0E8 0%, #FFFAD1 100%);">
+              <svg viewBox="0 0 200 160" class="w-40 h-32" aria-label="Citrus Sunshine Birthday Cake">
+                <ellipse cx="100" cy="140" rx="58" ry="9" fill="#FFFFFF"/>
+                <rect x="54" y="68" width="92" height="70" rx="12" fill="#FF6B35"/>
+                <path d="M54 96 Q77 84 100 96 Q123 108 146 96" fill="none" stroke="#FFD166" stroke-width="6" stroke-linecap="round"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-extrabold text-lg">Citrus Sunshine 1-Tier</h3>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">Birthdays · Zesty Lemon</p>
+            </div>
+          </article>
+
+          <!-- Gallery Item 5 -->
+          <article class="gallery-card" data-category="cupcakes">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #E3F9F6 0%, #FDE7F4 100%);">
+              <svg viewBox="0 0 200 160" class="w-40 h-32" aria-label="Decorated Cake Pops">
+                <line x1="68" y1="86" x2="68" y2="140" stroke="#1F1B24" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="68" cy="70" r="22" fill="#FF4D6D"/>
+                <line x1="132" y1="86" x2="132" y2="140" stroke="#1F1B24" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="132" cy="70" r="22" fill="#2EC4B6"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-extrabold text-lg">Confetti Cake Pops</h3>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">Cupcakes &amp; Treats</p>
+            </div>
+          </article>
+
+          <!-- Gallery Item 6 -->
+          <article class="gallery-card" data-category="birthdays tiered">
+            <div class="relative aspect-[4/3] flex items-center justify-center p-5" style="background: linear-gradient(135deg, #FDE7F4 0%, #FFE8EE 100%);">
+              <svg viewBox="0 0 200 160" class="w-40 h-32" aria-label="Berry Ribbon Tiered Cake">
+                <ellipse cx="100" cy="140" rx="60" ry="9" fill="#FFFFFF"/>
+                <rect x="52" y="88" width="96" height="50" rx="8" fill="#FFFDF7"/>
+                <rect x="52" y="108" width="96" height="10" fill="#F15BB5"/>
+                <rect x="70" y="50" width="60" height="38" rx="8" fill="#FFFDF7"/>
+                <rect x="70" y="64" width="60" height="8" fill="#9B5DE5"/>
+              </svg>
+              <span class="sample-badge">Sample Photo</span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display font-extrabold text-lg">Berry Ribbon Double-Tier</h3>
+              <p class="text-xs font-semibold mt-0.5" style="color: var(--muted);">Birthdays · Tiered</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         MEET THE BAKER, KIND WORDS & GOOD TO KNOW FAQ
+    ============================================================ -->
+    <section id="about" class="py-14 sm:py-20 px-4 sm:px-6 confetti-bg">
+      <div class="max-w-5xl mx-auto space-y-16">
+        <!-- Meet the Baker -->
+        <div class="rounded-3xl p-6 sm:p-10 bg-white border-2 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-center" style="border-color: var(--accent-soft);">
+          <div class="md:col-span-4 flex justify-center">
+            <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl flex items-center justify-center text-6xl" style="background: linear-gradient(135deg, var(--tint) 0%, var(--accent-soft) 100%);">
+              👩‍🍳
+            </div>
+          </div>
+          <div class="md:col-span-8">
+            <span class="ribbon-eyebrow mb-3">💛 Meet the Baker</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">Hi, I'm the Baker Behind Confetti Pop!</h2>
+            <p class="text-base leading-relaxed font-medium" style="color: var(--muted);">
+              I started baking celebration cakes because every birthday, graduation, and milestone deserves a centerpiece that makes everyone smile the second it hits the table. Everything is baked from scratch in small batches with real butter, bright colors, and big flavor.
+            </p>
+          </div>
+        </div>
+
+        <!-- Kind Words -->
+        <div>
+          <div class="text-center mb-8">
+            <span class="ribbon-eyebrow mb-3">💬 Kind Words</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold">Notes From Happy Parties</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <blockquote class="rounded-3xl p-6 sm:p-7 bg-white border-2" style="border-color: var(--tint);">
+              <p class="font-display font-bold text-lg sm:text-xl leading-snug mb-4">
+                “The Funfetti Party cake with strawberry compote was the star of the whole birthday! Ordering was super easy and the colors matched our invites.”
+              </p>
+              <footer class="text-sm font-extrabold" style="color: var(--primary);">— Maya R. · 2-Tier Birthday Cake</footer>
+            </blockquote>
+            <blockquote class="rounded-3xl p-6 sm:p-7 bg-white border-2" style="border-color: var(--pop-soft);">
+              <p class="font-display font-bold text-lg sm:text-xl leading-snug mb-4">
+                “Not a single crumb was left! Everyone asked where we got the cake, and the quote process was so friendly and fast.”
+              </p>
+              <footer class="text-sm font-extrabold" style="color: var(--pop);">— Jordan T. · Graduation Celebration</footer>
+            </blockquote>
+          </div>
+        </div>
+
+        <!-- Good to Know FAQ -->
+        <div id="faq" class="max-w-3xl mx-auto">
+          <div class="text-center mb-7">
+            <span class="ribbon-eyebrow mb-3">❓ Good to Know</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold">Questions &amp; Answers</h2>
+          </div>
+
+          <div class="space-y-3">
+            <div class="faq-item is-open rounded-2xl bg-white border-2 overflow-hidden" style="border-color: var(--hairline);">
+              <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-display font-extrabold text-base sm:text-lg cursor-pointer" aria-expanded="true">
+                <span>How far ahead should I order?</span>
+                <span class="faq-icon text-2xl leading-none transition-transform" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-body px-5 pb-4 text-sm font-medium" style="color: var(--muted);">
+                Please ask at least 7 days ahead. For tiered cakes and busy weekend dates, 2–4 weeks ahead gives you the best spot on the calendar.
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl bg-white border-2 overflow-hidden" style="border-color: var(--hairline);">
+              <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-display font-extrabold text-base sm:text-lg cursor-pointer" aria-expanded="false">
+                <span>Do you deliver?</span>
+                <span class="faq-icon text-2xl leading-none transition-transform" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-body px-5 pb-4 text-sm font-medium" style="color: var(--muted);">
+                Yes! Delivery is quoted separately based on your venue distance and cake size, or you can pick up directly from the studio.
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl bg-white border-2 overflow-hidden" style="border-color: var(--hairline);">
+              <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-display font-extrabold text-base sm:text-lg cursor-pointer" aria-expanded="false">
+                <span>How does pricing and booking work?</span>
+                <span class="faq-icon text-2xl leading-none transition-transform" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-body px-5 pb-4 text-sm font-medium" style="color: var(--muted);">
+                Send your cake request above—no payment is taken on the site. We'll review your date and design details and email back a custom quote to confirm your booking.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       CLEAN FOOTER (NO BAKER PHONE NUMBER)
+  ============================================================ -->
+  <footer class="py-12 px-4 sm:px-6" style="background-color: var(--ink); color: #FFFDF7;">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+      <div>
+        <p class="font-display font-extrabold text-2xl">Confetti Pop Bakery</p>
+        <p class="text-sm opacity-75 mt-1">Custom celebration cakes baked fresh to order.</p>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-5 mt-4 text-sm font-bold">
+          <a href="mailto:hello@confettipopbakery.example" class="underline underline-offset-4 hover:opacity-80">Email the Bakery</a>
+          <a href="#top" class="hover:opacity-80">Instagram</a>
+          <a href="#top" class="hover:opacity-80">Facebook</a>
+          <a href="#top" class="hover:opacity-80">TikTok</a>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center sm:items-end gap-3">
+        <div class="tag-btn-wrap">
+          <a href="#builder" class="btn-ribbon btn-ribbon-sm">Back to Builder ↑</a>
+        </div>
+        <p class="text-xs opacity-70 font-medium">Sprinkled With Love by Dream Cake Builder</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       MATCHING ORDER REQUEST MODAL (CONFETTI POP + GIFT-TAG RIBBON)
+  ============================================================ -->
+  <div id="requestModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:p-7 relative border-2" style="background-color: var(--bg); background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1.5px, transparent 1.5px); background-size: 22px 22px; border-color: var(--primary);">
+      <button
+        type="button"
+        id="closeModalBtn"
+        aria-label="Close request form"
+        style="background-color: var(--cream); border: 2px solid var(--hairline);"
+        class="absolute top-4 right-4 w-9 h-9 rounded-xl font-extrabold text-base flex items-center justify-center cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <!-- Form View -->
+      <div id="modalFormView">
+        <span class="ribbon-eyebrow mb-2.5">🎉 Almost Done</span>
+        <h3 id="modalHeading" class="text-2xl sm:text-3xl font-extrabold mb-4">Complete Your Request</h3>
+
+        <!-- Pre-filled Cake Summary -->
+        <div class="rounded-2xl p-4 mb-5 border-2 border-dashed text-sm space-y-1" style="background-color: var(--cream); border-color: var(--primary);">
+          <p class="font-display font-extrabold text-base" id="modalTier">2 Tiers · 4"+6" · Serves ~20</p>
+          <p class="font-semibold" id="modalFlavors">Funfetti Party · Vanilla Buttercream</p>
+          <p class="font-medium" id="modalDate">Event Date: Flexible / not selected yet</p>
+          <p class="font-medium hidden" id="modalAllergy"></p>
+          <p class="text-xs font-bold pt-1 opacity-70">Delivery is quoted separately.</p>
+        </div>
+
+        <form id="requestForm" class="space-y-4" novalidate>
+          <div>
+            <label for="customerName" class="block text-sm font-bold mb-1.5">Your Name *</label>
+            <input
+              id="customerName"
+              type="text"
+              required
+              placeholder="Alex Rivera"
+              style="border: 2px solid rgba(31, 27, 36, 0.16); border-radius: 12px;"
+              class="w-full px-3.5 py-2.5 bg-white font-medium text-sm focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="customerEmail" class="block text-sm font-bold mb-1.5">Your Email *</label>
+            <input
+              id="customerEmail"
+              type="email"
+              required
+              placeholder="alex@example.com"
+              style="border: 2px solid rgba(31, 27, 36, 0.16); border-radius: 12px;"
+              class="w-full px-3.5 py-2.5 bg-white font-medium text-sm focus:outline-none"
+            />
+            <p id="formError" class="hidden text-xs font-bold mt-1.5" style="color: var(--primary-deep);" role="alert">
+              Please enter your name and a valid email address.
+            </p>
+          </div>
+
+          <div>
+            <label for="designNotes" class="block text-sm font-bold mb-1.5">Optional Event Details &amp; Inspiration</label>
+            <textarea
+              id="designNotes"
+              rows="3"
+              placeholder="Party theme, colors, inscription, or anything else you're dreaming up..."
+              style="border: 2px solid rgba(31, 27, 36, 0.16); border-radius: 12px;"
+              class="w-full px-3.5 py-2.5 bg-white font-medium text-sm focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="pt-1">
+            <div class="tag-btn-wrap w-full">
+              <button type="submit" class="btn-ribbon w-full py-3.5 text-base">
+                Send Cake Request
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Confirmation View -->
+      <div id="modalConfirmView" class="hidden text-center py-6 space-y-4">
+        <div style="background-color: var(--accent);" class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl">
+          🎉
+        </div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold">Cake Request Sent!</h3>
+        <p class="text-sm sm:text-base font-medium" style="color: var(--muted);">
+          Your reference number is <strong id="refNumber" class="px-2 py-0.5 rounded font-extrabold" style="background-color: var(--accent); color: var(--ink);">CP-4821</strong>. We'll review your details and email back your custom quote soon!
+        </p>
+        <div class="pt-2">
+          <div class="tag-btn-wrap-soft w-full">
+            <button type="button" id="backToPageBtn" class="btn-ribbon-secondary w-full">
+              Back to Page
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       INTERACTIVE SCRIPT + CONFETTI BURST MICRO-INTERACTIONS
+  ============================================================ -->
+  <script>
+    (function () {
+      // --- Confetti Burst Helper ---
+      function burstConfetti(originX, originY, count = 24) {
+        const styles = getComputedStyle(document.body);
+        const colors = [
+          styles.getPropertyValue('--primary').trim() || '#FF4D6D',
+          styles.getPropertyValue('--accent').trim() || '#FFD166',
+          styles.getPropertyValue('--pop').trim() || '#2EC4B6',
+          '#FFFFFF'
+        ];
+
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${originX}px`;
+          piece.style.top = `${originY}px`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          document.body.appendChild(piece);
+
+          const angle = Math.random() * Math.PI * 2;
+          const velocity = 60 + Math.random() * 140;
+          const dx = Math.cos(angle) * velocity;
+          const dy = Math.sin(angle) * velocity - 60;
+          const rot = (Math.random() - 0.5) * 540;
+
+          piece.animate([
+            { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy + 90}px) rotate(${rot}deg) scale(0.7)`, opacity: 0 }
+          ], {
+            duration: 700 + Math.random() * 450,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          }).onfinish = () => piece.remove();
+        }
+      }
+
+      // --- Builder State ---
+      const state = {
+        tier: '2 Tiers',
+        dims: '4"+6"',
+        servings: 'Serves ~20',
+        flavors: ['Funfetti Party'],
+        fillings: ['Vanilla Buttercream'],
+        hasAllergy: false,
+        allergyNote: '',
+        eventDate: ''
+      };
+
+      // --- 1. Preview-Only Palette Switcher ---
+      const palettes = [
+        { key: 'cherry', label: 'Cherry Coral' },
+        { key: 'berry', label: 'Berry Pop' },
+        { key: 'citrus', label: 'Citrus Zest' }
+      ];
+      let paletteIdx = 0;
+      const paletteSwitcher = document.getElementById('paletteSwitcher');
+      const paletteLabel = document.getElementById('paletteLabel');
+
+      paletteSwitcher.addEventListener('click', (e) => {
+        paletteIdx = (paletteIdx + 1) % palettes.length;
+        const p = palettes[paletteIdx];
+        document.body.setAttribute('data-palette', p.key);
+        paletteLabel.textContent = p.label;
+        const rect = paletteSwitcher.getBoundingClientRect();
+        burstConfetti(rect.left + rect.width / 2, rect.bottom, 12);
+      });
+
+      // --- 2. Mobile Menu ---
+      const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuToggle.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        mobileMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.querySelectorAll('.mobile-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          mobileMenuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // --- 3. Live Summary Updater ---
+      const stickySummaryText = document.getElementById('stickySummaryText');
+      const ticketTier = document.getElementById('ticketTier');
+      const ticketServings = document.getElementById('ticketServings');
+      const ticketFlavors = document.getElementById('ticketFlavors');
+
+      function renderSummary() {
+        const totalPicks = state.flavors.length + state.fillings.length;
+        const pickWord = totalPicks === 1 ? '1 pick' : `${totalPicks} picks`;
+        stickySummaryText.textContent = `${state.tier} (${state.dims}) · ${state.servings} · ${pickWord} · Delivery is quoted separately.`;
+        ticketTier.textContent = `${state.tier} · ${state.dims}`;
+        ticketServings.textContent = state.servings;
+
+        const combined = [...state.flavors, ...state.fillings];
+        ticketFlavors.textContent = combined.length ? combined.join(' · ') : 'Open to decide';
+      }
+
+      // --- 4. Step 01: Tier Swatch Cards ---
+      const tierCards = document.querySelectorAll('#tierGroup .tier-swatch');
+      tierCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          tierCards.forEach((c) => {
+            c.classList.remove('is-selected');
+            c.setAttribute('aria-checked', 'false');
+          });
+          card.classList.add('is-selected');
+          card.setAttribute('aria-checked', 'true');
+          state.tier = card.dataset.tier;
+          state.dims = card.dataset.dims;
+          state.servings = card.dataset.servings;
+          renderSummary();
+          const rect = card.getBoundingClientRect();
+          burstConfetti(rect.left + rect.width / 2, rect.top + 30, 10);
+        });
+      });
+
+      // --- 5. Step 02: Flavor & Filling Tiles ---
+      document.querySelectorAll('.flavor-tile').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          const group = tile.dataset.group;
+          const val = tile.dataset.value;
+          const selected = tile.classList.toggle('is-selected');
+          tile.setAttribute('aria-pressed', String(selected));
+
+          if (selected) {
+            if (!state[group].includes(val)) state[group].push(val);
+            const rect = tile.getBoundingClientRect();
+            burstConfetti(rect.right - 20, rect.top + rect.height / 2, 7);
+          } else {
+            state[group] = state[group].filter((item) => item !== val);
+          }
+          renderSummary();
+        });
+      });
+
+      // --- 6. Step 03: Allergy Toggle ---
+      const allergyToggle = document.getElementById('allergyToggle');
+      const allergyPanel = document.getElementById('allergyPanel');
+      const allergyText = document.getElementById('allergyText');
+
+      allergyToggle.addEventListener('click', () => {
+        state.hasAllergy = !state.hasAllergy;
+        allergyToggle.classList.toggle('is-on', state.hasAllergy);
+        allergyToggle.setAttribute('aria-checked', String(state.hasAllergy));
+        allergyPanel.classList.toggle('hidden', !state.hasAllergy);
+        if (state.hasAllergy) allergyText.focus();
+      });
+
+      allergyText.addEventListener('input', (e) => {
+        state.allergyNote = e.target.value.trim();
+      });
+
+      // --- 7. Step 04: Event Date (7-Day Minimum Lead Time) ---
+      const eventDateInput = document.getElementById('eventDate');
+      const dateError = document.getElementById('dateError');
+      const minDate = new Date();
+      minDate.setHours(0, 0, 0, 0);
+      minDate.setDate(minDate.getDate() + 7);
+      const minDateStr = `${minDate.getFullYear()}-${String(minDate.getMonth() + 1).padStart(2, '0')}-${String(minDate.getDate()).padStart(2, '0')}`;
+      eventDateInput.min = minDateStr;
+
+      eventDateInput.addEventListener('change', (e) => {
+        const picked = e.target.value;
+        if (picked && picked < minDateStr) {
+          dateError.classList.remove('hidden');
+          state.eventDate = '';
+        } else {
+          dateError.classList.add('hidden');
+          state.eventDate = picked;
+        }
+      });
+
+      // --- 8. Portfolio Filter Tabs ---
+      const filterTabs = document.querySelectorAll('.filter-tab');
+      const galleryCards = document.querySelectorAll('#galleryGrid .gallery-card');
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          filterTabs.forEach((t) => {
+            t.classList.remove('is-active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('is-active');
+          tab.setAttribute('aria-selected', 'true');
+
+          const filter = tab.dataset.filter;
+          galleryCards.forEach((card) => {
+            const cats = card.dataset.category.split(' ');
+            const show = filter === 'all' || cats.includes(filter);
+            card.style.display = show ? '' : 'none';
+          });
+        });
+      });
+
+      // --- 9. FAQ Accordion ---
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const isOpen = item.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+        });
+      });
+
+      // --- 10. Order Request Modal ---
+      const requestModal = document.getElementById('requestModal');
+      const continueBtn = document.getElementById('continueBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const backToPageBtn = document.getElementById('backToPageBtn');
+      const modalFormView = document.getElementById('modalFormView');
+      const modalConfirmView = document.getElementById('modalConfirmView');
+      const requestForm = document.getElementById('requestForm');
+      const formError = document.getElementById('formError');
+      let lastTrigger = null;
+
+      function openModal(trigger) {
+        lastTrigger = trigger;
+        document.getElementById('modalTier').textContent = `${state.tier} · ${state.dims} · ${state.servings}`;
+        const combined = [...state.flavors, ...state.fillings];
+        document.getElementById('modalFlavors').textContent = combined.length ? combined.join(' · ') : 'Flavors open to decide';
+        document.getElementById('modalDate').textContent = state.eventDate
+          ? `Event Date: ${state.eventDate}`
+          : 'Event Date: Flexible / not selected yet';
+
+        const modalAllergy = document.getElementById('modalAllergy');
+        if (state.hasAllergy && state.allergyNote) {
+          modalAllergy.textContent = `Allergy Note: ${state.allergyNote}`;
+          modalAllergy.classList.remove('hidden');
+        } else {
+          modalAllergy.classList.add('hidden');
+        }
+
+        formError.classList.add('hidden');
+        modalFormView.classList.remove('hidden');
+        modalConfirmView.classList.add('hidden');
+        requestModal.classList.remove('hidden');
+        requestModal.classList.add('flex');
+        document.getElementById('customerName').focus();
+      }
+
+      function closeModal() {
+        requestModal.classList.add('hidden');
+        requestModal.classList.remove('flex');
+        if (lastTrigger) lastTrigger.focus();
+      }
+
+      continueBtn.addEventListener('click', () => openModal(continueBtn));
+      closeModalBtn.addEventListener('click', closeModal);
+      backToPageBtn.addEventListener('click', closeModal);
+      requestModal.addEventListener('click', (e) => {
+        if (e.target === requestModal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !requestModal.classList.contains('hidden')) closeModal();
+      });
+
+      requestForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById('customerName').value.trim();
+        const emailVal = document.getElementById('customerEmail').value.trim();
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+        if (!nameVal || !emailValid) {
+          formError.classList.remove('hidden');
+          return;
+        }
+
+        formError.classList.add('hidden');
+        document.getElementById('refNumber').textContent = 'CP-' + Math.floor(1000 + Math.random() * 9000);
+        modalFormView.classList.add('hidden');
+        modalConfirmView.classList.remove('hidden');
+        burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 36);
+      });
+
+      renderSummary();
+    })();
+  </script>
+</body>
+</html>

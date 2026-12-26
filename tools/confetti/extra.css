@@ -1,0 +1,12 @@
+/* added for the live site */
+body.cf-body [hidden]{display:none!important}
+.cf-ph{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.showcase-card .relative,.gallery-card .relative{padding:0}
+#cf-show:has(> :only-child){justify-content:center}
+#cf-show > :only-child{flex:0 1 420px}
+.tag-btn-wrap:focus-within,.tag-btn-wrap-soft:focus-within{filter:drop-shadow(0 0 3px var(--ink))}
+a.btn-ribbon:not([href]){opacity:.55}
+.cf-ann{margin:0;padding:.55rem 1rem;text-align:center;font-weight:700;font-size:15px;background:var(--ink);color:#fff}
+.cf-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.cf-tags span{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--pop-soft)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sprinkle-float{animation:none}}

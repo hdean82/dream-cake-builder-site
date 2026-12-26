@@ -1,0 +1,25 @@
+/* Confetti Pop look for the order form (opened from a Confetti Pop website). Every rule starts with html.cfp so the usual form never changes. */
+html.cfp.cfp{--a:#FF4D6D;--ad:#D92B4B;--ac:#FFD166;--pp:#2EC4B6;--tn:#FFE8EE;--sh:rgba(255,77,109,.28);--i:#1F1B24!important;--m:#5C5566!important;--l:rgba(31,27,36,.1)!important;--sf:#FFF6E6!important;--serif:'Bricolage Grotesque',system-ui,sans-serif!important;--sans:'Outfit',system-ui,sans-serif!important;--mono:'Bricolage Grotesque',system-ui,sans-serif!important;
+--rose:var(--a)!important;--rose-ink:var(--ad)!important;--rose-soft:var(--tn)!important;--ink:var(--i)!important;--muted:var(--m)!important;--line:var(--l)!important;--lk-accent:var(--a)!important;--lk-on:#fff!important;--lk-ink:var(--i)!important;--lk-bg:#fff!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:var(--a)!important;--mu:var(--m)!important;--fr:14px!important}
+html.cfp.cfp[data-p=berry]{--a:#9B5DE5;--ad:#7B3BC9;--ac:#FEE440;--pp:#F15BB5;--tn:#F3EBFB;--sh:rgba(155,93,229,.28)}
+html.cfp.cfp[data-p=citrus]{--a:#FF6B35;--ad:#DE4E1B;--ac:#FFD166;--pp:#06D6A0;--tn:#FFF0E8;--sh:rgba(255,107,53,.28)}
+html.cfp.cfp.cfp:not(.embed) body{background:#FFFDF7 radial-gradient(rgba(24,24,27,.16) 1.75px,transparent 1.75px)!important;background-size:24px 24px!important;color:var(--i);font-family:var(--sans)!important}
+html.cfp.cfp body::before,html.cfp.cfp body::after{display:none!important}
+html.cfp.cfp .req-card{background:#fff!important;background-image:none!important;font-family:var(--sans)!important;color:var(--i);border:2px solid var(--tn)!important;border-radius:24px!important;padding:18px 16px!important}
+html.cfp.cfp .req-card :is(h1,h2,.rfhead b,.done .big,.sh){font-family:var(--serif)!important;font-weight:800!important;color:var(--i)!important;letter-spacing:-.025em;text-transform:none}
+html.cfp.cfp .req-card .sh{font-size:21px!important;background:none!important;padding-left:0}
+html.cfp.cfp .req-card .eyebrow{display:inline-block;background:var(--ac)!important;color:var(--i)!important;font:800 13px/1.3 var(--serif)!important;letter-spacing:.06em;text-transform:uppercase;padding:6px 22px 6px 14px!important;width:max-content;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);border-radius:5px 0 0 5px}
+html.cfp.cfp .req-card :is(input,select,textarea,button,label,.lbl,p){font-family:var(--sans)!important}
+html.cfp.cfp .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){border:2px solid rgba(31,27,36,.16)!important;border-radius:14px!important;background:#fff!important;min-height:48px;box-sizing:border-box;max-width:100%;min-width:0}
+html.cfp.cfp .req-card :is(input,select,textarea):focus{outline:none!important;border-color:var(--a)!important;box-shadow:0 0 0 3px var(--tn)!important}
+/* the Gift-Tag Ribbon button: notched end, punched eyelet, stitched edge */
+html.cfp.cfp .req-card .btn{font:800 16px/1.2 var(--serif)!important;border-radius:7px!important}
+html.cfp.cfp .req-card .btn.primary{position:relative;background:var(--a)!important;border:0!important;color:#fff!important;border-radius:7px 0 0 7px!important;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%);padding-left:36px!important;padding-right:34px!important;min-height:48px}
+html.cfp.cfp .req-card .btn.primary:hover{background:var(--ad)!important}
+html.cfp.cfp .req-card .btn.primary::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:#FFFDF7;box-shadow:inset 0 1px 2px rgba(31,27,36,.28)}
+html.cfp.cfp .req-card .btn.primary::after{content:"";position:absolute;inset:4px 17px 4px 4px;border:1px dashed rgba(255,255,255,.48);border-right:0;border-radius:4px 0 0 4px;pointer-events:none;width:auto;height:auto;background:none;transform:none}
+html.cfp.cfp .req-card .btn.primary:focus-visible{outline:2px solid #fff!important;outline-offset:-5px}
+html.cfp.cfp .req-card .btn:not(.primary){background:#fff!important;border:2px solid var(--l)!important;color:var(--i)!important}
+html.cfp.cfp .stepbar button{font-family:var(--serif)!important;font-weight:700}
+html.cfp.cfp .stepbar li.on button{color:var(--ad)}
+html.cfp.cfp :is(.rvs,.bfo,.pick){border-radius:16px;background:var(--sf)!important;border-color:var(--l)!important}

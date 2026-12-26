@@ -1,0 +1,22 @@
+/* Confetti Pop: the third artist website design, PREVIEW ONLY. site.html loads this for the Test Client and nowhere else.
+   It takes the whole page over, so none of the website's or Atelier's styles or buttons come through. */
+window.DCBConfetti=async D=>{
+ let gal=(D.stock?[]:D.gallery||[]).slice(0,6);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.hero,D.aboutImg,...gal.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
+ if(paths.length){try{const r=await fetch(D.sb+'/storage/v1/object/sign/shop-files',{method:'POST',headers:D.headers,body:JSON.stringify({expiresIn:86400,paths})});(r.ok?await r.json():[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=D.sb+'/storage/v1'+x.signedURL})}catch(e){}}
+ const html=await (await fetch('/assets/confetti/look.html?v=1')).text();
+ gal=gal.map(g=>({title:g.title,url:urls[g.thumb||g.path],cats:[g.cat||g.event].filter(Boolean),line:g.cat||g.event||''})).filter(g=>g.url);
+ /* Empty picture slots get our Eleven photos (owner, Dec 26), always marked as samples, never passed off as this baker's cakes. */
+ const S=(f,title,line,cats)=>({url:'/assets/confetti/stock/'+f+'.webp',title,line,cats,sample:true}),hero=urls[D.hero]||'';
+ const sampleGal=!gal.length&&!D.noGallery;
+ let show=(hero?[{url:hero}]:[]).concat(gal).slice(0,4);
+ if(!show.length)show=[S('drip','Confetti Drip Birthday','2-Tier Party Cake'),S('milestone','Color-Block Milestone','3-Tier Party Showstopper'),S('cherry','Cherry Ribbon Vintage','1-Tier Sweetheart Classic'),S('citrus','Citrus Swirl Bash','1-Tier Bold Color')];
+ if(sampleGal)gal=[S('balloons','Rainbow Sprinkle Bash','Birthdays · 2-Tier',['Birthdays','Tiered']),S('milestone','Color-Block 3-Tier','Tiered · Milestone',['Tiered']),S('cupcakes','Swirled Party Cupcakes','Cupcakes & Treats',['Cupcakes & Treats']),S('citrus','Citrus Sunshine 1-Tier','Birthdays',['Birthdays']),S('pops','Confetti Cake Pops','Cupcakes & Treats',['Cupcakes & Treats']),S('berry','Berry Ribbon Double-Tier','Birthdays · Tiered',['Birthdays','Tiered'])];
+ window.DCB_CONFETTI=Object.assign({},D,{showcase:show,gallery:gal,sampleGal,aboutImg:urls[D.aboutImg]||''});
+ document.querySelectorAll('style,link[rel=stylesheet]').forEach(x=>x.remove());
+ document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
+ document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap">');
+ const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=1'});
+ document.body.removeAttribute('style');document.body.className='cf-body';document.body.innerHTML=html;scrollTo(0,0);
+ await add('script',{src:'/assets/confetti/look.js?v=1'});
+};
