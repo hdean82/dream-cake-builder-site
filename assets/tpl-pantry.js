@@ -10,7 +10,7 @@ window.DCBPantry=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:wght@400;600&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/pantry/look.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/pantry/look.css?v=2'});
  document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/pantry/look.js?v=1'});
+ await add('script',{src:'/assets/pantry/look.js?v=2'});
 };

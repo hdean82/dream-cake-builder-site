@@ -12,7 +12,15 @@
   var groups = (D.flav || []).filter(function (g) { return g.u !== 'dozen' && !/frost|cover|finish/i.test(g.t); });
   var fill = groups.filter(function (g) { return /fill/i.test(g.t); })[0];
   var cake = groups.filter(function (g) { return g !== fill; })[0];
-  var state = { flight: [], date: '', view: 'shelf' };
+  /* One page address per view (?wp=flight and so on), so Back, Forward and Refresh land where you were. The flight, day and Shelf/List choice travel along. */
+  var KEY = 'wp:' + (D.slug || D.name), saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+  var state = { flight: Array.isArray(saved.flight) ? saved.flight.slice(0, 3) : [], date: saved.date || '', view: saved.view === 'list' ? 'list' : 'shelf' };
+  var keep = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  var VIEWS = { home: '', flight: 'Tasting Flight', dates: 'Pickup Dates', cakes: 'Cakes', baker: 'The Baker', questions: 'Questions', request: 'Order Form' };
+  var has = {}, view = 'home';
+  function urlFor(v) { var u = new URL(location.href); u.hash = ''; if (v === 'home') u.searchParams.delete('wp'); else u.searchParams.set('wp', v); return u.pathname + u.search; }
+  var link = function (v, label, cls) { return '<a href="' + esc(urlFor(v)) + '" data-wpv="' + v + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + label + '</a>'; };
   var name = D.name, first = String(D.baker || '').split(' ')[0];
   var ST = '/assets/pantry/stock/';
   var sample = function (f, title, line) { return { url: ST + f + '.webp', title: title, line: line, sample: true }; };
@@ -55,26 +63,50 @@
     return 'to talk about these pairings: ' + state.flight.map(function (f) { return f[0] + (f[1] ? ' with ' + f[1] : ''); }).join('; ');
   }
 
-  var last;
-  function open(extra, from) {
+  /* The drawer and the Order Form view load the same form at the same address, so what is sent is the same either way.
+     Only one of the two ever holds the form at a time, and the server keeps one copy of a repeated request. */
+  function formUrl(extra) {
     var u = new URL(D.reqUrl, location.href), s = slice(extra).slice(0, 240);
     u.searchParams.set('embed', '1');
     if (s) u.searchParams.set('slice', s);
     if (state.date) u.searchParams.set('date', state.date);
+    return u.href;
+  }
+  function load(fr, url) { if (fr.getAttribute('src') !== url) fr.src = url; }
+  var last, liked = '';
+  function open(extra, from) {
     last = from;
+    if (view === 'request') { $('#wp-page-form').scrollIntoView(); return; }
     var dr = $('#wp-drawer');
-    var fr = dr.querySelector('iframe');
-    if (fr.getAttribute('src') !== u.href) fr.src = u.href;
+    load(dr.querySelector('iframe'), formUrl(extra));
     dr.showModal();
   }
+  function show(v, move) {
+    view = has[v] ? v : 'home';
+    var dr = $('#wp-drawer'), page = $('#wp-page-form');
+    if (dr.open) dr.close();
+    all('[data-view-name]').forEach(function (s) { s.hidden = s.dataset.viewName !== view; });
+    all('.wp-mast nav a').forEach(function (a) { if (a.dataset.wpv === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var top = $('.wp-mast>.wp-btn'); if (top) top.hidden = view === 'request';
+    if (page) {
+      if (view === 'request') { dr.querySelector('iframe').removeAttribute('src'); load(page, formUrl(liked)); }
+      else page.removeAttribute('src');
+    }
+    document.title = (VIEWS[view] ? VIEWS[view] + ' · ' : '') + name + (VIEWS[view] ? '' : ' · Custom Cakes');
+    if (move) { scrollTo(0, 0); var h = $('[data-view-name="' + view + '"] :is(h1,h2)'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    var cur = $('.wp-mast nav a[aria-current]'); if (cur) { var row = cur.parentNode; row.scrollLeft = 0; row.scrollLeft = Math.max(0, cur.getBoundingClientRect().right - row.getBoundingClientRect().right + 8); }
+  }
+  function go(v) { if (v !== view) { history.pushState({ wp: v }, '', urlFor(v)); } show(v, true); }
 
+  var pickup = String(D.hours || '').replace(/^pickup\s+/i, '');
   function build() {
     var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
     var revs = (D.reviews || []).filter(function (r) { return r.body; }).slice(0, 3);
     var faq = D.faq || [];
-    var nav = [['#wp-flight', 'Flight', cake], ['#wp-days', 'Dates', 1], ['#wp-shelf', 'Cakes', gal.length], ['#wp-baker', 'Baker', about.length], ['#wp-faq', 'Questions', faq.length]].filter(function (x) { return x[2] && (!x[2].items || x[2].items.length); });
+    has = { home: 1, flight: !!(cake && cake.items.length), dates: 1, cakes: !!gal.length, baker: !!about.length, questions: !!faq.length, request: !!D.accepting };
+    var nav = [['home', 'Home'], ['flight', 'Flight'], ['dates', 'Dates'], ['cakes', 'Cakes'], ['baker', 'Baker'], ['questions', 'Questions'], ['request', 'Order Form']].filter(function (x) { return has[x[0]]; });
     var links = [];
-    (D.links || []).forEach(function (l) { links.push('<a href="' + l[1] + '">' + esc(l[0]) + '</a>'); });
+    (D.links || []).forEach(function (l) { links.push(l[1] === '#faq' && has.questions ? link('questions', esc(l[0])) : '<a href="' + l[1] + '">' + esc(l[0]) + '</a>'); });
     if (D.policies) links.push('<a href="' + esc(D.policies) + '">Policies</a>');
     (D.social || []).forEach(function (s) { links.push('<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'); });
     if (D.email) links.push('<a href="mailto:' + esc(D.email) + '">Email Us</a>');
@@ -83,29 +115,30 @@
 
     document.body.innerHTML = '<a class="wp-skip" href="#wp-main">Skip to Content</a>' +
       (D.ann ? '<p class="wp-ann">' + esc(D.ann) + '</p>' : '') +
-      '<header class="wp-mast">' + mark + '<div class="wp-id"><p class="wp-name">' + esc(name) + '</p>' + (D.baker ? '<p class="wp-by">Baked by ' + esc(D.baker) + '</p>' : '') + '</div>' + (D.accepting ? btn('Request', 'data-open') : '') +
-      '<nav aria-label="Sections">' + nav.map(function (x) { return '<a href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav></header>' +
+      '<header class="wp-mast">' + mark + '<div class="wp-id"><p class="wp-name">' + link('home', esc(name)) + '</p>' + (D.baker ? '<p class="wp-by">Baked by ' + esc(D.baker) + '</p>' : '') + '</div>' + (D.accepting ? btn('Request', 'data-open') : '') +
+      '<nav aria-label="Sections">' + nav.map(function (x) { return link(x[0], x[1]); }).join('') + '</nav></header>' +
       '<main id="wp-main">' +
-      '<section class="wp-hero"><h1>' + esc(D.tagline || 'Cakes From a Warm Kitchen') + '</h1><figure>' + photo(hero, 'wp-hero-pic') + '</figure><div class="wp-hero-side">' +
+      '<div data-view-name="home"><section class="wp-hero"><h1>' + esc(D.tagline || 'Cakes From a Warm Kitchen') + '</h1><figure>' + photo(hero, 'wp-hero-pic') + '</figure><div class="wp-hero-side">' +
       (D.intro ? '<p class="wp-lead">' + esc(D.intro) + '</p>' : '') +
-      '<dl class="wp-facts">' + row('Notice', 'At Least ' + lead + ' Days') + row('Pickup', esc(D.place || D.area || 'Details With Your Order')) + row('Delivery', D.delivery ? 'Quoted Separately' : '') + '</dl>' +
+      '<dl class="wp-facts">' + row('Notice', 'At Least ' + lead + ' Days') + row('Pickup', esc(pickup || D.place || D.area || 'Details With Your Order')) + row('Delivery', D.delivery ? 'Quoted Separately' : '') + '</dl>' +
       (D.accepting ? ask : '<p class="wp-closed">' + esc(name) + ' is not taking new requests right now.</p>') + '</div></section>' +
+(revs.length ? '<section class="wp-sec"><h2>Notes Left on the Counter</h2><div class="wp-notes">' + revs.map(function (r) { return '<blockquote><p>' + esc(r.body) + '</p><footer>' + esc(r.name) + (r.cake ? '<span>' + esc(r.cake) + '</span>' : '') + '</footer></blockquote>'; }).join('') + '</div></section>' : '') + '</div>' +
 
-      (cake && cake.items.length ? '<section class="wp-panel" id="wp-flight"><h2>Build a Tasting Flight</h2><p class="wp-sub">Gather up to three pairings you are curious about. ' + esc(first || name) + ' will confirm what can be tasted.</p><div class="wp-flight"><form id="wp-pick">' + opts(cake, 'cake') + (fill && fill.items.length ? opts(fill, 'fill') : '') + '<button type="submit" class="wp-btn">Add to the Board</button><p class="wp-msg" role="status"></p></form><div class="wp-board"><ol id="wp-wells">' + flightTray() + '</ol>' + (D.accepting ? btn('Send This Flight', 'data-open data-flight', true) : '') + '</div></div></section>' : '') +
+      (cake && cake.items.length ? '<section class="wp-panel" id="wp-flight" data-view-name="flight"><h2>Build a Tasting Flight</h2><p class="wp-sub">Gather up to three pairings you are curious about. ' + esc(first || name) + ' will confirm what can be tasted.</p><div class="wp-flight"><form id="wp-pick">' + opts(cake, 'cake') + (fill && fill.items.length ? opts(fill, 'fill') : '') + '<button type="submit" class="wp-btn">Add to the Board</button><p class="wp-msg" role="status"></p></form><div class="wp-board"><ol id="wp-wells">' + flightTray() + '</ol>' + (D.accepting ? btn('Send This Flight', 'data-open data-flight', true) : '') + '</div></div></section>' : '') +
 
-      '<section id="wp-days" class="wp-sec"><h2>Pickup Window</h2><p class="wp-sub">The next ' + lead + ' days are too soon to bake. Choose a day from ' + say(iso(day(lead))) + ' on.</p><div class="wp-strip" role="group" aria-label="Choose a day">' + strip() + '</div><p class="wp-other"><label for="wp-date">Later Date</label><input type="date" id="wp-date" min="' + iso(day(lead)) + '"></p><p class="wp-chosen" role="status">No day chosen yet.</p>' + (D.accepting ? btn('Request This Day', 'data-open data-needday disabled') : '') + '</section>' +
+      '<section id="wp-days" class="wp-sec" data-view-name="dates"><h2>Pickup Window</h2><p class="wp-sub">The next ' + lead + ' days are too soon to bake. Choose a day from ' + say(iso(day(lead))) + ' on.' + (pickup ? ' Pickup is ' + esc(pickup.replace(/\.$/, '')) + '.' : '') + '</p><div class="wp-strip" role="group" aria-label="Choose a day">' + strip() + '</div><p class="wp-other"><label for="wp-date">Later Date</label><input type="date" id="wp-date" min="' + iso(day(lead)) + '"></p><p class="wp-chosen" role="status">No day chosen yet.</p>' + (D.accepting ? btn('Request This Day', 'data-open data-needday disabled') : '') + '</section>' +
 
-      (gal.length ? '<section id="wp-shelf" class="wp-sec"><div class="wp-head"><h2>' + (sampleGal ? 'Cake Ideas' : 'From the Kitchen') + '</h2><div class="wp-views" role="group" aria-label="View">' + btn('Shelf', 'data-view="shelf" aria-pressed="true"') + btn('List', 'data-view="list" aria-pressed="false"') + '</div></div>' +
+      (gal.length ? '<section id="wp-shelf" class="wp-sec" data-view-name="cakes"><div class="wp-head"><h2>' + (sampleGal ? 'Cake Ideas' : 'From the Kitchen') + '</h2><div class="wp-views" role="group" aria-label="View">' + btn('Shelf', 'data-view="shelf" aria-pressed="true"') + btn('List', 'data-view="list" aria-pressed="false"') + '</div></div>' +
         (sampleGal ? '<p class="wp-sub">Sample photos to spark ideas, not cakes made by ' + esc(name.replace(/\.$/, '')) + '.</p>' : '') +
         '<ul class="wp-cards" data-view="shelf">' + gal.map(function (g) { return '<li>' + photo(g) + '<div class="wp-card-t">' + (g.title ? '<h3>' + esc(g.title) + '</h3>' : '') + (g.line ? '<p>' + esc(g.line) + '</p>' : '') + (D.accepting ? btn('Ask About This', 'data-open data-like="' + esc(g.title || 'this cake') + '"') : '') + '</div></li>'; }).join('') + '</ul></section>' : '') +
 
-      (about.length ? '<section id="wp-baker" class="wp-panel wp-baker"><h2>From ' + esc(first || name) + '’s Kitchen</h2>' + (D.persona || D.aboutImg ? photo(D.persona ? sample('honey', '', '') : { url: D.aboutImg }, 'wp-baker-pic') : '') + '<div>' + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div></section>' : '') +
+      (about.length ? '<section id="wp-baker" class="wp-panel wp-baker" data-view-name="baker"><h2>From ' + esc(first || name) + '’s Kitchen</h2>' + (D.persona || D.aboutImg ? photo(D.persona ? sample('honey', '', '') : { url: D.aboutImg }, 'wp-baker-pic') : '') + '<div>' + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div></section>' : '') +
 
-      (revs.length ? '<section class="wp-sec"><h2>Notes Left on the Counter</h2><div class="wp-notes">' + revs.map(function (r) { return '<blockquote><p>' + esc(r.body) + '</p><footer>' + esc(r.name) + (r.cake ? '<span>' + esc(r.cake) + '</span>' : '') + '</footer></blockquote>'; }).join('') + '</div></section>' : '') +
 
-      (faq.length ? '<section id="wp-faq" class="wp-sec wp-faq"><h2>Good Questions</h2>' + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</section>' : '') +
+      (faq.length ? '<section id="wp-faq" class="wp-sec wp-faq" data-view-name="questions"><h2>Good Questions</h2>' + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</section>' : '') +
+      (D.accepting ? '<section class="wp-sec wp-request" data-view-name="request"><h2>Your Request</h2><iframe id="wp-page-form" title="Cake request form for ' + esc(name) + '"></iframe></section>' : '') +
       '</main>' +
-      '<footer class="wp-foot"><p class="wp-foot-name">' + esc(name) + '</p><dl class="wp-facts">' + row('Where', esc(D.place || D.area || '')) + row('When', esc(D.hours || '')) + row('Orders', 'At Least ' + lead + ' Days Ahead') + row('Delivery', D.delivery ? 'Quoted Separately' : '') + '</dl>' +
+      '<footer class="wp-foot"><p class="wp-foot-name">' + esc(name) + '</p><dl class="wp-facts">' + row('Where', esc(D.place || D.area || '')) + row('Pickup', esc(pickup)) + row('Orders', 'At Least ' + lead + ' Days Ahead') + row('Delivery', D.delivery ? 'Quoted Separately' : '') + '</dl>' +
       (links.length ? '<nav aria-label="Footer">' + links.join('') + '</nav>' : '') +
       '<p class="wp-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' +
       (D.brand ? '<p class="wp-fine"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>' +
@@ -122,16 +155,25 @@
   }
 
   build();
+  all('.wp-views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === state.view)); });
+  if ($('.wp-cards')) $('.wp-cards').dataset.view = state.view;
+  if (state.date) setDay(state.date);
+  if (history.scrollRestoration) history.scrollRestoration = 'manual';
+  show(new URL(location.href).searchParams.get('wp') || 'home');
+  addEventListener('popstate', function () { liked = ''; show(new URL(location.href).searchParams.get('wp') || 'home', true); });
+  addEventListener('message', function (e) { var p = $('#wp-page-form'); if (p && e.source === p.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) p.style.height = e.data.h + 'px'; });
   document.addEventListener('click', function (e) {
     var x;
-    if ((x = e.target.closest('[data-open]'))) open(x.dataset.like ? 'something like "' + x.dataset.like + '"' : '', x);
+    if ((x = e.target.closest('[data-wpv]'))) { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); liked = ''; go(x.dataset.wpv); return; }
+    if ((x = e.target.closest('[data-open]'))) { liked = x.dataset.like ? 'something like "' + x.dataset.like + '"' : ''; open(liked, x); }
     if (e.target.closest('[data-close]') || e.target.id === 'wp-drawer') $('#wp-drawer').close();
     if ((x = e.target.closest('[data-drop]'))) { state.flight.splice(+x.dataset.drop, 1); $('#wp-wells').innerHTML = flightTray(); $('.wp-msg').textContent = ''; }
     if ((x = e.target.closest('[data-day]'))) { $('#wp-date').value = ''; setDay(x.dataset.day); }
     if ((x = e.target.closest('[data-view]')) && x.tagName === 'BUTTON') {
       all('.wp-views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === x)); });
-      $('.wp-cards').dataset.view = x.dataset.view;
+      $('.wp-cards').dataset.view = state.view = x.dataset.view;
     }
+    keep();
   });
   document.addEventListener('submit', function (e) {
     if (e.target.id !== 'wp-pick') return;
@@ -139,8 +181,8 @@
     var c = e.target.querySelector('[name=wp-cake]:checked'), f = e.target.querySelector('[name=wp-fill]:checked'), pair = [c.value, f ? f.value : ''], msg = $('.wp-msg');
     if (state.flight.some(function (p) { return p[0] === pair[0] && p[1] === pair[1]; })) msg.textContent = 'That pairing is already on the board.';
     else if (state.flight.length > 2) msg.textContent = 'The board holds three. Remove one to add another.';
-    else { state.flight.push(pair); $('#wp-wells').innerHTML = flightTray(); msg.textContent = 'Added. ' + state.flight.length + ' of 3 on the board.'; }
+    else { state.flight.push(pair); keep(); $('#wp-wells').innerHTML = flightTray(); msg.textContent = 'Added. ' + state.flight.length + ' of 3 on the board.'; }
   });
-  document.addEventListener('change', function (e) { if (e.target.id === 'wp-date') setDay(e.target.value); });
+  document.addEventListener('change', function (e) { if (e.target.id === 'wp-date') { setDay(e.target.value); keep(); } });
   $('#wp-drawer').addEventListener('close', function () { if (last) last.focus(); });
 })();

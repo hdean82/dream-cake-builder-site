@@ -47,7 +47,7 @@
       name: 'Oat & Crumb', baker: 'Hannah Miller', ini: 'O&C', kicker: 'Small Batch Bakery',
       tagline: 'Honest Cakes, Baked From the Pantry Shelf',
       intro: 'Oat & Crumb bakes seasonal cakes with brown butter, good fruit and whole spices, in small batches for people who like to taste what is in them.',
-      about: 'I’m Hannah. I learned to bake from my grandmother’s card box, and most of my recipes still start there.\n\nI bake with what the season hands me, and I would rather make a few cakes well than many in a hurry.',
+      about: 'I’m Hannah. I learned to bake from my grandmother’s card box.\n\nNow I bake with the season: a few cakes, made well.',
       ann: 'Fig and Pear Season Is Here', area: 'Clover Street Kitchen', place: 'Clover Street Kitchen', hours: 'Pickup Thursday to Saturday, 9:00 AM to 2:00 PM',
       flav: [['Cake', ['Brown Butter', 'Honey Oat', 'Spiced Carrot', 'Dark Chocolate', 'Lemon Buttermilk']], ['Filling', ['Fig Preserves', 'Salted Caramel', 'Raspberry Jam', 'Lemon Curd', 'Vanilla Cream']]],
       reviews: [
@@ -56,7 +56,7 @@
         { name: 'June P.', cake: '40th Birthday', body: 'Not too sweet, very pretty, and gone before the coffee was.' }],
       faq: [
         ['How Far Ahead Should I Ask?', 'At least 7 days. Weekends in wedding season fill sooner.'],
-        ['Can I Taste First?', 'Build a tasting flight above and send it over. Hannah will tell you what can be tasted and when.'],
+        ['Can I Taste First?', 'Build a flight on the Flight page and send it over. Hannah will tell you what can be tasted and when.'],
         ['Do You Deliver?', 'Yes, nearby. Delivery is quoted separately.'],
         ['What About Allergies?', 'Write every allergy on your request, including for your guests, so it can be talked through before you book.'],
         ['When Is My Date Held?', 'Once you accept the quote and pay any deposit.']]
@@ -72,6 +72,8 @@
     D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });
     D.faq = p.faq.map(function (f) { return { q: f[0], a: f[1] }; });
     D.logo = ''; D.phone = ''; D.email = ''; D.social = []; D.diet = {}; D.minDays = 0; D.full = []; D.brand = true; D.policies = ''; D.persona = true; D.accepting = true; D.delivery = true;
+    /* Oat & Crumb hands cakes over Thursday to Saturday only, so the other days are closed. */
+    if (look === 'pantry') { D.closed = []; for (var i = 0; i < 180; i++) { var d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() < 4) D.closed.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); } }
     D.links = [['Ordering', '#faq'], ['Allergies', '#faq'], ['Delivery', '#faq']];
     D.reqUrl += '&stock=1';
     document.title = p.name + ' · Custom Cakes';

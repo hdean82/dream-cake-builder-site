@@ -1,4 +1,4 @@
-/* Confetti Pop look (Template 2), released Dec 26. The behaviour is her approved page's own.
+/* Confetti Pop look (Template 2), PREVIEW ONLY until the owner approves it. The behaviour is her approved page's own.
    No prices, no frosting or covering question, no made-up reviews. */
 (function () {
   'use strict';

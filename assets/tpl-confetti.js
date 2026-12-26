@@ -1,4 +1,4 @@
-/* Confetti Pop: an artist website design (released Dec 26). site.html loads this for shops that pick it.
+/* Confetti Pop: the third artist website design, PREVIEW ONLY. site.html loads this for the Test Client and nowhere else.
    It takes the whole page over, so none of the website's or Atelier's styles or buttons come through. */
 window.DCBConfetti=async D=>{
  let gal=(D.stock?[]:D.gallery||[]).slice(0,6);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.logo,D.hero,D.aboutImg,...gal.map(g=>g.thumb||g.path)].filter(Boolean),urls={};

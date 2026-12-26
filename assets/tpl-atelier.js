@@ -1,4 +1,4 @@
-/* Atelier look: a second artist website design, PREVIEW ONLY. site.html loads this for the Test Client with ?look=atelier and nowhere else.
+/* Atelier look (Split Atelier, approved Dec 26). site.html loads it for bakers who pick it; ?look= and &stock=1 previews are the Test Client only.
    It takes the whole page over, so none of the website's usual styles or buttons come through. */
 window.DCBAtelier=async D=>{
  let gal=(D.stock?[]:D.gallery||[]).slice(0,6);if(D.stock)D.hero='';const paths=[D.logo,D.hero,...gal.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
