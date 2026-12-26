@@ -12,4 +12,4 @@ Every edition: one header row with a dropdown menu (inline from 960px), no secon
 | deck | C, Card Deck | Recipe cards on deep clay, Bitter | One card at a time, month calendar, one send button on the card |
 
 The first three layout studies were rejected as too similar and plain.
-After she picks one: make it the Pantry and delete the other two.
+Owner, Dec 26: C (Card Deck) is the flagship and the default. A and B stay as Pro editions the baker can pick. Customers never switch.

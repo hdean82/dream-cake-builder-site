@@ -1,9 +1,9 @@
-/* Warm Pantry editions (preview only): &wv=ledger (A), scroll (B), deck (C).
+/* Warm Pantry editions (preview only): deck (C, the flagship and default), &wv=scroll (B), &wv=ledger (A).
    Each draws its own page from the shared data, picks and request address that look.js hands over. */
 window.WPLayout = function (A) {
   'use strict';
   var q = new URL(location.href).searchParams.get('wv');
-  var ed = { ledger: 'a', scroll: 'b', rail: 'b', deck: 'c' }[q] || 'a';
+  var ed = { ledger: 'a', scroll: 'b', rail: 'b', deck: 'c' }[q] || 'c';
   var D = A.D, S = A.state, esc = A.esc, iso = A.iso, day = A.day, say = A.say, lead = A.lead;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -153,9 +153,17 @@ window.WPLayout = function (A) {
     all('[data-ledger]').forEach(function (e) { e.innerHTML = ledgerCards(); });
     all('[data-cake]').forEach(function (b) { var on = b.dataset.cake === S.ideaName; b.setAttribute('aria-pressed', String(on)); $('u', b).textContent = on ? 'Chosen' : 'Choose'; });
     var list = $('.edb-cakes');
-    if (list) { list.dataset.shape = S.view; list.innerHTML = cakeTiles(); all('[data-shape]', $('.edb-toggle')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === S.view)); }); }
+    if (list) { list.dataset.shape = S.view; list.innerHTML = cakeTiles(); all('[data-shape]', $('.edb-toggle')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === S.view)); }); peek(list); }
     all('[data-ready]').forEach(function (e) { var p = picked(), got = STEPS.filter(function (s) { return p[s[0]]; }).map(function (s) { return p[s[0]]; }); e.textContent = got.length ? got.join(' · ') : 'Choose a cake, flavors or a day above, or just tell us about it.'; });
     bring();
+  }
+  /* On the shelf, a cake that is only partly in view shows its photo alone, so the edge never cuts through words. */
+  var watch;
+  function peek(list) {
+    if (watch) watch.disconnect();
+    if (list.dataset.shape !== 'shelf' || !window.IntersectionObserver) return;
+    watch = new IntersectionObserver(function (seen) { seen.forEach(function (s) { if (s.rootBounds && s.rootBounds.width) s.target.classList.toggle('is-peek', s.intersectionRatio < 0.95); }); }, { root: list, threshold: [0, 0.95] });
+    all('li', list).forEach(function (li) { watch.observe(li); });
   }
   function menu(open) { var b = $('.ed-menu'); b.setAttribute('aria-expanded', String(open)); $('#ed-nav').classList.toggle('is-open', open); }
   /* In the Editorial Scroll everything but the request is one page, so those menu items scroll to their part. */
