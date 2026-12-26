@@ -537,3 +537,4 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-annbar{margin:0;padding:10px 16px;text-align:center;background:var(--sa-accent);color:#fff;font-size:15px}
 
 .sa-sample-tag{z-index:3}
+.sa-theme-wrap[hidden]{display:none!important}

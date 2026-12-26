@@ -2,7 +2,10 @@
 (function () {
   'use strict';
   var SVG_NS = 'http://www.w3.org/2000/svg', SCALE = 22, TIER_H = 88, BASE_Y = 316, CENTER_X = 180;
-  var DEFAULT_THEME_KEY = 'violet', DEFAULT_THEME_HEX = '#6d4bb5';
+  /* the baker picks the color in settings (violet until they do); the Theme button is for previews only */
+  var PICKED = /^#[0-9a-f]{6}$/i.test((window.DCB_ATELIER || {}).color || '') ? window.DCB_ATELIER.color : '#6d4bb5';
+  var KEYS = { '#6d4bb5': 'violet', '#6b442a': 'espresso', '#ad4569': 'peony', '#3b6958': 'sage', '#38407d': 'berry' };
+  var DEFAULT_THEME_KEY = KEYS[PICKED.toLowerCase()] || 'custom', DEFAULT_THEME_HEX = PICKED;
 
   var TIERS = {
     1: { count: 1, label: '1 Tier', word: 'One-Tier', diameters: [6], dimsText: '6"', heightIn: 4, servings: '12–16 Guests', baseLow: 115, baseHigh: 140 },
@@ -364,6 +367,7 @@ function byId(id) { return document.getElementById(id); }
   el.cakeSvg = $('#sa-cake-svg'); el.mobileSvg = $('#sa-mobile-svg');
   el.themePresets = all('.sa-theme-preset'); el.themeColorInput = $('#sa-theme-custom'); el.themeHexText = $('#sa-theme-hex');
   applyTheme(DEFAULT_THEME_HEX, DEFAULT_THEME_KEY, false);
+  if (!(window.DCB_ATELIER || {}).picker) $('.sa-theme-wrap').hidden = true;
   var pop = $('#sa-theme-popover'), menu = $('#sa-mobile-menu'), trig = $('#sa-theme-trigger'), burger = $('#sa-nav-toggle');
   document.addEventListener('click', function (e) {
     var c = function (s) { return e.target.closest(s); }, x;
