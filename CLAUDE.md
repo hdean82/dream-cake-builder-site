@@ -59,6 +59,7 @@ KEEP THIS FILE UNDER 40 KB. Every chat loads it, so every extra line costs usage
 ## Where Things Live
 - Old handoffs and feature details, newest first: tools/notes/history.md. Test tools: tools/sim/README.md.
 - Supabase project: gcorvodfcxhumesttwvj. Edge function sources: tools/edge-functions/. Deploy with a one-line index.ts importing from raw.githubusercontent at a commit hash, verify_jwt false.
+- Customer copy Reply-To (shop-request-copy): Orders settings email, else the shop's email, else NO Reply-To header (never blank), so a reply reaches hello@. Test Client has neither. Pickup times are 1-hour start times: a 9 to 2 window ends at 1:00 PM.
 - Pickup address privacy (Dec 14, owner approved): the public wrappers `shop_form_info2` and `shop_form_info` blank `form.pickup` whenever `form.pickupLater` is true, so a shop that shares its address only after payment never has it in public form data. The order form already shows "Shared once your order is paid." in that case. Keep this if either wrapper is rewritten.
 - Email: Resend, from "Dream Cake Builder <hello@dreamcakebuilder.com>". Branded helpers (The First Day look) in tools/edge-functions/_shared/dcb.ts, the one copy; functions import ../_shared/dcb.ts, never copy it.
   - Why www: the bare domain 301-redirects, and email apps drop images that redirect. Always use https://www.dreamcakebuilder.com/assets/dcb-logo-transparent-609.png.
