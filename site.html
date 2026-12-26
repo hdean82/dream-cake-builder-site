@@ -1003,13 +1003,18 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
    phone:C.atlPhone===true&&!hide('contact')?phone:'',email:mailOk&&!hide('contact')?email:'',social:SOC.map(([k,l])=>[l,C.social[k]]),ann:ann?ann.t:'',brand:!(F&&F.brand===false),policies:pols.length?href({v:'policies'}):'',diet:C.atlDiet===true&&C.diet&&typeof C.diet==='object'?C.diet:{},minDays:+form.minDays||0,full:[...fullDates],hero:heroImg,tagline:C.tagline,intro:C.intro,about,area:C.area,serv,flav,reviews:revs,faq:hide('faq')?[]:C.faq||[],
    gallery:lib?G.items||[]:items,delivery:((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery'))});
   // Design previews show a made-up sample bakery (assets/personas.js): the Test Client with &stock=1 only, never a real baker's page.
-  const staged=async(look,D)=>{if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&await load('script','/assets/personas.js?v=1')&&window.DCBPersona)window.DCBPersona(look,D);return D};
+  const staged=async(look,D)=>{if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&await load('script','/assets/personas.js?v=2')&&window.DCBPersona)window.DCBPersona(look,D);return D};
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   const cfTry=mine&&QP.get('look')==='confetti';
   if(plain&&(cfTry||C.design==='confetti'&&!(mine&&QP.get('look')))){
    if(await load('script','/assets/tpl-confetti.js?v=5')&&window.DCBConfetti){hit();
     await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',stock:mine&&QP.get('stock')==='1',picker:cfTry,palette:C.cfColor||'',aboutImg})));return}}
+  // Warm Pantry, PREVIEW ONLY until the owner approves it: the Test Client with ?look=pantry. No other shop can reach it.
+  if(plain&&mine&&QP.get('look')==='pantry'){
+   if(await load('script','/assets/tpl-pantry.js?v=1')&&window.DCBPantry){hit();
+    const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
+    await window.DCBPantry(await staged('pantry',Object.assign(await inter(),{reqUrl:reqUrl+'&look=pantry',stock:QP.get('stock')==='1',closed,phone:'',diet:{},aboutImg})));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){

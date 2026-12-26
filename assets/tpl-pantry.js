@@ -1,0 +1,16 @@
+/* Warm Pantry: an artist website design (Template 3), PREVIEW ONLY until the owner approves it (site.html: Test Client with ?look=pantry).
+   It takes the whole page over, so none of the other designs' styles or buttons come through. Every class starts with wp-. */
+window.DCBPantry=async D=>{
+ let gal=(D.stock?[]:D.gallery||[]).slice(0,6);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.logo,D.hero,D.aboutImg,...gal.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
+ if(paths.length){try{const r=await fetch(D.sb+'/storage/v1/object/sign/shop-files',{method:'POST',headers:D.headers,body:JSON.stringify({expiresIn:86400,paths})});(r.ok?await r.json():[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=D.sb+'/storage/v1'+x.signedURL})}catch(e){}}
+ D.logo=urls[D.logo]||'';
+ gal=gal.map(g=>({title:g.title,url:urls[g.thumb||g.path],line:g.cat||g.event||''})).filter(g=>g.url);
+ window.DCB_PANTRY=Object.assign({},D,{gallery:gal,hero:urls[D.hero]||'',aboutImg:urls[D.aboutImg]||''});
+ document.querySelectorAll('style,link[rel=stylesheet]').forEach(x=>x.remove());
+ document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
+ document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:wght@400;600&display=swap">');
+ const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
+ await add('link',{rel:'stylesheet',href:'/assets/pantry/look.css?v=1'});
+ document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
+ await add('script',{src:'/assets/pantry/look.js?v=1'});
+};

@@ -42,6 +42,25 @@
         ['What About Allergies?', 'Tell us about every allergy on your request, including for your guests.'],
         ['What Happens After I Send My Request?', 'You will get questions or a quote back. Your date is held once you accept and pay any deposit.']]
     }
+    ,
+    pantry: {
+      name: 'Oat & Crumb', baker: 'Hannah Miller', ini: 'O&C', kicker: 'Small Batch Bakery',
+      tagline: 'Honest Cakes, Baked From the Pantry Shelf',
+      intro: 'Oat & Crumb bakes seasonal cakes with brown butter, good fruit and whole spices, in small batches for people who like to taste what is in them.',
+      about: 'I’m Hannah. I learned to bake from my grandmother’s card box, and most of my recipes still start there.\n\nI bake with what the season hands me, and I would rather make a few cakes well than many in a hurry.',
+      ann: 'Fig and Pear Season Is Here', area: 'Clover Street Kitchen', place: 'Clover Street Kitchen', hours: 'Pickup Thursday to Saturday, 9:00 AM to 2:00 PM',
+      flav: [['Cake', ['Brown Butter', 'Honey Oat', 'Spiced Carrot', 'Dark Chocolate', 'Lemon Buttermilk']], ['Filling', ['Fig Preserves', 'Salted Caramel', 'Raspberry Jam', 'Lemon Curd', 'Vanilla Cream']]],
+      reviews: [
+        { name: 'Nora B.', cake: 'Harvest Supper', body: 'It tasted like someone’s best family recipe. We scraped the board.' },
+        { name: 'Theo and Sam', cake: 'Small Wedding', body: 'Hannah helped us narrow it to two flavors, then made both of them sing.' },
+        { name: 'June P.', cake: '40th Birthday', body: 'Not too sweet, very pretty, and gone before the coffee was.' }],
+      faq: [
+        ['How Far Ahead Should I Ask?', 'At least 7 days. Weekends in wedding season fill sooner.'],
+        ['Can I Taste First?', 'Build a tasting flight above and send it over. Hannah will tell you what can be tasted and when.'],
+        ['Do You Deliver?', 'Yes, nearby. Delivery is quoted separately.'],
+        ['What About Allergies?', 'Write every allergy on your request, including for your guests, so it can be talked through before you book.'],
+        ['When Is My Date Held?', 'Once you accept the quote and pay any deposit.']]
+    }
   };
   window.DCB_PERSONAS = P;
   /* The website: swaps the Test Client's own words for the sample bakery's. Settings such as delivery and accepting stay. */

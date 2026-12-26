@@ -1,0 +1,14 @@
+/* Warm Pantry look for the order form (opened from a Warm Pantry website). Every rule starts with html.wp-look so the usual form never changes. */
+html.wp-look.wp-look{--i:#2B211C!important;--m:#665950!important;--l:#D8CDBE!important;--sf:#F2ECE3!important;--serif:'Newsreader',Georgia,serif!important;--sans:'Source Sans 3',system-ui,sans-serif!important;--mono:'Source Sans 3',system-ui,sans-serif!important;--rose:#B85D43!important;--rose-ink:#8F432E!important;--rose-soft:#F2ECE3!important;--ink:var(--i)!important;--muted:var(--m)!important;--line:var(--l)!important;--lk-accent:#B85D43!important;--lk-on:#fff!important;--lk-ink:var(--i)!important;--lk-bg:#FAF7F2!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:#B85D43!important;--mu:var(--m)!important;--fr:0px!important}
+html.wp-look.wp-look:not(.embed) body{background:#FAF7F2!important;color:var(--i);font-family:var(--sans)!important}
+html.wp-look.wp-look body::before,html.wp-look.wp-look body::after{display:none!important}
+html.wp-look.wp-look .req-card{background:#FAF7F2!important;background-image:none!important;font-family:var(--sans)!important;color:var(--i);border-radius:0!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
+html.wp-look.wp-look.embed .req-card{border:0!important;padding:14px 16px 28px!important}
+html.wp-look.wp-look .req-card :is(h1,h2,.rfhead b,.done .big,.sh){font-family:var(--serif)!important;font-weight:500!important;color:var(--i)!important;text-transform:none;letter-spacing:0;background:none}
+html.wp-look.wp-look .req-card :is(input,select,textarea,button,label,.lbl,p){font-family:var(--sans)!important}
+html.wp-look.wp-look .req-card :is(input,select,textarea,button,.btn,.rvs,.bfo,.pick){border-radius:0!important}
+html.wp-look.wp-look .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){border:1px solid #BFB2A1!important;background:#fff!important;min-height:48px;box-sizing:border-box;max-width:100%;min-width:0}
+html.wp-look.wp-look .req-card :is(input,select,textarea):focus{outline:2px solid #B85D43!important;outline-offset:1px}
+html.wp-look.wp-look .req-card .btn{font:600 16px/1.3 var(--sans)!important;min-height:48px;background:linear-gradient(var(--i),var(--i)) left bottom/100% 3px no-repeat transparent!important;border:1px solid var(--i)!important;color:var(--i)!important;box-shadow:none!important}
+html.wp-look.wp-look .req-card .btn:hover{background-size:100% 100%!important;color:#FAF7F2!important}
+html.wp-look.wp-look .req-card .btn.primary{background-image:linear-gradient(#B85D43,#B85D43)!important;border-color:#8F432E!important}
