@@ -62,6 +62,14 @@ async function shopPreview(slug, kind) {
     return { title: `Order ${cakes ? 'a cake' : w} from ${name}`, desc, img };
   } catch { return null; }
 }
+// Design previews (Test Client with &stock=1) get the sample bakery's link card too, so a shared preview never shows the test account.
+const STAGED = { atelier: ['Maison Vellum', 'atelier/stock/hero-cake.webp'], pantry: ['Oat & Crumb', 'pantry/stock/figs.webp'], confetti: ['Sprinkle & Co.', ''] };
+function stagedCard(slug, url) {
+  const look = url.searchParams.get('look');
+  if (slug !== 'dcb-test-client' || url.searchParams.get('stock') !== '1' || !Object.hasOwn(STAGED, String(look))) return null;
+  const [name, pic] = STAGED[look];
+  return { title: `${name} · Custom Cakes`, desc: `Design preview. ${name} is a sample bakery.`, img: `${url.origin}/assets/${pic || 'dcb-logo-transparent-609.png'}` };
+}
 // An artist renamed their link: send the old one (printed cards, QR codes, Instagram bios) to the new name.
 async function movedTo(slug, url) {
   try {
@@ -390,9 +398,10 @@ export async function onRequest({ request, next, env }) {
   if (/^\/site(\.html)?\/?$/i.test(path) && request.method === 'GET') {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(slug)) {
-      const [res, p] = await Promise.all([next(), shopPreview(slug, 'site')]);
+      const staged = stagedCard(slug, url);
+      const [res, p] = await Promise.all([next(), staged || shopPreview(slug, 'site')]);
       if (!p) { const m = await movedTo(slug, url); if (m) return m; }
-      if (p) p.img = `${url.origin}/share-img?shop=${slug}`;
+      if (p && !staged) p.img = `${url.origin}/share-img?shop=${slug}`;
       return withPreview(res, p, url.href);
     }
   }
@@ -414,7 +423,7 @@ export async function onRequest({ request, next, env }) {
   if (pv && request.method === 'GET') {
     const slug = (url.searchParams.get('shop') || '').trim().toLowerCase();
     if (/^[a-z0-9-]{2,60}$/.test(slug)) {
-      const [res, p] = await Promise.all([next(), shopPreview(slug, pv[1].toLowerCase())]);
+      const [res, p] = await Promise.all([next(), stagedCard(slug, url) || shopPreview(slug, pv[1].toLowerCase())]);
       if (!p) { const m = await movedTo(slug, url); if (m) return m; }
       return withPreview(res, p, url.href);
     }
