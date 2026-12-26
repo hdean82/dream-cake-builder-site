@@ -198,3 +198,8 @@ body.wp-body:has(#wp-drawer[open]){overflow:hidden}
  .wp-opts label,.wp-board-foot,.wp-pickbar{scroll-margin-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
  #wp-flight{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Her iPhone, Dec 26: the baker line stays on one line, and the three pairing cards line up. */
+.wp-picks button{justify-content:flex-start;padding:12px 8px;font-size:17px;text-wrap:balance}
+@media(max-width:420px){.wp-mast{column-gap:9px}.wp-logo,.wp-crest{width:48px;height:48px}.wp-name{font-size:24px}.wp-by{font-size:15px;white-space:nowrap}}
+@media(max-width:359px){.wp-mast{column-gap:7px}.wp-logo,.wp-crest{width:40px;height:40px}.wp-name{font-size:21px}.wp-by{white-space:normal}.wp-picks{gap:6px}.wp-picks button{padding:10px 5px;font-size:16px}}
