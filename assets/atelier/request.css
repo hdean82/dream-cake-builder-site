@@ -1,5 +1,5 @@
 /* Atelier look for the order form (opened from an Atelier website). Every rule starts with html.atl so the usual form never changes. */
-html.atl.atl{--a:#6B442A;--i:#1c1b1f!important;--m:#57535d!important;--l:#e4e2ea!important;--sf:#f9f8fa!important;--serif:'Fraunces',Georgia,serif!important;--sans:'DM Sans',system-ui,sans-serif!important;--mono:'JetBrains Mono',ui-monospace,monospace!important;
+html.atl.atl{--a:#6d4bb5;--i:#1c1b1f!important;--m:#57535d!important;--l:#e4e2ea!important;--sf:#f9f8fa!important;--serif:'Fraunces',Georgia,serif!important;--sans:'DM Sans',system-ui,sans-serif!important;--mono:'JetBrains Mono',ui-monospace,monospace!important;
 --rose:var(--a)!important;--rose-ink:var(--a)!important;--rose-soft:color-mix(in srgb,var(--a) 9%,#fff)!important;--ink:var(--i)!important;--muted:var(--m)!important;--line:var(--l)!important;--lk-accent:var(--a)!important;--lk-on:#fff!important;--lk-ink:var(--i)!important;--lk-bg:#fff!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:var(--a)!important;--mu:var(--m)!important;--fr:8px!important}
 html.atl.atl body{background:#fff!important;background-image:none!important;color:var(--i);font-family:var(--sans)!important}
 html.atl.atl body::before,html.atl.atl body::after{display:none!important}

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var SVG_NS = 'http://www.w3.org/2000/svg', SCALE = 22, TIER_H = 88, BASE_Y = 316, CENTER_X = 180;
-  var DEFAULT_THEME_KEY = 'espresso', DEFAULT_THEME_HEX = '#6B442A';
+  var DEFAULT_THEME_KEY = 'violet', DEFAULT_THEME_HEX = '#6d4bb5';
 
   var TIERS = {
     1: { count: 1, label: '1 Tier', word: 'One-Tier', diameters: [6], dimsText: '6"', heightIn: 4, servings: '12–16 Guests', baseLow: 115, baseHigh: 140 },
