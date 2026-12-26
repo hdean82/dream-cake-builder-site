@@ -59,7 +59,7 @@ window.WPLayout = function (A) {
   /* A: a list of open days. B: a swipe row of day tickets. C: a month calendar. */
   var DATES = {
     a: function () { return '<div class="ed-daylist">' + openDays(9).map(function (v) { return '<button type="button" data-day="' + v + '" aria-pressed="' + (S.date === v) + '"><b>' + part(v, { weekday: 'long' }) + '</b><span>' + part(v, { month: 'short', day: 'numeric' }) + (isFull(v) ? ' · Waitlist' : '') + '</span></button>'; }).join('') + '</div>'; },
-    b: function () { return '<div class="ed-row" data-keepscroll>' + openDays(14).map(function (v) { return '<button type="button" data-day="' + v + '" aria-pressed="' + (S.date === v) + '"><span>' + part(v, { weekday: 'short' }) + '</span><b>' + day0(v) + '</b><span>' + (isFull(v) ? 'Full' : part(v, { month: 'short' })) + '</span></button>'; }).join('') + '</div>'; },
+    b: function () { return '<div class="ed-row">' + openDays(12).map(function (v) { return '<button type="button" data-day="' + v + '" aria-pressed="' + (S.date === v) + '"><span>' + part(v, { weekday: 'short' }) + '</span><b>' + day0(v) + '</b><span>' + (isFull(v) ? 'Full' : part(v, { month: 'short' })) + '</span></button>'; }).join('') + '</div>'; },
     c: function () {
       var m = month || new Date((S.date || openDays(1)[0]) + 'T12:00'); month = new Date(m.getFullYear(), m.getMonth(), 1, 12);
       var y = month.getFullYear(), mm = month.getMonth(), out = '', min = iso(day(lead)), now = day(0);
@@ -87,11 +87,11 @@ window.WPLayout = function (A) {
   function ledgerCards() {
     var p = picked();
     return STEPS.map(function (s, i) {
-      var on = !!p[s[0]], face = '';
-      if (s[0] === 'cakes') { var g = cakes.filter(function (c) { return c.title === S.ideaName; })[0] || cakes[0]; face = '<span class="eda-face"><img src="' + esc(g.url) + '" alt="">' + (g.sample ? '<em>Sample</em>' : '') + '</span>'; }
+      var on = !!p[s[0]], face = '', note = '';
+      if (s[0] === 'cakes') { var g = cakes.filter(function (c) { return c.title === S.ideaName; })[0] || cakes[0]; face = '<span class="eda-face"><img src="' + esc(g.url) + '" alt=""></span>'; if (g.sample) note = '<em>Sample Photo</em>'; }
       else if (s[0] === 'flight') face = '<span class="eda-face eda-jars">' + [0, 1, 2].map(function (n) { var f = S.flight[n]; return '<i style="background:' + (f ? A.color(f[0]) : 'transparent') + '"></i>'; }).join('') + '</span>';
       else face = '<span class="eda-face eda-date"><b>' + (S.date ? day0(S.date) : '?') + '</b><small>' + (S.date ? part(S.date, { month: 'short' }) : 'Day') + '</small></span>';
-      return go(s[0], face + '<small>Step ' + (i + 1) + '</small><b>' + s[1] + '</b><span>' + (on ? esc(p[s[0]]) : 'Not chosen yet') + '</span>', 'eda-card' + (on ? ' is-done' : ''));
+      return go(s[0], face + '<span class="eda-words"><small>Step ' + (i + 1) + '</small><b>' + s[1] + '</b><span>' + (on ? esc(p[s[0]]) : 'Not chosen yet') + '</span>' + note + '</span>', 'eda-card' + (on ? ' is-done' : ''));
     }).join('') + (D.accepting ? go('request', '<b>Send Your Request</b><span>' + count() + ' of ' + STEPS.length + ' steps ready</span>', 'eda-send') : closedNote);
   }
   function pageA() {
@@ -148,7 +148,7 @@ window.WPLayout = function (A) {
 
   function paint() {
     all('[data-mine]').forEach(function (e) { e.innerHTML = chosenList(); });
-    all('[data-dates]').forEach(function (e) { var row = $('.ed-row', e), x = row ? row.scrollLeft : 0; e.innerHTML = DATES[ed](); if (x) $('.ed-row', e).scrollLeft = x; });
+    all('[data-dates]').forEach(function (e) { e.innerHTML = DATES[ed](); });
     all('[data-daynote]').forEach(function (e) { e.innerHTML = dayNote(); });
     all('[data-ledger]').forEach(function (e) { e.innerHTML = ledgerCards(); });
     all('[data-cake]').forEach(function (b) { var on = b.dataset.cake === S.ideaName; b.setAttribute('aria-pressed', String(on)); $('u', b).textContent = on ? 'Chosen' : 'Choose'; });
