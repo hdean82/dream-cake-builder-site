@@ -800,7 +800,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   // Design previews (Test Client with &stock=1 only): the form wears the sample bakery's name and words too.
   const STG=/(^|&)stock=1(&|$)/.test(location.search.slice(1))&&slug==='dcb-test-client'&&/\b(sa-look|cp-look|wp-look)\b/.test(document.documentElement.className);
   if(info&&STG){const look=document.documentElement.classList.contains('sa-look')?'atelier':document.documentElement.classList.contains('wp-look')?'pantry':'confetti';
-    await new Promise(ok=>{const s=document.createElement('script');s.src='/assets/personas.js?v=3';s.onload=ok;s.onerror=ok;document.head.append(s)});
+    await new Promise(ok=>{const s=document.createElement('script');s.src='/assets/personas.js?v=4';s.onload=ok;s.onerror=ok;document.head.append(s)});
     const P=(window.DCB_PERSONAS||{})[look];
     if(P){const o=info.form||{};info.business=P.name;info.showcase=[];info.gallery_url='https://www.dreamcakebuilder.com/site?shop=dcb-test-client&look='+look+'&stock=1#'+(look==='atelier'?'sa-gallery':look==='pantry'?'wp-shelf':'gallery');
       info.form={v:o.v,f:o.f,steps:o.steps,servHelp:o.servHelp,minDays:7,estimate:false,tierPrices:false,header:o.header,align:'left'};

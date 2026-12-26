@@ -50,6 +50,10 @@
       about: 'I’m Hannah. I learned to bake from my grandmother’s card box.\n\nNow I bake with the season: a few cakes, made well.',
       ann: 'Fig and Pear Season Is Here', area: 'Clover Street Kitchen', place: 'Clover Street Kitchen', hours: 'Pickup Thursday to Saturday, 9:00 AM to 2:00 PM',
       flav: [['Cake', ['Brown Butter', 'Honey Oat', 'Spiced Carrot', 'Dark Chocolate', 'Lemon Buttermilk']], ['Filling', ['Fig Preserves', 'Salted Caramel', 'Raspberry Jam', 'Lemon Curd', 'Vanilla Cream']]],
+      pairs: [
+        { name: 'Brown Butter and Fig', cake: 'Brown Butter', fill: 'Fig Preserves', pic: 'figs', fit: '4"+6", about 20 servings', note: 'Toasty and jammy, for a long dinner in early fall.' },
+        { name: 'Spiced Pear Caramel', cake: 'Spiced Carrot', fill: 'Salted Caramel', pic: 'pears', fit: '8", about 20 servings', note: 'Warm spice and a little salt, with pears on top.' },
+        { name: 'Honey Chamomile', cake: 'Honey Oat', fill: 'Vanilla Cream', pic: 'honey', fit: '6", about 12 servings', note: 'Soft and gently sweet, for a small table.' }],
       reviews: [
         { name: 'Nora B.', cake: 'Harvest Supper', body: 'It tasted like someone’s best family recipe. We scraped the board.' },
         { name: 'Theo and Sam', cake: 'Small Wedding', body: 'Hannah helped us narrow it to two flavors, then made both of them sing.' },
@@ -68,7 +72,7 @@
     var p = P[look]; if (!p) return D;
     var keys = ['name', 'baker', 'ini', 'kicker', 'tagline', 'intro', 'about', 'ann', 'area', 'place', 'hours', 'titles'];
     keys.forEach(function (k) { D[k] = p[k]; });
-    D.flav = p.flav.map(function (g) { return { t: g[0], u: 'tier', items: g[1], p: {} }; });
+    D.pairs = p.pairs || []; D.kicker = p.kicker; D.ini = p.ini; D.flav = p.flav.map(function (g) { return { t: g[0], u: 'tier', items: g[1], p: {} }; });
     D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });
     D.faq = p.faq.map(function (f) { return { q: f[0], a: f[1] }; });
     D.logo = ''; D.phone = ''; D.email = ''; D.social = []; D.diet = {}; D.minDays = 0; D.full = []; D.brand = true; D.policies = ''; D.persona = true; D.accepting = true; D.delivery = true;
