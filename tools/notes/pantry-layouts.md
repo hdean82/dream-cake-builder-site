@@ -13,3 +13,5 @@ Every edition: one header row with a dropdown menu (inline from 960px), no secon
 
 The first three layout studies were rejected as too similar and plain.
 Owner, Dec 26: C (Card Deck) is the flagship and the default. A and B stay as Pro editions the baker can pick. Customers never switch.
+
+Released Dec 26 to Pro: the baker picks Card Deck or Step Tiles. Editorial Scroll is held.

@@ -1,10 +1,12 @@
-/* Warm Pantry editions (preview only): deck (C, the flagship and default), &wv=scroll (B), &wv=ledger (A).
+/* Warm Pantry editions: deck (C, the flagship and default), ledger (A, "Step Tiles"), and scroll (B, held: Test Client preview only).
    Each draws its own page from the shared data, picks and request address that look.js hands over. */
 window.WPLayout = function (A) {
   'use strict';
-  var q = new URL(location.href).searchParams.get('wv');
-  var ed = { ledger: 'a', scroll: 'b', rail: 'b', deck: 'c' }[q] || 'c';
-  var D = A.D, S = A.state, esc = A.esc, iso = A.iso, day = A.day, say = A.say, lead = A.lead;
+  var D = A.D;
+  /* A baker's site shows the edition they saved. ?wv= works on the Test Client preview only, so the held Editorial Scroll can't be reached anywhere else. */
+  var q = D.preview ? new URL(location.href).searchParams.get('wv') : '';
+  var ed = { ledger: 'a', scroll: 'b', rail: 'b', deck: 'c' }[q || D.edition] || 'c';
+  var S = A.state, esc = A.esc, iso = A.iso, day = A.day, say = A.say, lead = A.lead;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var shortName = String(D.name).replace(/\.$/, ''), first = String(D.baker || '').split(' ')[0];
@@ -138,7 +140,7 @@ window.WPLayout = function (A) {
       flight: function () { return radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '<div data-mine></div>'; },
       dates: function () { return '<div data-dates></div><div data-daynote></div>'; }
     };
-    return card('home', esc(D.kicker || 'Small Batch'), esc(D.tagline), img(A.hero) + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + closedNote, order[1] ? go(order[1], D.accepting ? 'Start My Order' : 'Look Through the Cards', 'ed-btn ed-main') : '') +
+    return card('home', esc(D.kicker || 'Welcome'), esc(D.tagline), img(A.hero) + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + closedNote, order[1] ? go(order[1], D.accepting ? 'Start My Order' : 'Look Through the Cards', 'ed-btn ed-main') : '') +
       STEPS.map(function (s) { return card(s[0], s[1], s[2], body[s[0]](), turns(s[0])); }).join('') +
       (D.accepting ? card('request', 'Send', 'Your Request', requestBody(), '') : '') +
       (about.length ? card('baker', 'The Baker', 'From ' + esc(first || D.name) + '’s Kitchen', bakerBody(), go('home', 'Back to the First Card', 'edc-back')) : '') +
