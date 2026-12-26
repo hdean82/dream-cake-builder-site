@@ -4,6 +4,8 @@ html.wp-look.wp-look:not(.embed) body{background:#FAF7F2!important;color:var(--i
 html.wp-look.wp-look body::before,html.wp-look.wp-look body::after{display:none!important}
 html.wp-look.wp-look .req-card{background:#FAF7F2!important;background-image:none!important;font-family:var(--sans)!important;color:var(--i);border-radius:0!important;box-shadow:none!important;font-variant-numeric:tabular-nums}
 html.wp-look.wp-look.embed .req-card{border:0!important;padding:14px 16px 28px!important}
+/* Inside a Warm Pantry website the footer already carries the credit line. */
+html.wp-look.wp-look.embed .brandline{display:none!important}
 html.wp-look.wp-look .req-card :is(h1,h2,.rfhead b,.done .big,.sh){font-family:var(--serif)!important;font-weight:500!important;color:var(--i)!important;text-transform:none;letter-spacing:0;background:none}
 html.wp-look.wp-look .req-card :is(input,select,textarea,button,label,.lbl,p){font-family:var(--sans)!important}
 html.wp-look.wp-look .req-card :is(input,select,textarea,button,.btn,.rvs,.bfo,.pick){border-radius:0!important}

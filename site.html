@@ -1011,7 +1011,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
     await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',stock:QP.get('stock')==='1',picker:QP.get('look')==='confetti',palette:C.cfColor||'',aboutImg})));return}}
   // Warm Pantry, PREVIEW ONLY until the owner approves it: the Test Client with ?look=pantry. No other shop can reach it.
   if(plain&&mine&&QP.get('look')==='pantry'){
-   if(await load('script','/assets/tpl-pantry.js?v=4')&&window.DCBPantry){hit();
+   if(await load('script','/assets/tpl-pantry.js?v=5')&&window.DCBPantry){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBPantry(await staged('pantry',Object.assign(await inter(),{reqUrl:reqUrl+'&look=pantry',stock:QP.get('stock')==='1',closed,phone:'',diet:{},aboutImg})));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
