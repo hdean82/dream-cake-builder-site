@@ -43,6 +43,7 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .sa-brand-crest { width: 32px; height: 36px; display: block; flex-shrink: 0; color: var(--sa-accent); transition: color 220ms var(--sa-ease); }
 .sa-brand-mark { width: 10px; height: 10px; border-radius: 999px; background-color: var(--sa-accent); flex-shrink: 0; transition: background-color 220ms var(--sa-ease); }
+.sa-brand-logo { height: 40px; width: auto; max-width: 96px; object-fit: contain; flex-shrink: 0; }
 .sa-brand-name { font-family: var(--sa-font-serif); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; color: var(--sa-ink); white-space: nowrap; }
 .sa-nav-links { display: flex; align-items: center; gap: 6px; }
 .sa-nav-link { position: relative; padding: 8px 13px; border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 500; color: var(--sa-ink-muted); transition: color 180ms var(--sa-ease), background-color 180ms var(--sa-ease); white-space: nowrap; }
@@ -538,3 +539,4 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 
 .sa-sample-tag{z-index:3}
 .sa-theme-wrap[hidden]{display:none!important}
+@media (max-width: 640px) { .sa-brand-logo { max-width: 64px; } .sa-brand:has(.sa-brand-logo) { min-width: 0; gap: 8px; } .sa-brand-logo ~ .sa-brand-name { white-space: normal; line-height: 1.15; font-size: 18px; } }

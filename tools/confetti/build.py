@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Ports the owner's approved Confetti Pop page (source.html) into assets/confetti/look.html and look.css.
 Her page stays the source: change words or layout here, then run this again.
+Every class and color name of hers gets cp- on the way (cp.py); look.js already uses those names.
 look.css = her <style> block, then extra.css, then the utility classes compiled with tailwindcss 3.4
 (set TAILWIND to its path; her file loaded them from a CDN, which the live site does not use)."""
-import os, re, subprocess, pathlib
+import os, re, subprocess, pathlib, sys
+sys.dont_write_bytecode = True
+from cp import cp
 H = pathlib.Path(__file__).parent; A = H.parent.parent / 'assets' / 'confetti'
 s = (H / 'source.html').read_text()
 css = re.search(r'<style>(.*?)</style>', s, re.S).group(1)
@@ -69,6 +72,7 @@ between('<div class="flex flex-wrap items-center justify-center sm:justify-start
 sub(r'<p class="text-xs opacity-70 font-medium">Sprinkled With Love by Dream Cake Builder</p>', '<p class="text-xs opacity-70 font-medium" id="cf-brand"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>')
 assert 'Confetti Pop' not in b and 'Maya' not in b
 A.mkdir(exist_ok=True)
+b = cp(b)
 (A / 'look.html').write_text(b)
 
 tw = os.environ.get('TAILWIND', 'tailwindcss')
@@ -76,5 +80,5 @@ tw = os.environ.get('TAILWIND', 'tailwindcss')
 util = subprocess.run([tw, '-i', str(H / '.in.css'), '--content', f'{A/"look.html"},{A/"look.js"}', '--minify'], capture_output=True, text=True, check=True).stdout
 (H / '.in.css').unlink()
 # same order as her page: her styles first, the utility classes after (the CDN added them last)
-(A / 'look.css').write_text(css + (H / 'extra.css').read_text() + util)
+(A / 'look.css').write_text(cp(css + (H / 'extra.css').read_text()) + util)
 print('ok', len(b), len(util))

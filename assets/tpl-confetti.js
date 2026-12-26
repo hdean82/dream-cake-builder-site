@@ -1,9 +1,10 @@
 /* Confetti Pop: the third artist website design, PREVIEW ONLY. site.html loads this for the Test Client and nowhere else.
    It takes the whole page over, so none of the website's or Atelier's styles or buttons come through. */
 window.DCBConfetti=async D=>{
- let gal=(D.stock?[]:D.gallery||[]).slice(0,6);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.hero,D.aboutImg,...gal.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
+ let gal=(D.stock?[]:D.gallery||[]).slice(0,6);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.logo,D.hero,D.aboutImg,...gal.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
  if(paths.length){try{const r=await fetch(D.sb+'/storage/v1/object/sign/shop-files',{method:'POST',headers:D.headers,body:JSON.stringify({expiresIn:86400,paths})});(r.ok?await r.json():[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=D.sb+'/storage/v1'+x.signedURL})}catch(e){}}
- const html=await (await fetch('/assets/confetti/look.html?v=2')).text();
+ D.logo=urls[D.logo]||'';
+ const html=await (await fetch('/assets/confetti/look.html?v=3')).text();
  gal=gal.map(g=>({title:g.title,url:urls[g.thumb||g.path],cats:[g.cat||g.event].filter(Boolean),line:g.cat||g.event||''})).filter(g=>g.url);
  /* Empty picture slots get our Eleven photos (owner, Dec 26), always marked as samples, never passed off as this baker's cakes. */
  const S=(f,title,line,cats)=>({url:'/assets/confetti/stock/'+f+'.webp',title,line,cats,sample:true}),hero=urls[D.hero]||'';
@@ -16,7 +17,7 @@ window.DCBConfetti=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=3'});
- document.body.removeAttribute('style');document.body.className='cf-body';document.body.innerHTML=html;scrollTo(0,0);
- await add('script',{src:'/assets/confetti/look.js?v=2'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=4'});
+ document.body.removeAttribute('style');document.body.className='cp-body';document.body.innerHTML=html;scrollTo(0,0);
+ await add('script',{src:'/assets/confetti/look.js?v=3'});
 };

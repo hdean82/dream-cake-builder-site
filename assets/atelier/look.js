@@ -295,6 +295,9 @@ function byId(id) { return document.getElementById(id); }
     var name = D.name, words = String(D.tagline || 'Cakes Made to Order').trim().split(' '), last = words.pop();
     var ini = name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
     all('.sa-brand-name').forEach(function (e) { e.textContent = name; });
+    /* The baker's own logo takes the crest's place in the header; no logo keeps the crest. */
+    var crest = $('.sa-brand-crest');
+    if (D.logo && crest) crest.outerHTML = '<img class="sa-brand-logo" alt="" src="' + esc(D.logo) + '">';
     all('svg text').forEach(function (e) { if (e.textContent.trim() === 'AC') e.textContent = ini; });
     $('#sa-hero-heading').innerHTML = esc(words.join(' ')) + ' <em>' + esc(last) + '</em>';
     $('.sa-hero-lead').textContent = D.intro || '';
