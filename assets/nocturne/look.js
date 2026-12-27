@@ -143,7 +143,7 @@
   var booking = edition === 'split' && accepting ? '<div class="nb-booking">' + [['gallery', 'Choose a Cake', 'look'], ['servings', 'Choose Servings', 'servings'], ['request', 'Pick a Day', 'date']].filter(function (x) { return x[0] !== 'gallery' || looks.length; }).map(function (x) { return '<button type="button" class="nb-book" data-nb-go="' + x[0] + '"><span>' + x[1] + '</span><b data-nb-show="' + x[2] + '"></b></button>'; }).join('') + '</div>' : '';
 
   var cats = CATS.filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
-  var pickWord = function (on) { return on ? 'Chosen' : edition === 'split' ? 'Choose' : 'Choose This Cake'; };
+  var pickWord = function (on) { return on ? 'Chosen' : D.inspo ? 'Use as Inspiration' : edition === 'split' ? 'Choose' : 'Choose This Cake'; };
   function card(l, i) {
     return '<li class="nb-card" data-cat="' + l.cat + '">' + (edition === 'ledger' ? '<span class="nb-num">' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<div class="nb-cap"><p class="nb-label">' + esc(CATS.filter(function (c) { return c[0] === l.cat; })[0][1]) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + (accepting ? '<button type="button" class="nb-btn nb-ink nb-pick" data-nb-look="' + i + '" aria-pressed="false" aria-label="Choose This Cake: ' + esc(l.title) + '">' + pickWord(false) + '</button>' : '') + '</div></li>';
   }

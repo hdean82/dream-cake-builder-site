@@ -296,7 +296,7 @@
   function paint() {
     var l = looks[state.look], n = state.servings || (l && l.guests) || 0;
     all('[data-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
-    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Chosen' : 'Choose'; });
+    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Chosen' : D.inspo ? 'Use as Inspiration' : 'Choose'; });
     all('[data-compare]').forEach(function (b) { var on = state.vs.indexOf(+b.dataset.compare) > -1; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Comparing' : 'Compare'; });
     var mk = state.mood || 'ribbon-single';
     all('[data-mood]').forEach(function (b) { b.setAttribute('aria-pressed', String(state.mood.split('-')[+b.dataset.mood] === b.dataset.val)); });

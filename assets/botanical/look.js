@@ -259,7 +259,7 @@
   function paint() {
     var l = looks[state.look];
     all('.bg-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
-    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Selected' : 'Select Look'; });
+    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Selected' : D.inspo ? 'Use as Inspiration' : 'Select Look'; });
     all('[data-pair]').forEach(function (e) { e.setAttribute('aria-pressed', String(draft[e.dataset.pair] === e.dataset.name)); });
     var drafted = [draft.cake, draft.filling].filter(Boolean).join(' + '), same = draft.cake === state.cake && draft.filling === state.filling;
     all('[data-tray]').forEach(function (e) { e.textContent = drafted || 'Nothing chosen yet'; });
@@ -342,7 +342,7 @@
     var l = looks[viewing], note = pickSize ? sizeNote(pickSize) : l.serv ? 'Pictured: ' + l.serv + '.' : 'Choose about how many servings you need.';
     $('[data-cake-body]').innerHTML = '<figure><img src="' + esc(l.url) + '" alt="' + esc(l.title) + '">' + (l.sample ? '<figcaption>Sample Photo</figcaption>' : '') + '</figure><p class="bg-cat">' + esc(catName(l.cat)) + '</p><h2 id="bg-cake-t">' + esc(l.title) + '</h2>' +
       (sizeable(l) ? '<div class="bg-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n) { return '<button type="button" data-size="' + n + '" aria-pressed="' + (n === pickSize) + '">' + n + (n === 75 ? '+' : '') + '</button>'; }).join('') + '</div><p class="bg-tier" role="status">' + esc(note) + '</p>' : '<p class="bg-tier">' + esc(l.serv) + '</p>') +
-      '<button type="button" class="bg-btn bg-solid" data-add>Add to Request</button>' + (similar(viewing).length > 1 ? '<button type="button" class="bg-select" data-swap>Swap Similar Look</button>' : '');
+      '<button type="button" class="bg-btn bg-solid" data-add>' + (D.inspo ? 'Use as Inspiration' : 'Add to Request') + '</button>' + (similar(viewing).length > 1 ? '<button type="button" class="bg-select" data-swap>Swap Similar Look</button>' : '');
   }
   function seeCake(i, from) {
     viewing = i; var l = looks[i], n = state.look === i && state.servings || l.guests;

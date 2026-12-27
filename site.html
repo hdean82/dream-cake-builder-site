@@ -735,7 +735,7 @@ const demoRpc=async(fn,body)=>{DEMOD=DEMOD||await fetch('/assets/demo/demo-site.
  if(fn==='shop_site_signup')return true;
  return fn in d?d[fn]:null};
 const rpc=(fn,body)=>DRAFT&&fn==='shop_site'?Promise.resolve().then(()=>DRAFT.dcbSiteDraft()).catch(()=>null):DEMO?demoRpc(fn,body).catch(()=>null):fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:H,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():null).catch(()=>null);
-const reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
+let reqUrl=`${HOME}/request.html?shop=${encodeURIComponent(slug)}`;
 // Shops with online checkout switched on send Menu Items to the pay page; it falls back to the order form by itself.
 const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 // Links inside the website: /?v=gallery on an own address, ?shop=name&v=gallery on ours.
@@ -804,6 +804,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   return t.replace('a cake or treats',lc(m)+' or treats').replace('cake or treat',lc(o)+' or treat').replace('Plan Your Cake','Plan Your Order').replace('Let’s Grow a Cake','Let’s Bake Something sweet').replace('Choose a cake to ask for one like it.','Pick a photo to ask for something like it.').replace(/(celebration) cake/i,(x,c)=>c+(c[0]==='C'?' Treat':' treat')).replace('Online cake requests','Online requests')
    .replace(/\b(every|this) cake\b/gi,(x,a)=>a+' '+lc(o)).replace(/\ba (c)akes?\b/gi,(x,c)=>as(c,m)).replace(/\b(c)akes?\b/gi,(x,c)=>as(c,m))};
  const C=S.site||{},hide=k=>(C.hide||[]).includes(k),form=(F&&F.form)||{},L=form.look||{};FP=C.prices===true;
+ // Portfolio mode: gallery photos are ideas, so buttons read Use as Inspiration and the order form is told.
+ const INSPO=C.inspo===true||QP.get('inspo')==='1'&&!!QP.get('look');if(INSPO)reqUrl+='&inspo=1';
  
  if(!OWN&&C.iconImg){const li=document.querySelector('link[rel="icon"]');if(li){li.removeAttribute('type');li.href='/site-icon?shop='+encodeURIComponent(slug)}}
  
@@ -1018,29 +1020,29 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Botanical Garden (Template 4), open to Pro since Dec 26: the server only sends design 'botanical' to a Pro shop. The Test Client can also preview it by ?look=botanical.
   const bgTry=mine&&QP.get('look')==='botanical';
   if(plain&&(bgTry||C.design==='botanical'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-botanical.js?v=14')&&window.DCBBotanical){hit();
+   if(await load('script','/assets/tpl-botanical.js?v=15')&&window.DCBBotanical){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
-    await window.DCBBotanical(await staged('botanical',Object.assign(await inter(),{reqUrl:reqUrl+'&look=botanical',stock:bgTry&&QP.get('stock')==='1',edition:C.bgEdition||'',preview:bgTry,closed,phone:'',diet:{},aboutImg})));return}}
+    await window.DCBBotanical(await staged('botanical',Object.assign(await inter(),{reqUrl:reqUrl+'&look=botanical',inspo:INSPO,stock:bgTry&&QP.get('stock')==='1',edition:C.bgEdition||'',preview:bgTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Nocturne Bakehouse (Template 5), open to Pro since Dec 26: the server only sends design 'nocturne' to a Pro shop. The Test Client can also preview it by ?look=nocturne.
   const nbTry=mine&&QP.get('look')==='nocturne';
   if(plain&&(nbTry||C.design==='nocturne'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-nocturne.js?v=5')&&window.DCBNocturne){hit();
+   if(await load('script','/assets/tpl-nocturne.js?v=6')&&window.DCBNocturne){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
-    await window.DCBNocturne(Object.assign(await inter(),{reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{}}));return}}
+    await window.DCBNocturne(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{}}));return}}
   // Sugarbow Bakery (Template 6), Pro: the server only sends design 'sugarbow' to a Pro shop. The Test Client can also preview it by ?look=sugarbow&sv=home|menu|pages.
   const sbTry=mine&&QP.get('look')==='sugarbow';
   if(plain&&(sbTry||C.design==='sugarbow'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-sugarbow.js?v=5')&&window.DCBSugarbow){hit();
+   if(await load('script','/assets/tpl-sugarbow.js?v=6')&&window.DCBSugarbow){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=sbTry&&QP.get('stock')==='1';
-    await window.DCBSugarbow(Object.assign(await inter(),{reqUrl:reqUrl+'&look=sugarbow'+(stock?'&stock=1':''),stock,edition:C.sbEdition||'',preview:sbTry,closed,phone:'',diet:{},aboutImg}));return}}
+    await window.DCBSugarbow(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=sugarbow'+(stock?'&stock=1':''),stock,edition:C.sbEdition||'',preview:sbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){
    if(await load('script','/assets/tpl-atelier.js?v=7')&&window.DCBAtelier){hit();
     await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=10'),load('script','/assets/tpl-boutique.js?v=10'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
+  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=10'),load('script','/assets/tpl-boutique.js?v=11'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
-   bqBuild=more=>window.DCBBoutique.build(Object.assign({esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
+   bqBuild=more=>window.DCBBoutique.build(Object.assign({inspo:INSPO,esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
  
  
  
@@ -1495,6 +1497,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
    const a=fam(cs.getPropertyValue('--font')),b=fam(cs.getPropertyValue('--hfont')),c=hx(cs.getPropertyValue('--accent')),d=hx(fb?getComputedStyle(fb).color:cs.getPropertyValue('--ink'));sc.dataset.host='site';if(a)sc.dataset.font=a;if(b)sc.dataset.hfont=b;if(c)sc.dataset.accent=c;if(d)sc.dataset.ink=d}
   // Once the request is sent, "Form not loading?" has nothing left to help with.
   addEventListener('message',e=>{const fb=$('formBox'),f=fb&&fb.querySelector('iframe'),al=$('fbAlt');if(!f||e.source!==f.contentWindow||!e.data||e.data.type!=='dcb-form-sent'||!al)return;const p=al.parentNode;al.remove();if(p&&!p.querySelector('a'))p.remove()});addEventListener('message',e=>{const fb=$('formBox'),f=fb&&fb.querySelector('iframe');if(f&&e.source===f.contentWindow&&e.data&&e.data.type==='dcb-form-height'&&+e.data.h>300)fb.classList.remove('ld')});setTimeout(()=>{const fb=$('formBox');if(fb)fb.classList.remove('ld')},8000);{const qd=(QP.get('date')||'').match(/^\d{4}-\d{2}-\d{2}$/);if(qd)sc.dataset.date=qd[0];const qg=(QP.get('guests')||'').match(/^\d{1,4}$/);if(qg)sc.dataset.guests=qg[0];const qc=QP.get('occasion')||'';if(/^(birthday|wedding|because)$/.test(qc))sc.dataset.occasion=qc;const qs=(QP.get('slice')||'').trim();if(qs)sc.dataset.slice=qs}
+  if(INSPO)sc.dataset.inspo='1';
   const ql=(QP.get('like')||'').trim(),qp=QP.get('pic')||'',put=()=>{if(ql){sc.dataset.like=ql;if(urls[qp]&&/^https:/.test(urls[qp]))sc.dataset.img=urls[qp]}$('formBox').appendChild(sc)};
   // The liked photo needs its link first; a slow connection never holds the form back for long.
   if(ql&&/^[\w./-]{3,200}$/.test(qp)&&!DEMO)setTimeout(()=>Promise.race([sign([qp]),new Promise(z=>setTimeout(z,4000))]).then(put));else if(ql)setTimeout(put);else put()}
@@ -1589,7 +1592,7 @@ const sign=ps=>{if(DEMO){ps.forEach(p=>{if(p&&String(p).startsWith('demo/'))urls
  async function show(i){const L=ONE||shownList();if(!L.length)return;open=(i+L.length)%L.length;const x=L[open],gl=lib&&!ONE,n=gl?Math.max(LB.found,L.length):L.length;if(!urls[x.path])await sign([x.path]);
   $('lbImg').src=urls[x.path]||urls[x.thumb]||'';$('lbImg').alt=x.title||WD('Cake');lb.classList.toggle('veil',!!x.blur&&!SEEN.has(x.path));$('lbCap').innerHTML=lb.classList.contains('veil')?WD('A Grown-Up Celebration Cake'):ONE?esc(x.title||''):`${esc(x.title||WD('Custom Cake'))}${(lib?x.cat:x.event)?`<small>${esc(lib?x.cat:x.event)}</small>`:''}`;$('lbC').textContent=n>1?`${(open+1).toLocaleString()} of ${n.toLocaleString()}`:'';
   if(lib&&/^[0-9a-f-]{36}\/portfolio\//.test(x.path))hit(['p:'+x.path]);
-  const o=$('lbO');if(bqBuild)o.textContent=WD('Customize a Cake Like This');else {}o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
+  const o=$('lbO');if(bqBuild)o.textContent=WD('Customize a Cake Like This');else {}if(INSPO)o.textContent='Use as Inspiration';o.hidden=!S.accepting||DEMO&&!showForm||!!x.nolike;{const p=x.path&&urls[x.path]?x.path:x.thumb||x.path;o.href=likeHref(x.title,p,urls[p])}
   $('lbP').hidden=$('lbN').hidden=n<2;lb.classList.add('on');$('lbX').focus()}
  if(MK)$('lbV').querySelector('b').textContent=WD('Tap to View This Cake');
  $('lbV').addEventListener('click',()=>{lb.classList.remove('veil');const x=(ONE||shownList())[open];if(x){SEEN.add(x.path);show(open);document.querySelectorAll('figure.cake.veil button[data-i]').forEach(b=>{if(+b.dataset.i===open){const fg=b.closest('figure');fg.classList.remove('veil');const st=fg.querySelector('strong[data-t]');if(st)st.textContent=st.dataset.t}})}});
