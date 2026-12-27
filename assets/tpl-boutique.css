@@ -287,6 +287,8 @@ html.bq .eyebrow,html.bq .foot .fine,html.bq .foot .fine span,html.bq .foot .fin
 html.bq .annbar a,html.bq .top a.brand,html.bq a.link,html.bq a.bq-ln,html.bq .foot li a,html.bq .foot .fine a{display:inline-flex;align-items:center;min-height:44px}
 html.bq .top .mbtn{min-height:44px}
 html.bq .btn{min-height:46px}
+html.bq .drawer a:not(.btn){display:flex;align-items:center;min-height:44px}
+html.bq .drawer .mbtn{min-height:44px}
 }
 /* The design preview's pictures are samples, and say so (owner, Dec 26). Only the preview has bqsample. */
 html.bqsample .bq-ph,html.bqsample .bq-ap,html.bqsample .bq-shot,html.bqsample .miimg,html.bqsample figure.cake>button{position:relative;display:block}
