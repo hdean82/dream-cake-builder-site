@@ -115,7 +115,7 @@
 .sb-foot-facts{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;line-height:1.5;text-wrap:balance}
 .sb-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin:0 0 12px}
 .sb-foot-link{display:inline-flex;align-items:center;min-height:44px;color:#FFF8F2}
-.sb-fine{margin:10px auto 0;max-width:34ch;font-size:13px;line-height:1.6;text-wrap:balance}
+.sb-fine{margin:10px auto 0;max-width:34ch;font-size:15px;line-height:1.6;text-wrap:balance}
 .sb-fine .sb-foot-link{justify-content:center}
 .sb-dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
 .sb-chip{pointer-events:auto;max-width:100%;min-height:46px;border-radius:999px;box-shadow:0 4px 18px rgba(42,30,34,.18)}
@@ -165,3 +165,12 @@ html.sb-look.sb-look .req-card .btn.primary{background:#A8456A!important;color:#
 
 html.sb-look.sb-look.embed .rvs{display:none!important}
 html.sb-look.sb-look #rf .linkish{min-height:44px!important;min-width:44px}
+/* A phone held sideways: photo on the left, every button on the right with no scrolling */
+@media (orientation:landscape) and (max-height:500px){
+.sb-boxin{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto 1fr;column-gap:16px;max-width:none;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.sb-boxin>*{grid-column:2}
+.sb-boxin>.sb-stage{grid-column:1;grid-row:1/-1;min-height:0;margin:0}
+.sb-boxtitle{font-size:20px}
+.sb-boxcat{margin-bottom:8px}
+.sb-turn{margin-top:8px;align-self:start}
+}

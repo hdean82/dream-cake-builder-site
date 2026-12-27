@@ -383,7 +383,7 @@
     if ((x = e.target.closest('a[data-go]'))) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(x.dataset.go, true, true); return; }
     if ((x = e.target.closest('[data-open]'))) { openBox(+x.dataset.open, x); return; }
     if ((x = e.target.closest('[data-turn]'))) { turn(+x.dataset.turn); return; }
-    if (e.target.closest('[data-use]')) { state.look = list[at]; state.servings = 0; boxFrom = null; closeBox(); paint(); if (suite) book(); else land(); return; }
+    if (e.target.closest('[data-use]')) { state.look = list[at]; boxFrom = null; closeBox(); paint(); if (suite) book(); else land(); return; }
     if (e.target.closest('.sb-close')) { closeBox(); return; }
     if ((x = e.target.closest('[data-mood]'))) { var mm = (state.mood || 'ribbon-single').split('-'); mm[+x.dataset.mood] = x.dataset.val; state.mood = mm.join('-'); paint(); return; }
     if (e.target.closest('[data-unmood]')) { state.mood = ''; paint(); return; }

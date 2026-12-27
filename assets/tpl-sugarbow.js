@@ -27,7 +27,7 @@ window.DCBSugarbow=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/sugarbow/look.css?v=6'});
+ await add('link',{rel:'stylesheet',href:'/assets/sugarbow/look.css?v=7'});
  document.body.removeAttribute('style');document.body.className='sb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/sugarbow/look.js?v=8'});
+ await add('script',{src:'/assets/sugarbow/look.js?v=9'});
 };
