@@ -13,6 +13,6 @@ window.DCBPantry=async D=>{
  /* Card Deck (flagship) or Step Tiles, as the baker picked; Editorial Scroll is held. */window.WPLayout=null;
  {document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=Gloock&family=Young+Serif&display=swap">');await add('link',{rel:'stylesheet',href:'/assets/pantry/variants.css?v=6'})}
  document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/pantry/variants.js?v=6'});
+ await add('script',{src:'/assets/pantry/variants.js?v=7'});
  await add('script',{src:'/assets/pantry/look.js?v=8'});
 };

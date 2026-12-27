@@ -207,6 +207,8 @@ window.WPLayout = function (A) {
   addEventListener('message', function (e) { var p = $('#wp-page-form'); if (p && e.source === p.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) p.style.height = e.data.h + 'px'; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#ed-nav.is-open')) { menu(false); $('.ed-menu').focus(); } });
   document.addEventListener('change', function (e) { var m = /^ed-([cf])$/.exec(e.target.name || ''); if (m) { draft[m[1]] = e.target.value; msg = ''; all('.ed-msg').forEach(function (p) { p.textContent = ''; }); } });
+  /* iPhone Safari only reports a tap on a plain area when a block around it has its own click handler */
+  [].forEach.call(document.body.children, function (b) { if (!b.onclick) b.onclick = function () {}; });
   document.addEventListener('click', function (e) {
     var x;
     if ((x = e.target.closest('[data-page]'))) { var row = $('.edb-cakes'); row.scrollBy({ left: +x.dataset.page * (row.clientWidth + 12), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
