@@ -72,11 +72,11 @@
   var pic = function (l, cls, lazy) { return '<span class="bg-pic ' + (cls || '') + '"><img src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake by ' + shortName) + '"' + (lazy ? ' loading="lazy"' : '') + '>' + (l.sample ? '<em>Sample Photo</em>' : '') + '</span>'; };
   var card = function (l) {
     var i = looks.indexOf(l);
-    return '<li class="bg-look' + (l.sample && /minis/.test(l.url) ? ' bg-wide' : '') + '" data-cat="' + l.cat + '">' + pic(l, '', i > 1) + '<div class="bg-cap"><p>' + esc(catName(l.cat)) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<span>' + esc(l.serv) + '</span>' : '') + (D.accepting ? '<button type="button" class="bg-select" data-look="' + i + '" aria-label="Select Look: ' + esc(l.title) + '">Select Look</button><button type="button" class="bg-cmp" data-cmp="' + i + '" aria-pressed="false" aria-label="Compare ' + esc(l.title) + '">Compare This</button>' : '') + '</div></li>';
+    return '<li class="bg-look bg-cake-card' + (l.sample && /minis/.test(l.url) ? ' bg-wide' : '') + '" data-cat="' + l.cat + '">' + pic(l, '', i > 1) + '<div class="bg-cap"><p>' + esc(catName(l.cat)) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<span>' + esc(l.serv) + '</span>' : '') + (D.accepting ? '<button type="button" class="bg-select" data-look="' + i + '" aria-label="Select Look: ' + esc(l.title) + '">Select Look</button><button type="button" class="bg-cmp" data-cmp="' + i + '" aria-pressed="false" aria-label="Compare ' + esc(l.title) + '">Compare This</button>' : '') + '</div></li>';
   };
   var sampleNote = sampled ? '<p class="bg-note">Sample photos to spark ideas, not cakes made by ' + esc(shortName) + '.</p>' : '';
   var starters = function () {
-    return '<div class="bg-starters" role="group" aria-label="Choose a Kind of Cake">' + cats.map(function (c) { var l = looks.filter(function (x) { return x.cat === c[0]; })[0]; return '<button type="button" class="bg-starter" data-cat="' + c[0] + '" aria-pressed="false"><span class="bg-arch"><img src="' + esc(l.url) + '" alt=""></span><b>' + c[1] + '</b></button>'; }).join('') + '</div>';
+    return '<div class="bg-starters bg-filter-row" role="group" aria-label="Choose a Kind of Cake"><button type="button" class="bg-starter" data-cat="" aria-pressed="true"><span class="bg-arch"><img src="' + esc((looks[4] || looks[0]).url) + '" alt=""></span><b>All</b></button>' + cats.map(function (c) { var l = looks.filter(function (x) { return x.cat === c[0]; })[0]; return '<button type="button" class="bg-starter" data-cat="' + c[0] + '" aria-pressed="false"><span class="bg-arch"><img src="' + esc(l.url) + '" alt=""></span><b>' + c[1] + '</b></button>'; }).join('') + '</div>';
   };
   var flavors = function () {
     var g = (D.flav || []).filter(function (x) { return x.u !== 'dozen' && x.items && x.items.length && !/frost|cover|finish/i.test(x.t); });
@@ -109,7 +109,7 @@
   var intro = function () { return (D.kicker ? '<p class="bg-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : ''); };
   var picks = '<div class="bg-picks" data-picks></div>';
 
-  var filterStrip = function () { return '<div class="bg-strip"><div class="bg-filters" role="group" aria-label="Kinds of Cake"><button type="button" class="bg-filter" data-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" class="bg-filter" data-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div></div>'; };
+  var filterStrip = function () { return '<div class="bg-strip"><div class="bg-filters bg-filter-row" role="group" aria-label="Kinds of Cake"><button type="button" class="bg-filter" data-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" class="bg-filter" data-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div></div>'; };
   var tools = function () { return D.accepting && looks.length > 1 ? '<div class="bg-tools"><button type="button" class="bg-toggle" data-compare-mode aria-pressed="false">Compare</button><p role="status" data-compare-note></p><button type="button" class="bg-select" data-compare-open hidden>See Them Side by Side</button></div>' : ''; };
 
   /* ---------- A: The Conservatory ---------- */
@@ -337,7 +337,7 @@
   function panel(sel, on, from) {
     var d = $(sel); if (!d || d.hidden !== on) return;
     if (on) { clearTimeout(toastTimer); var t = $('.bg-toast'); if (t) { t.classList.remove('bg-in'); t.textContent = ''; } back = from; d.hidden = false; d.offsetWidth; d.classList.add('bg-in'); } else { d.classList.remove('bg-in'); d.hidden = true; }
-    $('.bg-veil').hidden = !on; if (sel === '.bg-drawer') $('[data-menu]').setAttribute('aria-expanded', String(on));
+    $('.bg-veil').hidden = !on; if (sel === '.bg-drawer') { $('[data-menu]').setAttribute('aria-expanded', String(on)); document.body.classList.toggle('bg-menu-open', on); }
     document.documentElement.classList.toggle('bg-locked', on);
     Array.prototype.forEach.call(document.body.children, function (e) { if (e !== d && !e.classList.contains('bg-veil')) e.inert = on; });
     if (on) $('[data-shut]', d).focus();
