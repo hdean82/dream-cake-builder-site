@@ -1,4 +1,5 @@
-/* Nocturne Bakehouse layouts: Velvet Split (?nv=split), Spotlight Carousel (?nv=spotlight) and Evening Ledger (?nv=ledger). No prices, no finish picker, no theme switcher, no made-up reviews or questions for a real baker. */
+/* Nocturne Bakehouse layouts: Velvet Split (?nv=split), Spotlight Carousel (?nv=spotlight) and Evening Ledger (?nv=ledger,
+   which is five pages: ?view=home, gallery, menu, about and request). No prices, no finish picker, no theme switcher, no made-up reviews or questions for a real baker. */
 (function () {
   'use strict';
   var D = window.DCB_NOCTURNE;
@@ -109,22 +110,39 @@
   var reviews = (D.reviews || []).filter(function (r) { return r && r.body; }).slice(0, 3);
   var faq = (D.faq || []).filter(function (f) { return f && f.q && f.a; }).slice(0, 6);
   var social = (D.social || []).filter(function (x) { return x && x[1] && /^https?:/i.test(x[1]); });
-  var links = [looks.length && ['gallery', 'The Gallery'], flav.length && ['menu', 'Flavors & Menu'], accepting && ['servings', 'Servings'], (D.about || reviews.length || faq.length) && ['about', 'About'], accepting && ['request', 'Start a Request']].filter(Boolean);
-  var go = function (id, text, cls) { return '<a class="' + cls + '" href="#nb-' + id + '" data-nb-go="' + id + '">' + text + '</a>'; };
-  var head = function (label, title) { return '<div class="nb-head"><p class="nb-label">' + label + '</p><h2>' + title + '</h2></div>'; };
+  var paged = edition === 'ledger';
+  var hasAbout = !!(D.about || reviews.length || faq.length), hasMenu = !!(flav.length || accepting);
+  var has = { home: true, gallery: !!looks.length, menu: hasMenu, about: hasAbout, request: true };
+  var links = paged ? [['hero', 'Home'], looks.length && ['gallery', 'The Gallery'], hasMenu && ['menu', 'Menu & Pairings'], hasAbout && ['about', 'About'], accepting && ['request', 'Request Your Evening']].filter(Boolean)
+    : [looks.length && ['gallery', 'The Gallery'], flav.length && ['menu', 'Pair Your Slice'], accepting && ['servings', 'Servings'], hasAbout && ['about', 'About'], accepting && ['request', 'Start a Request']].filter(Boolean);
+  var PAGE_OF = { hero: 'home', servings: 'menu' };
+  function pageUrl(v) { var u = new URL(location.href); u.searchParams.set('view', v); return u.pathname + u.search; }
+  var go = function (id, text, cls) { return '<a class="' + cls + '" href="' + (paged ? esc(pageUrl(PAGE_OF[id] || id)) : '#nb-' + id) + '" data-nb-go="' + id + '">' + text + '</a>'; };
+  var head = function (label, title) { return '<div class="nb-head"><p class="nb-label">' + label + '</p><h2 tabindex="-1">' + title + '</h2></div>'; };
   var photo = function (l, lazy) { return '<figure class="nb-photo"><img src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake') + '"' + (lazy ? ' loading="lazy"' : '') + '>' + (l.sample ? '<figcaption class="nb-sample">Sample Photo</figcaption>' : '') + '</figure>'; };
 
   var header = '<header class="nb-top"><a class="nb-word" href="#nb-hero" data-nb-go="hero">' + esc(name) + '</a>' + (accepting ? '<button type="button" class="nb-btn nb-gold nb-top-req" data-nb-go="request">Request</button>' : '') + '<button type="button" class="nb-burger" data-nb-menu aria-expanded="false" aria-controls="nb-drawer" aria-label="Menu"><i></i></button></header>';
   var drawer = '<div class="nb-shade" hidden></div><nav class="nb-drawer" id="nb-drawer" aria-label="Menu" hidden><button type="button" class="nb-close" data-nb-close>Close</button>' + links.map(function (l) { return go(l[0], l[1], 'nb-drawer-link'); }).join('') + '</nav>';
-  var heroBlock = '<section class="nb-hero" id="nb-hero">' + (D.ann ? '<p class="nb-ann">' + esc(D.ann) + '</p>' : '') + '<div class="nb-hero-in"><div class="nb-hero-words"><h1>' + esc(D.tagline || 'Sculpted cakes for evening celebrations.') + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '<div class="nb-actions">' + (accepting ? '<button type="button" class="nb-btn nb-gold" data-nb-go="request">Start a Request</button>' : '') + (flav.length ? '<button type="button" class="nb-btn nb-line" data-nb-go="menu">View Menu</button>' : '') + '</div></div>' + photo(hero) + '</div></section>';
+  var lede = D.intro ? '<p>' + esc(D.intro) + '</p>' : '';
+  var title = '<h1 tabindex="-1">' + esc(D.tagline || 'Sculpted cakes for evening celebrations.') + '</h1>';
+  var actions = '<div class="nb-actions">' + (accepting ? '<button type="button" class="nb-btn nb-gold" data-nb-go="request">Start a Request</button>' : '') + (flav.length ? '<button type="button" class="nb-btn nb-line" data-nb-go="menu">View Menu</button>' : '') + '</div>';
+  /* The ledger's home: one short client quote and three doors. */
+  var quote = reviews.slice().sort(function (a, b) { return a.body.length - b.body.length; })[0];
+  var doors = '<nav class="nb-doors" aria-label="Pages">' + [looks.length && ['gallery', 'The Gallery', 'See the cakes'], hasMenu && ['menu', 'Menu &amp; Pairings', 'Flavors, fillings and servings'], accepting && ['request', 'Request Your Evening', 'Choose your pickup day']].filter(Boolean).map(function (x) { return go(x[0], '<b>' + x[1] + '</b><span>' + x[2] + '</span>', 'nb-door'); }).join('') + '</nav>';
+  var annP = D.ann ? '<p class="nb-ann">' + esc(D.ann) + '</p>' : '';
+  var heroBlock = '<section class="nb-hero" id="nb-hero">' + annP + (paged
+    ? '<div class="nb-hero-in"><div class="nb-hero-words">' + title + lede + '</div>' + (quote ? '<blockquote class="nb-quote"><p>“' + esc(quote.body) + '”</p><cite>' + esc(quote.name) + '</cite></blockquote>' : '') + doors + '</div>'
+    : '<div class="nb-hero-in"><div class="nb-hero-words">' + title + lede + actions + '</div>' + photo(hero) + '</div>') + '</section>';
   var booking = edition === 'split' && accepting ? '<div class="nb-booking">' + [['gallery', 'Choose a Cake', 'look'], ['servings', 'Choose Servings', 'servings'], ['request', 'Pick a Day', 'date']].filter(function (x) { return x[0] !== 'gallery' || looks.length; }).map(function (x) { return '<button type="button" class="nb-book" data-nb-go="' + x[0] + '"><span>' + x[1] + '</span><b data-nb-show="' + x[2] + '"></b></button>'; }).join('') + '</div>' : '';
 
   var cats = CATS.filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
+  var pickWord = function (on) { return on ? 'Chosen' : edition === 'split' ? 'Choose' : 'Choose This Cake'; };
   function card(l, i) {
-    return '<li class="nb-card" data-cat="' + l.cat + '">' + (edition === 'ledger' ? '<span class="nb-num">' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<div class="nb-cap"><p class="nb-label">' + esc(CATS.filter(function (c) { return c[0] === l.cat; })[0][1]) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + (accepting ? '<button type="button" class="nb-btn nb-ink nb-pick" data-nb-look="' + i + '" aria-pressed="false">Choose This Cake</button>' : '') + '</div></li>';
+    return '<li class="nb-card" data-cat="' + l.cat + '">' + (edition === 'ledger' ? '<span class="nb-num">' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<div class="nb-cap"><p class="nb-label">' + esc(CATS.filter(function (c) { return c[0] === l.cat; })[0][1]) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + (accepting ? '<button type="button" class="nb-btn nb-ink nb-pick" data-nb-look="' + i + '" aria-pressed="false" aria-label="Choose This Cake: ' + esc(l.title) + '">' + pickWord(false) + '</button>' : '') + '</div></li>';
   }
-  var gallery = looks.length ? '<section class="nb-sec nb-gallery" id="nb-gallery">' + head('The Gallery', 'Cakes by Candlelight') + '<div class="nb-filters" role="group" aria-label="Filter cakes"><button type="button" data-nb-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" data-nb-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div><ul class="nb-cards">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="nb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
-  var menu = flav.length ? '<section class="nb-sec nb-menu" id="nb-menu">' + head('Flavors &amp; Menu', 'Choose Your Pairing') + '<div class="nb-flavs">' + flav.map(function (g) { var k = kindOf(g); return '<div class="nb-flav"><h3>' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + g.items.map(function (f) { return '<li>' + (accepting ? '<button type="button" data-nb-flav="' + k + '" data-name="' + esc(f) + '" aria-pressed="false">' + esc(f) + '</button>' : '<span>' + esc(f) + '</span>') + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>' : '';
+  var gallery = looks.length ? '<section class="nb-sec nb-gallery" id="nb-gallery">' + head('The Gallery', 'Cakes by Candlelight') + '<div class="nb-filters" role="group" aria-label="Filter cakes"><button type="button" data-nb-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" data-nb-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div><ul class="nb-cards">' + looks.map(card).join('') + '</ul>' + (edition === 'spotlight' ? '<div class="nb-dots" aria-hidden="true"></div>' : '') + (looks[0].sample ? '<p class="nb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
+  var kinds = ['cake', 'filling'].filter(function (k) { return flav.some(function (g) { return kindOf(g) === k; }); });
+  var menu = flav.length ? '<section class="nb-sec nb-menu" id="nb-menu">' + head('Flavors &amp; Menu', accepting ? 'Pair Your Slice' : 'Our Flavors') + (accepting ? '<p class="nb-lead">' + (kinds.length > 1 ? 'Tap a flavor, then a filling.' : 'Tap the one you would love.') + '</p>' : '') + '<div class="nb-flavs">' + flav.map(function (g) { var k = kindOf(g); return '<div class="nb-flav"><h3>' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + g.items.map(function (f) { return '<li>' + (accepting ? '<button type="button" data-nb-flav="' + k + '" data-name="' + esc(f) + '" aria-pressed="false">' + esc(f) + '</button>' : '<span>' + esc(f) + '</span>') + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' + (accepting ? '<div class="nb-pair" role="status" hidden><p class="nb-pair-text"></p><p class="nb-pair-note">Saved to your request.</p></div>' : '') + '</section>' : '';
   var ROMAN = ['I', 'II', 'III', 'IV'];
   var servings = accepting ? '<section class="nb-sec nb-servings" id="nb-servings">' + head('Servings', 'How Many Guests?') + '<div class="nb-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n, i) { return '<button type="button" data-nb-size="' + n + '" aria-pressed="false">' + (edition === 'ledger' ? '<i>Tier ' + ROMAN[i] + '</i>' : '') + '<b>' + n + (n === 75 ? '+' : '') + '</b>' + (edition === 'ledger' ? '<span>Servings</span>' : '') + '</button>'; }).join('') + '</div><p class="nb-size-note" role="status"></p></section>' : '';
   var about = D.about || reviews.length || faq.length ? '<section class="nb-sec nb-about" id="nb-about">' + head('About', D.baker ? 'From ' + esc(String(D.baker).split(' ')[0]) + '’s Kitchen' : 'From Our Kitchen') + (D.about ? String(D.about).split(/\n+/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') : '') + reviews.map(function (r) { return '<blockquote><p>“' + esc(r.body) + '”</p><cite>' + esc(r.name) + (r.cake ? ' · ' + esc(r.cake) : '') + '</cite></blockquote>'; }).join('') + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</section>' : '';
@@ -133,8 +151,47 @@
   var footer = '<footer class="nb-foot"><p class="nb-foot-name">' + esc(name) + '</p>' + (D.hours ? '<p>' + esc(D.hours) + '</p>' : '') + (social.length ? '<p class="nb-social">' + social.map(function (x) { return '<a href="' + esc(x[1]) + '" rel="noopener">' + esc(x[0]) + '</a>'; }).join('') + '</p>' : '') + (D.email ? '<p><a class="nb-foot-link" href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a></p>' : '') + (D.brand === false ? '' : '<p><a class="nb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>') + '</footer>';
 
   document.body.classList.add('nb-' + edition);
-  var body = edition === 'ledger' ? menu + gallery + servings : gallery + menu + servings;
-  document.body.innerHTML = header + drawer + '<main>' + heroBlock + booking + body + about + request + '</main>' + footer;
+  var next = function (id, text) { return accepting && has[PAGE_OF[id] || id] ? '<div class="nb-next"><button type="button" class="nb-btn nb-ink" data-nb-go="' + id + '">' + text + '</button></div>' : ''; };
+  var view = function (v, inner) { return inner ? '<div class="nb-view" data-nb-view="' + v + '">' + inner + '</div>' : ''; };
+  var main = paged
+    ? view('home', heroBlock) + view('gallery', gallery && gallery + next(hasMenu ? 'menu' : 'request', hasMenu ? 'Next: Menu &amp; Pairings' : 'Continue to Your Request')) + view('menu', (menu + servings) && menu + servings + next('request', 'Continue to Your Request')) + view('about', about) + view('request', request)
+    : heroBlock + booking + gallery + menu + servings + about + request;
+  document.body.innerHTML = header + drawer + '<main>' + main + '</main>' + footer;
+
+  /* ---------- Ledger pages ---------- */
+  function viewNow() { var v = new URL(location.href).searchParams.get('view'); return has[v] ? v : 'home'; }
+  function showView() {
+    var v = viewNow();
+    all('[data-nb-view]').forEach(function (e) { e.hidden = e.dataset.nbView !== v; });
+    all('.nb-drawer-link').forEach(function (a) { if ((PAGE_OF[a.dataset.nbGo] || a.dataset.nbGo) === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    frame(); dots();
+  }
+  function goTo(id) {
+    var to;
+    if (paged) {
+      var v = PAGE_OF[id] || id; if (!has[v]) v = 'home';
+      if (v !== viewNow() || !new URL(location.href).searchParams.get('view')) history.pushState(history.state, '', pageUrl(v));
+      showView(); scrollTo(0, 0);
+      if (id === 'servings' && (to = document.getElementById('nb-servings'))) to.scrollIntoView();
+      var h = $('[data-nb-view="' + v + '"] ' + (v === 'home' ? 'h1' : 'h2')); if (h) h.focus({ preventScroll: true });
+    } else if ((to = document.getElementById('nb-' + id))) to.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  }
+  if (paged) addEventListener('popstate', function () { showView(); scrollTo(0, 0); });
+
+  /* ---------- Spotlight dots ---------- */
+  var track = edition === 'spotlight' ? $('.nb-cards') : null, dotBox = $('.nb-dots'), tick = 0;
+  function dots() {
+    if (!track || !dotBox) return;
+    var cards = all('.nb-card', track).filter(function (c) { return !c.hidden; });
+    if (dotBox.childElementCount !== cards.length) dotBox.innerHTML = cards.map(function () { return '<i></i>'; }).join('');
+    dotBox.hidden = cards.length < 2;
+    var mid = track.getBoundingClientRect().left + track.clientWidth / 2, at = 0, best = Infinity;
+    cards.forEach(function (c, i) { var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < best) { best = d; at = i; } });
+    /* At either end a wide screen can't centre the last card, so the end dot follows the scroll. */
+    if (track.scrollLeft < 4) at = 0; else if (track.scrollLeft > track.scrollWidth - track.clientWidth - 4) at = cards.length - 1;
+    all('i', dotBox).forEach(function (d, i) { d.className = i === at ? 'nb-on' : ''; });
+  }
+  if (track) { track.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(function () { tick = 0; dots(); }); }, { passive: true }); addEventListener('resize', dots); }
 
   /* ---------- Form ---------- */
   var lookNamed = function () { return looks.filter(function (l) { return l.title === state.look; })[0]; };
@@ -149,27 +206,33 @@
     return u.href;
   }
   function frame() {
-    var box = $('.nb-formbox'); if (!box || !state.open) return;
+    var box = $('.nb-formbox'); if (!box || !state.open || (paged && viewNow() !== 'request')) return;
     var u = formUrl(), f = $('#nb-form');
     box.hidden = false; $('.nb-continue').hidden = true;
     if (f && f.getAttribute('src') === u) return;
     if (f) f.remove();
     f = document.createElement('iframe'); f.id = 'nb-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
   }
-  addEventListener('message', function (e) { var f = $('#nb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
+  addEventListener('message', function (e) { var f = $('#nb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 200 && f.offsetParent) f.style.height = e.data.h + 'px'; });
 
   function paint() {
     var shown = { look: lookNamed() ? state.look : '', servings: state.servings ? servName(state.servings) : '', cake: state.cake, filling: state.filling, date: state.date ? say(state.date) : '' };
     all('[data-nb-show]').forEach(function (e) { e.textContent = shown[e.dataset.nbShow] || 'Choose'; });
     all('[data-nb-row]').forEach(function (e) { e.textContent = shown[e.dataset.nbRow] || 'Choose'; e.classList.toggle('nb-empty', !shown[e.dataset.nbRow]); });
-    all('[data-nb-look]').forEach(function (b) { var on = looks[+b.dataset.nbLook].title === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Chosen' : 'Choose This Cake'; });
+    all('[data-nb-look]').forEach(function (b) { var on = looks[+b.dataset.nbLook].title === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = pickWord(on); });
     all('[data-nb-flav]').forEach(function (b) { b.setAttribute('aria-pressed', String(state[b.dataset.nbFlav] === b.dataset.name)); });
     all('[data-nb-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.nbSize === state.servings)); });
     all('[data-nb-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.nbDay === state.date)); });
     all('[data-nb-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.nbCat === state.cat)); });
     all('.nb-card').forEach(function (e) { e.hidden = !!state.cat && e.dataset.cat !== state.cat; });
     var note = $('.nb-size-note'); if (note) note.textContent = sizeNote();
-    save(); frame();
+    var pair = $('.nb-pair');
+    if (pair) {
+      var picked = kinds.map(function (k) { return state[k] || (k === 'cake' ? 'Choose a Flavor' : 'Choose a Filling'); });
+      pair.hidden = !kinds.some(function (k) { return state[k]; });
+      $('.nb-pair-text').innerHTML = '<span>Your Pairing:</span> ' + picked.map(esc).join(' + ');
+    }
+    save(); frame(); dots();
   }
 
   /* ---------- Menu drawer ---------- */
@@ -188,11 +251,12 @@
     if (e.target.closest('[data-nb-menu]')) return menuSet(true);
     if (e.target.closest('[data-nb-close]')) return menuSet(false);
     if ((x = e.target.closest('[data-nb-go]'))) {
+      if (x.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
       e.preventDefault(); if (!dr.hidden) menuSet(false);
-      var to = document.getElementById('nb-' + x.dataset.nbGo); if (to) to.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+      goTo(x.dataset.nbGo);
       return;
     }
-    if ((x = e.target.closest('[data-nb-cat]'))) state.cat = x.dataset.nbCat;
+    if ((x = e.target.closest('[data-nb-cat]'))) { state.cat = x.dataset.nbCat; if (track) track.scrollLeft = 0; }
     else if ((x = e.target.closest('[data-nb-look]'))) { var t = looks[+x.dataset.nbLook].title; state.look = state.look === t ? '' : t; }
     else if ((x = e.target.closest('[data-nb-flav]'))) { var k = x.dataset.nbFlav; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; }
     else if ((x = e.target.closest('[data-nb-size]'))) state.servings = +x.dataset.nbSize === state.servings ? 0 : +x.dataset.nbSize;
@@ -203,6 +267,7 @@
   });
 
   paint();
+  if (paged) showView();
   var got = function (form) { sizeForm = form; var note = $('.nb-size-note'); if (note) note.textContent = sizeNote(); };
   if (!D.sb) got({});
   else fetch(D.sb + '/rest/v1/rpc/shop_form_info2', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, D.headers), body: JSON.stringify({ p_slug: shop, p_form: '' }) })

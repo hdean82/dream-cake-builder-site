@@ -10,7 +10,7 @@ window.DCBNocturne=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=2'});
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/nocturne/look.js?v=1'});
+ await add('script',{src:'/assets/nocturne/look.js?v=2'});
 };
