@@ -199,7 +199,8 @@
     var u = new URL(D.reqUrl, location.href), l = lookNamed(), want = '';
     u.searchParams.set('embed', '1');
     if (l) want = 'something like "' + l.title + '"';
-    if (state.cake || state.filling) want += (want ? ', with ' : 'a cake with ') + [state.cake && state.cake + ' cake', state.filling && state.filling + ' filling'].filter(Boolean).join(' and ');
+    var taste = state.cake ? state.cake + ' cake' + (state.filling ? ' with ' + state.filling + ' filling' : '') : state.filling ? 'a cake with ' + state.filling + ' filling' : '';
+    if (taste) want = !want ? taste : state.cake ? want + ', in ' + taste : want + ', with ' + state.filling + ' filling';
     if (want) u.searchParams.set('slice', want.slice(0, 400));
     if (state.servings) u.searchParams.set('guests', String(state.servings));
     if (state.date) u.searchParams.set('date', state.date);
