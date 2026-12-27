@@ -1,0 +1,312 @@
+/* Blush & Buttercream layouts: Showcase (?bv=showcase), Gallery First (?bv=gallery) and Separate Pages (?bv=pages, which is
+   ?view=home, portfolio, flavors, about, social and request). No prices, no finish picker, no theme switcher,
+   and no made-up reviews, stars or questions for a real baker. */
+(function () {
+  'use strict';
+  var D = window.DCB_BLUSHBUTTERCREAM;
+  /* Preview only (the Test Client with &stock=1): a made-up bakery. A real baker never sees these words. */
+  var demo = !!(D.preview && D.stock);
+  if (demo) {
+    Object.assign(D, {
+      name: 'Blush & Buttercream', baker: 'Camille Ross', tagline: 'Pretty cakes, made for your sweetest days.',
+      intro: 'Soft buttercream, fresh flowers and ribbon details for birthdays, weddings and every happy reason in between.',
+      about: 'Hi, I’m Camille. I bake from my home studio, and I still tie every ribbon by hand.\n\nEach cake is made for one date and one family.',
+      ann: 'Now Booking Spring Celebrations', area: '', hours: 'Pickup Thursday to Saturday, 10:00 AM to 4:00 PM',
+      logo: '', phone: '', email: '', social: [['Instagram', ''], ['TikTok', '']], diet: {}, minDays: 0, full: [], brand: true, accepting: true, delivery: true, policies: '',
+      flav: [{ t: 'Cake', items: ['Vanilla Bean', 'Strawberry', 'Lemon', 'Chocolate', 'Red Velvet'] }, { t: 'Filling', items: ['Raspberry Preserve', 'Vanilla Mascarpone', 'Lemon Curd', 'Chocolate Ganache', 'Cream Cheese'] }],
+      reviews: [
+        { name: 'Alana P.', cake: 'First Birthday', body: 'The prettiest cake at the party, and not a crumb was left.', rating: 5 },
+        { name: 'Jordan and Sam', cake: 'Wedding', body: 'Camille understood exactly what we meant by soft and romantic.', rating: 5 },
+        { name: 'Renee W.', cake: 'Baby Shower', body: 'Easy to order, lovely to pick up, and so good to eat.', rating: 5 }],
+      faq: [{ q: 'How Far Ahead Should I Ask?', a: 'At least 7 days. Weddings are happiest with a few months.' }, { q: 'When Can I Pick Up?', a: 'Thursday to Saturday. Delivery is quoted separately.' }, { q: 'What About Allergies?', a: 'Tell us about every allergy on your request, including your guests’.' }]
+    });
+    D.closed = []; for (var c = 0; c < 180; c++) { var cd = new Date(); cd.setDate(cd.getDate() + c); if (cd.getDay() < 4) D.closed.push(cd.getFullYear() + '-' + String(cd.getMonth() + 1).padStart(2, '0') + '-' + String(cd.getDate()).padStart(2, '0')); }
+    document.title = 'Blush & Buttercream · Custom Cakes';
+  }
+  /* A baker's site shows the layout they saved. ?bv= works on the Test Client preview only. */
+  var edition = (D.preview && new URL(location.href).searchParams.get('bv')) || D.edition;
+  if (edition !== 'gallery' && edition !== 'pages') edition = 'showcase';
+  var paged = edition === 'pages';
+
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var lead = D.minDays > 7 ? D.minDays : 7;
+  var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var part = function (v, o) { return new Date(v + 'T12:00').toLocaleDateString('en-US', o); };
+  var name = D.name || 'Our Bakery';
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var accepting = D.accepting !== false;
+
+  /* ---------- Cakes ---------- */
+  var CATS = [['wedding', 'Wedding', /wedding|vow|bridal|engage|anniversar/i], ['birthday', 'Birthday', /birthday|bday|\bturns?\b/i], ['celebration', 'Celebration', /./]];
+  var catName = function (id) { return CATS.filter(function (c) { return c[0] === id; })[0][1]; };
+  var s = function (f, cat, title) { return { url: '/assets/' + f + '.webp', cat: cat, title: title, sample: true }; };
+  var SAMPLES = [
+    s('sugarbow/stock/ribbon', 'birthday', 'Pink Ribbon Round'),
+    s('sugarbow/stock/rosettes', 'celebration', 'Rosette Garden'),
+    s('sugarbow/stock/cherry-tiers', 'birthday', 'Cherry Vintage Tiers'),
+    s('atelier/stock/cake-02', 'wedding', 'Garden Rose Tiers'),
+    s('sugarbow/stock/pansy', 'celebration', 'Pressed Pansy Cake'),
+    s('sugarbow/stock/ivory', 'wedding', 'Ivory Piped Round')
+  ];
+  var real = (D.gallery || []).map(function (g) { var t = (g.tag || '') + ' ' + (g.title || ''); return { url: g.url, cat: CATS.filter(function (c) { return c[2].test(t); })[0][0], title: g.title || 'A Cake by ' + name, sample: false }; });
+  var looks = real.length ? real : D.noGallery ? [] : SAMPLES;
+  var pick = function (i) { return looks[i % looks.length] || SAMPLES[i % SAMPLES.length]; };
+  var hero = D.hero ? { url: D.hero } : pick(0);
+
+  /* ---------- Flavors ---------- */
+  var groups = (D.flav || []).filter(function (g) { return g && (g.items || []).length && !/frost|icing|finish|cover|butter ?cream|fondant/i.test(g.t || ''); });
+  var listOf = function (fill) { return groups.filter(function (g) { return /fill/i.test(g.t) === fill; }).reduce(function (a, g) { return a.concat(g.items); }, []); };
+  var cakes = listOf(false), fills = listOf(true);
+  var TILE = ['sugarbow/stock/ivory', 'sugarbow/stock/berry', 'sugarbow/stock/drip', 'sugarbow/stock/cupcakes', 'sugarbow/stock/cherry', 'sugarbow/stock/pops'];
+  var PAIRS = [['Vanilla Bean', 'Raspberry Preserve', 0], ['Strawberry', 'Vanilla Mascarpone', 1], ['Chocolate', 'Chocolate Ganache', 2], ['Lemon', 'Lemon Curd', 3], ['Red Velvet', 'Cream Cheese', 4]];
+  var tiles = demo ? PAIRS.map(function (p) { return { cake: p[0], filling: p[1], img: TILE[p[2]] }; })
+    : cakes.slice(0, 10).map(function (c, i) { return { cake: c, filling: '', img: TILE[i % TILE.length] }; });
+
+  /* ---------- Choices that survive a refresh ---------- */
+  var SIZES = [24, 36, 50, 75];
+  var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || name;
+  var KEY = 'bbSelection:' + shop;
+  var state = { look: '', cake: '', filling: '', servings: 0, tap: 0, date: '', open: false };
+  try { var kept = JSON.parse(sessionStorage.getItem(KEY)) || {}; Object.keys(state).forEach(function (k) { if (typeof kept[k] === typeof state[k]) state[k] = kept[k]; }); } catch (e) {}
+  var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  var days = [];
+  for (var i = lead; days.length < 9 && i < lead + 150; i++) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); var v = iso(d); if ((D.closed || []).indexOf(v) < 0 && (D.full || []).indexOf(v) < 0) days.push(v); }
+  if (days.indexOf(state.date) < 0) state.date = '';
+  var servName = function (n) { return n + (n === 75 ? '+' : '') + ' Servings'; };
+  var thuSat = days.length && days.every(function (v) { return [4, 5, 6].indexOf(new Date(v + 'T12:00').getDay()) > -1; });
+
+  /* ---------- Page pieces ---------- */
+  var reviews = (D.reviews || []).filter(function (r) { return r && r.body; }).slice(0, 3);
+  var faq = (D.faq || []).filter(function (f) { return f && f.q && f.a; }).slice(0, 6);
+  var social = (D.social || []).filter(function (x) { return x && x[1] && /^https?:/i.test(x[1]); });
+  var posts = (D.social || []).filter(function (x) { return x && /instagram|tiktok/i.test(x[0]) && (demo || /^https?:/i.test(x[1])); });
+  var has = { home: true, portfolio: !!looks.length, flavors: !!tiles.length, about: !!(D.about || reviews.length || faq.length), social: !!posts.length, request: true };
+  var links = [paged && ['home', 'Home'], has.portfolio && ['portfolio', 'Portfolio'], has.flavors && ['flavors', 'Flavors'], has.about && ['about', 'About'], has.social && ['social', 'Social'], accepting && ['request', 'Request']].filter(Boolean);
+  function pageUrl(v) { var u = new URL(location.href); u.searchParams.set('view', v); return u.pathname + u.search; }
+  var go = function (id, text, cls) { return '<a class="' + cls + '" href="' + (paged ? esc(pageUrl(id)) : '#bb-' + id) + '" data-bb-go="' + id + '">' + text + '</a>'; };
+  var btn = function (to, text, cls) { return '<button type="button" class="bb-btn ' + (cls || '') + '" data-bb-go="' + to + '">' + text + '</button>'; };
+  var head = function (eyebrow, title, note) { return '<div class="bb-head"><p class="bb-eyebrow">' + eyebrow + '</p><h2 tabindex="-1">' + title + '</h2>' + (note ? '<p>' + note + '</p>' : '') + '</div>'; };
+  var cap = function (l) { return l && l.sample ? '<figcaption class="bb-capbar">Sample Photo</figcaption>' : ''; };
+  var photo = function (l, lazy, cls) { return '<figure class="bb-photo ' + (cls || '') + '"><span class="bb-pic"><img src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake by ' + name) + '"' + (lazy ? ' loading="lazy"' : '') + '></span>' + cap(l) + '</figure>'; };
+  var svg = function (p) { return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  var ICON = {
+    cake: svg('<path d="M8 40h32M11 40V27h26v13M11 31c3 4 6 4 8.700 0 3 4 6 4 8.600 0 3 4 6 4 8.700 0M17 27v-7h14v7M24 20v-5M24 15c-3-2-1-6 0-7 1 1 3 5 0 7z"/>'),
+    heart: svg('<path d="M24 39S8 29 8 18a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 11-16 21-16 21z"/>'),
+    note: svg('<path d="M7 13h34v22H7zM7 14l17 13 17-13"/>')
+  };
+
+  var initials = name.split(/\s+/).map(function (w) { return w.replace(/^[^A-Za-zÀ-ÿ0-9]+/, '').charAt(0); }).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'B';
+  var seal = D.logo ? '<img class="bb-seal" src="' + esc(D.logo) + '" alt="">' : '<span class="bb-seal" aria-hidden="true">' + esc(initials) + '</span>';
+  var navLinks = links.map(function (l) { return go(l[0], l[1], 'bb-link'); }).join('');
+  var header = '<p class="bb-ann">' + esc(D.ann || 'Custom Cakes, Made to Order') + '</p>' +
+    '<header class="bb-top">' + go('home', seal + '<span>' + esc(name) + '</span>', 'bb-brand') + '<nav class="bb-nav" aria-label="Sections">' + navLinks + '</nav>' +
+    '<button type="button" class="bb-burger" aria-expanded="false" aria-controls="bb-drawer" aria-label="Menu"><i></i><i></i><i></i></button></header>';
+  var drawer = '<div class="bb-shade" hidden></div><div class="bb-drawer" id="bb-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><button type="button" class="bb-x" aria-label="Close Menu">×</button><nav>' + navLinks + '</nav></div>';
+
+  var spark = '<svg class="bb-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/></svg>';
+  var heroBit = '<section class="bb-hero" id="bb-home">' + photo(hero, false, 'bb-hero-pic') + '<div class="bb-hero-block">' + spark + spark + spark +
+    '<p class="bb-eyebrow">' + esc(D.baker ? 'Baked by ' + String(D.baker).split(' ')[0] : 'Made to order') + '</p><h1 tabindex="-1">' + esc(D.tagline || 'Cakes made for your sweetest days.') + '</h1>' +
+    (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + (D.area ? '<p class="bb-area">' + esc(D.area) + '</p>' : '') +
+    (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : has.portfolio ? btn('portfolio', 'See Our Cakes', 'bb-solid bb-pill') : '') + '</div></section>';
+
+  var words = ['Custom Cakes', 'Made to Order', 'Birthdays', 'Weddings', 'Celebrations'];
+  var run = words.map(function (w) { return '<span>' + w + '</span><span aria-hidden="true">✿</span>'; }).join('');
+  var ticker = '<div class="bb-ticker"><div class="bb-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="bb-ring" d="M50 14a36 36 0 1 1-.1 0"/></defs><text><textPath href="#bb-ring" textLength="222">BAKED TO ORDER · MADE BY HAND ·</textPath></text></svg><b>' + esc(initials) + '</b></div>' +
+    '<p class="bb-sr">' + words.join(', ') + '</p><div class="bb-run" aria-hidden="true"><div>' + run + run + '</div><div>' + run + run + '</div></div></div>';
+
+  function card(l) { return '<li class="bb-card">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3><p class="bb-cat">' + catName(l.cat) + '</p></li>'; }
+  var portfolio = has.portfolio ? '<section class="bb-sec" id="bb-portfolio">' + head('From the studio', 'Our Cakes', 'Tap a photo to see it bigger.') + '<ul class="bb-cards">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="bb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
+
+  var flavors = has.flavors ? '<section class="bb-sec" id="bb-flavors">' + head('Pick your favorite', 'Signature Flavors', accepting ? 'Tap a card to see it and add it to your request.' : '') +
+    '<ul class="bb-strip">' + tiles.map(function (t, i) { return '<li><button type="button" class="bb-arch" data-bb-tile="' + i + '" aria-pressed="false"><span class="bb-arch-pic"><img src="/assets/' + t.img + '.webp" alt="" loading="lazy"></span><span class="bb-capbar">Sample Photo</span><b>' + esc(t.cake) + '</b>' + (t.filling ? '<small>with ' + esc(t.filling) + '</small>' : '') + '</button></li>'; }).join('') + '</ul>' +
+    '<div class="bb-taste" hidden></div></section>' : '';
+
+  var craft = '<section class="bb-sec bb-craft" aria-label="How We Bake"><ul>' +
+    [[ICON.cake, 'Baked to Order', 'Every cake is baked for your date.'], [ICON.heart, 'Designed for You', 'Your colors, your theme, your day.'], [ICON.note, 'A Personal Reply', 'You hear back from the baker.']].map(function (x) { return '<li>' + x[0] + '<h3>' + x[1] + '</h3><p>' + x[2] + '</p></li>'; }).join('') + '</ul></section>';
+  var info = '<ul class="bb-info"><li>' + lead + '-Day Lead Time</li><li>' + (thuSat ? 'Thu–Sat Pickup' : 'Pickup by Date') + '</li><li>' + (D.delivery ? 'Delivery Quoted Separately' : 'Ask About Pickup') + '</li><li>Direct Baker Replies</li></ul>';
+
+  var banner = '<section class="bb-banner">' + photo(pick(3), true, 'bb-round') + '<div class="bb-banner-mid"><p class="bb-eyebrow">Save your date</p><h2>Now Booking Celebrations</h2>' + (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : '<p>Requests are closed right now.</p>') + '</div>' + photo(pick(2), true, 'bb-round') + '</section>';
+
+  var stars = function (n) { n = Math.round(+n); return n > 0 && n <= 5 ? '<p class="bb-stars" role="img" aria-label="' + n + ' out of 5 stars">' + '★★★★★'.slice(0, n) + '</p>' : ''; };
+  var quotes = reviews.length ? '<div class="bb-quotes">' + reviews.map(function (r) { return '<blockquote><span class="bb-mark" aria-hidden="true">“</span>' + stars(r.rating) + '<p>' + esc(r.body) + '</p><footer><span class="bb-initial" aria-hidden="true">' + esc(String(r.name || '?').charAt(0).toUpperCase()) + '</span><cite>' + esc(r.name) + (r.cake ? '<small>' + esc(r.cake) + '</small>' : '') + '</cite></footer></blockquote>'; }).join('') + '</div>' : '';
+  var about = has.about ? '<section class="bb-sec bb-about" id="bb-about">' + head('Hello there', D.baker ? 'Meet ' + esc(String(D.baker).split(' ')[0]) : 'About Our Bakery') + (D.aboutImg ? photo({ url: D.aboutImg, title: D.baker || name }, true, 'bb-round') : '') +
+    String(D.about || '').split(/\n+/).filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (reviews.length ? '<h3 class="bb-sub">Kind Words</h3>' + quotes : '') +
+    (faq.length ? '<div class="bb-faq">' + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</div>' : '') + '</section>' : '';
+
+  var PLAY = '<span class="bb-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span>';
+  var reels = posts.length ? [0, 1, 2].map(function (i) {
+    var p = posts[i % posts.length], l = pick(i + 1), inner = '<span class="bb-reel-pic"><img src="' + esc(l.url) + '" alt="" loading="lazy">' + PLAY + '</span>' + (l.sample ? '<span class="bb-capbar">Sample Photo</span>' : '') + '<b>' + esc(p[0]) + '</b>';
+    return /^https?:/i.test(p[1]) ? '<a class="bb-reel" href="' + esc(p[1]) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(p[0]) + '">' + inner + '</a>' : '<button type="button" class="bb-reel" data-bb-reel="' + esc(p[0]) + '">' + inner + '</button>';
+  }).join('') : '';
+  var socialBit = has.social ? '<section class="bb-sec" id="bb-social">' + head('Behind the scenes', 'Watch Us Work') + '<div class="bb-reels">' + reels + '</div><p class="bb-reel-note" role="status"></p></section>' : '';
+
+  var row = function (label, key, to) { return '<div><dt>' + label + '</dt><dd><button type="button" data-bb-go="' + to + '" data-bb-row="' + key + '"></button></dd></div>'; };
+  var request = accepting
+    ? '<section class="bb-sec bb-request" id="bb-request">' + head('Let’s make it yours', 'Request Your Cake') + '<div class="bb-ticket">' + (looks.length ? '<div class="bb-chosen"></div>' : '') +
+      (has.flavors ? '<dl>' + row('Flavor', 'cake', 'flavors') + (fills.length ? row('Filling', 'filling', 'flavors') : '') + '</dl>' : '') +
+      '<h3 id="bb-size-t">How Many Servings?</h3><div class="bb-sizes" role="group" aria-labelledby="bb-size-t">' + SIZES.map(function (n) { return '<button type="button" data-bb-size="' + n + '" aria-pressed="false">' + n + (n === 75 ? '+' : '') + '</button>'; }).join('') + '</div><p class="bb-small bb-size-note" role="status"></p>' +
+      (days.length ? '<h3 id="bb-days-t">Pickup Day</h3><div class="bb-days" role="group" aria-labelledby="bb-days-t">' + days.map(function (v) { return '<button type="button" data-bb-day="' + v + '" aria-pressed="false" aria-label="' + part(v, { weekday: 'long', month: 'long', day: 'numeric' }) + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + '</span></button>'; }).join('') + '</div>' : '') +
+      '<p class="bb-small">Please ask at least ' + lead + ' days ahead.' + (D.delivery ? ' Delivery is quoted separately.' : '') + ' Replies go to the email you enter.</p>' +
+      '<button type="button" class="bb-btn bb-solid bb-pill bb-continue" data-bb-open>Continue Your Request</button></div><div class="bb-formbox" hidden></div></section>'
+    : '<section class="bb-sec bb-request" id="bb-request"><p class="bb-closed">' + esc(name) + ' is not taking new requests right now.</p></section>';
+
+  var footer = '<footer class="bb-foot">' + seal + '<p class="bb-foot-name">' + esc(name) + '</p>' + (D.hours ? '<p>' + esc(D.hours) + '</p>' : '') + (D.phone ? '<p><a href="tel:' + esc(String(D.phone).replace(/[^\d+]/g, '')) + '">' + esc(D.phone) + '</a></p>' : '') + (D.email ? '<p><a href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a></p>' : '') + (social.length ? '<p class="bb-social">' + social.map(function (x) { return '<a href="' + esc(x[1]) + '" rel="noopener">' + esc(x[0]) + '</a>'; }).join('') + '</p>' : '') + (D.policies ? '<p><a href="' + esc(D.policies) + '">Policies</a></p>' : '') + (D.brand === false ? '' : '<p><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>') + '</footer>';
+
+  document.body.classList.add('bb-' + edition);
+  var next = function (id, text) { return accepting && has[id] ? '<div class="bb-next">' + btn(id, text, 'bb-solid bb-pill') + '</div>' : ''; };
+  var view = function (v, inner) { return inner ? '<div data-bb-view="' + v + '">' + inner + '</div>' : ''; };
+  var main;
+  if (paged) main = view('home', heroBit + ticker + craft + info + banner) + view('portfolio', portfolio && portfolio + next(has.flavors ? 'flavors' : 'request', has.flavors ? 'Next: Choose a Flavor' : 'Continue to Your Request')) +
+    view('flavors', flavors && flavors + next('request', 'Continue to Your Request')) + view('about', about) + view('social', socialBit) + view('request', request);
+  else if (edition === 'gallery') main = portfolio + flavors + heroBit + ticker + craft + info + banner + about + socialBit + request;
+  else main = heroBit + ticker + flavors + craft + info + portfolio + banner + about + socialBit + request;
+  document.body.innerHTML = header + '<main>' + main + '</main>' + footer + drawer;
+
+  /* ---------- Menu ---------- */
+  var burger = $('.bb-burger'), panel = $('.bb-drawer'), shade = $('.bb-shade'), menuHeld = [];
+  function menu(open, refocus) {
+    if (open === !panel.hidden) return;
+    panel.hidden = shade.hidden = !open; burger.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('bb-locked', open);
+    if (open) { menuHeld = Array.prototype.filter.call(document.body.children, function (e) { return e !== panel && e !== shade && !e.inert; }); menuHeld.forEach(function (e) { e.inert = true; }); $('.bb-x').focus(); }
+    else { menuHeld.forEach(function (e) { e.inert = false; }); menuHeld = []; if (refocus) burger.focus(); }
+  }
+
+  /* ---------- Moving around ---------- */
+  function viewNow() { var v = new URL(location.href).searchParams.get('view'); return has[v] ? v : 'home'; }
+  function showView() {
+    var v = viewNow();
+    all('[data-bb-view]').forEach(function (e) { e.hidden = e.dataset.bbView !== v; });
+    all('.bb-link').forEach(function (a) { if (a.dataset.bbGo === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    frame();
+  }
+  function goTo(id) {
+    var to;
+    if (paged) {
+      var v = has[id] ? id : 'home';
+      if (v !== viewNow() || !new URL(location.href).searchParams.get('view')) history.pushState(history.state, '', pageUrl(v));
+      showView(); scrollTo(0, 0);
+      var h = $('[data-bb-view="' + v + '"] ' + (v === 'home' ? 'h1' : 'h2')); if (h) h.focus({ preventScroll: true });
+    } else if ((to = document.getElementById('bb-' + id))) to.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  }
+  if (paged) addEventListener('popstate', function () { menu(false); shut(false); showView(); scrollTo(0, 0); });
+
+  /* ---------- Order form ---------- */
+  var lookNamed = function () { return looks.filter(function (l) { return l.title === state.look; })[0]; };
+  function formUrl() {
+    var u = new URL(D.reqUrl, location.href), l = lookNamed(), want = l ? 'something like "' + l.title + '"' : '';
+    var taste = state.cake ? state.cake + ' cake' + (state.filling ? ' with ' + state.filling + ' filling' : '') : state.filling ? 'a cake with ' + state.filling + ' filling' : '';
+    if (taste) want = !want ? taste : state.cake ? want + ', in ' + taste : want + ', with ' + state.filling + ' filling';
+    u.searchParams.set('embed', '1');
+    if (want) u.searchParams.set('slice', want.slice(0, 400));
+    if (state.servings) { u.searchParams.set('guests', String(state.servings)); if (state.tap) u.searchParams.set('gt', String(state.tap)); }
+    if (state.date) u.searchParams.set('date', state.date);
+    return u.href;
+  }
+  function frame() {
+    var box = $('.bb-formbox'); if (!box || !state.open || (paged && viewNow() !== 'request')) return;
+    var u = formUrl(), f = $('#bb-form');
+    box.hidden = false; $('.bb-continue').hidden = true;
+    if (f && f.getAttribute('src') === u) return;
+    if (f) f.remove();
+    f = document.createElement('iframe'); f.id = 'bb-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
+  }
+  addEventListener('message', function (e) { var f = $('#bb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 200 && f.offsetParent) f.style.height = e.data.h + 'px'; });
+
+  /* The flavor the customer is looking at (it joins the request only when they add it). */
+  var seen = -1, seenFill = '';
+  function taste() {
+    var box = $('.bb-taste'); if (!box) return;
+    var t = tiles[seen]; box.hidden = !t; if (!t) return;
+    var on = state.cake === t.cake && state.filling === seenFill;
+    box.innerHTML = '<h3>' + esc(t.cake + (seenFill ? ' with ' + seenFill : '')) + '</h3>' +
+      (fills.length ? '<p class="bb-small">Choose a filling</p><div class="bb-fills" role="group" aria-label="Filling">' + fills.map(function (f) { return '<button type="button" data-bb-fill="' + esc(f) + '" aria-pressed="' + (f === seenFill) + '">' + esc(f) + (D.diet && D.diet[f] && D.diet[f].length ? ' <small>' + esc(D.diet[f].join(', ')) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
+      (accepting ? '<button type="button" class="bb-btn bb-solid bb-pill" data-bb-add>' + (on ? 'Added. Go to Request' : 'Add to My Request') + '</button>' : '');
+  }
+
+  function paint() {
+    all('[data-bb-row]').forEach(function (e) { var t = state[e.dataset.bbRow]; e.textContent = t || 'Choose'; });
+    all('[data-bb-tile]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.bbTile === seen || (seen < 0 && tiles[+b.dataset.bbTile].cake === state.cake))); });
+    all('[data-bb-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.bbSize === state.servings)); });
+    all('[data-bb-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.bbDay === state.date)); });
+    var note = $('.bb-size-note'); if (note) note.textContent = state.servings ? 'About ' + servName(state.servings) + '. Your quote confirms the tiers.' : 'Choose about how many people you will serve.';
+    var box = $('.bb-chosen');
+    if (box) { var l = lookNamed(); box.innerHTML = l ? photo(l) + '<div><h3>' + esc(l.title) + '</h3><button type="button" class="bb-text" data-bb-go="portfolio">Change Cake</button><button type="button" class="bb-text" data-bb-drop>Remove This Idea</button></div>' : '<button type="button" class="bb-btn" data-bb-go="portfolio">Choose a Cake Photo</button>'; }
+    taste(); save(); frame();
+  }
+
+  /* ---------- Bigger cake view ---------- */
+  var at = 0, box = null, back = null, held = [], startX = null;
+  function fill() {
+    var l = looks[at];
+    $('.bb-box-count', box).textContent = (at + 1) + ' of ' + looks.length;
+    var img = $('.bb-box-img', box); img.src = l.url; img.alt = l.title;
+    $('.bb-box-sample', box).hidden = !l.sample;
+    $('.bb-box-title', box).textContent = l.title;
+    $('.bb-box-cat', box).textContent = catName(l.cat);
+    box.setAttribute('aria-label', l.title);
+  }
+  function turn(by) { at = (at + by + looks.length) % looks.length; fill(); }
+  function open(cardEl) {
+    at = all('.bb-card').indexOf(cardEl); back = cardEl;
+    box = document.createElement('div'); box.className = 'bb-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = '<div class="bb-box-in"><div class="bb-box-top"><p class="bb-box-count" role="status"></p><button type="button" class="bb-box-close" aria-label="Close">×</button></div>' +
+      '<div class="bb-box-stage"><img class="bb-box-img" alt=""></div><p class="bb-box-sample">Sample Photo</p><h2 class="bb-box-title"></h2><p class="bb-box-cat"></p>' +
+      (accepting ? '<button type="button" class="bb-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '') +
+      (looks.length > 1 ? '<div class="bb-box-turn"><button type="button" data-bb-turn="-1">← Previous</button><button type="button" data-bb-turn="1">Next →</button></div>' : '') + '</div>';
+    held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });
+    held.forEach(function (e) { e.inert = true; });
+    document.body.appendChild(box); document.documentElement.classList.add('bb-locked');
+    fill(); $('.bb-box-close', box).focus({ preventScroll: true });
+    var stage = $('.bb-box-stage', box);
+    stage.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    stage.addEventListener('touchend', function (e) { if (startX === null || looks.length < 2) return; var dx = e.changedTouches[0].clientX - startX; startX = null; if (Math.abs(dx) > 48) turn(dx < 0 ? 1 : -1); }, { passive: true });
+  }
+  function shut(refocus) {
+    if (!box) return;
+    box.remove(); box = null; document.documentElement.classList.remove('bb-locked');
+    held.forEach(function (e) { e.inert = false; }); held = [];
+    if (refocus && back && back.isConnected) back.focus({ preventScroll: true });
+  }
+  all('.bb-card').forEach(function (c) { c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-haspopup', 'dialog'); c.onclick = function () { open(c); }; });
+
+  document.addEventListener('click', function (e) {
+    var x;
+    if (box) {
+      if (e.target.closest('.bb-box-close') || e.target === box) shut(true);
+      else if ((x = e.target.closest('[data-bb-turn]'))) turn(+x.dataset.bbTurn);
+      else if (e.target.closest('.bb-box-use')) { state.look = looks[at].title; shut(false); paint(); goTo('request'); }
+      return;
+    }
+    if (e.target.closest('.bb-burger')) { menu(true); return; }
+    if (e.target.closest('.bb-x') || e.target === shade) { menu(false, true); return; }
+    if ((x = e.target.closest('[data-bb-go]'))) {
+      if (x.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      e.preventDefault(); menu(false); goTo(x.dataset.bbGo); return;
+    }
+    if ((x = e.target.closest('[data-bb-reel]'))) { $('.bb-reel-note').textContent = 'On your site, this opens your ' + x.dataset.bbReel + '.'; return; }
+    if ((x = e.target.closest('[data-bb-tile]'))) { seen = +x.dataset.bbTile; seenFill = tiles[seen].filling || state.filling; }
+    else if ((x = e.target.closest('[data-bb-fill]'))) seenFill = seenFill === x.dataset.bbFill ? '' : x.dataset.bbFill;
+    else if (e.target.closest('[data-bb-add]')) { var t = tiles[seen]; if (state.cake === t.cake && state.filling === seenFill) { goTo('request'); return; } state.cake = t.cake; state.filling = seenFill; }
+    else if ((x = e.target.closest('[data-bb-size]'))) { state.servings = +x.dataset.bbSize === state.servings ? 0 : +x.dataset.bbSize; state.tap = Date.now(); }
+    else if ((x = e.target.closest('[data-bb-day]'))) state.date = x.dataset.bbDay === state.date ? '' : x.dataset.bbDay;
+    else if (e.target.closest('[data-bb-open]')) state.open = true;
+    else if (e.target.closest('[data-bb-drop]')) state.look = '';
+    else return;
+    paint();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!box) {
+      if (e.key === 'Escape') menu(false, true);
+      else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bb-card')) { e.preventDefault(); open(e.target); }
+      return;
+    }
+    if (e.key === 'Escape') shut(true);
+    else if (e.key === 'ArrowLeft' && looks.length > 1) turn(-1);
+    else if (e.key === 'ArrowRight' && looks.length > 1) turn(1);
+    else if (e.key === 'Tab') { var f = box.querySelectorAll('button'), first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+  paint();
+  if (paged) showView();
+})();
