@@ -154,7 +154,7 @@
   var preview = function () {
     if (!D.accepting || !moodPhoto('ribbon-single')) return '';
     return sec('sb-mood', 'Bow and Tier Preview', '<div class="sb-moodcard"><figure class="sb-photo sb-moodshot"><img class="sb-img" data-mood-img alt="" loading="lazy"><figcaption class="sb-sample" data-mood-cap></figcaption></figure><div class="sb-moodwords">' +
-      moodRow(0, [['ribbon', 'Classic Ribbon'], ['cherry', 'Cherry Detail']]) + moodRow(1, [['single', 'Single Tier'], ['multi', 'Multi-Tier']]) + '<p class="sb-moodnote" role="status" data-mood-note></p></div></div>');
+      moodRow(0, [['ribbon', 'Classic Ribbon'], ['cherry', 'Cherry Detail']]) + moodRow(1, [['single', 'Single Tier'], ['multi', 'Multi-Tier']]) + '<p class="sb-moodnote" role="status" data-mood-note></p><button type="button" class="sb-cmp" data-unmood hidden>Remove This Idea</button></div></div>');
   };
   var sec = function (id, title, html, cls) { return '<section id="' + id + '" class="sb-sec ' + (cls || '') + '">' + (title ? '<h2 class="sb-h2">' + title + '</h2>' : '') + html + '</section>'; };
   var SWATCH = [[/choc|ganache|cocoa|mocha/i, '#6B4132'], [/lemon|banana|funfetti|confetti/i, '#F6DA6B'], [/straw|raspb|cherry|berry|red velvet|pink/i, '#E66A8A'], [/caramel|butterscotch|coffee|spice|maple/i, '#C98A45'], [/pistach|matcha|mint|lime/i, '#B9CF93'], [/blue|lavender|ube/i, '#A993C9'], [/orange|carrot|peach|apricot|mango/i, '#F0A150'], [/cream|vanilla|coconut|almond|white/i, '#F6E7C6']];
@@ -306,6 +306,7 @@
       if (shot.getAttribute('src') !== m.url) shot.setAttribute('src', m.url);
       shot.alt = m.title || 'A cake by ' + shortName;
       $('[data-mood-cap]').textContent = m.sample ? 'Sample Photo' + (m.differs ? ' · ' + m.differs : '') : 'From the Gallery, for Ideas';
+      $('[data-unmood]').hidden = !state.mood;
       $('[data-mood-note]').textContent = state.mood ? NOTES[mk] + ' Added to your request. Your quote confirms the design.' : 'Tap a detail and a size to add your idea.';
     }
     all('[data-vibe]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vibe === state.vibe)); });
@@ -384,7 +385,8 @@
     if ((x = e.target.closest('.sb-vsbtn'))) { if (state.vs.length === 2) openDrawer(x); return; }
     if ((x = e.target.closest('[data-vspick]'))) { state.look = +x.dataset.vspick; state.servings = 0; state.vs = []; closeDrawer(); paint(); return; }
     if (e.target.closest('.sb-close') || e.target.classList.contains('sb-drawer')) { closeDrawer(); return; }
-    if ((x = e.target.closest('[data-mood]'))) { var mm = (state.mood || 'ribbon-single').split('-'); mm[+x.dataset.mood] = x.dataset.val; state.mood = state.mood === mm.join('-') && x.getAttribute('aria-pressed') === 'true' ? '' : mm.join('-'); paint(); return; }
+    if ((x = e.target.closest('[data-mood]'))) { var mm = (state.mood || 'ribbon-single').split('-'); mm[+x.dataset.mood] = x.dataset.val; state.mood = mm.join('-'); paint(); return; }
+    if (e.target.closest('[data-unmood]')) { state.mood = ''; paint(); return; }
     if ((x = e.target.closest('[data-vibe]'))) { state.vibe = state.vibe === x.dataset.vibe ? '' : x.dataset.vibe; paint(); return; }
     if ((x = e.target.closest('[data-combo], .sb-combo'))) { var same = x.getAttribute('aria-pressed') === 'true'; state.cake = same ? '' : x.dataset.cake; state.filling = same ? '' : x.dataset.fill; paint(); return; }
     if ((x = e.target.closest('[data-pair]'))) { var k = x.dataset.pair; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; paint(); return; }
