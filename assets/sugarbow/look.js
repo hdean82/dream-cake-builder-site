@@ -306,6 +306,9 @@
   document.title = name + ' · Custom Cakes';
   if (suite) { show(fromUrl()); addEventListener('popstate', function () { recall(); paint(); show(fromUrl()); scrollTo(0, 0); }); }
   paint();
+  /* The bottom bar stays out of the way at the top, so the first photo shows whole. */
+  var top_ = function () { document.body.classList.toggle('sb-top-of-page', scrollY < 240); };
+  addEventListener('scroll', top_, { passive: true }); top_();
   /* The form loads as the customer gets near it, and the bottom bar steps aside while it is on screen. */
   var sheet = $('#sb-book');
   if (!suite && sheet && 'IntersectionObserver' in window) {
