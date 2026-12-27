@@ -742,7 +742,8 @@ const ordUrl=`${HOME}/order.html?shop=${encodeURIComponent(slug)}`;
 
 
 const SITEP=!OWN&&/^\/s\//.test(location.pathname)?'/site':'';
-const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(DRAFT)s.set('draft','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):SITEP+'?'+t};
+let BQS=false;
+const href=(q={})=>{const s=new URLSearchParams();if(!OWN)s.set('shop',slug);if(DRAFT)s.set('draft','1');if(BQS)s.set('stock','1');Object.entries(q).forEach(([k,v])=>{if(v!==''&&v!=null)s.set(k,v)});const t=s.toString();return OWN?(t?'/?'+t:'/'):SITEP+'?'+t};
 // Short address (card afdc4e34): the head script shows /s/<name> in the browser, so links go straight to /site (no extra hop) and
 // in-page address changes keep the short form.
 const short=u=>{if(!SITEP)return u;const p=new URLSearchParams(String(u).split('?')[1]||'');p.delete('shop');const t=p.toString();return '/s/'+slug+(t?'?'+t:'')};
@@ -793,9 +794,14 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
 (async()=>{
  if(!slug)return msg('Website Not Found','Check the link you were given. It may be missing a letter.');
  const QP=new URLSearchParams(location.search);
- const [S,F,PF,RV,PO,GL,GIFTON,PRELEFT]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug}),rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:0,p_limit:24}),rpc('shop_site_gift',{p_slug:slug}),rpc('shop_preorder_left',{p_slug:slug})]);
+ let [S,F,PF,RV,PO,GL,GIFTON,PRELEFT]=await Promise.all([rpc('shop_site',{p_slug:slug}),rpc('shop_form_info2',{p_slug:slug,p_form:''}),rpc('shop_portfolio',{p_slug:slug}),rpc('shop_reviews_public',{p_slug:slug}),rpc('shop_policies',{p_slug:slug}),rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:0,p_limit:24}),rpc('shop_site_gift',{p_slug:slug}),rpc('shop_preorder_left',{p_slug:slug})]);
  if(!S&&F&&F.closed)return msg('Not Taking Online Orders',`This bakery isn't taking online orders right now.${(()=>{const f=F.form||{},e=String(f.email||'').trim(),p=String(f.phone||'').trim(),c=[/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)?e:'',p.replace(/[^\d+]/g,'').length>=7?p:''].filter(Boolean);return c.length?' You can still reach them at '+c.join(' or ')+'.':''})()}`,false,null,typeof F.business==='string'?F.business.trim().slice(0,80):'',true);
   if(!S)return F?msg('Website Coming Soon','This cake artist hasn’t published their website yet, but you can still ask about a cake.',!!F.accepting,null,typeof F.business==='string'?F.business.trim().slice(0,80):'',true):msg('Website Not Found','Check the link you were given. It may be missing a letter.',false,DEMO||OWN?null:await rpc('shop_site_guess',{p_slug:slug}));
+ // Boutique's design preview (Test Client with &stock=1 only): a made-up sample bakery, so no test wording shows. A failed load shows nothing rather than test data.
+ if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&!(S.site||{}).design&&['','boutique'].includes(QP.get('look')||'')){
+  reqUrl+='&look=boutique&stock=1';document.documentElement.classList.add('bqsample');if(/^(order|request)$/i.test(QP.get('v')||'')){location.replace(reqUrl);return}
+  await new Promise((ok,no)=>{const x=document.createElement('script');x.src='/assets/boutique/sample.js?v=1';x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+  ({S,F,PF,RV,PO}=window.DCBBoutiqueSample(S,F,PO));GL=null;GIFTON=false;PRELEFT=null;BQS=true}
  // What the artist makes (site.make: cookies, cupcakes or treats; blank = cakes). WD turns our own built-in cake words into theirs. Never pass it an artist's own text.
  const MK={cookies:['Cookie','Cookies'],cupcakes:['Cupcake','Cupcakes'],treats:['Treat','Treats']}[(S.site||{}).make]||null;
  const WD=t=>{if(!MK)return t;const [o,m]=MK,low=o==='Treat',lc=x=>x.toLowerCase(),as=(c,w)=>c==='c'?lc(w):w;t=String(t);
@@ -976,7 +982,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   <div>${LOGO&&C.logoFoot?`<img class="footlogo" data-cover="${esc(LOGO)}" alt="${esc(name)} logo" style="visibility:hidden">`:''}<h3>${esc(name)}</h3>${C.tagline?`<p>${esc(C.tagline)}</p>`:''}${S.accepting?`<p style="margin-top:14px"><a class="link" href="${orderHref}">${WD('Request a Cake')}</a></p>`:''}</div>
   <div><h3>Explore</h3><ul class="exp">${allLinks.replace(/<a /g,'<li><a ').replace(/<\/a>/g,'</a></li>')}</ul></div>
   ${(h=>h.trim()?`<div><h3>${showContact?'Say Hello':'Find Us'}</h3><ul>${h}</ul></div>`:'')(`${mailOk&&!hide('contact')?`<li><a href="mailto:${esc(email)}">${esc(email)}</a></li>`:''}${phone&&!hide('contact')?`<li><a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">${esc(phone)}</a></li>`:''}${pickAt?`<li class="fplace">Pickup: ${esc(pickAt)}</li>`:''}${areaX?`<li class="fplace">${esc(AREA)}</li>`:''}${socHtml()}`)}
- </div><div class="fine"><span>© ${new Date().getFullYear()} ${esc(name)}</span>${F&&F.brand===false?'':`<a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></div></footer>`;
+ </div><div class="fine"><span>© ${new Date().getFullYear()} ${esc(name)}</span>${BQS?'<span>Design preview. Honey &amp; Lace Cakes is a sample bakery.</span>':''}${F&&F.brand===false?'':`<a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a>`}</div></div></footer>`;
  const ctaBand=S.accepting?`<section class="ctaband"><div class="wrap"><p class="eyebrow">Let’s Make Something Sweet</p><h2>${WD('Ready for Your Dream Cake?')}</h2><p class="muted">Share your celebration details and get a personal quote.</p><a class="btn" href="${orderHref}">${WD('Request a Cake')}</a></div></section>`:'';
  const sameT=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
  const pageHead=(eb,t,line)=>`<section class="pagehead"><div class="wrap">${eb&&!sameT(eb,t)?`<p class="eyebrow">${esc(eb)}</p>`:''}<h1>${esc(t)}</h1>${line?`<p class="muted">${esc(line)}</p>`:''}</div></section>`;
@@ -1009,7 +1015,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(plain&&(mine&&QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-confetti.js?v=11')&&window.DCBConfetti){hit();
+   if(await load('script','/assets/tpl-confetti.js?v=12')&&window.DCBConfetti){hit();
     await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',stock:QP.get('stock')==='1',picker:mine&&QP.get('look')==='confetti',palette:C.cfColor||'',gcats:Array.isArray(C.gcats)?C.gcats:[],aboutImg})));return}}
   // Warm Pantry (Template 3), open to Pro since Dec 26: the server only sends design 'pantry' to a Pro shop. The Test Client can also preview it by ?look=pantry.
   const wpTry=mine&&QP.get('look')==='pantry';
@@ -1044,9 +1050,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){
-   if(await load('script','/assets/tpl-atelier.js?v=9')&&window.DCBAtelier){hit();
+   if(await load('script','/assets/tpl-atelier.js?v=10')&&window.DCBAtelier){hit();
     await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=10'),load('script','/assets/tpl-boutique.js?v=11'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
+  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=11'),load('script','/assets/tpl-boutique.js?v=11'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
    bqBuild=more=>window.DCBBoutique.build(Object.assign({inspo:INSPO,esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
  
@@ -1516,7 +1522,7 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
  for(const p in SC)urls[p]=SC[p][0];
  const saveSC=()=>{try{const e=Object.entries(SC).sort((a,b)=>b[1][1]-a[1][1]).slice(0,1500);localStorage.setItem('dcb-su',JSON.stringify(Object.fromEntries(e)))}catch{}};
  /* and it is never opened large or described as this artist's cake */
-const sign=ps=>{if(DEMO){ps.forEach(p=>{if(p&&String(p).startsWith('demo/'))urls[p]='/assets/home/cakes/'+String(p).replace(/^demo\//,'').replace(/[^a-z0-9_-]/gi,'')+'.webp'});return Promise.resolve()}const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path){urls[x.path]=SB+'/storage/v1'+x.signedURL;SC[x.path]=[urls[x.path],Date.now()+864e5-6e4]}});saveSC()}).catch(()=>{})};
+const sign=ps=>{if(BQS)ps.forEach(p=>{if(p&&String(p).startsWith('/assets/boutique/'))urls[p]=p});if(DEMO){ps.forEach(p=>{if(p&&String(p).startsWith('demo/'))urls[p]='/assets/home/cakes/'+String(p).replace(/^demo\//,'').replace(/[^a-z0-9_-]/gi,'')+'.webp'});return Promise.resolve()}const need=[...new Set(ps.filter(p=>p&&!urls[p]))];if(!need.length)return Promise.resolve();return fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:86400,paths:need}),signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.signedURL&&x.path){urls[x.path]=SB+'/storage/v1'+x.signedURL;SC[x.path]=[urls[x.path],Date.now()+864e5-6e4]}});saveSC()}).catch(()=>{})};
  // A see-through logo with dark lettering would vanish on a dark header, welcome or footer, so there it sits on a small light card.
  const plate=im=>{const k=document.createElement('canvas').getContext('2d',{willReadFrequently:true});k.fillStyle=getComputedStyle(im.parentElement).color;k.fillRect(0,0,1,1);const c=k.getImageData(0,0,1,1).data;if(.2126*c[0]+.7152*c[1]+.0722*c[2]<150||im.closest('html.he-badge .brand'))return;const t=new Image();t.crossOrigin='anonymous';t.onload=()=>{try{const v=document.createElement('canvas');v.width=v.height=64;const x=v.getContext('2d',{willReadFrequently:true});x.drawImage(t,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let clear=0,ink=0,dark=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<40){clear++;continue}if(d[i+3]<140)continue;ink++;if(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]<95)dark++}if(clear>400&&dark>ink*.2)im.classList.add('plate')}catch{}};t.src=im.src};
  const fill=()=>{document.querySelectorAll('[data-mimg],[data-cover]').forEach(im=>{const k=im.dataset.mimg||im.dataset.cover,u=urls[k];if(u){im.src=u;im.style.visibility='';if(im.matches('.hlogo,.herologo,.footlogo'))plate(im)}else if(im.dataset.mimg)im.parentNode.remove()})};

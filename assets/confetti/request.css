@@ -23,3 +23,4 @@ html.cp-look.cp-look .req-card .btn:not(.primary){background:#fff!important;bord
 html.cp-look.cp-look .stepbar button{font-family:var(--serif)!important;font-weight:700}
 html.cp-look.cp-look .stepbar li.on button{color:var(--ad)}
 html.cp-look.cp-look :is(.rvs,.bfo,.pick){border-radius:16px;background:var(--sf)!important;border-color:var(--l)!important}
+@media (max-width:700px){html.cp-look.cp-look .req-card .eyebrow{font-size:15px!important}}

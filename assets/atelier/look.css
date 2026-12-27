@@ -572,3 +572,9 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-body .sa-nav-brand, .sa-body .sa-theme-trigger, .sa-body .sa-diet-tag, .sa-body .sa-switch, .sa-body .sa-back-link { min-height: 44px; }
 .sa-body .sa-foot-link { display: inline-flex; align-items: center; min-height: 44px; }
 .sa-body .sa-foot-fine a { display: inline-block; padding: 12px 0; }
+
+/* Phones: every word 15px or more (owner, Dec 27). Sample Photo captions stay 13px. */
+@media (max-width:700px){
+.sa-body .sa-brand-kicker,.sa-body .sa-hero-badge,.sa-body .sa-hero-badge>span,.sa-body .sa-hero-stamp-title,.sa-body .sa-manifesto-num{font-size:15px}
+.sa-body .sa-brand-kicker{letter-spacing:.08em;line-height:1.2}
+}
