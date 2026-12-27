@@ -39,21 +39,33 @@
   var accepting = D.accepting !== false;
 
   /* ---------- Cakes ---------- */
-  var CATS = [['wedding', 'Wedding', /wedding|vow|bridal|engage|anniversar/i], ['birthday', 'Birthday', /birthday|bday|\bturns?\b/i], ['celebration', 'Celebration', /./]];
-  var catName = function (id) { return CATS.filter(function (c) { return c[0] === id; })[0][1]; };
   var s = function (f, cat, title) { return { url: '/assets/' + f + '.webp', cat: cat, title: title, sample: true }; };
   var SAMPLES = [
-    s('sugarbow/stock/ribbon', 'birthday', 'Pink Ribbon Round'),
-    s('sugarbow/stock/rosettes', 'celebration', 'Rosette Garden'),
-    s('sugarbow/stock/cherry-tiers', 'birthday', 'Cherry Vintage Tiers'),
-    s('atelier/stock/cake-05', 'wedding', 'Violet Ribbon Tiers'),
-    s('sugarbow/stock/pansy', 'celebration', 'Pressed Pansy Cake'),
-    s('sugarbow/stock/ivory', 'wedding', 'Ivory Piped Round')
+    s('sugarbow/stock/ribbon', 'Birthdays', 'Pink Ribbon Round'),
+    s('sugarbow/stock/rosettes', 'Celebrations', 'Rosette Garden'),
+    s('sugarbow/stock/cherry-tiers', 'Birthdays', 'Cherry Vintage Tiers'),
+    s('atelier/stock/cake-05', 'Weddings', 'Violet Ribbon Tiers'),
+    s('sugarbow/stock/pansy', 'Celebrations', 'Pressed Pansy Cake'),
+    s('sugarbow/stock/ivory', 'Weddings', 'Ivory Piped Round'),
+    s('sugarbow/stock/cupcakes', 'Little Treats', 'Birthday Cupcakes'),
+    s('sugarbow/stock/pops', 'Little Treats', 'Party Cake Pops')
   ];
-  var real = (D.gallery || []).map(function (g) { var t = (g.tag || '') + ' ' + (g.title || ''); return { url: g.url, cat: CATS.filter(function (c) { return c[2].test(t); })[0][0], title: g.title || 'A Cake by ' + name, sample: false }; });
+  /* The baker's own photo categories. A photo with none shows no label. */
+  var asCake = function (g) { return { url: g.url, cat: g.tag || '', title: g.title || 'A Cake by ' + name, blur: !!g.blur, sample: false }; };
+  var real = (D.gallery || []).map(asCake);
   var looks = real.length ? real : D.noGallery ? [] : SAMPLES;
-  var pick = function (i) { return looks[i % looks.length] || SAMPLES[i % SAMPLES.length]; };
+  var clear = looks.filter(function (l) { return !l.blur; });
+  var pick = function (i) { return clear.length ? clear[i % clear.length] : SAMPLES[i % SAMPLES.length]; };
   var hero = D.hero ? { url: D.hero } : pick(0);
+
+  /* ---------- Filter pills ---------- */
+  var counts = {};
+  if (real.length && (D.cats || []).length) D.cats.forEach(function (c) { if (c.name && c.n > 0) counts[c.name] = c.n; });
+  else looks.forEach(function (l) { if (l.cat) counts[l.cat] = (counts[l.cat] || 0) + 1; });
+  var order = (D.gcats || []).length ? D.gcats : ['Weddings', 'Birthdays', 'Celebrations', 'Little Treats'];
+  var rank = function (c) { var i = order.indexOf(c); return i < 0 ? order.length : i; };
+  var pills = Object.keys(counts).map(function (c, i) { return [c, i]; }).sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+  var filt = '', shown = looks, fetched = {}, asked = 0;
 
   /* ---------- Flavors ---------- */
   var groups = (D.flav || []).filter(function (g) { return g && (g.items || []).length && !/frost|icing|finish|cover|butter ?cream|fondant/i.test(g.t || ''); });
@@ -68,7 +80,7 @@
   var SIZES = [24, 36, 50, 75];
   var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || name;
   var KEY = 'bbSelection:' + shop;
-  var state = { look: '', vibe: '', cake: '', filling: '', servings: 0, tap: 0, date: '', open: false };
+  var state = { look: '', lookUrl: '', vibe: '', cake: '', filling: '', servings: 0, tap: 0, date: '', open: false };
   try { var kept = JSON.parse(sessionStorage.getItem(KEY)) || {}; Object.keys(state).forEach(function (k) { if (typeof kept[k] === typeof state[k]) state[k] = kept[k]; }); } catch (e) {}
   var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   var days = [];
@@ -129,8 +141,9 @@
   var ticker = '<div class="bb-ticker"><div class="bb-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="bb-ring" d="M50 14a36 36 0 1 1-.1 0"/></defs><text><textPath href="#bb-ring" textLength="222">BAKED TO ORDER · MADE BY HAND ·</textPath></text></svg><b>' + esc(initials) + '</b></div>' +
     '<p class="bb-sr">' + words.join(', ') + '</p><div class="bb-run" aria-hidden="true"><div>' + run + run + '</div><div>' + run + run + '</div></div></div>';
 
-  function card(l) { return '<li class="bb-card">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3><p class="bb-cat">' + catName(l.cat) + '</p></li>'; }
-  var portfolio = has.portfolio ? '<section class="bb-sec" id="bb-portfolio">' + head('From the studio', 'Our Cakes', 'Tap a photo to see it bigger.') + '<ul class="bb-cards">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="bb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
+  function card(l) { return '<li class="bb-card' + (l.blur ? ' bb-veil' : '') + '" tabindex="0" role="button" aria-haspopup="dialog">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3>' + (l.cat ? '<p class="bb-cat">' + esc(l.cat) + '</p>' : '') + '</li>'; }
+  var filterBar = pills.length > 1 ? '<div class="bb-filters" role="group" aria-label="Show">' + [''].concat(pills).map(function (c) { return '<button type="button" data-bb-filter="' + esc(c) + '" aria-pressed="' + (c === '') + '">' + esc(c || 'All') + '</button>'; }).join('') + '</div>' : '';
+  var portfolio = has.portfolio ? '<section class="bb-sec" id="bb-portfolio">' + head('From the studio', 'Our Cakes', 'Tap a photo to see it bigger.') + filterBar + '<ul class="bb-cards" aria-live="polite">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="bb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
 
   var flavors = has.flavors ? '<div class="bb-band bb-dots"><section class="bb-sec" id="bb-flavors">' + head('Pick your favorite', 'Signature Flavors', accepting ? 'Tap a card to add it to your request.' : '') +
     '<ul class="bb-strip">' + tiles.map(function (t, i) { return '<li><button type="button" class="bb-arch" data-bb-tile="' + i + '" aria-pressed="false"><span class="bb-arch-pic"><img src="/assets/' + t.img + '.webp" alt="" loading="lazy"></span><span class="bb-capbar">Sample Photo</span><em class="bb-badge" aria-hidden="true">✓ Selected</em><b>' + esc(t.cake) + '</b>' + (t.filling ? '<small>with ' + esc(t.filling) + '</small>' : '') + '</button></li>'; }).join('') + '</ul>' +
@@ -214,7 +227,7 @@
   if (paged) addEventListener('popstate', function () { menu(false); shut(false); showView(); scrollTo(0, 0); });
 
   /* ---------- Order form ---------- */
-  var lookNamed = function () { return looks.filter(function (l) { return l.title === state.look; })[0]; };
+  var lookNamed = function () { return shown.concat(looks).filter(function (l) { return l.title === state.look; })[0] || (state.look && state.lookUrl && !D.stock ? { title: state.look, url: state.lookUrl, cat: '', sample: false } : undefined); };
   function formUrl() {
     var u = new URL(D.reqUrl, location.href), l = lookNamed(), want = l ? 'something like "' + l.title + '"' : '';
     var taste = state.cake ? state.cake + ' cake' + (state.filling ? ' with ' + state.filling + ' filling' : '') : state.filling ? 'a cake with ' + state.filling + ' filling' : '';
@@ -276,32 +289,60 @@
     taste(); pairing(); save(); frame();
   }
 
+  /* ---------- Filtering ---------- */
+  function cards() { var ul = $('.bb-cards'); if (ul) ul.innerHTML = shown.map(card).join(''); }
+  /* A baker with more photos than the first batch: ask for the whole category. */
+  function more(cat) {
+    var head = Object.assign({ 'Content-Type': 'application/json' }, D.headers);
+    return fetch(D.sb + '/rest/v1/rpc/shop_gallery_page', { method: 'POST', headers: head, body: JSON.stringify({ p_slug: D.slug, p_cat: cat, p_q: '', p_offset: 0, p_limit: 48 }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (g) {
+        var items = (g && g.items) || []; if (!items.length) return null;
+        return fetch(D.sb + '/storage/v1/object/sign/shop-files', { method: 'POST', headers: head, body: JSON.stringify({ expiresIn: 86400, paths: items.map(function (x) { return x.thumb || x.path; }) }) })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (signed) {
+            var urls = {}; signed.forEach(function (x) { if (x.signedURL && x.path) urls[x.path] = D.sb + '/storage/v1' + x.signedURL; });
+            return items.map(function (x) { return asCake({ url: urls[x.thumb || x.path], title: x.title, tag: x.cat, blur: x.blur }); }).filter(function (l) { return l.url; });
+          });
+      }).catch(function () { return null; });
+  }
+  function filter(cat) {
+    filt = cat; var turnNo = ++asked;
+    all('[data-bb-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.bbFilter === cat)); });
+    var here = fetched[cat] || (cat ? looks.filter(function (l) { return l.cat === cat; }) : looks);
+    shown = here; cards();
+    if (cat && real.length && D.slug && !fetched[cat] && counts[cat] > here.length) more(cat).then(function (list) {
+      if (!list) return; fetched[cat] = list;
+      if (turnNo === asked) { shown = list; cards(); }
+    });
+  }
+
   /* ---------- Bigger cake view ---------- */
   var at = 0, box = null, back = null, held = [], startX = null;
   function fill() {
-    var l = looks[at];
-    $('.bb-box-count', box).textContent = (at + 1) + ' of ' + looks.length;
+    var l = shown[at];
+    $('.bb-box-count', box).textContent = (at + 1) + ' of ' + shown.length;
     var img = $('.bb-box-img', box); img.src = l.url; img.alt = l.title;
     $('.bb-box-sample', box).hidden = !l.sample;
     $('.bb-box-title', box).textContent = l.title;
-    $('.bb-box-cat', box).textContent = catName(l.cat);
+    $('.bb-box-cat', box).textContent = l.cat;
     box.setAttribute('aria-label', l.title);
   }
-  function turn(by) { at = (at + by + looks.length) % looks.length; fill(); }
+  function turn(by) { at = (at + by + shown.length) % shown.length; fill(); }
   function open(cardEl) {
     at = all('.bb-card').indexOf(cardEl); back = cardEl;
     box = document.createElement('div'); box.className = 'bb-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = '<div class="bb-box-in"><div class="bb-box-top"><p class="bb-box-count" role="status"></p><button type="button" class="bb-box-close" aria-label="Close">×</button></div>' +
       '<div class="bb-box-stage"><img class="bb-box-img" alt=""></div><p class="bb-box-sample">Sample Photo</p><h2 class="bb-box-title"></h2><p class="bb-box-cat"></p>' +
       (accepting ? '<button type="button" class="bb-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '') +
-      (looks.length > 1 ? '<div class="bb-box-turn"><button type="button" data-bb-turn="-1">← Previous</button><button type="button" data-bb-turn="1">Next →</button></div>' : '') + '</div>';
+      (shown.length > 1 ? '<div class="bb-box-turn"><button type="button" data-bb-turn="-1">← Previous</button><button type="button" data-bb-turn="1">Next →</button></div>' : '') + '</div>';
     held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });
     held.forEach(function (e) { e.inert = true; });
     document.body.appendChild(box); document.documentElement.classList.add('bb-locked');
     fill(); $('.bb-box-close', box).focus({ preventScroll: true });
     var stage = $('.bb-box-stage', box);
     stage.addEventListener('touchstart', function (e) { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-    stage.addEventListener('touchend', function (e) { if (startX === null || looks.length < 2) return; var dx = e.changedTouches[0].clientX - startX; startX = null; if (Math.abs(dx) > 48) turn(dx < 0 ? 1 : -1); }, { passive: true });
+    stage.addEventListener('touchend', function (e) { if (startX === null || shown.length < 2) return; var dx = e.changedTouches[0].clientX - startX; startX = null; if (Math.abs(dx) > 48) turn(dx < 0 ? 1 : -1); }, { passive: true });
   }
   function shut(refocus) {
     if (!box) return;
@@ -309,16 +350,17 @@
     held.forEach(function (e) { e.inert = false; }); held = [];
     if (refocus && back && back.isConnected) back.focus({ preventScroll: true });
   }
-  all('.bb-card').forEach(function (c) { c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-haspopup', 'dialog'); c.onclick = function () { open(c); }; });
 
   document.addEventListener('click', function (e) {
     var x;
     if (box) {
       if (e.target.closest('.bb-box-close') || e.target === box) shut(true);
       else if ((x = e.target.closest('[data-bb-turn]'))) turn(+x.dataset.bbTurn);
-      else if (e.target.closest('.bb-box-use')) { state.look = looks[at].title; shut(false); paint(); goTo('request'); }
+      else if (e.target.closest('.bb-box-use')) { state.look = shown[at].title; state.lookUrl = shown[at].url; shut(false); paint(); goTo('request'); }
       return;
     }
+    if ((x = e.target.closest('.bb-card'))) { open(x); return; }
+    if ((x = e.target.closest('[data-bb-filter]'))) { filter(x.dataset.bbFilter); return; }
     if (e.target.closest('.bb-burger')) { menu(true); return; }
     if (e.target.closest('.bb-x') || e.target === shade) { menu(false, true); return; }
     if ((x = e.target.closest('[data-bb-go]'))) {
@@ -341,7 +383,7 @@
     else if ((x = e.target.closest('[data-bb-size]'))) { state.servings = +x.dataset.bbSize === state.servings ? 0 : +x.dataset.bbSize; state.tap = Date.now(); }
     else if ((x = e.target.closest('[data-bb-day]'))) state.date = x.dataset.bbDay === state.date ? '' : x.dataset.bbDay;
     else if (e.target.closest('[data-bb-open]')) state.open = true;
-    else if (e.target.closest('[data-bb-drop]')) state.look = '';
+    else if (e.target.closest('[data-bb-drop]')) state.look = state.lookUrl = '';
     else return;
     paint();
   });
@@ -352,8 +394,8 @@
       return;
     }
     if (e.key === 'Escape') shut(true);
-    else if (e.key === 'ArrowLeft' && looks.length > 1) turn(-1);
-    else if (e.key === 'ArrowRight' && looks.length > 1) turn(1);
+    else if (e.key === 'ArrowLeft' && shown.length > 1) turn(-1);
+    else if (e.key === 'ArrowRight' && shown.length > 1) turn(1);
     else if (e.key === 'Tab') { var f = box.querySelectorAll('button'), first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   });
   vibeAt = Math.max(0, vibes.map(function (v) { return v.name; }).indexOf(state.vibe));
