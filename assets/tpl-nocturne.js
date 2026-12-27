@@ -1,4 +1,4 @@
-/* Nocturne Bakehouse: an artist website design (Template 5), Pro only. PRIVATE PREVIEW until the owner releases it.
+/* Nocturne Bakehouse: an artist website design (Template 5), Pro only, released Dec 26.
    It takes the whole page over, so no other design's styles come through. Every class and id starts with nb-.
    Layouts: Velvet Split (flagship, ?nv=split), Spotlight Carousel (?nv=spotlight) and Evening Ledger (?nv=ledger). */
 window.DCBNocturne=async D=>{
