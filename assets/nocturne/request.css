@@ -1,0 +1,17 @@
+/* Nocturne Bakehouse look for the order form (opened from a Nocturne website). Every rule starts with html.nb-look so the usual form never changes. */
+html.nb-look.nb-look{--i:#2B2528!important;--m:#5F565B!important;--l:#E6DFD5!important;--sf:#F4EFE7!important;--serif:'Cormorant Garamond',Georgia,serif!important;--sans:'Manrope',system-ui,sans-serif!important;--mono:'Manrope',system-ui,sans-serif!important;--rose:#7A5F2C!important;--rose-ink:#2B2528!important;--rose-soft:#F4EFE7!important;--ink:var(--i)!important;--muted:var(--m)!important;--line:var(--l)!important;--lk-accent:#1D181C!important;--lk-on:#FBF8F3!important;--lk-ink:var(--i)!important;--lk-bg:#FBF8F3!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:#1D181C!important;--mu:var(--m)!important;--fr:2px!important}
+html.nb-look.nb-look:not(.embed) body{background:#FBF8F3!important;color:var(--i);font-family:var(--sans)!important}
+html.nb-look.nb-look body::before,html.nb-look.nb-look body::after{display:none!important}
+html.nb-look.nb-look .req-card{background:#FBF8F3!important;background-image:none!important;font-family:var(--sans)!important;color:var(--i);border-radius:0!important;box-shadow:none!important}
+html.nb-look.nb-look.embed .req-card{border:0!important;padding:14px 16px 28px!important}
+/* Inside a Nocturne website the footer already carries the credit line. */
+html.nb-look.nb-look.embed .brandline{display:none!important}
+html.nb-look.nb-look .req-card :is(h1,h2,.rfhead b,.done .big,.sh){font-family:var(--serif)!important;font-weight:600!important;color:var(--i)!important;text-transform:none;letter-spacing:0;background:none}
+html.nb-look.nb-look .req-card :is(input,select,textarea,button,label,.lbl,p){font-family:var(--sans)!important}
+html.nb-look.nb-look .req-card :is(input,select,textarea,.rvs,.bfo,.pick){border-radius:2px!important}
+html.nb-look.nb-look .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){border:1px solid #CFC5B8!important;background:#fff!important;min-height:48px;box-sizing:border-box;max-width:100%;min-width:0}
+html.nb-look.nb-look .req-card :is(input,select,textarea):focus{outline:2px solid #C9A96E!important;outline-offset:1px}
+html.nb-look.nb-look .req-card .btn{font:700 16px/1.3 var(--sans)!important;min-height:48px;background:transparent!important;border:1px solid var(--i)!important;border-radius:2px!important;color:var(--i)!important;box-shadow:none!important}
+html.nb-look.nb-look .req-card .btn:hover{background:#F4EFE7!important}
+html.nb-look.nb-look .req-card .btn.primary{background:#1D181C!important;border-color:#C9A96E!important;color:#FBF8F3!important}
+html.nb-look.nb-look .req-card .btn.primary:hover{background:#2B2528!important}

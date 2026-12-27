@@ -1,0 +1,210 @@
+/* Nocturne Bakehouse layouts: Velvet Split (?nv=split), Spotlight Carousel (?nv=spotlight) and Evening Ledger (?nv=ledger). No prices, no finish picker, no theme switcher, no made-up reviews or questions for a real baker. */
+(function () {
+  'use strict';
+  var D = window.DCB_NOCTURNE;
+  /* Preview only (the Test Client with &stock=1): a made-up bakery. A real baker never sees these words. */
+  if (D.preview && D.stock) {
+    Object.assign(D, {
+      name: 'Nocturne Bakehouse', baker: 'Simone Laurent', tagline: 'Sculpted cakes for evening celebrations.',
+      intro: 'Candlelit cakes for black-tie weddings, anniversaries and formal dinners.',
+      about: 'I’m Simone. I bake for the part of the night when the candles are lit and everyone sits a little closer.\n\nEvery cake is sculpted by hand and finished to suit your table.',
+      ann: 'Now Taking Spring Wedding Requests', area: '', hours: 'Pickup Thursday to Saturday, 10:00 AM to 4:00 PM',
+      logo: '', phone: '', email: '', social: [], diet: {}, minDays: 0, full: [], brand: true, accepting: true, delivery: true, policies: '',
+      flav: [{ t: 'Cake', items: ['Vanilla Bean', 'Dark Chocolate', 'Champagne', 'Almond', 'Red Velvet'] }, { t: 'Filling', items: ['Salted Caramel', 'Raspberry Preserve', 'Espresso Cream', 'Vanilla Mascarpone', 'Black Cherry'] }],
+      reviews: [
+        { name: 'Helena M.', cake: 'Black-Tie Wedding', body: 'It looked like part of the room. Guests photographed it before they found their seats.' },
+        { name: 'Andre and Joy', cake: '25th Anniversary', body: 'The dark chocolate and black cherry was the best thing on the table.' }],
+      faq: [{ q: 'How Far Ahead Should I Ask?', a: 'At least 7 days. Weddings are happiest with a few months.' }, { q: 'When Can I Pick Up?', a: 'Thursday to Saturday. Delivery is quoted separately.' }, { q: 'What About Allergies?', a: 'Tell us about every allergy on your request, including for your guests.' }]
+    });
+    D.closed = []; for (var c = 0; c < 180; c++) { var cd = new Date(); cd.setDate(cd.getDate() + c); if (cd.getDay() < 4) D.closed.push(cd.getFullYear() + '-' + String(cd.getMonth() + 1).padStart(2, '0') + '-' + String(cd.getDate()).padStart(2, '0')); }
+    document.title = 'Nocturne Bakehouse · Custom Cakes';
+  }
+  /* A baker's site shows the layout they saved. ?nv= works on the Test Client preview only. */
+  var asked = D.preview ? new URL(location.href).searchParams.get('nv') : '';
+  var edition = asked || D.edition;
+  if (edition !== 'spotlight' && edition !== 'ledger') edition = 'split';
+
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var lead = D.minDays > 7 ? D.minDays : 7;
+  var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var part = function (v, o) { return new Date(v + 'T12:00').toLocaleDateString('en-US', o); };
+  var say = function (v) { return part(v, { weekday: 'short', month: 'short', day: 'numeric' }); };
+  var name = D.name || 'Our Bakery';
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Gallery ---------- */
+  var CATS = [['weddings', 'Weddings', /wedding|vow|bridal|engage/i], ['anniversaries', 'Anniversaries', /anniversar/i], ['celebration', 'Celebration', /./]];
+  var ST = '/assets/nocturne/stock/';
+  var s = function (f, cat, title, serv) { return { url: ST + f + '.webp', cat: cat, title: title, serv: serv, sample: true }; };
+  var SAMPLES = [
+    s('tiers', 'weddings', 'Gilded Three Tier', 'About 75 Servings · 6"+8"+10"'),
+    s('roses', 'weddings', 'Burgundy Rose Cascade', 'About 36 Servings · 6"+8"'),
+    s('pearls', 'anniversaries', 'Champagne Pearls', 'About 36 Servings · 6"+8"'),
+    s('figs', 'anniversaries', 'Fig and Dark Chocolate', 'About 24 Servings · 8"'),
+    s('espresso', 'celebration', 'Espresso and Gold', 'About 24 Servings · 8"'),
+    s('cupcakes', 'celebration', 'Candlelight Cupcakes', 'By the Dozen')
+  ];
+  var real = (D.gallery || []).map(function (g) {
+    var hit = CATS.filter(function (c) { return c[2].test((g.tag || '') + ' ' + (g.title || '')); })[0];
+    return { url: g.url, cat: hit ? hit[0] : 'celebration', title: g.title || 'A Cake by ' + name, serv: '' };
+  });
+  var looks = real.length ? real : D.noGallery ? [] : SAMPLES;
+  var hero = D.hero ? { url: D.hero } : looks[0] || { url: ST + 'tiers.webp', sample: true };
+
+  /* ---------- Choices that survive a refresh ---------- */
+  var SIZES = [24, 36, 50, 75];
+  var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || name;
+  var KEY = 'nbSelection:' + shop;
+  var state = { look: '', cake: '', filling: '', servings: 0, date: '', cat: '', open: false };
+  try { var kept = JSON.parse(sessionStorage.getItem(KEY)) || {}; Object.keys(state).forEach(function (k) { if (typeof kept[k] === typeof state[k]) state[k] = kept[k]; }); } catch (e) {}
+  var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  /* ---------- Pickup days (the baker's own closed and full days) ---------- */
+  var days = (function () {
+    var out = [];
+    for (var i = lead; out.length < 9 && i < lead + 150; i++) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); var v = iso(d); if ((D.closed || []).indexOf(v) < 0 && (D.full || []).indexOf(v) < 0) out.push(v); }
+    return out;
+  })();
+  if (days.indexOf(state.date) < 0) state.date = '';
+
+  /* Cake sizes must read the same here as on the order form: same chart, same rule and the baker's own size list.
+     SVC and fits() copy SVC and szPlans in request.html; change both together. */
+  var SVC = { r: { p: { 4: 8, 5: 6, 6: 12, 7: 12, 8: 20, 9: 24, 10: 28, 11: 34, 12: 40, 13: 48, 14: 63, 16: 77, 18: 100 }, w: { 4: 8, 5: 10, 6: 12, 7: 16, 8: 24, 9: 32, 10: 38, 11: 42, 12: 56, 13: 64, 14: 78, 16: 100, 18: 127 } }, s: { p: { 4: 6, 5: 9, 6: 12, 7: 16, 8: 20, 9: 24, 10: 30, 11: 36, 12: 48, 13: 56, 14: 63, 16: 80, 18: 108 }, w: { 4: 8, 5: 12, 6: 18, 7: 24, 8: 32, 9: 40, 10: 50, 11: 60, 12: 72, 13: 84, 14: 98, 16: 128, 18: 162 } } };
+  var sizeForm = null;
+  function fits(g, k) {
+    var list = (Array.isArray(sizeForm.sizes) && sizeForm.sizes.length ? sizeForm.sizes : ['6"', '8"', '9"', '10"', '12"', '14"']).map(function (t) {
+      var m = String(t).match(/(\d+(?:\.\d+)?)\s*(?:"|”|″|in\b|inch)/i); return m && !/\d\s*[x×]\s*\d/i.test(t) ? { in: +m[1], sq: /square/i.test(t) } : null;
+    }).filter(function (x) { return x && x.in >= 3 && x.in <= 18; });
+    var round = list.filter(function (x) { return !x.sq; }), by = {}, best = {};
+    (round.length ? round : list).forEach(function (x) { var v = SVC[x.sq ? 's' : 'r'][k][x.in]; by[x.in] = { in: x.in, sq: x.sq, s: v != null ? v : Math.round((x.sq ? x.in * x.in : Math.PI * x.in * x.in / 4) / (k === 'w' ? 2 : 3)) }; });
+    var L = Object.keys(by).map(function (n) { return by[n]; }).sort(function (a, b) { return a.in - b.in; });
+    (function walk(i, st, sv) {
+      var n = st.length;
+      if (n) {
+        var ex = sv - g;
+        if (ex >= 0) { var gp = st.slice(1).map(function (x, j) { return x.in - st[j].in; }), odd = gp.length ? Math.max.apply(null, gp) - Math.min.apply(null, gp) : 0, b = best[n]; if (!b || ex < b.ex || (ex === b.ex && odd < b.odd)) best[n] = { st: st.slice(), sv: sv, ex: ex, odd: odd }; }
+        if (n >= 4) return;
+      }
+      for (var j = i; j < L.length; j++) { var d = n ? L[j].in - st[n - 1].in : 2; if (d < 1.5) continue; if (d > 4) break; st.push(L[j]); walk(j + 1, st, sv + L[j].s); st.pop(); }
+    })(0, [], 0);
+    var ns = Object.keys(best).map(Number).sort(function (a, b) { return a - b; }); if (!ns.length) return '';
+    var f = ns[0], cap = Math.max(g * 1.6, g + 16);
+    var names = ns.filter(function (n) { return n <= f + 2 && (n === f || best[n].sv <= cap); }).map(function (n) { return best[n].st.map(function (x) { return x.in + '"'; }).join('+') + (best[n].st[0].sq ? ' Square' : ''); });
+    return names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0];
+  }
+  var servName = function (n) { return n + (n === 75 ? '+' : '') + ' Servings'; };
+  function sizeNote() {
+    var n = state.servings;
+    if (!n) return 'Choose about how many guests you will serve.';
+    var p = sizeForm && sizeForm.servHelp !== false ? fits(n, 'p') : '', w = p ? fits(n, 'w') : '';
+    return 'About ' + servName(n) + '. ' + (p ? 'Most events: ' + p + '. ' + (w ? 'Weddings: ' + w + '. ' : '') : '') + 'Your quote confirms the tiers.';
+  }
+
+  /* ---------- Page ---------- */
+  var accepting = D.accepting !== false;
+  var flav = (D.flav || []).filter(function (g) { return g && (g.items || []).length; });
+  var kindOf = function (g) { return /fill/i.test(g.t) ? 'filling' : 'cake'; };
+  var reviews = (D.reviews || []).filter(function (r) { return r && r.body; }).slice(0, 3);
+  var faq = (D.faq || []).filter(function (f) { return f && f.q && f.a; }).slice(0, 6);
+  var social = (D.social || []).filter(function (x) { return x && x[1] && /^https?:/i.test(x[1]); });
+  var links = [looks.length && ['gallery', 'The Gallery'], flav.length && ['menu', 'Flavors & Menu'], accepting && ['servings', 'Servings'], (D.about || reviews.length || faq.length) && ['about', 'About'], accepting && ['request', 'Start a Request']].filter(Boolean);
+  var go = function (id, text, cls) { return '<a class="' + cls + '" href="#nb-' + id + '" data-nb-go="' + id + '">' + text + '</a>'; };
+  var head = function (label, title) { return '<div class="nb-head"><p class="nb-label">' + label + '</p><h2>' + title + '</h2></div>'; };
+  var photo = function (l, lazy) { return '<figure class="nb-photo"><img src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake') + '"' + (lazy ? ' loading="lazy"' : '') + '>' + (l.sample ? '<figcaption class="nb-sample">Sample Photo</figcaption>' : '') + '</figure>'; };
+
+  var header = '<header class="nb-top"><a class="nb-word" href="#nb-hero" data-nb-go="hero">' + esc(name) + '</a>' + (accepting ? '<button type="button" class="nb-btn nb-gold nb-top-req" data-nb-go="request">Request</button>' : '') + '<button type="button" class="nb-burger" data-nb-menu aria-expanded="false" aria-controls="nb-drawer" aria-label="Menu"><i></i></button></header>';
+  var drawer = '<div class="nb-shade" hidden></div><nav class="nb-drawer" id="nb-drawer" aria-label="Menu" hidden><button type="button" class="nb-close" data-nb-close>Close</button>' + links.map(function (l) { return go(l[0], l[1], 'nb-drawer-link'); }).join('') + '</nav>';
+  var heroBlock = '<section class="nb-hero" id="nb-hero">' + (D.ann ? '<p class="nb-ann">' + esc(D.ann) + '</p>' : '') + '<div class="nb-hero-in"><div class="nb-hero-words"><h1>' + esc(D.tagline || 'Sculpted cakes for evening celebrations.') + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '<div class="nb-actions">' + (accepting ? '<button type="button" class="nb-btn nb-gold" data-nb-go="request">Start a Request</button>' : '') + (flav.length ? '<button type="button" class="nb-btn nb-line" data-nb-go="menu">View Menu</button>' : '') + '</div></div>' + photo(hero) + '</div></section>';
+  var booking = edition === 'split' && accepting ? '<div class="nb-booking">' + [['gallery', 'Choose a Cake', 'look'], ['servings', 'Choose Servings', 'servings'], ['request', 'Pick a Day', 'date']].filter(function (x) { return x[0] !== 'gallery' || looks.length; }).map(function (x) { return '<button type="button" class="nb-book" data-nb-go="' + x[0] + '"><span>' + x[1] + '</span><b data-nb-show="' + x[2] + '"></b></button>'; }).join('') + '</div>' : '';
+
+  var cats = CATS.filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
+  function card(l, i) {
+    return '<li class="nb-card" data-cat="' + l.cat + '">' + (edition === 'ledger' ? '<span class="nb-num">' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<div class="nb-cap"><p class="nb-label">' + esc(CATS.filter(function (c) { return c[0] === l.cat; })[0][1]) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + (accepting ? '<button type="button" class="nb-btn nb-ink nb-pick" data-nb-look="' + i + '" aria-pressed="false">Choose This Cake</button>' : '') + '</div></li>';
+  }
+  var gallery = looks.length ? '<section class="nb-sec nb-gallery" id="nb-gallery">' + head('The Gallery', 'Cakes by Candlelight') + '<div class="nb-filters" role="group" aria-label="Filter cakes"><button type="button" data-nb-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" data-nb-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div><ul class="nb-cards">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="nb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
+  var menu = flav.length ? '<section class="nb-sec nb-menu" id="nb-menu">' + head('Flavors &amp; Menu', 'Choose Your Pairing') + '<div class="nb-flavs">' + flav.map(function (g) { var k = kindOf(g); return '<div class="nb-flav"><h3>' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + g.items.map(function (f) { return '<li>' + (accepting ? '<button type="button" data-nb-flav="' + k + '" data-name="' + esc(f) + '" aria-pressed="false">' + esc(f) + '</button>' : '<span>' + esc(f) + '</span>') + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>' : '';
+  var ROMAN = ['I', 'II', 'III', 'IV'];
+  var servings = accepting ? '<section class="nb-sec nb-servings" id="nb-servings">' + head('Servings', 'How Many Guests?') + '<div class="nb-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n, i) { return '<button type="button" data-nb-size="' + n + '" aria-pressed="false">' + (edition === 'ledger' ? '<i>Tier ' + ROMAN[i] + '</i>' : '') + '<b>' + n + (n === 75 ? '+' : '') + '</b>' + (edition === 'ledger' ? '<span>Servings</span>' : '') + '</button>'; }).join('') + '</div><p class="nb-size-note" role="status"></p></section>' : '';
+  var about = D.about || reviews.length || faq.length ? '<section class="nb-sec nb-about" id="nb-about">' + head('About', D.baker ? 'From ' + esc(String(D.baker).split(' ')[0]) + '’s Kitchen' : 'From Our Kitchen') + (D.about ? String(D.about).split(/\n+/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') : '') + reviews.map(function (r) { return '<blockquote><p>“' + esc(r.body) + '”</p><cite>' + esc(r.name) + (r.cake ? ' · ' + esc(r.cake) : '') + '</cite></blockquote>'; }).join('') + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</section>' : '';
+  var row = function (label, key, to) { return '<div class="nb-row"><dt>' + label + '</dt><dd><button type="button" data-nb-go="' + to + '" data-nb-row="' + key + '"></button></dd></div>'; };
+  var request = accepting ? '<section class="nb-sec nb-request" id="nb-request">' + head('Review &amp; Request', 'Your Evening') + '<div class="nb-sheet"><dl>' + (looks.length ? row('Cake', 'look', 'gallery') : '') + row('Servings', 'servings', 'servings') + (flav.some(function (g) { return kindOf(g) === 'cake'; }) ? row('Flavor', 'cake', 'menu') : '') + (flav.some(function (g) { return kindOf(g) === 'filling'; }) ? row('Filling', 'filling', 'menu') : '') + '</dl>' + (days.length ? '<h3 id="nb-days-t">Pickup Day</h3><div class="nb-days" role="group" aria-labelledby="nb-days-t">' + days.map(function (v) { return '<button type="button" data-nb-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + '</span></button>'; }).join('') + '</div>' : '') + '<p class="nb-terms">' + lead + '-day lead time. ' + (days.length && days.every(function (v) { return [4, 5, 6].indexOf(new Date(v + 'T12:00').getDay()) > -1; }) ? 'Thursday to Saturday pickup. ' : '') + 'Delivery is quoted separately.</p><button type="button" class="nb-btn nb-ink nb-continue" data-nb-open>Review and Request</button></div><div class="nb-formbox" hidden></div></section>' : '<section class="nb-sec nb-request" id="nb-request"><p class="nb-closed">' + esc(name) + ' is not taking new requests right now.</p></section>';
+  var footer = '<footer class="nb-foot"><p class="nb-foot-name">' + esc(name) + '</p>' + (D.hours ? '<p>' + esc(D.hours) + '</p>' : '') + (social.length ? '<p class="nb-social">' + social.map(function (x) { return '<a href="' + esc(x[1]) + '" rel="noopener">' + esc(x[0]) + '</a>'; }).join('') + '</p>' : '') + (D.email ? '<p><a class="nb-foot-link" href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a></p>' : '') + (D.brand === false ? '' : '<p><a class="nb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>') + '</footer>';
+
+  document.body.classList.add('nb-' + edition);
+  var body = edition === 'ledger' ? menu + gallery + servings : gallery + menu + servings;
+  document.body.innerHTML = header + drawer + '<main>' + heroBlock + booking + body + about + request + '</main>' + footer;
+
+  /* ---------- Form ---------- */
+  var lookNamed = function () { return looks.filter(function (l) { return l.title === state.look; })[0]; };
+  function formUrl() {
+    var u = new URL(D.reqUrl, location.href), l = lookNamed(), want = '';
+    u.searchParams.set('embed', '1');
+    if (l) want = 'something like "' + l.title + '"';
+    if (state.cake || state.filling) want += (want ? ', with ' : 'a cake with ') + [state.cake && state.cake + ' cake', state.filling && state.filling + ' filling'].filter(Boolean).join(' and ');
+    if (want) u.searchParams.set('slice', want.slice(0, 400));
+    if (state.servings) u.searchParams.set('guests', String(state.servings));
+    if (state.date) u.searchParams.set('date', state.date);
+    return u.href;
+  }
+  function frame() {
+    var box = $('.nb-formbox'); if (!box || !state.open) return;
+    var u = formUrl(), f = $('#nb-form');
+    box.hidden = false; $('.nb-continue').hidden = true;
+    if (f && f.getAttribute('src') === u) return;
+    if (f) f.remove();
+    f = document.createElement('iframe'); f.id = 'nb-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
+  }
+  addEventListener('message', function (e) { var f = $('#nb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
+
+  function paint() {
+    var shown = { look: lookNamed() ? state.look : '', servings: state.servings ? servName(state.servings) : '', cake: state.cake, filling: state.filling, date: state.date ? say(state.date) : '' };
+    all('[data-nb-show]').forEach(function (e) { e.textContent = shown[e.dataset.nbShow] || 'Choose'; });
+    all('[data-nb-row]').forEach(function (e) { e.textContent = shown[e.dataset.nbRow] || 'Choose'; e.classList.toggle('nb-empty', !shown[e.dataset.nbRow]); });
+    all('[data-nb-look]').forEach(function (b) { var on = looks[+b.dataset.nbLook].title === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Chosen' : 'Choose This Cake'; });
+    all('[data-nb-flav]').forEach(function (b) { b.setAttribute('aria-pressed', String(state[b.dataset.nbFlav] === b.dataset.name)); });
+    all('[data-nb-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.nbSize === state.servings)); });
+    all('[data-nb-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.nbDay === state.date)); });
+    all('[data-nb-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.nbCat === state.cat)); });
+    all('.nb-card').forEach(function (e) { e.hidden = !!state.cat && e.dataset.cat !== state.cat; });
+    var note = $('.nb-size-note'); if (note) note.textContent = sizeNote();
+    save(); frame();
+  }
+
+  /* ---------- Menu drawer ---------- */
+  var burger = $('.nb-burger'), dr = $('.nb-drawer'), shade = $('.nb-shade');
+  function menuSet(on) {
+    dr.hidden = shade.hidden = !on; burger.setAttribute('aria-expanded', String(on));
+    document.documentElement.classList.toggle('nb-locked', on);
+    all('.nb-top,main,.nb-foot').forEach(function (e) { e.inert = on; });
+    (on ? $('.nb-close') : burger).focus({ preventScroll: true });
+  }
+  shade.onclick = function () { menuSet(false); };
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dr.hidden) menuSet(false); });
+
+  document.addEventListener('click', function (e) {
+    var x;
+    if (e.target.closest('[data-nb-menu]')) return menuSet(true);
+    if (e.target.closest('[data-nb-close]')) return menuSet(false);
+    if ((x = e.target.closest('[data-nb-go]'))) {
+      e.preventDefault(); if (!dr.hidden) menuSet(false);
+      var to = document.getElementById('nb-' + x.dataset.nbGo); if (to) to.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+      return;
+    }
+    if ((x = e.target.closest('[data-nb-cat]'))) state.cat = x.dataset.nbCat;
+    else if ((x = e.target.closest('[data-nb-look]'))) { var t = looks[+x.dataset.nbLook].title; state.look = state.look === t ? '' : t; }
+    else if ((x = e.target.closest('[data-nb-flav]'))) { var k = x.dataset.nbFlav; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; }
+    else if ((x = e.target.closest('[data-nb-size]'))) state.servings = +x.dataset.nbSize === state.servings ? 0 : +x.dataset.nbSize;
+    else if ((x = e.target.closest('[data-nb-day]'))) state.date = x.dataset.nbDay === state.date ? '' : x.dataset.nbDay;
+    else if (e.target.closest('[data-nb-open]')) state.open = true;
+    else return;
+    paint();
+  });
+
+  paint();
+  var got = function (form) { sizeForm = form; var note = $('.nb-size-note'); if (note) note.textContent = sizeNote(); };
+  if (!D.sb) got({});
+  else fetch(D.sb + '/rest/v1/rpc/shop_form_info2', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, D.headers), body: JSON.stringify({ p_slug: shop, p_form: '' }) })
+    .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) got(j.form || {}); }).catch(function () {});
+})();
