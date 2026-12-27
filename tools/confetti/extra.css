@@ -60,3 +60,34 @@ radial-gradient(rgba(24,24,27,.16) 1.75px,transparent 1.75px);
 background-size:340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,24px 24px}
 /* the cake strip runs to both screen edges on phones, so the next card peeks off the screen instead of being cut in the margin */
 @media (max-width:767px){body.cp-body #cp-show{margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem;scroll-padding-inline:1rem}}
+
+/* Tap targets at least 44px (Dec 27) */
+.cp-body header a, .cp-body #mobileMenuToggle, .cp-body .cp-btn-ribbon-sm, .cp-body .cp-filter-tab, .cp-body #paletteSwitcher { min-height: 44px; }
+.cp-body #mobileMenuToggle { min-width: 44px; }
+.cp-body .cp-foot-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.cp-body .cp-foot-fine a { display: inline-block; padding: 13px 0; }
+
+/* Easier on phones (Dec 27): form first, short lists, full gallery. */
+.cp-body #mobileMenu a.mobile-link{display:flex;align-items:center;min-height:44px}
+.cp-body #mobileMenu a.cp-btn-ribbon{justify-content:center}
+.cp-hero-btns{display:flex;flex-direction:column;align-items:stretch;gap:12px;max-width:340px;margin:0 auto 2.5rem}
+.cp-hero-btns>div,.cp-hero-btns a{width:100%;justify-content:center}
+.cp-drop{border:2px solid var(--cp-hairline);border-radius:16px;background:var(--cp-surface);margin-bottom:12px}
+.cp-drop:last-child{margin-bottom:0}
+.cp-drop summary{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none;font-weight:800;font-size:17px}
+.cp-drop summary::-webkit-details-marker{display:none}
+.cp-drop summary::after{content:"▾";font-size:18px;transition:transform .2s}
+.cp-drop[open] summary::after{transform:rotate(180deg)}
+.cp-drop-count{margin-left:auto;font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--cp-pop-soft);white-space:nowrap}
+.cp-drop-body{padding:4px 10px 12px}
+.cp-drop-sub{margin:8px 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--cp-muted)}
+.cp-wide{display:flex;justify-content:center;align-items:center;width:100%;max-width:340px;min-height:52px;margin:0 auto;padding:10px 18px;border:2px solid var(--cp-ink);border-radius:14px;background:var(--cp-surface);color:var(--cp-ink);font-weight:800;font-size:16px;text-align:center;cursor:pointer}
+.cp-gap{margin-top:24px}
+.cp-back{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-decoration:underline}
+#cp-all{background-color:var(--cp-cream);min-height:70vh}
+#cp-alltitle:focus{outline:none}
+.cp-veil{filter:blur(18px);transform:scale(1.1)}
+.cp-body #cp-allgrid .cp-gallery-card .relative{overflow:hidden}
+@media(max-width:639px){.cp-body #cp-allgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}
+.cp-body #cp-allgrid .cp-gallery-card{padding:6px 6px 4px!important}
+.cp-body #cp-allgrid .cp-gallery-card .p-5{padding:6px 2px}.cp-body #cp-allgrid h3{font-size:16px;line-height:1.25;overflow-wrap:anywhere}}

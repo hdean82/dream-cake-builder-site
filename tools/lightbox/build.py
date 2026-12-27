@@ -21,7 +21,7 @@ DESIGNS = {
      '.sa-body #sa-gallery-grid .sa-gal-card{grid-column:auto;padding:0;border:0;box-shadow:none;background:none}'
      '.sa-body #sa-gallery-grid .sa-gal-media{height:auto;aspect-ratio:3/4;padding:0}'
      '.sa-body #sa-gallery-grid .sa-gal-body{padding:6px 2px 0}.sa-body #sa-gallery-grid .sa-gal-title{font-size:17px;line-height:1.25;overflow-wrap:anywhere}}'),
- 'confetti': dict(SCOPE='#cp-show, #galleryGrid', P='cp', DATA='DCB_CONFETTI', CARD='.cp-gallery-card,.cp-showcase-card', TITLE='h2,h3', CAT='.cp-cat',
+ 'confetti': dict(SCOPE='#cp-show, #galleryGrid, #cp-allgrid', P='cp', DATA='DCB_CONFETTI', CARD='.cp-gallery-card,.cp-showcase-card', TITLE='h2,h3', CAT='.cp-cat',
    BG='#FFFDF7', INK='#1F1B24', LINE='rgba(31,27,36,.22)', BTN='var(--cp-primary-deep,#D92B4B)', BTNINK='#fff', RADIUS='999px', HEAD="'Bricolage Grotesque',sans-serif", BODY="'Outfit',system-ui,sans-serif",
    EXTRA=cap('cp') + idea('cp', 'rgba(31,27,36,.22)', '#1F1B24', '14px') +
      '.cp-body .cp-cat{margin:2px 0 0;font-size:15px;font-weight:600;line-height:1.4;color:var(--cp-muted)}'

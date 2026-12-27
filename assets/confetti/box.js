@@ -1,7 +1,7 @@
 /* Tap a cake photo to see it bigger. Built by tools/lightbox/build.py for one design (confetti); change it there, not here. */
 (function () {
   'use strict';
-  var CARD = '.cp-gallery-card,.cp-showcase-card', TITLE = 'h2,h3', CAT = '.cp-cat', SCOPE = '#cp-show, #galleryGrid';
+  var CARD = '.cp-gallery-card,.cp-showcase-card', TITLE = 'h2,h3', CAT = '.cp-cat', SCOPE = '#cp-show, #galleryGrid, #cp-allgrid';
   var D = window.DCB_CONFETTI || {};
   if (window.cp_box) return;
   window.cp_box = 1;
