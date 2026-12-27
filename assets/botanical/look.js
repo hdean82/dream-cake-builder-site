@@ -1,0 +1,206 @@
+/* Botanical Garden editions. No prices, no finish picker, no theme switcher, no made-up reviews or questions for a real baker. */
+(function () {
+  'use strict';
+  var D = window.DCB_BOTANICAL;
+  /* ?wv= works on the Test Client preview only, the one place this design can be opened for now. */
+  var q = D.preview ? new URL(location.href).searchParams.get('wv') : '';
+  var tasting = (q || D.edition) === 'tasting';
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var all = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var lead = D.minDays > 7 ? D.minDays : 7;
+  var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var day = function (n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  var part = function (v, o) { return new Date(v + 'T12:00').toLocaleDateString('en-US', o); };
+  var say = function (v) { return part(v, { weekday: 'short', month: 'short', day: 'numeric' }); };
+  var name = D.name, shortName = String(name).replace(/\.$/, ''), first = String(D.baker || '').split(' ')[0];
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Portfolio ---------- */
+  var CATS = [['weddings', 'Weddings', /wedding|vow|bridal|engage/i], ['garden', 'Garden Parties', /garden|shower|party|brunch|tea/i], ['milestones', 'Milestones', /birthday|anniversar|graduat|retire|milestone|baptism/i], ['tastings', 'Tastings', /tasting|sample|flight|mini|cupcake box/i]];
+  var ST = '/assets/botanical/stock/';
+  var s = function (f, cat, title, serv, guests) { return { url: ST + f + '.webp', cat: cat, title: title, serv: serv, guests: guests, sample: true }; };
+  var SAMPLES = [
+    s('fern', 'weddings', 'Pressed Fern Tiers', 'About 36 Servings · 6"+8"', 36),
+    s('figs', 'garden', 'Fig and Thyme', 'About 20 Servings · 8"', 20),
+    s('pansy', 'milestones', 'Pansy Candle Cake', 'About 20 Servings · 6" Tall', 20),
+    s('flight', 'tastings', 'Tasting Flight', 'Six Slices to Share', 0),
+    s('sage', 'weddings', 'Sage and Garden Roses', 'About 75 Servings · 6"+8"+10"', 75),
+    s('leaf', 'milestones', 'Painted Leaf Cake', 'About 20 Servings · 6" Tall', 20),
+    s('cupcakes', 'garden', 'Violet Cupcakes', 'By the Dozen', 12),
+    s('minis', 'tastings', 'Three Little Cakes', '3 Mini Cakes, About 6 Servings', 6)
+  ];
+  var real = (D.gallery || []).map(function (g) {
+    var hit = CATS.filter(function (c) { return c[2].test(g.tag || '') || c[2].test(g.title || ''); })[0];
+    return { url: g.url, cat: hit ? hit[0] : 'more', title: g.title || 'A Cake by ' + shortName, serv: '', guests: 0 };
+  });
+  var looks = real.length ? real : D.noGallery ? [] : SAMPLES;
+  var sampled = looks.length && looks[0].sample;
+  var cats = CATS.concat([['more', 'More Cakes']]).filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
+  var catName = function (k) { return (cats.filter(function (c) { return c[0] === k; })[0] || ['', ''])[1]; };
+  var hero = D.hero ? { url: D.hero } : looks.filter(function (l) { return l.sample; })[0] || looks[0];
+  if (!D.hero && D.stock) hero = s('sage', '', '', '', 0);
+
+  /* ---------- Pickup days ---------- */
+  var state = { look: -1, date: '', cat: '' };
+  var isFull = function (v) { return (D.full || []).indexOf(v) > -1; };
+  function openDays(n) {
+    var out = [];
+    for (var i = lead; out.length < n && i < lead + 150; i++) { var v = iso(day(i)); if ((D.closed || []).indexOf(v) < 0) out.push(v); }
+    return out;
+  }
+  var days = openDays(9);
+  var season = function () { var m = +(days[0] || iso(day(lead))).slice(5, 7); return m < 3 || m === 12 ? 'Winter' : m < 6 ? 'Spring' : m < 9 ? 'Summer' : 'Autumn'; };
+  var hours = String(D.hours || '').replace(/^pickup\s+/i, '');
+  var times = (function () { var t = /(\d{1,2}(?::\d\d)?\s*[AP]M)\s*(?:to|-|–)\s*(\d{1,2}(?::\d\d)?\s*[AP]M)/i.exec(hours); return t ? t[1] + ' to ' + t[2] : ''; })();
+  var pickupLine = function () { var names = []; openDays(14).forEach(function (v) { var n = part(v, { weekday: 'short' }); if (names.indexOf(n) < 0) names.push(n); }); var order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; names.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }); return names.length && names.length < 7 ? names.join(', ') : ''; };
+
+  function availability() {
+    if (!D.accepting) return '<section class="bg-avail"><p class="bg-closed">' + esc(shortName) + ' is not taking new requests right now.</p></section>';
+    if (!days.length) return '';
+    var when = [pickupLine(), times].filter(Boolean).join(' · ');
+    return '<section class="bg-avail" aria-labelledby="bg-avail-t"><div class="bg-avail-head"><h2 id="bg-avail-t">' + season() + ' Pickup Days</h2><p>' + (when ? '<span>' + esc(when) + '</span> ' : '') + '<span>' + lead + '-Day Lead Time</span></p></div><div class="bg-days">' +
+      days.map(function (v) { return '<button type="button" class="bg-day" data-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + (isFull(v) ? ', booked, ask for the waitlist' : ', open') + '"><span>' + part(v, { weekday: 'short' }) + '</span><b>' + (+v.slice(8)) + '</b><span>' + part(v, { month: 'short' }) + '</span><em>' + (isFull(v) ? 'Waitlist' : 'Open') + '</em></button>'; }).join('') + '</div></section>';
+  }
+
+  /* ---------- Shared parts ---------- */
+  var leafMark = '<svg class="bg-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 46V22C8 11 15 3 24 3s16 8 16 19v24z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 40V19M24 27c-6 0-9-3-9-8 6 0 9 3 9 8zm0 5c6 0 9-3 9-8-6 0-9 3-9 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var brand = function () { return '<a class="bg-brand" href="#bg-top">' + (D.logo ? '<img alt="" src="' + esc(D.logo) + '">' : leafMark) + '<span><b>' + esc(name) + '</b>' + (D.baker ? '<i>Baked by ' + esc(D.baker) + '</i>' : '') + '</span></a>'; };
+  var pic = function (l, cls, lazy) { return '<span class="bg-pic ' + (cls || '') + '"><img src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake by ' + shortName) + '"' + (lazy ? ' loading="lazy"' : '') + '>' + (l.sample ? '<em>Sample Photo</em>' : '') + '</span>'; };
+  var card = function (l) {
+    var i = looks.indexOf(l);
+    return '<li class="bg-look' + (l.sample && /minis/.test(l.url) ? ' bg-wide' : '') + '" data-cat="' + l.cat + '">' + pic(l, '', i > 1) + '<div class="bg-cap"><p>' + esc(catName(l.cat)) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<span>' + esc(l.serv) + '</span>' : '') + (D.accepting ? '<button type="button" class="bg-btn bg-build" data-look="' + i + '">Build This Look</button>' : '') + '</div></li>';
+  };
+  var sampleNote = sampled ? '<p class="bg-note">Sample photos to spark ideas, not cakes made by ' + esc(shortName) + '.</p>' : '';
+  var starters = function () {
+    return '<div class="bg-starters" role="group" aria-label="Choose a Kind of Cake">' + cats.map(function (c) { var l = looks.filter(function (x) { return x.cat === c[0]; })[0]; return '<button type="button" class="bg-starter" data-cat="' + c[0] + '" aria-pressed="false"><span class="bg-arch"><img src="' + esc(l.url) + '" alt=""></span><b>' + c[1] + '</b></button>'; }).join('') + '</div>';
+  };
+  var flavors = function () {
+    var g = (D.flav || []).filter(function (x) { return x.u !== 'dozen' && x.items && x.items.length && !/frost|cover|finish/i.test(x.t); });
+    if (!g.length) return '';
+    return '<section class="bg-sec bg-flavors"><h2>From the Kitchen Garden</h2><div>' + g.map(function (x) { return '<div><h3>' + esc(/fill/i.test(x.t) ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + x.items.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>';
+  };
+  var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
+  var story = function () {
+    if (!about.length) return '';
+    var img = D.persona ? { url: ST + 'table.webp', sample: true, title: 'A botanical baking table' } : D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : null;
+    return '<section id="bg-story" class="bg-sec bg-story">' + (img ? pic(img, '', true) : '') + '<div><h2>' + (first ? 'Meet ' + esc(first) : 'About Us') + '</h2>' + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="bg-sign">' + esc(D.baker) + '</p>' : '') + '</div></section>';
+  };
+  var reviews = function () {
+    var r = (D.reviews || []).filter(function (x) { return x.body; }).slice(0, 3);
+    return r.length ? '<section class="bg-sec bg-reviews"><h2>Notes From the Table</h2><div>' + r.map(function (x) { return '<blockquote><p>' + esc(x.body) + '</p><footer>' + esc(x.name) + (x.cake ? ' · ' + esc(x.cake) : '') + '</footer></blockquote>'; }).join('') + '</div></section>' : '';
+  };
+  var faq = function () {
+    var f = D.faq || [];
+    return f.length ? '<section id="bg-questions" class="bg-sec bg-faq"><h2>Questions</h2>' + f.map(function (x) { return '<details><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('') + '</section>' : '';
+  };
+  var footer = function () {
+    var l = [];
+    if (D.policies) l.push('<a href="' + esc(D.policies) + '">Policies</a>');
+    (D.social || []).forEach(function (x) { l.push('<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'); });
+    if (D.email) l.push('<a href="mailto:' + esc(D.email) + '">Email Us</a>');
+    var facts = [D.place || D.area, hours ? 'Pickup ' + hours : '', D.delivery ? 'Delivery Quoted Separately' : ''].filter(Boolean);
+    return '<footer class="bg-foot">' + leafMark + '<p class="bg-foot-name">' + esc(name) + '</p>' + (facts.length ? '<p>' + facts.map(esc).join('<br>') + '</p>' : '') + (l.length ? '<p class="bg-foot-links">' + l.join('') + '</p>' : '') +
+      '<p class="bg-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' + (D.brand ? '<p class="bg-fine"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
+  };
+  var intro = function () { return (D.kicker ? '<p class="bg-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : ''); };
+  var picks = '<div class="bg-picks" data-picks></div>';
+
+  /* ---------- A: The Conservatory ---------- */
+  function conservatory() {
+    return (D.ann ? '<p class="bg-ann">' + esc(D.ann) + '</p>' : '') +
+      '<header id="bg-top" class="bg-head">' + brand() + '<nav aria-label="Sections">' + (looks.length ? '<a href="#bg-portfolio">Portfolio</a>' : '') + (about.length ? '<a href="#bg-story">Our Story</a>' : '') + ((D.faq || []).length ? '<a href="#bg-questions">Questions</a>' : '') + '</nav>' + (D.accepting ? '<button type="button" class="bg-btn bg-solid" data-open>Start a Request</button>' : '') + '</header>' +
+      '<main><section class="bg-hero"><div class="bg-hero-words">' + intro() + (D.accepting && looks.length ? '<a class="bg-btn bg-solid" href="#bg-portfolio">Browse the Portfolio</a>' : '') + '</div>' + (hero ? pic(hero, 'bg-window') : '') + '</section>' +
+      availability() +
+      (looks.length ? '<section id="bg-portfolio" class="bg-sec bg-portfolio"><h2>Tap to Start</h2><p class="bg-lede">Pick a kind of celebration, then build from any cake you love.</p>' + starters() + '<div class="bg-showing"><p role="status" data-showing></p><button type="button" class="bg-link" data-cat="" hidden>Show Every Cake</button></div>' + sampleNote + '<ul class="bg-masonry">' + looks.map(card).join('') + '</ul></section>' : '') +
+      flavors() + story() + reviews() + faq() + '</main>' + footer() +
+      (D.accepting ? '<div class="bg-shade" hidden></div><aside class="bg-drawer" role="dialog" aria-modal="true" aria-labelledby="bg-drawer-t" hidden><div class="bg-drawer-head"><h2 id="bg-drawer-t">Your Request</h2><button type="button" class="bg-btn" data-close>Close</button></div><div class="bg-drawer-body">' + picks + '<div data-form></div></div></aside>' : '');
+  }
+
+  /* ---------- B: The Tasting Room ---------- */
+  function tastingRoom() {
+    var tabs = '<nav class="bg-tabs" aria-label="Kinds of Cake">' + cats.map(function (c) { return '<a href="#bg-c-' + c[0] + '">' + c[1] + '</a>'; }).join('') + '</nav>';
+    return (D.ann ? '<p class="bg-ann">' + esc(D.ann) + '</p>' : '') +
+      '<div class="bg-split"><aside class="bg-rail" id="bg-top">' + brand() + '<div class="bg-rail-story">' + intro() + '</div>' + availability() +
+      (D.accepting ? '<div class="bg-booking"><h2>Your Booking</h2><dl data-booking></dl><button type="button" class="bg-btn bg-solid" data-open>Review and Send</button></div>' : '') + '</aside>' +
+      '<main class="bg-room">' + (hero ? pic(D.hero ? hero : { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' }, 'bg-banner') : '') +
+      (looks.length ? '<section id="bg-portfolio" class="bg-menu"><h2>Tap to Start</h2><p class="bg-lede">Choose a cake from the menu and it goes into your request.</p>' + tabs + sampleNote + cats.map(function (c) { return '<section id="bg-c-' + c[0] + '" class="bg-course"><h3>' + c[1] + '</h3><ul>' + looks.filter(function (l) { return l.cat === c[0]; }).map(card).join('') + '</ul></section>'; }).join('') + '</section>' : '') +
+      flavors() +
+      (D.accepting ? '<section id="bg-request" class="bg-sec bg-request" hidden><h2 tabindex="-1">Finish Your Request</h2>' + picks + '<div data-form></div></section>' : '') +
+      story() + reviews() + faq() + footer() + '</main></div>' +
+      (D.accepting ? '<div class="bg-bar"><p data-bar></p><button type="button" class="bg-btn bg-solid" data-open>Review and Send</button></div>' : '');
+  }
+
+  document.body.className = 'bg-body ' + (tasting ? 'bg-tasting' : 'bg-conservatory');
+  document.body.innerHTML = tasting ? tastingRoom() : conservatory();
+
+  /* ---------- The request ---------- */
+  function formUrl() {
+    var u = new URL(D.reqUrl, location.href), l = looks[state.look];
+    u.searchParams.set('embed', '1');
+    if (l) {
+      u.searchParams.set('slice', ('something like "' + l.title + '"' + (l.serv ? ' (' + catName(l.cat) + ', ' + l.serv + ')' : l.cat !== 'more' ? ' (' + catName(l.cat) + ')' : '')).slice(0, 400));
+      if (l.guests) u.searchParams.set('guests', String(l.guests));
+    }
+    if (state.date) u.searchParams.set('date', state.date);
+    return u.href;
+  }
+  var isOpen = false, opener = null;
+  function frame() {
+    var box = $('[data-form]'); if (!box || !isOpen) return;
+    var u = formUrl(), f = $('#bg-form');
+    if (f && f.getAttribute('src') === u) return;
+    if (f) f.remove();
+    f = document.createElement('iframe'); f.id = 'bg-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
+  }
+  function paint() {
+    var l = looks[state.look];
+    all('.bg-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
+    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Chosen for Your Request' : 'Build This Look'; });
+    var rows = [['Cake Idea', l ? l.title : ''], ['Pickup Day', state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : '']];
+    all('[data-picks]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return r[1] ? '<p><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></p>' : ''; }).join(''); });
+    all('[data-booking]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : 'Not chosen yet') + '</dd></div>'; }).join(''); });
+    all('[data-bar]').forEach(function (e) { var got = rows.map(function (r) { return r[1]; }).filter(Boolean); e.textContent = got.length ? got.join(' · ') : 'Choose a cake or a day'; });
+    frame();
+  }
+  function open(from) {
+    if (!D.accepting) return;
+    isOpen = true; opener = from || null;
+    if (tasting) {
+      var sec = $('#bg-request'); sec.hidden = false; frame();
+      sec.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); $('h2', sec).focus({ preventScroll: true });
+    } else {
+      var dr = $('.bg-drawer'); dr.hidden = false; $('.bg-shade').hidden = false; document.documentElement.classList.add('bg-locked');
+      all('.bg-head,main,.bg-foot,.bg-ann').forEach(function (e) { e.inert = true; });
+      frame(); dr.offsetWidth; dr.classList.add('bg-in'); $('[data-close]', dr).focus();
+    }
+    if (tasting) document.body.classList.add('bg-reviewing');
+  }
+  function close() {
+    var dr = $('.bg-drawer'); if (!dr || dr.hidden) return;
+    isOpen = false; dr.classList.remove('bg-in'); dr.hidden = true; $('.bg-shade').hidden = true; document.documentElement.classList.remove('bg-locked');
+    all('.bg-head,main,.bg-foot,.bg-ann').forEach(function (e) { e.inert = false; });
+    if (opener && opener.isConnected) opener.focus();
+  }
+  function filter(c) {
+    state.cat = state.cat === c ? '' : c;
+    all('.bg-masonry .bg-look').forEach(function (li) { li.hidden = !!state.cat && li.dataset.cat !== state.cat; });
+    $('.bg-masonry').classList.toggle('bg-filtered', !!state.cat);
+    all('.bg-starter').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)); });
+    var t = $('[data-showing]'); t.textContent = state.cat ? 'Showing ' + catName(state.cat) : '';
+    $('.bg-showing .bg-link').hidden = !state.cat;
+  }
+  document.addEventListener('click', function (e) {
+    var x;
+    if ((x = e.target.closest('[data-look]'))) { state.look = +x.dataset.look; paint(); open(x); return; }
+    if ((x = e.target.closest('[data-day]'))) { state.date = state.date === x.dataset.day ? '' : x.dataset.day; paint(); return; }
+    if ((x = e.target.closest('button[data-cat]'))) { filter(x.dataset.cat); return; }
+    if ((x = e.target.closest('[data-open]'))) { open(x); return; }
+    if (e.target.closest('[data-close],.bg-shade')) { close(); return; }
+    if ((x = e.target.closest('a[href^="#bg-"]'))) { var at = $(x.getAttribute('href')); if (at) { e.preventDefault(); at.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  addEventListener('message', function (e) { var f = $('#bg-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
+  paint();
+  document.title = name + ' · Custom Cakes';
+})();

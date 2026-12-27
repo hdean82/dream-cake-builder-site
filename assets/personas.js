@@ -43,6 +43,25 @@
         ['What Happens After I Send My Request?', 'You will get questions or a quote back. Your date is held once you accept and pay any deposit.']]
     }
     ,
+    botanical: {
+      name: 'Thyme & Tier', baker: 'Nadia Patel', ini: 'T&T', kicker: 'Garden Cake Studio',
+      tagline: 'Cakes That Grow Out of the Season',
+      intro: 'Thyme & Tier makes garden-inspired cakes for weddings, long lunches and milestone days, with edible flowers, fresh herbs and fruit at its best.',
+      about: 'I’m Nadia. I grew up shelling peas and picking mint for my mother’s kitchen.\n\nI still start every cake with what is in season, then press, pipe and place it by hand.',
+      ann: 'Now Taking Spring Wedding Requests', area: 'Larkspur Lane Glasshouse', place: 'Larkspur Lane Glasshouse', hours: 'Pickup Thursday to Saturday, 10:00 AM to 4:00 PM',
+      flav: [['Cake', ['Lemon Thyme', 'Vanilla Bean', 'Pistachio Rose', 'Honey Lavender', 'Dark Chocolate']], ['Filling', ['Blackberry Jam', 'Lemon Curd', 'Vanilla Cream', 'Raspberry Preserve', 'Honey Mascarpone']]],
+      reviews: [
+        { name: 'Priya S.', cake: 'Garden Wedding', body: 'It looked like it had grown right out of the table. Guests asked if the flowers were real.' },
+        { name: 'Owen and Mara', cake: '30th Anniversary', body: 'The lemon thyme was the thing everyone talked about on the way home.' },
+        { name: 'Lila F.', cake: 'Spring Brunch', body: 'Fresh, not too sweet, and almost too pretty to cut.' }],
+      faq: [
+        ['How Far Ahead Should I Ask?', 'At least 7 days. Weddings are happiest with a few months.'],
+        ['Are the Flowers Safe to Eat?', 'Tell us if you want only edible blooms. Nadia confirms every flower with you before your date.'],
+        ['Can I Taste First?', 'Choose the Tasting Flight and send your request. Nadia will tell you what can be tasted and when.'],
+        ['Do You Deliver?', 'Yes, nearby. Delivery is quoted separately.'],
+        ['What About Allergies?', 'Write every allergy on your request, including for your guests, so it can be talked through before you book.'],
+        ['When Is My Date Held?', 'Once you accept the quote and pay any deposit.']]
+    },
     pantry: {
       name: 'Oat & Crumb', baker: 'Hannah Miller', ini: 'O&C', kicker: 'Small Batch Bakery',
       tagline: 'Honest Cakes, Baked From the Pantry Shelf',
@@ -76,8 +95,8 @@
     D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });
     D.faq = p.faq.map(function (f) { return { q: f[0], a: f[1] }; });
     D.logo = ''; D.phone = ''; D.email = ''; D.social = []; D.diet = {}; D.minDays = 0; D.full = []; D.brand = true; D.policies = ''; D.persona = true; D.accepting = true; D.delivery = true;
-    /* Oat & Crumb hands cakes over Thursday to Saturday only, so the other days are closed. */
-    if (look === 'pantry') { D.closed = []; for (var i = 0; i < 180; i++) { var d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() < 4) D.closed.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); } }
+    /* Oat & Crumb and Thyme & Tier hand cakes over Thursday to Saturday only, so the other days are closed. */
+    if (look === 'pantry' || look === 'botanical') { D.closed = []; for (var i = 0; i < 180; i++) { var d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() < 4) D.closed.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); } }
     D.links = [['Ordering', '#faq'], ['Allergies', '#faq'], ['Delivery', '#faq']];
     D.reqUrl += '&stock=1';
     document.title = p.name + ' · Custom Cakes';

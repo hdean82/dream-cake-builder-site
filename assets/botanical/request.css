@@ -1,0 +1,17 @@
+/* Botanical Garden look for the order form (opened from a Botanical website). Every rule starts with html.bg-look so the usual form never changes. */
+html.bg-look.bg-look{--i:#1E3328!important;--m:#4E5D51!important;--l:#CBD3BC!important;--sf:#E5EADA!important;--serif:'Marcellus',Georgia,serif!important;--sans:'Karla',system-ui,sans-serif!important;--mono:'Karla',system-ui,sans-serif!important;--rose:#4F6B45!important;--rose-ink:#1E3328!important;--rose-soft:#E5EADA!important;--ink:var(--i)!important;--muted:var(--m)!important;--line:var(--l)!important;--lk-accent:#1E3328!important;--lk-on:#F8F6EC!important;--lk-ink:var(--i)!important;--lk-bg:#F8F6EC!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:#1E3328!important;--mu:var(--m)!important;--fr:4px!important}
+html.bg-look.bg-look:not(.embed) body{background:#F8F6EC!important;color:var(--i);font-family:var(--sans)!important}
+html.bg-look.bg-look body::before,html.bg-look.bg-look body::after{display:none!important}
+html.bg-look.bg-look .req-card{background:#F8F6EC!important;background-image:none!important;font-family:var(--sans)!important;color:var(--i);border-radius:0!important;box-shadow:none!important}
+html.bg-look.bg-look.embed .req-card{border:0!important;padding:14px 16px 28px!important}
+/* Inside a Botanical website the footer already carries the credit line. */
+html.bg-look.bg-look.embed .brandline{display:none!important}
+html.bg-look.bg-look .req-card :is(h1,h2,.rfhead b,.done .big,.sh){font-family:var(--serif)!important;font-weight:400!important;color:var(--i)!important;text-transform:none;letter-spacing:0;background:none}
+html.bg-look.bg-look .req-card :is(input,select,textarea,button,label,.lbl,p){font-family:var(--sans)!important}
+html.bg-look.bg-look .req-card :is(input,select,textarea,.rvs,.bfo,.pick){border-radius:4px!important}
+html.bg-look.bg-look .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){border:1px solid #AEBB9F!important;background:#fff!important;min-height:48px;box-sizing:border-box;max-width:100%;min-width:0}
+html.bg-look.bg-look .req-card :is(input,select,textarea):focus{outline:2px solid #8C3F55!important;outline-offset:1px}
+html.bg-look.bg-look .req-card .btn{font:700 16px/1.3 var(--sans)!important;min-height:48px;background:transparent!important;border:1.5px solid var(--i)!important;border-radius:20px 3px 20px 3px!important;color:var(--i)!important;box-shadow:none!important}
+html.bg-look.bg-look .req-card .btn:hover{background:#E5EADA!important}
+html.bg-look.bg-look .req-card .btn.primary{background:#1E3328!important;color:#F8F6EC!important}
+html.bg-look.bg-look .req-card .btn.primary:hover{background:#4F6B45!important;border-color:#4F6B45!important}
