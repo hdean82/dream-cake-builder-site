@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var D = window.DCB_BOTANICAL;
-  /* ?wv= works on the Test Client preview only, the one place this design can be opened for now. */
+  /* A baker's site shows the edition they saved. ?wv= works on the Test Client preview only. */
   var q = D.preview ? new URL(location.href).searchParams.get('wv') : '';
   var edition = q || D.edition;
   var tasting = edition === 'tasting', suite = edition === 'pages';

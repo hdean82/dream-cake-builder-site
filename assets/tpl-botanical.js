@@ -1,4 +1,4 @@
-/* Botanical Garden: an artist website design (Template 4), Pro only and not offered to any baker until the owner approves it.
+/* Botanical Garden: an artist website design (Template 4), Pro only, released Dec 26.
    It takes the whole page over, so none of the other designs' styles or buttons come through. Every class starts with bg-.
    Editions: The Conservatory (flagship, ?wv=conservatory), The Tasting Room (?wv=tasting) and The Glasshouse Pages (?wv=pages). */
 window.DCBBotanical=async D=>{
@@ -13,5 +13,5 @@ window.DCBBotanical=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/botanical/look.css?v=11'});
  document.body.removeAttribute('style');document.body.className='bg-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/botanical/look.js?v=7'});
+ await add('script',{src:'/assets/botanical/look.js?v=8'});
 };
