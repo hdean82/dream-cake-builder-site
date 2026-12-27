@@ -46,7 +46,7 @@
     s('sugarbow/stock/ribbon', 'birthday', 'Pink Ribbon Round'),
     s('sugarbow/stock/rosettes', 'celebration', 'Rosette Garden'),
     s('sugarbow/stock/cherry-tiers', 'birthday', 'Cherry Vintage Tiers'),
-    s('atelier/stock/cake-02', 'wedding', 'Garden Rose Tiers'),
+    s('atelier/stock/cake-05', 'wedding', 'Violet Ribbon Tiers'),
     s('sugarbow/stock/pansy', 'celebration', 'Pressed Pansy Cake'),
     s('sugarbow/stock/ivory', 'wedding', 'Ivory Piped Round')
   ];
@@ -68,7 +68,7 @@
   var SIZES = [24, 36, 50, 75];
   var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || name;
   var KEY = 'bbSelection:' + shop;
-  var state = { look: '', cake: '', filling: '', servings: 0, tap: 0, date: '', open: false };
+  var state = { look: '', vibe: '', cake: '', filling: '', servings: 0, tap: 0, date: '', open: false };
   try { var kept = JSON.parse(sessionStorage.getItem(KEY)) || {}; Object.keys(state).forEach(function (k) { if (typeof kept[k] === typeof state[k]) state[k] = kept[k]; }); } catch (e) {}
   var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
   var days = [];
@@ -82,7 +82,7 @@
   var faq = (D.faq || []).filter(function (f) { return f && f.q && f.a; }).slice(0, 6);
   var social = (D.social || []).filter(function (x) { return x && x[1] && /^https?:/i.test(x[1]); });
   var posts = (D.social || []).filter(function (x) { return x && /instagram|tiktok/i.test(x[0]) && (demo || /^https?:/i.test(x[1])); });
-  var has = { home: true, portfolio: !!looks.length, flavors: !!tiles.length, about: !!(D.about || reviews.length || faq.length), social: !!posts.length, request: true };
+  var has = { vibe: accepting, home: true, portfolio: !!looks.length, flavors: !!tiles.length, about: !!(D.about || reviews.length || faq.length), social: !!posts.length, request: true };
   var links = [paged && ['home', 'Home'], has.portfolio && ['portfolio', 'Portfolio'], has.flavors && ['flavors', 'Flavors'], has.about && ['about', 'About'], has.social && ['social', 'Social'], accepting && ['request', 'Request']].filter(Boolean);
   function pageUrl(v) { var u = new URL(location.href); u.searchParams.set('view', v); return u.pathname + u.search; }
   var go = function (id, text, cls) { return '<a class="' + cls + '" href="' + (paged ? esc(pageUrl(id)) : '#bb-' + id) + '" data-bb-go="' + id + '">' + text + '</a>'; };
@@ -105,8 +105,21 @@
     '<button type="button" class="bb-burger" aria-expanded="false" aria-controls="bb-drawer" aria-label="Menu"><i></i><i></i><i></i></button></header>';
   var drawer = '<div class="bb-shade" hidden></div><div class="bb-drawer" id="bb-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><button type="button" class="bb-x" aria-label="Close Menu">×</button><nav>' + navLinks + '</nav></div>';
 
+  /* Tasting notes describe the flavor itself. A flavor with no matching word shows no note. */
+  var NOTES = [[/red velvet/i, 'Mild cocoa with a soft, velvety crumb.'], [/vanilla/i, 'Warm, mellow vanilla that goes with almost anything.'], [/strawberr/i, 'Bright, fruity and sweet, like early summer.'], [/lemon/i, 'Zesty and fresh, with a little tang.'], [/chocolate|cocoa/i, 'Deep cocoa for the chocolate lovers at the table.'], [/carrot/i, 'Gently spiced and cozy.'], [/funfetti|confetti|sprinkle/i, 'Classic birthday sweetness with a pop of color.'], [/almond/i, 'Nutty and fragrant.'], [/coconut/i, 'Soft, tropical sweetness.'], [/marble/i, 'Vanilla and chocolate swirled together.']];
+  var noteFor = function (f) { var n = NOTES.filter(function (x) { return x[0].test(f); })[0]; return n ? n[1] : ''; };
+
+  /* Party vibes: a cake style and a pairing from this baker's own flavors. */
+  var VIBES = [
+    ['Vintage Bow', 'Heart or round cake with ruffled piping and satin bows.', /vanilla/i, /raspberry|strawberry/i, 'sugarbow/stock/ribbon'],
+    ['Garden Party', 'Pressed or piped blooms in soft garden colors.', /lemon/i, /lemon/i, 'sugarbow/stock/pansy'],
+    ['Sweet & Simple', 'A smooth single tier with one neat piped border.', /strawberr/i, /vanilla|mascarpone/i, 'sugarbow/stock/ivory'],
+    ['Full Romance', 'Tall tiers dressed with roses.', /red velvet/i, /cream cheese/i, 'sugarbow/stock/rosettes']];
+  var match = function (list, re, i) { return list.filter(function (x) { return re.test(x); })[0] || (list.length ? list[i % list.length] : ''); };
+  var vibes = VIBES.map(function (v, i) { return { name: v[0], style: v[1], cake: match(cakes, v[2], i), filling: match(fills, v[3], i), img: v[4] }; });
+
   var spark = '<svg class="bb-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/></svg>';
-  var heroBit = '<section class="bb-hero" id="bb-home">' + photo(hero, false, 'bb-hero-pic') + '<div class="bb-hero-block">' + spark + spark + spark +
+  var heroBit = '<section class="bb-hero" id="bb-home">' + photo(hero, false, 'bb-hero-pic') + '<div class="bb-hero-block">' + spark + spark + spark + spark + spark +
     '<p class="bb-eyebrow">' + esc(D.baker ? 'Baked by ' + String(D.baker).split(' ')[0] : 'Made to order') + '</p><h1 tabindex="-1">' + esc(D.tagline || 'Cakes made for your sweetest days.') + '</h1>' +
     (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + (D.area ? '<p class="bb-area">' + esc(D.area) + '</p>' : '') +
     (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : has.portfolio ? btn('portfolio', 'See Our Cakes', 'bb-solid bb-pill') : '') + '</div></section>';
@@ -119,15 +132,18 @@
   function card(l) { return '<li class="bb-card">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3><p class="bb-cat">' + catName(l.cat) + '</p></li>'; }
   var portfolio = has.portfolio ? '<section class="bb-sec" id="bb-portfolio">' + head('From the studio', 'Our Cakes', 'Tap a photo to see it bigger.') + '<ul class="bb-cards">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="bb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
 
-  var flavors = has.flavors ? '<section class="bb-sec" id="bb-flavors">' + head('Pick your favorite', 'Signature Flavors', accepting ? 'Tap a card to see it and add it to your request.' : '') +
-    '<ul class="bb-strip">' + tiles.map(function (t, i) { return '<li><button type="button" class="bb-arch" data-bb-tile="' + i + '" aria-pressed="false"><span class="bb-arch-pic"><img src="/assets/' + t.img + '.webp" alt="" loading="lazy"></span><span class="bb-capbar">Sample Photo</span><b>' + esc(t.cake) + '</b>' + (t.filling ? '<small>with ' + esc(t.filling) + '</small>' : '') + '</button></li>'; }).join('') + '</ul>' +
-    '<div class="bb-taste" hidden></div></section>' : '';
+  var flavors = has.flavors ? '<div class="bb-band bb-dots"><section class="bb-sec" id="bb-flavors">' + head('Pick your favorite', 'Signature Flavors', accepting ? 'Tap a card to add it to your request.' : '') +
+    '<ul class="bb-strip">' + tiles.map(function (t, i) { return '<li><button type="button" class="bb-arch" data-bb-tile="' + i + '" aria-pressed="false"><span class="bb-arch-pic"><img src="/assets/' + t.img + '.webp" alt="" loading="lazy"></span><span class="bb-capbar">Sample Photo</span><em class="bb-badge" aria-hidden="true">✓ Selected</em><b>' + esc(t.cake) + '</b>' + (t.filling ? '<small>with ' + esc(t.filling) + '</small>' : '') + '</button></li>'; }).join('') + '</ul>' +
+    '<div class="bb-taste" aria-live="polite" hidden></div></section></div>' : '';
+
+  var party = '<div class="bb-band bb-party"><section class="bb-sec" id="bb-vibe">' + head('Just for fun', 'Pick Your Party Vibe', 'Tap a mood for a cake idea.') +
+    '<div class="bb-vibes" role="group" aria-label="Party vibe">' + vibes.map(function (v, i) { return '<button type="button" data-bb-vibe="' + i + '" aria-pressed="false">' + esc(v.name) + '</button>'; }).join('') + '</div><div class="bb-pairing" aria-live="polite"></div></section></div>';
 
   var craft = '<section class="bb-sec bb-craft" aria-label="How We Bake"><ul>' +
     [[ICON.cake, 'Baked to Order', 'Every cake is baked for your date.'], [ICON.heart, 'Designed for You', 'Your colors, your theme, your day.'], [ICON.note, 'A Personal Reply', 'You hear back from the baker.']].map(function (x) { return '<li>' + x[0] + '<h3>' + x[1] + '</h3><p>' + x[2] + '</p></li>'; }).join('') + '</ul></section>';
   var info = '<ul class="bb-info"><li>' + lead + '-Day Lead Time</li><li>' + (thuSat ? 'Thu–Sat Pickup' : 'Pickup by Date') + '</li><li>' + (D.delivery ? 'Delivery Quoted Separately' : 'Ask About Pickup') + '</li><li>Direct Baker Replies</li></ul>';
 
-  var banner = '<section class="bb-banner">' + photo(pick(3), true, 'bb-round') + '<div class="bb-banner-mid"><p class="bb-eyebrow">Save your date</p><h2>Now Booking Celebrations</h2>' + (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : '<p>Requests are closed right now.</p>') + '</div>' + photo(pick(2), true, 'bb-round') + '</section>';
+  var banner = '<div class="bb-band bb-stripes"><section class="bb-banner">' + photo(pick(3), true, 'bb-round') + '<div class="bb-banner-mid"><p class="bb-eyebrow">Save your date</p><h2>Now Booking Celebrations</h2>' + (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : '<p>Requests are closed right now.</p>') + '</div>' + photo(pick(2), true, 'bb-round') + '</section></div>';
 
   var stars = function (n) { n = Math.round(+n); return n > 0 && n <= 5 ? '<p class="bb-stars" role="img" aria-label="' + n + ' out of 5 stars">' + '★★★★★'.slice(0, n) + '</p>' : ''; };
   var quotes = reviews.length ? '<div class="bb-quotes">' + reviews.map(function (r) { return '<blockquote><span class="bb-mark" aria-hidden="true">“</span>' + stars(r.rating) + '<p>' + esc(r.body) + '</p><footer><span class="bb-initial" aria-hidden="true">' + esc(String(r.name || '?').charAt(0).toUpperCase()) + '</span><cite>' + esc(r.name) + (r.cake ? '<small>' + esc(r.cake) + '</small>' : '') + '</cite></footer></blockquote>'; }).join('') + '</div>' : '';
@@ -145,7 +161,7 @@
   var row = function (label, key, to) { return '<div><dt>' + label + '</dt><dd><button type="button" data-bb-go="' + to + '" data-bb-row="' + key + '"></button></dd></div>'; };
   var request = accepting
     ? '<section class="bb-sec bb-request" id="bb-request">' + head('Let’s make it yours', 'Request Your Cake') + '<div class="bb-ticket">' + (looks.length ? '<div class="bb-chosen"></div>' : '') +
-      (has.flavors ? '<dl>' + row('Flavor', 'cake', 'flavors') + (fills.length ? row('Filling', 'filling', 'flavors') : '') + '</dl>' : '') +
+      '<dl>' + row('Party Vibe', 'vibe', 'vibe') + (has.flavors ? row('Flavor', 'cake', 'flavors') + (fills.length ? row('Filling', 'filling', 'flavors') : '') : '') + '</dl>' +
       '<h3 id="bb-size-t">How Many Servings?</h3><div class="bb-sizes" role="group" aria-labelledby="bb-size-t">' + SIZES.map(function (n) { return '<button type="button" data-bb-size="' + n + '" aria-pressed="false">' + n + (n === 75 ? '+' : '') + '</button>'; }).join('') + '</div><p class="bb-small bb-size-note" role="status"></p>' +
       (days.length ? '<h3 id="bb-days-t">Pickup Day</h3><div class="bb-days" role="group" aria-labelledby="bb-days-t">' + days.map(function (v) { return '<button type="button" data-bb-day="' + v + '" aria-pressed="false" aria-label="' + part(v, { weekday: 'long', month: 'long', day: 'numeric' }) + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + '</span></button>'; }).join('') + '</div>' : '') +
       '<p class="bb-small">Please ask at least ' + lead + ' days ahead.' + (D.delivery ? ' Delivery is quoted separately.' : '') + ' Replies go to the email you enter.</p>' +
@@ -158,10 +174,10 @@
   var next = function (id, text) { return accepting && has[id] ? '<div class="bb-next">' + btn(id, text, 'bb-solid bb-pill') + '</div>' : ''; };
   var view = function (v, inner) { return inner ? '<div data-bb-view="' + v + '">' + inner + '</div>' : ''; };
   var main;
-  if (paged) main = view('home', heroBit + ticker + craft + info + banner) + view('portfolio', portfolio && portfolio + next(has.flavors ? 'flavors' : 'request', has.flavors ? 'Next: Choose a Flavor' : 'Continue to Your Request')) +
+  if (paged) main = view('home', heroBit + ticker + craft + info + party + banner) + view('portfolio', portfolio && portfolio + next(has.flavors ? 'flavors' : 'request', has.flavors ? 'Next: Choose a Flavor' : 'Continue to Your Request')) +
     view('flavors', flavors && flavors + next('request', 'Continue to Your Request')) + view('about', about) + view('social', socialBit) + view('request', request);
-  else if (edition === 'gallery') main = portfolio + flavors + heroBit + ticker + craft + info + banner + about + socialBit + request;
-  else main = heroBit + ticker + flavors + craft + info + portfolio + banner + about + socialBit + request;
+  else if (edition === 'gallery') main = portfolio + flavors + party + heroBit + ticker + craft + info + banner + about + socialBit + request;
+  else main = heroBit + ticker + flavors + party + craft + info + portfolio + banner + about + socialBit + request;
   document.body.innerHTML = header + '<main>' + main + '</main>' + footer + drawer;
 
   /* ---------- Menu ---------- */
@@ -183,6 +199,11 @@
   }
   function goTo(id) {
     var to;
+    if (id === 'vibe') {
+      if (paged && viewNow() !== 'home') { history.pushState(history.state, '', pageUrl('home')); showView(); }
+      var sec = document.getElementById('bb-vibe'); if (sec) sec.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+      return;
+    }
     if (paged) {
       var v = has[id] ? id : 'home';
       if (v !== viewNow() || !new URL(location.href).searchParams.get('view')) history.pushState(history.state, '', pageUrl(v));
@@ -198,6 +219,8 @@
     var u = new URL(D.reqUrl, location.href), l = lookNamed(), want = l ? 'something like "' + l.title + '"' : '';
     var taste = state.cake ? state.cake + ' cake' + (state.filling ? ' with ' + state.filling + ' filling' : '') : state.filling ? 'a cake with ' + state.filling + ' filling' : '';
     if (taste) want = !want ? taste : state.cake ? want + ', in ' + taste : want + ', with ' + state.filling + ' filling';
+    var v = vibes.filter(function (x) { return x.name === state.vibe; })[0];
+    if (v) want = (want ? want + '. ' : '') + v.name + ' vibe: ' + v.style;
     u.searchParams.set('embed', '1');
     if (want) u.searchParams.set('slice', want.slice(0, 400));
     if (state.servings) { u.searchParams.set('guests', String(state.servings)); if (state.tap) u.searchParams.set('gt', String(state.tap)); }
@@ -215,25 +238,42 @@
   addEventListener('message', function (e) { var f = $('#bb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 200 && f.offsetParent) f.style.height = e.data.h + 'px'; });
 
   /* The flavor the customer is looking at (it joins the request only when they add it). */
-  var seen = -1, seenFill = '';
+  var seen = -1;
   function taste() {
     var box = $('.bb-taste'); if (!box) return;
-    var t = tiles[seen]; box.hidden = !t; if (!t) return;
-    var on = state.cake === t.cake && state.filling === seenFill;
-    box.innerHTML = '<h3>' + esc(t.cake + (seenFill ? ' with ' + seenFill : '')) + '</h3>' +
-      (fills.length ? '<p class="bb-small">Choose a filling</p><div class="bb-fills" role="group" aria-label="Filling">' + fills.map(function (f) { return '<button type="button" data-bb-fill="' + esc(f) + '" aria-pressed="' + (f === seenFill) + '">' + esc(f) + (D.diet && D.diet[f] && D.diet[f].length ? ' <small>' + esc(D.diet[f].join(', ')) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
-      (accepting ? '<button type="button" class="bb-btn bb-solid bb-pill" data-bb-add>' + (on ? 'Added. Go to Request' : 'Add to My Request') + '</button>' : '');
+    var on = seen >= 0 && tiles[seen].cake === state.cake ? tiles[seen] : tiles.filter(function (t) { return t.cake === state.cake; })[0];
+    box.hidden = !on; if (!on) { box.dataset.of = ''; return; }
+    var note = noteFor(on.cake), of = on.cake + '|' + state.filling;
+    if (box.dataset.of === of) return;
+    box.dataset.of = of;
+    box.innerHTML = '<h3>' + esc(on.cake + (state.filling ? ' with ' + state.filling : '')) + '</h3>' + (note ? '<p>' + esc(note) + '</p>' : '') +
+      (fills.length ? '<p class="bb-small">Choose a filling</p><div class="bb-fills" role="group" aria-label="Filling">' + fills.map(function (f) { return '<button type="button" data-bb-fill="' + esc(f) + '" aria-pressed="' + (f === state.filling) + '">' + esc(f) + (D.diet && D.diet[f] && D.diet[f].length ? ' <small>' + esc(D.diet[f].join(', ')) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
+      (accepting ? '<p class="bb-added">✓ Added to your request</p><button type="button" class="bb-btn bb-solid bb-pill" data-bb-go="request">Go to My Request</button>' : '');
+  }
+
+  var vibeAt = 0;
+  function pairing() {
+    var box = $('.bb-pairing'); if (!box) return;
+    all('[data-bb-vibe]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.bbVibe === vibeAt)); });
+    var v = vibes[vibeAt], used = state.vibe === v.name;
+    if (box.dataset.of === v.name + used) return;
+    var fresh = box.dataset.of && box.dataset.of.indexOf(v.name) !== 0;
+    box.dataset.of = v.name + used;
+    var mix = v.cake ? v.cake + ' cake' + (v.filling ? ' with ' + v.filling : '') : '';
+    box.innerHTML = '<div class="bb-pair' + (fresh ? ' bb-swap' : '') + '"><figure class="bb-photo"><span class="bb-pic"><img src="/assets/' + v.img + '.webp" alt="" loading="lazy"></span><figcaption class="bb-capbar">Sample Photo</figcaption></figure>' +
+      '<div><h3>' + esc(v.name) + '</h3><p>' + esc(v.style) + '</p>' + (mix ? '<p class="bb-mix">' + esc(mix) + '</p>' : '') + '</div>' +
+      (accepting ? '<button type="button" class="bb-btn bb-solid bb-pill" data-bb-use>' + (used ? '✓ Added. Go to Request' : 'Use This Pairing') + '</button>' : '') + '</div>';
   }
 
   function paint() {
-    all('[data-bb-row]').forEach(function (e) { var t = state[e.dataset.bbRow]; e.textContent = t || 'Choose'; });
-    all('[data-bb-tile]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.bbTile === seen || (seen < 0 && tiles[+b.dataset.bbTile].cake === state.cake))); });
+    all('[data-bb-row]').forEach(function (e) { var t = state[e.dataset.bbRow]; e.textContent = t || 'Choose'; if (e.dataset.bbRow === 'vibe') e.closest('div').hidden = !t; });
+    all('[data-bb-tile]').forEach(function (b) { b.setAttribute('aria-pressed', String(tiles[+b.dataset.bbTile].cake === state.cake && (seen < 0 || tiles[seen].cake !== state.cake || +b.dataset.bbTile === seen))); });
     all('[data-bb-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.bbSize === state.servings)); });
     all('[data-bb-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.bbDay === state.date)); });
     var note = $('.bb-size-note'); if (note) note.textContent = state.servings ? 'About ' + servName(state.servings) + '. Your quote confirms the tiers.' : 'Choose about how many people you will serve.';
     var box = $('.bb-chosen');
     if (box) { var l = lookNamed(); box.innerHTML = l ? photo(l) + '<div><h3>' + esc(l.title) + '</h3><button type="button" class="bb-text" data-bb-go="portfolio">Change Cake</button><button type="button" class="bb-text" data-bb-drop>Remove This Idea</button></div>' : '<button type="button" class="bb-btn" data-bb-go="portfolio">Choose a Cake Photo</button>'; }
-    taste(); save(); frame();
+    taste(); pairing(); save(); frame();
   }
 
   /* ---------- Bigger cake view ---------- */
@@ -286,9 +326,18 @@
       e.preventDefault(); menu(false); goTo(x.dataset.bbGo); return;
     }
     if ((x = e.target.closest('[data-bb-reel]'))) { $('.bb-reel-note').textContent = 'On your site, this opens your ' + x.dataset.bbReel + '.'; return; }
-    if ((x = e.target.closest('[data-bb-tile]'))) { seen = +x.dataset.bbTile; seenFill = tiles[seen].filling || state.filling; }
-    else if ((x = e.target.closest('[data-bb-fill]'))) seenFill = seenFill === x.dataset.bbFill ? '' : x.dataset.bbFill;
-    else if (e.target.closest('[data-bb-add]')) { var t = tiles[seen]; if (state.cake === t.cake && state.filling === seenFill) { goTo('request'); return; } state.cake = t.cake; state.filling = seenFill; }
+    if ((x = e.target.closest('[data-bb-tile]'))) {
+      var t = tiles[+x.dataset.bbTile];
+      if (x.getAttribute('aria-pressed') === 'true') { seen = -1; state.cake = state.filling = ''; }
+      else { seen = +x.dataset.bbTile; state.cake = t.cake; if (t.filling) state.filling = t.filling; }
+    }
+    else if ((x = e.target.closest('[data-bb-fill]'))) state.filling = state.filling === x.dataset.bbFill ? '' : x.dataset.bbFill;
+    else if ((x = e.target.closest('[data-bb-vibe]'))) vibeAt = +x.dataset.bbVibe;
+    else if (e.target.closest('[data-bb-use]')) {
+      var v = vibes[vibeAt];
+      if (state.vibe === v.name) { goTo('request'); return; }
+      state.vibe = v.name; if (v.cake) state.cake = v.cake; if (v.filling) state.filling = v.filling; seen = -1;
+    }
     else if ((x = e.target.closest('[data-bb-size]'))) { state.servings = +x.dataset.bbSize === state.servings ? 0 : +x.dataset.bbSize; state.tap = Date.now(); }
     else if ((x = e.target.closest('[data-bb-day]'))) state.date = x.dataset.bbDay === state.date ? '' : x.dataset.bbDay;
     else if (e.target.closest('[data-bb-open]')) state.open = true;
@@ -307,6 +356,24 @@
     else if (e.key === 'ArrowRight' && looks.length > 1) turn(1);
     else if (e.key === 'Tab') { var f = box.querySelectorAll('button'), first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   });
+  vibeAt = Math.max(0, vibes.map(function (v) { return v.name; }).indexOf(state.vibe));
   paint();
   if (paged) showView();
+
+  /* Header turns into a floating pill once the page moves. */
+  var top = $('.bb-top');
+  var lift = function () { top.classList.toggle('bb-float', top.getBoundingClientRect().top < 1 && scrollY > 40); };
+  addEventListener('scroll', lift, { passive: true }); lift();
+
+  /* Cards glide in as they come into view. */
+  if (!still && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (seenNow) {
+      seenNow.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        io.unobserve(x.target); x.target.classList.add('bb-in');
+        setTimeout(function () { x.target.classList.remove('bb-rv', 'bb-in'); }, 800);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    all('.bb-card,.bb-craft li,.bb-body blockquote,.bb-strip,.bb-reel,.bb-pairing').forEach(function (e) { e.classList.add('bb-rv'); io.observe(e); });
+  }
 })();
