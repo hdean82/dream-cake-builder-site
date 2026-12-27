@@ -80,7 +80,7 @@ background-size:340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,340p
 .cp-drop[open] summary::after{transform:rotate(180deg)}
 .cp-drop-count{margin-left:auto;font-size:15px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--cp-pop-soft);white-space:nowrap}
 .cp-drop-body{padding:4px 10px 12px}
-.cp-drop-sub{margin:8px 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--cp-muted)}
+.cp-drop-sub{margin:8px 0;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--cp-muted)}
 .cp-wide{display:flex;justify-content:center;align-items:center;width:100%;max-width:340px;min-height:52px;margin:0 auto;padding:10px 18px;border:2px solid var(--cp-ink);border-radius:14px;background:var(--cp-surface);color:var(--cp-ink);font-weight:800;font-size:16px;text-align:center;cursor:pointer}
 .cp-gap{margin-top:24px}
 .cp-back{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-decoration:underline}
@@ -103,3 +103,25 @@ background-size:340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,340p
 @media(max-width:639px){body.cp-body #cp-show{padding-left:14vw;padding-right:14vw;scroll-padding-inline:0}
 body.cp-body #cp-show>.cp-showcase-card{flex:0 0 72vw}
 body.cp-body #cp-show>:only-child{flex:0 1 420px}}
+
+/* Phones: every word 15px or more (owner, Dec 27). Sample Photo captions stay 13px. */
+@media (max-width:700px){
+.cp-body .text-xs:not(.cp-sample-badge):not(.cp-capbar),.cp-body .text-sm:not(.cp-sample-badge):not(.cp-capbar),.cp-body .text-\[11px\]:not(.cp-sample-badge),.cp-body .cp-kicker,.cp-body .cp-ribbon-eyebrow,.cp-body .cp-btn-ribbon-sm,.cp-body .cp-filter-tab,.cp-body .cp-tier-selected-tag,.cp-body header span.w-10{font-size:15px!important}
+.cp-body .cp-kicker{letter-spacing:0!important;text-transform:none}
+/* the menu button must never be pushed off the screen: the name gives way first, and the preview color button is just its dot */
+.cp-body header a[href="#top"]{flex-shrink:1;min-width:0}
+.cp-body header a[href="#top"]>div{min-width:0;overflow-wrap:anywhere}
+.cp-body #paletteLabel{display:none}
+.cp-body #paletteSwitcher{min-width:44px;justify-content:center;flex:none}
+.cp-body #mobileMenuToggle{flex:none}
+}
+
+/* Text sizes on phones (owner's rule, Dec 27): reading 17px or more, labels and captions 15px or more. */
+@media(max-width:767px){
+body.cp-body .text-xs,body.cp-body .text-sm,body.cp-body [class*="text-[11px]"],body.cp-body dt,body.cp-body label.block{font-size:15px!important;line-height:1.4}
+body.cp-body p.text-sm,body.cp-body p.text-base:not(.cp-font-display),body.cp-body #cp-lead,body.cp-body .cp-faq-body,body.cp-body .cp-faq-body p,body.cp-body #about p:not([class*="cp-"]),body.cp-body p.cp-foot-where{font-size:17px!important;line-height:1.5}
+body.cp-body .cp-font-display.text-base,body.cp-body dd{font-size:17px!important}
+body.cp-body .cp-ribbon-eyebrow,body.cp-body .cp-kicker,body.cp-body .cp-capbar,body.cp-body .cp-cat,body.cp-body .cp-btn-ribbon-sm,body.cp-body .cp-tier-selected-tag,body.cp-body .cp-flavor-check,body.cp-body .cp-flavor-tile,body.cp-body .cp-flavor-tile span,body.cp-body #paletteLabel,body.cp-body #cp-ini,body.cp-body .cp-ann,body.cp-body .cp-foot-fine,body.cp-body .cp-tags span,body.cp-body .cp-sample-badge,body.cp-body #mobileMenu a{font-size:15px!important}
+body.cp-body .cp-kicker{letter-spacing:.02em}
+body.cp-body textarea,body.cp-body input[type="text"],body.cp-body input[type="date"]{font-size:17px!important}
+}
