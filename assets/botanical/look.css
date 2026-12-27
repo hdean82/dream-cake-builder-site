@@ -386,3 +386,5 @@ html.bg-locked{overflow:hidden}
 .bg-compare em{margin-top:5px;padding-right:8px}
 /* the longer filling names get the wider column, so the check mark stays on the line */
 @media(max-width:899px){.bg-flavors>div:not(.bg-tray){grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}}
+/* iPhone Safari only sends a tap to a plain block when it has a pointer cursor; without this the dimmed backdrop cannot be tapped closed */
+.bg-veil,.bg-shade{cursor:pointer}

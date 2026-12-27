@@ -332,6 +332,8 @@
       '<aside class="bg-cake-sheet" role="dialog" aria-modal="true" aria-labelledby="bg-cake-t" hidden><div class="bg-drawer-top"><p>A Closer Look</p><button type="button" class="bg-select" data-shut>Close</button></div><div data-cake-body></div></aside>' +
       '<div class="bg-compare" role="dialog" aria-modal="true" aria-labelledby="bg-compare-t" hidden><div class="bg-drawer-top"><h2 id="bg-compare-t">Side by Side</h2><button type="button" class="bg-select" data-shut>Close</button></div><div data-compare-body></div></div>' +
       '<aside id="bg-nav" class="bg-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="bg-drawer-top"><p>' + esc(name) + '</p><button type="button" class="bg-select" data-shut>Close</button></div><nav aria-label="' + (suite ? 'Pages' : 'Sections') + '">' + routes + '</nav>' + (D.accepting ? availability() : '') + kinds + '</aside>');
+    /* iPhone Safari only reports a tap on a plain block that has its own click handler */
+    all('.bg-veil,.bg-shade,.bg-look .bg-pic').forEach(function (e) { e.onclick = function () {}; });
   }
   var back = null; // what opened the menu or the booking sheet
   function panel(sel, on, from) {
