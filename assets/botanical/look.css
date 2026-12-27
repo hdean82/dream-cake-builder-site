@@ -366,3 +366,23 @@ html.bg-locked{overflow:hidden}
 .bg-compare [data-compare-body]{gap:16px;padding-top:22px}
 .bg-compare h3{margin-top:8px}
 @media(max-width:340px){.bg-body .bg-compare .bg-btn{font-size:15px!important}}
+/* ---------- final polish: arches inside equal frames, so shapes stagger and captions line up ---------- */
+.bg-body :is(.bg-masonry,.bg-plates) .bg-look .bg-pic{aspect-ratio:4/5!important;background:none;border-radius:0}
+.bg-body :is(.bg-masonry,.bg-plates) .bg-pic img{border-radius:50% 50% 3px 3px/34% 34% 3px 3px;background:var(--bg-sage)}
+.bg-body :is(.bg-masonry,.bg-plates) .bg-look:is(:nth-child(4n+2),:nth-child(4n+3)) .bg-pic{padding-top:11%}
+.bg-body :is(.bg-masonry,.bg-plates) .bg-look:is(:nth-child(4n+2),:nth-child(4n+3)) .bg-pic img{border-radius:50% 50% 3px 3px/15% 15% 3px 3px}
+/* ---------- final polish: room in the strips ---------- */
+.bg-body .bg-strip .bg-filters{gap:28px}
+.bg-body .bg-starters{gap:14px}
+@media(max-width:899px){
+.bg-filter-row{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent 100%);mask-image:linear-gradient(to right,#000 82%,transparent 100%)}
+.bg-body .bg-strip .bg-filter-row,.bg-body .bg-starters{padding-right:18%}
+}
+/* ---------- final polish: narrow phones ---------- */
+.bg-flavors>div>div,.bg-flavors li,.bg-body .bg-pair{min-width:0;overflow-wrap:anywhere}
+@media(max-width:340px){.bg-flavors>div:not(.bg-tray){column-gap:10px}.bg-body .bg-flavors .bg-pair{font-size:15px}}
+@media(max-width:899px) and (max-height:700px){.bg-flavors>.bg-tray{position:static}}
+/* ---------- final polish: side by side sample label ---------- */
+.bg-compare em{margin-top:5px;padding-right:8px}
+/* the longer filling names get the wider column, so the check mark stays on the line */
+@media(max-width:899px){.bg-flavors>div:not(.bg-tray){grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}}
