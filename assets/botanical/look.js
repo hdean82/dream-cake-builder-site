@@ -44,7 +44,43 @@
 
   /* ---------- Pickup days ---------- */
   var state = { look: -1, date: '', cat: '', cake: '', filling: '', faq: '', servings: 0 };
-  var SIZES = [24, 36, 50, 75], TIERS = { 24: '8"', 36: '6"+8"', 50: '6"+10"', 75: '6"+8"+10"' };
+  var SIZES = [24, 36, 50, 75];
+  /* Cake sizes must read the same here as on the order form: same chart, same rule and the baker's own size list.
+     SVC and fits() copy SVC and szPlans in request.html; change both together. */
+  var SVC={r:{p:{4:8,5:6,6:12,7:12,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},w:{4:8,5:10,6:12,7:16,8:24,9:32,10:38,11:42,12:56,13:64,14:78,16:100,18:127}},s:{p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108},w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162}}};
+  var sizeForm = null;
+  function fits(g, k) {
+    var all_ = (Array.isArray(sizeForm.sizes) && sizeForm.sizes.length ? sizeForm.sizes : ['6"', '8"', '9"', '10"', '12"', '14"']).map(function (t) {
+      var m = String(t).match(/(\d+(?:\.\d+)?)\s*(?:"|”|″|in\b|inch)/i); return m && !/\d\s*[x×]\s*\d/i.test(t) ? { in: +m[1], sq: /square/i.test(t) } : null;
+    }).filter(function (x) { return x && x.in >= 3 && x.in <= 18; });
+    var round = all_.filter(function (x) { return !x.sq; }), by = {}, best = {};
+    (round.length ? round : all_).forEach(function (x) { var s = SVC[x.sq ? 's' : 'r'][k][x.in]; by[x.in] = { in: x.in, sq: x.sq, s: s != null ? s : Math.round((x.sq ? x.in * x.in : Math.PI * x.in * x.in / 4) / (k === 'w' ? 2 : 3)) }; });
+    var L = Object.keys(by).map(function (n) { return by[n]; }).sort(function (a, b) { return a.in - b.in; });
+    (function walk(i, st, sv) {
+      var n = st.length;
+      if (n) {
+        var ex = sv - g;
+        if (ex >= 0) { var gp = st.slice(1).map(function (x, j) { return x.in - st[j].in; }), odd = gp.length ? Math.max.apply(null, gp) - Math.min.apply(null, gp) : 0, b = best[n]; if (!b || ex < b.ex || (ex === b.ex && odd < b.odd)) best[n] = { st: st.slice(), sv: sv, ex: ex, odd: odd }; }
+        if (n >= 4) return;
+      }
+      for (var j = i; j < L.length; j++) { var d = n ? L[j].in - st[n - 1].in : 2; if (d < 1.5) continue; if (d > 4) break; st.push(L[j]); walk(j + 1, st, sv + L[j].s); st.pop(); }
+    })(0, [], 0);
+    var ns = Object.keys(best).map(Number).sort(function (a, b) { return a - b; }); if (!ns.length) return '';
+    var f = ns[0], cap = Math.max(g * 1.6, g + 16);
+    var names = ns.filter(function (n) { return n <= f + 2 && (n === f || best[n].sv <= cap); }).map(function (n) { return best[n].st.map(function (x) { return x.in + '"'; }).join('+') + (best[n].st[0].sq ? ' Square' : ''); });
+    return names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0];
+  }
+  function sizeNote(n) {
+    var p = sizeForm && sizeForm.servHelp !== false ? fits(n, 'p') : '', w = p ? fits(n, 'w') : '';
+    return sizeName(n) + '. ' + (p ? 'Party slices: ' + p + '. ' + (w ? 'Wedding slices: ' + w + '. ' : '') : '') + 'Your quote confirms the tiers.';
+  }
+  (function () {
+    var slug_ = new URL(D.reqUrl, location.href).searchParams.get('shop');
+    var got = function (form) { sizeForm = form; var t = $('.bg-tier'); if (t && pickSize) t.textContent = sizeNote(pickSize); };
+    if (!D.sb) { got({}); return; }
+    fetch(D.sb + '/rest/v1/rpc/shop_form_info2', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, D.headers), body: JSON.stringify({ p_slug: slug_, p_form: '' }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) got(j.form || {}); }).catch(function () {});
+  })();
   var draft = { cake: '', filling: '' }, comparing = [], viewing = -1, pickSize = 0;
   var isFull = function (v) { return (D.full || []).indexOf(v) > -1; };
   function openDays(n) {
@@ -303,7 +339,7 @@
   }
   var similar = function (i) { return looks.map(function (l, n) { return n; }).filter(function (n) { return looks[n].cat === looks[i].cat; }); };
   function cakeBody() {
-    var l = looks[viewing], note = pickSize ? sizeName(pickSize) + ', usually ' + TIERS[pickSize] + '. Your quote confirms the tiers.' : l.serv ? 'Pictured: ' + l.serv + '.' : 'Choose about how many servings you need.';
+    var l = looks[viewing], note = pickSize ? sizeNote(pickSize) : l.serv ? 'Pictured: ' + l.serv + '.' : 'Choose about how many servings you need.';
     $('[data-cake-body]').innerHTML = '<figure><img src="' + esc(l.url) + '" alt="' + esc(l.title) + '">' + (l.sample ? '<figcaption>Sample Photo</figcaption>' : '') + '</figure><p class="bg-cat">' + esc(catName(l.cat)) + '</p><h2 id="bg-cake-t">' + esc(l.title) + '</h2>' +
       (sizeable(l) ? '<div class="bg-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n) { return '<button type="button" data-size="' + n + '" aria-pressed="' + (n === pickSize) + '">' + n + (n === 75 ? '+' : '') + '</button>'; }).join('') + '</div><p class="bg-tier" role="status">' + esc(note) + '</p>' : '<p class="bg-tier">' + esc(l.serv) + '</p>') +
       '<button type="button" class="bg-btn bg-solid" data-add>Add to Request</button>' + (similar(viewing).length > 1 ? '<button type="button" class="bg-select" data-swap>Swap Similar Look</button>' : '');
