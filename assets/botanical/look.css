@@ -244,7 +244,16 @@ html.bg-locked{overflow:hidden}
 .bg-body .bg-kinds button{min-height:44px;padding:0;background:none;border:0;font-size:17px}
 .bg-body .bg-kinds button[aria-pressed=true]{color:var(--bg-bloom);font-weight:700;text-decoration:underline;text-underline-offset:6px}
 @media(prefers-reduced-motion:reduce){.bg-drawer.bg-in{transition:none}}
-@media(min-width:900px){.bg-drawer,.bg-veil{display:none!important}}
+.bg-review{position:fixed;z-index:31;left:0;right:0;bottom:0;max-height:86vh;max-height:86dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-paper);border-top:2px solid var(--bg-ink);border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%)}
+.bg-review.bg-in{transform:none;transition:transform .26s ease}
+.bg-review h2{font-size:23px}
+.bg-review dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--bg-line)}
+.bg-review dt{font-size:15px;color:var(--bg-bloom);white-space:nowrap}
+.bg-review dd{margin:0;text-align:right;font-weight:700;font-size:17px}
+.bg-body .bg-review .bg-btn{display:block;width:100%;min-height:50px;margin-top:16px}
+.bg-faq details .bg-select{margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.bg-review.bg-in{transition:none}}
+@media(min-width:900px){.bg-drawer,.bg-review,.bg-veil{display:none!important}}
 @media(max-width:899px){
 .bg-top{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;height:56px;padding:0 12px;background:var(--bg-paper);border-bottom:1px solid var(--bg-line)}
 .bg-body .bg-menu-btn{justify-self:start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;background:none;border:0;font-weight:700;font-size:16px}

@@ -43,7 +43,7 @@
   if (!D.hero && D.stock) hero = s('sage', '', '', '', 0);
 
   /* ---------- Pickup days ---------- */
-  var state = { look: -1, date: '', cat: '', cake: '', filling: '' };
+  var state = { look: -1, date: '', cat: '', cake: '', filling: '', faq: '' };
   var isFull = function (v) { return (D.full || []).indexOf(v) > -1; };
   function openDays(n) {
     var out = [];
@@ -93,7 +93,7 @@
   };
   var faq = function () {
     var f = D.faq || [];
-    return f.length ? '<section id="bg-questions" class="bg-sec bg-faq"><h2>Questions</h2>' + f.map(function (x) { return '<details><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('') + '</section>' : '';
+    return f.length ? '<section id="bg-questions" class="bg-sec bg-faq"><h2>Questions</h2>' + f.map(function (x) { return '<details><summary>' + esc(x.q) + '</summary><p>' + esc(x.a) + '</p>' + (D.accepting ? '<button type="button" class="bg-select" data-ask="' + esc(x.q) + '" aria-pressed="false">Ask About This</button>' : '') + '</details>'; }).join('') + '</section>' : '';
   };
   var footer = function () {
     var l = [];
@@ -136,12 +136,8 @@
   var VIEWS = [['overview', 'Overview'], ['portfolio', 'Portfolio'], ['tasting', 'Tasting'], ['about', 'About'], ['request', 'Request']].filter(function (v) { return v[0] === 'portfolio' ? looks.length : v[0] !== 'request' || D.accepting; });
   var has = function (k) { return VIEWS.some(function (v) { return v[0] === k; }); };
   function viewUrl(k) {
-    var u = new URL(location.href), p = u.searchParams;
-    if (k === 'overview') p.delete('view'); else p.set('view', k);
-    if (looks[state.look]) p.set('cake', slug(looks[state.look].title)); else p.delete('cake');
-    if (state.date) p.set('date', state.date); else p.delete('date');
-    ['cake', 'filling'].forEach(function (k) { var q = k === 'cake' ? 'flavor' : k; if (state[k]) p.set(q, state[k]); else p.delete(q); });
-    u.hash = '';
+    var u = withPicks(new URL(location.href));
+    if (k === 'overview') u.searchParams.delete('view'); else u.searchParams.set('view', k);
     return u.pathname + u.search;
   }
   var go_ = function (k, label, cls) { return has(k) ? '<a class="' + (cls || 'bg-select') + '" href="' + esc(viewUrl(k)) + '" data-go="' + k + '">' + label + '</a>' : ''; };
@@ -174,14 +170,7 @@
     document.title = k === 'overview' ? name + ' · Custom Cakes' : VIEWS.filter(function (v) { return v[0] === k; })[0][1] + ' · ' + name;
     if (focus) { scrollTo(0, 0); var h = $('.bg-view[data-view="' + k + '"] h1, .bg-view[data-view="' + k + '"] h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   }
-  function fromUrl() {
-    var p = new URL(location.href).searchParams, c = p.get('cake'), d = p.get('date');
-    state.look = -1; looks.forEach(function (l, i) { if (c && state.look < 0 && slug(l.title) === c) state.look = i; });
-    state.date = d && days.indexOf(d) > -1 ? d : '';
-    var known = function (v) { return (D.flav || []).some(function (x) { return (x.items || []).indexOf(v) > -1; }) ? v : ''; };
-    state.cake = known(p.get('flavor')); state.filling = known(p.get('filling'));
-    return p.get('view') || 'overview';
-  }
+  function fromUrl() { recall(); return new URL(location.href).searchParams.get('view') || 'overview'; }
 
   document.body.className = 'bg-body ' + (suite ? 'bg-suite' : tasting ? 'bg-tasting' : 'bg-conservatory');
 
@@ -195,6 +184,7 @@
       if (l.guests) u.searchParams.set('guests', String(l.guests));
     }
     if (state.cake || state.filling) want += (want ? ', with ' : 'a cake with ') + [state.cake && state.cake + ' cake', state.filling && state.filling + ' filling'].filter(Boolean).join(' and ');
+    if (state.faq) want += (want ? '. ' : '') + 'I have a question: ' + state.faq;
     if (want) u.searchParams.set('slice', want.slice(0, 400));
     if (state.date) u.searchParams.set('date', state.date);
     return u.href;
@@ -212,13 +202,45 @@
     all('.bg-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
     all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Selected' : 'Select Look'; });
     all('[data-pair]').forEach(function (e) { e.setAttribute('aria-pressed', String(state[e.dataset.pair] === e.dataset.name)); });
-    var rows = [['Cake Idea', l ? l.title : ''], ['Pairing', pairing()], ['Pickup Day', state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : '']];
+    var when = state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : '';
+    var rows = [['Cake Idea', l ? l.title : ''], ['Pairing', pairing()], ['Pickup Day', when]];
+    var chosen = rows.filter(function (r) { return r[1]; }).length;
+    if (state.faq) rows.push(['Question', state.faq]);
+    all('[data-ask]').forEach(function (b) { var on = b.dataset.ask === state.faq; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Added to Your Request' : 'Ask About This'; });
+    all('[data-sheet-rows]').forEach(function (e) {
+      var full = [['Cake', l ? l.title : ''], ['Servings', l ? l.serv || '' : ''], ['Cake Flavor', state.cake], ['Filling', state.filling], ['Pickup Day', when]].concat(state.faq ? [['Question', state.faq]] : []);
+      e.innerHTML = full.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : 'Not chosen yet') + '</dd></div>'; }).join('');
+    });
     all('[data-picks]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return r[1] ? '<p><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></p>' : ''; }).join(''); });
     all('[data-booking]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : 'Not chosen yet') + '</dd></div>'; }).join(''); });
-    var count = rows.filter(function (r) { return r[1]; }).length;
-    all('[data-count]').forEach(function (e) { e.textContent = 'Request (' + count + ')'; });
+    all('[data-count]').forEach(function (e) { e.textContent = 'Request (' + chosen + ')'; });
     all('[data-summary]').forEach(function (e) { e.textContent = l ? l.title + (l.guests ? ' · ' + l.guests + ' Servings' : '') : pairing() || 'Pick a Cake'; });
+    remember();
     frame();
+  }
+  // picks survive a refresh: they live in the address and in this tab's storage
+  var storeKey = 'bgSelectionState:' + (new URL(location.href).searchParams.get('shop') || slug(name));
+  var PARAMS = ['cake', 'date', 'flavor', 'filling', 'ask'];
+  function withPicks(u) {
+    var l = looks[state.look], v = [l ? slug(l.title) : '', state.date, state.cake, state.filling, state.faq];
+    PARAMS.forEach(function (k, i) { if (v[i]) u.searchParams.set(k, v[i]); else u.searchParams.delete(k); });
+    return u;
+  }
+  function remember() {
+    var l = looks[state.look];
+    try { sessionStorage.setItem(storeKey, JSON.stringify({ cakeId: l ? slug(l.title) : null, cakeName: l ? l.title : null, servings: l && l.guests || null, pairing: { cakeFlavor: state.cake || null, filling: state.filling || null }, pickupDate: state.date || null, pickupStatus: state.date ? (isFull(state.date) ? 'waitlist' : 'open') : null, faqQuestion: state.faq || null })); } catch (e) {}
+    history.replaceState(history.state, '', withPicks(new URL(location.href)).href);
+  }
+  function recall() {
+    var p = new URL(location.href).searchParams, v = PARAMS.map(function (k) { return p.get(k) || ''; });
+    if (!v.join('')) {
+      try { var m = JSON.parse(sessionStorage.getItem(storeKey)) || {}; var g = m.pairing || {}; v = [m.cakeId, m.pickupDate, g.cakeFlavor, g.filling, m.faqQuestion].map(function (x) { return x || ''; }); } catch (e) {}
+    }
+    var known = function (x) { return (D.flav || []).some(function (f) { return (f.items || []).indexOf(x) > -1; }) ? x : ''; };
+    state.look = -1; looks.forEach(function (l, i) { if (v[0] && state.look < 0 && slug(l.title) === v[0]) state.look = i; });
+    state.date = days.indexOf(v[1]) > -1 ? v[1] : '';
+    state.cake = known(v[2]); state.filling = known(v[3]);
+    state.faq = (D.faq || []).some(function (x) { return x.q === v[4]; }) ? v[4] : '';
   }
   function open(from) {
     if (!D.accepting) return;
@@ -256,44 +278,54 @@
       [['bg-top', 'Overview', true], ['bg-portfolio', 'Portfolio', looks.length], ['bg-flavors', 'Tasting', $('#bg-flavors')], ['bg-story', 'About', about.length]].filter(function (r) { return r[2]; }).map(function (r) { return '<a class="bg-tab" href="#' + r[0] + '">' + r[1] + '</a>'; }).join('') + (D.accepting ? '<button type="button" class="bg-tab" data-open>Request</button>' : '');
     var kinds = looks.length ? '<h2>Kinds of Cake</h2><div class="bg-kinds">' + [['', 'All']].concat(cats).map(function (c) { return '<button type="button" data-jumpcat="' + c[0] + '" aria-pressed="' + !c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' : '';
     document.body.insertAdjacentHTML('afterbegin', (D.ann ? '<p class="bg-ann bg-ann-m">' + esc(D.ann) + '</p>' : '') +
-      '<div class="bg-top"><button type="button" class="bg-menu-btn" data-menu aria-expanded="false" aria-controls="bg-nav"><i aria-hidden="true"></i>Menu</button><a class="bg-word" href="#bg-top">' + esc(name) + '</a>' + (D.accepting ? '<button type="button" class="bg-count" data-open data-count>Request (0)</button>' : '<span></span>') + '</div>');
+      '<div class="bg-top"><button type="button" class="bg-menu-btn" data-menu aria-expanded="false" aria-controls="bg-nav"><i aria-hidden="true"></i>Menu</button><a class="bg-word" href="#bg-top">' + esc(name) + '</a>' + (D.accepting ? '<button type="button" class="bg-count" data-review data-count>Request (0)</button>' : '<span></span>') + '</div>');
     document.body.insertAdjacentHTML('beforeend',
-      (D.accepting ? '<div class="bg-booking-bar"><p data-summary>Pick a Cake</p><button type="button" class="bg-btn bg-solid" data-open>Review</button></div>' : '') +
+      (D.accepting ? '<div class="bg-booking-bar"><p data-summary>Pick a Cake</p><button type="button" class="bg-btn bg-solid" data-review>Review</button></div>' : '') +
+      (D.accepting ? '<div class="bg-review" role="dialog" aria-modal="true" aria-labelledby="bg-review-t" hidden><div class="bg-drawer-top"><h2 id="bg-review-t">Your Booking</h2><button type="button" class="bg-select" data-shut>Close</button></div><dl data-sheet-rows></dl><button type="button" class="bg-btn bg-solid" data-continue>Continue to Request</button></div>' : '') +
       '<div class="bg-veil" hidden></div><aside id="bg-nav" class="bg-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="bg-drawer-top"><p>' + esc(name) + '</p><button type="button" class="bg-select" data-shut>Close</button></div><nav aria-label="' + (suite ? 'Pages' : 'Sections') + '">' + routes + '</nav>' + (D.accepting ? availability() : '') + kinds + '</aside>');
   }
-  function menu(on, back) {
-    var d = $('.bg-drawer'); if (!d || d.hidden !== on) return;
-    var btn = $('[data-menu]');
-    if (on) { d.hidden = false; d.offsetWidth; d.classList.add('bg-in'); } else { d.classList.remove('bg-in'); d.hidden = true; }
-    $('.bg-veil').hidden = !on; btn.setAttribute('aria-expanded', String(on));
+  var back = null; // what opened the menu or the booking sheet
+  function panel(sel, on, from) {
+    var d = $(sel); if (!d || d.hidden !== on) return;
+    if (on) { back = from; d.hidden = false; d.offsetWidth; d.classList.add('bg-in'); } else { d.classList.remove('bg-in'); d.hidden = true; }
+    $('.bg-veil').hidden = !on; if (sel === '.bg-drawer') $('[data-menu]').setAttribute('aria-expanded', String(on));
     document.documentElement.classList.toggle('bg-locked', on);
     Array.prototype.forEach.call(document.body.children, function (e) { if (e !== d && !e.classList.contains('bg-veil')) e.inert = on; });
-    if (on) $('[data-shut]', d).focus(); else if (back) btn.focus();
+    if (on) $('[data-shut]', d).focus();
   }
-  addEventListener('resize', function () { if (innerWidth >= 900) menu(false); });
+  function shut(refocus) {
+    var was = false;
+    ['.bg-drawer', '.bg-review'].forEach(function (sel) { var d = $(sel); if (d && !d.hidden) { panel(sel, false); was = true; } });
+    if (was && refocus && back && back.isConnected) back.focus();
+    return was;
+  }
+  addEventListener('resize', function () { if (innerWidth >= 900) shut(); });
 
   document.addEventListener('click', function (e) {
     var x;
-    if (e.target.closest('[data-menu]')) { menu(true); return; }
-    if (e.target.closest('[data-shut],.bg-veil')) { menu(false, true); return; }
-    if (e.target.closest('.bg-drawer [data-open],.bg-drawer a')) menu(false);
+    if ((x = e.target.closest('[data-menu]'))) { panel('.bg-drawer', true, x); return; }
+    if ((x = e.target.closest('[data-review]'))) { panel('.bg-review', true, x); return; }
+    if (e.target.closest('[data-shut],.bg-veil')) { shut(true); return; }
+    if (e.target.closest('[data-continue]')) { shut(); open(null); return; }
+    if (e.target.closest('.bg-drawer [data-open],.bg-drawer a')) shut();
     if ((x = e.target.closest('[data-jumpcat]'))) {
-      menu(false); if (suite) show('portfolio', true, true);
+      shut(); if (suite) show('portfolio', true, true);
       state.cat = ''; filter(x.dataset.jumpcat);
       if (!suite && $('#bg-portfolio')) $('#bg-portfolio').scrollIntoView();
       return;
     }
-    if ((x = e.target.closest('[data-pair]'))) { var k = x.dataset.pair; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; paint(); if (suite) { history.replaceState({ bg: current }, '', viewUrl(current)); show(current); } return; }
+    if ((x = e.target.closest('[data-pair]'))) { var k = x.dataset.pair; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; paint(); if (suite) show(current); return; }
+    if ((x = e.target.closest('[data-ask]'))) { state.faq = state.faq === x.dataset.ask ? '' : x.dataset.ask; paint(); if (suite) show(current); return; }
     if ((x = e.target.closest('[data-fold]'))) { var off = document.body.classList.toggle('bg-folded'); x.textContent = off ? 'Show Panel' : 'Hide Panel'; x.setAttribute('aria-expanded', String(!off)); return; }
-    if ((x = e.target.closest('[data-look]'))) { state.look = +x.dataset.look; paint(); open(x); return; }
-    if ((x = e.target.closest('[data-day]'))) { state.date = state.date === x.dataset.day ? '' : x.dataset.day; paint(); if (suite) { history.replaceState({ bg: current }, '', viewUrl(current)); show(current); } return; }
+    if ((x = e.target.closest('[data-look]'))) { state.look = +x.dataset.look; paint(); if (innerWidth >= 900) open(x); else if (suite) show(current); return; }
+    if ((x = e.target.closest('[data-day]'))) { state.date = state.date === x.dataset.day ? '' : x.dataset.day; paint(); if (suite) show(current); return; }
     if ((x = e.target.closest('a[data-go]'))) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(x.dataset.go, true, true); return; }
     if ((x = e.target.closest('button[data-cat]'))) { filter(x.dataset.cat); return; }
     if ((x = e.target.closest('[data-open]'))) { open(x); return; }
     if (e.target.closest('[data-close],.bg-shade')) { close(); return; }
     if ((x = e.target.closest('a[href^="#bg-"]'))) { var id = x.getAttribute('href'), at = $(id); if (at) { e.preventDefault(); if (id === '#bg-top') scrollTo(0, 0); else at.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } }
   });
-  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var d = $('.bg-drawer'); if (d && !d.hidden) menu(false, true); else close(); });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (!shut(true)) close(); });
   addEventListener('message', function (e) { var f = $('#bg-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
   if (suite) {
     var start = fromUrl();
@@ -301,6 +333,7 @@
     show(start); paint();
     addEventListener('popstate', function () { var k = fromUrl(); paint(); show(k); scrollTo(0, 0); });
   } else {
+    recall();
     document.body.innerHTML = tasting ? tastingRoom() : conservatory(); chrome();
     paint();
     document.title = name + ' · Custom Cakes';
