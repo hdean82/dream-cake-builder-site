@@ -17,6 +17,6 @@ window.DCBAtelier=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/atelier/look.css?v=8'});
  document.body.removeAttribute('style');document.body.className='sa-body';document.body.innerHTML=html;scrollTo(0,0);
  await add('script',{src:'/assets/atelier/look.js?v=8'});
- await add('link',{rel:'stylesheet',href:'/assets/atelier/box.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/atelier/box.css?v=2'});
  await add('script',{src:'/assets/atelier/box.js?v=1'});
 };

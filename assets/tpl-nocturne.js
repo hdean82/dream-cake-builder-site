@@ -13,6 +13,6 @@ window.DCBNocturne=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=4'});
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
  await add('script',{src:'/assets/nocturne/look.js?v=7'});
- await add('link',{rel:'stylesheet',href:'/assets/nocturne/box.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/nocturne/box.css?v=2'});
  await add('script',{src:'/assets/nocturne/box.js?v=1'});
 };

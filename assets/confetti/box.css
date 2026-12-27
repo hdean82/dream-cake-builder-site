@@ -16,4 +16,13 @@
 .cp-box .cp-box-turn button{flex:1;min-height:46px;padding:6px 10px;border:1px solid rgba(31,27,36,.22);border-radius:999px;background:none;color:inherit;font:600 16px/1.3 'Outfit',system-ui,sans-serif;cursor:pointer}
 .cp-box button:focus-visible,:is(.cp-body .cp-gallery-card,.cp-body .cp-showcase-card):focus-visible{outline:2px solid var(--cp-primary-deep,#D92B4B);outline-offset:2px}
 .cp-body .cp-gallery-card,.cp-body .cp-showcase-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* A phone held sideways: photo on the left, the words and every button on the right with no scrolling */
+@media (orientation:landscape) and (max-height:500px){
+.cp-box-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:16px;max-width:none;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.cp-box-in>*{grid-column:2}
+.cp-box-in>.cp-box-stage{grid-column:1;grid-row:1/-1;min-height:0}
+.cp-box .cp-box-title{font-size:20px}
+.cp-box .cp-box-cat{margin-bottom:8px}
+.cp-box-turn{align-self:start}
+}
 .cp-capbar{display:block;margin:0;padding:3px 0;font:400 13px/1.4 system-ui,sans-serif;font-style:normal;text-align:center;opacity:.85}.cp-idea{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin:16px auto;padding:10px 14px;max-width:560px;border:1px solid rgba(31,27,36,.22);border-radius:14px;font-size:17px}.cp-idea[hidden]{display:none}.cp-idea p{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}.cp-idea button{min-height:44px;padding:0 6px;border:0;background:none;color:#1F1B24;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}.cp-body .cp-cat{margin:2px 0 0;font-size:15px;font-weight:600;line-height:1.4;color:var(--cp-muted)}@media(max-width:639px){.cp-body #galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}.cp-body #galleryGrid .cp-gallery-card{padding:6px 6px 4px!important}.cp-body #galleryGrid .cp-gallery-card .p-5{padding:6px 2px}.cp-body #galleryGrid h3{font-size:16px;line-height:1.25;overflow-wrap:anywhere}}

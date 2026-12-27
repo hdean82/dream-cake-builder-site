@@ -14,6 +14,6 @@ window.DCBBotanical=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/botanical/look.css?v=14'});
  document.body.removeAttribute('style');document.body.className='bg-body';document.body.innerHTML='';scrollTo(0,0);
  await add('script',{src:'/assets/botanical/look.js?v=12'});
- await add('link',{rel:'stylesheet',href:'/assets/botanical/box.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/botanical/box.css?v=2'});
  await add('script',{src:'/assets/botanical/box.js?v=1'});
 };

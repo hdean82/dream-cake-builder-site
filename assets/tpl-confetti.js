@@ -20,6 +20,6 @@ window.DCBConfetti=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=8'});
  document.body.removeAttribute('style');document.body.className='cp-body';document.body.innerHTML=html;scrollTo(0,0);
  await add('script',{src:'/assets/confetti/look.js?v=5'});
- await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=2'});
  await add('script',{src:'/assets/confetti/box.js?v=1'});
 };

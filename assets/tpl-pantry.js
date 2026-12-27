@@ -15,6 +15,6 @@ window.DCBPantry=async D=>{
  document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
  await add('script',{src:'/assets/pantry/variants.js?v=8'});
  await add('script',{src:'/assets/pantry/look.js?v=9'});
- await add('link',{rel:'stylesheet',href:'/assets/pantry/box.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/pantry/box.css?v=2'});
  await add('script',{src:'/assets/pantry/box.js?v=1'});
 };
