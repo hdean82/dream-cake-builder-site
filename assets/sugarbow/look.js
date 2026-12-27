@@ -79,8 +79,8 @@
   /* ---------- Picks (they survive a refresh and a page switch) ---------- */
   var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || slug(name);
   var storeKey = 'sbState:' + shop;
-  var PARAMS = ['cake', 'date', 'flavor', 'filling', 'serves'];
-  var state = { look: -1, date: '', cake: '', filling: '', servings: 0, cat: '' };
+  var PARAMS = ['cake', 'date', 'flavor', 'filling', 'serves', 'mood', 'vibe', 'compare'];
+  var state = { look: -1, date: '', cake: '', filling: '', servings: 0, cat: '', mood: '', vibe: '', vs: [] };
   var isFull = function (v) { return (D.full || []).indexOf(v) > -1; };
   function openDays(n) {
     var out = [];
@@ -99,7 +99,7 @@
   var flavorGroups = (D.flav || []).filter(function (x) { return x.u !== 'dozen' && x.items && x.items.length && !/frost|cover|finish/i.test(x.t); });
   var kindOf = function (g) { return /fill/i.test(g.t) ? 'filling' : 'cake'; };
   function picksToUrl(u) {
-    var l = looks[state.look], v = [l ? slug(l.title) : '', state.date, state.cake, state.filling, state.servings || ''];
+    var l = looks[state.look], v = [l ? slug(l.title) : '', state.date, state.cake, state.filling, state.servings || '', state.mood, state.vibe, state.vs.map(function (i) { return slug(looks[i].title); }).join('.')];
     PARAMS.forEach(function (k, i) { if (v[i]) u.searchParams.set(k, v[i]); else u.searchParams.delete(k); });
     return u;
   }
@@ -116,26 +116,66 @@
     state.date = days.indexOf(v[1]) > -1 ? v[1] : '';
     state.cake = known(v[2], 'cake'); state.filling = known(v[3], 'filling');
     state.servings = SIZES.indexOf(+v[4]) > -1 ? +v[4] : 0;
+    state.mood = /^(ribbon|cherry)-(single|multi)$/.test(v[5] || '') ? v[5] : '';
+    state.vibe = /^(wedding|birthday|shower)$/.test(v[6] || '') ? v[6] : '';
+    state.vs = [];
+    String(v[7] || '').split('.').forEach(function (k) { looks.forEach(function (l, i) { if (k && slug(l.title) === k && state.vs.length < 2 && state.vs.indexOf(i) < 0) state.vs.push(i); }); });
   }
 
   /* ---------- Shared parts ---------- */
   var bow = '<svg class="sb-bow" viewBox="0 0 48 36" aria-hidden="true"><path d="M22 16C14 4 4 2 4 12s10 12 18 4zm4 0c8-12 18-14 18-4s-10 12-18 4z" fill="#F7D6E0" stroke="#E63B7A" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 19l-6 14m10-14l6 14" stroke="#E63B7A" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="24" cy="16" r="4.5" fill="#E63B7A"/></svg>';
   var brand = '<a class="sb-brand" href="#sb-top">' + (D.logo ? '<img class="sb-logo" alt="" src="' + esc(D.logo) + '">' : bow) + '<span class="sb-brand-words"><b class="sb-brand-name">' + esc(name) + '</b>' + (D.baker ? '<i class="sb-brand-by">Baked by ' + esc(D.baker) + '</i>' : '') + '</span></a>';
-  var photo = function (l, cls, lazy) {
-    return '<figure class="sb-photo ' + (cls || '') + '"><img class="sb-img" src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake by ' + shortName) + '"' + (lazy ? ' loading="lazy"' : '') + '>' + (l.sample ? '<figcaption class="sb-sample">Sample Photo</figcaption>' : '') + '</figure>';
+  var photo = function (l, cls, lazy, cap) {
+    return '<figure class="sb-photo ' + (cls || '') + '"><img class="sb-img" src="' + esc(l.url) + '" alt="' + esc(l.title || 'A cake by ' + shortName) + '"' + (lazy ? ' loading="lazy"' : '') + '>' + (cap && l.sample ? '<figcaption class="sb-sample">Sample Photo</figcaption>' : '') + '</figure>';
+  };
+  var actions = function (l) {
+    var i = looks.indexOf(l);
+    return '<div class="sb-acts">' + (D.accepting ? '<button type="button" class="sb-pick" data-look="' + i + '" aria-pressed="false" aria-label="Choose ' + esc(l.title) + '">Choose</button>' : '') +
+      (looks.length > 1 ? '<button type="button" class="sb-cmp" data-compare="' + i + '" aria-pressed="false" aria-label="Compare ' + esc(l.title) + '">Compare</button>' : '') + '</div>';
   };
   var card = function (l) {
     var i = looks.indexOf(l);
-    return '<li class="sb-card" data-cat="' + l.cat + '">' + photo(l, '', i > 3) + '<div class="sb-card-words"><h3 class="sb-card-title">' + esc(l.title) + '</h3>' + (l.serv ? '<p class="sb-card-serv">' + esc(l.serv) + '</p>' : '') +
-      (D.accepting ? '<button type="button" class="sb-pick" data-look="' + i + '" aria-pressed="false" aria-label="Choose ' + esc(l.title) + '">Choose</button>' : '') + '</div></li>';
+    return '<li class="sb-card" data-cat="' + l.cat + '">' + photo(l, '', i > 2) + '<div class="sb-card-words"><h3 class="sb-card-title">' + esc(l.title) + '</h3>' + (l.serv ? '<p class="sb-card-serv">' + esc(l.serv) + '</p>' : '') + actions(l) + '</div></li>';
   };
-  var sampleNote = sampled ? '<p class="sb-note">Sample photos to spark ideas, not cakes made by ' + esc(shortName) + '.</p>' : '';
+  var sampleNote = sampled ? '<p class="sb-capbar">Sample Photos: ideas, not cakes made by ' + esc(shortName) + '.</p>' : '';
   var grid = function (list, cls) { return '<ul class="sb-grid ' + (cls || '') + '">' + list.map(card).join('') + '</ul>'; };
+
+  /* ---------- Bow and Tier preview: two quick taps, one note and one picture ---------- */
+  var NOTES = { 'ribbon-single': 'A satin bow around one tier. Sweet and simple.', 'cherry-single': 'A bow with glossy cherries on top of one tier.', 'ribbon-multi': 'A ribbon on each tier, for a bigger table.', 'cherry-multi': 'Cherries and ribbon across two or more tiers.' };
+  /* Sample pictures: the second word says what differs from the idea, so nothing is passed off. */
+  var MOODS = { 'ribbon-single': ['cherry', 'Yours comes without the cherries'], 'cherry-single': ['cherry', ''], 'ribbon-multi': ['berry', 'Yours comes without the berries'], 'cherry-multi': ['cherry-tiers', ''] };
+  var moodPhoto = function (k) {
+    if (sampled) return { url: ST + MOODS[k][0] + '.webp', sample: true, title: NOTES[k], differs: MOODS[k][1] };
+    var want = [k.indexOf('cherry') === 0 ? /cherr/i : /ribbon|bow/i, /multi/.test(k) ? /tier|wedding/i : null];
+    var hit = looks.filter(function (l) { return want[0].test(l.title) && (!want[1] || want[1].test(l.title + ' ' + l.cat)); })[0] || looks.filter(function (l) { return want[0].test(l.title); })[0];
+    return hit || hero;
+  };
+  var moodRow = function (part_, list) { return '<div class="sb-toggle" role="group" aria-label="' + (part_ ? 'Tiers' : 'Detail') + '">' + list.map(function (o) { return '<button type="button" class="sb-mood" data-mood="' + part_ + '" data-val="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div>'; };
+  var preview = function () {
+    if (!D.accepting || !moodPhoto('ribbon-single')) return '';
+    return sec('sb-mood', 'Bow and Tier Preview', '<div class="sb-moodcard"><figure class="sb-photo sb-moodshot"><img class="sb-img" data-mood-img alt="" loading="lazy"><figcaption class="sb-sample" data-mood-cap></figcaption></figure><div class="sb-moodwords">' +
+      moodRow(0, [['ribbon', 'Classic Ribbon'], ['cherry', 'Cherry Detail']]) + moodRow(1, [['single', 'Single Tier'], ['multi', 'Multi-Tier']]) + '<p class="sb-moodnote" role="status" data-mood-note></p></div></div>');
+  };
   var sec = function (id, title, html, cls) { return '<section id="' + id + '" class="sb-sec ' + (cls || '') + '">' + (title ? '<h2 class="sb-h2">' + title + '</h2>' : '') + html + '</section>'; };
   var SWATCH = [[/choc|ganache|cocoa|mocha/i, '#6B4132'], [/lemon|banana|funfetti|confetti/i, '#F6DA6B'], [/straw|raspb|cherry|berry|red velvet|pink/i, '#E66A8A'], [/caramel|butterscotch|coffee|spice|maple/i, '#C98A45'], [/pistach|matcha|mint|lime/i, '#B9CF93'], [/blue|lavender|ube/i, '#A993C9'], [/orange|carrot|peach|apricot|mango/i, '#F0A150'], [/cream|vanilla|coconut|almond|white/i, '#F6E7C6']];
   var swatch = function (t) { var hit = SWATCH.filter(function (x) { return x[0].test(t); })[0]; return hit ? hit[1] : '#F7D6E0'; };
+  var VIBES = { wedding: [[/vanilla|almond|white/i, /raspb|straw/i], [/lemon/i, /lemon/i], [/almond|vanilla/i, /cream/i]], birthday: [[/funfetti|confetti|vanilla/i, /vanilla|butter|cream/i], [/choc/i, /ganache|choc|caramel/i]], shower: [[/straw/i, /cream|vanilla/i], [/lemon/i, /raspb|berry|straw/i], [/vanilla/i, /lemon|raspb/i]] };
+  var listOf = function (kind) { return flavorGroups.filter(function (g) { return kindOf(g) === kind; }).reduce(function (a, g) { return a.concat(g.items); }, []); };
+  var pairsFor = function (v) {
+    var out = [], seen_ = {};
+    (VIBES[v] || []).forEach(function (p) {
+      var c = listOf('cake').filter(function (x) { return p[0].test(x); })[0], f = listOf('filling').filter(function (x) { return p[1].test(x); })[0];
+      if (c && f && !seen_[c + f] && out.length < 2) { seen_[c + f] = 1; out.push([c, f]); }
+    });
+    return out;
+  };
+  var vibes = function () {
+    var have = ['wedding', 'birthday', 'shower'].filter(function (v) { return pairsFor(v).length; });
+    if (!have.length || !D.accepting) return '';
+    return '<div class="sb-vibes" role="group" aria-label="Pairs by Occasion">' + have.map(function (v) { return '<button type="button" class="sb-vibe" data-vibe="' + v + '" aria-pressed="false">' + v.charAt(0).toUpperCase() + v.slice(1) + '</button>'; }).join('') + '</div><div class="sb-pairs" data-pairs></div>';
+  };
   var flavors = function () {
-    return flavorGroups.map(function (g) {
+    return vibes() + flavorGroups.map(function (g) {
       var k = kindOf(g);
       return '<div class="sb-flavgroup"><h3 class="sb-h3">' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><div class="sb-swatches">' + g.items.map(function (f) {
         return '<button type="button" class="sb-swatch" data-pair="' + k + '" data-name="' + esc(f) + '" aria-pressed="false"' + (D.accepting ? '' : ' disabled') + '><span class="sb-dot" style="background:' + swatch(f) + '"></span><span class="sb-swatch-name">' + esc(f) + '</span></button>';
@@ -170,7 +210,7 @@
     (D.social || []).forEach(function (x) { l.push('<a class="sb-foot-link" href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'); });
     if (D.email) l.push('<a class="sb-foot-link" href="mailto:' + esc(D.email) + '">Email Us</a>');
     var facts = [D.place || D.area, hours ? 'Pickup ' + hours : '', D.delivery ? 'Delivery Quoted Separately' : ''].filter(Boolean);
-    return '<footer class="sb-foot">' + bow + '<p class="sb-foot-name">' + esc(name) + '</p>' + (facts.length ? '<p class="sb-foot-facts">' + facts.map(esc).join('<br>') + '</p>' : '') + (l.length ? '<p class="sb-foot-links">' + l.join('') + '</p>' : '') +
+    return '<footer class="sb-foot"><p class="sb-foot-name">' + esc(name) + '</p>' + (facts.length ? '<p class="sb-foot-facts">' + facts.map(esc).join(' · ') + '</p>' : '') + (l.length ? '<p class="sb-foot-links">' + l.join('') + '</p>' : '') +
       '<p class="sb-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' + (D.brand ? '<p class="sb-fine"><a class="sb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
   };
   var ann = D.ann ? '<p class="sb-ann">' + esc(D.ann) + '</p>' : '';
@@ -180,12 +220,15 @@
   var summary = '<div class="sb-summary" data-summary-card></div>';
   var formBox = '<div class="sb-formwrap" data-form></div>';
 
+  var heroBlock = function (cta) { return words(cta) + (hero ? photo(hero, 'sb-frame', false, true) : ''); };
+  var startBtn = D.accepting ? '<button type="button" class="sb-btn" data-book>Start Your Request</button>' : '';
+
   /* ---------- A: Boutique Home ---------- */
   function home() {
-    return ann + ribbon + '<header id="sb-top" class="sb-head">' + brand + (D.accepting ? '<button type="button" class="sb-btn" data-book>Start a Request</button>' : '') + '</header><main class="sb-main">' +
-      '<section class="sb-hero">' + words(looks.length ? '<button type="button" class="sb-btn" data-scroll="sb-cakes">See the Cakes</button>' : '') + (hero ? photo(hero, 'sb-frame') : '') + '</section>' +
-      (looks.length ? sec('sb-featured', 'Featured Treats', grid(looks.slice(0, 4), 'sb-four') + sampleNote) : '') + quotes() +
-      (looks.length > 4 ? sec('sb-cakes', 'From the Cake Case', grid(looks.slice(4), 'sb-compact') + sampleNote) : '<span id="sb-cakes"></span>') +
+    return ann + ribbon + '<header id="sb-top" class="sb-head">' + brand + '</header><main class="sb-main">' +
+      '<section class="sb-hero">' + heroBlock(startBtn + (looks.length ? '<button type="button" class="sb-textlink" data-scroll="sb-cakes">See the Cakes</button>' : '')) + '</section>' +
+      (looks.length ? sec('sb-featured', 'Featured Treats', grid(looks.slice(0, 3), 'sb-strip') + sampleNote) : '') + quotes() + preview() +
+      (looks.length > 3 ? sec('sb-cakes', 'From the Cake Case', grid(looks.slice(3), 'sb-compact') + sampleNote) : '<span id="sb-cakes"></span>') +
       story() + faq() +
       sec('sb-book', 'Your Booking Sheet', summary + (flavorGroups.length ? flavors() : '') + (D.accepting ? '<h3 class="sb-h3">Servings</h3>' + sizeRow() : '') + '<h3 class="sb-h3">Pickup Day</h3>' + dayRow() + (D.accepting ? replyNote + formBox : ''), 'sb-sheet') +
       '</main>' + footer();
@@ -193,13 +236,12 @@
   /* ---------- B: Menu Card ---------- */
   function menu() {
     var step = function (t, html) { return '<section class="sb-course"><h2 class="sb-h2">' + t + '</h2>' + html + '</section>'; };
-    return ann + '<header id="sb-top" class="sb-head">' + brand + '</header><main class="sb-main"><div class="sb-menucard">' + ribbon + words('') +
-      (looks.length ? '<section id="sb-cakes" class="sb-course"><h2 class="sb-h2">Pick a Cake</h2><ul class="sb-taps">' + looks.map(function (l, i) {
-        return '<li class="sb-tapitem">' + photo(l, 'sb-thumb', i > 3) + (D.accepting ? '<button type="button" class="sb-tap" data-look="' + i + '" data-keep aria-pressed="false">' + esc(l.title) + '</button>' : '<span class="sb-tapname">' + esc(l.title) + '</span>') + '</li>';
-      }).join('') + '</ul>' + sampleNote + '</section>' : '') +
-      (flavorGroups.length ? step('Pick a Flavor', flavors()) : '') +
+    return ann + '<header id="sb-top" class="sb-head">' + brand + '</header><main class="sb-main"><div class="sb-menucard">' + words('') +
+      (looks.length ? '<section id="sb-cakes" class="sb-course"><h2 class="sb-h2">The Cakes</h2><ul class="sb-taste">' + looks.map(card).join('') + '</ul>' + sampleNote + '</section>' : '') +
+      preview() +
+      (flavorGroups.length ? step('Flavors', flavors()) : '') +
       (D.accepting ? step('How Many to Serve', sizeRow()) : '') + step('Pickup Day', dayRow()) +
-      (D.accepting ? '<section id="sb-book" class="sb-course"><h2 class="sb-h2">Finish Your Request</h2>' + summary + replyNote + formBox + '</section>' : '') +
+      (D.accepting ? '<section id="sb-book" class="sb-course"><h2 class="sb-h2">Your Request</h2>' + summary + replyNote + formBox + '</section>' : '') +
       '</div>' + quotes() + story() + faq() + '</main>' + footer();
   }
   /* ---------- C: Patisserie Pages ---------- */
@@ -217,7 +259,7 @@
   function pages() {
     var filters = '<div class="sb-filters" role="group" aria-label="Kinds of Cake">' + [['', 'All']].concat(cats).map(function (c) { return '<button type="button" class="sb-filter" data-filter="' + c[0] + '" aria-pressed="' + !c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
     return ann + ribbon + '<header id="sb-top" class="sb-head sb-head-pages">' + brand + '<nav class="sb-nav" aria-label="Pages">' + VIEWS.map(function (v) { return go(v[0], v[1], 'sb-tab'); }).join('') + '</nav></header><main class="sb-main">' +
-      view('home', '<div class="sb-hero">' + words(go('cakes', 'Browse the Cakes', 'sb-btn')) + (hero ? photo(hero, 'sb-frame') : '') + '</div>' + (looks.length ? sec('sb-featured', 'Featured Treats', grid(looks.slice(0, 4), 'sb-four') + sampleNote) : '') + sec('sb-days-home', 'Pickup Days', dayRow())) +
+      view('home', '<div class="sb-hero">' + heroBlock(go('request', 'Start Your Request', 'sb-btn') + go('cakes', 'See the Cakes', 'sb-textlink')) + '</div>' + (looks.length ? sec('sb-featured', 'Featured Treats', grid(looks.slice(0, 3), 'sb-strip') + sampleNote) : '') + preview()) +
       (has('cakes') ? view('cakes', pageHead('Our Cakes', 'Choose a cake and it goes with you to your request.') + filters + grid(looks, 'sb-compact') + sampleNote) : '') +
       view('flavors', pageHead('Flavors', flavorGroups.length ? 'Tap a cake flavor and a filling.' : 'Ask about flavors in your request.') + flavors() + (D.accepting ? '<h2 class="sb-h2">How Many to Serve</h2>' + sizeRow() + go('request', 'Continue to Request', 'sb-btn sb-wide') : '')) +
       view('story', (about.length ? story() : pageHead('Our Story')) + quotes() + faq()) +
@@ -232,13 +274,17 @@
     u.searchParams.set('embed', '1');
     if (l) { want = 'something like "' + l.title + '"'; }
     if (state.cake || state.filling) want += (want ? ', with ' : 'a cake with ') + [state.cake && state.cake + ' cake', state.filling && state.filling + ' filling'].filter(Boolean).join(' and ');
+    if (state.mood) want += (want ? '. ' : '') + 'Idea: ' + moodWords(state.mood);
     var n = state.servings || (l && l.guests);
     if (n) u.searchParams.set('guests', String(n));
     if (want) u.searchParams.set('slice', want.slice(0, 400));
     if (state.date) u.searchParams.set('date', state.date);
     return u.href;
   }
-  var current = 'home';
+  var current = 'home', sheetInView = false;
+  var moodWords = function (k) { var p = k.split('-'); return (p[0] === 'cherry' ? 'cherry detail' : 'classic ribbon') + ', ' + (p[1] === 'multi' ? 'multi-tier' : 'single tier'); };
+  var cap1 = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  var FIT = { birthdays: 'Birthdays and anniversaries', weddings: 'Weddings and engagements', showers: 'Showers and brunch', treats: 'Party tables and favors', more: 'Ask about your event' };
   function frame() {
     var box = $('[data-form]'); if (!box || !D.accepting || !(suite ? current === 'request' : seen)) return;
     var u = formUrl(), f = $('#sb-form');
@@ -250,18 +296,63 @@
   function paint() {
     var l = looks[state.look], n = state.servings || (l && l.guests) || 0;
     all('[data-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
-    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); if (!b.hasAttribute('data-keep')) b.textContent = on ? 'Chosen' : 'Choose'; });
+    all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Chosen' : 'Choose'; });
+    all('[data-compare]').forEach(function (b) { var on = state.vs.indexOf(+b.dataset.compare) > -1; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Comparing' : 'Compare'; });
+    var mk = state.mood || 'ribbon-single';
+    all('[data-mood]').forEach(function (b) { b.setAttribute('aria-pressed', String(state.mood.split('-')[+b.dataset.mood] === b.dataset.val)); });
+    var shot = $('[data-mood-img]');
+    if (shot) {
+      var m = moodPhoto(mk);
+      if (shot.getAttribute('src') !== m.url) shot.setAttribute('src', m.url);
+      shot.alt = m.title || 'A cake by ' + shortName;
+      $('[data-mood-cap]').textContent = m.sample ? 'Sample Photo' + (m.differs ? ' · ' + m.differs : '') : 'From the Gallery, for Ideas';
+      $('[data-mood-note]').textContent = state.mood ? NOTES[mk] + ' Added to your request. Your quote confirms the design.' : 'Tap a detail and a size to add your idea.';
+    }
+    all('[data-vibe]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vibe === state.vibe)); });
+    var pairs = pairsFor(state.vibe);
+    all('[data-pairs]').forEach(function (e) {
+      e.innerHTML = pairs.map(function (p) { var on = state.cake === p[0] && state.filling === p[1]; return '<button type="button" class="sb-combo" data-cake="' + esc(p[0]) + '" data-fill="' + esc(p[1]) + '" aria-pressed="' + on + '">' + esc(p[0] + ' + ' + p[1]) + '</button>'; }).join('');
+    });
+    all('[data-pair]').forEach(function (b) { b.classList.toggle('sb-match', pairs.some(function (p) { return p[b.dataset.pair === 'cake' ? 0 : 1] === b.dataset.name; })); });
     all('[data-pair]').forEach(function (b) { b.setAttribute('aria-pressed', String(state[b.dataset.pair] === b.dataset.name)); });
     all('[data-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.size === n)); });
     all('[data-tier]').forEach(function (p) { p.textContent = l && l.serv === 'By the Dozen' && !state.servings ? l.title + ' come by the dozen.' : tierNote(n); });
     var pair = [state.cake, state.filling].filter(Boolean).join(' + ');
-    var rows = [['Cake', l ? l.title : 'Not chosen yet'], ['Servings', n ? servings(n) : 'Not chosen yet'], ['Tiers', n && sizeForm && sizeForm.servHelp !== false ? fits(n, 'p') : ''], ['Pairing', pair || 'Not chosen yet'], ['Pickup Day', state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : 'Not chosen yet']];
+    var rows = [['Cake', l ? l.title : 'Not chosen yet'], ['Servings', n ? servings(n) : 'Not chosen yet'], ['Tiers', n && sizeForm && sizeForm.servHelp !== false ? fits(n, 'p') : ''], ['Pairing', pair || 'Not chosen yet'], ['Idea', state.mood ? cap1(moodWords(state.mood)) : ''], ['Pickup Day', state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : 'Not chosen yet']];
     all('[data-summary-card]').forEach(function (e) {
       e.innerHTML = (l ? photo(l, 'sb-summary-photo') : '') + '<dl class="sb-rows">' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div class="sb-row"><dt class="sb-dt">' + r[0] + '</dt><dd class="sb-dd">' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>';
     });
-    var bar = $('[data-bar-text]'); if (bar) bar.textContent = l ? l.title : pair || 'Pick a Cake';
+    dock(l, pair);
     remember();
     frame();
+  }
+  /* One slim chip with what has been picked; it jumps straight to the request. */
+  function dock(l, pair) {
+    var chip = $('.sb-chip'), vsb = $('.sb-vsbtn'), box = $('.sb-dock'); if (!box) return;
+    if (l === undefined) { l = looks[state.look]; pair = [state.cake, state.filling].filter(Boolean).join(' + '); }
+    var what = l ? l.title : pair || (state.mood ? cap1(moodWords(state.mood)) : '') || (state.servings ? 'Your Cake' : '');
+    var n = state.servings || (l && l.guests), hide = suite && current === 'request' || sheetInView;
+    if (chip) { chip.hidden = !what || hide; $('.sb-chip-text').textContent = what + (n ? ' · ' + n + (n === 75 ? '+' : '') + ' servings' : ''); }
+    vsb.hidden = !state.vs.length || hide;
+    vsb.textContent = state.vs.length === 2 ? 'Compare 2 Cakes' : 'Pick 1 More to Compare';
+    vsb.setAttribute('aria-disabled', String(state.vs.length < 2));
+    box.hidden = vsb.hidden && (!chip || chip.hidden);
+    document.body.classList.toggle('sb-docked', !box.hidden);
+  }
+  var drawerFrom = null;
+  function openDrawer(from) {
+    var d = $('.sb-drawer'); drawerFrom = from;
+    $('.sb-vs').innerHTML = state.vs.map(function (i) {
+      var l = looks[i];
+      return '<div class="sb-vscol">' + photo(l, '', false, true) + '<h3 class="sb-card-title">' + esc(l.title) + '</h3><dl class="sb-vsfacts"><dt class="sb-dt">Servings</dt><dd class="sb-dd">' + esc(l.serv || 'Set in your quote') + '</dd><dt class="sb-dt">Good For</dt><dd class="sb-dd">' + FIT[l.cat] + '</dd></dl>' +
+        (D.accepting ? '<button type="button" class="sb-pick" data-vspick="' + i + '" aria-label="Choose ' + esc(l.title) + '">Choose</button>' : '') + '</div>';
+    }).join('');
+    d.hidden = false; document.body.classList.add('sb-locked'); $('.sb-close').focus();
+  }
+  function closeDrawer() {
+    var d = $('.sb-drawer'); if (!d || d.hidden) return;
+    d.hidden = true; document.body.classList.remove('sb-locked');
+    if (drawerFrom && !drawerFrom.hidden) drawerFrom.focus({ preventScroll: true });
   }
   function show(k, push, focus) {
     if (!has(k)) k = 'home';
@@ -269,7 +360,8 @@
     if (push) history.pushState({ sb: k }, '', viewUrl(k));
     all('.sb-view').forEach(function (v) { v.hidden = v.dataset.view !== k; });
     all('[data-go]').forEach(function (a) { a.setAttribute('href', viewUrl(a.dataset.go)); if (a.classList.contains('sb-tab')) { if (a.dataset.go === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
-    var bar = $('.sb-bar'); if (bar) bar.hidden = k === 'request';
+    closeDrawer();
+    dock();
     document.title = k === 'home' ? name + ' · Custom Cakes' : VIEWS.filter(function (v) { return v[0] === k; })[0][1] + ' · ' + name;
     frame();
     if (focus) { scrollTo(0, 0); var h = $('.sb-view[data-view="' + k + '"] .sb-h1'); if (h) h.focus({ preventScroll: true }); }
@@ -283,7 +375,18 @@
   document.addEventListener('click', function (e) {
     var x;
     if ((x = e.target.closest('a[data-go]'))) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(x.dataset.go, true, true); return; }
-    if ((x = e.target.closest('[data-look]'))) { var i = +x.dataset.look; state.look = state.look === i ? -1 : i; state.servings = 0; paint(); if (state.look > -1) toast('Added to Your Request'); return; }
+    if ((x = e.target.closest('[data-look]'))) { var i = +x.dataset.look; state.look = state.look === i ? -1 : i; state.servings = 0; paint(); return; }
+    if ((x = e.target.closest('[data-compare]'))) {
+      var c = +x.dataset.compare, at = state.vs.indexOf(c);
+      if (at > -1) state.vs.splice(at, 1); else if (state.vs.length < 2) state.vs.push(c); else { toast('Compare 2 at a Time'); return; }
+      paint(); return;
+    }
+    if ((x = e.target.closest('.sb-vsbtn'))) { if (state.vs.length === 2) openDrawer(x); return; }
+    if ((x = e.target.closest('[data-vspick]'))) { state.look = +x.dataset.vspick; state.servings = 0; state.vs = []; closeDrawer(); paint(); return; }
+    if (e.target.closest('.sb-close') || e.target.classList.contains('sb-drawer')) { closeDrawer(); return; }
+    if ((x = e.target.closest('[data-mood]'))) { var mm = (state.mood || 'ribbon-single').split('-'); mm[+x.dataset.mood] = x.dataset.val; state.mood = state.mood === mm.join('-') && x.getAttribute('aria-pressed') === 'true' ? '' : mm.join('-'); paint(); return; }
+    if ((x = e.target.closest('[data-vibe]'))) { state.vibe = state.vibe === x.dataset.vibe ? '' : x.dataset.vibe; paint(); return; }
+    if ((x = e.target.closest('[data-combo], .sb-combo'))) { var same = x.getAttribute('aria-pressed') === 'true'; state.cake = same ? '' : x.dataset.cake; state.filling = same ? '' : x.dataset.fill; paint(); return; }
     if ((x = e.target.closest('[data-pair]'))) { var k = x.dataset.pair; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; paint(); return; }
     if ((x = e.target.closest('[data-size]'))) { var n = +x.dataset.size; state.servings = state.servings === n ? 0 : n; paint(); return; }
     if ((x = e.target.closest('[data-day]'))) { state.date = state.date === x.dataset.day ? '' : x.dataset.day; paint(); return; }
@@ -297,23 +400,27 @@
     if ((x = e.target.closest('[data-scroll]'))) { scrollId(x.dataset.scroll); return; }
     if (e.target.closest('a[href="#sb-top"]')) { e.preventDefault(); if (suite) show('home', true); scrollTo(0, 0); }
   });
+  addEventListener('keydown', function (e) {
+    var d = $('.sb-drawer'); if (!d || d.hidden) return;
+    if (e.key === 'Escape') { closeDrawer(); return; }
+    if (e.key === 'Tab') { var f = all('button', d), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
   addEventListener('message', function (e) { var f = $('#sb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
 
   recall();
   document.body.className = 'sb-body sb-' + layout;
   document.body.innerHTML = (suite ? pages() : layout === 'menu' ? menu() : home()) +
-    (D.accepting ? '<div class="sb-bar"><p class="sb-bar-text" data-bar-text>Pick a Cake</p><button type="button" class="sb-btn" data-book>Review and Send</button></div>' : '') + '<div class="sb-toast" role="status"></div>';
+    '<div class="sb-dock" hidden><button type="button" class="sb-vsbtn" hidden></button>' + (D.accepting ? '<button type="button" class="sb-chip" data-book hidden><span class="sb-chip-text"></span><b class="sb-chip-go">Review →</b></button>' : '') + '</div>' +
+    '<div class="sb-drawer" role="dialog" aria-modal="true" aria-label="Compare Cakes" hidden><div class="sb-sheetup"><div class="sb-drawhead"><h2 class="sb-h2">Side by Side</h2><button type="button" class="sb-close">Close</button></div><div class="sb-vs"></div></div></div>' +
+    '<div class="sb-toast" role="status"></div>';
   document.title = name + ' · Custom Cakes';
   if (suite) { show(fromUrl()); addEventListener('popstate', function () { recall(); paint(); show(fromUrl()); scrollTo(0, 0); }); }
   paint();
-  /* The bottom bar stays out of the way at the top, so the first photo shows whole. */
-  var top_ = function () { document.body.classList.toggle('sb-top-of-page', scrollY < 240); };
-  addEventListener('scroll', top_, { passive: true }); top_();
   /* The form loads as the customer gets near it, and the bottom bar steps aside while it is on screen. */
   var sheet = $('#sb-book');
   if (!suite && sheet && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (es, o) { if (es[es.length - 1].isIntersecting) { seen = true; frame(); o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(sheet);
-    new IntersectionObserver(function (es) { var bar = $('.sb-bar'); if (bar) bar.hidden = es[es.length - 1].isIntersecting; }, { rootMargin: '0px 0px -20% 0px' }).observe(sheet);
+    new IntersectionObserver(function (es) { sheetInView = es[es.length - 1].isIntersecting; dock(); }, { rootMargin: '0px 0px -20% 0px' }).observe(sheet);
   } else if (!suite) { seen = true; frame(); }
 
   /* The baker's own size list, for the tier words. */
