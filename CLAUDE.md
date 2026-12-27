@@ -118,7 +118,6 @@ Check that an item is still open before raising it.
 - Resend Pro, $20 a month, 50,000 emails and no daily limit (free now: 100 a day; busiest day so far 69).
 - The owner cancels their own Stripe Business trial before Jan 1.
 - Trying the new Studio at /studio and saying what to change (see Handoff).
-- After Dec 25: delete table secret_dinner_guests (the owner agreed; a reminder is set for Dec 26). [FIRST DAILY RUN TRIAGE]
 - Not checked anywhere yet: a real iPhone and Safari for the newest templates and Studio layout.
 
 ## Handoff (Update Each Session)
