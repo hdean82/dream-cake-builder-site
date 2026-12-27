@@ -1,4 +1,4 @@
-/* Botanical Garden (Template 4). Stands alone: every class starts with bg-. Buttons are the leaf shape, titles Marcellus, reading Karla. */
+/* Botanical Garden (Template 4). Stands alone: every class starts with bg-. Primary buttons are the leaf shape, choosing is an underlined link, titles Marcellus, reading Karla. */
 .bg-body{--bg-ink:#1E3328;--bg-moss:#4F6B45;--bg-soft:#4E5D51;--bg-paper:#F8F6EC;--bg-sage:#E5EADA;--bg-line:#CBD3BC;--bg-bloom:#8C3F55;--bg-head:'Marcellus';margin:0;background:var(--bg-paper);color:var(--bg-ink);font:400 17px/1.55 'Karla',system-ui,sans-serif;overflow-x:clip}
 .bg-body *{box-sizing:border-box}
 .bg-body [hidden]{display:none!important}
@@ -28,30 +28,32 @@ html.bg-locked{overflow:hidden}
 .bg-lede{color:var(--bg-soft);margin:8px 0 22px!important;max-width:54ch}
 .bg-kicker{color:var(--bg-bloom);font-weight:700;font-size:16px;margin-bottom:10px!important}
 
-/* pickup days */
-.bg-avail{background:var(--bg-sage);padding:20px max(16px,calc(50% - 560px)) 22px}
-.bg-avail-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:14px}
-.bg-avail-head h2{font-size:25px}
-.bg-avail-head p{display:flex;flex-wrap:wrap;gap:0 16px;font-size:16px;color:var(--bg-soft)}
-.bg-days{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;scroll-snap-type:x proximity}
-.bg-body .bg-day{flex:1 0 82px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:16px 6px 10px;background:var(--bg-paper);border:1.5px solid var(--bg-line);border-radius:42px 42px 6px 6px;scroll-snap-align:start;font-size:15px;line-height:1.3}
-.bg-day b{font:400 30px/1.1 var(--bg-head),Georgia,serif}
-.bg-day em{font-style:normal;font-weight:700;color:var(--bg-moss);margin-top:4px}
-.bg-body .bg-day[aria-pressed=true]{background:var(--bg-ink);border-color:var(--bg-ink);color:var(--bg-paper)}
-.bg-day[aria-pressed=true] em{color:var(--bg-paper)}
+/* pickup days: a slim ruled strip, never scrolls sideways */
+.bg-avail{padding:18px max(16px,calc(50% - 560px)) 6px}
+.bg-avail-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px;padding-bottom:10px;border-bottom:1px solid var(--bg-ink)}
+.bg-avail-head h2{font-size:23px}
+.bg-avail-head p{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px;color:var(--bg-soft)}
+.bg-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bg-body .bg-day{display:flex;flex-direction:column;align-items:center;gap:0;min-height:54px;padding:8px 2px;background:none;border:0;border-bottom:1px solid var(--bg-line);border-radius:0;font-size:15px;line-height:1.35}
+.bg-day b{font:400 19px/1.25 var(--bg-head),Georgia,serif}
+.bg-day span{color:var(--bg-soft)}
+.bg-body .bg-day[aria-pressed=true]{background:var(--bg-ink);color:var(--bg-paper)}
+.bg-day[aria-pressed=true] span{color:var(--bg-paper)}
+.bg-day:nth-child(n+7){display:none}
 .bg-closed{font-weight:700;text-align:center}
 
-/* cake cards */
-.bg-cap p{color:var(--bg-bloom);font-weight:700;font-size:15px}
+/* editorial plates */
+.bg-cap{padding-top:12px}
+.bg-cap p{color:var(--bg-bloom);font-size:15px;letter-spacing:.04em}
 .bg-cap h3{margin:2px 0 4px}
-.bg-cap span{display:block;font-size:16px;color:var(--bg-soft)}
-.bg-build{margin-top:12px}
-.bg-body .bg-build[aria-pressed=true]{background:var(--bg-bloom);border-color:var(--bg-bloom);color:#FFF8F4}
+.bg-cap span{display:block;font-size:15px;color:var(--bg-soft)}
+.bg-body .bg-select{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;font-weight:700;font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;cursor:pointer}
+.bg-body .bg-select[aria-pressed=true]{color:var(--bg-bloom);text-decoration-thickness:2px}
 
 .bg-sec{padding:56px max(16px,calc(50% - 560px)) 0}
-.bg-flavors>div{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px}
+.bg-flavors>div{display:grid;gap:0 18px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}
 .bg-flavors h3{border-bottom:1.5px solid var(--bg-ink);padding-bottom:8px;font-size:21px}
-.bg-flavors li{padding:9px 0;border-bottom:1px solid var(--bg-line)}
+.bg-flavors li{padding:7px 0;line-height:1.35;border-bottom:1px solid var(--bg-line)}
 .bg-story{display:grid;gap:24px}
 .bg-story .bg-pic{aspect-ratio:4/5;border-radius:220px 220px 6px 6px;max-width:420px;width:100%;justify-self:center}
 .bg-story .bg-pic em{top:auto;bottom:10px}
@@ -101,17 +103,16 @@ html.bg-locked{overflow:hidden}
 .bg-starter[aria-pressed=true] .bg-arch{border-color:var(--bg-bloom)}
 .bg-starter[aria-pressed=true] b{color:var(--bg-bloom);text-decoration:underline;text-underline-offset:5px}
 .bg-showing{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-weight:700}
-.bg-masonry{columns:2;column-gap:12px}
-.bg-masonry .bg-look{break-inside:avoid;margin:0 0 26px}
-.bg-masonry .bg-pic{aspect-ratio:3/4;border-radius:4px}
-.bg-masonry .bg-look:nth-child(3n+1) .bg-pic{aspect-ratio:2/3;border-radius:160px 160px 4px 4px}
+/* two staggered columns of plates */
+.bg-masonry{columns:2;column-gap:16px}
+.bg-masonry .bg-look{break-inside:avoid;margin:0 0 34px}
+.bg-masonry .bg-pic,.bg-plates .bg-pic{aspect-ratio:3/4;border-radius:1px}
+.bg-masonry .bg-look:nth-child(3n+1) .bg-pic{aspect-ratio:2/3}
 .bg-masonry .bg-look:nth-child(4n+2) .bg-pic{aspect-ratio:1/1}
-.bg-masonry.bg-filtered .bg-pic{aspect-ratio:3/4!important;border-radius:160px 160px 4px 4px!important}
-.bg-masonry .bg-wide .bg-pic{aspect-ratio:4/3!important;border-radius:4px!important}
-.bg-masonry .bg-pic em{top:auto;bottom:8px;right:8px}
-.bg-masonry .bg-cap{padding-top:10px}
+.bg-masonry.bg-filtered .bg-pic{aspect-ratio:3/4!important}
+.bg-masonry .bg-wide .bg-pic{aspect-ratio:4/3!important}
+.bg-body .bg-masonry .bg-pic em,.bg-body .bg-plates .bg-pic em{top:auto;bottom:6px;right:6px}
 .bg-masonry .bg-cap h3{font-size:20px}
-.bg-masonry .bg-build{width:100%;padding:10px 8px}
 .bg-shade{position:fixed;inset:0;background:rgba(20,34,27,.55);z-index:20}
 .bg-drawer{position:fixed;z-index:21;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg-paper);display:flex;flex-direction:column;transform:translateX(100%);box-shadow:-20px 0 50px -20px rgba(0,0,0,.4)}
 .bg-drawer.bg-in{transform:none;transition:transform .28s ease}
@@ -134,32 +135,70 @@ html.bg-locked{overflow:hidden}
 .bg-rail>.bg-brand{padding:14px 16px}
 .bg-rail-story{padding:6px 16px 22px}
 .bg-rail-story h1{font-size:clamp(33px,3.2vw,44px)}
-.bg-rail-story>p:last-child{margin-top:12px!important}
+.bg-rail-story>p:not(.bg-kicker){margin-top:12px!important}
 .bg-rail .bg-avail{padding:18px 16px}
 .bg-booking{display:none}
-.bg-banner{height:280px}
-.bg-banner em{top:auto!important;bottom:12px}
+.bg-frame{padding:22px 22px 0}
+.bg-banner{height:250px}
+.bg-body .bg-banner em{top:auto;bottom:10px}
+.bg-start{margin-top:8px}
 .bg-menu{padding:36px 16px 0}
 .bg-menu .bg-lede{margin-bottom:8px!important}
-.bg-tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:10px 16px;background:var(--bg-paper);border-bottom:1px solid var(--bg-line)}
-.bg-body .bg-tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--bg-line);border-radius:18px 3px 18px 3px;text-decoration:none;font-weight:700;font-size:16px}
+.bg-tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;column-gap:22px;margin:0 0 14px;padding:4px 0;background:var(--bg-paper);border-bottom:1px solid var(--bg-line)}
+.bg-body .bg-tabs a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;font-size:16px}
+.bg-body .bg-tabs a:hover,.bg-body .bg-tabs a:focus-visible{text-decoration:underline;text-underline-offset:8px}
 .bg-course{padding-top:18px;scroll-margin-top:66px}
 .bg-course>h3{font-size:28px;display:flex;align-items:center;gap:14px}
 .bg-course>h3::after{content:'';flex:1;border-top:1px solid var(--bg-ink)}
-.bg-course .bg-look{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:start;padding:18px 0;border-bottom:1px solid var(--bg-line)}
-.bg-course .bg-pic{aspect-ratio:3/4;border-radius:90px 90px 4px 4px}
-.bg-course .bg-pic em{top:auto;right:auto;bottom:0;left:0;width:100%;text-align:center;border-radius:0;padding:7px 2px}
+.bg-course .bg-look{display:grid;grid-template-columns:42% 1fr;gap:16px;align-items:center;padding:20px 0;border-bottom:1px solid var(--bg-line)}
+.bg-course .bg-pic{aspect-ratio:3/4;border-radius:1px}
+.bg-body .bg-course .bg-pic em{top:auto;right:auto;bottom:0;left:0;width:100%;text-align:center;border-radius:0;padding:7px 2px}
+.bg-course .bg-cap{padding:0}
 .bg-course h3{font-size:21px}
-.bg-course .bg-build{width:100%;padding:9px 8px}
 .bg-room .bg-sec{padding-left:16px;padding-right:16px}
 .bg-request h2:focus{outline:none}
 .bg-request #bg-form{margin:0 -16px;width:calc(100% + 32px)}
-.bg-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg-ink);color:var(--bg-paper)}
-.bg-bar p{flex:1;min-width:0;font-size:15px;line-height:1.35}
-.bg-body .bg-bar .bg-btn{background:var(--bg-paper);color:var(--bg-ink);border-color:var(--bg-paper);flex:none;padding:10px 14px}
-.bg-tasting .bg-foot{padding-bottom:110px}
+.bg-bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:none;align-items:center;gap:12px;padding:6px 16px calc(6px + env(safe-area-inset-bottom));background:var(--bg-paper);border-top:1px solid var(--bg-ink)}
+.bg-has .bg-bar{display:flex}
+.bg-bar p{flex:1;min-width:0;font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-bar .bg-select{flex:none}
 .bg-reviewing .bg-bar{display:none}
-.bg-reviewing .bg-foot{padding-bottom:36px}
+.bg-has.bg-tasting .bg-foot{padding-bottom:90px}
+.bg-has.bg-reviewing .bg-foot{padding-bottom:36px}
+
+/* ---------- C: The Glasshouse Pages ---------- */
+.bg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bg-suite-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:14px max(16px,calc(50% - 560px)) 0;border-bottom:1px solid var(--bg-line)}
+.bg-suite-head nav{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:14px;width:100%}
+.bg-body .bg-tab{display:flex;align-items:center;min-height:46px;font-weight:700;font-size:16px;text-decoration:none;border-bottom:2px solid transparent}
+.bg-body .bg-tab[aria-current=page]{border-bottom-color:var(--bg-ink)}
+.bg-suite main{min-height:60vh}
+.bg-suite .bg-hero{padding-top:30px}
+.bg-page-head{padding-bottom:8px}
+.bg-page-head h1:focus,.bg-view h2:focus{outline:none}
+.bg-suite .bg-sec{padding-top:34px}
+.bg-filters{display:flex;flex-wrap:wrap;column-gap:22px;margin-bottom:16px;border-bottom:1px solid var(--bg-line)}
+.bg-body .bg-filter{min-height:44px;padding:0;background:none;border:0;border-bottom:2px solid transparent;font-weight:700;font-size:16px}
+.bg-body .bg-filter[aria-pressed=true]{border-bottom-color:var(--bg-bloom);color:var(--bg-bloom)}
+.bg-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px;align-items:start}
+.bg-doors{display:grid;gap:34px;padding:48px max(16px,calc(50% - 560px)) 0!important}
+.bg-doors li{display:grid;grid-template-columns:40% 1fr;gap:18px;align-items:center}
+.bg-doors .bg-pic{aspect-ratio:3/4;border-radius:1px}
+.bg-body .bg-doors .bg-pic em{top:auto;right:auto;bottom:0;left:0;width:100%;text-align:center;border-radius:0;padding:7px 2px}
+.bg-doors h2{font-size:27px;margin-bottom:6px}
+.bg-change{margin-top:-6px!important}
+.bg-suite .bg-avail{margin-top:8px}
+.bg-suite .bg-formwrap{padding-left:max(0px,calc(50% - 340px));padding-right:max(0px,calc(50% - 340px));padding-top:20px}
+@media(min-width:900px){
+.bg-suite-head nav{width:auto;column-gap:30px;justify-content:flex-end}
+.bg-doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.bg-doors li{grid-template-columns:1fr;align-items:start}
+.bg-plates{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bg-suite .bg-request{text-align:left}
+}
+@media(max-width:560px){.bg-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.bg-filters{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}.bg-body .bg-filter{justify-self:start}}
+@media(min-width:980px){.bg-days{grid-template-columns:repeat(9,minmax(0,1fr))}.bg-day:nth-child(n+7){display:flex}}
+
 @media(min-width:980px){
 .bg-split{display:grid;grid-template-columns:420px minmax(0,1fr);align-items:start}
 .bg-rail{position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;border-right:1px solid var(--bg-line)}
@@ -167,25 +206,23 @@ html.bg-locked{overflow:hidden}
 .bg-rail-story{padding:4px 26px 16px}
 .bg-rail-story h1{font-size:36px}
 .bg-rail .bg-avail{padding:18px 26px}
-.bg-rail .bg-days{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
-.bg-rail .bg-day{padding:10px 4px 6px;border-radius:30px 30px 4px 4px}
-.bg-rail .bg-day b{font-size:24px}
-.bg-rail .bg-day em{margin-top:0}
+.bg-rail .bg-days{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bg-rail .bg-day:nth-child(n+7){display:none}
+.bg-start{display:none!important}
 .bg-booking{display:block;position:sticky;bottom:0;background:var(--bg-ink);color:var(--bg-paper);padding:18px 26px 22px}
 .bg-booking h2{font-size:24px}
 .bg-booking dl{margin:8px 0 14px}
 .bg-booking dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:16px}
 .bg-booking dt{opacity:.8}.bg-booking dd{font-weight:700;text-align:right}
 .bg-body .bg-booking .bg-btn{width:100%;background:var(--bg-paper);color:var(--bg-ink);border-color:var(--bg-paper)}
-.bg-bar{display:none}
-.bg-banner{height:420px}
+.bg-has .bg-bar{display:none}
+.bg-frame{padding:36px 40px 0}
+.bg-banner{height:400px}
 .bg-menu{padding:40px 40px 0}
-.bg-tabs{margin:0 -40px 16px;padding:10px 40px}
 .bg-course ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
 .bg-room .bg-sec{padding-left:40px;padding-right:40px}
 .bg-room .bg-story{grid-template-columns:300px 1fr;gap:36px}
 .bg-tasting .bg-foot{padding-bottom:36px}
 }
-@media(min-width:980px) and (max-height:960px){.bg-rail-story>p:last-child{display:none}}
+@media(min-width:980px) and (max-height:960px){.bg-rail-story>p:not(.bg-kicker){display:none}}
 @media(min-width:980px) and (max-width:1200px){.bg-course ul{grid-template-columns:1fr}}
