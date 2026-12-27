@@ -28,7 +28,7 @@
       intro: 'Sprinkle & Co. makes bright, joyful cakes for birthdays, graduations and every excuse to celebrate. Pick your size, your flavors and your date.',
       about: 'Hi, I’m Maya. I started Sprinkle & Co. after my nephew asked for a cake “with all the colors,” and I have been saying yes ever since.\n\nIf it can be piped, dripped or showered in sprinkles, I am in.',
       ann: '🎓 Graduation Season Is Filling Up. Save Your Date!',
-      area: 'Fresh From Marigold Market', place: 'Marigold Market Kitchen', hours: 'Pickup Wednesday to Sunday, 11:00 AM to 6:00 PM',
+      area: 'Fresh From Marigold Market', place: 'Marigold Market Kitchen', hours: 'Pickup Thursday to Saturday, 11:00 AM to 6:00 PM',
       flav: [['Cake', ['Funfetti', 'Birthday Vanilla', 'Chocolate Fudge', 'Strawberry Shortcake', 'Cookies and Cream', 'Orange Creamsicle']], ['Filling', ['Strawberry Jam', 'Cookie Crumble', 'Fudge Ripple', 'Lemon Curd', 'Marshmallow']]],
       reviews: [
         { name: 'Dani M.', cake: '5th Birthday', body: 'The whole party gasped. Then there was total silence because everyone was eating.' },
