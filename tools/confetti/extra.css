@@ -91,3 +91,15 @@ background-size:340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,340p
 @media(max-width:639px){.cp-body #cp-allgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}
 .cp-body #cp-allgrid .cp-gallery-card{padding:6px 6px 4px!important}
 .cp-body #cp-allgrid .cp-gallery-card .p-5{padding:6px 2px}.cp-body #cp-allgrid h3{font-size:16px;line-height:1.25;overflow-wrap:anywhere}}
+
+/* Everything centered (owner, Dec 27), and one category menu instead of wrapping buttons. */
+.cp-body #gallery>div>div:first-child{flex-direction:column;align-items:center;text-align:center}
+#cp-tabs,#cp-alltabs{justify-content:center;width:100%}
+.cp-pick{display:block;width:100%;max-width:340px;min-height:52px;margin:0 auto;padding:10px 44px;border:2px solid var(--cp-ink);border-radius:14px;-webkit-appearance:none;appearance:none;background:var(--cp-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231f1b24' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 18px center;color:var(--cp-ink);font:inherit;font-weight:800;font-size:17px;text-align:center;text-align-last:center;cursor:pointer}
+#cp-all{text-align:center}
+.cp-body #cp-allgrid .cp-gallery-card{text-align:left}
+.cp-back{display:flex;width:max-content;margin:0 auto}
+@media(max-width:767px){#cp-baker{text-align:center}}
+@media(max-width:639px){body.cp-body #cp-show{padding-left:14vw;padding-right:14vw;scroll-padding-inline:0}
+body.cp-body #cp-show>.cp-showcase-card{flex:0 0 72vw}
+body.cp-body #cp-show>:only-child{flex:0 1 420px}}

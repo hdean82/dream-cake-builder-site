@@ -129,7 +129,7 @@
       else $('#cp-gnote').remove();
       $('#galleryGrid').innerHTML = gal.map(card).join('');
       var cats = []; gal.forEach(function (g) { (g.cats || []).forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); });
-      if (cats.length > 1) $('#cp-tabs').innerHTML = ['All'].concat(cats).map(function (c, i) { return '<button type="button" class="cp-filter-tab' + (i ? '' : ' is-active') + '" data-f="' + esc(i ? c : '') + '" aria-pressed="' + !i + '">' + esc(c) + '</button>'; }).join('');
+      if (cats.length > 1) $('#cp-tabs').innerHTML = picker(cats);
     }
 
     var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
@@ -173,9 +173,12 @@
   /* Full gallery: every photo and category from the baker's gallery, a page at a time, in the baker's own category order. */
   var full = { cat: '', n: 0, seq: 0, started: false }, backY = 0, backHash = null, viewing = false;
   var slug = new URL(D.reqUrl, location.href).searchParams.get('shop');
-  function press(box, x) { all(box + ' .cp-filter-tab').forEach(function (t) { t.classList.toggle('is-active', t === x); t.setAttribute('aria-pressed', String(t === x)); }); }
   function post(path, body) {
     return fetch(D.sb + path, { method: 'POST', headers: D.headers, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
+  /* One centered category menu, never a wrapping row of buttons. */
+  function picker(names) {
+    return '<select class="cp-pick" aria-label="Choose a category">' + [''].concat(names).map(function (c) { return '<option value="' + esc(c) + '">' + esc(c || 'All Cakes') + '</option>'; }).join('') + '</select>';
   }
   function sortCats(names) {
     var order = D.gcats || [], at = function (c) { var i = order.indexOf(c); return i < 0 ? order.length : i; };
@@ -183,7 +186,7 @@
   }
   function tabs(names) {
     names = sortCats(names.filter(Boolean));
-    $('#cp-alltabs').innerHTML = names.length ? [''].concat(names).map(function (c, i) { return '<button type="button" class="cp-filter-tab' + (i ? '' : ' is-active') + '" data-f="' + esc(c) + '" aria-pressed="' + !i + '">' + esc(c || 'All') + '</button>'; }).join('') : '';
+    $('#cp-alltabs').innerHTML = names.length ? picker(names) : '';
   }
   /* Sample photos, and the older portfolio list, are already all here. */
   function local(cat) {
@@ -255,11 +258,6 @@
       state.allergy = !state.allergy; var t = $('#allergyToggle'); t.classList.toggle('is-on', state.allergy); t.setAttribute('aria-checked', String(state.allergy));
       $('#allergyPanel').classList.toggle('hidden', !state.allergy); if (state.allergy) $('#allergyText').focus();
     }
-    if ((x = c('#cp-tabs .cp-filter-tab'))) {
-      press('#cp-tabs', x);
-      all('#galleryGrid .cp-gallery-card').forEach(function (g) { g.style.display = !x.dataset.f || g.dataset.cat.split('|').indexOf(x.dataset.f) > -1 ? '' : 'none'; });
-    }
-    if ((x = c('#cp-alltabs .cp-filter-tab'))) { press('#cp-alltabs', x); loadAll(x.dataset.f, true); }
     /* Back steps back through history, so the phone's own back button does not reopen the gallery. */
     if (c('.cp-back') && backHash !== null) { e.preventDefault(); history.back(); }
     if (c('#cp-more')) loadAll(full.cat, false);
@@ -273,6 +271,12 @@
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'allergyText') { state.note = e.target.value; render(); } });
   document.addEventListener('change', function (e) {
+    var pick = e.target.closest && e.target.closest('.cp-pick');
+    if (pick) {
+      if (pick.parentNode.id === 'cp-alltabs') loadAll(pick.value, true);
+      else all('#galleryGrid .cp-gallery-card').forEach(function (g) { g.style.display = !pick.value || g.dataset.cat.split('|').indexOf(pick.value) > -1 ? '' : 'none'; });
+      return;
+    }
     if (e.target.id !== 'eventDate') return;
     var v = e.target.value, late = !!v && v < minIso, full = !!v && (D.full || []).indexOf(v) > -1, err = $('#dateError');
     err.textContent = late ? 'Please choose a date at least ' + lead + ' days from today.' : 'That date is fully booked. The next step can add you to the waitlist.';
