@@ -1,0 +1,133 @@
+/* Sugarbow Bakery. Site rules start with .sb-, order form rules with html.sb-look, so no other design is touched.
+   Cream Canvas #FFF8F2, Blush Ribbon #F7D6E0, Raspberry Pop #E63B7A, Espresso Ink #2A1E22. */
+.sb-body{margin:0;background:#FFF8F2;color:#2A1E22;font:400 17px/1.55 'DM Sans',system-ui,sans-serif;padding-bottom:84px;-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+.sb-body *,.sb-body *::before,.sb-body *::after{box-sizing:border-box}
+.sb-body [hidden]{display:none!important}
+.sb-body button{font-family:inherit;color:#2A1E22;cursor:pointer;touch-action:manipulation}
+.sb-body button:disabled{cursor:default}
+.sb-body :focus-visible{outline:3px solid #2A1E22;outline-offset:2px}
+.sb-ann{margin:0;padding:8px 16px;background:#2A1E22;color:#FFF8F2;text-align:center;font-size:15px;font-weight:500}
+.sb-ribbon{height:14px;background-color:#FFF8F2;background-image:linear-gradient(90deg,rgba(230,59,122,.35) 50%,transparent 50%),linear-gradient(rgba(230,59,122,.35) 50%,transparent 50%);background-size:14px 14px}
+.sb-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;max-width:1040px;margin:0 auto;padding:12px 16px;border-bottom:2px solid #F7D6E0}
+.sb-brand{display:flex;align-items:center;gap:10px;min-height:46px;color:#2A1E22;text-decoration:none;min-width:0}
+.sb-logo{width:46px;height:46px;object-fit:contain;border-radius:50%}
+.sb-bow{width:46px;height:36px;flex:none}
+.sb-brand-words{display:flex;flex-direction:column;min-width:0}
+.sb-brand-name{font:700 21px/1.2 'Playfair Display',Georgia,serif}
+.sb-brand-by{font-style:normal;font-size:15px;line-height:1.3}
+.sb-btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border:2px solid #E63B7A;border-radius:999px;background:#E63B7A;font:700 16px/1 'DM Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.sb-body .sb-btn{color:#fff}
+.sb-wide{width:100%;margin-top:16px}
+.sb-main{max-width:1040px;margin:0 auto;padding:0 16px}
+.sb-h1{font:700 clamp(30px,8.4vw,46px)/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px}
+.sb-h2{font:700 clamp(24px,6.4vw,30px)/1.2 'Playfair Display',Georgia,serif;margin:0 0 14px}
+.sb-h3{font:700 19px/1.3 'Playfair Display',Georgia,serif;margin:18px 0 10px}
+.sb-h1:focus{outline:none}
+.sb-p{margin:0 0 12px}
+.sb-kicker{margin:0 0 4px;font-size:15px;font-weight:700;color:#B3205A}
+.sb-sec{margin:30px 0;scroll-margin-top:12px}
+.sb-hero{display:grid;gap:18px;margin:22px 0}
+.sb-hero-words .sb-btn{margin-top:4px}
+.sb-photo{margin:0;background:#FFF8F2;min-width:0}
+.sb-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.sb-sample{padding:5px 8px 3px;text-align:center;font-size:13px;line-height:1.3;color:#2A1E22}
+.sb-frame{padding:10px;border:2px solid #E63B7A;border-radius:20px;box-shadow:0 0 0 6px #F7D6E0;margin:6px}
+.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.sb-card{display:flex;flex-direction:column;padding:6px;border:1px solid #F7D6E0;border-radius:16px;background:#FFF8F2}
+.sb-card-words{display:flex;flex-direction:column;flex:1;gap:4px;padding:6px 4px 2px}
+.sb-card-title{margin:0;font:700 17px/1.3 'Playfair Display',Georgia,serif}
+.sb-card-serv{margin:0;font-size:15px}
+.sb-pick{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border:2px solid #E63B7A;border-radius:999px;background:#FFF8F2;font-size:16px;font-weight:700;color:#2A1E22;text-decoration:none}
+.sb-card .sb-pick{margin-top:auto}
+.sb-body .sb-pick[aria-pressed=true]{background:#E63B7A;color:#fff}
+.sb-note{margin:10px 0 0;font-size:15px}
+.sb-band{margin-left:-16px;margin-right:-16px;padding:22px 16px;background:#F7D6E0}
+.sb-quotes{display:grid;gap:10px}
+.sb-quote{margin:0;padding:16px;border-radius:14px;background:#FFF8F2}
+.sb-by{font-size:15px;font-weight:700}
+.sb-story-row{display:grid;gap:16px}
+.sb-sign{margin:0;font:700 20px/1.3 'Playfair Display',Georgia,serif}
+.sb-faq{border-bottom:2px solid #F7D6E0}
+.sb-faq-q{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
+.sb-sheet{padding:18px 14px;border:2px solid #F7D6E0;border-radius:22px;background:#FFF8F2}
+.sb-summary{display:grid;gap:12px;padding:12px;border-radius:16px;background:#F7D6E0}
+.sb-summary-photo{max-width:220px;width:100%;justify-self:center;border-radius:14px;padding:6px 6px 2px}
+.sb-rows{margin:0}
+.sb-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:5px 0}
+.sb-dt{font-weight:700}
+.sb-dd{margin:0;text-align:right;min-width:0}
+.sb-swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sb-swatch{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border:2px solid #F7D6E0;border-radius:14px;background:#fff;font-size:16px;line-height:1.25;text-align:left}
+.sb-swatch[aria-pressed=true]{border-color:#E63B7A;background:#F7D6E0;font-weight:700}
+.sb-dot{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid rgba(42,30,34,.3)}
+.sb-swatch-name{min-width:0}
+.sb-sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sb-size{min-height:46px;border:2px solid #F7D6E0;border-radius:999px;background:#fff;font-size:17px;font-weight:700}
+.sb-size[aria-pressed=true]{border-color:#E63B7A;background:#F7D6E0}
+.sb-tier,.sb-window,.sb-reply{margin:10px 0;font-size:15px}
+.sb-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sb-day{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:6px;border:2px solid #F7D6E0;border-radius:14px;background:#fff;line-height:1.3}
+.sb-day[aria-pressed=true]{border-color:#E63B7A;background:#F7D6E0}
+.sb-day-date{font-size:17px}
+.sb-day-note{font-size:15px}
+.sb-formwrap{margin-top:12px}
+.sb-form{display:block;width:100%;height:900px;border:0;background:#FFF8F2}
+.sb-menucard{margin:18px 0;border:2px solid #2A1E22;border-radius:6px;outline:6px solid #F7D6E0;background:#FFF8F2;overflow:hidden}
+.sb-menucard .sb-hero-words{padding:18px 12px 0;text-align:center}
+.sb-course{margin:22px 12px;padding-top:18px;border-top:2px dashed #E63B7A;scroll-margin-top:12px}
+.sb-course>.sb-h2{text-align:center}
+.sb-taps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.sb-tapitem{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sb-tap{margin-top:auto;min-height:48px;padding:6px 8px;border:2px solid #F7D6E0;border-radius:12px;background:#fff;font-size:16px;font-weight:700;line-height:1.25}
+.sb-tap[aria-pressed=true]{border-color:#E63B7A;background:#F7D6E0}
+.sb-head-pages{justify-content:center}
+.sb-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
+.sb-tab{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:88px;padding:0 14px;border:2px solid #F7D6E0;border-radius:999px;color:#2A1E22;font-weight:700;text-decoration:none}
+.sb-tab[aria-current=page]{border-color:#E63B7A;background:#F7D6E0}
+.sb-pagehead{margin:22px 0 14px;text-align:center}
+.sb-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
+.sb-filter{min-height:44px;padding:0 16px;border:2px solid #F7D6E0;border-radius:999px;background:#fff;font-size:16px;font-weight:500}
+.sb-filter[aria-pressed=true]{border-color:#E63B7A;background:#F7D6E0;font-weight:700}
+.sb-changes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.sb-changes .sb-pick{flex:1 1 130px}
+.sb-closed{padding:14px;border-radius:14px;background:#F7D6E0;font-weight:700}
+.sb-foot{margin-top:34px;padding:28px 16px;background:#2A1E22;color:#FFF8F2;text-align:center}
+.sb-foot-name{margin:8px 0;font:700 22px/1.3 'Playfair Display',Georgia,serif}
+.sb-foot-facts{margin:0 0 8px}
+.sb-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:0}
+.sb-foot-link{display:inline-flex;align-items:center;min-height:44px;color:#FFF8F2}
+.sb-fine{margin:6px 0 0;font-size:15px}
+.sb-bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#FFF8F2;border-top:2px solid #E63B7A}
+.sb-bar-text{margin:0;min-width:0;font-weight:700;font-size:16px;line-height:1.3}
+.sb-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:6;max-width:90vw;padding:10px 18px;border-radius:999px;background:#2A1E22;color:#FFF8F2;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.sb-toast:empty{padding:0}
+.sb-toast.sb-in{opacity:1}
+@media (min-width:700px){
+.sb-hero{grid-template-columns:1fr 1fr;align-items:center;gap:36px}
+.sb-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sb-compact{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sb-quotes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sb-story-row{grid-template-columns:1fr 1.3fr;align-items:center}
+.sb-sheet{padding:28px}
+.sb-swatches{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sb-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sb-menu .sb-main{max-width:720px}
+.sb-nav{width:auto}
+.sb-head-pages{justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){.sb-toast{transition:none}}
+
+/* ---------- The order form opened from a Sugarbow website (request.html?look=sugarbow). ---------- */
+html.sb-look.sb-look{--i:#2A1E22!important;--m:#5C4A50!important;--l:#F7D6E0!important;--sf:#FCEBF0!important;--serif:'Playfair Display',Georgia,serif!important;--sans:'DM Sans',system-ui,sans-serif!important;--mono:'DM Sans',system-ui,sans-serif!important;--rose:#E63B7A!important;--rose-ink:#2A1E22!important;--rose-soft:#FCEBF0!important;--ink:var(--i)!important;--muted:var(--m)!important;--line:var(--l)!important;--lk-accent:#E63B7A!important;--lk-on:#fff!important;--lk-ink:var(--i)!important;--lk-bg:#FFF8F2!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:#E63B7A!important;--mu:var(--m)!important;--fr:14px!important}
+html.sb-look.sb-look:not(.embed) body{background:#FFF8F2!important;color:var(--i);font-family:var(--sans)!important}
+html.sb-look.sb-look body::before,html.sb-look.sb-look body::after{display:none!important}
+html.sb-look.sb-look .req-card{background:#FFF8F2!important;background-image:none!important;font-family:var(--sans)!important;color:var(--i);box-shadow:none!important}
+html.sb-look.sb-look.embed .req-card{border:0!important;padding:8px 2px 24px!important}
+html.sb-look.sb-look.embed .brandline{display:none!important}
+html.sb-look.sb-look .req-card :is(h1,h2,.rfhead b,.done .big,.sh){font-family:var(--serif)!important;font-weight:700!important;color:var(--i)!important;text-transform:none;letter-spacing:0;background:none}
+html.sb-look.sb-look .req-card :is(input,select,textarea,button,label,.lbl,p){font-family:var(--sans)!important}
+html.sb-look.sb-look .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){border:1.5px solid #D9A8B8!important;border-radius:12px!important;background:#fff!important;min-height:48px;box-sizing:border-box;max-width:100%;min-width:0}
+html.sb-look.sb-look .req-card :is(input,select,textarea):focus{outline:2px solid #E63B7A!important;outline-offset:1px}
+html.sb-look.sb-look .req-card .btn{font:700 16px/1.3 var(--sans)!important;min-height:46px;border-radius:999px!important;border:2px solid #E63B7A!important;background:#FFF8F2!important;color:var(--i)!important;box-shadow:none!important}
+html.sb-look.sb-look #rf .stepbar button{min-height:44px!important}
+html.sb-look.sb-look .req-card .btn.primary{background:#E63B7A!important;color:#fff!important}
