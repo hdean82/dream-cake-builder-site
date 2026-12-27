@@ -70,4 +70,4 @@ html.vt .dminbox{border-color:var(--ln);border-radius:8px;box-shadow:none;margin
 html.vt .site-head{display:none!important}html.vt .site-foot{background:none!important;border-top:1px solid var(--ln)!important}html.vt .site-foot :is(a,span){font-size:15px!important;color:#625c6b}
 html.vt.al-c :is(.req-card h1,.lead,.rfhead,.eyebrow){text-align:center}html.vt.al-c .rfhead{justify-content:center}
 @media(max-width:600px){html.vt .rfhead b,html.vt .req-card h1,html.vt .done .big{font-size:28px!important}html.vt .stepnav .btn.primary{flex:1}html.vt .stepnav .grow:empty{display:none}}
-@media(max-width:340px){html.vt .stepbar button{font-size:14px!important}}
+@media(max-width:340px){html.vt .stepbar button{font-size:15px!important}}
