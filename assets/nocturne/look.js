@@ -251,7 +251,7 @@
     var box = $('.nb-chosen');
     if (box) {
       var l = lookNamed();
-      box.innerHTML = l ? photo(l) + '<div><p class="nb-label">Your Cake</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + '<button type="button" class="nb-change" data-nb-go="gallery">Change Cake</button><button type="button" class="nb-change" data-nb-drop>Remove This Idea</button></div>' : '<button type="button" class="nb-btn nb-ink nb-choose" data-nb-go="gallery">Choose a Cake</button>';
+      box.innerHTML = l ? photo(l) + '<div><p class="nb-label">Your Cake</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv.replace(/^About /, 'Shown at ')) + '</p>' : '') + '<button type="button" class="nb-change" data-nb-go="gallery">Change Cake</button><button type="button" class="nb-change" data-nb-drop>Remove This Idea</button></div>' : '<button type="button" class="nb-btn nb-ink nb-choose" data-nb-go="gallery">Choose a Cake</button>';
     }
     var tn = $('.nb-tier-note'); if (tn) { tn.hidden = !state.servings; tn.textContent = sizeNote(); }
     save(); frame(); dots();
