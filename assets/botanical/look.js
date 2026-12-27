@@ -43,7 +43,7 @@
   if (!D.hero && D.stock) hero = s('sage', '', '', '', 0);
 
   /* ---------- Pickup days ---------- */
-  var state = { look: -1, date: '', cat: '' };
+  var state = { look: -1, date: '', cat: '', cake: '', filling: '' };
   var isFull = function (v) { return (D.full || []).indexOf(v) > -1; };
   function openDays(n) {
     var out = [];
@@ -60,7 +60,7 @@
     if (!D.accepting) return '<section class="bg-avail"><p class="bg-closed">' + esc(shortName) + ' is not taking new requests right now.</p></section>';
     if (!days.length) return '';
     var when = [pickupLine(), times].filter(Boolean).join(' · ');
-    return '<section class="bg-avail" aria-labelledby="bg-avail-t"><div class="bg-avail-head"><h2 id="bg-avail-t">' + season() + ' Pickup Days</h2><p>' + (when ? '<span>' + esc(when) + '</span> ' : '') + '<span>' + lead + '-Day Lead Time</span></p></div><div class="bg-days">' +
+    return '<section class="bg-avail" aria-label="Pickup Days"><div class="bg-avail-head"><h2>' + season() + ' Pickup Days</h2><p>' + (when ? '<span>' + esc(when) + '</span> ' : '') + '<span>' + lead + '-Day Lead Time</span></p></div><div class="bg-days">' +
       days.map(function (v) { return '<button type="button" class="bg-day" data-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + (isFull(v) ? ', booked, ask for the waitlist' : ', open') + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + ' · ' + (isFull(v) ? 'Waitlist' : 'Open') + '</span></button>'; }).join('') + '</div></section>';
   }
 
@@ -79,7 +79,7 @@
   var flavors = function () {
     var g = (D.flav || []).filter(function (x) { return x.u !== 'dozen' && x.items && x.items.length && !/frost|cover|finish/i.test(x.t); });
     if (!g.length) return '';
-    return '<section class="bg-sec bg-flavors"><h2>From the Kitchen Garden</h2><div>' + g.map(function (x) { return '<div><h3>' + esc(/fill/i.test(x.t) ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + x.items.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>';
+    return '<section id="bg-flavors" class="bg-sec bg-flavors"><h2>From the Kitchen Garden</h2>' + (D.accepting ? '<p class="bg-lede">Tap a cake flavor and a filling to pair them.</p>' : '') + '<div>' + g.map(function (x) { var k = /fill/i.test(x.t) ? 'filling' : 'cake'; return '<div><h3>' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + x.items.map(function (f) { return '<li>' + (D.accepting ? '<button type="button" class="bg-pair" data-pair="' + k + '" data-name="' + esc(f) + '" aria-pressed="false">' + esc(f) + '</button>' : '<span>' + esc(f) + '</span>') + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>';
   };
   var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
   var story = function () {
@@ -115,21 +115,20 @@
       availability() +
       (looks.length ? '<section id="bg-portfolio" class="bg-sec bg-portfolio"><h2>Tap to Start</h2><p class="bg-lede">Pick a kind of celebration, then build from any cake you love.</p>' + starters() + '<div class="bg-showing"><p role="status" data-showing></p><button type="button" class="bg-link" data-cat="" hidden>Show Every Cake</button></div>' + sampleNote + '<ul class="bg-masonry">' + looks.map(card).join('') + '</ul></section>' : '') +
       flavors() + story() + reviews() + faq() + '</main>' + footer() +
-      (D.accepting ? '<div class="bg-shade" hidden></div><aside class="bg-drawer" role="dialog" aria-modal="true" aria-labelledby="bg-drawer-t" hidden><div class="bg-drawer-head"><h2 id="bg-drawer-t">Your Request</h2><button type="button" class="bg-btn" data-close>Close</button></div><div class="bg-drawer-body">' + picks + '<div data-form></div></div></aside>' : '');
+      (D.accepting ? '<div class="bg-shade" hidden></div><aside class="bg-sheet" role="dialog" aria-modal="true" aria-labelledby="bg-sheet-t" hidden><div class="bg-sheet-head"><h2 id="bg-sheet-t">Your Request</h2><button type="button" class="bg-btn" data-close>Close</button></div><div class="bg-sheet-body">' + picks + '<div data-form></div></div></aside>' : '');
   }
 
   /* ---------- B: The Tasting Room ---------- */
   function tastingRoom() {
     var tabs = '<nav class="bg-tabs" aria-label="Kinds of Cake">' + cats.map(function (c) { return '<a href="#bg-c-' + c[0] + '">' + c[1] + '</a>'; }).join('') + '</nav>';
     return (D.ann ? '<p class="bg-ann">' + esc(D.ann) + '</p>' : '') +
-      '<div class="bg-split"><aside class="bg-rail" id="bg-top">' + brand() + '<div class="bg-rail-story">' + intro() + (D.accepting ? '<button type="button" class="bg-select bg-start" data-open>Start a Request</button>' : '') + '</div>' + availability() +
+      '<div class="bg-split"><aside class="bg-rail" id="bg-top"><button type="button" class="bg-fold" data-fold aria-expanded="true">Hide Panel</button>' + brand() + '<div class="bg-rail-story">' + intro() + '</div>' + availability() +
       (D.accepting ? '<div class="bg-booking"><h2>Your Booking</h2><dl data-booking></dl><button type="button" class="bg-btn bg-solid" data-open>Review and Send</button></div>' : '') + '</aside>' +
       '<main class="bg-room">' + (hero ? '<div class="bg-frame">' + pic(D.hero ? hero : { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' }, 'bg-banner') + '</div>' : '') +
       (looks.length ? '<section id="bg-portfolio" class="bg-menu"><h2>Tap to Start</h2><p class="bg-lede">Choose a cake from the menu and it goes into your request.</p>' + tabs + sampleNote + cats.map(function (c) { return '<section id="bg-c-' + c[0] + '" class="bg-course"><h3>' + c[1] + '</h3><ul>' + looks.filter(function (l) { return l.cat === c[0]; }).map(card).join('') + '</ul></section>'; }).join('') + '</section>' : '') +
       flavors() +
       (D.accepting ? '<section id="bg-request" class="bg-sec bg-request" hidden><h2 tabindex="-1">Finish Your Request</h2>' + picks + '<div data-form></div></section>' : '') +
-      story() + reviews() + faq() + footer() + '</main></div>' +
-      (D.accepting ? '<div class="bg-bar"><p data-bar></p><button type="button" class="bg-select" data-open>Review Request</button></div>' : '');
+      story() + reviews() + faq() + footer() + '</main></div>' ;
   }
 
   /* ---------- C: The Glasshouse Pages ---------- */
@@ -141,6 +140,7 @@
     if (k === 'overview') p.delete('view'); else p.set('view', k);
     if (looks[state.look]) p.set('cake', slug(looks[state.look].title)); else p.delete('cake');
     if (state.date) p.set('date', state.date); else p.delete('date');
+    ['cake', 'filling'].forEach(function (k) { var q = k === 'cake' ? 'flavor' : k; if (state[k]) p.set(q, state[k]); else p.delete(q); });
     u.hash = '';
     return u.pathname + u.search;
   }
@@ -167,6 +167,7 @@
     if (!has(k)) k = 'overview';
     current = k;
     if (push) history.pushState({ bg: k }, '', viewUrl(k));
+    document.body.classList.toggle('bg-reviewing', k === 'request');
     all('.bg-view').forEach(function (v) { v.hidden = v.dataset.view !== k; });
     all('[data-go]').forEach(function (a) { a.setAttribute('href', viewUrl(a.dataset.go)); if (a.classList.contains('bg-tab')) { if (a.dataset.go === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
     isOpen = k === 'request'; frame();
@@ -177,19 +178,24 @@
     var p = new URL(location.href).searchParams, c = p.get('cake'), d = p.get('date');
     state.look = -1; looks.forEach(function (l, i) { if (c && state.look < 0 && slug(l.title) === c) state.look = i; });
     state.date = d && days.indexOf(d) > -1 ? d : '';
+    var known = function (v) { return (D.flav || []).some(function (x) { return (x.items || []).indexOf(v) > -1; }) ? v : ''; };
+    state.cake = known(p.get('flavor')); state.filling = known(p.get('filling'));
     return p.get('view') || 'overview';
   }
 
   document.body.className = 'bg-body ' + (suite ? 'bg-suite' : tasting ? 'bg-tasting' : 'bg-conservatory');
 
   /* ---------- The request ---------- */
+  var pairing = function () { return [state.cake, state.filling].filter(Boolean).join(' + '); };
   function formUrl() {
-    var u = new URL(D.reqUrl, location.href), l = looks[state.look];
+    var u = new URL(D.reqUrl, location.href), l = looks[state.look], want = '';
     u.searchParams.set('embed', '1');
     if (l) {
-      u.searchParams.set('slice', ('something like "' + l.title + '"' + (l.serv ? ' (' + catName(l.cat) + ', ' + l.serv + ')' : l.cat !== 'more' ? ' (' + catName(l.cat) + ')' : '')).slice(0, 400));
+      want = 'something like "' + l.title + '"' + (l.serv ? ' (' + catName(l.cat) + ', ' + l.serv + ')' : l.cat !== 'more' ? ' (' + catName(l.cat) + ')' : '');
       if (l.guests) u.searchParams.set('guests', String(l.guests));
     }
+    if (state.cake || state.filling) want += (want ? ', with ' : 'a cake with ') + [state.cake && state.cake + ' cake', state.filling && state.filling + ' filling'].filter(Boolean).join(' and ');
+    if (want) u.searchParams.set('slice', want.slice(0, 400));
     if (state.date) u.searchParams.set('date', state.date);
     return u.href;
   }
@@ -205,11 +211,13 @@
     var l = looks[state.look];
     all('.bg-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
     all('[data-look]').forEach(function (b) { var on = +b.dataset.look === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Selected' : 'Select Look'; });
-    var rows = [['Cake Idea', l ? l.title : ''], ['Pickup Day', state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : '']];
+    all('[data-pair]').forEach(function (e) { e.setAttribute('aria-pressed', String(state[e.dataset.pair] === e.dataset.name)); });
+    var rows = [['Cake Idea', l ? l.title : ''], ['Pairing', pairing()], ['Pickup Day', state.date ? say(state.date) + (isFull(state.date) ? ' (Waitlist)' : '') : '']];
     all('[data-picks]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return r[1] ? '<p><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></p>' : ''; }).join(''); });
     all('[data-booking]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : 'Not chosen yet') + '</dd></div>'; }).join(''); });
-    all('[data-bar]').forEach(function (e) { var got = rows.map(function (r) { return r[1]; }).filter(Boolean); e.textContent = got.join(' · '); });
-    document.body.classList.toggle('bg-has', state.look > -1 || !!state.date);
+    var count = rows.filter(function (r) { return r[1]; }).length;
+    all('[data-count]').forEach(function (e) { e.textContent = 'Request (' + count + ')'; });
+    all('[data-summary]').forEach(function (e) { e.textContent = l ? l.title + (l.guests ? ' · ' + l.guests + ' Servings' : '') : pairing() || 'Pick a Cake'; });
     frame();
   }
   function open(from) {
@@ -218,47 +226,82 @@
     isOpen = true; opener = from || null;
     if (tasting) {
       var sec = $('#bg-request'); sec.hidden = false; frame();
+      // the booking strip steps aside only while the form is on screen
+      if (!sec.bgSeen) { sec.bgSeen = new IntersectionObserver(function (es) { document.body.classList.toggle('bg-reviewing', es[es.length - 1].isIntersecting); }, { rootMargin: '0px 0px -35% 0px' }); sec.bgSeen.observe(sec); }
       sec.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); $('h2', sec).focus({ preventScroll: true });
     } else {
-      var dr = $('.bg-drawer'); dr.hidden = false; $('.bg-shade').hidden = false; document.documentElement.classList.add('bg-locked');
-      all('.bg-head,main,.bg-foot,.bg-ann').forEach(function (e) { e.inert = true; });
+      var dr = $('.bg-sheet'); dr.hidden = false; $('.bg-shade').hidden = false; document.documentElement.classList.add('bg-locked');
+      all('.bg-head,main,.bg-foot,.bg-ann,.bg-top,.bg-booking-bar').forEach(function (e) { e.inert = true; });
       frame(); dr.offsetWidth; dr.classList.add('bg-in'); $('[data-close]', dr).focus();
     }
-    if (tasting) document.body.classList.add('bg-reviewing');
   }
   function close() {
-    var dr = $('.bg-drawer'); if (!dr || dr.hidden) return;
+    var dr = $('.bg-sheet'); if (!dr || dr.hidden) return;
     isOpen = false; dr.classList.remove('bg-in'); dr.hidden = true; $('.bg-shade').hidden = true; document.documentElement.classList.remove('bg-locked');
-    all('.bg-head,main,.bg-foot,.bg-ann').forEach(function (e) { e.inert = false; });
+    all('.bg-head,main,.bg-foot,.bg-ann,.bg-top,.bg-booking-bar').forEach(function (e) { e.inert = false; });
     if (opener && opener.isConnected) opener.focus();
   }
   function filter(c) {
     state.cat = state.cat === c ? '' : c;
     all('.bg-masonry .bg-look').forEach(function (li) { li.hidden = !!state.cat && li.dataset.cat !== state.cat; });
-    $('.bg-masonry').classList.toggle('bg-filtered', !!state.cat);
+    all('.bg-course').forEach(function (e) { e.hidden = !!state.cat && e.id !== 'bg-c-' + state.cat; });
+    if ($('.bg-masonry')) $('.bg-masonry').classList.toggle('bg-filtered', !!state.cat);
+    all('[data-jumpcat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.jumpcat === state.cat)); });
     all('.bg-starter,.bg-filter').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)); });
-    var t = $('[data-showing]'); t.textContent = state.cat ? 'Showing ' + catName(state.cat) : '';
+    var t = $('[data-showing]'); if (t) t.textContent = state.cat ? 'Showing ' + catName(state.cat) : '';
     if ($('.bg-showing .bg-link')) $('.bg-showing .bg-link').hidden = !state.cat;
   }
+  function chrome() {
+    var routes = suite ? VIEWS.map(function (v) { return go_(v[0], v[1], 'bg-tab'); }).join('') :
+      [['bg-top', 'Overview', true], ['bg-portfolio', 'Portfolio', looks.length], ['bg-flavors', 'Tasting', $('#bg-flavors')], ['bg-story', 'About', about.length]].filter(function (r) { return r[2]; }).map(function (r) { return '<a class="bg-tab" href="#' + r[0] + '">' + r[1] + '</a>'; }).join('') + (D.accepting ? '<button type="button" class="bg-tab" data-open>Request</button>' : '');
+    var kinds = looks.length ? '<h2>Kinds of Cake</h2><div class="bg-kinds">' + [['', 'All']].concat(cats).map(function (c) { return '<button type="button" data-jumpcat="' + c[0] + '" aria-pressed="' + !c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' : '';
+    document.body.insertAdjacentHTML('afterbegin', (D.ann ? '<p class="bg-ann bg-ann-m">' + esc(D.ann) + '</p>' : '') +
+      '<div class="bg-top"><button type="button" class="bg-menu-btn" data-menu aria-expanded="false" aria-controls="bg-nav"><i aria-hidden="true"></i>Menu</button><a class="bg-word" href="#bg-top">' + esc(name) + '</a>' + (D.accepting ? '<button type="button" class="bg-count" data-open data-count>Request (0)</button>' : '<span></span>') + '</div>');
+    document.body.insertAdjacentHTML('beforeend',
+      (D.accepting ? '<div class="bg-booking-bar"><p data-summary>Pick a Cake</p><button type="button" class="bg-btn bg-solid" data-open>Review</button></div>' : '') +
+      '<div class="bg-veil" hidden></div><aside id="bg-nav" class="bg-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="bg-drawer-top"><p>' + esc(name) + '</p><button type="button" class="bg-select" data-shut>Close</button></div><nav aria-label="' + (suite ? 'Pages' : 'Sections') + '">' + routes + '</nav>' + (D.accepting ? availability() : '') + kinds + '</aside>');
+  }
+  function menu(on, back) {
+    var d = $('.bg-drawer'); if (!d || d.hidden !== on) return;
+    var btn = $('[data-menu]');
+    if (on) { d.hidden = false; d.offsetWidth; d.classList.add('bg-in'); } else { d.classList.remove('bg-in'); d.hidden = true; }
+    $('.bg-veil').hidden = !on; btn.setAttribute('aria-expanded', String(on));
+    document.documentElement.classList.toggle('bg-locked', on);
+    Array.prototype.forEach.call(document.body.children, function (e) { if (e !== d && !e.classList.contains('bg-veil')) e.inert = on; });
+    if (on) $('[data-shut]', d).focus(); else if (back) btn.focus();
+  }
+  addEventListener('resize', function () { if (innerWidth >= 900) menu(false); });
+
   document.addEventListener('click', function (e) {
     var x;
+    if (e.target.closest('[data-menu]')) { menu(true); return; }
+    if (e.target.closest('[data-shut],.bg-veil')) { menu(false, true); return; }
+    if (e.target.closest('.bg-drawer [data-open],.bg-drawer a')) menu(false);
+    if ((x = e.target.closest('[data-jumpcat]'))) {
+      menu(false); if (suite) show('portfolio', true, true);
+      state.cat = ''; filter(x.dataset.jumpcat);
+      if (!suite && $('#bg-portfolio')) $('#bg-portfolio').scrollIntoView();
+      return;
+    }
+    if ((x = e.target.closest('[data-pair]'))) { var k = x.dataset.pair; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; paint(); if (suite) { history.replaceState({ bg: current }, '', viewUrl(current)); show(current); } return; }
+    if ((x = e.target.closest('[data-fold]'))) { var off = document.body.classList.toggle('bg-folded'); x.textContent = off ? 'Show Panel' : 'Hide Panel'; x.setAttribute('aria-expanded', String(!off)); return; }
     if ((x = e.target.closest('[data-look]'))) { state.look = +x.dataset.look; paint(); open(x); return; }
     if ((x = e.target.closest('[data-day]'))) { state.date = state.date === x.dataset.day ? '' : x.dataset.day; paint(); if (suite) { history.replaceState({ bg: current }, '', viewUrl(current)); show(current); } return; }
     if ((x = e.target.closest('a[data-go]'))) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(x.dataset.go, true, true); return; }
     if ((x = e.target.closest('button[data-cat]'))) { filter(x.dataset.cat); return; }
     if ((x = e.target.closest('[data-open]'))) { open(x); return; }
     if (e.target.closest('[data-close],.bg-shade')) { close(); return; }
-    if ((x = e.target.closest('a[href^="#bg-"]'))) { var at = $(x.getAttribute('href')); if (at) { e.preventDefault(); at.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } }
+    if ((x = e.target.closest('a[href^="#bg-"]'))) { var id = x.getAttribute('href'), at = $(id); if (at) { e.preventDefault(); if (id === '#bg-top') scrollTo(0, 0); else at.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); } }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var d = $('.bg-drawer'); if (d && !d.hidden) menu(false, true); else close(); });
   addEventListener('message', function (e) { var f = $('#bg-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
   if (suite) {
     var start = fromUrl();
-    document.body.innerHTML = pages();
+    document.body.innerHTML = pages(); chrome();
     show(start); paint();
     addEventListener('popstate', function () { var k = fromUrl(); paint(); show(k); scrollTo(0, 0); });
   } else {
-    document.body.innerHTML = tasting ? tastingRoom() : conservatory();
+    document.body.innerHTML = tasting ? tastingRoom() : conservatory(); chrome();
     paint();
     document.title = name + ' · Custom Cakes';
   }
