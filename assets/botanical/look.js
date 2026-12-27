@@ -203,6 +203,23 @@
     if (f) f.remove();
     f = document.createElement('iframe'); f.id = 'bg-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
   }
+  // every line of the booking is a way to choose (or change) it
+  var JUMP = { 'Cake': 'cake', 'Cake Idea': 'cake', 'Servings': 'servings', 'Cake Flavor': 'flavor', 'Filling': 'filling', 'Pairing': 'flavor', 'Pickup Day': 'date', 'Question': 'question' };
+  function canJump(k) { return k === 'date' ? !!days.length : k === 'question' ? !!(D.faq || []).length : k === 'flavor' || k === 'filling' ? !!$('#bg-flavors') : !!looks.length; }
+  function pickRow(r) {
+    var k = JUMP[r[0]], v = r[1] ? esc(r[1]) : '';
+    return '<div><dt>' + r[0] + '</dt><dd>' + (canJump(k) ? '<button type="button" class="bg-row' + (v ? '' : ' bg-empty') + '" data-jump="' + k + '" aria-label="' + (v ? 'Change ' : 'Choose ') + r[0] + (v ? ', now ' + v : '') + '">' + (v || 'Choose') + '</button>' : v || 'Not chosen yet') + '</dd></div>';
+  }
+  function jump(k) {
+    var from = $('[data-review]'), l = looks[state.look];
+    shut();
+    if (k === 'servings' && l && sizeable(l)) { seeCake(state.look, from); return; }
+    var page = k === 'cake' || k === 'servings' ? 'portfolio' : k === 'date' ? 'overview' : k === 'question' ? 'about' : 'tasting';
+    if (suite) show(page, true, true);
+    var at = k === 'date' ? all('.bg-avail').filter(function (e) { return e.offsetParent; })[0] : k === 'question' ? $('#bg-questions') : k === 'flavor' || k === 'filling' ? all('#bg-flavors h3').filter(function (h) { return (h.textContent === 'Fillings') === (k === 'filling'); })[0] || $('#bg-flavors') : $('#bg-portfolio') || $('.bg-view[data-view="portfolio"]');
+    if (at) at.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    if (k === 'servings') toast('Pick a Cake, Then Your Servings');
+  }
   function paint() {
     var l = looks[state.look];
     all('.bg-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
@@ -223,10 +240,10 @@
     all('[data-ask]').forEach(function (b) { var on = b.dataset.ask === state.faq; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Added to Your Request' : 'Ask About This'; });
     all('[data-sheet-rows]').forEach(function (e) {
       var full = [['Cake', l ? l.title : ''], ['Servings', servingText(l)], ['Cake Flavor', state.cake], ['Filling', state.filling], ['Pickup Day', when]].concat(state.faq ? [['Question', state.faq]] : []);
-      e.innerHTML = full.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : 'Not chosen yet') + '</dd></div>'; }).join('');
+      e.innerHTML = full.map(pickRow).join('');
     });
     all('[data-picks]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return r[1] ? '<p><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></p>' : ''; }).join(''); });
-    all('[data-booking]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : 'Not chosen yet') + '</dd></div>'; }).join(''); });
+    all('[data-booking]').forEach(function (e) { e.innerHTML = rows.map(pickRow).join(''); });
     all('[data-count]').forEach(function (e) { e.textContent = 'Request (' + chosen + ')'; });
     all('[data-summary]').forEach(function (e) { var n = state.servings || (l && l.guests); e.textContent = l ? l.title + (n ? ' · ' + n + (n === 75 ? '+' : '') + ' Servings' : '') : pairing() || 'Pick a Cake'; });
     remember();
@@ -356,6 +373,7 @@
     var x;
     if ((x = e.target.closest('[data-menu]'))) { panel('.bg-drawer', true, x); return; }
     if ((x = e.target.closest('[data-review]'))) { panel('.bg-review', true, x); return; }
+    if ((x = e.target.closest('[data-jump]'))) { jump(x.dataset.jump); return; }
     if (e.target.closest('[data-shut],.bg-veil')) { shut(true); return; }
     if (e.target.closest('[data-continue]')) { shut(); open(null); return; }
     if (e.target.closest('.bg-drawer [data-open],.bg-drawer a')) shut();

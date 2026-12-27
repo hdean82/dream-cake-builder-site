@@ -388,3 +388,12 @@ html.bg-locked{overflow:hidden}
 @media(max-width:899px){.bg-flavors>div:not(.bg-tray){grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}}
 /* iPhone Safari only sends a tap to a plain block when it has a pointer cursor; without this the dimmed backdrop cannot be tapped closed */
 .bg-veil,.bg-shade{cursor:pointer}
+
+/* booking lines are tappable: the button covers the whole line */
+.bg-review dl div,.bg-booking dl div{position:relative;align-items:center}
+.bg-body .bg-row{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-align:right;cursor:pointer}
+.bg-body .bg-row::after{content:"";position:absolute;inset:0}
+.bg-body .bg-row::before{content:"\203A";float:right;margin-left:10px;font-size:1.3em;line-height:1}
+.bg-body .bg-row.bg-empty{text-decoration:underline;text-underline-offset:4px}
+.bg-booking dl div{min-height:40px}
+#bg-flavors h3,.bg-avail,#bg-portfolio,#bg-questions{scroll-margin-top:90px}
