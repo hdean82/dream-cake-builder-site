@@ -29,5 +29,5 @@ window.DCBSugarbow=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/sugarbow/look.css?v=4'});
  document.body.removeAttribute('style');document.body.className='sb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/sugarbow/look.js?v=4'});
+ await add('script',{src:'/assets/sugarbow/look.js?v=5'});
 };

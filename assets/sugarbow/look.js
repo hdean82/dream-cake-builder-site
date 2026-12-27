@@ -143,7 +143,7 @@
   /* ---------- Bow and Tier preview: two quick taps, one note and one picture ---------- */
   var NOTES = { 'ribbon-single': 'A satin bow around one tier. Sweet and simple.', 'cherry-single': 'A bow with glossy cherries on top of one tier.', 'ribbon-multi': 'A ribbon on each tier, for a bigger table.', 'cherry-multi': 'Cherries and ribbon across two or more tiers.' };
   /* Sample pictures: the second word says what differs from the idea, so nothing is passed off. */
-  var MOODS = { 'ribbon-single': ['cherry', 'Yours comes without the cherries'], 'cherry-single': ['cherry', ''], 'ribbon-multi': ['berry', 'Yours comes without the berries'], 'cherry-multi': ['cherry-tiers', ''] };
+  var MOODS = { 'ribbon-single': ['ribbon', ''], 'cherry-single': ['cherry', ''], 'ribbon-multi': ['berry', 'Yours comes without the berries'], 'cherry-multi': ['cherry-tiers', ''] };
   var moodPhoto = function (k) {
     if (sampled) return { url: ST + MOODS[k][0] + '.webp', sample: true, title: NOTES[k], differs: MOODS[k][1] };
     var want = [k.indexOf('cherry') === 0 ? /cherr/i : /ribbon|bow/i, /multi/.test(k) ? /tier|wedding/i : null];
