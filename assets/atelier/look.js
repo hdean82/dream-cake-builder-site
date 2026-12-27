@@ -259,7 +259,18 @@ function byId(id) { return document.getElementById(id); }
 
   /* dietary tags: only what the baker ticked, and only when their switch is on */
   function tags(x) { var t = (D.diet || {})[x]; return Array.isArray(t) && t.length ? '<span class="sa-marker-wrap">' + t.slice(0, 5).map(function (n) { return '<span class="sa-marker">' + esc(n) + '</span>'; }).join('') + '</span>' : ''; }
+  /* The cake picked in the bigger view rides along on the request. */
+  function showIdea() {
+    var line = $('#sa-idea');
+    if (!line) { $('#sa-builder-form').insertAdjacentHTML('beforebegin', '<div class="sa-idea" id="sa-idea" role="status" hidden><p></p><button type="button">Remove This Idea</button></div>'); line = $('#sa-idea'); line.querySelector('button').onclick = function () { state.idea = ''; renderUI(); }; }
+    line.hidden = !state.idea; line.querySelector('p').textContent = 'Inspired By: ' + (state.idea || '');
+  }
+  document.addEventListener('sa-use', function (e) {
+    state.idea = e.detail.title || 'a cake in your gallery'; renderUI();
+    $('#sa-idea').scrollIntoView({ block: 'center' });
+  });
   function renderUI() {
+    showIdea();
     var t = TIERS[state.tiers], build = t.label + ' · ' + t.dimsText, sv = serves(state.tiers), fl = picks();
     all('.sa-tier-opt').forEach(function (b) { b.setAttribute('aria-checked', String(Number(b.getAttribute('data-sa-tier')) === state.tiers)); });
     all('[data-fl]').forEach(function (b) { b.setAttribute('aria-pressed', String(state.flavors[b.getAttribute('data-fl')] === b.getAttribute('data-v'))); });
@@ -284,7 +295,7 @@ function byId(id) { return document.getElementById(id); }
     renderCakeSVG(el.mobileSvg, 'sa-mini', false, state.tiers, state.finish);
     var u = new URL(D.reqUrl, location.href);
     u.searchParams.set('c', String(state.themeHex || DEFAULT_THEME_HEX).replace('#', ''));
-    u.searchParams.set('slice', 'a ' + t.word.toLowerCase() + ' cake (' + t.dimsText + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' + (fl.length ? ', with ' + fl.join(', ') : ''));
+    u.searchParams.set('slice', (state.idea ? 'something like "' + state.idea + '", as ' : '') + 'a ' + t.word.toLowerCase() + ' cake (' + t.dimsText + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' + (fl.length ? ', with ' + fl.join(', ') : ''));
     if (when && !late) u.searchParams.set('date', when);
     if (note) u.hash = new URLSearchParams({ allergy: note }).toString();
     if ($('#sa-lock-btn')) $('#sa-lock-btn').href = u.href;
@@ -327,9 +338,9 @@ function byId(id) { return document.getElementById(id); }
     }
     var shape = ['sa-gal-wide', 'sa-gal-tall', 'sa-gal-tall', 'sa-gal-wide', 'sa-gal-half', 'sa-gal-half'];
     var gal = (D.gallery || []).filter(function (g) { return g.url; }).slice(0, 6);
-    if (D.titles && D.sampleGal) gal = gal.map(function (g, i) { return { url: g.url, title: D.titles[i] }; });
+    if (D.titles && D.sampleGal) gal = gal.map(function (g, i) { return { url: g.url, title: D.titles[i], cat: g.cat }; });
     if (gal.length) $('#sa-gallery .sa-gal-grid, #sa-gallery-grid').innerHTML = gal.map(function (g, i) {
-      return '<article class="sa-gal-card ' + (gal.length === 6 ? shape[i] : 'sa-gal-half') + '"><div class="sa-gal-media"><img class="sa-gal-photo" decoding="sync" src="' + esc(g.url) + '" alt="' + esc(g.title || 'Cake') + '"></div>' + (g.title ? '<div class="sa-gal-body"><div class="sa-gal-meta"><h3 class="sa-gal-title">' + esc(g.title) + '</h3></div></div>' : '') + '</article>';
+      return '<article class="sa-gal-card ' + (gal.length === 6 ? shape[i] : 'sa-gal-half') + '"><div class="sa-gal-media"><img class="sa-gal-photo" decoding="sync" src="' + esc(g.url) + '" alt="' + esc(g.title || 'Cake') + '"></div>' + (D.sampleGal ? '<p class="sa-capbar">Sample Photo</p>' : '') + (g.title || g.cat ? '<div class="sa-gal-body"><div class="sa-gal-meta">' + (g.title ? '<h3 class="sa-gal-title">' + esc(g.title) + '</h3>' : '') + (g.cat ? '<p class="sa-gal-cat">' + esc(g.cat) + '</p>' : '') + '</div></div>' : '') + '</article>';
     }).join(''); else gone('#sa-gallery');
     if (groups.length) $('.sa-menu-grid').innerHTML = groups.slice(0, 3).map(function (g, i) {
       return '<div class="sa-menu-col"><div class="sa-menu-col-head"><span class="sa-menu-num">0' + (i + 1) + '</span><h3 class="sa-menu-col-title">' + esc(g.t) + '</h3></div><ul class="sa-menu-list">' + g.items.map(function (x) { return '<li class="sa-menu-item"><button type="button" class="sa-menu-pick" data-fl="' + i + '" data-v="' + esc(x) + '" aria-pressed="false"><div class="sa-menu-row-top"><span class="sa-menu-name">' + esc(x) + '</span>' + tags(x) + '</div></button></li>'; }).join('') + '</ul></div>';

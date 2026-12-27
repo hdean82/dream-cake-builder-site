@@ -20,7 +20,7 @@
   var ST = '/assets/pantry/stock/';
   var sample = function (f, title, line) { return { url: ST + f + '.webp', title: title, line: line, sample: true }; };
   var sampleGal = !D.gallery.length && !D.noGallery;
-  var gal = sampleGal ? [sample('figs', 'Brown Butter and Fig', 'Two Tiers'), sample('honey', 'Honey Chamomile', 'One Tier'), sample('pears', 'Spiced Pear Caramel', 'Gathering Cake'), sample('cupcakes', 'Orange and Toasted Oat', 'Cupcakes'), sample('wheat', 'Wheat Stem Wedding', 'Three Tiers'), sample('flight', 'Four Slices, Four Fillings', 'Tasting Board')] : D.gallery;
+  var gal = sampleGal ? [sample('figs', 'Brown Butter and Fig', 'Gatherings'), sample('honey', 'Honey Chamomile', 'Birthdays'), sample('pears', 'Spiced Pear Caramel', 'Gatherings'), sample('cupcakes', 'Orange and Toasted Oat', 'Cupcakes'), sample('wheat', 'Wheat Stem Wedding', 'Weddings'), sample('flight', 'Four Slices, Four Fillings', 'Tastings')] : D.gallery;
   var hero = D.hero ? { url: D.hero } : sample('figs', '', '');
 
   function color(x) {

@@ -567,3 +567,8 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-foot-fine a { color: var(--sa-accent-deep); text-decoration: none; }
 @media (max-width: 640px) { .sa-brand-kicker { font-size: 10px; letter-spacing: 0.16em; } .sa-brand-logo ~ .sa-brand-kicker { display: none; } .sa-nav-brand .sa-brand-name { font-size: 19px; } .sa-review-quote, .sa-review-feature .sa-review-quote { font-size: 21px; } }
 @media (min-width: 641px) { .sa-gal-card .sa-gal-media { border-radius: 2px; } .sa-gal-card.sa-gal-tall .sa-gal-media { border-radius: 160px 160px 2px 2px; } }
+
+/* Tap targets at least 44px (Dec 27) */
+.sa-body .sa-nav-brand, .sa-body .sa-theme-trigger, .sa-body .sa-diet-tag, .sa-body .sa-switch, .sa-body .sa-back-link { min-height: 44px; }
+.sa-body .sa-foot-link { display: inline-flex; align-items: center; min-height: 44px; }
+.sa-body .sa-foot-fine a { display: inline-block; padding: 12px 0; }

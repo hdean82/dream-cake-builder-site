@@ -1,0 +1,19 @@
+/* Bigger cake view for one design (confetti), built by tools/lightbox/build.py. */
+.cp-box-lock{overflow:hidden}
+.cp-box{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;background:#FFFDF7;color:#1F1B24;font-family:'Outfit',system-ui,sans-serif}
+.cp-box *{box-sizing:border-box}
+.cp-box-in{display:flex;flex-direction:column;width:100%;max-width:640px;min-height:0;overflow:auto;padding:max(8px,env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));text-align:center}
+.cp-box-top{display:flex;align-items:center;justify-content:space-between;flex:none}
+.cp-box .cp-box-count{margin:0;font-size:15px;line-height:1.4}
+.cp-box .cp-box-close{width:46px;height:46px;min-height:46px;padding:0;border:1px solid rgba(31,27,36,.22);border-radius:999px;background:none;color:inherit;font:400 26px/1 system-ui,sans-serif;cursor:pointer}
+.cp-box-stage{flex:1 1 0;min-height:200px;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+.cp-box .cp-box-img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain}
+.cp-box .cp-box-sample{flex:none;margin:0;padding:4px 0;border-bottom:1px solid rgba(31,27,36,.22);font-size:13px;line-height:1.4}
+.cp-box .cp-box-title{flex:none;margin:10px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-size:22px;line-height:1.25;font-weight:600;color:inherit;overflow-wrap:break-word}
+.cp-box .cp-box-cat{flex:none;margin:2px 0 10px;font-size:15px;line-height:1.4}
+.cp-box .cp-box-use{flex:none;width:100%;min-height:46px;padding:8px 14px;border:0;border-radius:999px;background:var(--cp-primary-deep,#D92B4B);color:#fff;font:700 17px/1.3 'Outfit',system-ui,sans-serif;cursor:pointer}
+.cp-box-turn{flex:none;display:flex;gap:8px;margin-top:8px}
+.cp-box .cp-box-turn button{flex:1;min-height:46px;padding:6px 10px;border:1px solid rgba(31,27,36,.22);border-radius:999px;background:none;color:inherit;font:600 16px/1.3 'Outfit',system-ui,sans-serif;cursor:pointer}
+.cp-box button:focus-visible,:is(.cp-body .cp-gallery-card,.cp-body .cp-showcase-card):focus-visible{outline:2px solid var(--cp-primary-deep,#D92B4B);outline-offset:2px}
+.cp-body .cp-gallery-card,.cp-body .cp-showcase-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cp-capbar{display:block;margin:0;padding:3px 0;font:400 13px/1.4 system-ui,sans-serif;font-style:normal;text-align:center;opacity:.85}.cp-idea{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin:16px auto;padding:10px 14px;max-width:560px;border:1px solid rgba(31,27,36,.22);border-radius:14px;font-size:17px}.cp-idea[hidden]{display:none}.cp-idea p{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}.cp-idea button{min-height:44px;padding:0 6px;border:0;background:none;color:#1F1B24;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}.cp-body .cp-cat{margin:2px 0 0;font-size:15px;font-weight:600;line-height:1.4;color:var(--cp-muted)}@media(max-width:639px){.cp-body #galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 8px}.cp-body #galleryGrid .cp-gallery-card{padding:6px 6px 4px!important}.cp-body #galleryGrid .cp-gallery-card .p-5{padding:6px 2px}.cp-body #galleryGrid h3{font-size:16px;line-height:1.25;overflow-wrap:anywhere}}

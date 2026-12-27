@@ -198,3 +198,7 @@
 @media(prefers-reduced-motion:reduce){.ed *{animation:none!important}}
 @media(max-width:359px){.ed-head{padding-left:10px;padding-right:10px;gap:8px}.ed-head .wp-crest,.ed-head .wp-logo{width:36px;height:36px}.ed-id p{font-size:18px}.ed-menu{padding:0 10px}.eda-cakes button{grid-template-columns:64px minmax(0,1fr) auto;column-gap:8px}.eda-cakes .ed-pic{width:64px;height:64px}.ed-grid{gap:2px}}
 @media(min-width:960px){.edb-hero .ed-pic{height:min(50vh,480px)}}
+
+/* Tap targets at least 44px (Dec 27) */
+.ed footer p a, .ed p > a[href*="dreamcakebuilder"] { display: inline-block; padding: 12px 0; }
+.ed .ed-id p > a[data-go] { display: inline-block; padding: 12px 0; margin: -12px 0; position: relative; }

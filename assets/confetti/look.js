@@ -41,7 +41,18 @@
   }
   function tags(x) { var t = (D.diet || {})[x]; return Array.isArray(t) && t.length ? '<span class="cp-tags">' + t.slice(0, 5).map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : ''; }
 
+  /* The cake picked in the bigger view rides along on the request. */
+  function showIdea() {
+    var line = $('#cp-idea');
+    if (!line) { $('#builder h2').parentNode.insertAdjacentHTML('afterend', '<div class="cp-idea" id="cp-idea" role="status" hidden><p></p><button type="button">Remove This Idea</button></div>'); line = $('#cp-idea'); line.querySelector('button').onclick = function () { state.idea = ''; render(); }; }
+    line.hidden = !state.idea; line.querySelector('p').textContent = 'Inspired By: ' + (state.idea || '');
+  }
+  document.addEventListener('cp-use', function (e) {
+    state.idea = e.detail.title || 'a cake in your gallery'; render();
+    $('#cp-idea').scrollIntoView({ block: 'center' });
+  });
   function render() {
+    showIdea();
     var sv = serves(state.tier), picks = [].concat.apply([], state.picks), n = picks.length;
     $('#stickySummaryText').textContent = [state.tier + ' (' + dims(state.tier) + ')', sv, n ? (n === 1 ? '1 pick' : n + ' picks') : ''].filter(Boolean).join(' · ');
     $('#ticketTier').textContent = state.tier + ' · ' + dims(state.tier);
@@ -51,7 +62,7 @@
     if (!D.accepting) { go.removeAttribute('href'); return; }
     var u = new URL(D.reqUrl, location.href);
     u.searchParams.set('pal', PALETTES[idx][0]);
-    u.searchParams.set('slice', 'a ' + ['', 'one', 'two', 'three'][TIERS[state.tier].length] + '-tier cake (' + dims(state.tier) + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' + (n ? ', with ' + picks.join(', ') : ''));
+    u.searchParams.set('slice', (state.idea ? 'something like "' + state.idea + '", as ' : '') + 'a ' + ['', 'one', 'two', 'three'][TIERS[state.tier].length] + '-tier cake (' + dims(state.tier) + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' + (n ? ', with ' + picks.join(', ') : ''));
     if (state.date) u.searchParams.set('date', state.date);
     var note = state.allergy ? state.note.trim() : '';
     if (note) u.hash = new URLSearchParams({ allergy: note }).toString();
@@ -64,7 +75,7 @@
     return k ? k[1] : SW[i % SW.length];
   }
 
-  function photo(g, cls) { return '<div class="relative aspect-[4/3] ' + cls + '" style="background:var(--cp-tint)"><img class="cp-ph" decoding="sync" src="' + esc(g.url) + '" alt="' + esc(g.title || (g.sample ? 'Sample cake photo' : 'A cake by ' + D.name)) + '">' + (g.sample ? '<span class="cp-sample-badge">Sample Photo</span>' : '') + '</div>'; }
+  function photo(g, cls) { return '<div class="relative aspect-[4/3] ' + cls + '" style="background:var(--cp-tint)"><img class="cp-ph" decoding="sync" src="' + esc(g.url) + '" alt="' + esc(g.title || (g.sample ? 'Sample cake photo' : 'A cake by ' + D.name)) + '">' + '</div>' + (g.sample ? '<p class="cp-capbar">Sample Photo</p>' : ''); }
   function gone(sel) {
     var e = $(sel); if (e) e.remove();
     all('a[href="' + sel + '"]').forEach(function (a) { a.remove(); });
@@ -99,7 +110,7 @@
 
     var show = D.showcase || [], gal = D.gallery || [];
     if (show.length) $('#cp-show').innerHTML = show.map(function (g) {
-      return '<article class="cp-showcase-card">' + photo(g, '') + (g.title ? '<div class="p-4"><h2 class="cp-font-display font-extrabold text-base">' + esc(g.title) + '</h2>' + (g.line ? '<p class="text-xs font-semibold mt-0.5" style="color:var(--cp-muted)">' + esc(g.line) + '</p>' : '') + '</div>' : '') + '</article>';
+      return '<article class="cp-showcase-card">' + photo(g, '') + (g.title ? '<div class="p-4"><h2 class="cp-font-display font-extrabold text-base">' + esc(g.title) + '</h2>' + ((g.cats || [])[0] ? '<p class="cp-cat">' + esc(g.cats[0]) + '</p>' : '') + '</div>' : '') + '</article>';
     }).join(''); else $('#cp-show').remove();
 
     if (!gal.length) { gone('#gallery'); $('#cp-see') && $('#cp-see').remove(); }
@@ -107,7 +118,7 @@
       if (D.sampleGal) { $('#cp-gtitle').textContent = 'Party Cake Ideas'; $('#cp-gnote').textContent = ('These are sample photos to spark ideas, not cakes made by ' + name).replace(/\.?$/, '.'); all('a[href="#gallery"]').forEach(function (a) { a.textContent = a.textContent.replace('See Our Cakes', 'See Cake Ideas').replace('Recent ', ''); }); }
       else $('#cp-gnote').remove();
       $('#galleryGrid').innerHTML = gal.map(function (g) {
-        return '<article class="cp-gallery-card" data-cat="' + esc((g.cats || []).join('|')) + '">' + photo(g, '') + (g.title ? '<div class="p-5"><h3 class="cp-font-display font-extrabold text-lg">' + esc(g.title) + '</h3>' + (g.line ? '<p class="text-xs font-semibold mt-0.5" style="color:var(--cp-muted)">' + esc(g.line) + '</p>' : '') + '</div>' : '') + '</article>';
+        return '<article class="cp-gallery-card" data-cat="' + esc((g.cats || []).join('|')) + '">' + photo(g, '') + (g.title ? '<div class="p-5"><h3 class="cp-font-display font-extrabold text-lg">' + esc(g.title) + '</h3>' + ((g.cats || [])[0] ? '<p class="cp-cat">' + esc(g.cats[0]) + '</p>' : '') + '</div>' : '') + '</article>';
       }).join('');
       var cats = []; gal.forEach(function (g) { (g.cats || []).forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); });
       if (cats.length > 1) $('#cp-tabs').innerHTML = ['All'].concat(cats.slice(0, 3)).map(function (c, i) { return '<button type="button" class="cp-filter-tab' + (i ? '' : ' is-active') + '" data-f="' + esc(i ? c : '') + '" aria-pressed="' + !i + '">' + esc(c) + '</button>'; }).join('');

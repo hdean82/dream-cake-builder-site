@@ -46,7 +46,7 @@ window.WPLayout = function (A) {
       (D.brand ? '<p><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
   }
   var cakeTiles = function () {
-    return cakes.map(function (g) { var on = S.ideaName === g.title; return '<li><button type="button" data-cake="' + esc(g.title || 'this cake') + '" aria-pressed="' + on + '">' + img(g) + '<b>' + esc(g.title) + '</b><span>' + esc(g.line || '') + '</span><u>' + (on ? 'Chosen' : 'Choose') + '</u></button></li>'; }).join('');
+    return cakes.map(function (g) { var on = S.ideaName === g.title; return '<li><button type="button" data-cake="' + esc(g.title || 'this cake') + '" aria-pressed="' + on + '">' + img({ url: g.url, title: g.title }) + (g.sample ? '<i class="wp-capbar">Sample Photo</i>' : '') + '<b>' + esc(g.title) + '</b><span class="ed-kind">' + esc(g.line || '') + '</span></button></li>'; }).join('');
   };
   var chosenList = function () {
     if (!S.flight.length) return '<p class="ed-empty">Nothing added yet. You can add up to three.</p>';
@@ -75,7 +75,7 @@ window.WPLayout = function (A) {
   };
   function day0(v) { return +v.slice(8); }
 
-  var requestBody = function () { return '<dl class="ed-bring"></dl><div data-form></div>'; };
+  var requestBody = function () { return '<dl class="ed-bring"></dl><button type="button" class="ed-noidea" data-noidea hidden>Remove This Idea</button><div data-form></div>'; };
   var bring = function () {
     var box = $('.ed-bring'); if (!box) return;
     var p = picked(), labels = { cakes: 'Cake Idea', flight: 'Flavors', dates: 'Pickup Day' };
@@ -155,7 +155,8 @@ window.WPLayout = function (A) {
     all('[data-dates]').forEach(function (e) { e.innerHTML = DATES[ed](); });
     all('[data-daynote]').forEach(function (e) { e.innerHTML = dayNote(); });
     all('[data-ledger]').forEach(function (e) { e.innerHTML = ledgerCards(); });
-    all('[data-cake]').forEach(function (b) { var on = b.dataset.cake === S.ideaName; b.setAttribute('aria-pressed', String(on)); $('u', b).textContent = on ? 'Chosen' : 'Choose'; });
+    all('[data-cake]').forEach(function (b) { var on = b.dataset.cake === S.ideaName; b.setAttribute('aria-pressed', String(on)); });
+    all('[data-noidea]').forEach(function (b) { b.hidden = !S.ideaName; b.textContent = 'Remove ' + (S.ideaName || 'This Idea'); });
     var list = $('.edb-cakes');
     if (list) { list.dataset.shape = S.view; list.innerHTML = cakeTiles(); all('[data-shape]', $('.edb-toggle')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === S.view)); }); shelfCount(); }
     all('[data-ready]').forEach(function (e) { var p = picked(), got = STEPS.filter(function (s) { return p[s[0]]; }).map(function (s) { return p[s[0]]; }); e.textContent = got.length ? got.join(' · ') : 'Choose a cake, flavors or a day above, or just tell us about it.'; });
@@ -197,6 +198,10 @@ window.WPLayout = function (A) {
   }
   function to(v) { if (v !== view) history.pushState({ wp: v }, '', A.urlFor(v)); show(v, true); }
 
+  document.addEventListener('wp-use', function (e) {
+    var n = e.detail.title || 'a cake in your gallery';
+    S.ideaName = n; S.idea = 'something like "' + n + '"'; A.keep(); paint(); to('request');
+  });
   paint();
   var shelfRow = $('.edb-cakes');
   if (shelfRow) { shelfRow.addEventListener('scroll', shelfCount, { passive: true }); addEventListener('resize', shelfCount); if (window.ResizeObserver) new ResizeObserver(shelfCount).observe(shelfRow); }
@@ -215,7 +220,7 @@ window.WPLayout = function (A) {
     if (e.target.closest('.ed-menu')) { menu($('.ed-menu').getAttribute('aria-expanded') !== 'true'); return; }
     if (!e.target.closest('#ed-nav')) menu(false);
     if ((x = e.target.closest('[data-go]'))) { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); to(x.dataset.go); return; }
-    if ((x = e.target.closest('[data-cake]'))) { var n = x.dataset.cake, off = S.ideaName === n; S.ideaName = off ? '' : n; S.idea = off ? '' : 'something like "' + n + '"'; }
+    if (e.target.closest('[data-noidea]')) { S.ideaName = ''; S.idea = ''; if (view === 'request') { A.keep(); paint(); show(view); return; } }
     else if ((x = e.target.closest('[data-day]'))) S.date = x.dataset.day;
     else if ((x = e.target.closest('[data-month]'))) month = new Date(month.getFullYear(), month.getMonth() + +x.dataset.month, 1, 12);
     else if ((x = e.target.closest('[data-shape]')) && x.tagName === 'BUTTON') S.view = x.dataset.shape;

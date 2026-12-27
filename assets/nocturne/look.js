@@ -145,7 +145,7 @@
   var cats = CATS.filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
   var pickWord = function (on) { return on ? 'Chosen' : D.inspo ? 'Use as Inspiration' : edition === 'split' ? 'Choose' : 'Choose This Cake'; };
   function card(l, i) {
-    return '<li class="nb-card" data-cat="' + l.cat + '">' + (edition === 'ledger' ? '<span class="nb-num">' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<div class="nb-cap"><p class="nb-label">' + esc(CATS.filter(function (c) { return c[0] === l.cat; })[0][1]) + '</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + (accepting ? '<button type="button" class="nb-btn nb-ink nb-pick" data-nb-look="' + i + '" aria-pressed="false" aria-label="Choose This Cake: ' + esc(l.title) + '">' + pickWord(false) + '</button>' : '') + '</div></li>';
+    return '<li class="nb-card" data-cat="' + l.cat + '">' + (edition === 'ledger' ? '<span class="nb-num">' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<div class="nb-cap"><p class="nb-label">' + esc(CATS.filter(function (c) { return c[0] === l.cat; })[0][1]) + '</p><h3>' + esc(l.title) + '</h3>' + '</div></li>';
   }
   var gallery = looks.length ? '<section class="nb-sec nb-gallery" id="nb-gallery">' + head('The Gallery', 'Cakes by Candlelight') + '<div class="nb-filters" role="group" aria-label="Filter cakes"><button type="button" data-nb-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" data-nb-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div><ul class="nb-cards">' + looks.map(card).join('') + '</ul>' + (edition === 'spotlight' ? '<div class="nb-dots" aria-hidden="true"></div>' : '') + (looks[0].sample ? '<p class="nb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
   var kinds = ['cake', 'filling'].filter(function (k) { return flav.some(function (g) { return kindOf(g) === k; }); });
@@ -251,7 +251,7 @@
     var box = $('.nb-chosen');
     if (box) {
       var l = lookNamed();
-      box.innerHTML = l ? photo(l) + '<div><p class="nb-label">Your Cake</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + '<button type="button" class="nb-change" data-nb-go="gallery">Change Cake</button></div>' : '<button type="button" class="nb-btn nb-ink nb-choose" data-nb-go="gallery">Choose a Cake</button>';
+      box.innerHTML = l ? photo(l) + '<div><p class="nb-label">Your Cake</p><h3>' + esc(l.title) + '</h3>' + (l.serv ? '<p class="nb-serv">' + esc(l.serv) + '</p>' : '') + '<button type="button" class="nb-change" data-nb-go="gallery">Change Cake</button><button type="button" class="nb-change" data-nb-drop>Remove This Idea</button></div>' : '<button type="button" class="nb-btn nb-ink nb-choose" data-nb-go="gallery">Choose a Cake</button>';
     }
     var tn = $('.nb-tier-note'); if (tn) { tn.hidden = !state.servings; tn.textContent = sizeNote(); }
     save(); frame(); dots();
@@ -284,10 +284,12 @@
     else if ((x = e.target.closest('[data-nb-size]'))) { state.servings = +x.dataset.nbSize === state.servings ? 0 : +x.dataset.nbSize; state.tap = Date.now(); }
     else if ((x = e.target.closest('[data-nb-day]'))) state.date = x.dataset.nbDay === state.date ? '' : x.dataset.nbDay;
     else if (e.target.closest('[data-nb-open]')) state.open = true;
+    else if (e.target.closest('[data-nb-drop]')) state.look = '';
     else return;
     paint();
   });
 
+  document.addEventListener('nb-use', function (e) { state.look = e.detail.title; paint(); goTo('request'); });
   paint();
   if (paged) showView();
   var got = function (form) { sizeForm = form; all('.nb-size-note,.nb-tier-note').forEach(function (e) { e.textContent = sizeNote(); }); };

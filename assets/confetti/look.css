@@ -679,3 +679,9 @@ radial-gradient(rgba(24,24,27,.16) 1.75px,transparent 1.75px);
 background-size:340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,340px 440px,24px 24px}
 /* the cake strip runs to both screen edges on phones, so the next card peeks off the screen instead of being cut in the margin */
 @media (max-width:767px){body.cp-body #cp-show{margin-left:-1rem;margin-right:-1rem;padding-left:1rem;padding-right:1rem;scroll-padding-inline:1rem}}
+
+/* Tap targets at least 44px (Dec 27) */
+.cp-body header a, .cp-body #mobileMenuToggle, .cp-body .cp-btn-ribbon-sm, .cp-body .cp-filter-tab, .cp-body #paletteSwitcher { min-height: 44px; }
+.cp-body #mobileMenuToggle { min-width: 44px; }
+.cp-body .cp-foot-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.cp-body .cp-foot-fine a { display: inline-block; padding: 13px 0; }

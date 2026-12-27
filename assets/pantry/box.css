@@ -1,0 +1,19 @@
+/* Bigger cake view for one design (pantry), built by tools/lightbox/build.py. */
+.wp-box-lock{overflow:hidden}
+.wp-box{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;background:#FAF7F2;color:#2B211C;font-family:'Source Sans 3',system-ui,sans-serif}
+.wp-box *{box-sizing:border-box}
+.wp-box-in{display:flex;flex-direction:column;width:100%;max-width:640px;min-height:0;overflow:auto;padding:max(8px,env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));text-align:center}
+.wp-box-top{display:flex;align-items:center;justify-content:space-between;flex:none}
+.wp-box .wp-box-count{margin:0;font-size:15px;line-height:1.4}
+.wp-box .wp-box-close{width:46px;height:46px;min-height:46px;padding:0;border:1px solid #DDD0BE;border-radius:99px;background:none;color:inherit;font:400 26px/1 system-ui,sans-serif;cursor:pointer}
+.wp-box-stage{flex:1 1 0;min-height:200px;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+.wp-box .wp-box-img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain}
+.wp-box .wp-box-sample{flex:none;margin:0;padding:4px 0;border-bottom:1px solid #DDD0BE;font-size:13px;line-height:1.4}
+.wp-box .wp-box-title{flex:none;margin:10px 0 0;font-family:'Young Serif',serif;font-size:22px;line-height:1.25;font-weight:600;color:inherit;overflow-wrap:break-word}
+.wp-box .wp-box-cat{flex:none;margin:2px 0 10px;font-size:15px;line-height:1.4}
+.wp-box .wp-box-use{flex:none;width:100%;min-height:46px;padding:8px 14px;border:0;border-radius:99px;background:#8F432E;color:#fff;font:700 17px/1.3 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+.wp-box-turn{flex:none;display:flex;gap:8px;margin-top:8px}
+.wp-box .wp-box-turn button{flex:1;min-height:46px;padding:6px 10px;border:1px solid #DDD0BE;border-radius:99px;background:none;color:inherit;font:600 16px/1.3 'Source Sans 3',system-ui,sans-serif;cursor:pointer}
+.wp-box button:focus-visible,:is(.ed [data-cake]):focus-visible{outline:2px solid #8F432E;outline-offset:2px}
+.ed [data-cake]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wp-capbar{display:block;margin:0;padding:3px 0;font:400 13px/1.4 system-ui,sans-serif;font-style:normal;text-align:center;opacity:.85}.ed .ed-noidea{display:block;min-height:44px;margin:4px auto;border:0;background:none;color:var(--deep);font:600 16px/1.3 inherit;text-decoration:underline}.ed .ed-noidea[hidden]{display:none}.ed .eda-cakes{grid-template-columns:repeat(2,minmax(0,1fr))}.ed .eda-cakes button{display:flex;flex-direction:column;align-items:stretch;height:100%;padding:6px 6px 10px}.ed .eda-cakes .ed-pic{width:auto;height:auto;aspect-ratio:1;margin-bottom:6px}

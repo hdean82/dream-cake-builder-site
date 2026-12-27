@@ -206,8 +206,8 @@
     (D.social || []).forEach(function (x) { l.push('<a class="sb-foot-link" href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'); });
     if (D.email) l.push('<a class="sb-foot-link" href="mailto:' + esc(D.email) + '">Email Us</a>');
     var facts = [D.place || D.area, hours ? 'Pickup ' + hours : '', D.delivery ? 'Delivery Quoted Separately' : ''].filter(Boolean);
-    return '<footer class="sb-foot"><p class="sb-foot-name">' + esc(name) + '</p>' + (facts.length ? '<p class="sb-foot-facts">' + facts.map(esc).join(' · ') + '</p>' : '') + (l.length ? '<p class="sb-foot-links">' + l.join('') + '</p>' : '') +
-      '<p class="sb-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' + (D.brand ? '<p class="sb-fine"><a class="sb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
+    return '<footer class="sb-foot"><p class="sb-foot-name">' + esc(name) + '</p>' + (facts.length ? '<p class="sb-foot-facts">' + facts.map(function (f) { return '<span class="sb-foot-fact">' + esc(f) + '</span>'; }).join('') + '</p>' : '') + (l.length ? '<p class="sb-foot-links">' + l.join('') + '</p>' : '') +
+      '<p class="sb-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + '</p>' + (D.persona ? '<p class="sb-fine">Design preview. ' + esc(name) + ' is a sample bakery.</p>' : '') + (D.brand ? '<p class="sb-fine"><a class="sb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
   };
   var ann = D.ann ? '<p class="sb-ann">' + esc(D.ann) + '</p>' : '';
   var ribbon = '<div class="sb-ribbon" aria-hidden="true"></div>';

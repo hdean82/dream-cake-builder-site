@@ -397,3 +397,7 @@ html.bg-locked{overflow:hidden}
 .bg-body .bg-row.bg-empty{text-decoration:underline;text-underline-offset:4px}
 .bg-booking dl div{min-height:40px}
 #bg-flavors h3,.bg-avail,#bg-portfolio,#bg-questions{scroll-margin-top:90px}
+
+/* Tap targets at least 44px (Dec 27) */
+.bg-body .bg-top .bg-word { display: inline-flex; align-items: center; min-height: 44px; }
+.bg-body .bg-fine a { display: inline-block; padding: 13px 0; }
