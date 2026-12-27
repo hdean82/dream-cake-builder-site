@@ -12,5 +12,5 @@ window.DCBNocturne=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=3'});
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/nocturne/look.js?v=4'});
+ await add('script',{src:'/assets/nocturne/look.js?v=5'});
 };

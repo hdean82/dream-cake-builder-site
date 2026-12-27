@@ -419,7 +419,10 @@ let LINKG='';const guests=/^\d{1,4}$/.test(params.get('guests')||'')&&+params.ge
 // &occasion=birthday|wedding|because (from a website's occasion buttons): picks that Occasion only when the bakery's own list has it.
 let LINKO='';const OCCQ={birthday:/birthday/i,wedding:/^wedding/i,because:/just.?because/i}[params.get('occasion')]||null;
 function linkOccasion(){const el=$('f-event'),k=params.get('occasion');if(!OCCQ||!el||LINKO===k)return;const o=[...el.options].find(o=>o.value&&OCCQ.test(o.text.trim()));if(!o)return;el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));LINKO=k;draftSave()}
-function linkGuests(){const el=$('f-serv');if(!guests||!el||LINKG===guests)return;if(!el.value||el.value===LINKG){el.value=guests;servHelp()}LINKG=guests;draftSave()}
+function linkGuests(){const el=$('f-serv');if(!guests||!el)return;
+ /* Nocturne: a new tap on a size button replaces a number saved from earlier. */
+ const nbt=document.documentElement.classList.contains('nb-look')?params.get('gt'):'';if(nbt){let seen='';try{seen=localStorage.getItem('dcb-nb-size-tap')||''}catch{}if(seen!==nbt){try{localStorage.setItem('dcb-nb-size-tap',nbt)}catch{}el.value=guests;LINKG=guests;servHelp();draftSave();return}}
+ if(LINKG===guests)return;if(!el.value||el.value===LINKG){el.value=guests;servHelp()}LINKG=guests;draftSave()}
 // The bakery's own texting (Texting First): shown only while the bakery has a number. Never checked for them, not even from a saved draft.
 function txWords(){return window.DCBTexts?DCBTexts.consent(info.business):''}
 function txBox(){return info.texts&&txWords()?`<div class="field txtbox"><label for="f-txt"><input type="checkbox" id="f-txt"><b>Text Me About My Order</b></label><div class="fine" id="f-txtw">${esc(txWords())} <a href="https://www.dreamcakebuilder.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://www.dreamcakebuilder.com/privacy#text-messages" target="_blank" rel="noopener">Privacy</a></div></div>`:''}

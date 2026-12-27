@@ -58,7 +58,7 @@
   var SIZES = [24, 36, 50, 75];
   var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || name;
   var KEY = 'nbSelection:' + shop;
-  var state = { look: '', cake: '', filling: '', servings: 0, date: '', cat: '', open: false };
+  var state = { look: '', cake: '', filling: '', servings: 0, tap: 0, date: '', cat: '', open: false };
   try { var kept = JSON.parse(sessionStorage.getItem(KEY)) || {}; Object.keys(state).forEach(function (k) { if (typeof kept[k] === typeof state[k]) state[k] = kept[k]; }); } catch (e) {}
   var save = function () { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
@@ -215,7 +215,7 @@
     var taste = state.cake ? state.cake + ' cake' + (state.filling ? ' with ' + state.filling + ' filling' : '') : state.filling ? 'a cake with ' + state.filling + ' filling' : '';
     if (taste) want = !want ? taste : state.cake ? want + ', in ' + taste : want + ', with ' + state.filling + ' filling';
     if (want) u.searchParams.set('slice', want.slice(0, 400));
-    if (state.servings) u.searchParams.set('guests', String(state.servings));
+    if (state.servings) { u.searchParams.set('guests', String(state.servings)); if (state.tap) u.searchParams.set('gt', String(state.tap)); }
     if (state.date) u.searchParams.set('date', state.date);
     return u.href;
   }
@@ -281,7 +281,7 @@
     if ((x = e.target.closest('[data-nb-cat]'))) { state.cat = x.dataset.nbCat; if (track) track.scrollLeft = 0; }
     else if ((x = e.target.closest('[data-nb-look]'))) { var t = looks[+x.dataset.nbLook].title; state.look = state.look === t ? '' : t; }
     else if ((x = e.target.closest('[data-nb-flav]'))) { var k = x.dataset.nbFlav; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; }
-    else if ((x = e.target.closest('[data-nb-size]'))) state.servings = +x.dataset.nbSize === state.servings ? 0 : +x.dataset.nbSize;
+    else if ((x = e.target.closest('[data-nb-size]'))) { state.servings = +x.dataset.nbSize === state.servings ? 0 : +x.dataset.nbSize; state.tap = Date.now(); }
     else if ((x = e.target.closest('[data-nb-day]'))) state.date = x.dataset.nbDay === state.date ? '' : x.dataset.nbDay;
     else if (e.target.closest('[data-nb-open]')) state.open = true;
     else return;
