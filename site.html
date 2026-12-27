@@ -1038,7 +1038,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Blush & Buttercream (Template 7), Pro: the server only sends design 'blushbuttercream' to a Pro shop. The Test Client can also preview it by ?look=blushbuttercream&bv=showcase|gallery|pages.
   const bbTry=mine&&QP.get('look')==='blushbuttercream';
   if(plain&&(bbTry||C.design==='blushbuttercream'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-blushbuttercream.js?v=3')&&window.DCBBlushButtercream){hit();
+   if(await load('script','/assets/tpl-blushbuttercream.js?v=4')&&window.DCBBlushButtercream){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=bbTry&&QP.get('stock')==='1';
     await window.DCBBlushButtercream(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=blushbuttercream'+(stock?'&stock=1':''),stock,edition:C.bvEdition||'',slug,cats:lib&&!(bbTry&&stock)?cats.map(c=>({name:c.name,n:c.n})):[],gcats:Array.isArray(C.gcats)?C.gcats:[],preview:bbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.

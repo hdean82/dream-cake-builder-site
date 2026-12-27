@@ -142,7 +142,7 @@
     '<p class="bb-sr">' + words.join(', ') + '</p><div class="bb-run" aria-hidden="true"><div>' + run + run + '</div><div>' + run + run + '</div></div></div>';
 
   function card(l) { return '<li class="bb-card' + (l.blur ? ' bb-veil' : '') + '" tabindex="0" role="button" aria-haspopup="dialog">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3>' + (l.cat ? '<p class="bb-cat">' + esc(l.cat) + '</p>' : '') + '</li>'; }
-  var filterBar = pills.length > 1 ? '<div class="bb-filters" role="group" aria-label="Show">' + [''].concat(pills).map(function (c) { return '<button type="button" data-bb-filter="' + esc(c) + '" aria-pressed="' + (c === '') + '">' + esc(c || 'All') + '</button>'; }).join('') + '</div>' : '';
+  var filterBar = pills.length > 1 ? '<div class="bb-drop"><button type="button" class="bb-drop-btn" data-bb-dd aria-expanded="false" aria-controls="bb-drop-list"><span>All Cakes</span><i aria-hidden="true">▾</i></button><ul id="bb-drop-list" hidden>' + [''].concat(pills).map(function (c) { return '<li><button type="button" data-bb-filter="' + esc(c) + '" aria-pressed="' + (c === '') + '">' + esc(c || 'All Cakes') + '</button></li>'; }).join('') + '</ul></div>' : '';
   var portfolio = has.portfolio ? '<section class="bb-sec" id="bb-portfolio">' + head('From the studio', 'Our Cakes', 'Tap a photo to see it bigger.') + filterBar + '<ul class="bb-cards" aria-live="polite">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="bb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
 
   var flavors = has.flavors ? '<div class="bb-band bb-dots"><section class="bb-sec" id="bb-flavors">' + head('Pick your favorite', 'Signature Flavors', accepting ? 'Tap a card to add it to your request.' : '') +
@@ -306,7 +306,13 @@
           });
       }).catch(function () { return null; });
   }
+  function drop(open, refocus) {
+    var b = $('[data-bb-dd]'); if (!b || (b.getAttribute('aria-expanded') === 'true') === open) return;
+    b.setAttribute('aria-expanded', String(open)); $('#bb-drop-list').hidden = !open;
+    if (!open && refocus) b.focus();
+  }
   function filter(cat) {
+    var label = $('[data-bb-dd] span'); if (label) label.textContent = cat || 'All Cakes';
     filt = cat; var turnNo = ++asked;
     all('[data-bb-filter]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.bbFilter === cat)); });
     var here = fetched[cat] || (cat ? looks.filter(function (l) { return l.cat === cat; }) : looks);
@@ -360,7 +366,9 @@
       return;
     }
     if ((x = e.target.closest('.bb-card'))) { open(x); return; }
-    if ((x = e.target.closest('[data-bb-filter]'))) { filter(x.dataset.bbFilter); return; }
+    if ((x = e.target.closest('[data-bb-dd]'))) { drop(x.getAttribute('aria-expanded') !== 'true'); return; }
+    if ((x = e.target.closest('[data-bb-filter]'))) { filter(x.dataset.bbFilter); drop(false, true); return; }
+    drop(false);
     if (e.target.closest('.bb-burger')) { menu(true); return; }
     if (e.target.closest('.bb-x') || e.target === shade) { menu(false, true); return; }
     if ((x = e.target.closest('[data-bb-go]'))) {
@@ -389,7 +397,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (!box) {
-      if (e.key === 'Escape') menu(false, true);
+      if (e.key === 'Escape') { drop(false, true); menu(false, true); }
       else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.bb-card')) { e.preventDefault(); open(e.target); }
       return;
     }
