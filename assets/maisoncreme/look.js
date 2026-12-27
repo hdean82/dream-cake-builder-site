@@ -90,7 +90,7 @@
 
   var cats = CATS.filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
   function card(l, i) {
-    return '<li class="mc-card" data-cat="' + l.cat + '">' + (edition === 'archive' ? '<span class="mc-tab">Nº ' + String(i + 1).padStart(2, '0') + '</span>' : '') + photo(l, i > 1) + '<h3>' + esc(l.title) + '</h3><p class="mc-cat">' + CATS.filter(function (c) { return c[0] === l.cat; })[0][1] + '</p></li>';
+    return '<li class="mc-card" data-cat="' + l.cat + '">' + photo(l, i > 1) + '<h3>' + esc(l.title) + '</h3><p class="mc-cat">' + CATS.filter(function (c) { return c[0] === l.cat; })[0][1] + '</p></li>';
   }
   var gallery = looks.length ? '<section class="mc-sec mc-gallery" id="mc-gallery">' + head('1', 'Our Cakes', 'Tap a photo to see it bigger.') + (cats.length > 1 ? '<div class="mc-filters" role="group" aria-label="Filter cakes"><button type="button" data-mc-cat="">All</button>' + cats.map(function (c) { return '<button type="button" data-mc-cat="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' : '') + '<ul class="mc-cards">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="mc-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
 
