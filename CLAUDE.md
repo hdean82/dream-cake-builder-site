@@ -31,6 +31,7 @@ KEEP THIS FILE UNDER 40 KB. Every chat loads it, so every extra line costs usage
   - Replies are short: no full files pasted back, just brief explanations or short diffs.
   - Plan, then go; stop for the owner only on big or risky changes.
 - STUDIO IS SOLO (owner, Dec 22: "No other duet channels need to touch the studio. We need to work on this solo", and "Do that" to this plan): only the Dream Cake Studio channel edits studio-old.html, studio.html, the cake-from-photo function or any other Studio file. The daily Work Queue run and the 8:30 AM health check skip cards with lane 'studio' and every 'AI Draft Missed:' card, and never touch Studio files. The weekly test round may test the Studio but only writes studio-lane cards, never fixes. Any Studio problem anyone finds becomes a studio-lane card. Before every save or push: pull first and check no other chat is working on the same files (git log, the Handoff, cards in Working).
+- SCREENSHOTS (owner, Dec 27): when a project is finished, send her full-page screenshots, every layout and page.
 - Publish to GitHub yourself: hdean82/dream-cake-builder-site, main. Cloudflare Pages auto-deploys.
 - ALWAYS PUBLISH SO THE OWNER CAN SEE IT (owner, Dec 22: "You always have to publish or I can't see"): she reviews on the live site, not on a branch or in pictures. Finished, checked work goes to main without asking first; then tell her it is live.
   Push with: `git pull -q --rebase origin main && git -c push.negotiate=true push -q origin main`
