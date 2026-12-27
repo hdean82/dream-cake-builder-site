@@ -292,7 +292,7 @@ html.bg-locked{overflow:hidden}
 .bg-body.bg-comparing .bg-cmp{display:inline-block}
 .bg-body .bg-cmp[aria-pressed=true]{border-style:solid;background:var(--bg-bloom);border-color:var(--bg-bloom);color:#fff;font-weight:700}
 /* ---------- pairing tray and toast ---------- */
-.bg-tray{position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;margin-top:14px;padding:12px 0;background:var(--bg-paper);border-top:1px solid var(--bg-ink)}
+.bg-flavors>.bg-tray,.bg-tray{display:flex;position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;max-width:none;margin-top:14px;padding:12px 0;background:var(--bg-paper);border-top:1px solid var(--bg-ink)}
 .bg-tray p{margin:0;display:flex;flex-direction:column}
 .bg-tray span{font-size:15px;color:var(--bg-bloom)}
 .bg-tray b{font:400 20px/1.3 var(--bg-head),Georgia,serif}
@@ -326,4 +326,4 @@ html.bg-locked{overflow:hidden}
 .bg-body .bg-compare .bg-btn{margin-top:auto;min-height:48px;padding:8px 6px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.bg-cake-sheet.bg-in,.bg-compare.bg-in,.bg-toast.bg-in{transition:none}}
 @media(min-width:900px){.bg-toast{bottom:28px}}
-@media(max-width:899px){.bg-menu .bg-strip{top:56px}.bg-tray{bottom:calc(61px + env(safe-area-inset-bottom))}.bg-body .bg-tray .bg-btn{width:100%}}
+@media(max-width:899px){.bg-menu .bg-strip{top:56px}.bg-flavors>.bg-tray{bottom:calc(61px + env(safe-area-inset-bottom))}.bg-body .bg-tray .bg-btn{width:100%}}
