@@ -48,7 +48,7 @@ new="""  ['#nxPanel','Pick a Starting Point','Start with the blank cake, a finis
   ['#nxFoot','Four Tabs, Any Order','Tiers, Frosting and Effects, Piping, Decorations and Writing. Tap one to open its tools. Close them with the X to see just the cake.',()=>window.__nxGo(1)],
   ['#view|main','Tap the Cake','Tap a tier, a border or a decoration and its tool opens. Drag to turn the cake, pinch or scroll to zoom. Drag a picked piece to move it.',()=>window.__nxGo(3)],
   ['#nxMenuBtn','Everything Else','Save, Cake Box, photos, views, layers and help are in this menu. Type what you need to find any tool.'],
-  ['#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the proof. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
+  ['#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the preview. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
 """
 s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:]
 sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
