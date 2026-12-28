@@ -47,7 +47,7 @@
   var SIZES = [24, 36, 50, 75];
   /* Cake sizes must read the same here as on the order form: same chart, same rule and the baker's own size list.
      SVC and fits() copy SVC and szPlans in request.html; change both together. */
-  var SVC={r:{p:{4:8,5:6,6:12,7:12,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},w:{4:8,5:10,6:12,7:16,8:24,9:32,10:38,11:42,12:56,13:64,14:78,16:100,18:127}},s:{p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108},w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162}}};
+  var SVC={r:{p:{4:6,5:8,6:12,7:14,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},w:{4:8,5:10,6:12,7:16,8:24,9:32,10:38,11:42,12:56,13:64,14:78,16:100,18:127}},s:{p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108},w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162}}};
   var sizeForm = null;
   function fits(g, k) {
     var all_ = (Array.isArray(sizeForm.sizes) && sizeForm.sizes.length ? sizeForm.sizes : ['6"', '8"', '9"', '10"', '12"', '14"']).map(function (t) {
@@ -89,6 +89,9 @@
     return out;
   }
   var days = openDays(9);
+  /* Later dates (Dec 28): any open day, months ahead. */
+  var rule = DCBDayCal({ prefix: 'bg', el: document.createElement('div'), lead: lead, closed: D.closed, onPick: function () {} });
+  var dayOk = function (v) { return days.indexOf(v) > -1 || rule.ok(v); };
   var season = function () { var m = +(days[0] || iso(day(lead))).slice(5, 7); return m < 3 || m === 12 ? 'Winter' : m < 6 ? 'Spring' : m < 9 ? 'Summer' : 'Autumn'; };
   var hours = String(D.hours || '').replace(/^pickup\s+/i, '');
   var times = (function () { var t = /(\d{1,2}(?::\d\d)?\s*[AP]M)\s*(?:to|-|–)\s*(\d{1,2}(?::\d\d)?\s*[AP]M)/i.exec(hours); return t ? t[1] + ' to ' + t[2] : ''; })();
@@ -99,7 +102,7 @@
     if (!days.length) return '';
     var when = [pickupLine(), times].filter(Boolean).join(' · ');
     return '<section class="bg-avail" aria-label="Pickup Days"><div class="bg-avail-head"><h2>' + season() + ' Pickup Days</h2><p>' + (when ? '<span>' + esc(when) + '</span> ' : '') + '<span>' + lead + '-Day Lead Time</span></p></div><div class="bg-days">' +
-      days.map(function (v) { return '<button type="button" class="bg-day" data-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + (isFull(v) ? ', booked, ask for the waitlist' : ', open') + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + ' · ' + (isFull(v) ? 'Waitlist' : 'Open') + '</span></button>'; }).join('') + '</div></section>';
+      days.map(function (v) { return '<button type="button" class="bg-day" data-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + (isFull(v) ? ', booked, ask for the waitlist' : ', open') + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + ' · ' + (isFull(v) ? 'Waitlist' : 'Open') + '</span></button>'; }).join('') + '</div>' + (rule.tip ? '<p class="bg-cal-tip">' + rule.tip + '</p>' : '') + '<button type="button" class="bg-later" data-later aria-expanded="false">Pick a Later Date</button><div class="bg-calhost" hidden></div></section>';
   }
 
   /* ---------- Shared parts ---------- */
@@ -256,6 +259,7 @@
   function paint() {
     var l = looks[state.look];
     all('.bg-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === state.date)); });
+    all('[data-later]').forEach(function (b) { b.textContent = state.date && days.indexOf(state.date) < 0 ? 'Date: ' + say(state.date) + ' (Change)' : 'Pick a Later Date'; });
     sizeNow = state.servings || (l && l.guests) || 0;
     all('.bg-serv').forEach(function (r) { r.hidden = !!l && !sizeable(l); all('[data-serv]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.serv === sizeNow)); }); });
     all('.bg-serv + .bg-tier').forEach(function (t) { t.textContent = sizeNow && !(l && !sizeable(l)) ? sizeNote(sizeNow) : l && l.serv ? l.serv : ''; });
@@ -300,7 +304,7 @@
     }
     var known = function (x) { return (D.flav || []).some(function (f) { return (f.items || []).indexOf(x) > -1; }) ? x : ''; };
     state.look = -1; looks.forEach(function (l, i) { if (v[0] && state.look < 0 && slug(l.title) === v[0]) state.look = i; });
-    state.date = days.indexOf(v[1]) > -1 ? v[1] : '';
+    state.date = v[1] && dayOk(v[1]) ? v[1] : '';
     state.cake = known(v[2]); state.filling = known(v[3]);
     state.faq = (D.faq || []).some(function (x) { return x.q === v[4]; }) ? v[4] : '';
     state.servings = SIZES.indexOf(+v[5]) > -1 ? +v[5] : 0;
@@ -401,6 +405,12 @@
     if ((x = e.target.closest('[data-serv]'))) { var n = +x.dataset.serv; state.servings = (state.servings || (looks[state.look] || {}).guests) === n ? 0 : n; paint(); if (suite) show(current); return; }
     if (e.target.closest('[data-noidea]')) { state.look = -1; paint(); if (suite) show(current); return; }
     if ((x = e.target.closest('[data-fold]'))) { var off = document.body.classList.toggle('bg-folded'); x.textContent = off ? 'Show Panel' : 'Hide Panel'; x.setAttribute('aria-expanded', String(!off)); return; }
+    if ((x = e.target.closest('[data-later]'))) {
+      var host = x.nextElementSibling; host.hidden = !host.hidden; x.setAttribute('aria-expanded', String(!host.hidden));
+      if (!host.cal) { var box = document.createElement('div'); host.appendChild(box); host.cal = DCBDayCal({ prefix: 'bg', el: box, lead: lead, closed: D.closed, full: D.full, noTip: true, onPick: function (v) { state.date = v; paint(); if (suite) show(current); } }); }
+      if (!host.hidden) host.cal.set(state.date);
+      return;
+    }
     if ((x = e.target.closest('[data-day]'))) { state.date = state.date === x.dataset.day ? '' : x.dataset.day; paint(); if (suite) show(current); return; }
     if ((x = e.target.closest('a[data-go]'))) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(x.dataset.go, true, true); return; }
     if ((x = e.target.closest('button[data-cat]'))) { filter(x.dataset.cat); return; }

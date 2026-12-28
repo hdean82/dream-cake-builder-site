@@ -100,7 +100,10 @@
     $('#cp-notice').textContent = lead + ' Days\u2019 Notice';
     $('#cp-ahead').textContent = 'Please ask at least ' + lead + ' days ahead.';
     $('#dateError').textContent = 'Please choose a date at least ' + lead + ' days from today.';
-    $('#eventDate').min = minIso;
+    /* Our own calendar in place of the phone's: closed days can't be picked, and a date never gets wiped. */
+    var dateBox = $('#eventDate'), host = document.createElement('div');
+    dateBox.type = 'hidden'; dateBox.insertAdjacentElement('afterend', host); $('#dateError').hidden = true;
+    DCBDayCal({ prefix: 'cp', el: host, lead: lead, closed: D.closed, full: D.full, onPick: function (v) { state.date = v; dateBox.value = v; render(); } });
     if (!D.delivery) { $('#cp-dtitle').textContent = 'Pickup'; $('#cp-dsub').textContent = 'Details come with your order.'; all('.cp-dlv').forEach(function (e) { e.remove(); }); }
 
     all('#tierGroup .cp-tier-swatch').forEach(function (c) { var sv = serves(c.dataset.tier), p = c.querySelectorAll('p')[1]; if (sv) p.textContent = sv; else p.remove(); });

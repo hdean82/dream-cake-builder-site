@@ -1,0 +1,14 @@
+/* Date picker for this design only (every rule starts with .sa-). */
+.sa-cal{margin-top:8px;padding:10px;border:1px solid var(--sa-line-strong);border-radius:var(--sa-radius-sm);background:var(--sa-bg);color:var(--sa-ink);text-align:center}
+.sa-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
+.sa-cal .sa-cal-head button{width:44px;height:44px;padding:0;border:1px solid var(--sa-line-strong);border-radius:var(--sa-radius-sm);background:var(--sa-bg);color:var(--sa-ink);font-size:22px;line-height:1;cursor:pointer}
+.sa-cal .sa-cal-head button:disabled{opacity:.3;cursor:default}
+.sa-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.sa-cal-grid i{font-style:normal;font-size:15px;opacity:.7}
+.sa-cal .sa-cal-day{min-width:0;min-height:40px;padding:0;border:1px solid var(--sa-line-strong);border-radius:var(--sa-radius-sm);background:var(--sa-bg);color:var(--sa-ink);font:inherit;font-size:16px;cursor:pointer}
+.sa-cal .sa-cal-off{border-color:transparent;opacity:.3;text-decoration:line-through;cursor:default}
+.sa-cal .sa-cal-soon{border-style:dashed;opacity:.5}
+.sa-cal .sa-cal-full{border-style:dotted;border-width:2px}
+.sa-cal .sa-cal-day[aria-pressed=true]{background:var(--sa-accent);border-color:var(--sa-accent);color:#fff;opacity:1}
+.sa-cal-msg,.sa-cal-picked,.sa-cal-tip{margin:10px 2px 0;font-size:15px;line-height:1.45}
+.sa-cal-msg{font-weight:700}

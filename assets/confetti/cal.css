@@ -1,0 +1,14 @@
+/* Date picker for this design only (every rule starts with .cp-). */
+.cp-cal{margin-top:8px;padding:10px;border:1px solid rgba(0,0,0,.16);border-radius:14px;background:#fff;color:var(--cp-ink);text-align:center}
+.cp-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
+.cp-cal .cp-cal-head button{width:44px;height:44px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:14px;background:#fff;color:var(--cp-ink);font-size:22px;line-height:1;cursor:pointer}
+.cp-cal .cp-cal-head button:disabled{opacity:.3;cursor:default}
+.cp-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.cp-cal-grid i{font-style:normal;font-size:15px;opacity:.7}
+.cp-cal .cp-cal-day{min-width:0;min-height:40px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:14px;background:#fff;color:var(--cp-ink);font:inherit;font-size:16px;cursor:pointer}
+.cp-cal .cp-cal-off{border-color:transparent;opacity:.3;text-decoration:line-through;cursor:default}
+.cp-cal .cp-cal-soon{border-style:dashed;opacity:.5}
+.cp-cal .cp-cal-full{border-style:dotted;border-width:2px}
+.cp-cal .cp-cal-day[aria-pressed=true]{background:var(--cp-primary-deep);border-color:var(--cp-primary-deep);color:#fff;opacity:1}
+.cp-cal-msg,.cp-cal-picked,.cp-cal-tip{margin:10px 2px 0;font-size:15px;line-height:1.45}
+.cp-cal-msg{font-weight:700}

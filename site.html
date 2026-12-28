@@ -885,10 +885,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  // Open Dates, How Much Cake, announcement and social links (Orders > Your Website).
  const today=new Date(),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),todayS=ymd(today);
  const fullDates=new Set((F&&F.full_dates)||[]),minD=(()=>{const d=new Date();d.setDate(d.getDate()+(+form.minDays||0));return ymd(d)})(),slots=form.slots&&Array.isArray(form.slots.days)?form.slots.days:null;
- // A weekday is closed only when the order form would refuse it for every way the artist offers (card b2b6e585). The form (request.html pkDays) blocks a day
- // only when Pickup is picked and that day has no pickup times; Delivery, or no Pickup/Delivery question at all, takes any day. Closed comes before booked, as on the form.
- const hoWays=form.f&&form.f.handoff&&form.f.handoff.on?['Pickup','Delivery']:[''],slotHas=x=>{if(!x)return false;const st=Math.max(15,+form.slots.step||60),toM=v=>{const[h,m]=String(v||'').split(':').map(Number);return h*60+(m||0)};return toM(x.from)+st<=toM(x.to)+0.1};
- const dayClosed=ds=>!!slots&&hoWays.every(w=>w==='Pickup'&&!slotHas(slots[new Date(ds+'T12:00').getDay()]));
+ // Pickup and Delivery both follow the days that have hours (owner, Dec 28), the same as request.html pkDays. Closed comes before booked, as on the form.
+ const slotHas=x=>{if(!x)return false;const st=Math.max(15,+form.slots.step||60),toM=v=>{const[h,m]=String(v||'').split(':').map(Number);return h*60+(m||0)};return toM(x.from)+st<=toM(x.to)+0.1};
+ const dayClosed=ds=>!!slots&&slots.some(slotHas)&&!slotHas(slots[new Date(ds+'T12:00').getDay()]);
  const dayState=ds=>ds<minD?'soon':dayClosed(ds)?'closed':fullDates.has(ds)?'full':'open';
  const serv=!hide('servings')&&Array.isArray(C.serv)?C.serv.filter(x=>x&&x.n&&+x.s>0).map(x=>FP?x:{...x,p:0}):[];
  const ann=C.ann&&C.ann.t&&(!C.ann.until||C.ann.until>=todayS)?C.ann:null;
@@ -1015,8 +1014,8 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(plain&&(mine&&QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-confetti.js?v=13')&&window.DCBConfetti){hit();
-    await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',stock:QP.get('stock')==='1',picker:mine&&QP.get('look')==='confetti',palette:C.cfColor||'',gcats:Array.isArray(C.gcats)?C.gcats:[],aboutImg})));return}}
+   if(await load('script','/assets/tpl-confetti.js?v=14')&&window.DCBConfetti){hit();
+    await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:QP.get('stock')==='1',picker:mine&&QP.get('look')==='confetti',palette:C.cfColor||'',gcats:Array.isArray(C.gcats)?C.gcats:[],aboutImg})));return}}
   // Warm Pantry (Template 3), open to Pro since Dec 26: the server only sends design 'pantry' to a Pro shop. The Test Client can also preview it by ?look=pantry.
   const wpTry=mine&&QP.get('look')==='pantry';
   if(plain&&(wpTry||C.design==='pantry'&&!QP.get('look'))){
@@ -1026,19 +1025,19 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Botanical Garden (Template 4), open to Pro since Dec 26: the server only sends design 'botanical' to a Pro shop. The Test Client can also preview it by ?look=botanical.
   const bgTry=mine&&QP.get('look')==='botanical';
   if(plain&&(bgTry||C.design==='botanical'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-botanical.js?v=17')&&window.DCBBotanical){hit();
+   if(await load('script','/assets/tpl-botanical.js?v=18')&&window.DCBBotanical){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBBotanical(await staged('botanical',Object.assign(await inter(),{reqUrl:reqUrl+'&look=botanical',inspo:INSPO,stock:bgTry&&QP.get('stock')==='1',edition:C.bgEdition||'',preview:bgTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Nocturne Bakehouse (Template 5), open to Pro since Dec 26: the server only sends design 'nocturne' to a Pro shop. The Test Client can also preview it by ?look=nocturne.
   const nbTry=mine&&QP.get('look')==='nocturne';
   if(plain&&(nbTry||C.design==='nocturne'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-nocturne.js?v=10')&&window.DCBNocturne){hit();
+   if(await load('script','/assets/tpl-nocturne.js?v=11')&&window.DCBNocturne){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBNocturne(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{}}));return}}
   // Sugarbow Bakery (Template 6), Pro: the server only sends design 'sugarbow' to a Pro shop. The Test Client can also preview it by ?look=sugarbow&sv=home|menu|pages.
   const sbTry=mine&&QP.get('look')==='sugarbow';
   if(plain&&(sbTry||C.design==='sugarbow'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-sugarbow.js?v=9')&&window.DCBSugarbow){hit();
+   if(await load('script','/assets/tpl-sugarbow.js?v=10')&&window.DCBSugarbow){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=sbTry&&QP.get('stock')==='1';
     await window.DCBSugarbow(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=sugarbow'+(stock?'&stock=1':''),stock,edition:C.sbEdition||'',preview:sbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Blush & Buttercream (Template 7), Pro: the server only sends design 'blushbuttercream' to a Pro shop. The Test Client can also preview it by ?look=blushbuttercream&bv=showcase|gallery|pages.
@@ -1050,9 +1049,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){
-   if(await load('script','/assets/tpl-atelier.js?v=10')&&window.DCBAtelier){hit();
-    await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=13'),load('script','/assets/tpl-boutique.js?v=11'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
+   if(await load('script','/assets/tpl-atelier.js?v=12')&&window.DCBAtelier){hit();
+    await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
+  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=13'),load('script','/assets/tpl-boutique.js?v=12'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
    bqBuild=more=>window.DCBBoutique.build(Object.assign({inspo:INSPO,esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
  

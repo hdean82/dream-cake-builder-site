@@ -578,3 +578,7 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-body .sa-brand-kicker,.sa-body .sa-hero-badge,.sa-body .sa-hero-badge>span,.sa-body .sa-hero-stamp-title,.sa-body .sa-manifesto-num{font-size:15px}
 .sa-body .sa-brand-kicker{letter-spacing:.08em;line-height:1.2}
 }
+
+/* Nothing shows until the bakery's own words are in place, so no starter text ever flashes. */
+.sa-body.sa-loading>*{visibility:hidden}
+.sa-body.sa-loading::after{content:"Loading\2026";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:500 17px/1.4 system-ui,sans-serif;color:#6b6472}

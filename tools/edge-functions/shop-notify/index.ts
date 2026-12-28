@@ -283,10 +283,15 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? (o.payFull ? 0 : dep) : depNow, depDue: !isQ && depNow > 0, approved: tplId === "autoinv" || o.approval?.status === "approved", depPaid: t.paid > 0.004 && dep > 0.004 && left <= 0.004 && t.bal > 0.004, // autoinv goes out right after a yes, before the saved order says so
     biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
     payNote: plain(dc.payNote || ""), venmo: String(st.venmo || ""), cashapp: String(st.cashtag || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
-    notes: [Array.isArray(o.allergens) && o.allergens.length ? "ALLERGY & INTOLERANCE ALERT: " + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
+    notes: [Array.isArray(o.allergens) && o.allergens.length ? (allergySure(o) ? "ALLERGY & INTOLERANCE ALERT: " : "ALLERGY NOTE: ") + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
     terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
     photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]), ai: ai.length > 0,
   };
+}
+// Only allergies the baker confirmed say "Made Without" (the same rule as alSure in shop.html).
+function allergySure(o: any) {
+  const L: string[] = o.allergens || [];
+  return !(o.alAsk || []).some((a: string) => L.includes(a)) && !L.some((a) => /\b(contains?|has|have|with|may|traces?|please|ask|check|allerg\w*|if|only|not|but)\b/i.test(a)) && !(o.alAsk === undefined && String(o.prodNotes || "").includes("allergy alert came from the customer"));
 }
 // The artist's custom fields marked "On Quote & Invoice", as "Label: answer" lines.
 function cfText(o: any, st: any) {
@@ -550,7 +555,8 @@ async function confirmView(token: string) {
     inst: o.handoff === "Delivered" ? [String(o.dlvNote || "").trim(), String(o.dlvCode || "").trim() ? `Gate or door code: ${String(o.dlvCode).trim()}` : ""].filter(Boolean).join("\n").slice(0, 400) : "",
     status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,
     // Nothing the artist typed for herself is shown: only what this customer answered here before.
-    contact: { name: row.contact_name, phone: row.contact_phone, notes: row.notes }, change: row.change_note, answered: row.answered_at,
+    contact: row.contact_name ? { name: row.contact_name, phone: row.contact_phone, notes: row.notes } : o.dlvWho === "other" ? { name: String(o.dlvName || ""), phone: String(o.dlvPhone || ""), notes: row.notes } : { name: String(o.customer || ""), phone: String(o.phone || ""), notes: row.notes },
+    allergy: (o.allergens || []).length ? { sure: allergySure(o), list: o.allergens.map(String) } : null, change: row.change_note, answered: row.answered_at,
   };
 }
 async function confirmAnswer(p: any) {
@@ -566,13 +572,22 @@ async function confirmAnswer(p: any) {
   const now = new Date().toISOString();
   const u = await admin.from("shop_confirms").update({ status: ok ? "confirmed" : "change", shown, contact_name: name, contact_phone: phone, notes, change_note: ok ? "" : change, answers: row.answers + 1, answered_at: now }).eq("token", p.token).eq("answers", row.answers).select("token");
   if (u.error || !u.data?.length) return { error: "That didn't save. Please try again." };
-  // A yes waits quietly in Orders. Only a change is worth an email.
+  // A yes waits quietly in Orders (only a change is worth an email to the baker). The customer gets a copy of what they confirmed.
+  let copied = false;
+  if (ok && EMAIL.test(String(o.email || ""))) {
+    const biz = String(who.settings.biz || who.biz.name || "Your cake artist"), al = (o.allergens || []) as string[];
+    const lines = [["Order", "#" + o.no], ["Date", longDate(o.date) + (o.time ? " at " + t12(o.time) : "")], [o.handoff === "Delivered" ? "Delivery" : o.handoff === "Shipped" ? "Shipping" : "Pickup", String((await confirmView(p.token) as any)?.shown?.place || "")],
+      ["Day-of contact", name + " · " + phone], ...(al.length ? [[allergySure(o) ? "Allergy note: made without" : "Allergy note", al.join(", ")]] : []), ...(notes ? [["Your note", notes]] : [])].filter((x) => x[1]);
+    const subject = `Your details are confirmed for ${longDate(o.date)}`, call = who.settings.phone ? `Need a change? Call ${biz} at ${who.settings.phone}.` : `Need a change? Reply to this email.`;
+    copied = await send(o.email, subject, dcbMail({ pre: subject, title: "Your Details Are Confirmed", body: dcbLead(`Thank you! Here is your copy of what you confirmed with <b>${esc(biz)}</b>.`) + dcbLines(lines.map(([k, v]) => ({ main: `<b>${esc(k)}</b>`, sub: esc(v) }))) + dcbP(esc(call), "mut"), help: false, foot: `Sent for ${esc(biz)}.` }),
+      `Your details are confirmed with ${biz}.\n\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${call}`, `confirm-copy/${p.token}/${row.answers + 1}`, who.to).catch(() => false);
+  }
   if (!ok && who.to && who.settings.alerts !== false) {
     const subject = `${o.customer || "Your customer"} asked to change details on order #${o.no}`;
     await send(who.to, subject, shell(subject, dcbLead(`<b>${esc(o.customer || "Your customer")}</b> checked the details for ${esc(longDate(o.date))} and asked for a change:`) + dcbQuote(esc(change)), ["Open the Order", SITE + "/shop.html#today"]),
       `${subject}:\n\n"${change}"\n\nOpen Orders: ${SITE}/shop.html#today`, `confirm/${p.token}/${row.answers + 1}`).catch(() => false);
   }
-  return { ok: true, view: await confirmView(p.token) };
+  return { ok: true, copied, view: await confirmView(p.token) };
 }
 
 async function digest() {
@@ -680,6 +695,18 @@ Deno.serve(async (req) => {
       const inner = dcbLead(`<b>${esc(n.name)}</b> ${what} ${esc(label)}${n.total ? ` (${esc(n.total)})` : ""}.`) + (n.message ? dcbQuote(esc(n.message)) : "");
       await send(who.to, subject, shell(subject, inner, ["Open the Order", SITE + "/shop.html#orders"]),
         `${n.name} ${what} ${label}.${n.message ? `\n\n"${n.message}"` : ""}\n\nOpen Orders: ${SITE}/shop.html#orders`, `quote/${p.token}/${Date.now() / 60000 | 0}`);
+      return respond(200, { ok: true });
+    }
+    if (p?.kind === "paid-claim" && UUID.test(p.token || "")) {
+      const c = await admin.rpc("shop_claim_pay_notice", { p_token: p.token });
+      const n: any = c.data;
+      if (!n) return respond(200, { ok: true });
+      const who = await recipient(n.business_id);
+      if (!who?.to || who.settings.alerts === false) return respond(200, { ok: true });
+      const name = String(n.customer || "Your customer"), amount = money(n.amount / 100);
+      const subject = `${name} says they sent ${amount} by ${n.method}`;
+      await send(who.to, subject, shell(subject, dcbLead(`<b>${esc(name)}</b> tapped "I Sent My Payment" on order #${esc(n.no || "")}: <b>${esc(amount)}</b> by ${esc(n.method)}.`) + dcbP(`Please check your ${esc(n.method)}. Nothing is marked paid until you record the payment.`, "mut"), ["Open the Order", SITE + "/shop.html#orders"]),
+        `${subject} (order #${n.no || ""}). Please check your ${n.method}. Nothing is marked paid until you record the payment.\n\nOpen Orders: ${SITE}/shop.html#orders`, `paid-claim/${p.token}/${Date.now() / 60000 | 0}`);
       return respond(200, { ok: true });
     }
     if (p?.kind === "design" && UUID.test(p.token || "")) {

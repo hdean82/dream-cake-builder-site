@@ -28,7 +28,7 @@ export type Doc = {
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
   balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; depPaid?: boolean; biz?: string; contact?: string; payNote?: string; venmo?: string; cashapp?: string; footer?: string;
-  layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean; ink?: boolean; valid?: string;
+  layout?: string; notes?: string; terms?: { t: string; b: string }[]; photos?: string[]; ai?: boolean; alAsk?: boolean; ink?: boolean; valid?: string;
 };
 const num = (v: unknown) => (Number.isFinite(+(v as number)) ? +(v as number) : 0);
 // The artist's own looks for the cut-open cake: { c: { name: code }, f: { name: code } }. The drawing only knows its own color names, so a strange code is just skipped.
@@ -48,7 +48,7 @@ export function cleanDoc(d: any): Doc | null {
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), venmo: /^[A-Za-z0-9_-]{5,30}$/.test(d.venmo) ? d.venmo : "", cashapp: /^[A-Za-z0-9_-]{1,20}$/.test(d.cashapp) ? d.cashapp : "", footer: s(d.footer, 600),
     layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
-    photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [], ai: d.ai === true, ink: d.ink === true, valid: s(d.valid, 10),
+    photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [], ai: d.ai === true, alAsk: d.alAsk === true, ink: d.ink === true, valid: s(d.valid, 10),
   };
 }
 
@@ -176,8 +176,8 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   else if (doc.paid) sums.push([due.l, due.v, true]);
 
   // The allergy line comes inside the notes; it gets its own box on page one.
-  let notes = latin(doc.notes), allergy = "";
-  notes = notes.replace(/^ALLERGY & INTOLERANCE ALERT: *(.+)$/m, (_, a) => { allergy = a; return ""; }).trim();
+  let notes = latin(doc.notes), allergy = "", sure = !doc.alAsk;
+  notes = notes.replace(/^ALLERGY (& INTOLERANCE ALERT|NOTE): *(.+)$/m, (_, k, a) => { allergy = a; if (k === "NOTE" || /\b(contains?|has|have|with|may|traces?|please|ask|check|allerg\w*|if|only|not|but)\b/i.test(a)) sure = false; return ""; }).trim();
   // The box is the only place allergies are said: a note line like "Allergies: Peanuts, Egg" goes when it only repeats the box. A line that says anything more stays.
   if (allergy) {
     const words = (t: string) => t.toLowerCase().split(/[^a-z]+/).filter((w) => w && w !== "and").map((w) => w.replace(/s$/, "")), told = new Set(words(allergy));
@@ -191,7 +191,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
     const cx = x0 + 22, cy = y + h / 2;
     pen.path(`M${n2(cx)} ${n2(cy - 11)}L${n2(cx + 12)} ${n2(cy + 9)}H${n2(cx - 12)}Z`, { fill: RED, stroke: RED, w: 2 });
     pen.path(`M${n2(cx)} ${n2(cy - 4)}V${n2(cy + 2)}`, { stroke: white, w: 2.2, cap: true }); pen.path(dot(cx, cy + 6, 1.3), { fill: white });
-    text("Allergy Note: Made Without", x0 + 42, y + 18, { f: "bold", s: 12.5, c: RED });
+    text(sure ? "Allergy Note: Made Without" : "Allergy Note:", x0 + 42, y + 18, { f: "bold", s: 12.5, c: RED });
     ls.forEach((l, i) => text(l, x0 + 42, y + 35 + i * 17, { f: "bold", s }));
     text("Shared kitchen: cross-contact is possible.", x0 + 42, y + 35 + ls.length * 17, { s: 10.5 });
     y += h + 20;

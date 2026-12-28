@@ -68,11 +68,13 @@
     for (var i = lead; out.length < 9 && i < lead + 150; i++) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); var v = iso(d); if ((D.closed || []).indexOf(v) < 0 && (D.full || []).indexOf(v) < 0) out.push(v); }
     return out;
   })();
-  if (days.indexOf(state.date) < 0) state.date = '';
+  /* Later dates (Dec 28): any open day, months ahead. */
+  var rule = DCBDayCal({ prefix: 'nb', el: document.createElement('div'), lead: lead, closed: D.closed, onPick: function () {} });
+  if (state.date && days.indexOf(state.date) < 0 && !rule.ok(state.date)) state.date = '';
 
   /* Cake sizes must read the same here as on the order form: same chart, same rule and the baker's own size list.
      SVC and fits() copy SVC and szPlans in request.html; change both together. */
-  var SVC = { r: { p: { 4: 8, 5: 6, 6: 12, 7: 12, 8: 20, 9: 24, 10: 28, 11: 34, 12: 40, 13: 48, 14: 63, 16: 77, 18: 100 }, w: { 4: 8, 5: 10, 6: 12, 7: 16, 8: 24, 9: 32, 10: 38, 11: 42, 12: 56, 13: 64, 14: 78, 16: 100, 18: 127 } }, s: { p: { 4: 6, 5: 9, 6: 12, 7: 16, 8: 20, 9: 24, 10: 30, 11: 36, 12: 48, 13: 56, 14: 63, 16: 80, 18: 108 }, w: { 4: 8, 5: 12, 6: 18, 7: 24, 8: 32, 9: 40, 10: 50, 11: 60, 12: 72, 13: 84, 14: 98, 16: 128, 18: 162 } } };
+  var SVC = { r: { p: { 4: 6, 5: 8, 6: 12, 7: 14, 8: 20, 9: 24, 10: 28, 11: 34, 12: 40, 13: 48, 14: 63, 16: 77, 18: 100 }, w: { 4: 8, 5: 10, 6: 12, 7: 16, 8: 24, 9: 32, 10: 38, 11: 42, 12: 56, 13: 64, 14: 78, 16: 100, 18: 127 } }, s: { p: { 4: 6, 5: 9, 6: 12, 7: 16, 8: 20, 9: 24, 10: 30, 11: 36, 12: 48, 13: 56, 14: 63, 16: 80, 18: 108 }, w: { 4: 8, 5: 12, 6: 18, 7: 24, 8: 32, 9: 40, 10: 50, 11: 60, 12: 72, 13: 84, 14: 98, 16: 128, 18: 162 } } };
   var sizeForm = null;
   function fits(g, k) {
     var list = (Array.isArray(sizeForm.sizes) && sizeForm.sizes.length ? sizeForm.sizes : ['6"', '8"', '9"', '10"', '12"', '14"']).map(function (t) {
@@ -160,7 +162,7 @@
   var row = function (label, key, to) { return '<div class="nb-row"><dt>' + label + '</dt><dd><button type="button" data-nb-go="' + to + '" data-nb-row="' + key + '"></button></dd></div>'; };
   var fixed = function (label, main, small) { return '<div class="nb-row nb-static"><dt>' + label + '</dt><dd>' + main + (small ? '<span>' + small + '</span>' : '') + '</dd></div>'; };
   var thuSat = days.length && days.every(function (v) { return [4, 5, 6].indexOf(new Date(v + 'T12:00').getDay()) > -1; });
-  var request = accepting ? '<section class="nb-sec nb-request" id="nb-request">' + head('Review &amp; Request', 'Your Evening') + '<div class="nb-sheet">' + (looks.length ? '<div class="nb-chosen"></div>' : '') + '<dl>' + row('Serving Tier', 'servings', 'servings') + (flav.some(function (g) { return kindOf(g) === 'cake'; }) ? row('Flavor', 'cake', 'menu') : '') + (flav.some(function (g) { return kindOf(g) === 'filling'; }) ? row('Filling', 'filling', 'menu') : '') + fixed('Pickup Window', thuSat ? 'Thursday to Saturday' : 'Choose a day below', 'At least ' + lead + ' days ahead. Delivery is quoted separately.') + fixed('Replies', 'To your email', esc(name) + ' answers the address you enter on the form.') + '</dl><p class="nb-tier-note" hidden></p>' + (days.length ? '<h3 id="nb-days-t">Pickup Day</h3><div class="nb-days" role="group" aria-labelledby="nb-days-t">' + days.map(function (v) { return '<button type="button" data-nb-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + '</span></button>'; }).join('') + '</div>' : '') + '<button type="button" class="nb-btn nb-ink nb-continue" data-nb-open>Review and Request</button></div><div class="nb-formbox" hidden></div></section>' : '<section class="nb-sec nb-request" id="nb-request"><p class="nb-closed">' + esc(name) + ' is not taking new requests right now.</p></section>';
+  var request = accepting ? '<section class="nb-sec nb-request" id="nb-request">' + head('Review &amp; Request', 'Your Evening') + '<div class="nb-sheet">' + (looks.length ? '<div class="nb-chosen"></div>' : '') + '<dl>' + row('Serving Tier', 'servings', 'servings') + (flav.some(function (g) { return kindOf(g) === 'cake'; }) ? row('Flavor', 'cake', 'menu') : '') + (flav.some(function (g) { return kindOf(g) === 'filling'; }) ? row('Filling', 'filling', 'menu') : '') + fixed('Pickup Window', thuSat ? 'Thursday to Saturday' : 'Choose a day below', 'At least ' + lead + ' days ahead. Delivery is quoted separately.') + fixed('Replies', 'To your email', esc(name) + ' answers the address you enter on the form.') + '</dl><p class="nb-tier-note" hidden></p>' + (days.length ? '<h3 id="nb-days-t">Pickup Day</h3><div class="nb-days" role="group" aria-labelledby="nb-days-t">' + days.map(function (v) { return '<button type="button" data-nb-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + '</span></button>'; }).join('') + '</div>' + (rule.tip ? '<p class="nb-cal-tip">' + rule.tip + '</p>' : '') + '<button type="button" class="nb-later" data-later aria-expanded="false">Pick a Later Date</button><div class="nb-calhost" hidden></div>' : '') + '<button type="button" class="nb-btn nb-ink nb-continue" data-nb-open>Review and Request</button></div><div class="nb-formbox" hidden></div></section>' : '<section class="nb-sec nb-request" id="nb-request"><p class="nb-closed">' + esc(name) + ' is not taking new requests right now.</p></section>';
   var footer = '<footer class="nb-foot"><p class="nb-foot-name">' + esc(name) + '</p>' + (D.hours ? '<p>' + esc(D.hours) + '</p>' : '') + (social.length ? '<p class="nb-social">' + social.map(function (x) { return '<a href="' + esc(x[1]) + '" rel="noopener">' + esc(x[0]) + '</a>'; }).join('') + '</p>' : '') + (D.email ? '<p><a class="nb-foot-link" href="mailto:' + esc(D.email) + '">' + esc(D.email) + '</a></p>' : '') + (D.policies ? '<p><a class="nb-foot-link" href="' + esc(D.policies) + '">Policies</a></p>' : '') + (D.brand === false ? '' : '<p><a class="nb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>') + '</footer>';
 
   document.body.classList.add('nb-' + edition);
@@ -236,6 +238,7 @@
     all('[data-nb-look]').forEach(function (b) { var on = looks[+b.dataset.nbLook].title === state.look; b.setAttribute('aria-pressed', String(on)); b.textContent = pickWord(on); });
     all('[data-nb-flav]').forEach(function (b) { b.setAttribute('aria-pressed', String(state[b.dataset.nbFlav] === b.dataset.name)); });
     all('[data-nb-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.nbSize === state.servings)); });
+    all('[data-later]').forEach(function (b) { b.textContent = state.date && days.indexOf(state.date) < 0 ? 'Date: ' + say(state.date) + ' (Change)' : 'Pick a Later Date'; });
     all('[data-nb-day]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.nbDay === state.date)); });
     all('[data-nb-cat]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.nbCat === state.cat)); });
     all('.nb-card').forEach(function (e) { e.hidden = !!state.cat && e.dataset.cat !== state.cat; });
@@ -282,6 +285,12 @@
     else if ((x = e.target.closest('[data-nb-look]'))) { var t = looks[+x.dataset.nbLook].title; state.look = state.look === t ? '' : t; }
     else if ((x = e.target.closest('[data-nb-flav]'))) { var k = x.dataset.nbFlav; state[k] = state[k] === x.dataset.name ? '' : x.dataset.name; }
     else if ((x = e.target.closest('[data-nb-size]'))) { state.servings = +x.dataset.nbSize === state.servings ? 0 : +x.dataset.nbSize; state.tap = Date.now(); }
+    else if ((x = e.target.closest('[data-later]'))) {
+      var host = x.nextElementSibling; host.hidden = !host.hidden; x.setAttribute('aria-expanded', String(!host.hidden));
+      if (!host.cal) { var box = document.createElement('div'); host.appendChild(box); host.cal = DCBDayCal({ prefix: 'nb', el: box, lead: lead, closed: D.closed, full: D.full, noTip: true, onPick: function (v) { state.date = v; save(); frame(); paint(); dots(); } }); }
+      if (!host.hidden) host.cal.set(state.date);
+      return;
+    }
     else if ((x = e.target.closest('[data-nb-day]'))) state.date = x.dataset.nbDay === state.date ? '' : x.dataset.nbDay;
     else if (e.target.closest('[data-nb-open]')) state.open = true;
     else if (e.target.closest('[data-nb-drop]')) state.look = '';

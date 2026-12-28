@@ -6,7 +6,7 @@
 'use strict';
 const up=v=>String(v||'').trim();
 // Round party servings, the same chart as SVC in request.html and SERV in shop.html (only used when the artist has no size list of their own).
-const PARTY={4:8,5:6,6:12,7:12,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},STD=[[6],[8],[4,6],[6,8],[10],[4,6,8],[6,8,10],[8,10,12]];
+const PARTY={4:6,5:8,6:12,7:14,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},STD=[[6],[8],[4,6],[6,8],[10],[4,6,8],[6,8,10],[8,10,12]];
 // "4"+6"" or "6 inch + 8 inch Round" -> [4,6] (top tier first). Anything that isn't round tiers -> null.
 const dia=t=>{const s=String(t);if(!/["″“”]|\binch|\bin\b/i.test(s)&&!s.includes('+'))return null;const a=s.replace(/["″“”]/g,' ').replace(/\b(round|cakes?|tiers?|tiered|inch(es)?|in)\b\.?/gi,' ').replace(/-/g,' ').split('+').map(x=>x.trim()).map(x=>/^\d{1,2}$/.test(x)?+x:0);return a.length&&a.length<=4&&a.every(d=>d>=4&&d<=18)?a.sort((p,q)=>p-q):null};
 const sizeName=d=>d.map(n=>n+'"').join('+');

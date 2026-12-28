@@ -20,7 +20,9 @@ window.DCBConfetti=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=12'});
  document.body.removeAttribute('style');document.body.className='cp-body';document.body.innerHTML=html;scrollTo(0,0);
- await add('script',{src:'/assets/confetti/look.js?v=7'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/cal.css?v=1'});
+ await add('script',{src:'/assets/dcb-daycal.js?v=1'});
+ await add('script',{src:'/assets/confetti/look.js?v=8'});
  await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=3'});
  await add('script',{src:'/assets/confetti/box.js?v=2'});
 };

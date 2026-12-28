@@ -135,7 +135,8 @@ export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: 
   // An order's allergens are what the cake was made WITHOUT, so a bare list never goes out under "Contains".
   const al = String(card.contains || "").trim();
   section("Allergens", card.ready || !al ? al : /^no common/i.test(al) ? "Contains common baking allergens (such as wheat, eggs, and dairy). Ask the baker for a full ingredient list before serving."
-    : `Made Without: ${al.replace(/^(does not contain:|made free of)\s*/i, "").replace(/\s*\(made free of[^)]*\)/i, "")}\nMade in a shared kitchen, so cross-contact with allergens is possible.`);
+    : /^allergy note:/i.test(al) || /\b(contains?|has|have|with|may|traces?|please|ask|check|if|only|not|but)\b/i.test(al) ? al.replace(/^(made without:\s*)/i, "")
+    : `Made Without: ${al.replace(/^(does not contain:|made free of|made without:)\s*/i, "").replace(/\s*\(made free of[^)]*\)/i, "")}\nMade in a shared kitchen, so cross-contact with allergens is possible.`);
   section("Please Remove Before Serving", card.remove || "", true);
   section("Care and Storage", card.care || "");
 

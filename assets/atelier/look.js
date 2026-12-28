@@ -322,6 +322,10 @@ function byId(id) { return document.getElementById(id); }
     var dlv = $('#sa-dlv'); if (!D.delivery) dlv.remove();
     $('#sa-lead').textContent = 'Please ask at least ' + lead + ' days ahead.';
     $('#sa-event-date').min = minIso;
+    /* Our own calendar in place of the phone's: closed days can't be picked. */
+    var dateBox = $('#sa-event-date'), host = document.createElement('div');
+    dateBox.type = 'hidden'; dateBox.insertAdjacentElement('afterend', host); $('#sa-date-hint').hidden = true;
+    DCBDayCal({ prefix: 'sa', el: host, lead: lead, closed: D.closed, full: D.full, onPick: function (v) { dateBox.value = v; state.eventDate = v; renderUI(); } });
     all('.sa-tier-opt').forEach(function (b) {
       var n = Number(b.getAttribute('data-sa-tier'));
       b.querySelector('.sa-tier-opt-spec').textContent = TIERS[n].dimsText;

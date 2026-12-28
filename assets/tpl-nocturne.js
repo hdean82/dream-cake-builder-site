@@ -12,7 +12,9 @@ window.DCBNocturne=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=4'});
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/nocturne/look.js?v=9'});
+ await add('link',{rel:'stylesheet',href:'/assets/nocturne/cal.css?v=1'});
+ await add('script',{src:'/assets/dcb-daycal.js?v=1'});
+ await add('script',{src:'/assets/nocturne/look.js?v=10'});
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/box.css?v=2'});
  await add('script',{src:'/assets/nocturne/box.js?v=1'});
 };

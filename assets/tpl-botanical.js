@@ -13,7 +13,9 @@ window.DCBBotanical=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/botanical/look.css?v=14'});
  document.body.removeAttribute('style');document.body.className='bg-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/botanical/look.js?v=12'});
+ await add('link',{rel:'stylesheet',href:'/assets/botanical/cal.css?v=1'});
+ await add('script',{src:'/assets/dcb-daycal.js?v=1'});
+ await add('script',{src:'/assets/botanical/look.js?v=13'});
  await add('link',{rel:'stylesheet',href:'/assets/botanical/box.css?v=2'});
  await add('script',{src:'/assets/botanical/box.js?v=1'});
 };
