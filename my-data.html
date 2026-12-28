@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your Records · Dream Cake Builder</title>
+<link rel="icon" href="lilac/assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#241a33;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
+h1{font:500 30px "Playfair Display",Georgia,serif;margin:8px 0 6px}
+p{margin:6px 0}.mut{color:#6b6178;font-size:16px}
+a{color:#4d2f91}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:99px;border:1px solid #6d4bb5;background:#6d4bb5;color:#fff;font:700 17px "Source Sans 3",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+select{width:100%;max-width:320px;min-height:46px;font:17px "Source Sans 3",system-ui,sans-serif;border:1px solid #cfc3e6;border-radius:12px;padding:0 10px;background:#fff;color:inherit}
+label{display:block;font-size:15px;font-weight:700;margin:18px 0 4px}
+.wrap{overflow-x:auto;border-top:2px solid #6d4bb5;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e6e0ef;white-space:pre-wrap;min-width:90px;max-width:320px}
+th{font-size:15px;color:#6b6178}
+</style>
+</head>
+<body>
+<main>
+<p><a href="account.html">← My Account</a></p>
+<h1>Your Records</h1>
+<p class="mut">Always yours to see and download, with or without a plan. Nothing can be changed on this page.</p>
+<div id="app"><p>Loading…</p></div>
+</main>
+<script src="assets/dcb-auth.js?v=c1"></script>
+<script src="assets/dcb-mydata.js?v=1"></script>
+<script>
+(async()=>{
+ const app=document.getElementById('app'),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const s=await DCBAuth.session();
+ if(!s){app.innerHTML='<div class="acts"><a class="btn" href="account.html?next=%2Fmy-data">Sign In to See Your Records</a></div>';return}
+ let j;try{j=await DCBMyData.load()}catch(e){app.innerHTML=`<p>${esc(e.message)}</p>`;return}
+ const S=DCBMyData.sheets(j.data),names=Object.keys(S).filter(n=>S[n].length>1);
+ app.innerHTML=`<div class="acts"><button type="button" class="btn" data-mydata>Download Everything</button></div>
+  <p class="mut">One download with spreadsheets, signed contracts and photos.</p>
+  ${names.length?`<label for="pick">Look At</label><select id="pick">${names.map(n=>`<option value="${esc(n)}">${esc(n)} (${S[n].length-1})</option>`).join('')}</select><div class="wrap" id="tbl"></div>`:'<p>No records yet.</p>'}`;
+ const draw=()=>{const [head,...rows]=S[document.getElementById('pick').value];document.getElementById('tbl').innerHTML=`<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.slice().reverse().map(r=>`<tr>${r.map(v=>`<td>${esc(v&&typeof v==='object'?JSON.stringify(v):v)}</td>`).join('')}</tr>`).join('')}</table>`};
+ if(names.length){document.getElementById('pick').onchange=draw;draw()}
+})();
+</script>
+</body>
+</html>

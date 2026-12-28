@@ -1471,7 +1471,8 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/invoice-export-guard.js?v=1"></script>
 <script src="assets/invoice-style-picker.js?v=1"></script>
 <script src="assets/dcb-qr.js" defer></script>
-<script src="assets/dcb-trial.js?v=7" defer></script>
+<script src="assets/dcb-trial.js?v=8" defer></script>
+<script src="assets/dcb-mydata.js?v=1" defer></script>
 <script src="assets/dcb-site.js?v=m203" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
 <script src="assets/dcb-texts.js?v=2" defer></script>
@@ -2737,6 +2738,7 @@ document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!el.dat
  else if(q.get("error")==="access_denied"&&q.get("state")){try{history.replaceState(null,"",location.pathname+"#preferences")}catch{}setTimeout(()=>toast("Square wasn't connected"),600)}}
 // Card payments customers made online are added to their orders automatically.
 // A quote the customer paid online becomes an order on its own.
+document.addEventListener("change",e=>{if(e.target.id!=="restoreFile"||!e.target.files[0])return;e.target.files[0].text().then(t=>{$("restoreText").value=t.replace(/^\uFEFF/,"")})});
 /* Repeat This Order: the next one is made as a draft quote three weeks ahead. It is not booked and not in the books until the baker books it. */
 const REPEATS=[["","Does Not Repeat"],["week","Every Week"],["2week","Every 2 Weeks"],["month","Every Month"]];
 function repeatDate(o,after){const d0=new Date(o.date+"T12:00"),today=todayISO();for(let n=1;n<600;n++){let d;if(o.repeatEvery==="month"){d=new Date(d0.getFullYear(),d0.getMonth()+n,1,12);d.setDate(Math.min(d0.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else{d=new Date(d0);d.setDate(d.getDate()+n*(o.repeatEvery==="2week"?14:7))}const x=isoD(d);if(x>after&&x>=today)return x}return""}
@@ -8508,8 +8510,8 @@ function vPrefs(){
   +row("owndomain",IC.mail,"Send From Your Own Email",DOM.data?(DOM.data.status==="verified"?"On":"Waiting"):"Off",domHtml(),"Customer emails come from your own address")
   +row("autoemails",IC.mail,"Automatic emails to customers",S.settings.autoSend?"On":"Off",`<p class="hint" style="margin-top:0">Reminders, thank-yous and follow-ups that go to customers on their own. Turn them on and edit the wording in Email templates.</p><button type="button" class="btn sm" data-a="go" data-r="emails">Open email templates</button>`,"Reminders, thank-yous and follow-ups"))}
  ${sec("Your data","",
-   row("backup",IC.save,"Backup",CLOUD.state==="on"?"Saved to your account":"This browser",`<p class="hint">${CLOUD.state==="on"?"Everything saves to your account automatically, so you can use any device. You can still copy a backup to keep somewhere else.":"You’re not signed in, so your orders live only in this browser. Sign in to save them to your account, or copy a backup now and then and keep it somewhere safe."}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="backupCopy">Copy backup</button><button class="btn sm" data-a="backupShow">Restore from a backup</button></div>
- <div id="restoreBox" hidden><textarea id="restoreText" style="margin-top:8px;min-height:90px" placeholder="Paste a backup here"></textarea><button class="btn primary sm" data-a="backupRestore" style="margin-top:6px">Restore</button></div>`)
+   row("backup",IC.save,"Your Records",CLOUD.state==="on"?"Saved to your account":"This browser",`<p class="hint" style="margin-top:0">${CLOUD.state==="on"?"One download with spreadsheets of your customers, orders, payments, expenses, menu, recipes and supplies, plus signed contracts and photos.":"You’re not signed in, so your orders live only in this browser. Save a backup file now and then and keep it somewhere safe."}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${CLOUD.state==="on"?`<button type="button" class="btn sm primary" data-mydata>Download Everything</button>`:`<button type="button" class="btn sm primary" data-a="backupFile">Download Backup File</button>`}<button class="btn sm" data-a="backupShow">Restore From a Backup</button></div>
+ <div id="restoreBox" hidden><p class="hint">Pick your Restore File, or paste an older backup.</p><input type="file" id="restoreFile" accept=".json,application/json"><textarea id="restoreText" style="margin-top:8px;min-height:60px" placeholder="Paste a backup here"></textarea><button class="btn primary sm" data-a="backupRestore" style="margin-top:6px">Restore</button></div>`)
   +row("reset",IC.reset,"Reset settings","",`<p class="hint" style="margin-top:0">Use this if your set-up has gotten messy and you want a clean starting point. It does not delete any orders or records.</p>
  <div class="kv"><span>Goes back to the starting version</span><span></span></div><p class="hint" style="margin:2px 0 8px">Quote and invoice settings, deposit and balance due date, tax rates, policies and terms, product types and prices, event types, email templates, your order form and notification choices.</p>
  <div class="kv"><span>Stays exactly as it is</span><span></span></div><p class="hint" style="margin:2px 0 10px">Orders and quotes, customers, recipes and ingredients, money and mileage, portfolio photos and reviews, suppliers, your business name, contact details, pickup address, logo, order numbers and card payments.</p>
@@ -9707,9 +9709,9 @@ document.addEventListener("click",e=>{
    const same=(a,b)=>a.forEach(x=>{const m=(b||[]).find(y=>lc(y.name)===lc(x.name));if(m)x.id=m.id}),was=S.events,wasT=S.types;same(D.types,S.types);same(D.events,S.events);
    ["types","events","tpls"].forEach(k=>{if(D[k]!==undefined)S[k]=D[k]});evKeep(was);typeKeep(wasT);delete S.reqForm;S.formQ=[];if(S.settings)S.settings.flavOk=false;migrateS();
    persist();DIRTY=false;render();toast("Settings reset. Your orders and records are untouched",true);break}
-  case"backupCopy":{const txt=JSON.stringify({app:"dream-cake-shop",v:1,at:new Date().toISOString(),data:S});(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Backup copied. Paste it somewhere safe"),()=>{$("restoreBox").hidden=false;const ta=$("restoreText");ta.value=txt;ta.select();toast("Backup is selected below. Copy it with your keyboard or long-press")});break}
+  case"backupFile":downloadFile("Dream Cake Builder Restore File.json",JSON.stringify({app:"dream-cake-shop",v:1,at:new Date().toISOString(),data:S}),"application/json");break;
   case"backupShow":$("restoreBox").hidden=false;$("restoreText").focus();break;
-  case"backupRestore":{try{const j=JSON.parse($("restoreText").value);const d=j.data||j;if(!d.settings||!Array.isArray(d.orders))throw 0;snap();S=d;S.customers=S.customers||[];S.recipes=S.recipes||[];S.ingredients=S.ingredients||[];save();draft=blankOrder();render();toast("Backup restored",true)}catch(e){toast("That doesn't look like an Orders backup")}break}
+  case"backupRestore":{try{const j=JSON.parse($("restoreText").value.replace(/^\uFEFF/,""));const d=j.data||j;if(!d.settings||!Array.isArray(d.orders))throw 0;snap();S=d;S.customers=S.customers||[];S.recipes=S.recipes||[];S.ingredients=S.ingredients||[];save();draft=blankOrder();render();toast("Backup restored",true)}catch(e){toast("That doesn't look like an Orders backup")}break}
  }
 });
 document.addEventListener("change",e=>{
