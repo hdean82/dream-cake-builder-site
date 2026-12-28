@@ -67,7 +67,7 @@ async function refresh(stripe: Stripe, live: boolean, businessId: string, accoun
 
 // What is still owed on a link, counting card payments made since the artist last shared it (tips not included).
 async function linkState(token: string) {
-  const l = await admin.from("shop_quote_links").select("token,business_id,order_ref,doc,status,updated_at,expires_at").eq("token", token).maybeSingle();
+  const l = await admin.from("shop_quote_links").select("token,business_id,order_ref,doc,status,updated_at,expires_at,messages").eq("token", token).maybeSingle();
   const q: any = l.data;
   if (!q || q.status === "revoked") throw new PayError("This link isn't available.", 404);
   const d = q.doc || {};
@@ -80,7 +80,29 @@ async function linkState(token: string) {
   const bal = Math.max(0, cents(d.bal) - since), dep = Math.min(bal, Math.max(0, cents(d.dep) - since));
   const isQuote = d.kind === "quote";
   const ok = !!(acct && acct.enabled && acct.charges_enabled);
-  return { q, d, acct, since, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, ok, isQuote };
+  const part = ok && (acct.deposits || !isQuote) && !dep ? nextPart(d, since, bal) : null;
+  return { q, d, acct, since, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, part, waiting: addonWait(q, d), ok, isQuote };
+}
+// Add-ons asked for and not yet answered: the total is about to change, so no checkout opens.
+function addonWait(q: any, d: any) {
+  if (q.status !== "approved" || d.kind !== "quote") return false;
+  const last = (Array.isArray(q.messages) ? q.messages : []).filter((m: any) => m?.act === "approve").pop();
+  if (!last || !/^Add-ons requested: /.test(String(last.msg || ""))) return false;
+  const done = Date.parse(String(d.addonsOk || ""));
+  return !(done >= Date.parse(String(last.at)));
+}
+// The next unpaid line of a payment schedule the artist made (a midpoint payment, say), when it is less than the balance.
+function nextPart(d: any, since: number, bal: number) {
+  const sc = Array.isArray(d.sched) ? d.sched : [];
+  if (sc.length < 2 || !sc.some((x: any) => x.got != null)) return null;
+  let extra = since;
+  for (const x of sc) {
+    let more = (+x.amt || 0) - (+x.got || 0);
+    const used = Math.min(Math.max(0, more), extra);
+    extra -= used; more -= used;
+    if (more >= 50) return more < bal ? { amt: Math.round(more), label: String(x.label || "Next payment").slice(0, 40) } : null;
+  }
+  return null;
 }
 // Online payment opens after the customer signs (owner, Dec 16): quotes are approved by signing, and so is any contract.
 // If the check itself fails, no checkout is opened.
@@ -168,16 +190,18 @@ Deno.serve(async (req) => {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
       try {
         const s = await linkState(p.token);
+        if (s.waiting) return reply({ enabled: false, waiting: true, paid: s.since });
         const balance = s.bal >= 50 ? s.bal : 0;
-        return reply({ enabled: s.ok && (s.dep >= 50 || s.bal >= 50), deposit: s.dep >= 50 && s.dep < s.bal ? s.dep : 0, balance, paid: s.since, currency: "usd", tips: !!(s.ok && s.acct?.tips && balance) });
+        return reply({ enabled: s.ok && (s.dep >= 50 || s.bal >= 50), deposit: s.dep >= 50 && s.dep < s.bal ? s.dep : 0, balance, paid: s.since, installment: s.part?.amt || 0, label: s.part?.label || "", currency: "usd", tips: !!(s.ok && s.acct?.tips && balance) });
       } catch (_e) { return reply({ enabled: false }); }
     }
     if (p.action === "checkout") {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
-      const what = p.what === "deposit" ? "deposit" : "balance";
+      const what = p.what === "deposit" ? "deposit" : p.what === "installment" ? "installment" : "balance";
       const s = await linkState(p.token);
       await mustBeSigned(p.token);
-      const amount = what === "deposit" ? s.dep : s.bal;
+      if (s.waiting) throw new PayError("Waiting for your updated total before you pay. Your cake artist will send it.", 409);
+      const amount = what === "deposit" ? s.dep : what === "installment" ? s.part?.amt || 0 : s.bal;
       if (!s.ok || amount < 50) throw new PayError("There's nothing to pay online on this link right now.", 409);
       let tip = 0;
       if (p.tip != null && p.tip !== 0) {
@@ -187,7 +211,7 @@ Deno.serve(async (req) => {
       }
       const { stripe, live } = stripeClient();
       if (s.acct.livemode !== live) throw new PayError("Online payments are being set up. Please pay another way for now.", 503);
-      const label = `${what === "deposit" ? "Deposit" : "Payment"} for ${s.isQuote ? "quote" : "invoice"}${s.d.no ? " #" + s.d.no : ""}`;
+      const label = `${what === "deposit" ? "Deposit" : what === "installment" ? s.part!.label : "Payment"} for ${s.isQuote ? "quote" : "invoice"}${s.d.no ? " #" + s.d.no : ""}`;
       const meta = { dcb_token: p.token, dcb_business: s.q.business_id, dcb_order: String(s.q.order_ref).slice(0, 64), dcb_what: what, dcb_tip: String(tip) };
       const biz = String(s.d.biz || "Your cake artist").slice(0, 200);
       const line_items: any[] = [{ quantity: 1, price_data: { currency: "usd", unit_amount: amount, product_data: { name: label, description: biz } } }];

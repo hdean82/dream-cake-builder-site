@@ -6809,11 +6809,11 @@ function sendToOrders(extra){try{const D=design,q=quoteLines(D),o=D.order||{},to
   if(!store.set('dcs-shop-handoff',h)){h.img='';if(!store.set('dcs-shop-handoff',h)){toast('This browser blocked the hand-off. Free some space and try again.');return}}
   location.href='shop.html?from=studio#new-order'}catch(err){toast('Could not send this design to Orders')}}
 $('#sendShopBtn').onclick=()=>sendToOrders();
-// One Send button: Send to Quote, Review Link, Print or Save Proof.
+// One Send button: Send to Quote, Cake Design for Approval, Print or Save Proof.
 $('#sendQuoteAct').onclick=()=>{if(linkedQuotes().length)$('#proofBtn').click();else sendToOrders()};
 {const sb=$('#sendBtn'),wrap=sb.parentNode;let pop=null;const close=()=>{if(pop){pop.remove();pop=null;sb.setAttribute('aria-expanded','false')}};
  sb.onclick=e=>{e.stopPropagation();if(pop){close();return}const teaser=document.documentElement.classList.contains('teaser');pop=el('<div class="sendpop" role="menu"></div>');
-  [teaser?null:['sendQuoteAct','🧾','Send to Quote','On their quote to approve'],['reviewBtn','💌','Review Link','They turn the cake in 3D'],['proofBtn','📄','Print or Save Proof','One-page design sheet']].filter(Boolean).forEach(([id,ic,t,d])=>{const b=el('<button type="button" role="menuitem"><span class="spi"></span><span><b></b><small></small></span></button>');b.querySelector('.spi').textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{close();$('#'+id).click()};pop.appendChild(b)});
+  [teaser?null:['sendQuoteAct','🧾','Send to Quote','On their quote to approve'],['reviewBtn','💌','Cake Design for Approval','They turn the cake in 3D'],['proofBtn','📄','Print or Save Proof','One-page design sheet']].filter(Boolean).forEach(([id,ic,t,d])=>{const b=el('<button type="button" role="menuitem"><span class="spi"></span><span><b></b><small></small></span></button>');b.querySelector('.spi').textContent=ic;b.querySelector('b').textContent=t;b.querySelector('small').textContent=d;b.onclick=()=>{close();$('#'+id).click()};pop.appendChild(b)});
   document.body.appendChild(pop);sb.setAttribute('aria-expanded','true');const r=sb.getBoundingClientRect();pop.style.top=(r.bottom+6)+'px';pop.style.left=Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,r.left))+'px'};
  document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target)&&e.target!==sb)close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});addEventListener('resize',close)}
 // Quotes in Orders (this device) that were made from this design and are still open.
