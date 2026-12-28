@@ -590,3 +590,7 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 @media (max-width: 420px) { .sa-mobile-strip { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px; min-height: 60px; padding: 5px 10px; } .sa-mobile-thumb-btn { width: 46px; height: 46px; } .sa-mobile-svg { width: 40px; height: 40px; } .sa-mobile-sub { display: none; } }
 
 .sa-seeall{text-align:center;margin:20px 0 0}.sa-seeall button{min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--sa-accent-border);background:var(--sa-bg);color:var(--sa-accent-deep);font:600 16px var(--sa-font-sans);cursor:pointer}
+
+/* The baker's optional lines (Dec 28). */
+.sa-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
+.sa-note-start{font-weight:700;font-size:17px}

@@ -11,10 +11,11 @@ window.DCBPantry=async D=>{
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:wght@400;600&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  /* Card Deck (flagship) or Step Tiles, as the baker picked; Editorial Scroll is held. */window.WPLayout=null;
- {document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=Gloock&family=Young+Serif&display=swap">');await add('link',{rel:'stylesheet',href:'/assets/pantry/variants.css?v=8'})}
+ {document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=Gloock&family=Young+Serif&display=swap">');await add('link',{rel:'stylesheet',href:'/assets/pantry/variants.css?v=9'})}
  document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
  await add('script',{src:'/assets/pantry/variants.js?v=10'});
  await add('script',{src:'/assets/pantry/look.js?v=10'});
+ await add('script',{src:'/assets/dcb-notes.js?v=1'});window.DCBNotes&&window.DCBNotes(D,'wp',{start:['h1, .edc-card[data-v="home"] .edc-body > p:first-child'],area:['.wp-strip-facts','beforeend'],delivery:['.wp-strip-facts','beforeend'],flavors:['.edc-card[data-v="flight"] h2, #ed-flight h2, .eda-page > h2:first-child + p, .eda-page:has(fieldset) > h2'],reply:['footer','beforeend']},'.ed-pic,figure');
  await add('link',{rel:'stylesheet',href:'/assets/pantry/box.css?v=3'});
  await add('script',{src:'/assets/pantry/box.js?v=2'});
 };

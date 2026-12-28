@@ -205,3 +205,9 @@
 
 .ed-seeall{text-align:center;margin:14px 0 0}.ed-seeall button{min-height:44px;padding:0 18px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:600;font-size:16px;border-radius:10px;cursor:pointer}
 .ed-sizes{box-sizing:border-box;max-width:560px;width:calc(100% - 24px);margin:28px auto;padding:16px;background:#FFFDF8;color:#3A2A20;border:1px solid #E4D5C3;border-radius:12px}.ed-sizes h2{font-size:22px;margin:0 0 8px;text-align:center}.ed-sizes dl{margin:0}.ed-sizes dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.14)}.ed-sizes dt{font-weight:700}.ed-sizes dd{margin:0}.ed-sizes p{font-size:15px;text-align:center;margin:10px 0 0}
+
+/* The baker's optional lines (Dec 28). */
+.wp-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
+.wp-note-start{font-weight:700;font-size:17px}
+.wp-strip-facts .wp-note{flex-basis:100%;width:100%;margin:6px 0 0;color:inherit}
+.ed-foot .wp-note{color:#f7ede2;text-align:center;margin-left:auto;margin-right:auto}

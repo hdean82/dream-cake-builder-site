@@ -408,3 +408,7 @@ html.bg-locked{overflow:hidden}
 /* Dec 28: a longer bakery name wraps in the phone header instead of pushing the Request button off the screen. */
 .bg-top{grid-template-columns:1fr minmax(0,auto) 1fr}
 .bg-body .bg-top .bg-word{white-space:normal;text-align:center;justify-content:center;min-width:0;line-height:1.15}
+
+/* The baker's optional lines (Dec 28). */
+.bg-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
+.bg-note-start{font-weight:700;font-size:17px}

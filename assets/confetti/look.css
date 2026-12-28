@@ -751,3 +751,7 @@ body #mobileMenuToggle span:first-child{font-size:18px}
 body .cp-hero-btns .cp-tag-btn-wrap-soft{flex:0 0 auto;transform:none;animation:none}
 body .cp-hero-btns .cp-btn-ribbon-secondary{background:none!important;border:0;box-shadow:none;clip-path:none;padding:8px 6px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-size:15px}
 body .cp-hero-btns .cp-btn-ribbon-secondary::before,body .cp-hero-btns .cp-btn-ribbon-secondary::after{display:none}
+
+/* The baker's optional lines (Dec 28). */
+.cp-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
+.cp-note-start{font-weight:700;font-size:17px}

@@ -239,3 +239,7 @@ html.nb-locked,html.nb-locked .nb-body{overflow:hidden}
 .nb-sizes{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.nb-sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .nb-ledger .nb-sizes{grid-template-columns:1fr}
+
+/* The baker's optional lines (Dec 28). */
+.nb-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
+.nb-note-start{font-weight:700;font-size:17px}
