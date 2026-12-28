@@ -186,7 +186,12 @@ window.WPLayout = function (A) {
     var box = $('[data-form]'), frame = $('#wp-page-form');
     if (box) {
       var u = v === 'request' ? (bring(), A.formUrl()) : '';
-      if (frame && frame.getAttribute('src') !== u) frame.remove();
+      /* Another choice made above: the open form takes just that change. Leaving the page view only hides it. */
+      if (frame && u && (frame.dataset.u || frame.getAttribute('src')) !== u) {
+        var took = false;
+        try { took = !!(frame.contentWindow.dcbPicks && frame.contentWindow.dcbPicks(u)); } catch (e) {}
+        if (took) frame.dataset.u = u; else frame.remove();
+      }
       if (u && !$('#wp-page-form')) { var f = document.createElement('iframe'); f.id = 'wp-page-form'; f.title = 'Cake request form for ' + D.name; f.src = u; box.appendChild(f); }
     }
     shelfCount();

@@ -225,8 +225,9 @@
     var box = $('.nb-formbox'); if (!box || !state.open || (paged && viewNow() !== 'request')) return;
     var u = formUrl(), f = $('#nb-form');
     box.hidden = false; $('.nb-continue').hidden = true;
-    if (f && f.getAttribute('src') === u) return;
-    if (f) f.remove();
+    if (f && (f.dataset.u || f.getAttribute('src')) === u) return;
+    /* Another size or day tapped: the open form takes just that change, so nothing typed is lost. */
+    if (f) { try { if (f.contentWindow.dcbPicks && f.contentWindow.dcbPicks(u)) { f.dataset.u = u; return; } } catch (e) {} f.remove(); }
     f = document.createElement('iframe'); f.id = 'nb-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
   }
   addEventListener('message', function (e) { var f = $('#nb-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 200 && f.offsetParent) f.style.height = e.data.h + 'px'; });

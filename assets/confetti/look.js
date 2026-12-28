@@ -48,6 +48,8 @@
     u.searchParams.set('pal', PALETTES[idx][0]);
     if (state.tier || picks.length) u.searchParams.set('slice', 'a ' + (state.tier ? ['', 'one', 'two', 'three'][TIERS[state.tier].length] + '-tier cake (' + dims(state.tier) + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' : 'cake') + (picks.length ? ', with ' + picks.join(', ') : ''));
     if (state.date) u.searchParams.set('date', state.date);
+    /* The serving count goes in its own box on the form too, so it isn't typed again. */
+    if (sv && parseInt(sv.replace(/^\D+/, ''), 10)) u.searchParams.set('guests', String(parseInt(sv.replace(/^\D+/, ''), 10)));
     if (like) u.searchParams.set('like', Array.from(like).slice(0, 80).join(''));
     if (img && /^https:/.test(img)) u.searchParams.set('img', img);
     var note = state.allergy ? state.note.trim() : '';

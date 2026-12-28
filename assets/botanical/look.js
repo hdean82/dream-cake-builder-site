@@ -236,8 +236,9 @@
   function frame() {
     var box = $('[data-form]'); if (!box || !isOpen) return;
     var u = formUrl(), f = $('#bg-form');
-    if (f && f.getAttribute('src') === u) return;
-    if (f) f.remove();
+    if (f && (f.dataset.u || f.getAttribute('src')) === u) return;
+    /* Another size or day tapped: the open form takes just that change, so nothing typed is lost. */
+    if (f) { try { if (f.contentWindow.dcbPicks && f.contentWindow.dcbPicks(u)) { f.dataset.u = u; return; } } catch (e) {} f.remove(); }
     f = document.createElement('iframe'); f.id = 'bg-form'; f.title = 'Cake request form for ' + name; f.src = u; box.appendChild(f);
   }
   // every line of the booking is a way to choose (or change) it

@@ -297,6 +297,8 @@ function byId(id) { return document.getElementById(id); }
     u.searchParams.set('c', String(state.themeHex || DEFAULT_THEME_HEX).replace('#', ''));
     u.searchParams.set('slice', (state.idea ? 'something like "' + state.idea + '", as ' : '') + 'a ' + t.word.toLowerCase() + ' cake (' + t.dimsText + (sv ? ', serves about ' + sv.replace(/\D/g, '') : '') + ')' + (fl.length ? ', with ' + fl.join(', ') : ''));
     if (when && !late) u.searchParams.set('date', when);
+    /* The serving count goes in its own box on the form too, so it isn't typed again. */
+    if (sv && parseInt(sv.replace(/^\D+/, ''), 10)) u.searchParams.set('guests', String(parseInt(sv.replace(/^\D+/, ''), 10)));
     if (note) u.hash = new URLSearchParams({ allergy: note }).toString();
     if ($('#sa-lock-btn')) $('#sa-lock-btn').href = u.href;
     all('#sa-foot-req, .sa-nav-cta[data-req]').forEach(function (a) { a.href = u.href; });

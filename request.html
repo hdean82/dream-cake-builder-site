@@ -263,11 +263,13 @@ const slug=(params.get('shop')||'').trim().toLowerCase();
 // &slice= (from a website's Build Your Slice): the flavors the customer picked, like "strawberry cake with lemon curd". It starts the details box.
 /* An allergy note from the website's cake builder comes after the #, so it never reaches a server log. */
 const ALG=[...(new URLSearchParams(location.hash.slice(1)).get('allergy')||'').replace(/\s+/g,' ').trim()].slice(0,320).join('');if(ALG)history.replaceState(history.state,'',location.pathname+location.search);
-const slice=[...(params.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,400).join('').trim(),SLTX=[slice?(/^i['’]d (like|love)\b/i.test(slice)?slice:`I'd like ${slice}`).replace(/[.!\s]*$/,'.'):'',ALG?`Allergies or dietary needs: ${ALG}`:''].filter(Boolean).join('\n');
+let slice=[...(params.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,400).join('').trim();
+const sliceText=(sl,al)=>[sl?(/^i['’]d (like|love)\b/i.test(sl)?sl:`I'd like ${sl}`).replace(/[.!\s]*$/,'.'):'',al?`Allergies or dietary needs: ${al}`:''].filter(Boolean).join('\n');
+let SLTX=sliceText(slice,ALG);
 const like=(params.get('like')||'').slice(0,80),likeImg=/^https:\/\/gcorvodfcxhumesttwvj\.supabase\.co\//.test(params.get('img')||'')?params.get('img'):'';
 // The gallery cake they liked is its own part of the request: its name and photo go with it even when they rewrite the sentence, unless they tap Remove.
 // Portfolio mode (&inspo=1): a gallery photo is an idea, not a cake to copy. ASK 'open' = a general custom inquiry with no set cake.
-const INSPO=params.get('inspo')==='1',openWords=s=>s.replace(/something like "[^"]*"( \([^)]*\))?/i,'a custom cake'),SLOPEN=openWords(SLTX);let ASK='';
+const INSPO=params.get('inspo')==='1',openWords=s=>s.replace(/something like "[^"]*"( \([^)]*\))?/i,'a custom cake');let SLOPEN=openWords(SLTX),ASK='';
 let LIKED=!!like,LIKEP=null;const likeLine=n=>`I'd love something like "${n||like}" from your gallery.`;
 // LIKEK = the liked cake this draft already holds, LIKEU = the one they removed. Both are kept in the draft.
 let LIKEK=like,LIKEU='',LIKEJ=null;const likeLoad=()=>LIKEJ=(async()=>{if(!LIKED||!likeImg||PREVIEW||LIKEP)return;try{const r=await fetch(likeImg,{signal:AbortSignal.timeout(20000)});if(r.ok)LIKEP=await shrink(await r.blob())}catch{}})();
@@ -437,7 +439,7 @@ let LINKD='';
 // LINKS: the same for the &slice= words.
 let LINKS='';
 // LINKG: the same for &guests= (How Much Cake on the website).
-let LINKG='';const guests=/^\d{1,4}$/.test(params.get('guests')||'')&&+params.get('guests')>0?String(+params.get('guests')):'';
+let LINKG='';let guests=/^\d{1,4}$/.test(params.get('guests')||'')&&+params.get('guests')>0?String(+params.get('guests')):'';
 // &occasion=birthday|wedding|because (from a website's occasion buttons): picks that Occasion only when the bakery's own list has it.
 let LINKO='';const OCCQ={birthday:/birthday/i,wedding:/^wedding/i,because:/just.?because/i}[params.get('occasion')]||null;
 function linkOccasion(){const el=$('f-event'),k=params.get('occasion');if(!OCCQ||!el||LINKO===k)return;const o=[...el.options].find(o=>o.value&&OCCQ.test(o.text.trim()));if(!o)return;el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));LINKO=k;draftSave()}
@@ -453,18 +455,40 @@ function draftSave(){if(PREVIEW||OPTIN)return;const f=$('rf');if(!f)return;const
  f.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='file'||el.type==='hidden'||el.type==='submit')return;const k=draftKey(el);if(!k)return;
   if(el.type==='checkbox'||el.type==='radio'){if(el.checked){o[k]=1;any=true}}else if(el.value){o[k]=el.value;any=true}});
  try{any||pics.length||arts.length?localStorage.setItem(DKEY(),JSON.stringify({t:Date.now(),o,n:pics.length,na:arts.length,ld:LINKD,ls:LINKS,lg:LINKG,lo:LINKO,lk:LIKEK,lu:LIKEU,ak:ASK})):localStorage.removeItem(DKEY())}catch{}}
-function draftInit(){const f=$('rf');if(!f||PREVIEW||OPTIN)return;let d=null;LINKD='';LINKS='';LINKG='';LINKO='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
+// A refresh keeps their own Text Me tick (this tab only). A new visit never starts ticked.
+const TXKEY=()=>'dcb-txt:'+slug;
+document.addEventListener('change',e=>{if(e.target.id!=='f-txt')return;try{e.target.checked?sessionStorage.setItem(TXKEY(),'1'):sessionStorage.removeItem(TXKEY())}catch(_){}});
+function txKeep(){const el=$('f-txt');try{const nav=performance.getEntriesByType('navigation')[0];if(el&&nav&&/reload|back_forward/.test(nav.type)&&sessionStorage.getItem(TXKEY()))el.checked=true}catch(_){}}
+function draftInit(){const f=$('rf');if(!f||PREVIEW||OPTIN)return;txKeep();let d=null;LINKD='';LINKS='';LINKG='';LINKO='';try{d=JSON.parse(localStorage.getItem(DKEY())||'null')}catch{}
  if(d&&d.o&&Date.now()-d.t<30*864e5){LINKD=String(d.ld||'');LINKS=String(d.ls||'');LINKG=String(d.lg||'');LINKO=String(d.lo||'');const els=[...f.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file');
   const put=el=>{const k=draftKey(el);if(!k||!(k in d.o))return false;if(el.type==='checkbox'||el.type==='radio')el.checked=true;else el.value=d.o[k];return true};
   els.filter(el=>el.id!=='q-f_ptime').forEach(el=>{if(put(el)){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}});
   const pt=$('q-f_ptime');if(pt){ptUpdate();put(pt);ptChipsDraw()}
   if(d.n||d.na||els.some(el=>!/^(radio|checkbox|file|hidden)$/.test(el.type)&&el.id!=='f-web'&&el.value.trim())){const n=document.createElement('p');n.className='fine draftnote';n.innerHTML='We kept what you typed last time.'+(d.n||d.na?' <b>Please add your '+[d.n?(d.n===1?'inspiration photo':d.n+' inspiration photos'):'',d.na?'Your Own Design '+(d.na===1?'file':'files'):''].filter(Boolean).join(' and ')+' again.</b>':'')+' <button type="button" class="linkish" id="draftClear">Start Over</button>';f.prepend(n);
-   $('draftClear').onclick=()=>{WAIT=false;try{localStorage.removeItem(DKEY())}catch{};form()}}}
+   $('draftClear').onclick=()=>{WAIT=false;try{localStorage.removeItem(DKEY());sessionStorage.removeItem(TXKEY())}catch{};const d=histAt()-1;STEP=1;form();if(d>0)history.go(-d)}}}
  ASK='';if(d&&d.o&&Date.now()-d.t<30*864e5)likeDraft(d);
  // A newly picked cake starts as "like this" again: the old general wording is turned back first so the new pick can take its place.
  const again=d&&d.ak==='open'&&LINKS===SLTX&&LIKEK===like;if(d&&d.ak==='open'&&!again&&LINKS&&$('f-details'))$('f-details').value=$('f-details').value.replace(openWords(LINKS),()=>LINKS);
- linkSlice();if(again&&$('askw'))askSet('open');linkGuests();linkOccasion();
+ linkSlice();if(again&&$('askw'))askSet('open');linkGuests();linkPicks();linkOccasion();
  let tm;f.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)});f.addEventListener('change',()=>{clearTimeout(tm);tm=setTimeout(draftSave,400)})}
+// The bakery's own website calls this when another size, day or flavor is tapped above the form:
+// only that choice changes, and everything typed (and every photo) stays put.
+window.dcbPicks=u=>{if(!$('rf')||!info||busy)return false;const x=new URL(u,location.href),q=x.searchParams;if((q.get('shop')||'')!==(params.get('shop')||''))return false;
+ const was={g:guests,t:SLTX,gt:params.get('gt')};['guests','slice','date','gt'].forEach(k=>{if(q.has(k))params.set(k,q.get(k))});
+ guests=/^\d{1,4}$/.test(q.get('guests')||'')&&+q.get('guests')>0?String(+q.get('guests')):'';
+ slice=[...(q.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,400).join('').trim();const al=[...(new URLSearchParams(x.hash.slice(1)).get('allergy')||'').replace(/\s+/g,' ').trim()].slice(0,320).join('')||ALG;
+ SLTX=sliceText(slice,al);SLOPEN=openWords(SLTX);if(SLTX!==was.t){const t=$('f-details');if(!SLTX&&LINKS&&t){t.value=t.value.replace(ASK?openWords(LINKS):LINKS,'').replace(/^\s+/,'');LINKS=''}else if(SLTX){linkSlice();linkPicks();if(ASK)askSet(ASK)}}
+ const s=$('f-serv');if(s&&guests&&(guests!==was.g||params.get('gt')!==was.gt)){s.value=guests;LINKG=guests;servHelp()}
+ const d=$('f-date');if(d&&q.has('date'))linkDate(d);
+ draftSave();if(STEP===4)stepShow(4,true);sizeUp();return true};
+// What they picked on the website also fills the form's own tier, flavor and filling boxes, so nothing is picked twice.
+// Only an empty box is filled, and only when exactly one choice matches.
+function linkPicks(){if(!slice||!info||/\bpairings\b/i.test(slice))return;const t=slice.replace(/"[^"]*"/g,'').toLowerCase();
+ const m=/\b(two|three|four|five)[- ]tier/.exec(t),ts=document.querySelector('select[data-q="f_tiers"]');if(m&&ts&&ts.value==='1'){const b=document.querySelector(`.tierpick button[data-n="${{two:2,three:3,four:4,five:5}[m[1]]}"]`);if(b)b.click()}
+ const said=(v,not)=>{const w=String(v).replace(/\s*\(.*?\)/g,'').trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return !!w&&new RegExp('(^|[^a-z])'+w+'(?![a-z])(?!\\s+'+not+'\\b)').test(t)};
+ (info.questions||[]).forEach(q=>{if(!/flavou?r|filling/i.test(q.q))return;const not=/filling/i.test(q.q)?'cake':'filling';
+  const boxes=[...document.querySelectorAll(`input[data-qm="${CSS.escape(q.id)}"]`)];if(boxes.length){if(boxes.some(x=>x.checked))return;boxes.filter(x=>said(x.value,not)).forEach(x=>{x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))});return}
+  const el=document.querySelector(`select[data-q="${CSS.escape(q.id)}"]`);if(!el||el.value)return;const hit=[...el.options].filter(o=>o.value&&said(o.value,not));if(hit.length===1){el.value=hit[0].value;el.dispatchEvent(new Event('change',{bubbles:true}))}})}
 // A new slice goes first in the details box and takes the place of the last one; what the customer typed stays. The same link never puts back words they took out.
 // The choice: a general inquiry takes the picked cake's sentence out of the details box; switching back puts it in again. Words they typed stay.
 function askSet(v){ASK=v==='open'?'open':'';const t=$('f-details'),card=document.querySelector('#rf .like');if(card)card.hidden=ASK==='open';
@@ -566,6 +590,7 @@ document.addEventListener('submit',async e=>{
  // Enter or Go on a phone keyboard moves to the next step. Only the Send button on the review step sends.
  if(e.target.classList.contains('stp')&&STEP<4){stepGo(STEP+1);return}
  const m=$('rmsg'),btn=e.target.querySelector('button[type=submit]');m.className='';m.textContent='';
+ if(e.target.classList.contains('stp')&&!PREVIEW&&!$('f-web').value)for(let k=1;k<4;k++){const L=stepErrors(k);if(L.length){const from=STEP;stepShow(k);stepHist(from,k);showErrs(k,L);return}}
  const first=$('f-first').value.trim(),last=$('f-last').value.trim(),name=[first,last].filter(Boolean).join(' '),email=$('f-email').value.trim(),details=(askLine()?askLine()+'\n\n':'')+(WAIT&&$('f-date').value&&isFull($('f-date').value)?`⏳ WAITLIST for ${new Date($('f-date').value+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} (fully booked when they asked).\n\n`:'')+(likeOn()&&!$('f-details').value.includes(likeLine())?`Something like "${like}" from your gallery.\n\n`:'')+(szPicked()?`Size I picked: ${szPicked().name} (serves about ${szPicked().sv}).\n\n`:'')+$('f-details').value.trim();
  if($('f-web').value)return;
  const cf=F().f;if(!first||!last||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg';m.textContent='Please add your first name, last name and a valid email.';(!first?$('f-first'):!last?$('f-last'):$('f-email')).focus();return}
@@ -598,7 +623,8 @@ document.addEventListener('submit',async e=>{
   const r=await rpc('shop_submit_request',body,45000);
   if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.message||'send failed')}
   try{const rid=await r.clone().json();if(typeof rid==='string'){fetch(`${SUPABASE_URL}/functions/v1/shop-request-copy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid}),keepalive:true}).catch(()=>{})}if(typeof rid==='string')fetch(`${SUPABASE_URL}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}catch{}
-  try{localStorage.removeItem(DKEY())}catch{}
+  try{localStorage.removeItem(DKEY());sessionStorage.removeItem(TXKEY())}catch{}
+  if(histAt()>1)try{history.go(1-histAt())}catch{}
   track('send');STEP=1;
   const PT=BRANDED()&&info.pro&&info.form&&info.form.look||{};const go=/^https:\/\/[^\s"'<>]+$/.test(PT.redirect||'')?PT.redirect:'';
   // After sending: what they asked for, and what happens next, so nobody wonders whether it worked.
@@ -700,41 +726,55 @@ function stepsInit(f){STEPS=[AWh(TW('details','Your Details'),'Your Details'),AW
   last.insertAdjacentHTML('afterend',`<p class="stepmsg" data-step="${n}" role="alert"></p><div class="stepnav" data-step="${n}">${n>1?`<button type="button" class="btn" data-go="${n-1}">${AWh(TW('back','Back'),'Back')}</button>`:''}<span class="grow est"></span><button type="button" class="btn primary" data-go="${n+1}">${AWh(TW('next','Next'),'Next')}: ${STEPS[n]}</button></div>`)}
  const trap=f.querySelector(':scope>.trap');if(trap)trap.insertAdjacentHTML('beforebegin',`<div class="rvw" data-step="4"><h2 class="sh">${AWh(TW('review','Review'),'Review')}: Check Your Request</h2><div id="rvwBody"></div></div>`);
  const sub=f.querySelector(':scope>button[type=submit]');if(sub)sub.insertAdjacentHTML('beforebegin',`<div class="stepnav" data-step="4" style="margin:0 0 8px"><button type="button" class="btn" data-go="3">${AWh(TW('back','Back'),'Back')}</button></div>`);
- f.classList.add('stp');stepShow(Math.min(STEP,4),true)}
+ f.classList.add('stp');
+ if(!STEPBACK&&!PREVIEW&&!OPTIN){STEPBACK=true;let n=histAt();if(n>3&&F().f.photos.on&&F().f.photos.req&&!pics.length)n=3;if(n>1){STEP=n;const note=f.querySelector('.draftnote');if(note)note.dataset.step=0}}
+ stepShow(Math.min(STEP,4),true)}
 function stepShow(n,quiet){const f=$('rf');if(!f)return;STEP=n;f.dataset.cur=n;if(!quiet&&n>=2&&n<=4&&f.classList.contains('stp'))track('step'+n);
  f.querySelectorAll('.stepbar li').forEach(li=>{const k=+li.dataset.n;li.classList.toggle('on',k===n);li.classList.toggle('past',k<n);li.querySelector('button').setAttribute('aria-current',k===n?'step':'false')});
  f.querySelectorAll('.stepmsg').forEach(m=>m.textContent='');if(n===4){const b=$('rvwBody');if(b)b.innerHTML=reviewHtml()}
  estUpdate();sizeUp();if(quiet)return;
  if(EMBED&&parent!==window){try{parent.postMessage({type:'dcb-form-top'},'*')}catch(e){}}else{const top=f.getBoundingClientRect().top+scrollY-12;if(top<scrollY)scrollTo({top,behavior:'smooth'})}}
 // The message goes right by the box that needs fixing, so it is always on screen on a phone (Dec 14). It goes away once that box changes.
-let errP=null,errW=null;
-function clearErr(){if(errP)errP.remove();if(errW){errW.classList.remove('fbad');errW.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'))}errP=errW=null;document.querySelectorAll('.stepmsg').forEach(x=>{x.textContent=''})}
-function fieldErr(t,el){clearErr();errW=el.closest('.field')||el.closest('label')||el.parentElement||el;errP=document.createElement('p');errP.className='ferr';errP.setAttribute('role','alert');errP.textContent=t;errW.classList.add('fbad');if(el.id==='cal')el.after(errP);else errW.appendChild(errP);
- const inp=el.matches('input,select,textarea,[tabindex]')?el:el.querySelector('input,select,textarea,button');if(inp){if(inp.matches('input,select,textarea'))inp.setAttribute('aria-invalid','true');try{inp.focus({preventScroll:true})}catch(e){}}
- setTimeout(()=>{(errP||el).scrollIntoView({behavior:'smooth',block:'center'})},30)}
-['input','change'].forEach(k=>document.addEventListener(k,e=>{if(errW&&errW.contains(e.target))clearErr()}));
-function stepGo(n){const f=$('rf');if(!f||!f.classList.contains('stp'))return;n=Math.max(1,Math.min(4,n));
- if(n>STEP&&!PREVIEW){for(let k=STEP;k<n;k++){const bad=stepCheck(k);if(bad){if(k!==STEP)stepShow(k);const m=f.querySelector(`.stepmsg[data-step="${k}"]`);if(bad[1])fieldErr(bad[0],bad[1]);else{clearErr();if(m)m.textContent=bad[0]}sizeUp();return}}}
- clearErr();stepShow(n)}
+let errL=[];
+function clearErr(){errL.forEach(x=>{x.p.remove();x.w.classList.remove('fbad');x.w.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'))});errL=[];document.querySelectorAll('.stepmsg').forEach(x=>{x.textContent=''})}
+function markErr(t,el){const w=el.closest('.field')||el.closest('label')||el.parentElement||el,p=document.createElement('p');p.className='ferr';p.setAttribute('role','alert');p.textContent=t;w.classList.add('fbad');if(el.id==='cal')el.after(p);else w.appendChild(p);
+ const inp=el.matches('input,select,textarea,[tabindex]')?el:el.querySelector('input,select,textarea,button');if(inp&&inp.matches('input,select,textarea'))inp.setAttribute('aria-invalid','true');errL.push({p,w});return inp}
+function goErr(inp,p){if(inp)try{inp.focus({preventScroll:true})}catch(e){}setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'center'}),30)}
+function fieldErr(t,el){clearErr();const inp=markErr(t,el);goErr(inp,errL[0].p)}
+// Every blank box on the step is marked together and named in one list, so nobody is stopped one box per tap.
+function showErrs(k,L){clearErr();let first=null,fp=null;const names=[];L.forEach(([t,el])=>{names.push(errName(t,el));if(!el)return;const inp=markErr(t,el);if(!fp){first=inp;fp=errL[errL.length-1].p}});
+ const m=document.querySelector(`#rf .stepmsg[data-step="${k}"]`);if(m)m.textContent=L.length>1?`Please finish these ${L.length}: ${names.join(', ')}.`:L[0][1]?'':L[0][0];if(fp)goErr(first,fp);sizeUp()}
+function errName(t,el){if(el&&el.id==='cal')return'Event Date';if(el&&el.id==='pics')return'Photos';if(el&&el.id==='f-phone')return'Phone';const w=el&&el.closest('.field'),l=w&&(w.querySelector('.lbl')||w.querySelector('label'));return l?l.textContent.replace(/\s*(\*|\(.*)$/,'').trim():t}
+// Typing in one marked box clears only that box.
+['input','change'].forEach(k=>document.addEventListener(k,e=>{const hit=errL.filter(x=>x.w.contains(e.target));if(!hit.length)return;hit.forEach(x=>{x.p.remove();x.w.classList.remove('fbad');x.w.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'))});errL=errL.filter(x=>!hit.includes(x));if(!errL.length)document.querySelectorAll('.stepmsg').forEach(x=>{x.textContent=''})}));
+function stepGo(n){const f=$('rf');if(!f||!f.classList.contains('stp'))return;n=Math.max(1,Math.min(4,n));const from=STEP;
+ if(n>STEP&&!PREVIEW){for(let k=STEP;k<n;k++){const bad=stepErrors(k);if(bad.length){if(k!==STEP)stepShow(k);stepHist(from,k);showErrs(k,bad);return}}}
+ clearErr();stepShow(n);stepHist(from,n)}
+// The phone's Back button walks back through the steps instead of leaving the form.
+const histAt=()=>(history.state&&history.state.dcbStep)||1;
+function stepHist(from,to){if(PREVIEW||OPTIN)return;try{if(to>from){for(let k=histAt()+1;k<=to;k++)history.pushState({...history.state,dcbStep:k},'')}else if(to<from){const d=histAt()-to;if(d>0)history.go(-d)}}catch(e){}}
+addEventListener('popstate',()=>{const f=$('rf');if(!f||!f.classList.contains('stp'))return;const n=histAt();if(n!==STEP){clearErr();stepShow(n)}});
+addEventListener('pagehide',()=>draftSave());
+let STEPBACK=false;
 // A typo in the email means the reply never arrives, so the common ones get one gentle question.
 let MAILOK='';
 function mailFix(e){const m=String(e).match(/^(.+)@([^@]+)$/);if(!m)return'';let d=m[2].toLowerCase();const o=d;d=d.replace(/\.(con|cmo|ocm|comm|vom|xom|cpm|coom|cim)$/,'.com').replace(/^([a-z]+),com$/,'$1.com');const T={'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gnail.com':'gmail.com','gmaill.com':'gmail.com','gmail.co':'gmail.com','gmil.com':'gmail.com','gmail.cm':'gmail.com','yaho.com':'yahoo.com','yahooo.com':'yahoo.com','yhaoo.com':'yahoo.com','yahoo.co':'yahoo.com','hotmial.com':'hotmail.com','hotmal.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.co':'hotmail.com','outlok.com':'outlook.com','outloo.com':'outlook.com','iclod.com':'icloud.com','icloud.co':'icloud.com','icoud.com':'icloud.com'};d=T[d]||d;return d===o?'':m[1]+'@'+d}
 document.addEventListener('click',e=>{if(e.target.id!=='mailFix')return;const i=$('f-email');i.value=e.target.dataset.v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));stepGo(STEP+1)});
-function stepCheck(n){const cf=F().f,v=id=>($(id)&&$(id).value||'').trim();
- if(n===1){if(!v('f-first'))return['Please add your first name.',$('f-first')];if(!v('f-last'))return['Please add your last name.',$('f-last')];
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('f-email')))return['Please add a valid email.',$('f-email')];
-  {const fix=mailFix(v('f-email'));if(fix&&MAILOK!==v('f-email')){MAILOK=v('f-email');setTimeout(()=>{if(errP)errP.insertAdjacentHTML('beforeend',` <button type="button" class="linkish" id="mailFix" data-v="${esc(fix)}">Use ${esc(fix)}</button>`)},0);return[`Did you mean ${fix}? If yours is right, tap Next again.`,$('f-email')]}}if($('f-phone')&&(!F().phoneOpt||v('f-phone'))&&v('f-phone').replace(/\D/g,'').length<7)return[v('f-phone')?'Please check your phone number. It looks too short.':'Please add your phone number.',$('f-phone')];}
- if(n===2){const d=v('f-date');if(!WAIT&&!d)return['Please pick your event date.',$('cal')];if(d&&isFull(d)&&!WAIT)return['That date is fully booked. Pick another date, or join the waitlist for it below the calendar.',$('cal')];
-  if(d&&d<leadMin())return[(+F().minDays>0?soonText():'Please pick a date that hasn\'t passed yet.'),$('cal')];
-  {const pd=pkDays();if(!WAIT&&d&&pd&&!pd[new Date(d+'T12:00').getDay()])return[`Sorry, we're closed on ${DAYN[new Date(d+'T12:00').getDay()]}. ${pkDayText()?`Open days are ${pkDayText()}. `:''}Please pick another day.`,$('cal')]}
-  if(slotPick()&&$('q-f_ptime')&&!v('q-f_ptime'))return['Please pick a pickup time.',$('q-f_ptime')];
-  if($('f-event')&&!v('f-event'))return['Please pick the occasion.',$('f-event')];
-  {const dz=dzip();if(!dz.ok)return[`Sorry, we don't deliver to ${dz.zip}. Please choose Pickup.`,document.querySelector('[data-q="f_dzip"]')]}
-  {const s=$('f-serv');if(s&&(v('f-serv')||(s.validity&&s.validity.badInput))){const n=Math.ceil(+v('f-serv'));if(!(n>0&&n<=10000))return['Please check the number of servings.',s];if(String(n)!==v('f-serv')){s.value=n;servHelp()}}}
-  if(cf.servings.on&&cf.servings.req&&$('f-serv')&&!v('f-serv'))return['Please add how many servings.',$('f-serv')]}
- if(n===3){if(cf.details.req&&!v('f-details'))return[WD('Please tell us about your cake.'),$('f-details')];if(cf.photos.on&&cf.photos.req&&!pics.length&&!PBUSY)return['Please add at least one inspiration photo.',null]}
- const miss=answers().find(a=>a.required&&!a.a&&stepOf(qEl(a.id))===n);
- return miss?[`Please answer: ${miss.id==='f_time'?timeLabel():miss.q}`,qEl(miss.id)]:null}
+function stepErrors(n){const cf=F().f,v=id=>($(id)&&$(id).value||'').trim(),E=[],bad=(t,el)=>{E.push([t,el])};
+ if(n===1){if(!v('f-first'))bad('Please add your first name.',$('f-first'));if(!v('f-last'))bad('Please add your last name.',$('f-last'));
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('f-email')))bad('Please add a valid email.',$('f-email'));else
+  {const fix=mailFix(v('f-email'));if(fix&&MAILOK!==v('f-email')){MAILOK=v('f-email');setTimeout(()=>{const w=$('f-email').closest('.field'),p=w&&w.querySelector('.ferr');if(p)p.insertAdjacentHTML('beforeend',` <button type="button" class="linkish" id="mailFix" data-v="${esc(fix)}">Use ${esc(fix)}</button>`)},0);bad(`Did you mean ${fix}? If yours is right, tap Next again.`,$('f-email'))}}if($('f-phone')&&(!F().phoneOpt||v('f-phone'))&&v('f-phone').replace(/\D/g,'').length<7)bad(v('f-phone')?'Please check your phone number. It looks too short.':'Please add your phone number.',$('f-phone'));}
+ if(n===2){const d=v('f-date');if(!WAIT&&!d)bad('Please pick your event date.',$('cal'));else if(d&&isFull(d)&&!WAIT)bad('That date is fully booked. Pick another date, or join the waitlist for it below the calendar.',$('cal'));
+  else if(d&&d<leadMin())bad((+F().minDays>0?soonText():'Please pick a date that hasn\'t passed yet.'),$('cal'));
+  else{const pd=pkDays();if(!WAIT&&d&&pd&&!pd[new Date(d+'T12:00').getDay()])bad(`Sorry, we're closed on ${DAYN[new Date(d+'T12:00').getDay()]}. ${pkDayText()?`Open days are ${pkDayText()}. `:''}Please pick another day.`,$('cal'))}
+  if(slotPick()&&$('q-f_ptime')&&!v('q-f_ptime'))bad('Please pick a pickup time.',$('q-f_ptime'));
+  if($('f-event')&&!v('f-event'))bad('Please pick the occasion.',$('f-event'));
+  {const dz=dzip();if(!dz.ok)bad(`Sorry, we don't deliver to ${dz.zip}. Please choose Pickup.`,document.querySelector('[data-q="f_dzip"]'))}
+  {const s=$('f-serv');if(s&&(v('f-serv')||(s.validity&&s.validity.badInput))){const n=Math.ceil(+v('f-serv'));if(!(n>0&&n<=10000))bad('Please check the number of servings.',s);else if(String(n)!==v('f-serv')){s.value=n;servHelp()}}}
+  if(cf.servings.on&&cf.servings.req&&$('f-serv')&&!v('f-serv'))bad('Please add how many servings.',$('f-serv'))}
+ if(n===3){if(cf.details.req&&!v('f-details'))bad(WD('Please tell us about your cake.'),$('f-details'));if(cf.photos.on&&cf.photos.req&&!pics.length&&!PBUSY)bad('Please add at least one inspiration photo.',$('pics'))}
+ answers().filter(a=>a.required&&!a.a&&stepOf(qEl(a.id))===n).forEach(a=>{const el=qEl(a.id);if(!E.some(x=>x[1]&&el&&x[1]===el))bad(`Please answer: ${a.id==='f_time'?timeLabel():a.q}`,el)});
+ return E}
 function reviewHtml(){const v=id=>($(id)&&$(id).value||'').trim(),rows=[];
  rows.push([1,'Name',[v('f-first'),v('f-last')].filter(Boolean).join(' ')],[1,'Email',v('f-email')],[1,'Phone',v('f-phone')]);
  const d=v('f-date');rows.push([2,'Event Date',d?new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(WAIT&&isFull(d)?' (waitlist)':''):'']);
