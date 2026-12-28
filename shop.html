@@ -10016,6 +10016,7 @@ function rqOneCake(r,p){if(p.menu||p.pkg||draft.items.some(i=>i.typeId))return;
  const want={flavor:ans(/flavou?r/i)||said("cake"),filling:ans(/filling/i)||said("filling"),size:ans(/\bsize\b(?!.*guide)/i)||((/^Size I picked: (.+?) \(serves about \d+\)\./m.exec(det)||[])[1]||"")};
  const serv=String(r.servings||"").trim();if(!want.flavor&&!want.filling&&!want.size&&!serv)return;
  const it=t?newItem(t):{id:uid(),typeId:"",typeName:"Cake",qty:1,price:"",cost:"",tax:S.settings.defaultTax,notes:"",opts:{}},extra=[],opts=it.tiers?it.tiers[0].opts:it.opts;
+ if(it.tiers)Object.keys(opts).forEach(k=>{if(!/shape/i.test(k))opts[k]=""});/* only what the customer asked for, never the menu's usual flavor */
  [["flavor",/flavou?r/i,"Flavor"],["filling",/filling/i,"Filling"],["size",/size/i,"Size"]].forEach(([k,rx,label])=>{const v=want[k];if(!v)return;const g=grp(rx);
   const inch=x=>(/(\d+)\s*(?:"|\u201d|\u2033|in\b|inch)/i.exec(String(x))||[])[1];
   const hit=g&&((g.items||[]).find(x=>norm(x)===norm(v))||k==="size"&&inch(v)&&(g.items||[]).find(x=>inch(x)===inch(v)&&/square/i.test(x)===/square/i.test(v)));
