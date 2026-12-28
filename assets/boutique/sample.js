@@ -23,7 +23,7 @@
     });
     C.logoImg = ''; C.iconImg = ''; C.logoFoot = false;
     if (form.look) form.look = Object.assign({}, form.look, { logo: '' });
-    Object.assign(form, { logo: '', email: '', phone: '', pickup: '', bioLinks: [], menu: [
+    Object.assign(form, { slots: { days: [null, null, null, null, { from: '10:00', to: '16:00' }, { from: '10:00', to: '16:00' }, { from: '10:00', to: '16:00' }] }, logo: '', email: '', phone: '', pickup: '', bioLinks: [], menu: [
       { id: 'sample-1', name: 'Cupcake Dozen', desc: 'A dozen cupcakes finished to match your party.', img: [pic('cupcakes')], sizes: [{ n: 'Dozen', p: 0, s: 12 }] },
       { id: 'sample-2', name: 'Celebration Cake', desc: 'A two tier cake designed around your day.', img: [pic('cake-01')], sizes: [{ n: '4"+6"', p: 0, s: 20 }] }] });
     var shot = function (n, title, event) { return { path: pic(n), title: title, event: event }; };

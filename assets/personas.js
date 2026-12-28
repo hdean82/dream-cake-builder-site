@@ -8,7 +8,7 @@
       intro: 'Maison Vellum is a small cake atelier for weddings, anniversaries and long-table dinners. Each cake is drawn first, then built by hand, one celebration at a time.',
       about: 'I trained in pastry kitchens before opening Maison Vellum, and I still sketch every cake on paper before I bake it.\n\nI like restraint: a good crumb, a bright filling, and flowers that look as if they were picked that morning.',
       ann: 'Now Booking Spring 2027 Weddings and Garden Parties',
-      area: 'By Appointment on Linden Row', place: 'The Atelier on Linden Row', hours: 'Pickup Tuesday to Saturday, 10:00 AM to 5:00 PM',
+      area: 'By Appointment on Linden Row', place: 'The Atelier on Linden Row', hours: 'Pickup Thursday to Saturday, 10:00 AM to 5:00 PM',
       flav: [['Cake', ['Vanilla Bean', 'Brown Butter', 'Earl Grey', 'Dark Chocolate', 'Lemon Olive Oil', 'Almond']], ['Filling', ['Raspberry Preserve', 'Passion Fruit Curd', 'Salted Caramel', 'Vanilla Diplomat', 'Blackcurrant']]],
       reviews: [
         { name: 'Elena R.', cake: 'Wedding · Three Tiers', body: 'Claire listened to one rambling description of our garden and drew exactly the cake we had in mind. Guests photographed it before they photographed us.' },
