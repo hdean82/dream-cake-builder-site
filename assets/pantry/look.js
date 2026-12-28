@@ -21,7 +21,7 @@
   var sample = function (f, title, line) { return { url: ST + f + '.webp', title: title, line: line, sample: true }; };
   var sampleGal = !D.gallery.length && !D.noGallery;
   var gal = sampleGal ? [sample('figs', 'Brown Butter and Fig', 'Gatherings'), sample('honey', 'Honey Chamomile', 'Birthdays'), sample('pears', 'Spiced Pear Caramel', 'Gatherings'), sample('cupcakes', 'Orange and Toasted Oat', 'Cupcakes'), sample('wheat', 'Wheat Stem Wedding', 'Weddings'), sample('flight', 'Four Slices, Four Fillings', 'Tastings')] : D.gallery;
-  var hero = D.hero ? { url: D.hero } : sample('figs', '', '');
+  var hero = D.hero ? { url: D.hero } : D.noStock ? null : sample('figs', '', '');
 
   function color(x) {
     var k = [[/chocolate|fudge|mocha|cocoa/i, '#5A3A28'], [/lemon|citrus|passion/i, '#E8C25A'], [/berry|raspberr|strawberr|cherry|jam/i, '#A4404A'], [/fig|plum|currant|blueberr/i, '#6E4256'], [/carrot|spice|pumpkin|ginger|chai/i, '#B97A3E'], [/caramel|honey|brown butter|maple/i, '#C48A45'], [/apple|pear|peach|apricot|orange/i, '#D9984F'], [/pistachio|matcha/i, '#94A26B'], [/vanilla|cream|almond|coconut|oat|buttermilk/i, '#E9D5A8']].filter(function (r) { return r[0].test(x); })[0];

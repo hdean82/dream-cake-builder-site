@@ -221,6 +221,7 @@ function run(y){
    if(d<x.todayS){m.textContent='That date has passed. Pick a later date.';m.dataset.s='no';return}
    const s=x.dayState(d);m.dataset.s=s==='open'?'ok':'no';
    m.textContent=s==='open'?`${nice(d)} meets the standard ${notice} day notice. This does not hold the date. The bakery confirms it with you.`:s==='soon'?`${nice(d)} is sooner than the standard ${notice} day notice. Standard notice starts ${nice(x.minD)}.`:s==='closed'?`${nice(d)} is not a pickup day for this bakery. Try another day.`:`${nice(d)} is marked full. You can ask to join the waitlist, or pick another day.`;
+   if(s==='soon'&&window.DCBSoon)m.innerHTML=window.DCBSoon(notice).html;
    if(s==='open'||s==='full'){D.brief.date=d;brief();go.hidden=false;go.textContent=s==='full'?'Join the Waitlist':WD('Request a Cake');go.href=D.orderUrl({date:d})}};
   dt.addEventListener('change',check);dt.addEventListener('input',check)}
 
@@ -251,5 +252,15 @@ function run(y){
   else if(b=t('[data-bq-dot]'))rev(+b.dataset.bqDot);
   else if(b=t('.bq-tabs [role=tab]'))tab(b)});
 }
-window.DCBBoutique={build,run};
+// The baker's optional lines (Your Website > Notes for Customers). The first spot that exists on the page takes each one.
+function notes(C,delivery,home,view){
+ if(!window.DCBNote||view==='order')return;
+ const put=(key,spots,where,foot)=>{const el=spots.concat(home||foot?['#app .foot','.foot','footer']:[]).map(s=>document.querySelector(s)).find(Boolean),t=window.DCBNote(Object.assign({},C,{delivery}),'bq',key);if(el&&t)el.insertAdjacentHTML(el.matches('.foot,footer')?'afterbegin':where,t)};
+ put('start',['.bq-hero .bq-intro'],'beforeend');
+ put('area',['.bq-brief .bq-bc','.contactcard'],'beforeend');
+ put('delivery',['.bq-brief .bq-bc','.contactcard'],'beforeend');
+ put('flavors',['.bq-slice .bq-head','#app .flavs'],'afterend',view==='flavors');
+ put('reply',['.bq-brief .bq-bc','.contactcard'],'beforeend');
+}
+window.DCBBoutique={build,run,notes};
 })();

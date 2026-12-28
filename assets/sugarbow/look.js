@@ -171,7 +171,7 @@
     return '<div class="sb-vibes" role="group" aria-label="Pairs by Occasion">' + have.map(function (v) { return '<button type="button" class="sb-vibe" data-vibe="' + v + '" aria-pressed="false">' + v.charAt(0).toUpperCase() + v.slice(1) + '</button>'; }).join('') + '</div><div class="sb-pairs" data-pairs></div>';
   };
   var flavors = function () {
-    return vibes() + flavorGroups.map(function (g) {
+    return note('flavors') + vibes() + flavorGroups.map(function (g) {
       var k = kindOf(g);
       return '<div class="sb-flavgroup"><h3 class="sb-h3">' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><div class="sb-swatches">' + g.items.map(function (f) {
         return '<button type="button" class="sb-swatch" data-pair="' + k + '" data-name="' + esc(f) + '" aria-pressed="false"' + (D.accepting ? '' : ' disabled') + '><span class="sb-dot" style="background:' + swatch(f) + '"></span><span class="sb-swatch-name">' + esc(f) + '</span></button>';
@@ -179,12 +179,15 @@
     }).join('');
   };
   var sizeRow = function () { return D.accepting ? '<div class="sb-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n) { return '<button type="button" class="sb-size" data-size="' + n + '" aria-pressed="false">' + n + (n === 75 ? '+' : '') + '</button>'; }).join('') + '</div><p class="sb-tier" role="status" data-tier></p>' : ''; };
+  /* The baker's optional lines (Your Website > Notes for Customers). Blank ones draw nothing. */
+  var note = function (k) { return window.DCBNote ? window.DCBNote(D, 'sb', k) : ''; };
+  var rush = function () { var s = window.DCBSoon && window.DCBSoon(lead); return s && s.ask ? '<p class="sb-note sb-note-rush">' + s.html + '</p>' : ''; };
   var dayRow = function () {
     if (!D.accepting) return '<p class="sb-closed">' + esc(shortName) + ' is not taking new requests right now.</p>';
     if (!days.length) return '';
     return '<p class="sb-window">' + esc([pickupWindow, 'Order at Least ' + lead + ' Days Ahead'].filter(Boolean).join(' · ')) + '</p><div class="sb-days">' + days.map(function (v) {
       return '<button type="button" class="sb-day" data-day="' + v + '" aria-pressed="false"><b class="sb-day-date">' + part(v, { month: 'short', day: 'numeric' }) + '</b><span class="sb-day-note">' + part(v, { weekday: 'short' }) + ' · ' + (isFull(v) ? 'Waitlist' : 'Open') + '</span></button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + rush() + note('area') + note('delivery');
   };
   var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
   var story = function () {
@@ -207,12 +210,12 @@
     if (D.email) l.push('<a class="sb-foot-link" href="mailto:' + esc(D.email) + '">Email Us</a>');
     var facts = [D.place || D.area, hours ? 'Pickup ' + hours : '', D.delivery ? 'Delivery Quoted Separately' : ''].filter(Boolean);
     return '<footer class="sb-foot"><p class="sb-foot-name">' + esc(name) + '</p>' + (facts.length ? '<p class="sb-foot-facts">' + facts.map(function (f) { return '<span class="sb-foot-fact">' + esc(f) + '</span>'; }).join('') + '</p>' : '') + (l.length ? '<p class="sb-foot-links">' + l.join('') + '</p>' : '') +
-      '<p class="sb-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + '</p>' + (D.persona ? '<p class="sb-fine">Design preview. ' + esc(name) + ' is a sample bakery.</p>' : '') + (D.brand ? '<p class="sb-fine"><a class="sb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
+      '' + (flavorGroups.length ? '' : note('flavors')) + (D.accepting && days.length ? '' : note('area') + note('delivery')) + note('reply') + '<p class="sb-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + '</p>' + (D.persona ? '<p class="sb-fine">Design preview. ' + esc(name) + ' is a sample bakery.</p>' : '') + (D.brand ? '<p class="sb-fine"><a class="sb-foot-link" href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
   };
   var ann = D.ann ? '<p class="sb-ann">' + esc(D.ann) + '</p>' : '';
   var ribbon = '<div class="sb-ribbon" aria-hidden="true"></div>';
-  var words = function (btn) { return '<div class="sb-hero-words">' + (D.kicker ? '<p class="sb-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1 class="sb-h1" tabindex="-1">' + esc(D.tagline) + '</h1>' + (D.intro ? '<p class="sb-p">' + esc(D.intro) + '</p>' : '') + btn + '</div>'; };
-  var replyNote = '<p class="sb-reply">Delivery is quoted separately. ' + esc(first || shortName) + ' replies to the email you put on your request.</p>';
+  var words = function (btn) { return '<div class="sb-hero-words">' + (D.kicker ? '<p class="sb-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1 class="sb-h1" tabindex="-1">' + esc(D.tagline) + '</h1>' + (D.intro ? '<p class="sb-p">' + esc(D.intro) + '</p>' : '') + note('start') + btn + '</div>'; };
+  var replyNote = '<p class="sb-reply">Delivery is quoted separately. ' + esc(first || shortName) + ' replies to the email you put on your request.</p>' + (window.DCBNote ? window.DCBNote(D, 'sb', 'reply') : '');
   var summary = '<div class="sb-summary" data-summary-card></div>';
   var formBox = '<div class="sb-formwrap" data-form></div>';
 

@@ -14,7 +14,8 @@ window.DCBDayCal = function (o) {
   var full = o.full || [], value = '', month = min.slice(0, 7), why = '';
   var day = function (v) { return new Date(v + 'T12:00'); };
   var ok = function (v) { return !!v && v >= min && !closed[day(v).getDay()]; };
-  var soonText = 'Orders need at least ' + lead + ' days\u2019 notice (no rush spots under ' + lead + ' days through this form).';
+  var soon_ = window.DCBSoon ? window.DCBSoon(lead) : { text: 'Orders need at least ' + lead + ' days\u2019 notice (no rush orders under ' + lead + ' days through this form).' };
+  var soonText = soon_.text, soonHtml = soon_.html || soon_.text;
   var tip = !closed[6] && (closed[0] || closed[1]) ? 'Sunday or Monday event? Pick up Saturday \u2014 our cakes stay fresh in the fridge!' : '';
   function draw() {
     var y = +month.slice(0, 4), m = +month.slice(5, 7), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate(), h = '';
@@ -34,7 +35,7 @@ window.DCBDayCal = function (o) {
     if (!mv && !pick) return;
     e.preventDefault(); e.stopPropagation();
     if (mv) { var d = new Date(+month.slice(0, 4), +month.slice(5, 7) - 1 + +mv.dataset.calMove, 1, 12); month = iso(d).slice(0, 7); why = ''; }
-    else { var v = pick.dataset.calDay; if (v < min) why = soonText; else { why = ''; value = v; o.onPick(v); } }
+    else { var v = pick.dataset.calDay; if (v < min) why = soonHtml; else { why = ''; value = v; o.onPick(v); } }
     draw();
   });
   draw();

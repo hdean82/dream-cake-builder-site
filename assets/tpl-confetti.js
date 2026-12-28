@@ -21,9 +21,9 @@ window.DCBConfetti=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=15'});
  document.body.removeAttribute('style');document.body.className='cp-body';document.body.innerHTML=html;scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/confetti/cal.css?v=1'});
- await add('script',{src:'/assets/dcb-daycal.js?v=1'});
+ await add('script',{src:'/assets/dcb-daycal.js?v=2'});
  await add('script',{src:'/assets/confetti/look.js?v=10'});
- await add('script',{src:'/assets/dcb-notes.js?v=1'});window.DCBNotes&&window.DCBNotes(D,'cp',{start:['#cp-lead'],area:['#cp-dsub'],delivery:['#cp-dsub'],flavors:['#cp-groups','beforebegin'],reply:['.cp-foot-where']},'.cp-showcase-card,figure');
+ await add('script',{src:'/assets/dcb-notes.js?v=2'});window.DCBNotes&&window.DCBNotes(D,'cp',{start:['#cp-lead'],area:['#cp-dsub'],delivery:['#cp-dsub'],flavors:['#cp-groups','beforebegin'],reply:['.cp-foot-where']},'.cp-showcase-card,figure');
  await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=4'});
  await add('script',{src:'/assets/confetti/box.js?v=3'});
 };

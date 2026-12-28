@@ -174,3 +174,11 @@ html.sb-look.sb-look #rf .linkish{min-height:44px!important;min-width:44px}
 .sb-boxcat{margin-bottom:8px}
 .sb-turn{margin-top:8px;align-self:start}
 }
+
+/* The baker's optional lines (Dec 28). */
+.sb-body .sb-note{margin:10px 0;max-width:34em;font-size:16px;line-height:1.5;text-align:inherit}
+.sb-body .sb-menucard .sb-note,.sb-body .sb-foot .sb-note{margin-left:auto;margin-right:auto}
+.sb-body .sb-note-start,.sb-body .sb-note-rush{font-weight:700}
+.sb-body .sb-hero-words .sb-note-start{margin:10px 0;text-align:inherit}
+.sb-body .sb-note-rush a{display:block;color:inherit;padding:4px 0}
+.sb-body .sb-foot .sb-note{color:#FFF8F2}

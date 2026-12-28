@@ -1009,7 +1009,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Split Atelier and Warm Pantry can show every photo (See All Cakes), so a big gallery loads past its first page.
   const everyPic=async()=>{let L=lib?G.items||[]:items;if(lib&&/^(atelier|pantry)$/.test(QP.get('look')||C.design||''))while(L.length<Math.min(G.total,96)){const r=await rpc('shop_gallery_page',{p_slug:slug,p_cat:'',p_q:'',p_offset:L.length,p_limit:48}).catch(()=>null);if(!r||!(r.items||[]).length)break;L=L.concat(r.items)}return L};
   // Sample photos are for previews and demos only (Dec 28): a live page with no real cake photos shows no gallery.
-  const preview=DEMO||!!DRAFT||slug==='dcb-test-client'&&(QP.has('look')||QP.get('stock')==='1'),noReal=!preview&&!lib&&!items.length&&/^(atelier|confetti|pantry|botanical|nocturne)$/.test(C.design||'');
+  const preview=DEMO||!!DRAFT||slug==='dcb-test-client'&&(QP.has('look')||QP.get('stock')==='1'),noReal=!preview&&!lib&&!items.length&&/^(atelier|confetti|pantry|botanical|nocturne|sugarbow|blushbuttercream)$/.test(C.design||'');
+  // The website calendars and the designs' optional lines share one small script.
+  window.DCB_SOON={ask:C.rushAsk===true,email:mailOk?email:''};await load('script','/assets/dcb-notes.js?v=2');
   const inter=async()=>({sb:SB,headers:H,name,accepting:showForm,logo:LOGO,noGallery:hide('gallery')||noReal,noStock:noReal,
    phone:C.atlPhone===true&&!hide('contact')?phone:'',email:mailOk&&!hide('contact')?email:'',social:SOC.map(([k,l])=>[l,C.social[k]]),ann:ann?ann.t:'',brand:!(F&&F.brand===false),policies:pols.length?href({v:'info'}):'',diet:C.atlDiet===true&&C.diet&&typeof C.diet==='object'?C.diet:{},minDays:+form.minDays||0,full:[...fullDates],hero:heroImg,tagline:C.tagline,intro:C.intro,about,area:C.area,startLine:C.startLine||'',pickArea:C.pickArea||'',dlvBall:C.dlvBall||'',replyTime:C.replyTime||'',allergyNote:C.allergyNote||'',froNote:C.froNote||'',serv,flav,reviews:revs,faq:hide('faq')?[]:C.faq||[],
    gallery:await everyPic(),delivery:((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery'))});
@@ -1018,44 +1020,44 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(plain&&(mine&&QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-confetti.js?v=17')&&window.DCBConfetti){hit();
+   if(await load('script','/assets/tpl-confetti.js?v=18')&&window.DCBConfetti){hit();
     await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:QP.get('stock')==='1',picker:mine&&QP.get('look')==='confetti',palette:C.cfColor||'',gcats:Array.isArray(C.gcats)?C.gcats:[],aboutImg})));return}}
   // Warm Pantry (Template 3), open to Pro since Dec 26: the server only sends design 'pantry' to a Pro shop. The Test Client can also preview it by ?look=pantry.
   const wpTry=mine&&QP.get('look')==='pantry';
   if(plain&&(wpTry||C.design==='pantry'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-pantry.js?v=20')&&window.DCBPantry){hit();
+   if(await load('script','/assets/tpl-pantry.js?v=21')&&window.DCBPantry){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBPantry(await staged('pantry',Object.assign(await inter(),{reqUrl:reqUrl+'&look=pantry',stock:wpTry&&QP.get('stock')==='1',edition:C.wpEdition||'',preview:wpTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Botanical Garden (Template 4), open to Pro since Dec 26: the server only sends design 'botanical' to a Pro shop. The Test Client can also preview it by ?look=botanical.
   const bgTry=mine&&QP.get('look')==='botanical';
   if(plain&&(bgTry||C.design==='botanical'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-botanical.js?v=22')&&window.DCBBotanical){hit();
+   if(await load('script','/assets/tpl-botanical.js?v=23')&&window.DCBBotanical){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBBotanical(await staged('botanical',Object.assign(await inter(),{reqUrl:reqUrl+'&look=botanical',inspo:INSPO,stock:bgTry&&QP.get('stock')==='1',edition:C.bgEdition||'',preview:bgTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Nocturne Bakehouse (Template 5), open to Pro since Dec 26: the server only sends design 'nocturne' to a Pro shop. The Test Client can also preview it by ?look=nocturne.
   const nbTry=mine&&QP.get('look')==='nocturne';
   if(plain&&(nbTry||C.design==='nocturne'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-nocturne.js?v=14')&&window.DCBNocturne){hit();
+   if(await load('script','/assets/tpl-nocturne.js?v=15')&&window.DCBNocturne){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBNocturne(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{}}));return}}
   // Sugarbow Bakery (Template 6), Pro: the server only sends design 'sugarbow' to a Pro shop. The Test Client can also preview it by ?look=sugarbow&sv=home|menu|pages.
   const sbTry=mine&&QP.get('look')==='sugarbow';
   if(plain&&(sbTry||C.design==='sugarbow'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-sugarbow.js?v=11')&&window.DCBSugarbow){hit();
+   if(await load('script','/assets/tpl-sugarbow.js?v=12')&&window.DCBSugarbow){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=sbTry&&QP.get('stock')==='1';
     await window.DCBSugarbow(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=sugarbow'+(stock?'&stock=1':''),stock,edition:C.sbEdition||'',preview:sbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Blush & Buttercream (Template 7), Pro: the server only sends design 'blushbuttercream' to a Pro shop. The Test Client can also preview it by ?look=blushbuttercream&bv=showcase|gallery|pages.
   const bbTry=mine&&QP.get('look')==='blushbuttercream';
   if(plain&&(bbTry||C.design==='blushbuttercream'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-blushbuttercream.js?v=6')&&window.DCBBlushButtercream){hit();
+   if(await load('script','/assets/tpl-blushbuttercream.js?v=7')&&window.DCBBlushButtercream){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=bbTry&&QP.get('stock')==='1';
     await window.DCBBlushButtercream(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=blushbuttercream'+(stock?'&stock=1':''),stock,edition:C.bvEdition||'',slug,cats:lib&&!(bbTry&&stock)?cats.map(c=>({name:c.name,n:c.n})):[],gcats:Array.isArray(C.gcats)?C.gcats:[],preview:bbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){
-   if(await load('script','/assets/tpl-atelier.js?v=14')&&window.DCBAtelier){hit();
+   if(await load('script','/assets/tpl-atelier.js?v=15')&&window.DCBAtelier){hit();
     await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
-  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=13'),load('script','/assets/tpl-boutique.js?v=13'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
+  const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=14'),load('script','/assets/tpl-boutique.js?v=14'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
    bqBuild=more=>window.DCBBoutique.build(Object.assign({inspo:INSPO,esc,linkTx,plainTx,money,href,WD,MK,C,form,G,lib,cats,gl:lib?G.items||[]:items.map(x=>({...x,cat:x.event||''})),name,slug,rpc,S,VIEWS,hide,revs,shots,revAvgTx,about,aboutImg,heroImg,LOGO,hasGal,flav,flavPgs,pages,serv,FD,FP,BL:[],showForm,showContact,orderHref,reqUrl,likeHref,fvHref,minD,todayS,dayState},more))}}
  
@@ -1484,8 +1486,10 @@ ${(ORDV=ORD.filter(k=>HS[k])).map(k=>HS[k]).join('\n')}
  if(v==='dates'){const box=$('cals');let h='';for(let k=0;k<3;k++){const f=new Date(today.getFullYear(),today.getMonth()+k,1),n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();
    h+=`<div class="calm"><h3>${f.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3><div class="calg">${['S','M','T','W','T','F','S'].map(d=>`<span class="dow">${d}</span>`).join('')}${'<span></span>'.repeat(f.getDay())}`;
    for(let d=1;d<=n;d++){const ds=ymd(new Date(f.getFullYear(),f.getMonth(),d)),st=dayState(ds),lab=new Date(ds+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
-    h+=st==='open'||st==='full'?`<a class="cd ${st}" href="${href({v:'order',date:ds})}" aria-label="${esc(lab)}, ${st==='open'?'open':'booked, join the waitlist'}">${d}</a>`:`<span class="cd soon" aria-label="${esc(lab)}, not available">${d}</span>`}
-   h+='</div></div>'}box.innerHTML=h}
+    h+=st==='open'||st==='full'?`<a class="cd ${st}" href="${href({v:'order',date:ds})}" aria-label="${esc(lab)}, ${st==='open'?'open':'booked, join the waitlist'}">${d}</a>`:st==='soon'&&ds>=todayS?`<button type="button" class="cd soon" data-soon aria-label="${esc(lab)}, too soon to order">${d}</button>`:`<span class="cd soon" aria-label="${esc(lab)}, not available">${d}</span>`}
+   h+='</div></div>'}box.innerHTML=h;
+  box.addEventListener('click',e=>{if(!e.target.closest('[data-soon]'))return;let m=$('soonMsg');if(!m){m=document.createElement('p');m.id='soonMsg';m.className='bq-note bq-note-rush';m.setAttribute('role','alert');box.after(m)}
+   m.innerHTML=window.DCBSoon?window.DCBSoon(Math.trunc(+form.minDays||0)||7).html:'That date is too soon to order.';m.scrollIntoView({block:'nearest'})})}
  // How Much Cake: the artist's own sizes and tier combos that serve at least that many guests.
  // My Orders: emails the customer their private portal link (shop-portal-find always answers the same, so it never tells who is a customer).
  if(v==='orders'){const f=$('myord'),em=$('moEm'),go=$('moGo'),msgEl=$('moMsg');f.addEventListener('submit',async e=>{e.preventDefault();const val=em.value.trim().toLowerCase();
@@ -1577,7 +1581,7 @@ const sign=ps=>{if(BQS)ps.forEach(p=>{if(p&&String(p).startsWith('/assets/boutiq
    if(evs.length>1&&items.length>6){$('filters').hidden=false;$('filters').innerHTML=[['','All'],...evs.slice(0,12).map(e=>[e,e])].map(([v,l])=>`<button type="button" class="fbtn" data-f="${esc(v)}" aria-pressed="false">${esc(l)}</button>`).join('')}}}
  if(lib&&LB.cat&&grid&&!homeGrid){draw();libLoad(true);const fb=[...document.querySelectorAll('#filters .fbtn')].find(b=>b.dataset.f===LB.cat);if(fb)fb.scrollIntoView({block:'nearest',inline:'center'})}
 
- if(document.documentElement.classList.contains('bq')&&window.DCBBoutique)window.DCBBoutique.run({urls,sign,hit});
+ if(document.documentElement.classList.contains('bq')&&window.DCBBoutique)window.DCBBoutique.run({urls,sign,hit}),window.DCBBoutique.notes(C,((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery')),!v&&!pg&&!NF,v);
  
  // Home page photos: three for the welcome, from the gallery.
  const coverSet=new Set(covers),hp0=(lib?G.items||[]:items).filter(x=>!x.blur),seenP=x=>coverSet.has(x.thumb||x.path),heroPics=[...(heroImg?[{path:heroImg,title:name}]:[]),...hp0.filter(x=>!seenP(x)),...hp0.filter(seenP)].filter((x,i,a)=>a.findIndex(y=>y.path===x.path)===i).slice(0,(heroMode==='slide')?6:3),mosaic=$('mosaic');

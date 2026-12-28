@@ -211,3 +211,18 @@
 .wp-note-start{font-weight:700;font-size:17px}
 .wp-strip-facts .wp-note{flex-basis:100%;width:100%;margin:6px 0 0;color:inherit}
 .ed-foot .wp-note{color:#f7ede2;text-align:center;margin-left:auto;margin-right:auto}
+
+/* Welcome without photos, and too-soon days (Dec 28). */
+.ed-welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;width:100%}
+.ed-welcome .wp-crest,.ed-welcome .wp-logo{width:96px;height:96px;object-fit:contain}
+.ed-welcome h3{margin:8px 0 0;font:400 22px/1.25 var(--face),serif}
+.ed-welcome ol{list-style:none;margin:0;padding:0;width:100%;max-width:340px;display:grid;gap:8px}
+.ed-welcome li{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px;border:1px solid #E6D8C3;border-radius:12px;background:#fff;font-weight:600}
+.ed-welcome li i{font-style:normal;color:var(--deep)}
+.edc-card:has(.ed-welcome){min-height:0}
+.ed-cal button.is-soon{color:#8F7D6C;border-style:dashed}
+.ed .wp-note-rush{font-weight:600;text-align:center;margin:10px 0}
+.ed .wp-note-rush a{display:block;color:var(--deep);padding:4px 0}
+
+.ed .eda-top:has(.ed-welcome){text-align:center}
+.ed .ed-welcome .wp-note-start,.ed .eda-top:has(.ed-welcome) .wp-note-start{width:100%;margin-left:auto;margin-right:auto;text-align:center}

@@ -17,10 +17,10 @@ window.DCBAtelier=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/atelier/look.css?v=12'});
  document.body.removeAttribute('style');document.body.className='sa-body sa-loading';document.body.innerHTML=html;scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/atelier/cal.css?v=1'});
- await add('script',{src:'/assets/dcb-daycal.js?v=1'});
+ await add('script',{src:'/assets/dcb-daycal.js?v=2'});
  await add('script',{src:'/assets/atelier/look.js?v=11'});
  document.body.classList.remove('sa-loading');
- await add('script',{src:'/assets/dcb-notes.js?v=1'});window.DCBNotes&&window.DCBNotes(D,'sa',{start:['.sa-hero-lead'],area:['#sa-estimate-ledger','beforeend'],delivery:['#sa-estimate-ledger','beforeend'],flavors:['#sa-flavors-heading'],reply:['.sa-foot-where']},'.sa-hero-showcase');
+ await add('script',{src:'/assets/dcb-notes.js?v=2'});window.DCBNotes&&window.DCBNotes(D,'sa',{start:['.sa-hero-lead'],area:['#sa-estimate-ledger','beforeend'],delivery:['#sa-estimate-ledger','beforeend'],flavors:['#sa-flavors-heading'],reply:['.sa-foot-where']},'.sa-hero-showcase');
  await add('link',{rel:'stylesheet',href:'/assets/atelier/box.css?v=3'});
  await add('script',{src:'/assets/atelier/box.js?v=2'});
 };
