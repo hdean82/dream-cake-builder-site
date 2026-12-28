@@ -186,13 +186,14 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
   let warned = false; // one box on a paper, never two
   const allergyBox = (x0 = M, x1 = R) => {
     if (!allergy || warned) return; warned = true;
-    const w = x1 - x0 - 50, s = 13.5, ls = wrap(allergy, "bold", s, w), h = 31 + ls.length * 17;
+    const w = x1 - x0 - 50, s = 13.5, ls = wrap(allergy, "bold", s, w), h = 46 + ls.length * 17;
     pen.path(round4(x0, y, x1 - x0, h, 7), { fill: white, stroke: RED, w: ink ? 1 : 1.8 });
     const cx = x0 + 22, cy = y + h / 2;
     pen.path(`M${n2(cx)} ${n2(cy - 11)}L${n2(cx + 12)} ${n2(cy + 9)}H${n2(cx - 12)}Z`, { fill: RED, stroke: RED, w: 2 });
     pen.path(`M${n2(cx)} ${n2(cy - 4)}V${n2(cy + 2)}`, { stroke: white, w: 2.2, cap: true }); pen.path(dot(cx, cy + 6, 1.3), { fill: white });
-    text("Allergy Alert", x0 + 42, y + 18, { f: "bold", s: 12.5, c: RED });
+    text("Allergy Note: Made Without", x0 + 42, y + 18, { f: "bold", s: 12.5, c: RED });
     ls.forEach((l, i) => text(l, x0 + 42, y + 35 + i * 17, { f: "bold", s }));
+    text("Shared kitchen: cross-contact is possible.", x0 + 42, y + 35 + ls.length * 17, { s: 10.5 });
     y += h + 20;
   };
   // How to Pay in a space w wide and at most max tall. What can't fit even in small letters goes on further down, so nothing is ever lost.

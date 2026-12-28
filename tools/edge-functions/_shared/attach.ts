@@ -2,7 +2,7 @@
 // and the order's care card, made into a one-page PDF.
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 
-export type Card = {
+export type Card = { ready?: boolean;
   biz?: string; title?: string; who?: string; lines?: string[];
   contains?: string; remove?: string; care?: string; contact?: string; thanks?: string;
 };
@@ -52,7 +52,6 @@ export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: 
   const [ar, ag, ab] = [ch(1), ch(3), ch(5)];
   const acc = rgb(ar, ag, ab), tint = (t: number) => rgb(ar + (1 - ar) * t, ag + (1 - ag) * t, ab + (1 - ab) * t);
   const ink = rgb(0.18, 0.1, 0.16), muted = rgb(0.42, 0.33, 0.4), white = rgb(1, 1, 1);
-  const SPR = [rgb(1, 0.85, 0.35), rgb(0.55, 0.85, 0.85), rgb(1, 0.75, 0.86), rgb(0.75, 0.68, 0.95), white];
   let y = H0;
 
   const wrap = (text: string, font: any, size: number, width: number) => {
@@ -82,18 +81,9 @@ export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: 
     y -= o.gap ?? 4;
   };
   const measure = (t: string, font: any, size: number, w: number) => wrap(t, font, size, w).length * lineH(size);
-  const sprinkles = (x0: number, y0: number, w: number, h: number, n: number, seed: number) => {
-    let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    for (let k = 0; k < n; k++) {
-      const cx = x0 + rnd() * w, cy = y0 + rnd() * h, a = rnd() * Math.PI, L = 5;
-      page.drawLine({ start: { x: cx - Math.cos(a) * L / 2, y: cy - Math.sin(a) * L / 2 }, end: { x: cx + Math.cos(a) * L / 2, y: cy + Math.sin(a) * L / 2 }, thickness: 2.2, color: SPR[k % SPR.length], lineCap: 1 as any, opacity: 0.9 });
-    }
-  };
-
-  // Header band: business name, sprinkles and the logo.
+  // Header band: business name and the logo.
   const band = 96;
   page.drawRectangle({ x: 0, y: H0 - band, width: W, height: band, color: acc });
-  sprinkles(8, H0 - band + 8, 80, band - 16, 13, 7); sprinkles(W - 88, H0 - band + 8, 80, band - 16, 13, 11);
   y = H0 - 26;
   if (card.biz) draw(card.biz, { font: bold, size: 19, color: white, center: true, gap: 1 });
   draw("CAKE CARE CARD", { font: bold, size: 8.5, color: tint(0.65), center: true, gap: 0 });
@@ -144,7 +134,8 @@ export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: 
   };
   // An order's allergens are what the cake was made WITHOUT, so a bare list never goes out under "Contains".
   const al = String(card.contains || "").trim();
-  section("Allergens", !al || /^(does not|no common|made )/i.test(al) ? al : `Does NOT contain: ${al} (made free of these per your request)`);
+  section("Allergens", card.ready || !al ? al : /^no common/i.test(al) ? "Contains common baking allergens (such as wheat, eggs, and dairy). Ask the baker for a full ingredient list before serving."
+    : `Made Without: ${al.replace(/^(does not contain:|made free of)\s*/i, "").replace(/\s*\(made free of[^)]*\)/i, "")}\nMade in a shared kitchen, so cross-contact with allergens is possible.`);
   section("Please Remove Before Serving", card.remove || "", true);
   section("Care and Storage", card.care || "");
 
@@ -157,11 +148,8 @@ export async function careCardPdf(card: Card, accent = "#c12c7e", logo: { type: 
     draw(card.contact, { size: 9.5, color: muted, center: true, gap: 0 });
   }
 
-  // Sprinkle strip at the bottom, then trim the page to the card.
-  y -= 14;
-  page.drawRectangle({ x: 0, y: y - 30, width: W, height: 30, color: tint(0.9) });
-  sprinkles(10, y - 26, W - 20, 22, 22, 3);
-  const bottom = Math.max(0, y - 30);
+  // Trim the page to the card.
+  const bottom = Math.max(0, y - 24);
   page.setMediaBox(0, bottom, W, H0 - bottom);
   return b64(await doc.save());
 }
@@ -172,7 +160,7 @@ export function cleanCard(c: any): Card | null {
   return {
     biz: s(c.biz, 80), title: s(c.title, 300), who: s(c.who, 200),
     lines: Array.isArray(c.lines) ? c.lines.slice(0, 30).map((x: unknown) => s(x, 200)) : [],
-    contains: s(c.contains, 400), remove: s(c.remove, 400), care: s(c.care, 2500), contact: s(c.contact, 200), thanks: s(c.thanks, 160),
+    contains: s(c.contains, 900), ready: c.ready === true, remove: s(c.remove, 400), care: s(c.care, 2500), contact: s(c.contact, 200), thanks: s(c.thanks, 160),
   };
 }
 

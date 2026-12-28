@@ -196,7 +196,7 @@
   {
    "id": "allergies",
    "q": "Where Do I Note Allergies?",
-   "a": "Each quote and order has Allergies & Intolerances. What you pick is saved to the customer, so their next quote starts with it. An Allergy & Intolerance Alert then shows on the quote, the invoice, the customer link and the PDFs.",
+   "a": "Each quote and order has Allergies & Intolerances. What you pick is saved to the customer, so their next quote starts with it. An Allergy Note: Made Without line then shows on the quote, the invoice, the customer link and the PDFs, and the cake card carries wording you can change on the order.",
    "cat": "orders"
   },
   {
