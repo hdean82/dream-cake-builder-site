@@ -10009,17 +10009,17 @@ function rqEvGuess(r){const nm=v=>lc(String(v||"")).replace(/[^a-z ]/g," ").repl
 function rqOneCake(r,p){if(p.menu||p.pkg||draft.items.some(i=>i.typeId))return;
  const all=p.rest||[],ans=rx=>{const x=all.find(y=>rx.test(y.q)&&y.a&&!/^(not sure|no preference|none)$/i.test(y.a));return x?String(x.a).replace(/^All \d+ tiers: /,"").replace(/\s\(\+[^)]*\)/g,"").trim():""};
  if(+ans(/^number of tiers$/i)>1)return;
- const cakes=S.types.filter(t=>t.on!==false&&!t.tiers&&/cake/i.test(t.name)&&!/cup ?cake|cake ?pop|pan ?cake|cheese ?cake/i.test(t.name)),t=cakes.find(x=>/^(custom |round |single.tier )?cakes?$/i.test(x.name))||cakes[0];
+ const cakes=S.types.filter(t=>t.on!==false&&!t.tiers&&/cake/i.test(t.name)&&!/cup ?cake|cake ?pop|pan ?cake|cheese ?cake|mini|jar|slice|dozen|smash/i.test(t.name)),t=cakes.find(x=>/^(custom |round |single.tier )?cakes?$/i.test(x.name))||S.types.find(x=>x.tiers&&x.on!==false)||cakes[0];/* most menus sell cakes tier by tier: a one-tier request is that with one tier, never mini cakes */
  const det=String(r.details||""),grp=rx=>t&&t.groups.find(g=>!g.hidden&&rx.test(g.name)),reEsc=v=>String(v).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),norm=v=>lc(String(v||"").replace(/\s*\(.*?\)/g,"")).trim();
  // Words from the website's sentence, like "Vanilla Bean cake with Black Cherry filling".
  const said=word=>{const g=grp(word==="cake"?/flavou?r/i:/filling/i),hit=(g&&g.items||[]).slice().sort((a,b)=>b.length-a.length).find(v=>new RegExp("\\b"+reEsc(norm(v).replace(new RegExp(" "+word+"$"),""))+" "+word+"\\b","i").test(det));if(hit)return hit;const m=new RegExp("(?:\\bin |\\bwith |\\band )([A-Z][A-Za-z'&-]*(?: [A-Z&][A-Za-z'&-]*){0,3}) "+word+"\\b").exec(det);return m?m[1]:""};
  const want={flavor:ans(/flavou?r/i)||said("cake"),filling:ans(/filling/i)||said("filling"),size:ans(/\bsize\b(?!.*guide)/i)||((/^Size I picked: (.+?) \(serves about \d+\)\./m.exec(det)||[])[1]||"")};
  const serv=String(r.servings||"").trim();if(!want.flavor&&!want.filling&&!want.size&&!serv)return;
- const it=t?newItem(t):{id:uid(),typeId:"",typeName:"Cake",qty:1,price:"",cost:"",tax:S.settings.defaultTax,notes:"",opts:{}},extra=[];
+ const it=t?newItem(t):{id:uid(),typeId:"",typeName:"Cake",qty:1,price:"",cost:"",tax:S.settings.defaultTax,notes:"",opts:{}},extra=[],opts=it.tiers?it.tiers[0].opts:it.opts;
  [["flavor",/flavou?r/i,"Flavor"],["filling",/filling/i,"Filling"],["size",/size/i,"Size"]].forEach(([k,rx,label])=>{const v=want[k];if(!v)return;const g=grp(rx);
   const inch=x=>(/(\d+)\s*(?:"|\u201d|\u2033|in\b|inch)/i.exec(String(x))||[])[1];
   const hit=g&&((g.items||[]).find(x=>norm(x)===norm(v))||k==="size"&&inch(v)&&(g.items||[]).find(x=>inch(x)===inch(v)&&/square/i.test(x)===/square/i.test(v)));
-  if(g&&(hit||!(g.items||[]).length))it.opts[g.name]=hit||v;else extra.push(`${label}: ${v}`)});
+  if(g&&(hit||!(g.items||[]).length))opts[g.name]=hit||v;else extra.push(`${label}: ${v}`)});
  if(serv)extra.push(`Servings: ${serv}`);it.notes=extra.join(". ");draft.items.unshift(it);
  draft.prodNotes+="\nCake added under What Are You Making? from their request"}
 function draftFromRequest(r,le){
