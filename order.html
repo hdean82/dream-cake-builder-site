@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* Instant checkout for one Menu Item from an artist's website. A customer page: the artist's Form look, no Dream menu, no Piper.
+/* Instant checkout for Menu Items (a basket) from an artist's website. A customer page: the artist's Form look, no Dream menu, no Piper.
    Prices, tax and the deposit rule shown here are for display; the server works them out again before any payment. */
 :root{--accent:#8a6a2f;--ink:#33262a;--bg:#fffaf9;--font:"Inter",system-ui,sans-serif;--hfont:"Fraunces",Georgia,serif;--r:10px;
  --muted:color-mix(in srgb,var(--ink) 72%,transparent);--line:color-mix(in srgb,var(--ink) 16%,transparent);--tint:color-mix(in srgb,var(--accent) 10%,transparent)}
@@ -29,6 +29,7 @@ p{margin:0}a{color:var(--accent)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
 input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],textarea{font:400 16px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;width:100%;min-height:46px}
 textarea{min-height:84px;resize:vertical}
+[hidden]{display:none!important}select{font:400 16px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;width:100%;min-height:46px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;cursor:pointer;font-weight:400;font-size:15px}
 .opt:has(input:checked){border-color:var(--accent);background:var(--tint)}
@@ -81,7 +82,8 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  // Back from Stripe: check the payment and say thank you.
  if(doneId){app.innerHTML=`<div class="msg"><p class="muted">Checking your payment…</p></div>`;
   let s=null;for(let i=0;i<4&&!(s&&s.ok);i++){try{s=await pay({action:'confirm',id:doneId,...(paidSes?{session:paidSes}:{})})}catch(e){s=null}if(!(s&&s.ok))await new Promise(r=>setTimeout(r,2500))}
-  if(s&&s.ok)return app.innerHTML=`<div class="msg"><p class="eyebrow">${esc(name)}</p><h1>Thank You${s.first?', '+esc(s.first):''}!</h1><p>Your order is in and your date is held.</p><div class="box" style="text-align:left;width:100%"><div class="sum"><div><span>${esc(s.qty)} × ${esc(s.item)}</span></div><div><span>Pickup</span><span>${esc(nice(s.date))}</span></div><div><span>Paid Today</span><span>${money(s.paid)}</span></div>${s.balance>0?`<div class="tot"><span>Balance Due Later</span><span>${money(s.balance)}</span></div>`:''}</div></div><p class="muted small">${esc(name)} will email you to confirm pickup details${s.balance>0?' and how to pay the balance':''}.</p>${back}</div>`;
+  if(s&&s.ok){try{localStorage.removeItem('dcbBasket:'+slug);localStorage.removeItem('dcbBasket:'+slug+':pre')}catch(e){}}
+  if(s&&s.ok)return app.innerHTML=`<div class="msg"><p class="eyebrow">${esc(name)}</p><h1>Thank You${s.first?', '+esc(s.first):''}!</h1><p>Your order is in and your date is held.</p><div class="box" style="text-align:left;width:100%"><div class="sum">${(s.lines||[{qty:s.qty,item:s.item}]).map(l=>`<div><span>${esc(l.qty)} × ${esc(l.item)}</span></div>`).join('')}<div><span>${s.handoff==='delivery'?'Delivery':'Pickup'}</span><span>${esc(nice(s.date))}${s.slot?` · ${esc((+s.slot.slice(0,2)%12||12)+':'+s.slot.slice(3,5)+(+s.slot.slice(0,2)<12?' AM':' PM'))}`:''}</span></div><div><span>Paid Today</span><span>${money(s.paid)}</span></div>${s.balance>0?`<div class="tot"><span>Balance Due Later</span><span>${money(s.balance)}</span></div>`:''}</div></div><p class="muted small">${esc(name)} will email you to confirm ${s.handoff==='delivery'?'delivery':'pickup'} details${s.balance>0?' and how to pay the balance':''}.</p>${back}</div>`;
   return msg('We’re Still Confirming Your Payment','If you finished paying, your order is safe and '+name+' will be told within a few minutes. You don’t need to pay again.',back)}
 
  // Back from Stripe without paying: free the spot before checking how many are left.
@@ -100,16 +102,28 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  if(REQ){const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
   I={enabled:false,minDate:day(Math.max(0,parseInt(form.minDays,10)||0)),maxDate:day(366),fullDates:Array.isArray(F.full_dates)?F.full_dates:[],tax:{rate:0},depositPct:0,fullUnder:0};
   const g=document.createElement('script');g.src='/assets/dcb-guard.js?v=3';document.head.appendChild(g)}
- const st={size:Math.max(0,sizes.findIndex(z=>+z.p>0)),qty:1,pay:'full'};
+ // The basket: card checkout and pre-orders can take several items at once. Kept on this phone until paid.
+ const CART=!REQ,R=(!REQ&&I.rules)||{pickup:true,delivery:false,fee:0,days:null,slots:false},BK='dcbBasket:'+slug+(PR?':pre':'');
+ const orderable=CART?PM.filter(m=>m&&m.name&&(!PR||PR.items.includes(String(m.id)))&&(m.sizes||[]).some(z=>+z.p>0)):[];
+ const sizesOf=m=>(m.sizes||[]).filter(z=>z&&(z.n||+z.p));
+ const itemOf=id=>orderable.find(m=>String(m.id)===String(id));
+ let more=[];if(CART){try{more=(JSON.parse(localStorage.getItem(BK)||'[]')||[]).filter(l=>{const m=itemOf(l.menu),z=m&&sizesOf(m)[l.size];return String(l.menu)!==menuId&&z&&+z.p>0&&l.qty>=1&&l.qty<=24}).slice(0,11)}catch(e){}}
+ const keep=()=>{try{localStorage.setItem(BK,JSON.stringify([{menu:menuId,size:st.size,qty:st.qty},...more]))}catch(e){}};
+ const st={size:Math.max(0,sizes.findIndex(z=>+z.p>0)),qty:1,pay:'full',handoff:R.pickup?'pickup':'delivery',slot:''};
  const full=new Set(I.fullDates||[]);
- const calc=()=>{const unit=Math.round((+sizes[st.size].p||0)*100),sub=unit*st.qty,tax=Math.round(sub*(+I.tax.rate||0)/100),total=sub+tax,mustFull=I.depositPct>=100||(I.fullUnder>0&&total<Math.round(I.fullUnder*100)),dep=Math.round(total*I.depositPct/100);return{unit,sub,tax,total,mustFull,dep,due:st.pay==='deposit'&&!mustFull?dep:total}};
+ const lineList=()=>[{menu:menuId,m:M,size:st.size,z:sizes[st.size],qty:st.qty},...more.map(l=>{const m=itemOf(l.menu);return{menu:l.menu,m,size:l.size,z:sizesOf(m)[l.size],qty:l.qty}})];
+ const calc=()=>{const L=lineList(),cents=l=>Math.round((+l.z.p||0)*100)*l.qty,sub=L.reduce((a,l)=>a+cents(l),0),tax=L.reduce((a,l)=>a+Math.round(cents(l)*(+I.tax.rate||0)/100),0),fee=st.handoff==='delivery'?R.fee:0,total=sub+tax+fee,unit=0,mustFull=I.depositPct>=100||(I.fullUnder>0&&total<Math.round(I.fullUnder*100)),dep=Math.round(total*I.depositPct/100);return{L,fee,cents,unit,sub,tax,total,mustFull,dep,due:st.pay==='deposit'&&!mustFull?dep:total}};
  app.innerHTML=`<div><p class="eyebrow">${PR?`Pre-Order · ${esc(PR.t)}`:esc(name)}</p><h1>${PR?'Pre-Order':'Order'} ${esc(M.name)}</h1>${PR?`<p class="muted">Order by ${esc(nice(PR.by))}.${PR.left!=null?` Only ${PR.left} left.`:''}${PR.note?' '+esc(PR.note):''}</p>`:''}</div>
  <div class="box"><div class="item"><span id="pic"></span><div><h2>${esc(M.name)}</h2>${M.desc?`<p class="muted small">${esc(M.desc)}</p>`:''}</div></div>
   ${sizes.length>1?`<div role="radiogroup" aria-label="Size" style="display:flex;flex-direction:column;gap:8px">${sizes.map((z,i)=>+z.p>0?`<label class="opt"><input type="radio" name="size" value="${i}"${i===st.size?' checked':''}><span><b>${esc(z.n||'Standard')}</b>${z.s?`<span class="muted small">Serves ${esc(z.s)}</span>`:''}</span><span class="r">${money(Math.round(+z.p*100))}</span></label>`:'').join('')}</div>`:''}
   <label class="f" style="max-width:140px">Quantity<input type="number" id="qty" min="1" max="24" step="1" value="1" inputmode="numeric"></label></div>
- <div class="box"><h2>Pickup</h2>
-  ${PR?`<div role="radiogroup" aria-label="Pickup date" style="display:flex;flex-direction:column;gap:8px">${PR.dates.map((d,i)=>`<label class="opt"><input type="radio" name="pdate" value="${esc(d)}"${i===0?' checked':''}><span><b>${esc(nice(d))}</b></span></label>`).join('')}</div><input type="hidden" id="date" value="${esc(PR.dates[0]||'')}">`:`<label class="f">Pickup Date<input type="date" id="date" min="${esc(I.minDate)}" max="${esc(I.maxDate)}" required></label>`}
-  <p class="muted small">${REQ?'Need delivery or something custom?':'Pickup only for online orders. Need delivery or something custom?'} <a href="${formUrl}">Use the order form</a>.</p></div>
+ ${CART&&orderable.length?`<div class="box" id="basket"></div>`:''}
+ <div class="box"><h2 id="hh">Pickup</h2>
+  ${R.pickup&&R.delivery?`<div role="radiogroup" aria-label="Pickup or delivery" style="display:flex;flex-direction:column;gap:8px"><label class="opt"><input type="radio" name="hand" value="pickup" checked><span><b>Pickup</b></span></label><label class="opt"><input type="radio" name="hand" value="delivery"><span><b>Delivery</b><span class="muted small">${R.fee?`${money(R.fee)} delivery fee`:'Delivery fee is quoted separately'}</span></span></label></div>`:''}
+  ${PR?`<div role="radiogroup" aria-label="Pickup date" style="display:flex;flex-direction:column;gap:8px">${PR.dates.map((d,i)=>`<label class="opt"><input type="radio" name="pdate" value="${esc(d)}"${i===0?' checked':''}><span><b>${esc(nice(d))}</b></span></label>`).join('')}</div><input type="hidden" id="date" value="${esc(PR.dates[0]||'')}">`:`<label class="f"><span id="dl">Pickup Date</span><input type="date" id="date" min="${esc(I.minDate)}" max="${esc(I.maxDate)}" required></label>`}
+  <label class="f" id="slotWrap" hidden>Pickup Time<select id="slot"></select></label>
+  <label class="f" id="addrWrap" hidden>Delivery Address<input type="text" id="address" autocomplete="street-address" maxlength="200" placeholder="Street, city, ZIP"></label>
+  <p class="muted small">${REQ?'Need delivery or something custom?':R.delivery?'Need something custom?':'Pickup only for online orders. Need delivery or something custom?'} <a href="${formUrl}">Use the order form</a>.</p></div>
  <div class="box"><h2>Your Details</h2>
   <div class="two"><label class="f">First Name<input type="text" id="first" autocomplete="given-name" maxlength="60" required></label><label class="f">Last Name<input type="text" id="last" autocomplete="family-name" maxlength="60" required></label></div>
   <label class="f">Email<input type="email" id="email" autocomplete="email" maxlength="160" required></label>
@@ -121,19 +135,37 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   ${REQ?'<div id="cfReq"></div>':''}<button type="button" class="btn" id="go">${REQ?'Send My Order Request':'Continue to Secure Payment'}</button>
   <p class="foot">${REQ?`No payment now. ${esc(name)} will confirm your order and send you an invoice.`:`Card payment is handled by Stripe and goes straight to ${esc(name)}.`}</p></div>`;
  const im=(M.img||[])[0];if(im)fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:3600,paths:[im]})}).then(r=>r.ok?r.json():[]).then(a=>{const u=a[0]&&a[0].signedURL;if(u)$('pic').innerHTML=`<img src="${esc(SB+'/storage/v1'+u)}" alt="">`}).catch(()=>{});
- function draw(){const c=calc();
-  $('sum').innerHTML=`<div><span>${st.qty} × ${esc(M.name)}${sizes[st.size].n?' · '+esc(sizes[st.size].n):''}</span><span>${money(c.sub)}</span></div>${c.tax?`<div><span>Tax${I.tax.name?` (${esc(I.tax.name)} ${esc(I.tax.rate)}%)`:''}</span><span>${money(c.tax)}</span></div>`:''}<div class="tot"><span>${REQ?'Total Before Tax':'Total'}</span><span>${money(c.total)}</span></div>`;
+ function drawBasket(){const box=$('basket');if(!box)return;const have=new Set([menuId,...more.map(l=>String(l.menu))]),rest=orderable.filter(m=>!have.has(String(m.id)));
+  box.hidden=!rest.length&&!more.length;
+  box.innerHTML=`<h2>Your Basket</h2>${more.map((l,i)=>{const m=itemOf(l.menu),zs=sizesOf(m);return `<div style="display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(m.name)}</b><button type="button" data-rm="${i}" style="border:0;background:none;color:var(--accent);font:600 15px var(--font);cursor:pointer;min-height:32px">Remove</button></div><div class="two">${zs.filter(z=>+z.p>0).length>1?`<select data-bs="${i}" aria-label="Size for ${esc(m.name)}" style="font:400 16px var(--font);min-height:46px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);padding:0 8px">${zs.map((z,k)=>+z.p>0?`<option value="${k}"${k===l.size?' selected':''}>${esc(z.n||'Standard')} · ${money(Math.round(+z.p*100))}</option>`:'').join('')}</select>`:`<span class="muted small" style="align-self:center">${esc(zs[l.size].n||'')} ${money(Math.round(+zs[l.size].p*100))} each</span>`}<input type="number" data-bq="${i}" min="1" max="24" value="${l.qty}" inputmode="numeric" aria-label="Quantity of ${esc(m.name)}"></div></div>`}).join('')}
+  ${rest.length&&more.length<11?`<label class="f">Add Another Treat<select id="addItem" style="font:400 16px var(--font);min-height:46px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);padding:0 8px"><option value="">Choose a Treat to Add</option>${rest.map(m=>{const p=Math.min(...sizesOf(m).map(z=>+z.p).filter(v=>v>0));return `<option value="${esc(m.id)}">${esc(m.name)} · ${money(Math.round(p*100))}</option>`}).join('')}</select></label>`:''}`}
+ // Pickup times come from the shop's hours; full windows are left out and the first open one is picked.
+ let slotAsk=0;async function slots(){const w=$('slotWrap'),sel=$('slot');if(!w)return;const d=$('date').value,me=++slotAsk;
+  if(!R.slots||st.handoff!=='pickup'||!d){w.hidden=true;sel.innerHTML='';st.slot='';return}
+  let j=null;try{j=await pay({action:'info',slug,date:d})}catch(e){}if(me!==slotAsk)return;
+  if(!j||!j.slots){w.hidden=true;st.slot='';return}
+  const open=j.slots.filter(x=>x.open),t=v=>{const[h,m]=v.split(':').map(Number);return `${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+  if(!open.length){w.hidden=true;st.slot='';fail(j.slots.length?'Every pickup time that day is taken. Please pick another date.':'Pickup isn’t offered that day. Please pick another date.');return}
+  $('err').hidden=true;w.hidden=false;if(!open.some(x=>x.t===st.slot))st.slot=open[0].t;sel.innerHTML=open.map(x=>`<option value="${x.t}"${x.t===st.slot?' selected':''}>${t(x.t)}</option>`).join('')}
+ function hand(){const del=st.handoff==='delivery';$('hh').textContent=del?'Delivery':'Pickup';if($('dl'))$('dl').textContent=del?'Delivery Date':'Pickup Date';$('addrWrap').hidden=!del;slots()}
+ function draw(){const c=calc();if(CART)keep();
+  $('sum').innerHTML=`${c.L.map(l=>`<div><span>${l.qty} × ${esc(l.m.name)}${l.z.n?' · '+esc(l.z.n):''}</span><span>${money(c.cents(l))}</span></div>`).join('')}${st.handoff==='delivery'?`<div><span>Delivery</span><span>${c.fee?money(c.fee):'Quoted Separately'}</span></div>`:''}${c.tax?`<div><span>Tax${I.tax.name?` (${esc(I.tax.name)} ${esc(I.tax.rate)}%)`:''}</span><span>${money(c.tax)}</span></div>`:''}<div class="tot"><span>${REQ?'Total Before Tax':'Total'}</span><span>${money(c.total)}</span></div>`;
   if(REQ){$('choice').innerHTML='';$('go').textContent='Send My Order Request';return}
   if(c.mustFull)st.pay='full';
   $('choice').innerHTML=c.mustFull?`<p class="muted small">This order is paid in full to book your date.</p>`:`<label class="opt"><input type="radio" name="pay" value="full"${st.pay==='full'?' checked':''}><span><b>Pay in Full</b></span><span class="r">${money(c.total)}</span></label><label class="opt"><input type="radio" name="pay" value="deposit"${st.pay==='deposit'?' checked':''}><span><b>Pay ${esc(I.depositPct)}% Deposit</b><span class="muted small">Holds your date. Balance of ${money(c.total-c.dep)} due before pickup.</span></span><span class="r">${money(c.dep)}</span></label>`;
   $('go').textContent=`Continue to Secure Payment · ${money(c.due)}`}
- draw();
+ draw();drawBasket();hand();
  // Start the bot check as soon as the page shows (like the order form), so it is ready by the time they tap Send.
  if(REQ){let n=0;const t=setInterval(()=>{if(window.DCBGuard&&$('cfReq')){clearInterval(t);DCBGuard.mount($('cfReq'),'request')}else if(++n>40)clearInterval(t)},300)}
- app.addEventListener('change',e=>{const t=e.target;if(t.name==='pdate')$('date').value=t.value;if(t.name==='size'){st.size=+t.value;draw()}if(t.name==='pay'){st.pay=t.value;draw()}if(t.id==='qty'){st.qty=Math.max(1,Math.min(24,Math.trunc(+t.value)||1));t.value=st.qty;draw()}});
+ app.addEventListener('click',e=>{const t=e.target.closest('[data-rm]');if(t){more.splice(+t.dataset.rm,1);draw();drawBasket()}});
+ app.addEventListener('change',e=>{const t=e.target,n=v=>Math.max(1,Math.min(24,Math.trunc(+v)||1));if(t.name==='pdate'){$('date').value=t.value;slots()}if(t.id==='date')slots();if(t.id==='slot')st.slot=t.value;if(t.name==='hand'){st.handoff=t.value;draw();hand()}
+  if(t.id==='addItem'&&t.value){const m=itemOf(t.value);more.push({menu:t.value,size:Math.max(0,sizesOf(m).findIndex(z=>+z.p>0)),qty:1});draw();drawBasket()}if(t.dataset.bs!==undefined){more[+t.dataset.bs].size=+t.value;draw();drawBasket()}if(t.dataset.bq!==undefined){t.value=more[+t.dataset.bq].qty=n(t.value);draw()}if(t.name==='size'){st.size=+t.value;draw()}if(t.name==='pay'){st.pay=t.value;draw()}if(t.id==='qty'){st.qty=Math.max(1,Math.min(24,Math.trunc(+t.value)||1));t.value=st.qty;draw()}});
  const fail=(m,el)=>{const e=$('err');e.textContent=m;e.hidden=false;if(el)el.focus()};
  $('go').addEventListener('click',async()=>{const b=$('go'),v=id=>$(id).value.trim();$('err').hidden=true;
   const date=v('date');if(!date)return fail('Pick your pickup date.',$('date'));if(PR&&!PR.dates.includes(date))return fail('Pick one of the pickup dates.');if(!PR&&date<I.minDate)return fail(`The earliest pickup date is ${nice(I.minDate)}.`,$('date'));if(!PR&&I.maxDate&&date>I.maxDate)return fail(`The latest pickup date is ${nice(I.maxDate)}.`,$('date'));if(full.has(date))return fail('That date is fully booked. Please pick another date.',$('date'));
+  if(!PR&&R.days&&!R.days[new Date(date+'T12:00:00').getDay()])return fail('Orders aren’t offered on that day of the week. Please pick another date.',$('date'));
+  if(st.handoff==='delivery'&&v('address').length<8)return fail('Add the full delivery address.',$('address'));
+  if(st.handoff==='pickup'&&!$('slotWrap')?.hidden&&!st.slot)return fail('Pick a pickup time.',$('slot'));
   if(!v('first'))return fail('Add your first name.',$('first'));if(!v('last'))return fail('Add your last name.',$('last'));
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')))return fail('Add a valid email address.',$('email'));
   if(v('phone').replace(/\D/g,'').length<7)return fail('Add a phone number.',$('phone'));
@@ -148,9 +180,9 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
     const rid=await r.json().catch(()=>null);if(typeof rid==='string'){fetch(`${SB}/functions/v1/shop-request-copy`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rid}),keepalive:true}).catch(()=>{});fetch(`${SB}/functions/v1/shop-notify`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'request',id:rid}),keepalive:true}).catch(()=>{})}
     app.innerHTML=`<div class="msg"><p class="eyebrow">${esc(name)}</p><h1>Thank You, ${esc(v('first'))}!</h1><p>Your order request is in.</p><div class="box" style="text-align:left;width:100%"><div class="sum"><div><span>${esc(item)}</span><span>${money(c.sub)}</span></div><div><span>Pickup</span><span>${esc(nice(date))}</span></div></div></div><p class="muted small">${esc(name)} will confirm your order and send you an invoice. A copy is on its way to your email.</p>${back}</div>`;scrollTo(0,0)}
    catch(e){b.disabled=false;b.textContent=label;fail(e.message||'Couldn’t send your order. Please try again.')}return}
-  try{const j=await pay({action:'start',slug,menu:menuId,...(PR?{pre:true}:{}),size:st.size,qty:st.qty,date,first:v('first'),last:v('last'),email:v('email'),phone:v('phone'),notes:v('notes'),pay:st.pay});
+  try{const j=await pay({action:'start',slug,lines:lineList().map(l=>({menu:l.menu,size:l.size,qty:l.qty})),...(PR?{pre:true}:{}),date,handoff:st.handoff,address:v('address'),slot:st.slot,first:v('first'),last:v('last'),email:v('email'),phone:v('phone'),notes:v('notes'),pay:st.pay});
    if(!/^https:\/\/checkout\.stripe\.com\//.test(j.url||''))throw new Error('Checkout is unavailable right now. Please try again.');location.href=j.url}
-  catch(e){b.disabled=false;b.textContent=label;fail(e.message)}});
+  catch(e){b.disabled=false;b.textContent=label;fail(e.message);if(/pickup time/i.test(e.message))slots()}});
 })();
 }
 </script>
