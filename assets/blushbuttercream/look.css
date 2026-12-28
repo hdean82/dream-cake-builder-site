@@ -64,9 +64,9 @@
 .bb-run>div{display:flex;flex:none;animation:bb-run 38s linear infinite}
 .bb-run span{padding:0 10px;font-size:17px;font-weight:700;white-space:nowrap;color:var(--berry)}
 @keyframes bb-run{to{transform:translateX(-100%)}}
-.bb-stamp{position:absolute;z-index:2;left:8px;top:50%;width:86px;height:86px;margin-top:-43px;border-radius:50%;background:var(--cream);color:var(--berry);border:2px solid #fff}
+.bb-stamp{position:absolute;z-index:2;left:8px;top:50%;width:120px;height:120px;margin-top:-60px;border-radius:50%;background:var(--cream);color:var(--berry);border:2px solid #fff}
 .bb-stamp svg{width:100%;height:100%;animation:bb-turn 24s linear infinite}
-.bb-stamp text{font:700 10.5px 'Figtree',system-ui,sans-serif;fill:var(--berry)}
+.bb-stamp text{font:700 11.2px 'Figtree',system-ui,sans-serif;fill:var(--berry)}
 .bb-stamp b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 19px var(--head)}
 @keyframes bb-turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.bb-run>div,.bb-stamp svg,.bb-spark,.bb-swap{animation:none!important}.bb-top::before,.bb-arch{transition:none!important}}

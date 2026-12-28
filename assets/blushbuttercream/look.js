@@ -138,7 +138,7 @@
 
   var words = ['Custom Cakes', 'Made to Order', 'Birthdays', 'Weddings', 'Celebrations'];
   var run = words.map(function (w) { return '<span>' + w + '</span><span aria-hidden="true">✿</span>'; }).join('');
-  var ticker = '<div class="bb-ticker"><div class="bb-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="bb-ring" d="M50 14a36 36 0 1 1-.1 0"/></defs><text><textPath href="#bb-ring" textLength="222">BAKED TO ORDER · MADE BY HAND ·</textPath></text></svg><b>' + esc(initials) + '</b></div>' +
+  var ticker = '<div class="bb-ticker"><div class="bb-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="bb-ring" d="M50 12a38 38 0 1 1-.1 0"/></defs><text><textPath href="#bb-ring" textLength="236">BAKED TO ORDER · MADE BY HAND ·</textPath></text></svg><b>' + esc(initials) + '</b></div>' +
     '<p class="bb-sr">' + words.join(', ') + '</p><div class="bb-run" aria-hidden="true"><div>' + run + run + '</div><div>' + run + run + '</div></div></div>';
 
   function card(l) { return '<li class="bb-card' + (l.blur ? ' bb-veil' : '') + '" tabindex="0" role="button" aria-haspopup="dialog">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3>' + (l.cat ? '<p class="bb-cat">' + esc(l.cat) + '</p>' : '') + '</li>'; }
