@@ -71,6 +71,8 @@ Deno.serve(async (req) => {
   const accent = /^#[0-9a-fA-F]{6}$/.test(p?.accent) ? p.accent : "#c12c7e";
   const lm = typeof p?.logo === "string" && p.logo.length < 400000 ? p.logo.match(LOGO) : null;
   if (!EMAIL.test(to) || to.length > 254) return respond(400, { error: "Check the customer's email address" });
+  // Up to 5 extra people from the order (partner, paying parent, planner).
+  const cc = [...new Set<string>((Array.isArray(p?.cc) ? p.cc : []).map((x: unknown) => String(x || "").trim().toLowerCase()).filter((e: string) => EMAIL.test(e) && e.length <= 254 && e !== to))].slice(0, 5);
   if (!subject || !text.trim()) return respond(400, { error: "Add a subject and a message" });
   if (!key) return respond(503, { error: "Email sending isn't switched on yet" });
 
@@ -110,7 +112,7 @@ Deno.serve(async (req) => {
     if (isNew) {
       if (rows.length >= NEW_DAILY_LIMIT) return respond(429, { error: "New accounts can send " + NEW_DAILY_LIMIT + " emails a day for the first week. Try again tomorrow" });
       const seen = new Set(rows.map((r: any) => String(r.to_email || "").toLowerCase()));
-      if (!seen.has(to) && seen.size >= NEW_RECIPIENTS) return respond(429, { error: "New accounts can email up to " + NEW_RECIPIENTS + " different customers a day for the first week" });
+      if ([to, ...cc].filter((e) => !seen.has(e)).length + seen.size > NEW_RECIPIENTS) return respond(429, { error: "New accounts can email up to " + NEW_RECIPIENTS + " different customers a day for the first week" });
       const bad = badLink(text);
       if (bad) return respond(400, { error: "For your first week, emails can only link to Dream Cake Builder pages (remove the link to " + bad.slice(0, 60) + ")" });
     }
@@ -127,6 +129,7 @@ Deno.serve(async (req) => {
       to: [to], subject, text, html: html(text, name, accent, !!lm, brand, isBiz),
       tags: [{ name: "kind", value: "shop" }],
     };
+    if (cc.length) mail.cc = cc;
     if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
     // The artist's attachments (their own files), the order's care card and the quote or invoice, as PDFs.
     const extra: any[] = await fileAttachments(admin, b.id, p?.files);

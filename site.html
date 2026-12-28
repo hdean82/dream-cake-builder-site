@@ -1724,5 +1724,17 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
 }
 }
 </script>
+<script>
+/* Book a Tasting in the website menu, only while the baker has Tastings switched on. It copies a neighbouring menu link so each design keeps its own look. */
+(async()=>{const m=/^\/s\/([a-z0-9-]{2,60})\/?$/i.exec(location.pathname),q=new URLSearchParams(location.search),own=((document.querySelector('meta[name="dcb-shop"]')||{}).content||'').trim(),slug=String(own||(m&&m[1])||q.get('shop')||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+ if(!slug||slug==='demo')return;let i=null;try{const r=await fetch('https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/rpc/shop_book_info',{method:'POST',headers:{apikey:'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb','Content-Type':'application/json'},body:JSON.stringify({p_slug:slug})});i=r.ok?await r.json():null}catch{}
+ if(!i||!i.kinds||!i.kinds.t)return;const url=(own?'https://www.dreamcakebuilder.com':'')+'/book.html?shop='+encodeURIComponent(slug),BOX='header.top nav:not(.navl),.drawer .panel:first-of-type .dg:first-of-type,.sa-nav-links,.sa-mobile-nav-list,#ed-nav,.bg-suite-head nav,.bg-drawer nav,#nb-drawer,.bb-nav,.bb-drawer nav,header nav.hidden,#mobileMenu,.sb-nav,header.sb-head:not(.sb-head-pages)';
+ const add=()=>document.querySelectorAll(BOX).forEach(box=>{if(box.querySelector('[data-taste]'))return;
+  const L=[...box.querySelectorAll('a,button')].filter(a=>!/cta|btn|request/i.test(a.className+' '+a.textContent)&&a.textContent.trim()),like=box.matches('header.top nav')?box.querySelector('a'):L[L.length-1],a=document.createElement('a');
+  a.href=url;a.textContent='Book a Tasting';a.dataset.taste='1';
+  if(box.matches('header.sb-head')){a.className='sb-textlink';a.style.cssText='display:block;width:max-content;margin:6px auto 0'}else if(like)a.className=like.className.replace(/\S*(active|current|\bon\b)\S*/g,'').trim();
+  if(like&&like.parentElement===box)like.after(a);else box.appendChild(a)});
+ add();let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(add,150)}).observe(document.body,{childList:true,subtree:true})})();
+</script>
 </body>
 </html>

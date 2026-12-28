@@ -42,6 +42,10 @@
   }
   // The customer's own clock (tz, saved when they signed). A copy without one uses the clock of whoever opens it.
   const when = (iso, tz) => { const o = { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }; try { return new Date(iso).toLocaleString('en-US', { ...o, timeZone: tz || undefined }); } catch (e) { return new Date(iso).toLocaleString('en-US', o); } };
+  // Cake photos go inside the copy (Dec 28). Each one is redrawn as a JPEG; one that will not load is left out and the copy still downloads.
+  const picture = url => new Promise(done => { const im = new Image(); if (!/^data:/.test(url)) im.crossOrigin = 'anonymous'; const end = v => { clearTimeout(t); done(v); }, t = setTimeout(() => end(null), 15000);
+    im.onload = () => { try { const k = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k); const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height); end({ u: cv.toDataURL('image/jpeg', .85), w: cv.width, h: cv.height }); } catch (e) { end(null); } };
+    im.onerror = () => end(null); im.src = url; });
   async function make(c) {
     const d = c.doc || {}, all = clean(JSON.stringify([d, c.name, c.proof])), keys = ['SansR', 'SansB', 'Disp'].concat(other(all) ? ['NotoR', 'NotoB'] : []);
     const [J, ...F] = await Promise.all([loadLib(), ...keys.map(loadFont)]), pdf = new J({ unit: 'pt', format: 'letter', compress: true });
@@ -89,6 +93,9 @@
     if (d.contract && d.contract.h) { head(d.contract.n || 'Contract'); rich(d.contract.h); }
     (d.policies || []).forEach(p => { if (p && p.h) { head(p.t || 'Policy'); rich(p.h); } });
     if (d.terms) { head('Full Terms & Conditions'); rich(d.terms); }
+    if ((d.rentals || []).length) { head('Rental Items to Return'); d.rentals.forEach(r => text([r.t, r.due && 'Return by ' + r.due, r.dep && r.dep + ' refundable deposit'].filter(Boolean).join(' · '), {})); text('Rentals belong to ' + (d.biz || 'the baker') + '. Please bring them back clean. A rental deposit is separate from the order total and is returned when the rental comes back.' + (d.rentNote ? ' ' + d.rentNote : ''), { s: 10.5, c: MUTED }); }
+    const pics = (await Promise.all((c.photos || []).slice(0, 8).map(picture))).filter(Boolean);
+    if (pics.length) { const cw = (IN - 12) / 2, ch = 190; need(54 + ch); head(d.design ? 'Approved Cake Design and Photos' : 'Cake Photos'); for (let i = 0; i < pics.length; i += 2) { need(ch + 12); pics.slice(i, i + 2).forEach((p, j) => { const k = Math.min(cw / p.w, ch / p.h); pdf.addImage(p.u, 'JPEG', M + j * (cw + 12), y, p.w * k, p.h * k); }); y += ch + 12; } }
     // the signature on the left, when and how it was signed on the right, always together
     need(182); y += 8; rule(); text('Signature', { s: 15, b: 'd' }); y += 4; const y1 = y;
     if (/^data:image\/png;base64,/.test(c.signature || '')) { const p = pdf.getImageProperties(c.signature), k = Math.min(230 / p.width, 70 / p.height); pdf.addImage(c.signature, M, y, p.width * k, p.height * k); y += p.height * k + 3; } else y += 30;
@@ -96,7 +103,7 @@
     const say = t => text(t, { s: 10, x: M + 256 }), pf = c.proof; if (c.sample) text('Sample data. Nobody signed this.', { s: 10, b: 1, x: M + 256 }); say('Signed electronically on ' + when(c.signed_at, c.tz)); if (c.style) say(c.style.startsWith('typed') ? 'Signature typed by the signer' : 'Signature drawn by the signer');
     if (pf && pf.email) say(pf.checked ? 'Email checked: a 6-digit code was sent to ' + pf.email + ' and entered on ' + when(pf.at, c.tz) + ' before signing.' : 'Email on file: ' + pf.email + '. The code could not be sent that day, so it was not checked.');
     y = Math.max(y, y2) + 6;
-    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it. Photos are not part of this copy.', { s: 11, c: BLACK });
+    text('This copy was locked when it was signed. Later changes to the order, policies or contract wording do not change it.' + (pics.length ? ' Photos are the ones on the order as signed.' : ' Photos could not be added to this copy.'), { s: 11, c: BLACK });
     if (c.seal) text('Copy ID: ' + String(c.seal).slice(0, 16).toUpperCase(), { s: 11, c: BLACK });
     const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i); put(`${d.biz || ''} · Signed Copy #${d.no || ''}`, M, H - 40, 11, 0, BLACK); put(`Page ${i} of ${n}`, R, H - 40, 11, 0, BLACK, { align: 'right' }); }
     pdf.setProperties({ title: `Signed Copy #${d.no || ''}` }); return pdf;

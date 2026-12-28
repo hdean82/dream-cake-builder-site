@@ -282,7 +282,7 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
     address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
     total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? (o.payFull ? 0 : dep) : depNow, depDue: !isQ && depNow > 0, approved: tplId === "autoinv" || o.approval?.status === "approved", depPaid: t.paid > 0.004 && dep > 0.004 && left <= 0.004 && t.bal > 0.004, // autoinv goes out right after a yes, before the saved order says so
     biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
-    payNote: plain(dc.payNote || ""), venmo: String(st.venmo || ""), cashapp: String(st.cashtag || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
+    payNote: plain(dc.payNote || ""), venmo: String(st.venmo || ""), cashapp: String(st.cashtag || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", billTo: String(o.billTo || ""), po: String(o.po || ""), ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
     notes: [Array.isArray(o.allergens) && o.allergens.length ? (allergySure(o) ? "ALLERGY & INTOLERANCE ALERT: " : "ALLERGY NOTE: ") + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
     terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
     photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]), ai: ai.length > 0,
@@ -332,6 +332,9 @@ async function portalLine(businessId: string, st: any, order: any, customers: an
     return `\n\nSee all your quotes, invoices and payments anytime: ${SITE}/portal.html?t=${row.token}`;
   } catch (_e) { return ""; }
 }
+// Extra people the artist added to an order (partner, paying parent, planner). They are copied on quotes, contracts, payment reminders and the check-in.
+const CC_TPL = ["quote", "nudge", "invoice", "autoinv", "payrem", "holdrem", "confirm"];
+const ccList = (order: any, to: string): string[] => [...new Set<string>((Array.isArray(order?.cc) ? order.cc : []).map((c: any) => String(c?.email || "").trim().toLowerCase()).filter((e: string) => EMAIL.test(e) && e.length <= 254 && e !== to.toLowerCase()))].slice(0, 5);
 async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null, order: any = null, pay: PayNext | null = null) {
   const st = d.settings || {};
   if (!st.autoSend || !EMAIL.test(to || "")) return false;
@@ -346,7 +349,9 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   const body = fillTpl(payWords(mailFit(tpl.body, fit), pay), v);
   // The invoice sent after a yes always carries its own link, so the deposit can be paid from the email.
   const link = tplId === "autoinv" && v.QUOTE_LINK && !body.includes(v.QUOTE_LINK) ? `\n\nView your invoice here: ${v.QUOTE_LINK}` : "";
-  const text = body + link + (await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
+  // A copied email never carries the customer page link: that page shows all of this customer's orders.
+  const cc = CC_TPL.includes(tplId) ? ccList(order, to) : [];
+  const text = body + link + (cc.length ? "" : await portalLine(businessId, st, order, d.customers || [], to)) + (st.emailFooter ? "\n\n──────────\n" + plain(st.emailFooter) : "");
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e";
   const lm = st.emailLogo !== false && typeof st.doc?.logo === "string" && st.doc.logo.length < 400000 ? st.doc.logo.match(LOGO) : null;
   const isBiz = (await admin.rpc("shop_has_business", { p_business: businessId })).data === true;
@@ -354,12 +359,13 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   const dom = isBiz ? (await admin.from("shop_mail_domains").select("domain,from_local,status").eq("business_id", businessId).maybeSingle()).data : null;
   const fromAddr = dom && dom.status === "verified" ? `${dom.from_local}@${dom.domain}` : "hello@dreamcakebuilder.com";
   const mail: Record<string, unknown> = { from: `${name} <${fromAddr}>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand, isBiz), tags: [{ name: "kind", value: "auto" }] };
+  if (cc.length) mail.cc = cc;
   if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
   // The artist's own files on this template, and the order's care card if the template asks for it.
   try {
     const extra: any[] = await fileAttachments(admin, businessId, tpl.files);
-    const cc = tpl.careCard ? cleanCard(card) : null;
-    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
+    const care = tpl.careCard ? cleanCard(card) : null;
+    if (care) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(care, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
     // The order itself as a quote or invoice PDF.
     if (order && (tpl.pdf ?? PDF_TPL.includes(tplId))) {
       const doc = cleanDoc(orderDoc(order, d, tplId, v));
@@ -433,7 +439,9 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
         n += +(await go(del ? "remindDel" : "remind"));
       }
       // Confirm Your Details: a week before (Settings), and only while there is still time before the reminder goes out.
-      const cfBy = addDaysIso(day, Math.max((+st.remindDays || 3) + 1, Math.min(30, +st.confirmDays || 7)));
+      // Weddings can be asked earlier (2 or 3 weeks out) when the artist sets it.
+      const isWed = /wedding/i.test(String([...(d.events || []), ...(d.eventsGone || [])].find((e: any) => e && e.id === o.eventId)?.name || ""));
+      const cfBy = addDaysIso(day, Math.max((+st.remindDays || 3) + 1, Math.min(30, (isWed && +st.wedConfirmDays) || +st.confirmDays || 7)));
       if (o.date <= cfBy && o.date > remindOn && o.status !== "Completed" && o.handoff !== "Shipped" && !skipped(d, o, "confirm") && (d.tpls || []).some((x: any) => x.id === "confirm" && x.on !== false) && !(await sentLately(businessId, o.id, "confirm"))) {
         const had = (await admin.from("shop_confirms").select("token,status,shown,asked_at").eq("business_id", businessId).eq("order_ref", String(o.id)).maybeSingle()).data as any;
         // Already asked by hand in the last two weeks, or already confirmed with the same details: leave them in peace.
@@ -477,9 +485,9 @@ async function autoForBusiness(businessId: string, d: any, day: string, replyTo:
 }
 
 // ---------- Code before signing a contract ----------
-// The code only ever goes to the email the artist has on the order, and the database keeps the limits and checks it.
-async function signCode(token: string) {
-  const r = (await admin.rpc("shop_sign_code_new", { p_token: token })).data as any;
+// The code goes to the email on the order, or to another signer's own email when they ask (a parent or partner). The database keeps the limits, and the signed record says which.
+async function signCode(token: string, email = "") {
+  const r = (await admin.rpc("shop_sign_code_new", { p_token: token, p_email: email || null })).data as any;
   if (!r) return { error: "The code couldn't be sent. Please try again." };
   if (r.error) return { error: r.error };
   if (r.skip) return { skip: true };
@@ -492,7 +500,7 @@ async function signCode(token: string) {
     body: JSON.stringify({ from: `${name} <hello@dreamcakebuilder.com>`, to: [r.email], subject: `${r.code} is your code to sign`, html, text, ...(EMAIL.test(who?.to || "") ? { reply_to: who!.to } : {}), tags: [{ name: "kind", value: "sign-code" }] }) }).catch(() => null);
   // A typo in the address is the customer's and artist's to fix. If our email service itself is down, signing still works and the signed copy says the email wasn't checked.
   if (!res || res.status >= 500 || res.status === 429) { await admin.rpc("shop_sign_code_waive", { p_token: token }); return { skip: true }; }
-  if (!res.ok) return { error: `The code couldn't be sent to the email on this order. Please ask ${name} to check it.` };
+  if (!res.ok) return { error: `The code couldn't be sent to that email. Please check it, or ask ${name}.` };
   return { sent: true };
 }
 
@@ -543,6 +551,12 @@ async function cfLoad(token: string) {
   if (!who || !o) return null;
   return { row, who, o, d: who.data, shown: cfShown(o, who.data) };
 }
+const VENDORS = ["planner", "venue", "florist"];
+function cleanVendors(v: any) {
+  const line = (x: unknown, n: number) => String(x ?? "").replace(/[\u0000-\u001f\u007f<>]+/g, " ").trim().slice(0, n), out: Record<string, { first: string; last: string; phone: string; email: string }> = {};
+  for (const k of VENDORS) { const x = v?.[k], o = { first: line(x?.first, 40), last: line(x?.last, 40), phone: line(x?.phone, 30), email: line(x?.email, 120) }; if (o.first || o.last || o.phone || o.email) out[k] = o; }
+  return out;
+}
 async function confirmView(token: string) {
   const c = await cfLoad(token); if (!c) return null;
   const { row, o, d, shown } = c, st = d.settings || {}, today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
@@ -557,6 +571,9 @@ async function confirmView(token: string) {
     status: o.status === "Cancelled" ? "cancelled" : !o.date || o.date < today ? "past" : !same ? "sent" : row.status,
     // Nothing the artist typed for herself is shown: only what this customer answered here before.
     contact: row.contact_name ? { name: row.contact_name, phone: row.contact_phone, notes: row.notes } : o.dlvWho === "other" ? { name: String(o.dlvName || ""), phone: String(o.dlvPhone || ""), notes: row.notes } : { name: String(o.customer || ""), phone: String(o.phone || ""), notes: row.notes },
+    // Planner, venue and florist: what this customer typed here before, or what the artist already has on the order.
+    wedding: /wedding/i.test(String([...(d.events || []), ...(d.eventsGone || [])].find((e: any) => e && e.id === o.eventId)?.name || "")),
+    vendors: cleanVendors(row.vendors && Object.keys(row.vendors).length ? row.vendors : o.vendors),
     allergy: (o.allergens || []).length ? { sure: allergySure(o), list: o.allergens.map(String) } : null, change: row.change_note, answered: row.answered_at,
   };
 }
@@ -571,7 +588,7 @@ async function confirmAnswer(p: any) {
   if (!ok && change.length < 3) return { error: "Tell us what needs to change." };
   if (ok && (!name || phone.replace(/\D/g, "").length < 7)) return { error: "Add a name and phone number for that day." };
   const now = new Date().toISOString();
-  const u = await admin.from("shop_confirms").update({ status: ok ? "confirmed" : "change", shown, contact_name: name, contact_phone: phone, notes, change_note: ok ? "" : change, answers: row.answers + 1, answered_at: now }).eq("token", p.token).eq("answers", row.answers).select("token");
+  const u = await admin.from("shop_confirms").update({ status: ok ? "confirmed" : "change", shown, contact_name: name, contact_phone: phone, notes, change_note: ok ? "" : change, vendors: cleanVendors(p.vendors), answers: row.answers + 1, answered_at: now }).eq("token", p.token).eq("answers", row.answers).select("token");
   if (u.error || !u.data?.length) return { error: "That didn't save. Please try again." };
   // A yes waits quietly in Orders (only a change is worth an email to the baker). The customer gets a copy of what they confirmed.
   let copied = false;
@@ -672,7 +689,7 @@ Deno.serve(async (req) => {
       if (chk.data !== true) return respond(401, { ok: false });
       return respond(200, { ok: true, sent: await digest() });
     }
-    if (p?.kind === "sign-code" && UUID.test(p.token || "")) { const r: any = await signCode(p.token); return respond(r.error ? 400 : 200, r); }
+    if (p?.kind === "sign-code" && UUID.test(p.token || "")) { const r: any = await signCode(p.token, String(p.email || "").slice(0, 120)); return respond(r.error ? 400 : 200, r); }
     if (p?.kind === "confirm-view" && UUID.test(p.token || "")) { const view = await confirmView(p.token); return respond(view ? 200 : 404, view || { error: "This link isn't active anymore." }); }
     if (p?.kind === "confirm-answer" && UUID.test(p.token || "")) { const r: any = await confirmAnswer(p); return respond(r.error ? (r.error === "stale" ? 409 : 400) : 200, r); }
     if (p?.kind === "quote" && UUID.test(p.token || "")) {
@@ -726,9 +743,10 @@ Deno.serve(async (req) => {
     }
     if (p?.kind === "paid" && UUID.test(p.id || "")) {
       // A customer just paid online: send them the artist's payment thank-you (if the artist uses it), once per payment.
-      const r = await admin.from("shop_online_payments").select("id,business_id,order_ref,amount_cents,tip_cents,payer_email,created_at").eq("id", p.id).maybeSingle();
+      const r = await admin.from("shop_online_payments").select("id,business_id,order_ref,what,amount_cents,tip_cents,payer_email,created_at").eq("id", p.id).maybeSingle();
       const pay: any = r.data;
-      if (!pay || Date.parse(pay.created_at) < Date.now() - 15 * 60e3) return respond(200, { ok: true });
+      // A rental deposit is money held, not money toward the cake, so it never gets the order's payment thank-you.
+      if (!pay || pay.what === "rental" || pay.what === "tasting" || Date.parse(pay.created_at) < Date.now() - 15 * 60e3) return respond(200, { ok: true });
       const who = await recipient(pay.business_id);
       if (!who) return respond(200, { ok: true });
       const o = (who.data?.orders || []).find((x: any) => x.id === pay.order_ref);

@@ -68,12 +68,14 @@ async function linkState(token: string) {
   const d = q.doc || {};
   if (d.cancelled) throw new PayError("This order was cancelled.", 409);
   const acct = await row(q.business_id);
-  const paid = await admin.from("shop_online_payments").select("amount_cents").eq("token", token).gt("created_at", q.updated_at);
-  const since = (paid.data || []).reduce((n: number, p: any) => n + p.amount_cents, 0);
+  const paid = await admin.from("shop_online_payments").select("amount_cents,what").eq("token", token).gt("created_at", q.updated_at);
+  // A rental deposit is held money, not money toward the cake: it never lowers the balance.
+  const since = (paid.data || []).reduce((n: number, p: any) => n + (p.what === "deposit" || p.what === "balance" ? p.amount_cents : 0), 0);
+  const rentPaid = (paid.data || []).reduce((n: number, p: any) => n + (p.what === "rental" ? p.amount_cents : 0), 0);
   const bal = Math.max(0, cents(d.bal) - since), dep = Math.min(bal, Math.max(0, cents(d.dep) - since));
   const isQuote = d.kind === "quote";
   const ok = !!(acct && acct.enabled && acct.location_id && acct.livemode === LIVE);
-  return { q, d, acct, since, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, ok, isQuote };
+  return { q, d, acct, since, rent: ok ? Math.max(0, cents(d.rentDue) - rentPaid) : 0, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, ok, isQuote };
 }
 // Online payment opens after the customer signs (owner, Dec 16): quotes are approved by signing, and so is any contract.
 // If the check itself fails, no checkout is opened.
@@ -96,7 +98,7 @@ async function notifyPaid(businessId: string, token: string, what: string, amoun
     if (!to) return;
     const d: any = (await admin.from("shop_quote_links").select("doc").eq("token", token).maybeSingle()).data?.doc || {};
     const who = String(d.customer || "A customer").slice(0, 80), no = d.no ? ` #${d.no}` : "";
-    const subject = `${who} paid ${usd(amount)} (${what === "deposit" ? "deposit" : "payment"})${no ? " on" + no : ""}${tip ? ` + ${usd(tip)} tip` : ""}`;
+    const subject = `${who} paid ${usd(amount)} (${what === "deposit" ? "deposit" : what === "rental" ? "rental deposit" : what === "tasting" ? "tasting fee" : "payment"})${no ? " on" + no : ""}${tip ? ` + ${usd(tip)} tip` : ""}`;
     const html = dcbMail({ pre: subject, title: "You Got Paid", body: dcbLead(`<b>${esc(who)}</b> paid <b>${usd(amount)}</b> by card${what === "deposit" ? " for their deposit" : ""}${no ? ` on ${esc(no.trim())}` : ""}${tip ? `, plus a <b>${usd(tip)}</b> tip` : ""}.`) +
       dcbP("It goes to your Square account, and it's added to the order the next time you open Orders.", "mut", "margin-bottom:22px"), button: ["Open Orders", SITE + "/shop.html#orders"], help: false, foot: "Turn these emails off in Orders, under Business Settings, Notifications." });
     await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000), headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": `paid/${ref}` },
@@ -116,10 +118,13 @@ async function settle(p: any) {
   if (p.done) return { amount: p.amount_cents, tip: p.tip_cents };
   const ins = await admin.from("shop_online_payments").insert({ business_id: p.business_id, token: p.token, order_ref: p.order_ref, what: p.what, amount_cents: p.amount_cents, tip_cents: p.tip_cents, currency: "usd", provider: "square", provider_ref: "sq_" + p.order_id, payer_email: email, livemode: LIVE }).select("id").single();
   await admin.from("shop_square_pending").update({ done: true }).eq("order_id", p.order_id);
-  if (!ins.error) {
+  if (!ins.error && p.what === "tasting") {
+    await admin.from("shop_bookings").update({ paid_cents: p.amount_cents, hold_until: null, status: "confirmed" }).eq("id", p.token).neq("status", "cancelled");
+    await notifyPaid(p.business_id, p.token, p.what, p.amount_cents, 0, "sq_" + p.order_id);
+  } else if (!ins.error) {
     await fetch(env("SUPABASE_URL") + "/functions/v1/shop-notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "paid", id: ins.data.id }), signal: AbortSignal.timeout(10000) }).catch(() => null);
     await notifyPaid(p.business_id, p.token, p.what, p.amount_cents, p.tip_cents, "sq_" + p.order_id);
-    await admin.from("shop_quote_links").update({ status: "approved", responded_at: new Date().toISOString() }).eq("token", p.token).eq("status", "sent");
+    if (p.what !== "rental") await admin.from("shop_quote_links").update({ status: "approved", responded_at: new Date().toISOString() }).eq("token", p.token).eq("status", "sent");
   }
   return { amount: p.amount_cents, tip: p.tip_cents };
 }
@@ -147,15 +152,42 @@ Deno.serve(async (req) => {
       try {
         const s = await linkState(p.token);
         const balance = s.bal >= MIN ? s.bal : 0;
-        return reply({ enabled: s.ok && (s.dep >= MIN || s.bal >= MIN), provider: "square", deposit: s.dep >= MIN && s.dep < s.bal ? s.dep : 0, balance, paid: s.since, currency: "usd", tips: !!(s.ok && s.acct?.tips && balance), test: !LIVE });
+        return reply({ enabled: s.ok && (s.dep >= MIN || s.bal >= MIN || s.rent >= MIN), rental: s.rent >= MIN ? s.rent : 0, provider: "square", deposit: s.dep >= MIN && s.dep < s.bal ? s.dep : 0, balance, paid: s.since, currency: "usd", tips: !!(s.ok && s.acct?.tips && balance), test: !LIVE });
       } catch (_e) { return reply({ enabled: false }); }
+    }
+    if (p.action === "book-checkout" || p.action === "book-confirm") {
+      if (!UUID.test(p.booking || "")) throw new PayError("This booking isn't available.", 404);
+      const b: any = (await admin.from("shop_bookings").select("*").eq("id", p.booking).maybeSingle()).data;
+      if (!b || b.status === "cancelled") throw new PayError("This booking isn't available.", 404);
+      if (p.action === "book-confirm") {
+        if (b.paid_cents > 0) return reply({ ok: true, amount: b.paid_cents });
+        const { data } = await admin.from("shop_square_pending").select("*").eq("token", b.id).order("created_at", { ascending: false }).limit(3);
+        for (const pend of data || []) { const r = await settle(pend).catch(() => null); if (r) return reply({ ok: true, amount: r.amount }); }
+        return reply({ ok: false });
+      }
+      const due = Math.round(Number(b.fee) * 100) - b.paid_cents;
+      if (due < MIN || b.status !== "new") throw new PayError("There's nothing to pay for this booking.", 409);
+      if (b.hold_until && new Date(b.hold_until).getTime() < Date.now()) throw new PayError("That time was only held for a little while. Please book it again.", 409);
+      const a = await row(b.business_id);
+      if (!a || !a.enabled || !a.location_id || a.livemode !== LIVE) throw new PayError("Online payment isn't available for this shop.", 409);
+      const shop: any = (await admin.from("shop_businesses").select("slug").eq("id", b.business_id).maybeSingle()).data;
+      const j = await sq("/v2/online-checkout/payment-links", await tok(a), { method: "POST", body: {
+        idempotency_key: crypto.randomUUID(),
+        order: { location_id: a.location_id, reference_id: b.id.slice(0, 36), line_items: [{ name: "Tasting fee", quantity: "1", base_price_money: { amount: due, currency: "USD" } }], metadata: { dcb_token: b.id, dcb_what: "tasting", dcb_tip: "0" } },
+        checkout_options: { redirect_url: `${origin}/book.html?shop=${encodeURIComponent(shop?.slug || "")}&b=${b.id}&sq=1`, ask_for_shipping_address: false },
+        payment_note: "Tasting fee",
+      } });
+      const url = j.payment_link?.url || "", oid = j.payment_link?.order_id || "";
+      if (!/^https:\/\/([a-z0-9-]+\.)*(square\.link|squareup\.com|squareupsandbox\.com|square\.site)\//.test(url) || !oid) throw new PayError("Square didn't return a checkout link.", 502);
+      await admin.from("shop_square_pending").insert({ order_id: oid, business_id: b.business_id, token: b.id, order_ref: "booking:" + b.id, what: "tasting", amount_cents: due, tip_cents: 0 });
+      return reply({ url });
     }
     if (p.action === "checkout") {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
-      const what = p.what === "deposit" ? "deposit" : "balance";
+      const what = p.what === "deposit" ? "deposit" : p.what === "rental" ? "rental" : "balance";
       const s = await linkState(p.token);
       await mustBeSigned(p.token);
-      const amount = what === "deposit" ? s.dep : s.bal;
+      const amount = what === "deposit" ? s.dep : what === "rental" ? s.rent : s.bal;
       if (!s.ok || amount < MIN) throw new PayError("There's nothing to pay online on this link right now.", 409);
       let tip = 0;
       if (p.tip != null && p.tip !== 0) {
@@ -164,7 +196,7 @@ Deno.serve(async (req) => {
         if (!Number.isFinite(tip) || tip < 0 || tip > Math.min(TIP_MAX, amount)) throw new PayError("Please choose a tip between $0 and the balance.");
       }
       const t = await tok(s.acct);
-      const label = `${what === "deposit" ? "Deposit" : "Payment"} for ${s.isQuote ? "quote" : "invoice"}${s.d.no ? " #" + s.d.no : ""}`;
+      const label = `${what === "deposit" ? "Deposit" : what === "rental" ? "Refundable rental deposit" : "Payment"} for ${s.isQuote ? "quote" : "invoice"}${s.d.no ? " #" + s.d.no : ""}`;
       const line_items: any[] = [{ name: label, quantity: "1", base_price_money: { amount, currency: "USD" } }];
       if (tip > 0) line_items.push({ name: "Tip", quantity: "1", base_price_money: { amount: tip, currency: "USD" } });
       const j = await sq("/v2/online-checkout/payment-links", t, { method: "POST", body: {
@@ -181,7 +213,7 @@ Deno.serve(async (req) => {
     if (p.action === "confirm") {
       if (!UUID.test(p.token || "")) throw new PayError("Invalid request.");
       const { data } = await admin.from("shop_square_pending").select("*").eq("token", p.token).gte("created_at", new Date(Date.now() - 2 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(5);
-      for (const pend of data || []) { const r = await settle(pend).catch(() => null); if (r) return reply({ ok: true, amount: r.amount + r.tip, tip: r.tip }); }
+      for (const pend of data || []) { const r = await settle(pend).catch(() => null); if (r) return reply({ ok: true, what: pend.what, amount: r.amount + r.tip, tip: r.tip }); }
       return reply({ ok: false });
     }
 

@@ -1,14 +1,14 @@
 // The quote and invoice pages, drawn once and used twice: doc-pdf.ts turns them into the PDF on emails, and doc-view.ts turns them into the preview
 // and print in Orders (built into assets/dcb-docview.js by tools/build-docview.mjs; run it after any change here).
 // Six styles the artist picks in Branding, each in the artist's own color:
-// drip (Icing Drip), trim (Little Scallop), biz (Business), side (Frosted Side), cake (Big Cake), box (Cake Box).
+// drip (Icing Drip), trim (Little Scallop), biz (Business), side (Frosted Side), cake (Big Cake), box (Cake Box), lux (Luxury Editorial).
 // Rules for every style (owner, Dec 23): white paper behind the cake; the amount due now is the biggest number on the page (a deposit when one is due)
 // with How to Pay beside it on page one; the allergy alert is a red box on page one. doc.ink (Save Ink) turns solid color into outlines.
 // y goes down from the top of the page, in points (a Letter page is 612 by 792).
 import "../../../assets/dcb-qr.js"; // codes to scan for Venmo and Cash App
 import "../../../assets/dcb-cake-draw.js"; // the cut-open cake, the same drawing as the quote page
 
-export const PDF_STYLES = ["drip", "side", "cake", "box", "trim", "biz"];
+export const PDF_STYLES = ["drip", "side", "cake", "box", "trim", "biz", "lux"];
 export type Face = "reg" | "bold" | "disp";
 export type Pic = { w: number; h: number; ref: any };
 // What draws: PDF or screen. Colors are #rrggbb. path() draws an SVG path moved to (x, y) and made k times bigger.
@@ -25,6 +25,7 @@ export type Pen = {
 export type DocTier = { h: string; l: string[] };
 export type DocItem = { name: string; lines?: string[]; tiers?: DocTier[]; looks?: Record<string, Record<string, string>>; qty?: number; price?: number };
 export type Doc = {
+  billTo?: string; po?: string;
   title?: string; no?: string; issued?: string; date?: string; time?: string; customer?: string; email?: string; phone?: string;
   handoff?: string; address?: string; items?: DocItem[]; sub?: number; tax?: number; fee?: number; total?: number; paid?: number;
   balance?: number; deposit?: number; depDue?: boolean; approved?: boolean; depPaid?: boolean; biz?: string; contact?: string; payNote?: string; venmo?: string; cashapp?: string; footer?: string;
@@ -46,7 +47,7 @@ export function cleanDoc(d: any): Doc | null {
     items: Array.isArray(d.items) ? d.items.slice(0, 40).map((it: any) => ({ name: s(it?.name, 160) || "Item", lines: Array.isArray(it?.lines) ? it.lines.slice(0, 12).map((x: unknown) => s(x, 240)) : [], tiers: Array.isArray(it?.tiers) ? it.tiers.slice(0, 9).map((b: any) => ({ h: s(b?.h, 40), l: Array.isArray(b?.l) ? b.l.slice(0, 12).map((x: unknown) => s(x, 240)) : [] })) : [], ...looksIn(it?.looks), qty: num(it?.qty) || 1, price: num(it?.price) })) : [],
     sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true, approved: d.approved === true, depPaid: d.depPaid === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), venmo: /^[A-Za-z0-9_-]{5,30}$/.test(d.venmo) ? d.venmo : "", cashapp: /^[A-Za-z0-9_-]{1,20}$/.test(d.cashapp) ? d.cashapp : "", footer: s(d.footer, 600),
-    layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000),
+    layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000), billTo: s(d.billTo, 300), po: s(d.po, 60),
     terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
     photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [], ai: d.ai === true, alAsk: d.alAsk === true, ink: d.ink === true, valid: s(d.valid, 10),
   };
@@ -150,6 +151,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
       solid(`M0 0H${W}V${h}` + `a${r} ${r} 0 0 1 ${-s} 0`.repeat(n) + "Z");
       if (first && !ink) for (let i = 0; i < n; i++) pen.path(dot((i + .5) * s, h + 1, 1.7), { fill: white, op: light ? .9 : .75 });
     } else if (st === "biz") solid(box4(0, 0, W, 9));
+    else if (st === "lux") { if (!ink) pen.path(box4(0, 0, W, H), { fill: "#fbf8f2" }); rule(26, M, R, accT, .6); }
     else if (!first) solid(box4(0, 0, W, 10)); // Big Cake: its first page has the table the cake stands on
   };
 
@@ -311,9 +313,31 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
     y += 14;
   };
 
+  // Who is billed and the purchase order number, when a studio asked for them.
+  const billAt = () => {
+    const b = latin(doc.billTo), po = latin(doc.po); if (!b && !po) return;
+    const half = inner() / 2, top = y + 4; let l = top, r = top;
+    if (b) { text("Billing Address", M, l, { c: muted }); l = lines(b, M, l + 15, half - 14); }
+    if (po) { const x = b ? M + half + 6 : M; text("Purchase Order", x, r, { c: muted }); r = lines(po, x, r + 15, half - 14); }
+    y = Math.max(l, r) + 4;
+  };
+
   // ---- page one
   newPage();
-  if (st === "drip") {
+  if (st === "lux") {
+    // Editorial: the studio's logo (or name) centred, fine double lines, serif headings, nothing decorative.
+    const mid = W / 2; y = 46;
+    if (pic) { const k = Math.min(190 / pic.w, 74 / pic.h); pen.image(pic, mid - pic.w * k / 2, y, pic.w * k, pic.h * k); y += pic.h * k + 12; }
+    y += 16; const { s: nS, l: two } = nameIn(doc.biz || "", "disp", pic ? 22 : 34, 15, inner()); for (const l of two) { text(l, mid, y, { f: "disp", s: nS, c: INK, mid: true }); y += nS * 1.12; }
+    if (contact) y = lines(contact, mid, y - 2, inner(), { s: fit(contact, "reg", 10.5, inner(), 9), c: muted, mid: true });
+    y += 4; rule(y, M, R, accT, .5); rule(y + 3, M, R, accT, .5); y += 30;
+    text(title, M, y, { f: "disp", s: fit(title, "disp", 24, 260), c: accT }); text(no, R, y, { f: "disp", s: 15, c: muted, right: true }); y += 26;
+    who(M, R, "disp", 15); billAt(); y += 6; rule(y, M, R, line, .6);
+    const pay = payOf(inner() - 250), h = Math.max(due.n ? 88 : 72, pay.h + 24);
+    text(due.l, M, y + 24, { s: 11.5, c: muted }); text(due.v, M, y + 58, { f: "disp", s: fit(due.v, "disp", 34, 210), c: INK }); if (due.n) text(due.n, M, y + 76, { s: 11.5, c: muted });
+    if (pay.h) pay.draw(M + 250, y + (h - pay.h) / 2 + 1);
+    y += h; rule(y, M, R, line, .6); y += 24; allergyBox(); y += 6; body(1.15, false);
+  } else if (st === "drip") {
     const tS = fit(title, "disp", 20, 170), tw = Math.max(width(title, "disp", tS), width(no, "reg", 11.5));
     const g = putLogo(M + 5, 19, 74, 46, true), lx = M + (g.w ? g.w + 22 : 0), nw = R - lx - tw - 24, { s: nS, l: two } = nameIn(doc.biz || "", "disp", 27, 17, nw);
     const cS = fit(contact, "reg", 11.5, nw, 9);
@@ -411,6 +435,7 @@ export async function drawDoc(pen: Pen, doc: Doc, accent = "#6d4bb5", logo: { ty
     for (const l of wrap(t, "reg", s, inner())) { need(s); text(l, M, y, { s, c: o.c }); y += l ? s * 1.3 : s * .7; }
     y += 11;
   };
+  if (st !== "lux" && (latin(doc.billTo) || latin(doc.po))) { need(60); billAt(); y += 12; }
   block("More Ways to Pay", payLeft);
   block("Inquiry Notes", notes);
   const good = paidUp || badge ? "" : day(doc.valid, { month: "long", day: "numeric", year: "numeric" });

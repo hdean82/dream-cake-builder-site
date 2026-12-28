@@ -76,12 +76,14 @@ async function linkState(token: string) {
   if (d.kind === "quote" && q.status === "approved" && !d.holdOff && q.expires_at && new Date(q.expires_at).getTime() < Date.now()) throw new PayError("The deadline to pay for this date has passed. Please message your cake artist to reopen it.", 409);
   const acct = await accountRow(q.business_id);
   const paid = await admin.from("shop_online_payments").select("amount_cents,created_at,what").eq("token", token).gt("created_at", q.updated_at);
-  const since = (paid.data || []).reduce((n: number, p: any) => n + p.amount_cents, 0);
+  // A rental deposit is held money, not money toward the cake: it never lowers the balance.
+  const since = (paid.data || []).reduce((n: number, p: any) => n + (p.what === "deposit" || p.what === "balance" ? p.amount_cents : 0), 0);
+  const rentPaid = (paid.data || []).reduce((n: number, p: any) => n + (p.what === "rental" ? p.amount_cents : 0), 0);
   const bal = Math.max(0, cents(d.bal) - since), dep = Math.min(bal, Math.max(0, cents(d.dep) - since));
   const isQuote = d.kind === "quote";
   const ok = !!(acct && acct.enabled && acct.charges_enabled);
   const part = ok && (acct.deposits || !isQuote) && !dep ? nextPart(d, since, bal) : null;
-  return { q, d, acct, since, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, part, waiting: addonWait(q, d), ok, isQuote };
+  return { q, d, acct, since, rent: ok ? Math.max(0, cents(d.rentDue) - rentPaid) : 0, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, part, waiting: addonWait(q, d), ok, isQuote };
 }
 // Add-ons asked for and not yet answered: the total is about to change, so no checkout opens.
 function addonWait(q: any, d: any) {
@@ -103,6 +105,28 @@ function nextPart(d: any, since: number, bal: number) {
     if (more >= 50) return more < bal ? { amt: Math.round(more), label: String(x.label || "Next payment").slice(0, 40) } : null;
   }
   return null;
+}
+// ---- Paid tastings: the fee is paid right when booking, before the time is confirmed.
+async function bookingFor(id: string) {
+  if (!UUID.test(id || "")) throw new PayError("This booking isn't available.", 404);
+  const b: any = (await admin.from("shop_bookings").select("*").eq("id", id).maybeSingle()).data;
+  if (!b || b.status === "cancelled") throw new PayError("This booking isn't available.", 404);
+  return b;
+}
+async function recordBooking(s: any, accountId: string, live: boolean) {
+  const m = s.metadata, acct = await accountRow(m.dcb_business);
+  if (!acct || acct.account_id !== accountId) return false;
+  const b: any = (await admin.from("shop_bookings").select("*").eq("id", m.dcb_book).eq("business_id", m.dcb_business).maybeSingle()).data;
+  if (!b) return false;
+  const total = +s.amount_total || 0;
+  const ins = await admin.from("shop_online_payments").insert({
+    business_id: m.dcb_business, token: b.id, order_ref: "booking:" + b.id, what: "tasting",
+    amount_cents: total, tip_cents: 0, currency: s.currency || "usd", provider_ref: s.id, payer_email: s.customer_details?.email || b.email, livemode: live,
+  }).select("id").single();
+  if (ins.error) return false;
+  await admin.from("shop_bookings").update({ paid_cents: total, hold_until: null, status: b.status === "cancelled" ? "cancelled" : "confirmed" }).eq("id", b.id);
+  await notifyPaid(m.dcb_business, b.id, "tasting", total, 0, `${b.first_name} ${b.last_name}`, String(s.id));
+  return true;
 }
 // Online payment opens after the customer signs (owner, Dec 16): quotes are approved by signing, and so is any contract.
 // If the check itself fails, no checkout is opened.
@@ -127,31 +151,34 @@ async function notifyPaid(businessId: string, token: string, what: string, amoun
     if (!to) return;
     const d: any = (await admin.from("shop_quote_links").select("doc").eq("token", token).maybeSingle()).data?.doc || {};
     const who = String(d.customer || payer || "A customer").slice(0, 80), no = d.no ? ` #${d.no}` : "";
-    const label = what === "deposit" ? "deposit" : "payment";
+    const label = what === "deposit" ? "deposit" : what === "rental" ? "rental deposit" : what === "tasting" ? "tasting fee" : "payment";
+    const forWhat = what === "deposit" ? " for their deposit" : what === "rental" ? " for a refundable rental deposit" : what === "tasting" ? " for their tasting" : "";
     const subject = `${who} paid ${usd(amount)} (${label})${no ? " on" + no : ""}${tip ? ` + ${usd(tip)} tip` : ""}`;
     const site = "https://www.dreamcakebuilder.com";
-    const html = dcbMail({ pre: subject, title: "You Got Paid", body: dcbLead(`<b>${esc(who)}</b> paid <b>${usd(amount)}</b> by card${what === "deposit" ? " for their deposit" : ""}${no ? ` on ${esc(no.trim())}` : ""}${tip ? `, plus a <b>${usd(tip)}</b> tip` : ""}.`) +
+    const html = dcbMail({ pre: subject, title: "You Got Paid", body: dcbLead(`<b>${esc(who)}</b> paid <b>${usd(amount)}</b> by card${forWhat}${no ? ` on ${esc(no.trim())}` : ""}${tip ? `, plus a <b>${usd(tip)}</b> tip` : ""}.`) +
       dcbP("It goes to your Stripe account, and it's added to the order the next time you open Orders.", "mut", "margin-bottom:22px"), button: ["Open Orders", site + "/shop.html#orders"], help: false, foot: "Turn these emails off in Orders, under Business Settings, Notifications." });
-    const text = `${who} paid ${usd(amount)} by card${what === "deposit" ? " for their deposit" : ""}${no ? " on" + no : ""}${tip ? `, plus a ${usd(tip)} tip` : ""}.\n\nOpen Orders: ${site}/shop.html#orders`;
+    const text = `${who} paid ${usd(amount)} by card${forWhat}${no ? " on" + no : ""}${tip ? `, plus a ${usd(tip)} tip` : ""}.\n\nOpen Orders: ${site}/shop.html#orders`;
     await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": `paid/${ref}` },
       body: JSON.stringify({ from: "Dream Cake Builder <hello@dreamcakebuilder.com>", to: [to], subject: subject.slice(0, 150), html, text, tags: [{ name: "kind", value: "alert" }] }) });
   } catch (_e) { /* the payment is saved either way */ }
 }
 async function record(s: any, accountId: string, live: boolean) {
+  if (s?.payment_status === "paid" && s.metadata?.dcb_book) return recordBooking(s, accountId, live);
   if (!s || s.payment_status !== "paid" || !s.metadata?.dcb_token) return false;
   const m = s.metadata, acct = await accountRow(m.dcb_business);
   if (!acct || acct.account_id !== accountId) return false;
   const total = +s.amount_total || 0;
   const tip = Math.max(0, Math.min(total, parseInt(m.dcb_tip || "0", 10) || 0));
   const ins = await admin.from("shop_online_payments").insert({
-    business_id: m.dcb_business, token: m.dcb_token, order_ref: m.dcb_order, what: m.dcb_what === "deposit" ? "deposit" : "balance",
+    business_id: m.dcb_business, token: m.dcb_token, order_ref: m.dcb_order, what: m.dcb_what === "deposit" ? "deposit" : m.dcb_what === "rental" ? "rental" : "balance",
     amount_cents: total - tip, tip_cents: tip, currency: s.currency || "usd", provider_ref: s.id, payer_email: s.customer_details?.email || null, livemode: live,
   }).select("id").single();
   if (ins.error) return false;
   // The customer's payment thank-you email (the artist's own template, if they use automatic emails).
   await fetch(env("SUPABASE_URL") + "/functions/v1/shop-notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "paid", id: ins.data.id }), signal: AbortSignal.timeout(10000) }).catch(() => null);
-  await notifyPaid(m.dcb_business, m.dcb_token, m.dcb_what === "deposit" ? "deposit" : "balance", total - tip, tip, String(s.customer_details?.name || ""), String(s.id));
+  await notifyPaid(m.dcb_business, m.dcb_token, m.dcb_what === "deposit" ? "deposit" : m.dcb_what === "rental" ? "rental" : "balance", total - tip, tip, String(s.customer_details?.name || ""), String(s.id));
+  if (m.dcb_what === "rental") return true; // a deposit on a stand says nothing about the quote
   // Paying a quote's deposit or balance counts as approving it.
   await admin.from("shop_quote_links").update({ status: "approved", responder_name: String(s.customer_details?.name || "").slice(0, 120) || null, responded_at: new Date().toISOString() })
     .eq("token", m.dcb_token).eq("status", "sent");
@@ -192,16 +219,45 @@ Deno.serve(async (req) => {
         const s = await linkState(p.token);
         if (s.waiting) return reply({ enabled: false, waiting: true, paid: s.since });
         const balance = s.bal >= 50 ? s.bal : 0;
-        return reply({ enabled: s.ok && (s.dep >= 50 || s.bal >= 50), deposit: s.dep >= 50 && s.dep < s.bal ? s.dep : 0, balance, paid: s.since, installment: s.part?.amt || 0, label: s.part?.label || "", currency: "usd", tips: !!(s.ok && s.acct?.tips && balance) });
+        return reply({ enabled: s.ok && (s.dep >= 50 || s.bal >= 50 || s.rent >= 50), rental: s.rent >= 50 ? s.rent : 0, deposit: s.dep >= 50 && s.dep < s.bal ? s.dep : 0, balance, paid: s.since, installment: s.part?.amt || 0, label: s.part?.label || "", currency: "usd", tips: !!(s.ok && s.acct?.tips && balance) });
       } catch (_e) { return reply({ enabled: false }); }
+    }
+    if (p.action === "book-checkout") {
+      const b = await bookingFor(p.booking);
+      const due = Math.round(Number(b.fee) * 100) - b.paid_cents;
+      if (due < 50 || b.status !== "new") throw new PayError("There's nothing to pay for this booking.", 409);
+      if (b.hold_until && new Date(b.hold_until).getTime() < Date.now()) throw new PayError("That time was only held for a little while. Please book it again.", 409);
+      const acct = await accountRow(b.business_id), { stripe, live } = stripeClient();
+      if (!acct || !acct.enabled || !acct.charges_enabled || acct.livemode !== live) throw new PayError("Online payment isn't available for this shop.", 409);
+      const shop: any = (await admin.from("shop_businesses").select("name,slug").eq("id", b.business_id).maybeSingle()).data;
+      const meta = { dcb_book: b.id, dcb_business: b.business_id }, back = `${origin}/book.html?shop=${encodeURIComponent(shop?.slug || "")}&b=${b.id}`;
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment", customer_email: b.email,
+        line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: due, product_data: { name: "Tasting fee", description: String(shop?.name || "Your cake artist").slice(0, 200) } } }],
+        success_url: `${back}&paid={CHECKOUT_SESSION_ID}`, cancel_url: `${back}&stopped=1`,
+        metadata: meta, payment_intent_data: { metadata: meta, description: "Tasting fee" },
+        expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+      }, { stripeAccount: acct.account_id, idempotencyKey: `dcb-book-${b.id}-${due}-${Math.floor(Date.now() / 600000)}` });
+      if (!session.url || !/^https:\/\/checkout\.stripe\.com\//.test(session.url)) throw new PayError("Stripe didn't return a checkout link.", 502);
+      return reply({ url: session.url });
+    }
+    if (p.action === "book-confirm") {
+      if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(p.session || "")) throw new PayError("Invalid request.");
+      const b = await bookingFor(p.booking), acct = await accountRow(b.business_id);
+      if (!acct) return reply({ ok: false });
+      const { stripe, live } = stripeClient();
+      const s: any = await stripe.checkout.sessions.retrieve(p.session, {}, { stripeAccount: acct.account_id });
+      if (s.metadata?.dcb_book !== b.id) return reply({ ok: false });
+      await record(s, acct.account_id, live);
+      return reply({ ok: s.payment_status === "paid", amount: s.amount_total });
     }
     if (p.action === "checkout") {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
-      const what = p.what === "deposit" ? "deposit" : p.what === "installment" ? "installment" : "balance";
+      const what = p.what === "deposit" ? "deposit" : p.what === "installment" ? "installment" : p.what === "rental" ? "rental" : "balance";
       const s = await linkState(p.token);
       await mustBeSigned(p.token);
       if (s.waiting) throw new PayError("Waiting for your updated total before you pay. Your cake artist will send it.", 409);
-      const amount = what === "deposit" ? s.dep : what === "installment" ? s.part?.amt || 0 : s.bal;
+      const amount = what === "deposit" ? s.dep : what === "installment" ? s.part?.amt || 0 : what === "rental" ? s.rent : s.bal;
       if (!s.ok || amount < 50) throw new PayError("There's nothing to pay online on this link right now.", 409);
       let tip = 0;
       if (p.tip != null && p.tip !== 0) {
@@ -211,7 +267,7 @@ Deno.serve(async (req) => {
       }
       const { stripe, live } = stripeClient();
       if (s.acct.livemode !== live) throw new PayError("Online payments are being set up. Please pay another way for now.", 503);
-      const label = `${what === "deposit" ? "Deposit" : what === "installment" ? s.part!.label : "Payment"} for ${s.isQuote ? "quote" : "invoice"}${s.d.no ? " #" + s.d.no : ""}`;
+      const label = `${what === "deposit" ? "Deposit" : what === "installment" ? s.part!.label : what === "rental" ? "Refundable rental deposit" : "Payment"} for ${s.isQuote ? "quote" : "invoice"}${s.d.no ? " #" + s.d.no : ""}`;
       const meta = { dcb_token: p.token, dcb_business: s.q.business_id, dcb_order: String(s.q.order_ref).slice(0, 64), dcb_what: what, dcb_tip: String(tip) };
       const biz = String(s.d.biz || "Your cake artist").slice(0, 200);
       const line_items: any[] = [{ quantity: 1, price_data: { currency: "usd", unit_amount: amount, product_data: { name: label, description: biz } } }];
@@ -238,7 +294,7 @@ Deno.serve(async (req) => {
       const s: any = await stripe.checkout.sessions.retrieve(p.session, {}, { stripeAccount: acct.account_id });
       if (s.metadata?.dcb_token !== p.token) return reply({ ok: false });
       await record(s, acct.account_id, live);
-      return reply({ ok: s.payment_status === "paid", amount: s.amount_total, tip: parseInt(s.metadata?.dcb_tip || "0", 10) || 0 });
+      return reply({ ok: s.payment_status === "paid", what: s.metadata?.dcb_what || "", amount: s.amount_total, tip: parseInt(s.metadata?.dcb_tip || "0", 10) || 0 });
     }
 
     // Artist actions
