@@ -12,7 +12,7 @@ window.DCBNocturne=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=6'});
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('link',{rel:'stylesheet',href:'/assets/nocturne/cal.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/nocturne/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
  await add('script',{src:'/assets/nocturne/look.js?v=12'});
  await add('script',{src:'/assets/dcb-notes.js?v=2'});window.DCBNotes&&window.DCBNotes(D,'nb',{start:['.nb-hero-words','beforeend'],area:['#nb-request .nb-sheet','beforeend'],delivery:['#nb-request .nb-sheet','beforeend'],flavors:['#nb-menu .nb-lead'],reply:['.nb-foot-name']},'.nb-frame, figure.nb-photo');

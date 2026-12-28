@@ -13,7 +13,7 @@ window.DCBBotanical=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/botanical/look.css?v=17'});
  document.body.removeAttribute('style');document.body.className='bg-body';document.body.innerHTML='';scrollTo(0,0);
- await add('link',{rel:'stylesheet',href:'/assets/botanical/cal.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/botanical/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
  await add('script',{src:'/assets/botanical/look.js?v=15'});
  await add('script',{src:'/assets/dcb-notes.js?v=2'});window.DCBNotes&&window.DCBNotes(D,'bg',{start:['.bg-hero-words, .bg-rail-story','beforeend'],area:['.bg-foot-name'],delivery:['.bg-foot-name'],flavors:['#bg-flavors h2, .bg-flavors h2'],reply:['.bg-foot-name']},'.bg-pic');

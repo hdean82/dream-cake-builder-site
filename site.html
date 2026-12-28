@@ -1020,24 +1020,24 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(plain&&(mine&&QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-confetti.js?v=19')&&window.DCBConfetti){hit();
+   if(await load('script','/assets/tpl-confetti.js?v=20')&&window.DCBConfetti){hit();
     await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:QP.get('stock')==='1',picker:mine&&QP.get('look')==='confetti',palette:C.cfColor||'',gcats:Array.isArray(C.gcats)?C.gcats:[],aboutImg})));return}}
   // Warm Pantry (Template 3), open to Pro since Dec 26: the server only sends design 'pantry' to a Pro shop. The Test Client can also preview it by ?look=pantry.
   const wpTry=mine&&QP.get('look')==='pantry';
   if(plain&&(wpTry||C.design==='pantry'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-pantry.js?v=21')&&window.DCBPantry){hit();
+   if(await load('script','/assets/tpl-pantry.js?v=22')&&window.DCBPantry){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBPantry(await staged('pantry',Object.assign(await inter(),{reqUrl:reqUrl+'&look=pantry',stock:wpTry&&QP.get('stock')==='1',edition:C.wpEdition||'',preview:wpTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Botanical Garden (Template 4), open to Pro since Dec 26: the server only sends design 'botanical' to a Pro shop. The Test Client can also preview it by ?look=botanical.
   const bgTry=mine&&QP.get('look')==='botanical';
   if(plain&&(bgTry||C.design==='botanical'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-botanical.js?v=23')&&window.DCBBotanical){hit();
+   if(await load('script','/assets/tpl-botanical.js?v=24')&&window.DCBBotanical){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBBotanical(await staged('botanical',Object.assign(await inter(),{reqUrl:reqUrl+'&look=botanical',inspo:INSPO,stock:bgTry&&QP.get('stock')==='1',edition:C.bgEdition||'',preview:bgTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Nocturne Bakehouse (Template 5), open to Pro since Dec 26: the server only sends design 'nocturne' to a Pro shop. The Test Client can also preview it by ?look=nocturne.
   const nbTry=mine&&QP.get('look')==='nocturne';
   if(plain&&(nbTry||C.design==='nocturne'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-nocturne.js?v=15')&&window.DCBNocturne){hit();
+   if(await load('script','/assets/tpl-nocturne.js?v=16')&&window.DCBNocturne){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBNocturne(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{}}));return}}
   // Sugarbow Bakery (Template 6), Pro: the server only sends design 'sugarbow' to a Pro shop. The Test Client can also preview it by ?look=sugarbow&sv=home|menu|pages.
@@ -1055,7 +1055,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){
-   if(await load('script','/assets/tpl-atelier.js?v=16')&&window.DCBAtelier){hit();
+   if(await load('script','/assets/tpl-atelier.js?v=17')&&window.DCBAtelier){hit();
     await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
   const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=14'),load('script','/assets/tpl-boutique.js?v=14'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');

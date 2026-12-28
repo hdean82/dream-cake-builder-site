@@ -16,7 +16,7 @@ window.DCBAtelier=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/atelier/look.css?v=13'});
  document.body.removeAttribute('style');document.body.className='sa-body sa-loading';document.body.innerHTML=html;scrollTo(0,0);
- await add('link',{rel:'stylesheet',href:'/assets/atelier/cal.css?v=1'});
+ await add('link',{rel:'stylesheet',href:'/assets/atelier/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
  await add('script',{src:'/assets/atelier/look.js?v=11'});
  document.body.classList.remove('sa-loading');

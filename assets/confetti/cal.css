@@ -5,10 +5,12 @@
 .cp-cal .cp-cal-head button:disabled{opacity:.3;cursor:default}
 .cp-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
 .cp-cal-grid i{font-style:normal;font-size:15px;opacity:.7}
-.cp-cal .cp-cal-day{min-width:0;min-height:40px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:14px;background:#fff;color:var(--cp-ink);font:inherit;font-size:16px;cursor:pointer}
+.cp-cal .cp-cal-day{min-width:0;min-height:48px;padding:0;border:1px solid rgba(0,0,0,.16);border-radius:14px;background:#fff;color:var(--cp-ink);font:inherit;font-size:18px;cursor:pointer}
 .cp-cal .cp-cal-off{border-color:transparent;opacity:.3;text-decoration:line-through;cursor:default}
 .cp-cal .cp-cal-soon{border-style:dashed;opacity:.5}
 .cp-cal .cp-cal-full{border-style:dotted;border-width:2px}
 .cp-cal .cp-cal-day[aria-pressed=true]{background:var(--cp-primary-deep);border-color:var(--cp-primary-deep);color:#fff;opacity:1}
 .cp-cal-msg,.cp-cal-picked,.cp-cal-tip{margin:10px 2px 0;font-size:15px;line-height:1.45}
 .cp-cal-msg{font-weight:700}
+@media(max-width:480px){.cp-cal{padding:6px 2px;margin-left:-14px;margin-right:-14px}.cp-cal-grid{gap:2px}}
+@media(max-width:480px){.overflow-hidden:has(>div>.cp-cal){overflow:visible}}

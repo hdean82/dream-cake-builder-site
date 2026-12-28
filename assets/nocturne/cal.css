@@ -5,7 +5,7 @@
 .nb-cal .nb-cal-head button:disabled{opacity:.3;cursor:default}
 .nb-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
 .nb-cal-grid i{font-style:normal;font-size:15px;opacity:.7}
-.nb-cal .nb-cal-day{min-width:0;min-height:40px;padding:0;border:1px solid var(--nb-stone);border-radius:0;background:var(--nb-ivory);color:var(--nb-night);font:inherit;font-size:16px;cursor:pointer}
+.nb-cal .nb-cal-day{min-width:0;min-height:48px;padding:0;border:1px solid var(--nb-stone);border-radius:0;background:var(--nb-ivory);color:var(--nb-night);font:inherit;font-size:18px;cursor:pointer}
 .nb-cal .nb-cal-off{border-color:transparent;opacity:.3;text-decoration:line-through;cursor:default}
 .nb-cal .nb-cal-soon{border-style:dashed;opacity:.5}
 .nb-cal .nb-cal-full{border-style:dotted;border-width:2px}
@@ -13,3 +13,4 @@
 .nb-cal-msg,.nb-cal-picked,.nb-cal-tip{margin:10px 2px 0;font-size:15px;line-height:1.45}
 .nb-cal-msg{font-weight:700}
 .nb-body .nb-later{display:block;width:100%;min-height:48px;margin-top:10px;padding:10px;background:transparent;border:1px solid var(--nb-night);color:inherit;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+@media(max-width:480px){.nb-cal{padding:6px 2px;margin-left:-14px;margin-right:-14px}.nb-cal-grid{gap:2px}}

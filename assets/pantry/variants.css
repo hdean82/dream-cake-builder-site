@@ -192,7 +192,7 @@
 .ed-cal button:disabled{color:#B4A593;background:none;border-color:transparent}
 .ed-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .ed-grid i{font-style:normal;font-size:15px;color:var(--soft)}
-.ed-grid button{min-height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
+.ed-grid button{min-height:48px;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600}
 .ed-grid button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#FFF9F2}
 .ed-c .ed-facts{background:none;color:#F1DED0}.ed-c .ed-foot{color:#E6CDBB}.ed-c .ed-foot a{color:#FBF3E6}
 @media(prefers-reduced-motion:reduce){.ed *{animation:none!important}}
@@ -226,3 +226,4 @@
 
 .ed .eda-top:has(.ed-welcome){text-align:center}
 .ed .ed-welcome .wp-note-start,.ed .eda-top:has(.ed-welcome) .wp-note-start{width:100%;margin-left:auto;margin-right:auto;text-align:center}
+@media(max-width:480px){.ed-grid{gap:2px}}
