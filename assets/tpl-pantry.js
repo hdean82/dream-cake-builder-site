@@ -13,9 +13,9 @@ window.DCBPantry=async D=>{
  /* Card Deck (flagship) or Step Tiles, as the baker picked; Editorial Scroll is held. */window.WPLayout=null;
  {document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=Gloock&family=Young+Serif&display=swap">');await add('link',{rel:'stylesheet',href:'/assets/pantry/variants.css?v=11'})}
  document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/pantry/variants.js?v=11'});
+ await add('script',{src:'/assets/pantry/variants.js?v=12'});
  await add('script',{src:'/assets/pantry/look.js?v=11'});
- await add('script',{src:'/assets/dcb-notes.js?v=2'});window.DCBNotes&&window.DCBNotes(D,'wp',{start:['h1, .edc-card[data-v="home"] .edc-body > :first-child:not(.ed-welcome), .edc-card[data-v="home"] .ed-welcome > :first-child'],area:['.wp-strip-facts','beforeend'],delivery:['.wp-strip-facts','beforeend'],flavors:['.edc-card[data-v="flight"] h2, #ed-flight h2, .eda-page > h2:first-child + p, .eda-page:has(fieldset) > h2'],reply:['footer','beforeend']},'.ed-pic,figure');
+ await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'wp',{start:['h1, .edc-card[data-v="home"] .edc-body > :first-child:not(.ed-welcome), .edc-card[data-v="home"] .ed-welcome > :first-child'],area:['.wp-strip-facts','beforeend'],delivery:['.wp-strip-facts','beforeend'],flavors:['.edc-card[data-v="flight"] h2, #ed-flight h2, .eda-page > h2:first-child + p, .eda-page:has(fieldset) > h2','afterend','.wp-strip-facts','beforeend'],reply:['footer','beforeend']},'.ed-pic,figure');
  await add('link',{rel:'stylesheet',href:'/assets/pantry/box.css?v=3'});
  await add('script',{src:'/assets/pantry/box.js?v=2'});
 };

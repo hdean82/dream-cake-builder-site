@@ -250,6 +250,7 @@
     if ((x = c('#paletteSwitcher'))) { palette((idx + 1) % 3); r = x.getBoundingClientRect(); burst(r.left + r.width / 2, r.bottom, 12); }
     if (c('#mobileMenuToggle')) { var m = $('#mobileMenu'); m.classList.toggle('hidden'); $('#mobileMenuToggle').setAttribute('aria-expanded', String(!m.classList.contains('hidden'))); }
     if (c('.mobile-link')) { $('#mobileMenu').classList.add('hidden'); $('#mobileMenuToggle').setAttribute('aria-expanded', 'false'); }
+    var mw = $('#mobileMenuToggle span:last-child'); if (mw) mw.textContent = $('#mobileMenu').classList.contains('hidden') ? 'Menu' : 'Close';
     if ((x = c('#tierGroup .cp-tier-swatch'))) {
       var was = x.classList.contains('is-selected');
       all('#tierGroup .cp-tier-swatch').forEach(function (t) { var on = !was && t === x; t.classList.toggle('is-selected', on); t.setAttribute('aria-checked', String(on)); });

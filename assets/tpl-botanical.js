@@ -16,7 +16,7 @@ window.DCBBotanical=async D=>{
  await add('link',{rel:'stylesheet',href:'/assets/botanical/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
  await add('script',{src:'/assets/botanical/look.js?v=15'});
- await add('script',{src:'/assets/dcb-notes.js?v=2'});window.DCBNotes&&window.DCBNotes(D,'bg',{start:['.bg-hero-words, .bg-rail-story','beforeend'],area:['.bg-foot-name'],delivery:['.bg-foot-name'],flavors:['#bg-flavors h2, .bg-flavors h2'],reply:['.bg-foot-name']},'.bg-pic');
+ await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'bg',{start:['.bg-hero-words, .bg-rail-story','beforeend'],area:['.bg-foot-name'],delivery:['.bg-foot-name'],flavors:['#bg-flavors h2, .bg-flavors h2','afterend','.bg-foot-name','afterend'],reply:['.bg-foot-name']},'.bg-pic');
  await add('link',{rel:'stylesheet',href:'/assets/botanical/box.css?v=3'});
  await add('script',{src:'/assets/botanical/box.js?v=2'});
 };

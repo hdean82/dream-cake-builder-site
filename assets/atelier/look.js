@@ -406,6 +406,7 @@ function byId(id) { return document.getElementById(id); }
     var c = function (s) { return e.target.closest(s); }, x;
     if (c('#sa-theme-trigger')) { pop.hidden = !pop.hidden; menu.hidden = true; } else if (!c('#sa-theme-popover')) pop.hidden = true;
     if (c('#sa-nav-toggle')) { menu.hidden = !menu.hidden; } else if (!c('#sa-mobile-menu') || c('a')) menu.hidden = true;
+    if (burger) { var bw = burger.querySelector('.sa-nav-word'); if (bw) bw.textContent = menu.hidden ? 'Menu' : 'Close'; }
     trig.setAttribute('aria-expanded', String(!pop.hidden)); burger.setAttribute('aria-expanded', String(!menu.hidden));
     if ((x = c('.sa-theme-preset'))) applyTheme(x.getAttribute('data-sa-theme-hex'), x.getAttribute('data-sa-theme-key'), false);
     if (c('#sa-theme-reset')) applyTheme(DEFAULT_THEME_HEX, DEFAULT_THEME_KEY, false);

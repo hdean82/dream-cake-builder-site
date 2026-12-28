@@ -19,8 +19,9 @@ window.DCBNotes=(D,pre,spots,drop)=>{
  if(D.noStock){const clear=()=>document.querySelectorAll('img[src*="/stock/"]').forEach(i=>((drop&&i.closest(drop))||i).remove());clear();new MutationObserver(clear).observe(document.body,{childList:true,subtree:true})}
  Object.keys(spots).forEach(key=>{
   const text=window.DCBNoteLines(D,key);if(!text.length)return;
-  const [sel,where]=spots[key];
-  document.querySelectorAll(sel).forEach(el=>text.slice().reverse().forEach(t=>{
+  /* A design may name a second spot for when the first one isn't on the page (no flavors, hours or location yet). */
+  const [first,at,fb,fbAt]=spots[key],main=document.querySelector(first),sel=main?first:fb,where=main?at:fbAt;
+  if(sel)document.querySelectorAll(sel).forEach(el=>text.slice().reverse().forEach(t=>{
    const p=document.createElement('p');p.className=pre+'-note '+pre+'-note-'+key;p.textContent=t;
    el.insertAdjacentElement(where||'afterend',p)}))});
 };

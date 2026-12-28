@@ -621,3 +621,8 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 #ov .ordselbtn{min-height:44px;white-space:nowrap}
 @media(max-width:560px){#ov .bulkb{display:grid;grid-template-columns:1fr 1fr}#ov .bulkb .btn{white-space:normal}}
 @media(max-width:560px){#ov .ofind{flex-wrap:wrap}#ov .ofind>.ordselbtn{flex:1 0 100%}}
+/* Dec 28: calm heads-up when automatic deposits or emails are off, and the muted deposit box */
+#ov .autooff{margin:8px 0;padding:10px 12px;border:1px solid #e8d49a;background:#fff9e8;color:#5c4500;border-radius:10px;font-size:15px;font-weight:600;line-height:1.4;text-align:center}
+#ov .depoff input{opacity:.5}
+#ov .depoffn{margin:4px 0 0;font-size:15px;color:#6b6475}
+.qkpaybox .qktap{margin:10px 0 6px;text-align:center;font-weight:700}

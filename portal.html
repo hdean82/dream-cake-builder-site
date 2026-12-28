@@ -18,7 +18,7 @@
 </head>
 <body class="custpage">
 <main class="band"><div class="p-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
-<footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<footer class="site-foot" hidden><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m203" defer></script>
 <script>
 {
@@ -56,6 +56,7 @@ function chip(d){
 }
 function draw(P){
  accSet(P.accent);
+ const sf=document.querySelector('.site-foot');if(sf)sf.hidden=!!P.pro;
  const today=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
  const docs=(P.docs||[]).map(settle),up=docs.filter(d=>!d.date||d.date>=today),past=docs.filter(d=>d.date&&d.date<today);
  const card=d=>{const[c,k]=chip(d),bal=num(d.bal),open='quote.html?t='+encodeURIComponent(d.token);

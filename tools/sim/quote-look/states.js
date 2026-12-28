@@ -10,7 +10,7 @@ const DES={name:'Movie Night',servings:'38',rev:'2',words:[['Front','Happy Birth
 const S={
  contract:{q:Q({},{needs_contract:true}),pay:{enabled:true,deposit:15050,balance:30100}},
  typed:{q:Q({},{needs_contract:true}),act:async p=>{await p.click('[data-sg=type]');await p.waitForTimeout(700)}},
- code:{q:Q({},{needs_contract:true}),act:async p=>{await p.click('[data-sg=type]');await p.check('#a-terms');await p.click('[data-act=approve]');await p.waitForSelector('#cIn')}},
+ code:{q:Q({},{needs_contract:true}),act:async p=>{await p.click('[data-sg=type]');await p.check('#a-terms');await p.click('[data-act=approve]');await p.click('#cFirst');await p.waitForSelector('#cIn')}},
  design:{q:Q({design:DES,images:['p1','p2'],contract:null,addons:[{name:'Sparkler Candles',price:'$8.00'},{name:'Gold Cake Topper',price:'$15.00'}],allergens:['Tree Nuts','Eggs'],notes:'Party theme: Movie Night',msgs:[{at:'2026-12-18T15:00:00Z',ch:'Email',text:'Can we do popcorn on top?'}]},{last_msg:{at:'2026-12-19T15:00:00Z',msg:'Could the stars be gold?'}})},
  again:{q:Q({design:DES,total:'$325.00'},{again:true,needs_contract:true,terms:{total:'$301.00',date:'Friday, January 15, 2027'}})},
  nodep:{q:Q({dep:'$0.00',bal:'$301.00'})},

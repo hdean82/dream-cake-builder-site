@@ -594,3 +594,4 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 /* The baker's optional lines (Dec 28). */
 .sa-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
 .sa-note-start{font-weight:700;font-size:17px;margin-bottom:16px}
+#sa-site-footer .sa-note-reply{text-align:center;margin:12px auto 0}

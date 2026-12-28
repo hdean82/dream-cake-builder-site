@@ -33,7 +33,7 @@ window.WPLayout = function (A) {
   /* Parts every edition uses, each dressed by its own class. */
   function header() {
     return '<header class="ed-head">' + A.crest() + '<div class="ed-id"><p>' + go('home', esc(D.name)) + '</p>' + (D.baker ? '<span>Baked by ' + esc(D.baker) + '</span>' : '') + '</div>' +
-      '<button type="button" class="ed-menu" aria-expanded="false" aria-controls="ed-nav">Menu<i aria-hidden="true"></i></button>' +
+      '<button type="button" class="ed-menu" aria-expanded="false" aria-controls="ed-nav"><span>Menu</span><i aria-hidden="true"></i></button>' +
       '<nav id="ed-nav" aria-label="Sections">' + MENU.map(function (m) { return go(m[0], m[1]); }).join('') + '</nav></header>';
   }
   function footer() {
@@ -188,7 +188,7 @@ window.WPLayout = function (A) {
     $('[data-page="-1"]', nav).disabled = at <= 0;
     $('[data-page="1"]', nav).disabled = at + per >= items.length;
   }
-  function menu(open) { var b = $('.ed-menu'); b.setAttribute('aria-expanded', String(open)); $('#ed-nav').classList.toggle('is-open', open); }
+  function menu(open) { var b = $('.ed-menu'); b.setAttribute('aria-expanded', String(open)); b.firstChild.textContent = open ? 'Close' : 'Menu'; $('#ed-nav').classList.toggle('is-open', open); }
   /* In the Editorial Scroll everything but the request is one page, so those menu items scroll to their part. */
   function show(v, move) {
     var page = ed === 'b' && v !== 'request' ? 'home' : v;

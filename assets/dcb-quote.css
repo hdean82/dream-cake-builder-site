@@ -86,7 +86,8 @@ html:root{color-scheme:only light!important;scroll-padding-top:0!important}
 .custpage .sched{border:0!important;border-radius:0!important;border-top:1px solid var(--line)!important}.custpage .srow{padding:12px 0!important;font-size:17px;border-top:0!important;border-bottom:1px solid var(--line)}
 .custpage .srow .sl small{font-size:15px}.custpage .stag{font-size:15px;border-radius:4px}.custpage .stag.due{background:none;color:var(--acct);box-shadow:inset 0 0 0 1px var(--acct)}.custpage .stag.up{background:#f3f1f6;color:var(--muted)}
 .custpage .codebox{border:1px solid var(--acct)!important;border-radius:8px!important;background:#fff!important;padding:18px!important}.custpage .codebox h3{font:500 24px/1.2 var(--d)!important}
-.custpage .codebox input{border:1px solid #cfc8da!important;border-radius:6px!important;font:600 22px var(--r)!important;min-height:50px}.custpage .codebox .lk{font:600 16px var(--r)!important}
+.custpage .codebox #cIn{border:1px solid #cfc8da!important;border-radius:6px!important;font:600 22px var(--r)!important;min-height:50px}
+.codebox #cAlt{border:1px solid #cfc8da!important;border-radius:6px!important;font:400 17px var(--r)!important;letter-spacing:normal!important;text-align:left!important;min-height:48px;width:100%;box-sizing:border-box}.custpage .codebox .lk{font:600 16px var(--r)!important}
 .custpage .sgf{border:1px solid #cfc8da!important;border-radius:6px!important}.custpage .sgf[aria-pressed=true]{border-color:var(--acct)!important;box-shadow:inset 0 0 0 1px var(--acct)!important}
 .custpage #sigType input{border:1px solid #cfc8da!important;border-radius:6px!important;font-size:17px!important;min-height:48px}
 .custpage .msg{font-size:16px}.custpage ::placeholder{color:#746e7d!important;opacity:1}.custpage .docbtns .btn{margin:0!important}.custpage .codebox .lk{min-height:44px}.custpage .site-foot :is(a,span){font-size:15px!important}
@@ -96,3 +97,4 @@ html:root{color-scheme:only light!important;scroll-padding-top:0!important}
 .custpage :is(.dpicw>.lbl,.doc>.lbl,#schedBox .lbl,.proofh .lbl,.dsec h4){font-size:14pt!important;margin-top:14px!important}.custpage .dmeta b{font-size:11pt}.custpage .dmeta{padding:10px 0!important;margin-bottom:10px!important}
 .custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,170px)}.custpage .dpicw,.custpage .proof,.custpage .dtot{break-inside:avoid}.custpage .proof img{max-height:230px}
 .custpage .dsecs{margin-top:16px}.custpage .state .btn{display:none!important}.custpage .dfold>summary{min-height:0;font-size:11pt!important}.custpage .dfold>summary:after{content:none!important}.custpage .state{margin-top:12px;font-size:10.5pt!important;padding:8px 12px!important}.custpage .dsec{padding:9px 0!important}.custpage .dtot .kv:is(.due,.tot:last-child) span:last-child{font-size:16pt!important}}
+.codebox .calt summary{padding:11px 0;cursor:pointer}

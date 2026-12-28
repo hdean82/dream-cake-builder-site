@@ -417,7 +417,7 @@
   document.body.className = 'sb-body sb-' + layout;
   document.body.innerHTML = (suite ? pages() : layout === 'menu' ? menu() : home()) +
     '<div class="sb-dock" hidden>' + (D.accepting ? '<button type="button" class="sb-chip" data-book hidden><span class="sb-chip-text"></span><b class="sb-chip-go">Review →</b></button>' : '') + '</div>' +
-    '<div class="sb-box" role="dialog" aria-modal="true" aria-label="Cake Photo" hidden><div class="sb-boxin"><div class="sb-boxhead"><p class="sb-count" role="status"></p><button type="button" class="sb-close" aria-label="Close">×</button></div>' +
+    '<div class="sb-box" role="dialog" aria-modal="true" aria-label="Cake Photo" hidden><div class="sb-boxin"><div class="sb-boxhead"><p class="sb-count" role="status"></p><button type="button" class="sb-close"><span aria-hidden="true">×</span> Close</button></div>' +
     '<div class="sb-stage"><img class="sb-big" alt=""></div><p class="sb-boxsample">Sample Photo</p><h2 class="sb-boxtitle"></h2><p class="sb-boxcat"></p>' +
     (D.accepting ? '<button type="button" class="sb-btn sb-use" data-use>' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '') +
     '<div class="sb-turn"><button type="button" class="sb-pick" data-turn="-1">← Previous</button><button type="button" class="sb-pick" data-turn="1">Next →</button></div></div></div>';

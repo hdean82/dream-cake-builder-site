@@ -77,7 +77,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <script src="assets/dcb-qr.js"></script>
 <script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=21" defer></script>
-<script src="assets/dcb-mydata.js?v=1" defer></script>
+<script src="assets/dcb-mydata.js?v=2" defer></script>
 <script src="assets/dcb-site.js?v=m204" defer></script>
 <script>
 {
@@ -109,6 +109,7 @@ function qrSrc(q){q=String(q||'');if(/^<svg/i.test(q.trim()))return 'data:image/
 function mfaCard(st){
  const on=st&&st.verified.length,sms=on&&st.verified[0].factor_type==='phone',ph=window.DCBAuth&&A.phoneMfa;
  return `<div class="card" id="mfaCard"><h2>Two-Step Sign-In</h2>${on?`<p class="sub"><b style="color:#22703c">✓ On.</b> Each time you sign in, we ask for a 6-digit code ${sms?'we text to your phone':'from your authenticator app'}, so your password alone can't open your account.</p><div class="rowbtn"><button class="btn" type="button" data-mfa-off="${esc(st.verified[0].id)}">Turn Off</button></div>`:`<p class="sub">Adds a 6-digit code from an authenticator app (like Google Authenticator, Microsoft Authenticator or 1Password) after your password. Even if someone learns your password, they can't get in.</p><div class="rowbtn"><button class="btn primary" type="button" data-mfa-on>${ph?'Use an Authenticator App':'Turn On'}</button>${ph?`<button class="btn" type="button" data-mfa-phone>Use Text Messages</button>`:''}</div>${ph?`<p class="note" style="margin-top:8px;font-size:12.5px;color:var(--muted)">No app to download with text messages. Standard message rates may apply.</p>`:''}`}<div id="mfaSetup"></div><p class="msg" id="mfaMsg" hidden></p></div>`}
+const helperOnly=()=>A.rpc('shop_helper_only').then(x=>x===true,()=>false);
 async function signedIn(s,st){
  const n=next();if(n){location.replace(n);return}
  let u=s.user||{};try{u=await A.getUser()}catch{}
@@ -136,7 +137,7 @@ async function signedIn(s,st){
   <form id="pfDelete" novalidate><div class="field"><label for="del-email">Type Your Email to Confirm</label><input type="email" id="del-email" autocomplete="off" placeholder="${esc(email)}"></div>
   <div class="rowbtn"><button class="btn" type="submit" style="color:#b3261e;border-color:#e3b4b0">Delete Everything</button></div><p class="msg" data-msg hidden></p></form></details>`;
  document.getElementById('accMore')?.remove();app.after(more);
- try{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="/staff">Open Staff App · ${esc(sm[0].business)}</a>`)}}catch{}
+ try{if(await helperOnly()){const g=document.querySelector('#app .go');if(g)g.innerHTML='<a class="btn primary" href="/helper">Open Helper Screen</a>'}else{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="/staff">Open Staff App · ${esc(sm[0].business)}</a>`)}}}catch{}
  try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Orders</span><b>${a&&a.orders?'Included':'Comes With the Orders Plan'}</b></div><div><span>Cake Design Studio</span><b>Coming Soon</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }
@@ -206,7 +207,7 @@ document.addEventListener('submit',async e=>{
 
 (async()=>{
  try{const back=await A.fromRedirect();if(back==='recovery'){app.innerHTML=`<span class="eyebrow">Your account</span><h1>Set a new password</h1><form id="pf" novalidate><div class="field"><label for="n-pass">New Password</label><input type="password" id="n-pass" autocomplete="new-password" minlength="8" required></div><button class="btn primary wide" type="submit">Save password</button><p id="amsg" class="msg" role="status" hidden></p></form>`;
-  $('pf').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('n-pass').value;if(p.length<8){say('Use at least 8 characters.');return}try{await A.updatePassword(p);say('Password saved.',true);setTimeout(draw,900)}catch(err){say(err.message)}});return}}
+  $('pf').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('n-pass').value;if(p.length<8){say('Use at least 8 characters.');return}try{await A.updatePassword(p);say('Password saved.',true);if(await helperOnly()){setTimeout(()=>location.replace('/helper'),900);return}setTimeout(draw,900)}catch(err){say(err.message)}});return}}
  catch(err){signedOut();say(err.message);return}
  draw();
 })();

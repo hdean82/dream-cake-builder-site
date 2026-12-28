@@ -9,8 +9,12 @@
   const cell = v => { v = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
   const csv = rows => rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
   const words = k => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
+  // Lists inside one box (like a menu item's sizes) written in plain words: "Dozen, $36, serves 12; Half, $20".
+  const plain = v => Array.isArray(v) ? v.map(plain).filter(x => x !== '').join('; ') : v && typeof v === 'object'
+    ? Object.entries(v).filter(([k, x]) => x !== '' && x != null && !/^(id|sid)$|Id$|img|image|photo|pic/i.test(k)).map(([k, x]) => k === 'name' || k === 'label' || k === 't' ? plain(x) : k === 'price' ? '$' + plain(x) : k === 'serves' ? 'serves ' + plain(x) : words(k) + ': ' + plain(x)).join(', ')
+    : v == null ? '' : v;
   // Any list of records as a table, one column per field (ids and pictures left out).
-  const table = rows => { rows = list(rows).filter(r => r && typeof r === 'object'); const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].filter(k => !/^(id|sid)$|Id$|img|image|photo|pic/i.test(k)); return [keys.map(words), ...rows.map(r => keys.map(k => r[k]))]; };
+  const table = rows => { rows = list(rows).filter(r => r && typeof r === 'object'); const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].filter(k => !/^(id|sid)$|Id$|img|image|photo|pic/i.test(k)); return [keys.map(words), ...rows.map(r => keys.map(k => plain(r[k])))]; };
 
   // The same adding up Orders does: items, the tax each was booked with, and the delivery fee on delivered orders.
   function totals(d, o) {
@@ -44,7 +48,9 @@
   }
 
   // A signed contract as a page that opens in any browser and prints.
-  const show = v => v == null || v === '' ? '' : Array.isArray(v) ? v.map(show).join('') : typeof v === 'object' ? Object.entries(v).map(([k, x]) => k === 'title' || k === 'name' ? `<h3>${esc(x)}</h3>` : show(x)).join('') : `<p style="white-space:pre-wrap">${esc(v)}</p>`;
+  // Contract wording is saved with simple formatting. Keep the plain formatting tags (no attributes) and drop everything else.
+  const rich = s => String(s).replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, '').split(/(<[^<>]*>)/).map((x, i) => { if (!(i % 2)) return x.replace(/</g, '&lt;').replace(/>/g, '&gt;'); const m = /^<(\/?)(b|i|u|em|strong|div|br|p|ul|ol|li|h[1-6])\b[^<>]*>$/i.exec(x); return m ? `<${m[1]}${m[2].toLowerCase()}>` : ''; }).join('');
+  const show = v => v == null || v === '' ? '' : Array.isArray(v) ? v.map(show).join('') : typeof v === 'object' ? Object.entries(v).map(([k, x]) => /^(title|name|n|t)$/.test(k) && typeof x === 'string' ? `<h3>${esc(x)}</h3>` : /^(id|k|key|on)$/.test(k) || typeof x === 'boolean' ? '' : show(x)).join('') : /<\/?[a-z][^<>]*>/i.test(v) ? `<div>${rich(v)}</div>` : `<p style="white-space:pre-wrap">${esc(v)}</p>`;
   function contractPage(c) {
     const x = c.doc || {}, money = v => '$' + num(v).toFixed(2), sig = /^data:image\//.test(c.signature || '') ? `<img src="${esc(c.signature)}" alt="Signature" style="max-width:280px">` : `<p style="font:italic 28px cursive">${esc(c.signature || c.signer_name)}</p>`;
     return `<!doctype html><html><head><meta charset="utf-8"><title>Signed order ${esc(x.no)}</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:720px;margin:28px auto;padding:0 18px;color:#222}h1,h2{font-family:Georgia,serif}td{padding:5px 12px 5px 0;border-bottom:1px solid #ddd;vertical-align:top}</style></head><body>

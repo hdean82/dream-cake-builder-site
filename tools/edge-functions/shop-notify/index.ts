@@ -181,6 +181,10 @@ async function paysOnline(businessId: string, st: any) {
   if (a.error || b.error) return true;
   return (a.data || []).some((x: any) => x.enabled && x.charges_enabled) || (b.data || []).some((x: any) => x.enabled);
 }
+// An accepted-quote invoice email the artist never edited goes out with the calmer words (Dec 28), even before she reopens Orders.
+const OLD_ACCEPTED = ["Invoice #{{ORDER_NUMBER}}: let's make it official!", "Hi {{CUSTOMER_FIRST_NAME}},\n\nYay, your quote is accepted! Your invoice is below.\n\nDeposit due: {{DEPOSIT_DUE}}\nOrder total: {{ORDER_TOTAL}}\n\n{{BUSINESS_NAME}}"];
+const NEW_ACCEPTED = ["Invoice #{{ORDER_NUMBER}}: thank you, your quote is accepted", "Hi {{CUSTOMER_FIRST_NAME}},\n\nThank you — your quote has been accepted. Your invoice is ready below whenever you'd like to confirm your date.\n\nDeposit due: {{DEPOSIT_DUE}}\nOrder total: {{ORDER_TOTAL}}\n\n{{BUSINESS_NAME}}"];
+const calmAccepted = (t: any) => t.id !== "autoinv" ? t : { ...t, subject: t.subject === OLD_ACCEPTED[0] ? NEW_ACCEPTED[0] : t.subject, body: t.body === OLD_ACCEPTED[1] ? NEW_ACCEPTED[1] : t.body };
 // The order's side of mailFit, from the same numbers the email shows.
 function fitOf(o: any, tplId: string, v: Record<string, string>): Fit {
   if (!o) return {};
@@ -338,8 +342,9 @@ const ccList = (order: any, to: string): string[] => [...new Set<string>((Array.
 async function autoSend(businessId: string, d: any, ref: string, tplId: string, to: string, v: Record<string, string>, replyTo: string, card: unknown = null, order: any = null, pay: PayNext | null = null) {
   const st = d.settings || {};
   if (!st.autoSend || !EMAIL.test(to || "")) return false;
-  const tpl = (d.tpls || []).find((t: any) => t.id === tplId);
-  if (!tpl || tpl.on === false) return false;
+  const saved = (d.tpls || []).find((t: any) => t.id === tplId);
+  if (!saved || saved.on === false) return false;
+  const tpl = calmAccepted(saved);
   const claim = await admin.from("shop_auto_sent").insert({ business_id: businessId, order_ref: ref, template: tplId, to_email: to.toLowerCase() });
   if (claim.error) return false; // already sent once
   const name = String(st.biz || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
@@ -563,6 +568,7 @@ async function confirmView(token: string) {
   if (!row.viewed_at) await admin.from("shop_confirms").update({ viewed_at: new Date().toISOString() }).eq("token", token);
   const same = cfKey(row.shown) === cfKey(shown), v = vars(o, d, "");
   return {
+    pro: (await admin.rpc("shop_has_business", { p_business: row.business_id })).data === true,
     biz: st.biz || "Your cake artist", phone: st.phone || "", accent: /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e",
     first: v.CUSTOMER_FIRST_NAME, customer: String(o.customer || ""), no: String(o.no || ""), paid: (o.payments || []).some((p: any) => +p.amount > 0), shown: { ...shown, place: shown.handoff === "Collected" ? v.PICKUP_ADDRESS : shown.place }, rev: await cfRev(shown),
     when: longDate(o.date), time: o.time ? t12(o.time) : "", items: cfItems(o, d.types || []),

@@ -17,7 +17,7 @@
 </head>
 <body class="custpage">
 <main class="band"><div class="c-wrap" id="app"><p class="c-hint" style="padding:20px 0">Loading…</p></div></main>
-<footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
+<footer class="site-foot" hidden><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
 <script src="assets/dcb-site.js?v=m203" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7"></script>
 <script>
@@ -57,7 +57,7 @@ function draw(err){accSet(V.accent);const s=V.shown,del=s.handoff==='Delivered',
  <div class="c-f"><label for="c-nt">${del?'Arrival Instructions':'Anything We Should Know? (Optional)'}</label><textarea id="c-nt" maxlength="400" placeholder="${del?'Gate code, which door to use, where the cake table is':'Like: my sister may come instead'}">${esc(c.notes||V.inst||'')}</textarea></div>
  ${vendBox(del)}
  ${err?`<p class="c-err" role="alert">${esc(err)}</p>`:''}<div class="c-btns"><button class="btn primary" type="button" id="c-ok" data-notc>Yes, Everything Looks Right!</button><button class="btn" type="button" data-m="change">Request a Change</button></div>${callus()}</div></div></div>`}
-function paint(err){if(V.status==='cancelled')return gone('This Order Was Cancelled',`Questions? Please contact ${esc(V.biz)}${V.phone?' at '+tel(V.phone):''}.`);if(V.status==='past')return gone('This Date Has Passed',`We hope it was a sweet one! Questions? Please contact ${esc(V.biz)}${V.phone?' at '+tel(V.phone):''}.`);draw(err)}
+function paint(err){const sf=document.querySelector('.site-foot');if(sf)sf.hidden=!!V.pro;if(V.status==='cancelled')return gone('This Order Was Cancelled',`Questions? Please contact ${esc(V.biz)}${V.phone?' at '+tel(V.phone):''}.`);if(V.status==='past')return gone('This Date Has Passed',`We hope it was a sweet one! Questions? Please contact ${esc(V.biz)}${V.phone?' at '+tel(V.phone):''}.`);draw(err)}
 async function answer(b,keep){if(busy)return;if(SAMPLE){Object.assign(V.contact,keep);if(b.change)V.change=b.change;return paint(DCBSample.SAID)}busy=true;document.querySelectorAll('.c-btns button').forEach(x=>x.disabled=true);try{const r=await call({kind:'confirm-answer',rev:V.rev,...b});V=r.view;COPIED=!!r.copied;mode='';paint();scrollTo(0,0)}catch(e){if(e.stale){V=await call({kind:'confirm-view'}).catch(()=>V);Object.assign(V.contact,keep);paint('These details were just updated. Please check them again.');scrollTo(0,0)}else{Object.assign(V.contact,keep);if(b.change)V.change=b.change;paint(e.name==='TimeoutError'||e.name==='TypeError'?"That didn't go through. Check your connection and try again.":e.message)}}busy=false}
 app.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;paint();scrollTo(0,0);return}
  if(e.target.id==='c-ok'){V.vendors=vendRead();const f=val('c-fn').trim(),l=val('c-ln').trim(),ph=val('c-ph').trim(),n=val('c-nt').trim(),keep={name:[f,l].filter(Boolean).join(' '),phone:ph,notes:n};if(!f||ph.replace(/\D/g,'').length<7){Object.assign(V.contact,keep);paint('Add a name and phone number for that day.');(document.getElementById(f?'c-ph':'c-fn')||{focus(){}}).focus();return}answer({ok:true,first:f,last:l,phone:ph,notes:n,vendors:V.vendors},keep)}

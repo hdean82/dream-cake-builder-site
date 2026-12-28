@@ -134,8 +134,8 @@ Deno.serve(async (req) => {
     // The artist's attachments (their own files), the order's care card and the quote or invoice, as PDFs.
     const extra: any[] = await fileAttachments(admin, b.id, p?.files);
     const logoImg = lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null;
-    const cc = cleanCard(p?.card);
-    if (cc) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(cc, brand?.btn || accent, logoImg), content_type: "application/pdf" });
+    const careCard = cleanCard(p?.card);
+    if (careCard) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(careCard, brand?.btn || accent, logoImg), content_type: "application/pdf" });
     const dd = cleanDoc(p?.doc);
     if (dd) dd.layout = await exportLayout(admin, uid, p.doc.layout); // the plan decides the style, not the request
     if (dd) extra.push({ filename: `${dd.title}${dd.no ? " #" + dd.no : ""}.pdf`, content: await docPdf(dd, accent !== "#c12c7e" ? accent : brand?.btn || accent, logoImg), content_type: "application/pdf" });
