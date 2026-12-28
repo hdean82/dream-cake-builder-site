@@ -569,3 +569,17 @@ html.nxph #nxLines .ot,html.nxph #nxLines .hd{opacity:0;transition:opacity .35s}
 html.nxph #nxLines.awake .ot,html.nxph #nxLines.awake .hd{opacity:1}
 /* Tiers keeps its whole card on short phones, so Add a Tier and Board are never cut off (Dec 24) */
 html.nxph #nx #nxPanel[data-v="0"]{max-height:calc(100dvh - var(--foot,56px) - 72px)!important}
+
+/* Dec 28: small words read bigger on phones, and Add a Tier sits at the top of the tier card */
+html.nx.nx.nx.nxph #nx #nxPanel .addt9{display:flex;width:100%;justify-content:center;gap:8px;min-height:44px;margin:4px 0 8px;border:1.5px solid var(--act9);border-radius:999px;background:#fff;font-size:16px}
+html.nx.nx.nx.nxph #nx #nxFoot .tb,html.nx.nx.nx.nxph #nx #nxFoot #nxPip2,html.nx.nx.nx.nxph #nx #nxTop #nxPip2{font-size:13px!important}
+html.nx.nx.nx.nxph #nx #nxFoot .tb{line-height:1.15}
+html.nx.nx.nx.nxph #nx #nxTop #nxShow,html.nx.nx.nx.nxph #nx #nxTop #nxShow *{font-size:14px}
+html.nx.nx.nx.nxph #nx #nxStrip,html.nx.nx.nx.nxph #nx #nxStrip *{font-size:13px}
+html.nx.nx.nx.nxph #nx #nxStrip{height:30px}
+html.nx.nx.nx.nxph #nx #nxCall b{font-size:14px}
+html.nx.nx.nx.nxph #nx #nxCall span,html.nx.nx.nx.nxph #nx #nxCall em{font-size:12.5px}
+html.nx.nx.nx.nxph #nx #nxPanel .cap9,html.nx.nx.nx.nxph #nx #nxPanel .fx .grp button,html.nx.nx.nx.nxph #nx #nxPanel .seg9 button,html.nx.nx.nx.nxph #nx #nxPanel .tabs9 button,html.nx.nx.nx.nxph #nx #nxPanel .kind9{font-size:13px!important}
+html.nx.nx.nx.nxph #nx #nxPanel .stick .fd input{font-size:16px!important}
+html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13.5px;min-width:0}
+@media (max-width:340px){html.nx.nx.nx.nxph #nx #nxPanel .sh{gap:2px!important}html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13px;letter-spacing:-.02em}}

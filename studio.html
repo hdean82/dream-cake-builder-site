@@ -9082,6 +9082,20 @@ html.nxph #nxLines .ot,html.nxph #nxLines .hd{opacity:0;transition:opacity .35s}
 html.nxph #nxLines.awake .ot,html.nxph #nxLines.awake .hd{opacity:1}
 /* Tiers keeps its whole card on short phones, so Add a Tier and Board are never cut off (Dec 24) */
 html.nxph #nx #nxPanel[data-v="0"]{max-height:calc(100dvh - var(--foot,56px) - 72px)!important}
+
+/* Dec 28: small words read bigger on phones, and Add a Tier sits at the top of the tier card */
+html.nx.nx.nx.nxph #nx #nxPanel .addt9{display:flex;width:100%;justify-content:center;gap:8px;min-height:44px;margin:4px 0 8px;border:1.5px solid var(--act9);border-radius:999px;background:#fff;font-size:16px}
+html.nx.nx.nx.nxph #nx #nxFoot .tb,html.nx.nx.nx.nxph #nx #nxFoot #nxPip2,html.nx.nx.nx.nxph #nx #nxTop #nxPip2{font-size:13px!important}
+html.nx.nx.nx.nxph #nx #nxFoot .tb{line-height:1.15}
+html.nx.nx.nx.nxph #nx #nxTop #nxShow,html.nx.nx.nx.nxph #nx #nxTop #nxShow *{font-size:14px}
+html.nx.nx.nx.nxph #nx #nxStrip,html.nx.nx.nx.nxph #nx #nxStrip *{font-size:13px}
+html.nx.nx.nx.nxph #nx #nxStrip{height:30px}
+html.nx.nx.nx.nxph #nx #nxCall b{font-size:14px}
+html.nx.nx.nx.nxph #nx #nxCall span,html.nx.nx.nx.nxph #nx #nxCall em{font-size:12.5px}
+html.nx.nx.nx.nxph #nx #nxPanel .cap9,html.nx.nx.nx.nxph #nx #nxPanel .fx .grp button,html.nx.nx.nx.nxph #nx #nxPanel .seg9 button,html.nx.nx.nx.nxph #nx #nxPanel .tabs9 button,html.nx.nx.nx.nxph #nx #nxPanel .kind9{font-size:13px!important}
+html.nx.nx.nx.nxph #nx #nxPanel .stick .fd input{font-size:16px!important}
+html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13.5px;min-width:0}
+@media (max-width:340px){html.nx.nx.nx.nxph #nx #nxPanel .sh{gap:2px!important}html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13px;letter-spacing:-.02em}}
 </style>
 <script id="nxjs">
 /* Porcelain and Brass (owner, Dec 24; before it The Labeled Cake with its step ruler): the screens around the Studio's own 3D cake. The engine, saving and every tool are the
@@ -9156,7 +9170,8 @@ const V={
   return{P:`<h1>What Are We Making?</h1><div class="cols" style="gap:12px;padding-top:12px">${x.join('')}</div>`,tall:1}},
  num(){const n=D().number||{};return{P:`<h1>Number Cake</h1><div class="fd big" style="margin-top:10px"><input id="nxNum" maxlength="3" value="${esc(n.text||'1')}" aria-label="Number or Letters"></div><div style="padding-top:16px">${sl('nh','Height',n.height||12,8,18,1,FM.nh)}</div><div style="padding-top:14px">${sw(COL,n.cream,'ncol',6)}</div><div class="hd" style="padding-top:12px">${lk('deep:tiers','All Number Settings')}</div>`}},
  0(){const t=tier(),n=D().tiers.length,i=N.sel,sheet=t.shape==='sheet',wh=sl('w',sheet?'Long Side':'Width',t.d,4,sheet?26:18,.5,FM.w)+sl('h','Height',t.h,t.lid?.5:2.5,9,.25,FM.h),ts=ib('cptier','copy','Copy This Tier',n>=8?'disabled':'')+ib('rmtier','trash','Remove This Tier',n<2?'disabled':'');
-  return{P:`<div class="hd"><h1>${tname(i)}</h1><span class="r">${ts}</span></div>${n>1?seg(D().tiers.map((x,k)=>k).reverse().map(k=>['tier:'+k,tname(k).replace(' Tier','').replace(' Inch',' in'),k===i])):''}<div class="cols" style="gap:20px;padding-top:4px">${wh}</div><div style="padding:10px 0 2px">${shapes(['round','square','heart','hexagon'],5,t.shape||'round')}</div><div class="hd">${lk('addtier',ic('plus',22)+'Add a Tier')}${lk('board','Board')}</div>`}},
+  const add=ph&&n<8?lk('addtier',ic('plus',22)+'Add a Tier').replace('class="','class="addt9 '):'';
+  return{P:`<div class="hd"><h1>${tname(i)}</h1><span class="r">${ts}</span></div>${add}${n>1?seg(D().tiers.map((x,k)=>k).reverse().map(k=>['tier:'+k,tname(k).replace(' Tier','').replace(' Inch',' in'),k===i])):''}<div class="cols" style="gap:20px;padding-top:4px">${wh}</div><div style="padding:10px 0 2px">${shapes(['round','square','heart','hexagon'],5,t.shape||'round')}</div><div class="hd">${ph?'<span></span>':lk('addtier',ic('plus',22)+'Add a Tier')}${lk('board','Board')}</div>`}},
  1(){const t=tier(),many=D().tiers.length>1;
   return{P:`<div class="row9">${seg([['go:1','Frosting',1],['fx','Effects',0]])}</div><div class="hd"><h1>${where(N.sel)}</h1>${many?btn('every','Apply to All Tiers','all9'):''}</div><div style="padding:6px 4px 12px">${sw(COL.slice(0,11),t.color,'color',6,{mix:1})}</div><div class="hd"><b style="font-size:19px;font-weight:600">Finish</b>${lk('deep:frost','See All')}</div>${pics(FINS(3),3,'12px','style="aspect-ratio:2.05"')}`}},
  fx(){const t=tier(),x=String(t.texture||''),on=v=>!!v&&v!=='none';
