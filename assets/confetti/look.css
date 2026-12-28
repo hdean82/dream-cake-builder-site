@@ -754,4 +754,4 @@ body .cp-hero-btns .cp-btn-ribbon-secondary::before,body .cp-hero-btns .cp-btn-r
 
 /* The baker's optional lines (Dec 28). */
 .cp-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
-.cp-note-start{font-weight:700;font-size:17px}
+.cp-note-start{font-weight:700;font-size:17px;margin-bottom:16px}
