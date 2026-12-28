@@ -709,8 +709,8 @@ const $=id=>document.getElementById(id),app=$('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Links in About, Extra Pages and FAQ answers: [Words to Show](https://address). Only http(s) addresses become links; everything else is escaped as plain text.
 const LINK_RX=/\[([^\[\]\n]{1,80})\]\((https?:\/\/[^\s()<>"']{4,500})\)/gi;
-const linkTx=t=>{t=String(t??'');let o='',i=0;for(const m of t.matchAll(LINK_RX)){o+=esc(t.slice(i,m.index))+`<a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>`;i=m.index+m[0].length}return o+esc(t.slice(i))};
-const plainTx=t=>String(t??'').replace(LINK_RX,'$1');
+const linkTx=t=>{t=String(t??'');let o='',i=0;for(const m of t.matchAll(LINK_RX)){o+=esc(t.slice(i,m.index))+`<a href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}</a>`;i=m.index+m[0].length}return (o+esc(t.slice(i))).replace(/\*\*([^*<>]+)\*\*/g,'<b>$1</b>')};
+const plainTx=t=>String(t??'').replace(LINK_RX,'$1').replace(/\*\*/g,'');
 // A link alone on its line shows as a card: the words big, then the source in small print (words in ending brackets, or the site's address).
 const LINK1=/^\s*\[([^\[\]\n]{1,80})\]\((https?:\/\/[^\s()<>"']{4,500})\)\s*$/i;
 const linkCards=(L,head)=>`<div class="lkset${head?' lkhead':''}">${head?`<p class="eyebrow">${esc(head)}</p>`:''}<div class="lkcards">${L.map(([t,u])=>{const m=/^(.+?)\s*\(([^()]{2,60})\)$/.exec(t);let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch{}const a=m?m[1]:t,s=m?m[2]:h!==t?h:'';return `<a class="lkcard" href="${esc(u)}" target="_blank" rel="noopener"><span><b>${esc(a)}</b>${s?`<small>${esc(s)}</small>`:''}</span><i aria-hidden="true">↗</i></a>`}).join('')}</div></div>`;

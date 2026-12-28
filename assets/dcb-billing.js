@@ -142,6 +142,11 @@
     let P; try { P = await api({ action: 'packs' }); } catch (e) { return; }
     const q = new URLSearchParams(location.search), trial = P.kind === 'trial';
     if (!P.can && !trial) return;
+    // Packs stay out of sight until a monthly limit is close, unless someone came here to get one.
+    if (location.hash !== '#aiPacks' && !q.get('pack') && !q.get('billtest')) {
+      const t = await token(), r = t && await fetch(SB + '/rest/v1/rpc/dcb_ai_near_limit', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!r || !r.ok || (await r.json()) !== true) return;
+    }
     const open = P.live || (P.open && q.get('billtest') === '1'), left = P.left ? packHas(P.left) : '';
     box.innerHTML = `<h2>Get More Piper</h2><p class="sub">Big cake month? Add more toppers and photo builds. You pay once, your monthly allowance is used first, and a pack lasts until it's used up while you have a plan.</p>
       ${left ? `<p class="packleft">Left in your packs: ${esc(left)}</p>` : ''}

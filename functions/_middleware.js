@@ -227,7 +227,7 @@ const isPage = p => !/\.[a-z0-9]{2,12}$/i.test(p) || /\.html$/i.test(p);
 async function closedTo(request, env, url) {
   if (!CLOSED || !['GET', 'HEAD'].includes(request.method)) return false;
   const p = url.pathname, q = url.searchParams;
-  if (!isPage(p) || /^\/(team(\/.*)?|s\/.+|app-version|site-icon|share-img)$/i.test(p) || p === '/team/') return false;
+  if (!isPage(p) || /^\/(team(\/.*)?|s\/.+|o\/.+|app-version|site-icon|share-img)$/i.test(p) || p === '/team/') return false;
   // a customer looking at a cake: a review link, a cake on a quote, or designing one from an order form
   if (/^\/studio(\.html)?\/?$/i.test(p) && (q.has('review') || q.get('view') === '1' || q.get('attach') === '1')) return false;
   if (STAY_OPEN.test(p) && !(/^\/site/i.test(p) && /^demo$/i.test(q.get('shop') || 'demo'))) return false;
