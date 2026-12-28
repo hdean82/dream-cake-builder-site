@@ -67,7 +67,7 @@ function build(x){
    const panels=cake.map((g,i)=>`<div class="bq-fp" data-kind="${esc(kind(g))}"${tabbed?` role="tabpanel" id="bqFP${i}" aria-labelledby="bqFT${i}"`:''}${i?' hidden':''}>${btns(g,'c')}${i?'':more}</div>`).join('');
    const tabBar=tabbed?`<div class="bq-ftabs" role="tablist" aria-label="Kind of treat">${cake.map((g,i)=>`<button type="button" class="bq-chip" role="tab" id="bqFT${i}" aria-controls="bqFP${i}" aria-selected="${!i}" tabindex="${i?-1:0}">${esc(kind(g))}</button>`).join('')}</div>`:'';
    D.looks=looks;
-   out.flavors=`<section class="sec bq-s bq-slice" data-ek="flavors"><div class="bq-in">${page?'<div class="bq-head"><h2>Build Your Slice</h2></div>':`<div class="bq-head"><p class="bq-eye">Build Your Slice</p><h2>${fill.length?'Flavors & Fillings':'Flavors'}</h2></div>`}
+   out.flavors=`<section class="sec bq-s bq-slice" data-ek="flavors"><div class="bq-in">${page?'<div class="bq-head"><h2>Pick Your Flavors</h2></div>':`<div class="bq-head"><p class="bq-eye">Pick Your Flavors</p><h2>${fill.length?'Flavors & Fillings':'Flavors'}</h2></div>`}
     <div class="bq-two"><div>${tabBar}${panels}</div>
      <div class="bq-card bq-cut" aria-live="polite"><h3 id="bqCutT">Your Slice</h3><div id="bqCut"></div><p class="bq-big" id="bqCombo"></p><div id="bqNotes"></div><p id="bqUp" class="bq-up"></p>${x.S.accepting?`<a class="btn" id="bqSliceGo" href="${esc(x.orderHref)}">Request This Flavor</a>`:''}</div></div>
     ${page?'':`<p class="bq-more"><a class="bq-ln" href="${x.fvHref}">See All Flavors</a>${x.flavPgs.slice(0,3).map(i=>` <a class="bq-ln" href="${href({page:i+1})}">${esc(x.pages[i].t)}</a>`).join('')}</p>`}</div></section>`;
@@ -142,20 +142,20 @@ function run(y){
   const im=box.querySelector('img');im.src=u;im.alt=p.title||WD('Cake');box.querySelector('h2').textContent=p.title||WD('Custom Cake');
   const t=box.querySelector('.bq-tag');t.textContent=p.cat||'';t.hidden=!p.cat;
   const go=box.querySelector('[data-bq-like]');if(go)go.href=x.likeHref(p.title,path,u);
-  const keep=box.querySelector('[data-bq-keep]');if(keep){keep._p={title:p.title||'',path,url:u};keep.textContent=D.brief.like&&D.brief.like.path===path?'Added to My Cake Brief':'Add to My Cake Brief'}
+  const keep=box.querySelector('[data-bq-keep]');if(keep){keep._p={title:p.title||'',path,url:u};keep.textContent=D.brief.like&&D.brief.like.path===path?'Added to My Notes':'Add to My Notes'}
   box.querySelectorAll('[data-bq-m]').forEach(b=>b.hidden=L.length<2);
   if(x.lib&&/^[0-9a-f-]{36}\/portfolio\//.test(path))y.hit(['p:'+path])};
  const open=(items,i,btn)=>{if(!items.length)return;L=items;from=btn;
   if(!box){box=document.createElement('div');box.className='bq-modal';box.hidden=true;
-   box.innerHTML=`<div class="bq-shade" data-bq-x></div><div class="bq-sheet" role="dialog" aria-modal="true" aria-labelledby="bqMt"><button type="button" class="bq-x" data-bq-x>Close</button><div class="bq-big-ph"><img alt=""></div><div class="bq-info"><p class="bq-tag"></p><h2 id="bqMt"></h2>${x.S.accepting?`<a class="btn" data-bq-like href="${esc(x.orderHref)}">${x.inspo?'Use as Inspiration':WD('Customize a Cake Like This')}</a>`:''}${q('#bqBgo')?'<button type="button" class="btn ghost" data-bq-keep>Add to My Cake Brief</button>':''}<div class="bq-mnav"><button type="button" class="btn ghost" data-bq-m="-1">Back</button><button type="button" class="btn ghost" data-bq-m="1">Next</button></div></div></div>`;
+   box.innerHTML=`<div class="bq-shade" data-bq-x></div><div class="bq-sheet" role="dialog" aria-modal="true" aria-labelledby="bqMt"><button type="button" class="bq-x" data-bq-x>Close</button><div class="bq-big-ph"><img alt=""></div><div class="bq-info"><p class="bq-tag"></p><h2 id="bqMt"></h2>${x.S.accepting?`<a class="btn" data-bq-like href="${esc(x.orderHref)}">${x.inspo?'Use as Inspiration':WD('Customize a Cake Like This')}</a>`:''}${q('#bqBgo')?'<button type="button" class="btn ghost" data-bq-keep>Add to My Notes</button>':''}<div class="bq-mnav"><button type="button" class="btn ghost" data-bq-m="-1">Back</button><button type="button" class="btn ghost" data-bq-m="1">Next</button></div></div></div>`;
    document.body.appendChild(box);
-   box.addEventListener('click',e=>{if(e.target.closest('[data-bq-x]'))shut();const m=e.target.closest('[data-bq-m]');if(m)put(at+(+m.dataset.bqM));if(e.target.closest('[data-bq-like]'))y.hit(['like']);const k=e.target.closest('[data-bq-keep]');if(k&&k._p){D.brief.like=k._p;k.textContent='Added to My Cake Brief';brief()}});
+   box.addEventListener('click',e=>{if(e.target.closest('[data-bq-x]'))shut();const m=e.target.closest('[data-bq-m]');if(m)put(at+(+m.dataset.bqM));if(e.target.closest('[data-bq-like]'))y.hit(['like']);const k=e.target.closest('[data-bq-keep]');if(k&&k._p){D.brief.like=k._p;k.textContent='Added to My Notes';brief()}});
    box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();shut()}else if(e.key==='ArrowLeft'&&L.length>1)put(at-1);else if(e.key==='ArrowRight'&&L.length>1)put(at+1);
     else if(e.key==='Tab'){const F=[...box.querySelectorAll('button,a[href]')].filter(b=>b.getClientRects().length),a=F[0],z=F[F.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
    swipe(box.querySelector('.bq-big-ph'),d=>{if(L.length>1)put(at+d)});}
   box.hidden=false;document.documentElement.classList.add('bq-lock');document.getElementById('app').inert=true;put(i);box.querySelector('.bq-x').focus()};
 
- // Your Cake Brief: only what the visitor chose
+ // My Cake Notes: only what the visitor chose
  const word=(t,n)=>t.length>n?t.slice(0,t.lastIndexOf(' ',n)):t;
  const brief=()=>{const go=q('#bqBgo');if(!go)return;const B=D.brief,L=q('#bqBl');
   const rows=[['cake','Flavor',B.cake],['fill','Filling',B.fill],['size','Size',B.size],['date','Event Date',B.date&&new Date(B.date+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})],['like','Inspiration',B.like&&(B.like.title||WD('A cake from the gallery'))]].filter(r=>r[2]);

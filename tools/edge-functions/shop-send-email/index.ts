@@ -33,9 +33,9 @@ function badLink(text: string): string | null {
 }
 const LOGO = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/;
 
-function html(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
+function html(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null, pro = false) {
   const acc = brand?.btn || accent;
-  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc, brand?.card || brand?.bg || "#ffffff"), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
+  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc, brand?.card || brand?.bg || "#ffffff"), foot: pro ? "" : "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 
 Deno.serve(async (req) => {
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
     const fromAddr = dom && dom.status === "verified" ? `${dom.from_local}@${dom.domain}` : "hello@dreamcakebuilder.com";
     const mail: Record<string, unknown> = {
       from: `${name} <${fromAddr}>`,
-      to: [to], subject, text, html: html(text, name, accent, !!lm, brand),
+      to: [to], subject, text, html: html(text, name, accent, !!lm, brand, isBiz),
       tags: [{ name: "kind", value: "shop" }],
     };
     if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];

@@ -94,7 +94,7 @@ function draw(){
   <label class="field">Phone (Optional)<input id="ph" type="tel" autocomplete="tel" maxlength="30"></label>
   <label class="field">Event Date (Optional)<input id="ev" type="date" min="${esc(I.today)}"></label>
   <label class="field">Anything We Should Know? (Optional)<textarea id="nt" maxlength="1000" placeholder="Guest count, flavors you'd like to try, allergies…"></textarea></label>
-  <button class="btn" id="go"${S.busy?' disabled':''}>${S.busy?'Booking…':'Book It'}</button>${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}</form>`}
+  <button class="btn" id="go"${S.busy?' disabled':''}>${S.busy?'Booking…':S.kind==='c'?'Reserve Your Consultation':'Reserve Your Tasting'}</button>${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}</form>`}
  h+=brand();
  // What they typed is kept, even when they go back and pick another day or someone takes their time.
  if($('fn'))['fn','ln','em','ph','ev','nt'].forEach(i=>S.v[i]=$(i).value);
@@ -111,12 +111,13 @@ function draw(){
   try{S.done=await rpc('shop_book',{p_slug:slug,p:{kind:S.kind,how:hw0(),day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:[v('ev')&&'Event date: '+new Date(v('ev')+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),v('nt')].filter(Boolean).join('\n')}});S.busy=false;draw();scrollTo(0,0)}
   catch(err){S.busy=false;S.err=err.message;try{I=await rpc('shop_book_info',{p_slug:slug})||I}catch{}draw();const er=app.querySelector('.err');if(er)er.scrollIntoView({block:'center'})}};
 }
+const proClean=()=>document.querySelectorAll('.site-head,.site-foot').forEach(e=>e.style.display='none');
 const hw0=()=>{const k=I.kinds[S.kind]||{};return k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit'};
-const brand=()=>`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
+const brand=()=>I&&I.pro?'':`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
 (async()=>{if(!slug){app.innerHTML='<p class="empty"><b>Link Not Found</b>Please check the link your cake artist sent you.</p>';return}
  try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
  if(!I){app.innerHTML='<h1>Booking Is Closed</h1><p class="lead">This shop isn\'t taking tasting or consultation bookings online right now.</p><p class="fine">Want a tasting? Ask About a Tasting in your cake request and the artist will reply by email.</p>'+(slug?'<p><a class="btn primary" href="/request?shop='+encodeURIComponent(slug)+'">Ask About a Tasting</a></p>':'')+brand();return}
- document.title='Book With '+I.business;look(I.look);draw()})();
+ document.title='Book With '+I.business;if(I.pro)proClean();look(I.look);draw()})();
 })();
 </script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>

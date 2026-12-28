@@ -68,8 +68,9 @@ async function workAll(email: string, ip: string) {
   const subject = one ? `Your cake orders with ${hits[0].biz}` : "Your cake orders";
   const text = `Hi ${first},\n\nHere ${one ? "is your private page" : "are your private pages"} with your quotes, invoices and payments:\n\n${hits.map((h) => `${h.biz}: ${h.link}`).join("\n")}\n\nSave this email to find ${one ? "it" : "them"} again anytime. If you didn't ask for this, you can ignore it.`;
   const look = one ? await lookOf(admin, hits[0].id, hits[0].st) : plainLook(), k = kit(look);
-  const html = k.page(one ? hits[0].biz : "Dream Cake Builder", k.h("Your Cake Orders") + k.p(`Hi ${esc(first)},`) + k.p(`Here ${one ? "is your private page" : "are your private pages"} with your quotes, invoices and payments.`) +
-    hits.map((h) => k.button(h.link, `Open My Orders with ${h.biz}`)).join("") + k.small(`Save this email to find ${one ? "it" : "them"} again anytime. If you didn't ask for this, you can ignore it.`), one ? "Sent with 🎂 Dream Cake Builder" : "", subject);
+  const pro = one && (await admin.rpc("shop_has_business", { p_business: hits[0].id })).data === true;
+  const html = k.page(one ? hits[0].biz : "Your Cake Orders", k.h("Your Cake Orders") + k.p(`Hi ${esc(first)},`) + k.p(`Here ${one ? "is your private page" : "are your private pages"} with your quotes, invoices and payments.`) +
+    hits.map((h) => k.button(h.link, `Open My Orders with ${h.biz}`)).join("") + k.small(`Save this email to find ${one ? "it" : "them"} again anytime. If you didn't ask for this, you can ignore it.`), one && !pro ? "Sent with 🎂 Dream Cake Builder" : "", subject);
   const key = env("RESEND_API_KEY"); if (!key) return;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(15000),
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -95,8 +96,9 @@ async function work(slug: string, email: string) {
   const subject = `Your cake orders with ${biz}`;
   const text = `Hi ${first},\n\nHere's your private page with all your quotes, invoices and payments from ${biz}:\n\n${link}\n\nSave this email to find it again anytime. If you didn't ask for this, you can ignore it.\n\n${biz}`;
   const look = await lookOf(admin, h.id, h.st), k = kit(look);
+  const pro = (await admin.rpc("shop_has_business", { p_business: h.id })).data === true;
   const html = k.page(biz, k.h("Your Cake Orders") + k.p(`Hi ${esc(first)},`) + k.p(`Here's your private page with all your quotes, invoices and payments from ${esc(biz)}.`) + k.button(link, "Open My Orders") +
-    k.small("Save this email to find it again anytime. If you didn't ask for this, you can ignore it."), "Sent with 🎂 Dream Cake Builder", subject);
+    k.small("Save this email to find it again anytime. If you didn't ask for this, you can ignore it."), pro ? "" : "Sent with 🎂 Dream Cake Builder", subject);
   const key = env("RESEND_API_KEY"); if (!key) return;
   const replyTo = h.replyTo;
   const r = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(15000),

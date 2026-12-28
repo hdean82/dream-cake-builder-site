@@ -98,7 +98,7 @@ async function record(s: any, biz: any, live: boolean) {
     const look = await lookOf(admin, biz.id, st, biz.public_info?.form?.look?.accent), k = kit(look);
     const from = `${bizName.replace(/["<>@,;]/g, "")} <hello@dreamcakebuilder.com>`;
     const replyTo = EMAIL.test(st.email || "") ? st.email : EMAIL.test(biz.email || "") ? biz.email : "";
-    const amt = usd(row.amount_cents), foot = "Sent with 🎂 Dream Cake Builder";
+    const amt = usd(row.amount_cents), foot = (await admin.rpc("shop_has_business", { p_business: biz.id })).data === true ? "" : "Sent with 🎂 Dream Cake Builder";
     const who = [row.recipient_first, row.recipient_last].filter(Boolean).join(" ");
     const codeBox = `<div class="e-rule" style="margin:18px 0;padding:18px 14px;border:1px solid ${k.c.t};border-radius:8px;text-align:center"><div class="e-mu" style="font-size:15px;color:${k.mu}">Your voucher code</div><div class="e-ac" style="font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:1.5;font-weight:700;letter-spacing:2px;color:${k.c.t}">${esc(row.code)}</div><div><b>${amt}</b> to spend with ${esc(bizName)}</div></div>`;
     const how = k.small(`To use it, mention this code when you place your order with ${esc(bizName)}. The amount is taken off your order.`);

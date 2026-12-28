@@ -187,9 +187,9 @@ function fitOf(o: any, tplId: string, v: Record<string, string>): Fit {
   const day = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), isO = o.kind === "Order" || tplId === "autoinv";
   return { noDep: isO && (v.DEPOSIT_DUE === "$0.00" || o.status === "Completed" || (!!o.date && o.date <= day)), past: o.status === "Completed" || (!!o.date && o.date < day), shipped: o.handoff === "Shipped", delivered: o.handoff === "Delivered", order: isO, quote: !isO };
 }
-function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null) {
+function customerHtml(text: string, biz: string, accent: string, logo: boolean, brand: Brand | null, pro = false) {
   const acc = brand?.btn || accent;
-  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc, brand?.card || brand?.bg || "#ffffff"), foot: "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
+  return frame({ accent: acc, biz, logo, brand, inner: bodyHtml(text, acc, brand?.card || brand?.bg || "#ffffff"), foot: pro ? "" : "Sent with 🎂 Dream Cake Builder", pre: text.replace(/\s+/g, " ").slice(0, 110) });
 }
 // Emails that carry the order as a PDF (quote or invoice) unless the artist turned it off on the template.
 const PDF_TPL = ["quote", "invoice", "autoinv", "receipt", "paythanks", "payrem", "remind", "remindDel"];
@@ -353,7 +353,7 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
   const brand = st.emailBrand && typeof st.emailBrand === "object" && st.emailBrand.on !== false && isBiz ? cleanBrand(st.emailBrand) : null;
   const dom = isBiz ? (await admin.from("shop_mail_domains").select("domain,from_local,status").eq("business_id", businessId).maybeSingle()).data : null;
   const fromAddr = dom && dom.status === "verified" ? `${dom.from_local}@${dom.domain}` : "hello@dreamcakebuilder.com";
-  const mail: Record<string, unknown> = { from: `${name} <${fromAddr}>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand), tags: [{ name: "kind", value: "auto" }] };
+  const mail: Record<string, unknown> = { from: `${name} <${fromAddr}>`, to: [to], subject, text, html: customerHtml(text, name, accent, !!lm, brand, isBiz), tags: [{ name: "kind", value: "auto" }] };
   if (lm) mail.attachments = [{ filename: lm[1] === "png" ? "logo.png" : "logo.jpg", content: lm[2], content_type: "image/" + lm[1], content_id: "logo" }];
   // The artist's own files on this template, and the order's care card if the template asks for it.
   try {
@@ -486,7 +486,8 @@ async function signCode(token: string) {
   const who = await recipient(r.business_id), st: any = who?.settings || {}, name = String(st.biz || who?.biz.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
   const accent = /^#[0-9a-fA-F]{6}$/.test(st.doc?.accent || "") ? st.doc.accent : "#c12c7e", first = String(r.first || r.name || "").trim().split(/\s+/)[0] || "there";
   const text = `Hi ${first},\n\nHere is your code to sign your contract with ${name}${r.no ? ` for order #${r.no}` : ""}:\n\n${r.code}\n\nType it on the page where you were signing. It works for 15 minutes.\n\nIf you weren't signing anything, you can ignore this email. Please don't share the code with anyone.`;
-  const html = customerHtml(text, name, accent, false, null).replace(new RegExp(`>${r.code}<`), `><span style="display:inline-block;font-size:30px;font-weight:700;letter-spacing:8px;padding:6px 0">${r.code}</span><`);
+  const pro = (await admin.rpc("shop_has_business", { p_business: r.business_id })).data === true;
+  const html = customerHtml(text, name, accent, false, null, pro).replace(new RegExp(`>${r.code}<`), `><span style="display:inline-block;font-size:30px;font-weight:700;letter-spacing:8px;padding:6px 0">${r.code}</span><span class="e-mu" style="display:block;font-size:12px;line-height:1.4;color:#6b6470;margin-bottom:4px">${name.replace(/&/g, "&amp;")} sends this code from hello@dreamcakebuilder.com.</span><`);
   const res = await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(12000), headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" },
     body: JSON.stringify({ from: `${name} <hello@dreamcakebuilder.com>`, to: [r.email], subject: `${r.code} is your code to sign`, html, text, ...(EMAIL.test(who?.to || "") ? { reply_to: who!.to } : {}), tags: [{ name: "kind", value: "sign-code" }] }) }).catch(() => null);
   // A typo in the address is the customer's and artist's to fix. If our email service itself is down, signing still works and the signed copy says the email wasn't checked.

@@ -16,6 +16,7 @@
   var state = { tier: '', picks: groups.map(function () { return []; }), allergy: false, note: '', date: '' };
 
   function burst(x, y, count) {
+    return; /* Dec 28: no flying confetti on taps, it was too much for wedding requests */
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var st = getComputedStyle(document.body), colors = ['--cp-primary', '--cp-accent', '--cp-pop'].map(function (v) { return st.getPropertyValue(v).trim(); }).concat('#FFFFFF');
     for (var i = 0; i < count; i++) (function (i) {

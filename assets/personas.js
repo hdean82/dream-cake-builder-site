@@ -57,7 +57,7 @@
       faq: [
         ['How Far Ahead Should I Ask?', 'At least 7 days. Weddings are happiest with a few months.'],
         ['Are the Flowers Safe to Eat?', 'Tell us if you want only edible blooms. Nadia confirms every flower with you before your date.'],
-        ['Can I Taste First?', 'Choose the Tasting Flight and send your request. Nadia will tell you what can be tasted and when.'],
+        ['Can I Taste First?', 'Choose the Tasting Box and send your request. Nadia will tell you what can be tasted and when.'],
         ['Do You Deliver?', 'Yes, nearby. Delivery is quoted separately.'],
         ['What About Allergies?', 'Write every allergy on your request, including for your guests, so it can be talked through before you book.'],
         ['When Is My Date Held?', 'Once you accept the quote and pay any deposit.']]
@@ -79,7 +79,7 @@
         { name: 'June P.', cake: '40th Birthday', body: 'Not too sweet, very pretty, and gone before the coffee was.' }],
       faq: [
         ['How Far Ahead Should I Ask?', 'At least 7 days. Weekends in wedding season fill sooner.'],
-        ['Can I Taste First?', 'Build a flight on the Flight page and send it over. Hannah will tell you what can be tasted and when.'],
+        ['Can I Taste First?', 'Pick your flavors on the Flavors page and send them over. Hannah will tell you what can be tasted and when.'],
         ['Do You Deliver?', 'Yes, nearby. Delivery is quoted separately.'],
         ['What About Allergies?', 'Write every allergy on your request, including for your guests, so it can be talked through before you book.'],
         ['When Is My Date Held?', 'Once you accept the quote and pay any deposit.']]

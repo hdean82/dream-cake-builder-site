@@ -57,7 +57,7 @@ window.WPLayout = function (A) {
     if (!S.flight.length) return '<p class="ed-empty">Nothing added yet. You can add up to three.</p>';
     return '<ol class="ed-mine">' + S.flight.map(function (f, i) { return '<li><i>' + (i + 1) + '</i><span><b>' + esc(f[0]) + '</b>' + (f[1] ? ' with ' + esc(f[1]) : '') + '</span><button type="button" data-drop="' + i + '" aria-label="Remove ' + esc(f[0]) + '">Remove</button></li>'; }).join('') + '</ol>';
   };
-  var addBtn = '<button type="button" class="ed-btn ed-add" data-add>Add to My Flight</button>';
+  var addBtn = '<button type="button" class="ed-btn ed-add" data-add>Add to My Picks</button>';
   var flavorStatus = function () { return '<p class="ed-msg" role="status">' + esc(msg) + '</p>'; };
   var radios = function (key, items, legend) { return '<fieldset><legend>' + legend + '</legend><div class="ed-chips">' + items.map(function (x) { return '<label><input type="radio" name="ed-' + key + '" value="' + esc(x) + '"' + (draft[key] === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div></fieldset>'; };
   var select = function (key, items, label) { return '<label class="ed-select"><span>' + label + '</span><select name="ed-' + key + '">' + items.map(function (x) { return '<option' + (draft[key] === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>'; };
@@ -108,7 +108,7 @@ window.WPLayout = function (A) {
     var next = function (i) { var n = STEPS[i + 1]; return n ? go(n[0], 'Next: ' + n[2], 'ed-btn ed-main') : D.accepting ? go('request', 'Review and Send', 'ed-btn ed-main') : ''; };
     var body = {
       cakes: function () { return sampleNote + '<ul class="eda-cakes">' + cakeTiles() + '</ul>' + seeAll(); },
-      flight: function () { return '<div class="eda-box">' + radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '</div><div class="eda-box"><h3>My Flight</h3><div data-mine></div></div>'; },
+      flight: function () { return '<div class="eda-box">' + radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '</div><div class="eda-box"><h3>My Flavor Picks</h3><div data-mine></div></div>'; },
       dates: function () { return '<div data-dates></div><div data-daynote></div>'; }
     };
     return '<div data-v="home"><section class="eda-top">' + img(A.hero, 'eda-hero') + '<h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</section><section class="eda-cards" data-ledger></section></div>' +
@@ -122,8 +122,8 @@ window.WPLayout = function (A) {
   function pageB() {
     return '<div data-v="home">' +
       '<section class="edb-hero">' + img(A.hero) + '<div><h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</div></section>' +
-      (cakes.length ? '<section id="ed-cakes" class="edb-sec"><div class="edb-head"><h2>The Cakes</h2><div class="edb-toggle" role="group" aria-label="View"><button type="button" data-shape="shelf">Shelf</button><button type="button" data-shape="list">List</button></div></div>' + sampleNote + '<ul class="edb-cakes"></ul><div class="edb-pager" hidden><button type="button" data-page="-1" aria-label="Earlier cakes">‹</button><p aria-live="polite"></p><button type="button" data-page="1" aria-label="More cakes">›</button></div>' + seeAll() + '</section>' : '') +
-      (flavors.length ? '<section id="ed-flight" class="edb-sec edb-dark"><h2>Taste Before You Choose</h2><p>Pick a pairing for your flight.</p><div class="edb-pick">' + select('c', flavors, 'Cake') + (fills.length ? select('f', fills, 'Filling') : '') + addBtn + '</div>' + flavorStatus() + '<div data-mine></div></section>' : '') +
+      (cakes.length ? '<section id="ed-cakes" class="edb-sec"><div class="edb-head"><h2>The Cakes</h2><div class="edb-toggle" role="group" aria-label="View"><button type="button" data-shape="shelf">Side by Side</button><button type="button" data-shape="list">Top to Bottom</button></div></div>' + sampleNote + '<ul class="edb-cakes"></ul><div class="edb-pager" hidden><button type="button" data-page="-1" aria-label="Earlier cakes">‹</button><p aria-live="polite"></p><button type="button" data-page="1" aria-label="More cakes">›</button></div>' + seeAll() + '</section>' : '') +
+      (flavors.length ? '<section id="ed-flight" class="edb-sec edb-dark"><h2>Taste Before You Choose</h2><p>Pick the cake and filling you’d love.</p><div class="edb-pick">' + select('c', flavors, 'Cake') + (fills.length ? select('f', fills, 'Filling') : '') + addBtn + '</div>' + flavorStatus() + '<div data-mine></div></section>' : '') +
       '<section id="ed-dates" class="edb-sec"><h2>Pickup Days</h2><div data-dates></div><div data-daynote></div></section>' +
       (about.length ? '<section id="ed-baker" class="edb-sec edb-baker"><h2>From ' + esc(first || D.name) + '’s Kitchen</h2>' + bakerBody() + '</section>' : '') +
       (review ? '<blockquote class="edb-quote"><p>' + esc(review.body) + '</p><footer>' + esc(review.name) + (review.cake ? ', ' + esc(review.cake) : '') + '</footer></blockquote>' : '') +
@@ -237,8 +237,8 @@ window.WPLayout = function (A) {
     else if ((x = e.target.closest('[data-shape]')) && x.tagName === 'BUTTON') S.view = x.dataset.shape;
     else if ((x = e.target.closest('[data-drop]'))) { S.flight.splice(+x.dataset.drop, 1); msg = ''; }
     else if (e.target.closest('[data-add]')) {
-      if (S.flight.some(function (p) { return p[0] === draft.c && p[1] === draft.f; })) msg = 'That pairing is already in your flight.';
-      else if (S.flight.length > 2) msg = 'Your flight holds three. Remove one to add another.';
+      if (S.flight.some(function (p) { return p[0] === draft.c && p[1] === draft.f; })) msg = 'That pairing is already in your picks.';
+      else if (S.flight.length > 2) msg = 'You can pick up to three. Remove one to add another.';
       else { S.flight.push([draft.c, draft.f]); msg = 'Added. ' + S.flight.length + ' of 3.'; }
       all('.ed-msg').forEach(function (p) { p.textContent = msg; });
     } else return;

@@ -61,10 +61,11 @@ Deno.serve(async (req) => {
     const intro = `Thanks for your cake request! ${biz} will reply with any questions or a quote. This isn't a booking until your quote is accepted.`;
     const text = `Hi ${first},\n\n${intro}\n\nHere's a copy of what you sent:\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}${details ? "\n\n" + details : ""}\n\nJust reply to this email if you need to change anything.${foot ? "\n\n──────────\n" + foot : ""}`;
     const look = await lookOf(admin, q.business_id, st), k = kit(look);
+    const pro = (await admin.rpc("shop_has_business", { p_business: b.data.id })).data === true;
     const html = k.page(biz, k.h("Your Cake Request") + k.p(`Hi ${esc(first)},`) + k.p(esc(intro)) + rows.map(([l, v]) => k.row(l, v)).join("") +
       (details ? `<div class="e-rule" style="border-top:1px solid ${k.line};padding:10px 0;white-space:pre-wrap">${esc(details)}</div>` : "") +
       `<div class="e-rule" style="border-top:1px solid ${k.line};padding:16px 0 0">${k.p("Just reply to this email if you need to change anything.")}</div>` +
-      (foot ? `<div class="e-rule" style="border-top:1px solid ${k.line};padding:14px 0;white-space:pre-wrap">${esc(foot)}</div>` : ""), 'Sent with 🎂 <a class="e-ft" href="https://www.dreamcakebuilder.com" style="color:inherit">Dream Cake Builder</a>', intro);
+      (foot ? `<div class="e-rule" style="border-top:1px solid ${k.line};padding:14px 0;white-space:pre-wrap">${esc(foot)}</div>` : ""), pro ? "" : 'Sent with 🎂 <a class="e-ft" href="https://www.dreamcakebuilder.com" style="color:inherit">Dream Cake Builder</a>', intro);
     const replyTo = EMAIL.test(st.email || "") ? st.email : (EMAIL.test(b.data.email || "") ? b.data.email : "");
     const mail: Record<string, unknown> = { from: `${biz} <hello@dreamcakebuilder.com>`, to: [q.email], subject: `Your cake request to ${biz}`, text, html, tags: [{ name: "kind", value: "copy" }] };
     if (replyTo) mail.reply_to = replyTo;

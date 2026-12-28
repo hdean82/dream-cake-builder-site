@@ -14,7 +14,7 @@ window.DCBNocturne=async D=>{
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/cal.css?v=1'});
  await add('script',{src:'/assets/dcb-daycal.js?v=1'});
- await add('script',{src:'/assets/nocturne/look.js?v=11'});
+ await add('script',{src:'/assets/nocturne/look.js?v=12'});
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/box.css?v=3'});
  await add('script',{src:'/assets/nocturne/box.js?v=2'});
 };

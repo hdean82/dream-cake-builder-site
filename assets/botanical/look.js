@@ -24,10 +24,10 @@
   var SAMPLES = [
     s('fern', 'weddings', 'Pressed Fern Tiers', 'About 36 Servings · 6"+8"', 36),
     s('figs', 'garden', 'Fig and Thyme', 'About 20 Servings · 8"', 20),
-    s('pansy', 'milestones', 'Pansy Candle Cake', 'About 20 Servings · 6" Tall', 20),
-    s('flight', 'tastings', 'Tasting Flight', 'Six Slices to Share', 0),
+    s('pansy', 'milestones', 'Pansy Candle Cake', 'About 20 Servings · 6 Inches Tall, Extra-Tall Look', 20),
+    s('flight', 'tastings', 'Tasting Box', 'Six Slices to Share', 0),
     s('sage', 'weddings', 'Sage and Garden Roses', 'About 75 Servings · 6"+8"+10"', 75),
-    s('leaf', 'milestones', 'Painted Leaf Cake', 'About 20 Servings · 6" Tall', 20),
+    s('leaf', 'milestones', 'Painted Leaf Cake', 'About 20 Servings · 6 Inches Tall, Extra-Tall Look', 20),
     s('cupcakes', 'garden', 'Violet Cupcakes', 'By the Dozen', 12),
     s('minis', 'tastings', 'Three Little Cakes', '3 Mini Cakes, About 6 Servings', 6)
   ];
@@ -74,7 +74,7 @@
   }
   function sizeNote(n) {
     var p = sizeForm && sizeForm.servHelp !== false ? fits(n, 'p') : '', w = p ? fits(n, 'w') : '';
-    return sizeName(n) + '. ' + (p ? 'Party slices: ' + p + '. ' + (w ? 'Wedding slices: ' + w + '. ' : '') : '') + 'Your quote confirms the tiers.';
+    return sizeName(n) + '. ' + (p ? 'Party slices: ' + p + '. ' + (w ? 'Wedding slices: ' + w + '. Party slices are bigger birthday pieces; wedding slices are slimmer reception pieces. ' : '') : '') + 'Your quote confirms the tiers.';
   }
   (function () {
     var slug_ = new URL(D.reqUrl, location.href).searchParams.get('shop');
@@ -103,7 +103,7 @@
     if (!D.accepting) return '<section class="bg-avail"><p class="bg-closed">' + esc(shortName) + ' is not taking new requests right now.</p></section>';
     if (!days.length) return '';
     var when = [pickupLine(), times].filter(Boolean).join(' · ');
-    return '<section class="bg-avail" aria-label="Pickup Days"><div class="bg-avail-head"><h2>' + season() + ' Pickup Days</h2><p>' + (when ? '<span>' + esc(when) + '</span> ' : '') + '<span>' + lead + '-Day Lead Time</span></p></div><div class="bg-days">' +
+    return '<section class="bg-avail" aria-label="Pickup Days"><div class="bg-avail-head"><h2>' + season() + ' Pickup Days</h2><p>' + (when ? '<span>' + esc(when) + '</span> ' : '') + '<span>' + 'Order at Least ' + lead + ' Days Ahead</span></p></div><div class="bg-days">' +
       days.map(function (v) { return '<button type="button" class="bg-day" data-day="' + v + '" aria-pressed="false" aria-label="' + say(v) + (isFull(v) ? ', booked, ask for the waitlist' : ', open') + '"><b>' + part(v, { month: 'short', day: 'numeric' }) + '</b><span>' + part(v, { weekday: 'short' }) + ' · ' + (isFull(v) ? 'Waitlist' : 'Open') + '</span></button>'; }).join('') + '</div>' + (rule.tip ? '<p class="bg-cal-tip">' + rule.tip + '</p>' : '') + '<button type="button" class="bg-later" data-later aria-expanded="false">Pick a Later Date</button><div class="bg-calhost" hidden></div></section>';
   }
 

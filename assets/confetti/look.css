@@ -747,3 +747,7 @@ body.cp-body textarea,body.cp-body input[type="text"],body.cp-body input[type="d
 /* The menu button says Menu beside the lines. */
 body #mobileMenuToggle{width:auto;min-width:44px;min-height:44px;padding:0 10px;gap:7px;font-size:15px}
 body #mobileMenuToggle span:first-child{font-size:18px}
+/* Dec 28: one main button at the top; the other two are quiet text links. */
+body .cp-hero-btns .cp-tag-btn-wrap-soft{flex:0 0 auto;transform:none;animation:none}
+body .cp-hero-btns .cp-btn-ribbon-secondary{background:none!important;border:0;box-shadow:none;clip-path:none;padding:8px 6px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+body .cp-hero-btns .cp-btn-ribbon-secondary::before,body .cp-hero-btns .cp-btn-ribbon-secondary::after{display:none}

@@ -48,7 +48,7 @@
   function facts() {
     var t = times(), days = openDays();
     var when = t && days ? days + ' ' + t : pickup || days;
-    return [D.place || D.area, when, lead + '-Day Lead Time', D.delivery ? 'Delivery Quoted Separately' : ''].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ');
+    return [D.place || D.area, when, 'Order at Least ' + lead + ' Days Ahead', D.delivery ? 'Delivery Quoted Separately' : ''].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ');
   }
 
   /* What the customer has picked so far: a cake idea (a pairing or a photo) and the flight's flavors. The chosen day goes as &date=. */

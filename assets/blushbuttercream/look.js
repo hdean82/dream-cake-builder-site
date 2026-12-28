@@ -154,7 +154,7 @@
 
   var craft = '<section class="bb-sec bb-craft" aria-label="How We Bake"><ul>' +
     [[ICON.cake, 'Baked to Order', 'Every cake is baked for your date.'], [ICON.heart, 'Designed for You', 'Your colors, your theme, your day.'], [ICON.note, 'A Personal Reply', 'You hear back from the baker.']].map(function (x) { return '<li>' + x[0] + '<h3>' + x[1] + '</h3><p>' + x[2] + '</p></li>'; }).join('') + '</ul></section>';
-  var info = '<ul class="bb-info"><li>' + lead + '-Day Lead Time</li><li>' + (thuSat ? 'Thu–Sat Pickup' : 'Pickup by Date') + '</li><li>' + (D.delivery ? 'Delivery Quoted Separately' : 'Ask About Pickup') + '</li><li>Direct Baker Replies</li></ul>';
+  var info = '<ul class="bb-info"><li>' + 'Order at Least ' + lead + ' Days Ahead</li><li>' + (thuSat ? 'Thu–Sat Pickup' : 'Pickup by Date') + '</li><li>' + (D.delivery ? 'Delivery Quoted Separately' : 'Ask About Pickup') + '</li><li>Direct Baker Replies</li></ul>';
 
   var banner = '<div class="bb-band bb-stripes"><section class="bb-banner">' + photo(pick(3), true, 'bb-round') + '<div class="bb-banner-mid"><p class="bb-eyebrow">Save your date</p><h2>Now Booking Celebrations</h2>' + (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : '<p>Requests are closed right now.</p>') + '</div>' + photo(pick(2), true, 'bb-round') + '</section></div>';
 

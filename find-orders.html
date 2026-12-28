@@ -44,7 +44,7 @@ button[disabled]{opacity:.6;cursor:default}
   <p id="lead">Enter the email you used with your cake artist. We'll email you a private link to all your quotes, invoices and payments.</p>
   <form id="f" novalidate>
    <label for="em">Email</label>
-   <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required>
+   <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
    <button id="go" type="submit">Email Me My Link</button>
   </form>
   <div id="msg" role="status" aria-live="polite"></div>
@@ -69,7 +69,7 @@ f.addEventListener('submit',async e=>{
  try{
   const r=await fetch(SB+'/functions/v1/shop-portal-find',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(slug?{slug,email:v}:{email:v}),signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw 0;
-  show('ok','If that email is on file, your link is on its way. Check your inbox and spam folder.');
+  show('ok','If that email is on file, your link is on its way. It can take a minute. Check Junk or Promotions if you don’t see it.');
  }catch(_e){show('err','Something went wrong. Please try again in a minute.')}
  go.disabled=false;go.textContent='Email Me My Link';
 });

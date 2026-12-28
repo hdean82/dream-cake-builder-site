@@ -18,11 +18,11 @@ window.DCBConfetti=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=13'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=14'});
  document.body.removeAttribute('style');document.body.className='cp-body';document.body.innerHTML=html;scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/confetti/cal.css?v=1'});
  await add('script',{src:'/assets/dcb-daycal.js?v=1'});
- await add('script',{src:'/assets/confetti/look.js?v=9'});
+ await add('script',{src:'/assets/confetti/look.js?v=10'});
  await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=4'});
  await add('script',{src:'/assets/confetti/box.js?v=3'});
 };

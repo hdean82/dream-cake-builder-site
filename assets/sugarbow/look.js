@@ -182,7 +182,7 @@
   var dayRow = function () {
     if (!D.accepting) return '<p class="sb-closed">' + esc(shortName) + ' is not taking new requests right now.</p>';
     if (!days.length) return '';
-    return '<p class="sb-window">' + esc([pickupWindow, lead + '-Day Lead Time'].filter(Boolean).join(' · ')) + '</p><div class="sb-days">' + days.map(function (v) {
+    return '<p class="sb-window">' + esc([pickupWindow, 'Order at Least ' + lead + ' Days Ahead'].filter(Boolean).join(' · ')) + '</p><div class="sb-days">' + days.map(function (v) {
       return '<button type="button" class="sb-day" data-day="' + v + '" aria-pressed="false"><b class="sb-day-date">' + part(v, { month: 'short', day: 'numeric' }) + '</b><span class="sb-day-note">' + part(v, { weekday: 'short' }) + ' · ' + (isFull(v) ? 'Waitlist' : 'Open') + '</span></button>';
     }).join('') + '</div>';
   };
