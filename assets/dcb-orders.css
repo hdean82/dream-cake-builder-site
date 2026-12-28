@@ -626,3 +626,5 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 #ov .depoff input{opacity:.5}
 #ov .depoffn{margin:4px 0 0;font-size:15px;color:#6b6475}
 .qkpaybox .qktap{margin:10px 0 6px;text-align:center;font-weight:700}
+/* phones: Orders header buttons drop under the title, so Open Canva is never cut off */
+@media(max-width:700px){#ov#ov #main .ordw>.hd{flex-wrap:wrap;gap:10px}#ov#ov #main .ordw>.hd .hdb{flex:1 1 100%;min-width:0;justify-content:flex-start;margin:0}#ov#ov #main .ordw>.hd .hdb .btn{max-width:100%}}
