@@ -222,7 +222,7 @@ async function artistSite(host, url, request, env, next) {
 // While closed, everyone sees closed.html as the front page and every other page of ours sends them there. Still open: this list,
 // which is what a bakery's customers use (order, quote, pay, their website), the sign-in page and the legal pages.
 const CLOSED = true;
-const STAY_OPEN = /^\/(account|site|request|order|quote|portal|review|links|voucher|portfolio|find-orders|confirm|book|chat|books|unsubscribe|leave-list|privacy|terms|sms-consent|offline|closed|canva-review-6d8ad9bc2b54)(\.html)?\/?$/i;
+const STAY_OPEN = /^\/(account|site|request|order|quote|portal|review|links|voucher|portfolio|find-orders|confirm|book|chat|books|helper|my-data|unsubscribe|leave-list|privacy|terms|sms-consent|offline|closed|canva-review-6d8ad9bc2b54)(\.html)?\/?$/i;
 const isPage = p => !/\.[a-z0-9]{2,12}$/i.test(p) || /\.html$/i.test(p);
 async function closedTo(request, env, url) {
   if (!CLOSED || !['GET', 'HEAD'].includes(request.method)) return false;
