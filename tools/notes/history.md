@@ -1,4 +1,5 @@
 # History: Finished Work and Old Handoffs
+- PHONE SIZES + BOUTIQUE PREVIEW (Dec 27, LIVE; her yes). Done: Atelier, Confetti, Boutique text 15px+ on phones (Sample Photo 13px), Boutique links 44px/buttons 46px, Confetti header menu no longer pushed off; Boutique &stock=1 preview is sample bakery assets/boutique/sample.js. No database change. Phone sim (Dec 27): all 3 forms reach Review; Boutique menu rows now 44px. All sample pickup is Thu to Sat. Not checked: real iPhone, sending, signed-in pages.
 
 - PORTFOLIO MODE (Dec 27, LIVE; her spec). Done: request.html choice (Request a Cake Like This or Use as Inspiration / General Custom Inquiry), sent as a Request type line atop details; website setting inspo (Gallery screen in shop.html, off) via &inspo=1; buttons in Sugarbow, Nocturne, Botanical, Boutique; embed.js data-inspo. Database: clean_design keeps inspo. Two test requests (Inspo / General Tester) sit in Test Client; alert emails checked. Next: her iPhone look. Not checked: real iPhone, the switch signed in.
 
