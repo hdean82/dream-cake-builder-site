@@ -55,7 +55,9 @@
   var hero = D.hero ? { url: D.hero } : looks[0] || { url: ST + 'tiers.webp', sample: true };
 
   /* ---------- Choices that survive a refresh ---------- */
-  var SIZES = [24, 36, 50, 75];
+  var SIZES = [12, 24, 36, 50, 75];
+  /* 12 stands for a small gathering of 10 to 15: one 6" or 8" cake. */
+  var sizeLabel = function (n) { return n === 12 ? '10 to 15' : n + (n === 75 ? '+' : ''); };
   var shop = new URL(D.reqUrl, location.href).searchParams.get('shop') || name;
   var KEY = 'nbSelection:' + shop;
   var state = { look: '', cake: '', filling: '', servings: 0, tap: 0, date: '', cat: '', open: false };
@@ -97,12 +99,12 @@
     var names = ns.filter(function (n) { return n <= f + 2 && (n === f || best[n].sv <= cap); }).map(function (n) { return best[n].st.map(function (x) { return x.in + '"'; }).join('+') + (best[n].st[0].sq ? ' Square' : ''); });
     return names.length > 1 ? names.slice(0, -1).join(', ') + ' or ' + names[names.length - 1] : names[0];
   }
-  var servName = function (n) { return n + (n === 75 ? '+' : '') + ' Servings'; };
+  var servName = function (n) { return sizeLabel(n) + ' Servings'; };
   function sizeNote() {
     var n = state.servings;
     if (!n) return 'Choose about how many guests you will serve.';
     var p = sizeForm && sizeForm.servHelp !== false ? fits(n, 'p') : '', w = p ? fits(n, 'w') : '';
-    return 'About ' + servName(n) + '. ' + (p ? 'Most events: ' + p + '. ' + (w ? 'Weddings: ' + w + '. ' : '') : '') + 'Your quote confirms the tiers.';
+    return (n === 12 ? '' : 'About ') + servName(n) + '. ' + (p ? 'Most events: ' + p + '. ' + (w ? 'Weddings: ' + w + '. ' : '') : '') + 'Your quote confirms the tiers.';
   }
 
   /* ---------- Page ---------- */
@@ -126,7 +128,7 @@
   var initials = name.replace(/^the\s+/i, '').split(/\s+/).map(function (w) { return w.replace(/[^A-Za-z0-9]/g, '').charAt(0); }).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'C';
   var crest = D.logo ? '<img class="nb-crest" src="' + esc(D.logo) + '" alt="">' : '<span class="nb-crest" aria-hidden="true">' + esc(initials) + '</span>';
   var studio = '<p class="nb-studio">' + esc(D.studio || 'Custom Cake Studio' + (D.area ? ' · ' + D.area : '')) + '</p>';
-  var header = '<header class="nb-top"><a class="nb-word" href="#nb-hero" data-nb-go="hero">' + crest + '<span>' + esc(name) + '</span></a>' + (accepting ? '<button type="button" class="nb-btn nb-gold nb-top-req" data-nb-go="request">Request</button>' : '') + '<button type="button" class="nb-burger" data-nb-menu aria-expanded="false" aria-controls="nb-drawer" aria-label="Menu"><i></i></button></header>';
+  var header = '<header class="nb-top"><a class="nb-word" href="#nb-hero" data-nb-go="hero">' + crest + '<span>' + esc(name) + '</span></a>' + (accepting ? '<button type="button" class="nb-btn nb-gold nb-top-req" data-nb-go="request">Request</button>' : '') + '<button type="button" class="nb-burger" data-nb-menu aria-expanded="false" aria-controls="nb-drawer"><i></i><span>Menu</span></button></header>';
   var drawer = '<div class="nb-shade" hidden></div><nav class="nb-drawer" id="nb-drawer" aria-label="Menu" hidden><button type="button" class="nb-close" data-nb-close>Close</button>' + links.map(function (l) { return go(l[0], l[1], 'nb-drawer-link'); }).join('') + '</nav>';
   var lede = D.intro ? '<p>' + esc(D.intro) + '</p>' : '';
   var title = '<h1 tabindex="-1">' + esc(D.tagline || 'Sculpted cakes for evening celebrations.') + '</h1>';
@@ -156,8 +158,8 @@
   function chip(n) { var t = TASTE.filter(function (x) { return x[0].test(n); })[0] || [0, '#E6DFD5', '#C9BBA6']; return '<i class="nb-chip" aria-hidden="true" style="--a:' + t[1] + ';--b:' + t[2] + '"></i>'; }
   var kinds = ['cake', 'filling'].filter(function (k) { return flav.some(function (g) { return kindOf(g) === k; }); });
   var menu = flav.length ? '<section class="nb-sec nb-menu" id="nb-menu">' + head('Flavors &amp; Menu', accepting ? 'Pair Your Slice' : 'Our Flavors') + (accepting ? '<p class="nb-lead">' + (kinds.length > 1 ? 'Tap a flavor, then a filling.' : 'Tap the one you would love.') + '</p>' : '') + '<div class="nb-flavs">' + flav.map(function (g) { var k = kindOf(g); return '<div class="nb-flav"><h3>' + (k === 'filling' ? 'Fillings' : 'Cake Flavors') + '</h3><ul>' + g.items.map(function (f) { var inner = chip(f) + '<span>' + esc(f) + '</span>'; return '<li>' + (accepting ? '<button type="button" class="nb-swatch" data-nb-flav="' + k + '" data-name="' + esc(f) + '" aria-pressed="false">' + inner + '</button>' : '<div class="nb-swatch">' + inner + '</div>') + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' + (accepting ? '<div class="nb-pair" role="status" hidden><p class="nb-pair-chips"></p><p class="nb-pair-text"></p><p class="nb-pair-note">Saved to your request.</p></div>' : '') + '</section>' : '';
-  var ROMAN = ['I', 'II', 'III', 'IV'];
-  var servings = accepting ? '<section class="nb-sec nb-servings" id="nb-servings">' + head('Servings', 'How Many Guests?') + '<div class="nb-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n, i) { return '<button type="button" data-nb-size="' + n + '" aria-pressed="false">' + (edition === 'ledger' ? '<i>Tier ' + ROMAN[i] + '</i>' : '') + '<b>' + n + (n === 75 ? '+' : '') + '</b>' + (edition === 'ledger' ? '<span>Servings</span>' : '') + '</button>'; }).join('') + '</div><p class="nb-size-note" role="status"></p></section>' : '';
+  var ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+  var servings = accepting ? '<section class="nb-sec nb-servings" id="nb-servings">' + head('Servings', 'How Many Guests?') + '<div class="nb-sizes" role="group" aria-label="Servings">' + SIZES.map(function (n, i) { return '<button type="button" data-nb-size="' + n + '" aria-pressed="false">' + (edition === 'ledger' ? '<i>Tier ' + ROMAN[i] + '</i>' : '') + '<b>' + sizeLabel(n) + '</b>' + (edition === 'ledger' ? '<span>Servings</span>' : '') + '</button>'; }).join('') + '</div><p class="nb-size-note" role="status"></p></section>' : '';
   var about = D.about || reviews.length || faq.length ? '<section class="nb-sec nb-about" id="nb-about">' + head('About', D.baker ? 'From ' + esc(String(D.baker).split(' ')[0]) + '’s Kitchen' : 'From Our Kitchen') + studio + (D.about ? String(D.about).split(/\n+/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') : '') + reviews.map(function (r) { return '<blockquote><p>“' + esc(r.body) + '”</p><cite>' + esc(r.name) + (r.cake ? ' · ' + esc(r.cake) : '') + '</cite></blockquote>'; }).join('') + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</section>' : '';
   var row = function (label, key, to) { return '<div class="nb-row"><dt>' + label + '</dt><dd><button type="button" data-nb-go="' + to + '" data-nb-row="' + key + '"></button></dd></div>'; };
   var fixed = function (label, main, small) { return '<div class="nb-row nb-static"><dt>' + label + '</dt><dd>' + main + (small ? '<span>' + small + '</span>' : '') + '</dd></div>'; };

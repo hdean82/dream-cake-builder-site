@@ -30,7 +30,7 @@
     at = Math.max(0, list.indexOf(card)); back = card;
     var use = D.accepting !== false ? '<button type="button" class="cp-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '';
     box = document.createElement('div'); box.className = 'cp-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="cp-box-in"><div class="cp-box-top"><p class="cp-box-count" role="status"></p><button type="button" class="cp-box-close" aria-label="Close">×</button></div>' +
+    box.innerHTML = '<div class="cp-box-in"><div class="cp-box-top"><p class="cp-box-count" role="status"></p><button type="button" class="cp-box-close" ><span aria-hidden="true">&times;</span> Close</button></div>' +
       '<div class="cp-box-stage"><img class="cp-box-img" alt=""></div><p class="cp-box-sample">Sample Photo</p><h2 class="cp-box-title"></h2><p class="cp-box-cat"></p>' + use +
       (list.length > 1 ? '<div class="cp-box-turn"><button type="button" data-cp-turn="-1">← Previous</button><button type="button" data-cp-turn="1">Next →</button></div>' : '') + '</div>';
     held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });

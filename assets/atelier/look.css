@@ -582,3 +582,11 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 /* Nothing shows until the bakery's own words are in place, so no starter text ever flashes. */
 .sa-body.sa-loading>*{visibility:hidden}
 .sa-body.sa-loading::after{content:"Loading\2026";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:500 17px/1.4 system-ui,sans-serif;color:#6b6472}
+
+/* The menu button says Menu beside the lines. */
+@media (max-width: 1100px) { .sa-nav-toggle { width: auto; min-width: 44px; padding: 0 12px; gap: 9px; font: 600 15px var(--sa-font-sans); } }
+
+/* Small phones: the sticky preview bar takes less of the screen. */
+@media (max-width: 420px) { .sa-mobile-strip { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 8px; min-height: 60px; padding: 5px 10px; } .sa-mobile-thumb-btn { width: 46px; height: 46px; } .sa-mobile-svg { width: 40px; height: 40px; } .sa-mobile-sub { display: none; } }
+
+.sa-seeall{text-align:center;margin:20px 0 0}.sa-seeall button{min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--sa-accent-border);background:var(--sa-bg);color:var(--sa-accent-deep);font:600 16px var(--sa-font-sans);cursor:pointer}

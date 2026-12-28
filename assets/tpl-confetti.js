@@ -4,7 +4,7 @@ window.DCBConfetti=async D=>{
  const every=D.stock?[]:D.gallery||[];let gal=every.slice(0,8);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.logo,D.hero,D.aboutImg,...every.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
  if(paths.length){try{const r=await fetch(D.sb+'/storage/v1/object/sign/shop-files',{method:'POST',headers:D.headers,body:JSON.stringify({expiresIn:86400,paths})});(r.ok?await r.json():[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=D.sb+'/storage/v1'+x.signedURL})}catch(e){}}
  D.logo=urls[D.logo]||'';
- const html=await (await fetch('/assets/confetti/look.html?v=4')).text();
+ const html=await (await fetch('/assets/confetti/look.html?v=5')).text();
  const shape=g=>({title:g.title,blur:!!g.blur,url:urls[g.thumb||g.path],cats:[g.cat||g.event].filter(Boolean),line:g.cat||g.event||''});
  const allGal=every.map(shape).filter(g=>g.url);gal=gal.map(shape).filter(g=>g.url);
  /* Empty picture slots get our Eleven photos (owner, Dec 26), always marked as samples, never passed off as this baker's cakes. */
@@ -18,11 +18,11 @@ window.DCBConfetti=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=12'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/look.css?v=13'});
  document.body.removeAttribute('style');document.body.className='cp-body';document.body.innerHTML=html;scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/confetti/cal.css?v=1'});
  await add('script',{src:'/assets/dcb-daycal.js?v=1'});
- await add('script',{src:'/assets/confetti/look.js?v=8'});
- await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=3'});
- await add('script',{src:'/assets/confetti/box.js?v=2'});
+ await add('script',{src:'/assets/confetti/look.js?v=9'});
+ await add('link',{rel:'stylesheet',href:'/assets/confetti/box.css?v=4'});
+ await add('script',{src:'/assets/confetti/box.js?v=3'});
 };

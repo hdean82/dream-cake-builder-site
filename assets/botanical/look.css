@@ -401,3 +401,7 @@ html.bg-locked{overflow:hidden}
 /* Tap targets at least 44px (Dec 27) */
 .bg-body .bg-top .bg-word { display: inline-flex; align-items: center; min-height: 44px; }
 .bg-body .bg-fine a { display: inline-block; padding: 13px 0; }
+
+/* Five sizes: three across on a phone. */
+.bg-body .bg-sizes.bg-serv{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:560px){.bg-body .bg-sizes.bg-serv{grid-template-columns:repeat(3,minmax(0,1fr))}}

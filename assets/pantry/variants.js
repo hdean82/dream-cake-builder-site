@@ -45,8 +45,13 @@ window.WPLayout = function (A) {
       '<p>© ' + new Date().getFullYear() + ' ' + esc(D.name) + (D.persona ? '<br>Design preview. ' + esc(D.name) + ' is a sample bakery.' : '') + '</p>' +
       (D.brand ? '<p><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
   }
+  /* Six cakes first; See All Cakes shows the rest. */
+  var allCakes = false;
+  var seeAll = function () { return cakes.length > 6 ? '<p class="ed-seeall"><button type="button" data-seeall>See All ' + cakes.length + ' Cakes</button></p>' : ''; };
+  /* A plain size guide. Tiers are written top tier first. */
+  var sizeGuide = '<section class="ed-sizes" aria-labelledby="ed-sizes-h"><h2 id="ed-sizes-h">Size and Serving Guide</h2><dl>' + [['10 to 15 guests', 'One 6" or 8" cake'], ['About 20 guests', 'One 8" cake'], ['About 30 guests', 'Two tiers, 6"+8"'], ['About 60 guests', 'Three tiers, 6"+8"+10"']].map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl><p>These are party-size slices. Not sure? Just tell us how many guests, and your quote confirms the size.</p></section>';
   var cakeTiles = function () {
-    return cakes.map(function (g) { var on = S.ideaName === g.title; return '<li><button type="button" data-cake="' + esc(g.title || 'this cake') + '" aria-pressed="' + on + '">' + img({ url: g.url, title: g.title }) + (g.sample ? '<i class="wp-capbar">Sample Photo</i>' : '') + '<b>' + esc(g.title) + '</b><span class="ed-kind">' + esc(g.line || '') + '</span></button></li>'; }).join('');
+    return cakes.map(function (g, i) { var on = S.ideaName === g.title; return '<li' + (i >= 6 && !allCakes ? ' hidden' : '') + '><button type="button" data-cake="' + esc(g.title || 'this cake') + '" aria-pressed="' + on + '">' + img({ url: g.url, title: g.title }) + (g.sample ? '<i class="wp-capbar">Sample Photo</i>' : '') + '<b>' + esc(g.title) + '</b><span class="ed-kind">' + esc(g.line || '') + '</span></button></li>'; }).join('');
   };
   var chosenList = function () {
     if (!S.flight.length) return '<p class="ed-empty">Nothing added yet. You can add up to three.</p>';
@@ -102,7 +107,7 @@ window.WPLayout = function (A) {
     var bar = function (i) { return '<p class="eda-progress"><span>Step ' + (i + 1) + ' of ' + STEPS.length + '</span>' + STEPS.map(function (s, n) { return '<i class="' + (n <= i ? 'on' : '') + '"></i>'; }).join('') + '</p>'; };
     var next = function (i) { var n = STEPS[i + 1]; return n ? go(n[0], 'Next: ' + n[2], 'ed-btn ed-main') : D.accepting ? go('request', 'Review and Send', 'ed-btn ed-main') : ''; };
     var body = {
-      cakes: function () { return sampleNote + '<ul class="eda-cakes">' + cakeTiles() + '</ul>'; },
+      cakes: function () { return sampleNote + '<ul class="eda-cakes">' + cakeTiles() + '</ul>' + seeAll(); },
       flight: function () { return '<div class="eda-box">' + radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '</div><div class="eda-box"><h3>My Flight</h3><div data-mine></div></div>'; },
       dates: function () { return '<div data-dates></div><div data-daynote></div>'; }
     };
@@ -117,7 +122,7 @@ window.WPLayout = function (A) {
   function pageB() {
     return '<div data-v="home">' +
       '<section class="edb-hero">' + img(A.hero) + '<div><h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</div></section>' +
-      (cakes.length ? '<section id="ed-cakes" class="edb-sec"><div class="edb-head"><h2>The Cakes</h2><div class="edb-toggle" role="group" aria-label="View"><button type="button" data-shape="shelf">Shelf</button><button type="button" data-shape="list">List</button></div></div>' + sampleNote + '<ul class="edb-cakes"></ul><div class="edb-pager" hidden><button type="button" data-page="-1" aria-label="Earlier cakes">‹</button><p aria-live="polite"></p><button type="button" data-page="1" aria-label="More cakes">›</button></div></section>' : '') +
+      (cakes.length ? '<section id="ed-cakes" class="edb-sec"><div class="edb-head"><h2>The Cakes</h2><div class="edb-toggle" role="group" aria-label="View"><button type="button" data-shape="shelf">Shelf</button><button type="button" data-shape="list">List</button></div></div>' + sampleNote + '<ul class="edb-cakes"></ul><div class="edb-pager" hidden><button type="button" data-page="-1" aria-label="Earlier cakes">‹</button><p aria-live="polite"></p><button type="button" data-page="1" aria-label="More cakes">›</button></div>' + seeAll() + '</section>' : '') +
       (flavors.length ? '<section id="ed-flight" class="edb-sec edb-dark"><h2>Taste Before You Choose</h2><p>Pick a pairing for your flight.</p><div class="edb-pick">' + select('c', flavors, 'Cake') + (fills.length ? select('f', fills, 'Filling') : '') + addBtn + '</div>' + flavorStatus() + '<div data-mine></div></section>' : '') +
       '<section id="ed-dates" class="edb-sec"><h2>Pickup Days</h2><div data-dates></div><div data-daynote></div></section>' +
       (about.length ? '<section id="ed-baker" class="edb-sec edb-baker"><h2>From ' + esc(first || D.name) + '’s Kitchen</h2>' + bakerBody() + '</section>' : '') +
@@ -136,7 +141,7 @@ window.WPLayout = function (A) {
       return (n > 0 ? go(order[n - 1], 'Back', 'edc-back') : '') + (next ? go(next, next === 'request' ? 'Review and Send' : 'Next: ' + names[next], 'ed-btn ed-main') : '');
     };
     var body = {
-      cakes: function () { return sampleNote + '<ul class="edc-cakes">' + cakeTiles() + '</ul>'; },
+      cakes: function () { return sampleNote + '<ul class="edc-cakes">' + cakeTiles() + '</ul>' + seeAll(); },
       flight: function () { return radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '<div data-mine></div>'; },
       dates: function () { return '<div data-dates></div><div data-daynote></div>'; }
     };
@@ -148,7 +153,7 @@ window.WPLayout = function (A) {
   }
 
   document.body.className = 'wp-body ed ed-' + ed;
-  document.body.innerHTML = (D.ann && ed !== 'c' ? '<p class="ed-ann">' + esc(D.ann) + '</p>' : '') + header() + '<main>' + { a: pageA, b: pageB, c: pageC }[ed]() + '</main>' + footer();
+  document.body.innerHTML = (D.ann && ed !== 'c' ? '<p class="ed-ann">' + esc(D.ann) + '</p>' : '') + header() + '<main>' + { a: pageA, b: pageB, c: pageC }[ed]() + '</main>' + sizeGuide + footer();
 
   function paint() {
     all('[data-mine]').forEach(function (e) { e.innerHTML = chosenList(); });
@@ -225,6 +230,7 @@ window.WPLayout = function (A) {
     if (e.target.closest('.ed-menu')) { menu($('.ed-menu').getAttribute('aria-expanded') !== 'true'); return; }
     if (!e.target.closest('#ed-nav')) menu(false);
     if ((x = e.target.closest('[data-go]'))) { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); to(x.dataset.go); return; }
+    if (e.target.closest('[data-seeall]')) { allCakes = true; all('.eda-cakes, .edc-cakes').forEach(function (l) { l.innerHTML = cakeTiles(); }); all('.ed-seeall').forEach(function (p) { p.remove(); }); paint(); return; }
     if (e.target.closest('[data-noidea]')) { S.ideaName = ''; S.idea = ''; if (view === 'request') { A.keep(); paint(); show(view); return; } }
     else if ((x = e.target.closest('[data-day]'))) S.date = x.dataset.day;
     else if ((x = e.target.closest('[data-month]'))) month = new Date(month.getFullYear(), month.getMonth() + +x.dataset.month, 1, 12);

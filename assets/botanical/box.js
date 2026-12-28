@@ -30,7 +30,7 @@
     at = Math.max(0, list.indexOf(card)); back = card;
     var use = D.accepting !== false ? '<button type="button" class="bg-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '';
     box = document.createElement('div'); box.className = 'bg-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="bg-box-in"><div class="bg-box-top"><p class="bg-box-count" role="status"></p><button type="button" class="bg-box-close" aria-label="Close">×</button></div>' +
+    box.innerHTML = '<div class="bg-box-in"><div class="bg-box-top"><p class="bg-box-count" role="status"></p><button type="button" class="bg-box-close" ><span aria-hidden="true">&times;</span> Close</button></div>' +
       '<div class="bg-box-stage"><img class="bg-box-img" alt=""></div><p class="bg-box-sample">Sample Photo</p><h2 class="bg-box-title"></h2><p class="bg-box-cat"></p>' + use +
       (list.length > 1 ? '<div class="bg-box-turn"><button type="button" data-bg-turn="-1">← Previous</button><button type="button" data-bg-turn="1">Next →</button></div>' : '') + '</div>';
     held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });

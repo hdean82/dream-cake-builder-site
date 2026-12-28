@@ -44,7 +44,9 @@
 
   /* ---------- Pickup days ---------- */
   var state = { look: -1, date: '', cat: '', cake: '', filling: '', faq: '', servings: 0 };
-  var SIZES = [24, 36, 50, 75];
+  var SIZES = [12, 24, 36, 50, 75];
+  /* 12 stands for a small gathering of 10 to 15: one 6" or 8" cake. */
+  var sizeLabel = function (n) { return n === 12 ? '10 to 15' : n + (n === 75 ? '+' : ''); };
   /* Cake sizes must read the same here as on the order form: same chart, same rule and the baker's own size list.
      SVC and fits() copy SVC and szPlans in request.html; change both together. */
   var SVC={r:{p:{4:6,5:8,6:12,7:14,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},w:{4:8,5:10,6:12,7:16,8:24,9:32,10:38,11:42,12:56,13:64,14:78,16:100,18:127}},s:{p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108},w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162}}};
@@ -146,7 +148,7 @@
       '<p class="bg-fine">© ' + new Date().getFullYear() + ' ' + esc(name) + (D.persona ? '<br>Design preview. ' + esc(name) + ' is a sample bakery.' : '') + '</p>' + (D.brand ? '<p class="bg-fine"><a href="https://www.dreamcakebuilder.com" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>' : '') + '</footer>';
   };
   var intro = function () { return (D.kicker ? '<p class="bg-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1>' + esc(D.tagline) + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : ''); };
-  var picks = '<div class="bg-picks" data-picks></div><div class="bg-askserv"><h3>How Many Servings?</h3><div class="bg-sizes bg-serv" role="group" aria-label="Servings">' + SIZES.map(function (n) { return '<button type="button" data-serv="' + n + '" aria-pressed="false">' + n + (n === 75 ? '+' : '') + '</button>'; }).join('') + '</div><p class="bg-tier" role="status"></p><button type="button" class="bg-link" data-noidea hidden>Remove This Idea</button></div>';
+  var picks = '<div class="bg-picks" data-picks></div><div class="bg-askserv"><h3>How Many Servings?</h3><div class="bg-sizes bg-serv" role="group" aria-label="Servings">' + SIZES.map(function (n) { return '<button type="button" data-serv="' + n + '" aria-pressed="false">' + sizeLabel(n) + '</button>'; }).join('') + '</div><p class="bg-tier" role="status"></p><button type="button" class="bg-link" data-noidea hidden>Remove This Idea</button></div>';
 
   var filterStrip = function () { return '<div class="bg-strip"><div class="bg-filters bg-filter-row" role="group" aria-label="Kinds of Cake"><button type="button" class="bg-filter" data-cat="" aria-pressed="true">All</button>' + cats.map(function (c) { return '<button type="button" class="bg-filter" data-cat="' + c[0] + '" aria-pressed="false">' + c[1] + '</button>'; }).join('') + '</div></div>'; };
   /* ---------- A: The Conservatory ---------- */
@@ -230,7 +232,7 @@
     if (state.date) u.searchParams.set('date', state.date);
     return u.href;
   }
-  function sizeName(n) { return 'About ' + n + (n === 75 ? '+' : '') + ' Servings'; }
+  function sizeName(n) { return (n === 12 ? '' : 'About ') + sizeLabel(n) + ' Servings'; }
   function servingText(l) { return state.servings && (!l || state.servings !== l.guests) ? sizeName(state.servings) : l ? l.serv : ''; }
   var isOpen = false, opener = null;
   function frame() {
@@ -281,7 +283,7 @@
     all('[data-picks]').forEach(function (e) { e.innerHTML = rows.map(function (r) { return r[1] ? '<p><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></p>' : ''; }).join(''); });
     all('[data-booking]').forEach(function (e) { e.innerHTML = rows.map(pickRow).join(''); });
     all('[data-count]').forEach(function (e) { e.textContent = 'Request (' + chosen + ')'; });
-    all('[data-summary]').forEach(function (e) { var n = state.servings || (l && l.guests); e.textContent = l ? l.title + (n ? ' · ' + n + (n === 75 ? '+' : '') + ' Servings' : '') : pairing() || 'Pick a Cake'; });
+    all('[data-summary]').forEach(function (e) { var n = state.servings || (l && l.guests); e.textContent = l ? l.title + (n ? ' · ' + sizeLabel(n) + ' Servings' : '') : pairing() || 'Pick a Cake'; });
     remember();
     frame();
   }

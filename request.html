@@ -181,11 +181,13 @@ html.lk.s-l .req-card .field>label,html.lk.s-l .req-card .lbl{font-size:17px}
 html.lk.lc-c .req-card .field>label,html.lk.lc-c .req-card .field>.lbl{font-size:13.5px;font-weight:700}
 </style>
 <style id="dcb-qtidy">/* Customer form: tidy answer lists (Dec 12) */
-.qmulti{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 12px!important;margin-top:6px!important}
+.qmulti{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:2px 12px!important;margin-top:6px!important}
+.nmrow{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:0 12px}
+@media(max-width:420px){.nmrow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){html #rf .stepbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}html #rf .stepbar button{overflow-wrap:normal}.qmulti{grid-template-columns:minmax(0,1fr)}}
 .qmulti label{display:flex!important;align-items:center;gap:8px!important;border:0!important;border-radius:0!important;background:none!important;padding:7px 0!important;font-size:15px!important;text-transform:none!important}
 .qmulti label:has(input:checked){background:none!important;font-weight:500}
 .qmulti input{width:18px;height:18px;flex:none}
-@media(max-width:340px){.qmulti{grid-template-columns:1fr}}
 .field>.lbl,.field>label,.qmulti label,.qyes label{text-transform:none!important}
 </style>
 <style>html.dk{--ink:var(--lk-ink);--muted:#b9b1a6;--line:#4a4540;--rose-ink:#f0b9c4;--rose-soft:#2a2422}
@@ -393,7 +395,7 @@ function form(){
  ${bfoHtml(c.bfo,'top')}
  <form id="rf" novalidate>
   <h2 class="sh" data-sh="details">${AWh(TW('details','Your Details'),'Your Details')}</h2>
-  <div class="grid2"><div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
+  <div class="grid2"><div class="nmrow"><div class="field"><label for="f-first">First Name${req(1)}</label><input type="text" id="f-first" required maxlength="60" autocomplete="given-name"></div><div class="field"><label for="f-last">Last Name${req(1)}</label><input type="text" id="f-last" required maxlength="60" autocomplete="family-name"></div></div>
   <div class="field"><label for="f-email">${AWh(LB('email','Email'),'Email')}${req(1)}</label><input type="email" id="f-email" required maxlength="254" autocomplete="email">${HB('email')}</div>
   <div class="field"><label for="f-phone">${AWh(LB('phone','Phone'),'Phone')}${req(!c.phoneOpt)}</label><input type="tel" id="f-phone" maxlength="40" autocomplete="tel"${c.phoneOpt?'':' required aria-required="true"'}>${HB('phone')}</div>${txBox()}${byId('f_contact')?qField(byId('f_contact')):''}${byId('f_textok')?`<div class="field textok">${qField(byId('f_textok'))}</div>`:''}</div>
   <h2 class="sh" data-sh="event">${AWh(TW('event','Your Event'),'Your Event')}</h2>

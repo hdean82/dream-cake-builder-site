@@ -30,7 +30,7 @@
     at = Math.max(0, list.indexOf(card)); back = card;
     var use = D.accepting !== false ? '<button type="button" class="wp-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '';
     box = document.createElement('div'); box.className = 'wp-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="wp-box-in"><div class="wp-box-top"><p class="wp-box-count" role="status"></p><button type="button" class="wp-box-close" aria-label="Close">×</button></div>' +
+    box.innerHTML = '<div class="wp-box-in"><div class="wp-box-top"><p class="wp-box-count" role="status"></p><button type="button" class="wp-box-close" ><span aria-hidden="true">&times;</span> Close</button></div>' +
       '<div class="wp-box-stage"><img class="wp-box-img" alt=""></div><p class="wp-box-sample">Sample Photo</p><h2 class="wp-box-title"></h2><p class="wp-box-cat"></p>' + use +
       (list.length > 1 ? '<div class="wp-box-turn"><button type="button" data-wp-turn="-1">← Previous</button><button type="button" data-wp-turn="1">Next →</button></div>' : '') + '</div>';
     held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });

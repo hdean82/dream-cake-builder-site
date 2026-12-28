@@ -30,7 +30,7 @@
     at = Math.max(0, list.indexOf(card)); back = card;
     var use = D.accepting !== false ? '<button type="button" class="__P__-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '';
     box = document.createElement('div'); box.className = '__P__-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="__P__-box-in"><div class="__P__-box-top"><p class="__P__-box-count" role="status"></p><button type="button" class="__P__-box-close" aria-label="Close">×</button></div>' +
+    box.innerHTML = '<div class="__P__-box-in"><div class="__P__-box-top"><p class="__P__-box-count" role="status"></p><button type="button" class="__P__-box-close" ><span aria-hidden="true">&times;</span> Close</button></div>' +
       '<div class="__P__-box-stage"><img class="__P__-box-img" alt=""></div><p class="__P__-box-sample">Sample Photo</p><h2 class="__P__-box-title"></h2><p class="__P__-box-cat"></p>' + use +
       (list.length > 1 ? '<div class="__P__-box-turn"><button type="button" data-__P__-turn="-1">← Previous</button><button type="button" data-__P__-turn="1">Next →</button></div>' : '') + '</div>';
     held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });

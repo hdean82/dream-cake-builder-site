@@ -30,7 +30,7 @@
     at = Math.max(0, list.indexOf(card)); back = card;
     var use = D.accepting !== false ? '<button type="button" class="sa-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '';
     box = document.createElement('div'); box.className = 'sa-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="sa-box-in"><div class="sa-box-top"><p class="sa-box-count" role="status"></p><button type="button" class="sa-box-close" aria-label="Close">×</button></div>' +
+    box.innerHTML = '<div class="sa-box-in"><div class="sa-box-top"><p class="sa-box-count" role="status"></p><button type="button" class="sa-box-close" ><span aria-hidden="true">&times;</span> Close</button></div>' +
       '<div class="sa-box-stage"><img class="sa-box-img" alt=""></div><p class="sa-box-sample">Sample Photo</p><h2 class="sa-box-title"></h2><p class="sa-box-cat"></p>' + use +
       (list.length > 1 ? '<div class="sa-box-turn"><button type="button" data-sa-turn="-1">← Previous</button><button type="button" data-sa-turn="1">Next →</button></div>' : '') + '</div>';
     held = Array.prototype.filter.call(document.body.children, function (e) { return !e.inert; });

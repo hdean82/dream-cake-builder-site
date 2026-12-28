@@ -28,7 +28,7 @@ html.nb-locked,html.nb-locked .nb-body{overflow:hidden}
 .nb-hero .nb-studio{color:var(--nb-gold)}
 @media (max-width:359px){.nb-top{padding-left:10px;gap:4px}.nb-word{gap:6px;font-size:18px}.nb-crest{width:32px;height:32px;font-size:14px}.nb-body .nb-top-req{padding:0 10px}}
 .nb-body .nb-top-req{flex:none;padding:0 14px}
-.nb-body .nb-burger{flex:none;width:46px;height:46px;background:none;border:0;display:grid;place-items:center}
+.nb-body .nb-burger{flex:none;min-width:46px;height:46px;padding:0 4px;background:none;border:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--nb-ivory);font:600 15px var(--nb-sans)}
 .nb-burger i,.nb-burger i::before,.nb-burger i::after{display:block;width:22px;height:2px;background:var(--nb-ivory);content:""}
 .nb-burger i{position:relative}
 .nb-burger i::before{position:absolute;top:-7px}
@@ -234,3 +234,8 @@ html.nb-locked,html.nb-locked .nb-body{overflow:hidden}
   .nb-body.nb-spotlight .nb-cards{padding:0 calc(50% - 170px) 6px}
   .nb-body.nb-ledger .nb-cards{grid-template-columns:1fr;max-width:720px;margin:0 auto}
 }
+
+/* Five sizes: three across on a phone. */
+.nb-sizes{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:560px){.nb-sizes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nb-ledger .nb-sizes{grid-template-columns:1fr}
