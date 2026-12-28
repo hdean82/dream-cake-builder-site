@@ -612,3 +612,12 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 /* Phones: Save and Save & Copy Link share one row; Preview and More sit under it. Add Cake pop-up buttons take two rows, not three. */
 @media(max-width:820px){#ov #main .sticky:has(>.qksc){flex-wrap:wrap}#ov #main .sticky:has(>.qksc)>.btn:not(.qksc):not([data-a=saveOrder]){order:3;flex:1 1 40%}#ov #main .sticky:has(>.qksc)>.smore{order:4}#ov #main .sticky:has(>.qksc)>[data-a=saveOrder]{order:1;flex:1 1 38%!important}#ov #main .sticky:has(>.qksc)>.qksc{order:2;flex:1 1 56%!important}}
 #ov #dialog .dfoot.qkfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ov #dialog .dfoot.qkfoot>.btn{margin:0;width:100%}#ov #dialog .dfoot.qkfoot>[data-a=qkAnother],#ov #dialog .dfoot.qkfoot>:not(.btn){grid-column:1/-1}
+
+/* Bulk actions (Orders list) */
+#ov .ordsel{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}#ov .ordsel>.orw{flex:1;min-width:0;border-top:0}
+#ov .ordsel>input,#ov .ordsel>.nosel{flex:none;width:24px;height:24px}#ov .ordsel>input{accent-color:#6d4bb5}
+#ov .bulkbar{position:sticky;top:8px;z-index:6;background:#fff;border:1px solid #6d4bb5;border-radius:10px;padding:10px 12px;margin:0 0 10px}
+#ov .bulkh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-bottom:8px}#ov .bulkb{display:flex;flex-wrap:wrap;gap:8px}#ov .bulkb .btn{min-height:44px}
+#ov .ordselbtn{min-height:44px;white-space:nowrap}
+@media(max-width:560px){#ov .bulkb{display:grid;grid-template-columns:1fr 1fr}#ov .bulkb .btn{white-space:normal}}
+@media(max-width:560px){#ov .ofind{flex-wrap:wrap}#ov .ofind>.ordselbtn{flex:1 0 100%}}
