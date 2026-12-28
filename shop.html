@@ -1694,7 +1694,7 @@ function cakeSplit(lines){const loose=[],bl=[];(lines||[]).forEach(l=>{if(TIER_H
 function cakeLines(lines){const c=cakeSplit(lines);return[...c.loose,...c.rows.flatMap(r=>[r.h,...r.l])]}
 function docLinesHtml(lines,title,looks){const{loose,bl,rows}=cakeSplit(lines);let pic="";try{pic=window.DCBCake?DCBCake.html(title||"",bl,esc,looks):""}catch(e){} /* the cut-open cake (assets/dcb-cake-draw.js); without it, plain rows */
  return loose.map(l=>`<div class="note">${esc(l)}</div>`).join("")+(pic||(rows.length?`<div class="tiergrid">${rows.map(b=>`<div class="tierb"><b>${esc(b.h)}</b><div>${b.l.map(l=>{const k=l.indexOf(": ");return k>0?`<div><span>${esc(l.slice(0,k))}</span>${esc(l.slice(k+2))}</div>`:`<div>${esc(l)}</div>`}).join("")}</div></div>`).join("")}</div>`:""))}
-const docItemLines=it=>it.tiers&&it.tiers.length>1&&!it.discount?tierDocLines(it):itemLines(it);
+const docItemLines=it=>{const many=it.tiers&&it.tiers.length>1&&!it.discount,L=many?tierDocLines(it):itemLines(it),w=it.writing&&!it.discount?["Writing: "+it.writing]:[];return many?[...w,...L]:[...L,...w]}; // writing goes first on a tiered cake, so it is not read as part of one tier
 function itemLines(it,priced){
  if(it.discount)return[it.discount.kind==="%"?`${+it.discount.value}% off`:`${money(it.discount.value)} off`];
  const t=ptype(it.typeId);
@@ -1855,7 +1855,7 @@ function ordHead(d){if(!d.id)return"";const e=evt(d.eventId),F=flowOf(d),hw=hand
 function ordBody(d){if(!d.id)return"";const t=totals(d),F=flowOf(d)||{},pics=d.images||[],pi=Math.min(OV_PIC,Math.max(0,pics.length-1)),cx=d.status==="Cancelled",real=(d.items||[]).filter(i=>!i.discount&&!i.rush),c=custFind(d),row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"",sm=x=>new Date(x+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
  const items=real.map(it=>{const n=(it.tiers||[]).length,q=+it.qty>1?` <span class="note">× ${esc(it.qty)}</span>`:"",vals=o=>Object.values(o||{}).filter(Boolean).map(esc).join(", ");
   const rows=n?it.tiers.map((tr,k)=>({tr,k})).reverse().map(({tr,k})=>row(n===1?"Cake":tierName(k,n).replace(/ Tier$/," tier"),(vals(tr.opts)||'<span class="note">Not picked yet</span>')+(tr.notes?`<br><span class="note">${esc(tr.notes)}</span>`:""))).join("")+Object.entries(it.opts||{}).map(([k,v])=>row(esc(k),v?esc(v):"")).join(""):Object.entries(it.opts||{}).map(([k,v])=>row(esc(k),v?esc(v):"")).join("");
-  return `<h2>${esc(itemTitle(it))}${q}</h2><dl>${rows}${row("Notes",it.notes?esc(it.notes):"")}</dl>`}).join("")||`<h2>Order Items</h2><p class="nonel">Nothing added yet. Tap Edit ${d.kind==="Quote"?"Quote":"Order"} to add a cake.</p>`;
+  return `<h2>${esc(itemTitle(it))}${q}</h2><dl>${rows}${row("Writing",it.writing?esc(it.writing):"")}${row("Notes",it.notes?esc(it.notes):"")}</dl>`}).join("")||`<h2>Order Items</h2><p class="nonel">Nothing added yet. Tap Edit ${d.kind==="Quote"?"Quote":"Order"} to add a cake.</p>`;
  const safe=[(d.allergens||[]).length?`<b>Must be free of ${esc(d.allergens.map(alLbl).join(", "))}</b>`:"",d.nonEdible?`Remove before serving: ${esc(d.nonEdible)}`:""].filter(Boolean).join("<br>");
  const pk=d.handoff==="Collected"?pickupAddrOf(d):d.address,when=d.date?`${esc(longDay(d.date))}${d.time?` at ${esc(t12s(d.time))}`:""}`:"No date yet";
  const pay=(d.payments||[]).map((p,i)=>{const rf=+p.amount<0;return `<p class="${rf?"due":"ok"}"><span>${rf?"Refund":i===0&&t.bal>0.004?"Deposit":"Payment"}, ${esc(sm(p.date))}</span><span>${rf?"-":""}${money(Math.abs(+p.amount))}</span></p>`}).join("");
@@ -2131,7 +2131,7 @@ function overDraw(amt,owe,how){const x=$("overBox");if(!x)return;const n=cents(a
 document.addEventListener("input",e=>{const id=e.target&&e.target.id;if(id==="hoAmt"||id==="hoHow"){const o=S.orders.find(x=>x.id===($("dialog").querySelector('[data-a="hoPaid"]')||{dataset:{}}).dataset.id);if(o){if(id==="hoHow"&&$("overHow"))$("overHow").value=$("hoHow").value==="Cash"?"change":"tip";overDraw(+$("hoAmt").value||0,oweNow(o),$("hoHow").value)}}
  else if((id==="p-amt"||id==="p-method")&&$("p-amt")){if(id==="p-method"&&$("overHow"))$("overHow").value=$("p-method").value==="Cash"?"change":"tip";if($("p-method").value==="Gift Voucher"){if($("overBox"))$("overBox").hidden=true}else overDraw(+$("p-amt").value||0,Math.max(0,totals(draft).bal),$("p-method").value)}});
 function tipPush(o,amt,how,date){o.tips=o.tips||[];const x={id:uid(),amount:cents(amt),date:date||todayISO(),method:how||"Cash"};o.tips.push(x);logEv(o,`${money(x.amount)} tip recorded (${x.method})`);return x}
-function tipSync(){const o=draft&&draft.id&&S.orders.find(x=>x.id===draft.id);if(!o)return false;o.tips=clone(draft.tips||[]);o.log=clone(draft.log||[]);persist();return true}
+function tipSync(d=draft){const o=d&&d.id&&S.orders.find(x=>x.id===d.id);if(!o)return false;o.tips=clone(d.tips||[]);o.log=clone(d.log||[]);persist();return true}
 function tipOpen(){$("dialog").innerHTML=`<div class="dhead"><div><h2>Add a Tip</h2><p class="hint">Kept apart from your cake sales. It doesn't change what they owe.</p></div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>
  <div class="dbody"><div class="grid2"><div class="field"><label for="tipAmt">Amount ($)</label><input type="number" id="tipAmt" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></div><div class="field"><label for="tipHow">Method</label><select id="tipHow">${["Cash","Card","Cash App","Venmo","Zelle","PayPal","Apple Pay","Check","Other"].map(m=>`<option>${m}</option>`).join("")}</select></div></div></div>
  <div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="tipSave">Save Tip</button></div>`;$("dialog").classList.remove("wide");$("modal").classList.add("on");setTimeout(()=>$("tipAmt")&&$("tipAmt").focus(),60)}
@@ -2313,7 +2313,7 @@ function renderItem(){
  if(it.tiers){const tr=it.tiers[M.tier];
   body+=plannerHtml();
   body+=`<div class="card white" style="margin-top:12px"><div class="ichead"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 20v-6h12v6M8 14v-3h8v3M12 11V8"/><path d="M12 4.5c.8.8.8 2 0 2.6-.8-.6-.8-1.8 0-2.6z"/></svg></span>${esc(t.name.replace(/s$/,""))} tiers <span class="pill">${it.tiers.length} tier${it.tiers.length>1?"s":""}</span></h3></div>
-  ${tierServ(it,groups)}${tierFoldHtml(it,groups)}
+  ${tierServ(it,groups)}${window.qkTiers?qkTiers(it,groups):tierFoldHtml(it,groups)}
   <div class="tprev" id="mPrev" hidden>${prevHtml()}</div></div>`;
  }else{
   body+=`<div class="card white" style="margin-top:12px"><h3 class="hico"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span>Options</h3>${groups.map(gr=>`<div class="field"><label>${esc(gr.name)}</label>${(gr.items||[]).length&&(gr.items||[]).length<=10?optChips(gr,it.opts[gr.name]||"","o:"+gr.name):sel(gr.name,it.opts[gr.name]||"","o:"+gr.name)+optAddHtml(gr,"o:"+gr.name)}</div>`).join("")}
@@ -4761,7 +4761,7 @@ function vToday(){infoLoad();const today=isoD(new Date()),tom=addDays(today,1),w
  const live=S.orders.filter(o=>o.status!=="Cancelled"),{from:wkS,to:wkE,list:wkOrders}=tdyWeek(),wkDues=payDue(wkE).filter(x=>!x.o.sample),openQ=live.filter(isOpenQuote),mon=today.slice(0,7),monSales=valueSum(bookedOrders().filter(o=>(o.date||"").slice(0,7)===mon)),toCollect=cents(wkDues.reduce((a,x)=>a+x.amt,0)),late=wkDues.filter(x=>x.late).length;WEEK_LIST={from:wkS,to:wkE,ids:wkOrders.map(o=>o.id)};const dues=wkDues;
  const KI=d=>`<i class="fic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></i>`,KIC={weekList:KI('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),tdyJump:KI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),needGo:KI('<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>'),money:KI('<path d="M5 19V11M12 19V5M19 19v-6"/>')};
  const kpi=(n,l,at,cls="")=>`<button type="button" ${at}>${KIC[(at.match(/data-a="(\w+)"/)||[])[1]]||KIC.money}<small>${l}</small><b${cls?` class="${cls}"`:""}>${n}</b></button>`;
- const pick=o=>{const late=lateNow(o),rd=o.status==="Ready",w={Delivered:"Delivered",Shipped:"Shipped"}[o.handoff]||"Picked Up";return `<li><button type="button" class="tlo" data-a="openOrder" data-id="${esc(o.id)}"><time>${o.date===today?esc(o.time?t12s(o.time):"Today"):"Tomorrow"}</time>${ordPic(o)}<span class="tlt"><b>${esc(o.customer||"No Name")}</b><small>${esc(ordWhat(o))}. ${handWord(o)}${o.date!==today&&o.time?` at ${esc(t12s(o.time))}`:""}</small><span>${dueLine(o)}${rd?` <span class="st mt">Ready</span>`:""}${late?` <span class="st pk">Running Late</span>`:""}</span></span></button><span class="tla">${late?`<button class="btn sm" data-a="missOpen" data-id="${esc(o.id)}">Not Here Yet</button>`:""}${rd?`<button class="btn sm primary" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Completed">${w}</button>`:`<button class="btn sm" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Ready">Mark Ready</button>`}</span></li>`};
+ const pick=o=>window.qkPick?qkPick(o,today):""; // the speed tools at the end of this script draw these and redraw Today
  $("main").innerHTML=`<div class="wrap tdn"><div class="hd"><div><h1>${hello}</h1><p class="lead">${esc(fd(today))}. ${outSay}</p></div><button type="button" class="btn primary dk" data-a="newOrder">New Order</button></div>
  <div class="tdg"><div class="fig">${kpi(wkOrders.length,"Orders This Week",'data-a="weekList"')}${kpi(m0(toCollect),late?`Due by Saturday, ${late} Overdue`:"Due by Saturday",'data-a="tdyJump" data-v="tdy-pay"',toCollect>0?"due":"")}${kpi(openQ.length,"Open Quotes",'data-a="needGo" data-r="quotes"')}${kpi(m0(monSales),`Booked for ${new Date().toLocaleDateString(undefined,{month:"long"})}`,'data-a="go" data-r="money"')}</div>
  <div class="tda">${(()=>{const t=modeCard()+starterBox()+infoCard();return t.trim()?`<div class="tdl tdf">${t}</div>`:""})()}${miniCal()}${bigCal()}
@@ -4822,7 +4822,7 @@ function tdyPhone({today,tom,handoffs,tasks,soon,dues,late,toCollect,from,quotes
  put(q(".modecard"),q(".infocard"));if(fresh){const sl=setLine();if(first&&sl)first.append(sl);put(first||sl)}
  // The week, Sunday to Saturday. Dots are booked orders only, like the calendar.
  put(el(`<div class="tdw">${[0,1,2,3,4,5,6].map(i=>{const k=addDays(from,i),n=ordersOn(k).filter(o=>o.kind==="Order"&&o.status!=="Cancelled").length,off=(S.settings.daysOff||[]).includes(k),d=new Date(k+"T12:00");return `<button type="button" class="${k===today?"t":k<today?"o":""}${off?" off":""}" data-a="miniDay" data-d="${k}" aria-label="${esc(d.toDateString())}${n?`, ${plural(n,"order")}`:""}${off?", day off":""}"><small>${esc(d.toLocaleDateString(undefined,{weekday:"short"}))}</small>${d.getDate()}${n?"<i></i>":""}</button>`}).join("")}</div>`));
- const pick=o=>{const lt=lateNow(o),rd=o.status==="Ready",hw=handWord(o);return `<li${lt?' class="two"':""}><button type="button" class="tlo" data-a="openOrder" data-id="${esc(o.id)}">${ordPic(o)}<span class="tlt"><b>${esc(o.customer||"No Name")}</b><small>${esc([o.time?t12s(o.time):"",hw==="Pickup"&&o.time?"":hw].filter(Boolean).join(", "))}${dueLine(o)?" · "+dueLine(o):""}</small>${lt?'<span class="st pk">Running Late</span>':""}</span></button><span class="tla">${lt?`<button class="btn sm" data-a="missOpen" data-id="${esc(o.id)}">Not Here Yet</button>`:""}${rd?`<button class="btn sm primary" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Completed">${outWord(o)}</button>`:`<button class="btn sm" data-a="quickStatus" data-id="${esc(o.id)}" data-v="Ready">Mark Ready</button>`}</span></li>`};
+ const pick=o=>window.qkPick?qkPick(o,today):""; // the speed tools at the end of this script draw these and redraw Today
  const A=handoffs.filter(o=>o.date===today),B=handoffs.filter(o=>o.date===tom),cakes=n=>`, ${n} Cake${n===1?"":"s"}`,month='<button type="button" class="linkbtn" data-a="go" data-r="calendar">Whole Month</button>',sec=(t,L,r)=>el(`<section>${head(t+(L.length?cakes(L.length):""),r)}${L.length?`<ul class="tl">${L.map(pick).join("")}</ul>`:'<p class="nonel">Nothing today or tomorrow.</p>'}</section>`);
  const out=q('[data-keep="todayout"]'),outN=out&&out.querySelector(".note").textContent;if(A.length||!B.length)put(sec("Today",A,month));if(B.length)put(sec("Tomorrow",B,A.length?"":month));
  if(out){out.querySelector("summary").remove();put(fold("todayout","Out the Door Today",outN,0,...out.children))}
@@ -8663,7 +8663,7 @@ document.addEventListener("click",e=>{
   let over=0,overAs="";{const owe=Math.max(0,totals(draft).bal);if(!gv&&amt>owe+0.004&&owe>0.004){overDraw(amt,owe,$("p-method").value);overAs=$("overHow")?$("overHow").value:"extra";if(overAs!=="extra"){over=cents(amt-owe);amt=cents(owe)}}}
   const overM=$("p-method").value,overD=$("p-date").value||todayISO();
   const pf=$("p-for")?$("p-for").value:"",pfr=pf&&pf!=="-"&&isCustom(draft)?schedCustom(draft,totals(draft)).find(x=>x.id===pf):null;
-  const kept=payCommit({id:uid(),amount:Math.round(amt*100)/100,method:$("p-method").value,date:$("p-date").value||todayISO(),...(gv?{note:gv.code}:{}),...(pfr?{for:pfr.id}:{})},`Payment of ${money(amt)} recorded (${$("p-method").value})${pfr?" for "+tcase(pfr.label):""}`);if(gv){gv.balance=Math.round(((+gv.balance||0)-amt)*100)/100;gv.log=gv.log||[];gv.log.push({date:isoD(new Date()),amount:Math.round(amt*100)/100,note:`Order #${draft.no} · ${draft.customer||"Customer"}`,orderId:draft.id});persist()}let tipId="";if(over&&overAs==="tip"){tipId=tipPush(draft,over,overM,overD).id;tipSync()}PAY_OPEN=false;if($("modal").classList.contains("on"))closeM();render();{const pid=draft.payments[draft.payments.length-1].id;toastUndo((kept?`${money(amt)} recorded and saved`:`${money(amt)} recorded. Save the order to keep it`)+(tipId?`, plus a ${money(over)} tip`:over?`. Change due: ${money(over)}`:""),()=>{if(tipId){draft.tips=(draft.tips||[]).filter(x=>x.id!==tipId);tipSync()}if(gv){gv.balance=Math.round(((+gv.balance||0)+amt)*100)/100;(gv.log||[]).pop();persist()}draft.payments=draft.payments.filter(p=>p.id!==pid);const so=draft.id&&S.orders.find(x=>x.id===draft.id);if(kept&&so){so.payments=(so.payments||[]).filter(p=>p.id!==pid);persist()}render()})}
+  const kept=payCommit({id:uid(),amount:Math.round(amt*100)/100,method:$("p-method").value,date:$("p-date").value||todayISO(),...(gv?{note:gv.code}:{}),...(pfr?{for:pfr.id}:{})},`Payment of ${money(amt)} recorded (${$("p-method").value})${pfr?" for "+tcase(pfr.label):""}`);if(gv){gv.balance=Math.round(((+gv.balance||0)-amt)*100)/100;gv.log=gv.log||[];gv.log.push({date:isoD(new Date()),amount:Math.round(amt*100)/100,note:`Order #${draft.no} · ${draft.customer||"Customer"}`,orderId:draft.id});persist()}let tipId="";if(over&&overAs==="tip"){tipId=tipPush(draft,over,overM,overD).id;tipSync()}PAY_OPEN=false;if($("modal").classList.contains("on"))closeM();render();{const D=draft,pid=draft.payments[draft.payments.length-1].id;toastUndo((kept?`${money(amt)} recorded and saved`:`${money(amt)} recorded. Save the order to keep it`)+(tipId?`, plus a ${money(over)} tip`:over?`. Change due: ${money(over)}`:""),()=>{if(tipId){D.tips=(D.tips||[]).filter(x=>x.id!==tipId);tipSync(D)}if(gv){gv.balance=Math.round(((+gv.balance||0)+amt)*100)/100;(gv.log||[]).pop();persist()}D.payments=D.payments.filter(p=>p.id!==pid);const so=D.id&&S.orders.find(x=>x.id===D.id);if(kept&&so){so.payments=(so.payments||[]).filter(p=>p.id!==pid);persist()}render()})}
    {const tp=S.tpls.find(t=>t.id==="paythanks"),thx=sendThx;if(thx&&tp&&tp.on!==false&&S.settings.autoSend&&!mailSkip(draft,"paythanks")&&CLOUD.state==="on"&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email||"")){const v=orderVars(draft);const body=fillReal(tp.body,v).replace(/^.*\(your quote link will go here\).*(\n|$)/m,"")+(S.settings.emailFooter?"\n\n"+footTxt():"");
     withPortal(body,draft).then(tx=>sendEmail({to:draft.email,subject:fillReal(tp.subject,v),text:tx,template:"paythanks",accent:S.settings.doc&&S.settings.doc.accent,copy:!!S.settings.copyMe,doc:tplPdf(tp)?pdfDocData(draft,"paythanks"):null})).then(()=>{logEv(draft,`Payment thank-you emailed to ${draft.email}`);draft.emails=draft.emails||[];draft.emails.push({key:"paythanks",to:draft.email,at:new Date().toISOString(),sent:true});toast(`${money(amt)} recorded and a thank-you was emailed`)}).catch(()=>{})}}
    break}
@@ -10317,6 +10317,146 @@ cloudConnect();
 // Top-bar Contact / My Account hide only when signed in: signed out, "Sign In" stays (the side menu has no Sign In). Same check as the header link text in dcb-site.js.
 function sgnMark(){let on=false;try{const t=JSON.parse(localStorage.getItem("sb-gcorvodfcxhumesttwvj-auth-token"));on=!!(t&&t.access_token&&(!t.expires_at||t.expires_at*1000>Date.now()-864e5*30))}catch{}document.documentElement.classList.toggle("sgnin",on)}sgnMark();window.addEventListener("storage",sgnMark);
 window.addEventListener("dcb-auth",()=>{sgnMark();if(CLOUD.state==="off")cloudConnect()});
+/* Speed tools for busy bakers (Tier 4 Round 1, Dec 28): Save & Copy Link, quick date/time/fee edits,
+   one-screen tiers, Save & Add Another, Quick-Add Favorites, $ Pay, and the Today pickup cards.
+   Kept inside the main script's block so it shares S, draft, M and route. */
+(function(){
+const q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+const short=n=>money(n).replace(/\.00$/,""),modalOn=()=>$("modal").classList.contains("on");
+const node=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+const openDlg=h=>{$("dialog").innerHTML=h;$("dialog").classList.remove("wide");$("modal").classList.add("on")};
+const dhead=(t,p)=>`<div class="dhead"><div><h2>${t}</h2>${p?`<p class="hint">${p}</p>`:""}</div><button class="mv" data-a="closeM" aria-label="Close">✕</button></div>`;
+
+/* ---------- One-screen tiers ---------- */
+const isMain=n=>/size|shape|flavou?r|filling/i.test(n),isShared=n=>/flavou?r|filling/i.test(n);
+function syncSame(it){(it.tiers||[]).forEach((tr,i)=>{if(!i||!tr.same)return;const b=it.tiers[0].opts;Object.keys({...tr.opts,...b}).filter(isShared).forEach(g=>tr.opts[g]=b[g]||"")})}
+window.qkTiers=function(it,groups){
+ syncSame(it);const n=it.tiers.length;
+ const order=g=>[/size/i,/shape/i,/flavou?r/i,/filling/i].findIndex(r=>r.test(g.name));
+ const main=groups.filter(g=>isMain(g.name)).sort((a,b)=>order(a)-order(b)),more=groups.filter(g=>!isMain(g.name));
+ const field=(tr,i,g)=>{const v=tr.opts[g.name]||"",items=g.items||[],off=tr.same&&isShared(g.name),key="t:"+g.name;
+  return `<label class="qkf"><span>${esc(g.name.replace(/s$/,""))}${/size|flavou?r/i.test(g.name)?' <i class="req">*</i>':""}</span><select data-qk="${i}" data-g="${esc(g.name)}"${off?" disabled":""}><option value="">Choose</option>${items.map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${esc(x)}${g.prices&&+g.prices[x]?` +${short(g.prices[x])}`:""}</option>`).join("")}${v&&!items.includes(v)?`<option selected>${esc(v)}</option>`:""}<option value="__add">＋ Add New…</option></select></label>`+(M.qkAdd===i+"|"+g.name?`<div class="qkadd">${optAddHtml(g,key)}</div>`:"")};
+ return `<div class="qktiers">${it.tiers.map((tr,i)=>({tr,i})).reverse().map(({tr,i})=>`<section class="qktier"><div class="qkth"><b>${esc(tierName(i,n))}</b>${n>1?`<button type="button" class="linkbtn" data-a="qkDelTier" data-i="${i}">Remove</button>`:""}</div>
+  ${i&&n>1?`<label class="qksame"><input type="checkbox" data-qksame="${i}"${tr.same?" checked":""}> Same flavor &amp; filling as bottom tier</label>`:""}
+  <div class="qkgrid">${main.map(g=>field(tr,i,g)).join("")}</div>
+  ${more.length||tr.notes?`<details class="qkmore"${more.some(g=>tr.opts[g.name])||tr.notes?" open":""}><summary>More for This Tier</summary><div class="qkgrid">${more.map(g=>field(tr,i,g)).join("")}</div><label class="qkf"><span>Tier Notes</span><textarea data-qknote="${i}">${esc(tr.notes||"")}</textarea></label></details>`:""}
+  ${typeof LOOK!=="undefined"&&LOOK&&LOOK.at==="item"&&LOOK.tier===i?lookHtml():""}</section>`).join("")}</div><button type="button" class="tfadd" data-a="addTier">＋ Add a Tier on Top</button>`};
+function redraw(){const b=q("#dialog .dbody"),top=b?b.scrollTop:0;renderItem();const c=q("#dialog .dbody");if(c)c.scrollTop=top}
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};if(!M||!M.item)return;const it=M.item;
+ if(d.qk!==undefined){const i=+d.qk,o=it.tiers[i].opts;M.tier=i;it._sug=suggestPrice(it);if(t.value==="__add"){o[d.g]="";M.qkAdd=i+"|"+d.g}else{o[d.g]=t.value;M.qkAdd=""}syncSame(it);priceFollow(it,it._sug);comboAuto();redraw()}
+ else if(d.qksame!==undefined){it._sug=suggestPrice(it);it.tiers[+d.qksame].same=t.checked;syncSame(it);priceFollow(it,it._sug);comboAuto();redraw()}});
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};if(d.qknote!==undefined&&M)M.item.tiers[+d.qknote].notes=t.value;if(d.qkw!==undefined&&M)M.item.writing=t.value});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.oaddin&&M)M.qkAdd=""},true);
+
+/* ---------- Quick-Add Favorites ---------- */
+const cakes=()=>S.settings.quickCakes||[];
+function favs(){return[...(S.menu||[]).filter(m=>m&&m.pin&&m.name).map(m=>{const z=(m.sizes||[]).filter(x=>x.name||+x.price);return{a:"miPick",id:m.id,name:m.name,price:z.length>1?miFrom(m).replace(/\.00$/,""):short(+((z[0]||{}).price)||0)}}),...cakes().map(c=>({a:"qkCake",id:c.id,name:c.name,price:short(itemSub(c.item))}))]}
+function strip(){const F=favs();return `<div class="qkfavs"><div class="qkfh"><b>Quick-Add Favorites</b>${F.length?`<button type="button" class="linkbtn" data-a="qkManage">Edit</button>`:""}</div>${F.length?`<div class="qkrow">${F.map(f=>`<button type="button" class="qktile" data-a="${f.a}" data-id="${esc(f.id)}"><span>${esc(f.name)}</span><b>${f.price}</b></button>`).join("")}</div>`:`<p class="note">Star a menu item, or tap ☆ Favorite on a cake, and it shows here.</p>`}</div>`}
+function manage(){const pins=(S.menu||[]).filter(m=>m&&m.pin);openDlg(dhead("Your Favorites","Removing one here keeps the menu item and your quotes.")+`<div class="dbody">${[...pins.map(m=>["m",m.id,m.name]),...cakes().map(c=>["c",c.id,c.name])].map(([k,id,n])=>`<div class="kv"><span>${esc(n)}</span><button type="button" class="linkbtn" data-a="qkDrop" data-k="${k}" data-id="${esc(id)}">Remove</button></div>`).join("")||'<p class="note">No favorites yet.</p>'}</div><div class="dfoot"><button class="btn primary" data-a="closeM">Done</button></div>`)}
+function cakeName(it){const s=(it.tiers||[]).map(tierSize).filter(Boolean).reverse();return s.length?`${s.join("+")} ${it.tiers.length>1?it.tiers.length+"-Tier":"Cake"}`:itemTitle(it)}
+function saveCakeAsk(i){const it=draft.items[i];if(!it)return;openDlg(dhead("Save as a Favorite","One tap adds it to your next quote, with this price.")+`<div class="dbody"><div class="field"><label for="qkName">Name on the Button</label><input type="text" id="qkName" maxlength="40" value="${esc(cakeName(it))}"></div></div><div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="qkSaveCake" data-i="${i}">Save Favorite</button></div>`)}
+
+/* ---------- Add Item pop-up ---------- */
+let KEEP=false;
+const openItem0=openItem;
+openItem=function(i){openItem0(i);if(i!=null)return;const b=q("#dialog .dbody");if(!b)return;b.prepend(node(`<div>${strip()}<label class="qksame"><input type="checkbox" id="qkKeep"${KEEP?" checked":""}> Keep this open so I can add more</label></div>`))};
+const renderItem0=renderItem;
+renderItem=function(){renderItem0();const it=M.item,f=q("#dialog .dfoot"),b=q("#dialog .dbody");
+ if(b&&(it.tiers||/cake|cupcake|cookie/i.test(it.typeName||""))){const card=qa(":scope>.card",b).find(c=>!c.classList.contains("plan"));const w=node(`<div class="field qkwrite"><label for="qkw">Writing on the Cake <span class="note">· Shows on the quote</span></label><input type="text" id="qkw" data-qkw maxlength="120" value="${esc(it.writing||"")}" placeholder="Happy 5th Birthday, Ava"></div>`);card?card.after(w):b.append(w)}
+ if(f&&M.i==null){f.classList.add("qkfoot");f.append(node(`<button type="button" class="btn" data-a="qkAnother">Save &amp; Add Another</button>`))}};
+document.addEventListener("change",e=>{if(e.target.id==="qkKeep")KEEP=e.target.checked});
+
+/* ---------- Save & Copy Link ---------- */
+function copyDlg(u,id){openDlg(dhead("Saved","Tap below to copy the customer link.")+`<div class="dbody"><input type="text" id="qkUrl" readonly value="${esc(u)}" data-id="${esc(id)}"></div><div class="dfoot"><button class="btn" data-a="closeM">Close</button><button class="btn primary" data-a="qkCopyNow">Copy Link</button></div>`)}
+function saveCopy(){
+ if(bizAsk("qkSaveCopy")||payAsk("qkSaveCopy"))return;
+ if(!(totals(draft).total>0)&&!confirm("This quote is $0.00. Your customer will see $0.00.\n\nSave and copy the link anyway?"))return;
+ const sv=q('#main [data-a="saveOrder"]')||q('[data-a="saveOrder"]');if(!sv)return;
+ let give,fail,wrote=null;const url=new Promise((a,b)=>{give=a;fail=b});url.catch(()=>{});
+ /* iPhone Safari only allows copying while the tap is happening, so the copy is started now and filled in when the link arrives. */
+ if(CLOUD.state==="on"&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){try{wrote=navigator.clipboard.write([new ClipboardItem({"text/plain":url.then(u=>new Blob([u],{type:"text/plain"}))})]);wrote.catch(()=>{})}catch(e){wrote=null}}
+ sv.click();
+ const o=draft&&draft.id&&!modalOn()&&!ordDirty()&&S.orders.find(x=>x.id===draft.id);
+ if(!o){fail(new Error("not saved"));return}
+ if(CLOUD.state!=="on"){toast(CLOUD.state==="off"?"Saved. Sign in to get a customer link":"Saved, but your account didn't answer, so no link yet. Try again in a moment");return}
+ shareOrder(o).then(u=>{give(u);if(draft&&draft.id===o.id){draft.share=clone(o.share)}
+   const done=()=>{toast("Saved & Link Copied!");linkSent(o.id)},ask=()=>copyDlg(u,o.id);
+   (wrote||(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject())).then(done,ask)})
+  .catch(e=>{fail(e);toast("Saved, but the link didn't copy. "+(e.message||"Try Copy Quote Link"))})}
+
+/* ---------- Quick date, time and fee ---------- */
+function quick(){const o=S.orders.find(x=>x.id===draft.id);if(!o)return;openDlg(dhead("Quick Edit",`${esc(o.kind)} #${esc(o.no)}, ${esc(o.customer||"")}`)+`<div class="dbody"><div class="grid2"><div class="field"><label for="qkDate">Event Date</label><input type="date" id="qkDate" value="${esc(o.date||"")}"></div><div class="field"><label for="qkTime">${esc(handWord(o))} Time</label><input type="time" id="qkTime" value="${esc(o.time||"")}"></div></div>${o.handoff==="Delivered"?`<div class="field"><label for="qkFee">Delivery Fee ($)</label><input type="number" id="qkFee" min="0" step="0.01" inputmode="decimal" value="${esc(o.fee||"")}"></div>`:""}</div><div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="qkQuickSave" data-id="${esc(o.id)}">Save</button></div>`)}
+function quickSave(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const date=$("qkDate").value,time=$("qkTime").value;
+ if(!date){toast("Pick the event date");return}if(date!==o.date&&date<todayISO()&&!confirm("That date is in the past. Save it anyway?"))return;
+ const prev=clone(o);o.date=date;o.time=time;if($("qkFee"))o.fee=$("qkFee").value===""?"":Math.max(0,+$("qkFee").value||0);
+ keepDep(prev,o);schedMove(prev,o);rentMove(prev,o);diffLog(prev,o);autoTrip(o);save();if(o.share&&o.share.token&&!o.share.off&&CLOUD.state==="on")shareOrder(o,true).catch(()=>{});
+ draft=clone(o);OD_BASE=null;closeM();render();toast("Saved")}
+
+/* ---------- $ Pay ---------- */
+let PAY=null;
+const owes=o=>o&&o.kind==="Order"&&o.status!=="Cancelled"&&totals(o).bal>0.005;
+function payOpen(id){const o=S.orders.find(x=>x.id===id);if(!owes(o)){toast("This order is paid in full");return}
+ PAY={prev:draft};draft=clone(o);const t=totals(draft),bal=cents(t.bal),nx=spRows(draft,t).find(x=>!x.done);
+ const dep=t.depLeft>0.004&&t.depLeft<bal-0.004?cents(t.depLeft):nx&&nx.left>0.004&&nx.left<bal-0.004?cents(nx.left):0,v=dep||bal;
+ openDlg(dhead(esc(o.customer||"Order"),`Order #${esc(o.no)} owes <b>${money(bal)}</b>`)+`<div class="dbody qkpaybox"><div class="ppchips">${dep?`<button type="button" class="chip" data-a="payQuick" data-v="${dep.toFixed(2)}">Deposit Due <small>${money(dep)}</small></button>`:""}<button type="button" class="chip" data-a="payQuick" data-v="${bal.toFixed(2)}">Full Balance Due <small>${money(bal)}</small></button></div>
+  <div class="ppamt"><span>$</span><input type="number" id="p-amt" min="0" step="0.01" inputmode="decimal" aria-label="Amount paid" value="${v.toFixed(2)}"></div>
+  <div class="pptiles" role="group" aria-label="How did they pay">${["Venmo","Cash App","Zelle","Cash","Card"].map(m=>`<button type="button" class="pptile" data-a="payM" data-v="${m}">${m}</button>`).join("")}</div>
+  <select id="p-method" data-pm="1" hidden aria-hidden="true"><option value=""></option>${["Venmo","Cash App","Zelle","Cash","Card"].map(m=>`<option>${m}</option>`).join("")}</select>
+  <input type="date" id="p-date" value="${todayISO()}" hidden>${overHtml(true)}</div><div class="dfoot"><button class="btn" data-a="closeM">Cancel</button><button class="btn primary" data-a="addPay">Save Payment</button></div>`)}
+new MutationObserver(()=>{if(PAY&&!modalOn()){draft=PAY.prev;PAY=null}}).observe($("modal"),{attributes:true,attributeFilter:["class"]});
+
+/* ---------- Today pickup cards ---------- */
+const WRITE=/(?:what should it say\??|cake writing|writing on (?:the )?cake|inscription|writing)\s*[:\-–]\s*([^\n]+)/i;
+const ALG=/allerg|intoleran|c(?:o)?eliac|anaphyla|epipen|(?:nut|peanut|dairy|egg|gluten|soy|sesame)[- ]free/i,NOALG=/\bno (?:known )?(?:food )?allerg|allerg[a-z ]*[:?\-]\s*(?:none|no|n\/a|nope)\b/i;
+const allText=o=>[o.notes,o.kitchenNotes,...(o.items||[]).map(i=>i.notes),...(o.items||[]).flatMap(i=>(i.tiers||[]).map(t=>t.notes))].filter(Boolean).join("\n");
+function writing(o){const L=(o.items||[]).map(i=>i.writing).filter(Boolean);if(L.length)return L;const m=WRITE.exec(allText(o));return m&&!/^(?:none|no|n\/a)\.?$/i.test(m[1].trim())?[m[1].trim()]:[]}
+function allergy(o){const a=(o.allergens||[]).map(alLbl),said=allText(o).split(/\n|(?<=[.!?])\s+/).filter(s=>ALG.test(s)&&!NOALG.test(s)).map(s=>s.trim().replace(/^allerg(?:y|ies|ens?)\s*[:\-–]\s*/i,""));return[a.join(", "),...said].filter(Boolean).join(" · ")}
+function what(o){return(o.items||[]).filter(i=>!i.discount&&!i.rush).map(it=>{if(it.tiers&&it.tiers.length)return it.tiers.slice().reverse().map(tr=>{const o2=tr.opts||{},val=r=>Object.keys(o2).filter(g=>r.test(g)).map(g=>o2[g]).filter(Boolean).join(", "),fl=val(/flavou?r/i),fi=val(/filling/i);return `<span>${esc(tierSize(tr)||"Cake")} ${esc(fl||"Flavor not picked")}${fi?`, ${esc(fi)} filling`:""}</span>`}).join("");
+  const v=[it.size,...Object.values(it.opts||{})].filter(Boolean);return `<span>${+it.qty>1?esc(it.qty)+(it.dozen?" dozen ":" × "):""}${esc(itemTitle(it))}${v.length?": "+esc(v.join(", ")):""}</span>`}).join("")||"<span>No items yet</span>"}
+window.qkPick=function(o,today){const rd=o.status==="Ready",lt=lateNow(o),hw=handWord(o),bal=oweNow(o),al=allergy(o),w=writing(o),day=o.date===today?"":"Tomorrow, ";
+ return `<li class="qkc"><button type="button" class="qkopen" data-a="openOrder" data-id="${esc(o.id)}"><span class="qkwhen">${day}${o.time?esc(t12s(o.time)):"No time set"} · ${hw}</span><b class="qkname">${esc(o.customer||"No Name")}</b><span class="qkwhat">${what(o)}</span>${w.map(x=>`<span class="qkwr">Writing: <q>${esc(x)}</q></span>`).join("")}${al?`<span class="qkal">⚠ ALLERGY: ${esc(al)}</span>`:""}</button>
+ <span class="qkact">${bal?`<span class="qkdue">${short(bal)} DUE</span>`:totals(o).total>0?`<span class="qkpaid">PAID</span>`:""}${lt?`<span class="st pk">Running Late</span>`:""}<span class="qksp"></span>${lt?`<button class="btn sm" data-a="missOpen" data-id="${esc(o.id)}">Not Here Yet</button>`:""}<button type="button" class="btn sm${rd?" primary":""}${armed(o.id)?" qkarmed":""}" data-a="${armed(o.id)&&Date.now()-ARM.at>=350?"quickStatus":"qkArm"}" data-id="${esc(o.id)}" data-v="${rd?"Completed":"Ready"}">${armed(o.id)?"Tap Again to Confirm":rd?outWord(o):"Mark Ready"}</button></span></li>`};
+let ARM=null; /* kept here so a screen refresh in between doesn't forget the first tap */
+const armed=id=>ARM&&ARM.id===id&&Date.now()-ARM.at<5000;
+function arm(b){ARM={id:b.dataset.id,at:Date.now()};b.textContent="Tap Again to Confirm";b.classList.add("qkarmed");
+ /* a fast double tap or a scrolling thumb can't finish it */
+ setTimeout(()=>{const x=q(`[data-a="qkArm"][data-id="${CSS.escape(ARM&&ARM.id||"")}"]`);if(x&&armed(x.dataset.id))x.dataset.a="quickStatus"},350);
+ setTimeout(()=>{if(ARM&&Date.now()-ARM.at>=5000){ARM=null;if(route==="today"&&!modalOn())render()}},5100)}
+
+/* ---------- Added to the pages after they draw ---------- */
+function decorate(){
+ if(route==="new-order"&&draft){const lk=ordLocked(),f=q("#main .oform");
+  if(f&&!lk&&!q("#main .qkfavs")){const first=q(".card",f);first?first.before(node(strip())):f.prepend(node(strip()))}
+  if(!lk&&draft.kind==="Quote")qa('[data-a="saveOrder"]:not(#otopBtn)').forEach(s=>{if(s.parentElement.querySelector('[data-a="qkSaveCopy"]'))return;s.after(node(`<button type="button" class="btn qksc" data-a="qkSaveCopy">Save &amp; Copy Link</button>`))});
+  if(lk&&draft.status!=="Cancelled"){const h=handWord(draft),dt=qa("#main .ovd dt").find(x=>x.textContent===h);if(dt&&!q("[data-a=qkQuick]",dt.nextElementSibling))dt.nextElementSibling.append(node(` <button type="button" class="linkbtn qkq" data-a="qkQuick">Edit Date &amp; Time</button>`));
+   const pay=q("#main .ovp .pay");if(pay&&draft.handoff==="Delivered"&&!q("[data-a=qkQuick]",pay)){const p=qa("p",pay).find(x=>/^Delivery/.test(x.textContent));const btn=node(`<button type="button" class="linkbtn qkq" data-a="qkQuick">${p?"Edit":"Add Delivery Fee"}</button>`);p?p.firstElementChild.append(" ",btn):q("h2",pay).after(btn)}}
+  qa("#main .item .iacts").forEach(a=>{const e=q("[data-a=editItem]",a),it=e&&draft.items[+e.dataset.i];if(!it||it.discount||it.rush||q("[data-a=qkFav]",a))return;a.append(node(`<button type="button" data-a="qkFav" data-i="${e.dataset.i}">☆ Favorite</button>`))})}
+ if(route==="orders")qa("#main .orw").forEach(b=>{const o=S.orders.find(x=>x.id===b.dataset.id);if(!owes(o)||b.parentElement.classList.contains("qkorw"))return;const w=node(`<div class="qkorw"></div>`);b.before(w);w.append(b,node(`<button type="button" class="btn sm qkpay" data-a="qkPay" data-id="${esc(o.id)}">$ Pay</button>`))});
+ if(route==="today")qa('#main [data-a="payRemind"]').forEach(b=>{if(b.parentElement.querySelector("[data-a=qkPay]"))return;b.before(node(`<button type="button" class="btn sm primary" data-a="qkPay" data-id="${esc(b.dataset.id)}">$ Pay</button>`))});
+ if(route==="items")qa('#main [data-a="miEdit"]').forEach(b=>{const m=(S.menu||[]).find(x=>x.id===b.dataset.id),host=b.parentElement;if(!m||q("[data-a=qkPin]",host))return;host.classList.add("qkpinrow");host.append(node(`<button type="button" class="qkstar${m.pin?" on":""}" data-a="qkPin" data-id="${esc(m.id)}" aria-pressed="${!!m.pin}" aria-label="Quick-Add Favorite: ${esc(m.name)}">${m.pin?"★":"☆"}</button>`))})}
+const render0=render;render=function(){render0();decorate()};
+const side0=side;side=function(){side0();decorate()};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==="qkSaveCopy")saveCopy();
+ else if(a==="qkCopyNow"){const i=$("qkUrl");(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{const oid=i.dataset.id;closeM();toast("Saved & Link Copied!");linkSent(oid)},()=>{i.select();toast("Press and hold the link to copy it")})}
+ else if(a==="qkQuick")quick();else if(a==="qkQuickSave")quickSave(id);
+ else if(a==="quickStatus")ARM=null;
+ else if(a==="qkPay")payOpen(id);else if(a==="qkArm")arm(b);
+ else if(a==="qkDelTier"){const it=M.item;if(it.tiers.length<2)return;it._sug=suggestPrice(it);it.tiers.splice(+b.dataset.i,1);if(it.tiers[0])delete it.tiers[0].same;M.tier=0;M.qkAdd="";priceFollow(it,it._sug);comboAuto();redraw()}
+ else if(a==="optAdd"){if(M&&M.qkAdd){M.qkAdd="";redraw()}}
+ else if(a==="qkAnother"){const sv=q('#dialog [data-a="saveItem"]');sv.click();if(!modalOn()){openItem();toast("Added. Pick the next one")}}
+ else if(a==="qkCake"){const c=cakes().find(x=>x.id===id);if(!c||!draft)return;const it={...clone(c.item),id:uid(),tax:S.settings.defaultTax};delete it.taxRate;delete it.taxName;draft.items.push(it);closeM();render();toast(`${c.name} added`);if(KEEP)openItem()}
+ else if((a==="miPick"||a==="miPickZ"||a==="pickPkg")&&KEEP&&!modalOn())openItem();
+ else if(a==="closeM")KEEP=false;
+ else if(a==="qkManage")manage();
+ else if(a==="qkDrop"){if(b.dataset.k==="m"){const m=(S.menu||[]).find(x=>x.id===id);if(m)delete m.pin}else S.settings.quickCakes=cakes().filter(c=>c.id!==id);persist();manage();qa("#main .qkfavs").forEach(x=>x.replaceWith(node(strip())))}
+ else if(a==="qkFav")saveCakeAsk(+b.dataset.i);
+ else if(a==="qkSaveCake"){const it=draft.items[+b.dataset.i],name=$("qkName").value.trim();if(!name){toast("Give it a name");return}const c=clone(it);delete c.writing;delete c.decos;S.settings.quickCakes=[...cakes(),{id:uid(),name,item:c}];persist();closeM();render();toast("Saved to your Quick-Add Favorites")}
+ else if(a==="qkPin"){const m=(S.menu||[]).find(x=>x.id===id);if(!m)return;m.pin?delete m.pin:m.pin=true;persist();render();toast(m.pin?"Added to Quick-Add Favorites":"Removed from Favorites")}
+});
+decorate();if(route==="today")render();
+})();
 }
 </script>
 <script>
@@ -10389,7 +10529,7 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 .ppi{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
-<link rel="stylesheet" href="assets/dcb-orders.css?v=28" media="screen">
+<link rel="stylesheet" href="assets/dcb-orders.css?v=29" media="screen">
 <link rel="stylesheet" href="assets/dcb-docs.css?v=2">
 <link rel="stylesheet" href="assets/invoice-style-picker.css?v=1">
 <link rel="stylesheet" href="assets/invoice-print.css?v=1">

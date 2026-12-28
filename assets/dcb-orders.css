@@ -563,3 +563,52 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 @media (max-width:480px){#ov .otop button{display:flex!important;flex-direction:column!important;align-items:center;gap:2px!important;white-space:nowrap}}
 
 #ov .billadd{grid-column:1/-1}
+
+/* Speed tools (the Speed Tools block in shop.html) */
+#ov .qktiers{display:grid;gap:10px}
+#ov .qktier{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#ov .qkth{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#ov .qkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ov .qkf{display:block;margin:0;min-width:0}
+#ov .qkf>span{display:block;font-size:15px;color:var(--muted);margin-bottom:2px}
+#ov .qkf select,#ov .qkf textarea{width:100%;min-height:44px;font-size:16px;margin:0}
+#ov .qkadd{grid-column:1/-1}
+#ov .qksame{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 8px;min-height:36px}
+#ov .qksame input{width:22px;height:22px;flex:none;margin:0}
+#ov .qkmore{margin-top:8px}#ov .qkmore>summary{font-size:15px;color:var(--rose-ink);min-height:32px;cursor:pointer}
+#ov .qkwrite{margin:12px 0 0}#ov .qkwrite input{font-size:16px}
+#ov .dfoot.qkfoot{flex-wrap:wrap}
+#ov .qkfavs{margin:0 0 12px;min-width:0}
+#ov .qkfh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ov .qkrow{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px}
+#ov .qktile{flex:0 0 auto;max-width:190px;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:8px 12px;min-height:56px;font:inherit;cursor:pointer}
+#ov .qktile span{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ov .qktile b{font-size:17px}
+#ov .qksc{min-height:44px}
+#ov .qkq{margin-left:6px;font-size:15px}
+#ov .qkorw{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+#ov .qkorw>.orw{flex:1;min-width:0;border-bottom:0}
+#ov .qkpay{flex:none;min-height:44px;white-space:nowrap}
+#ov .qkpaybox .pptiles{grid-template-columns:repeat(3,1fr)}
+#ov .qkpaybox .pptile{min-height:48px}
+#ov .qkpinrow{display:flex;align-items:center;gap:6px}
+#ov .qkpinrow>[data-a="miEdit"]{flex:1;min-width:0}
+#ov .qkstar{flex:none;width:44px;height:44px;border:0;background:none;font-size:24px;color:var(--muted);cursor:pointer}
+#ov .qkstar.on{color:#b98900}
+#ov #main ul.tl>li.qkc{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+#ov .qkopen{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+#ov .qkopen>span,#ov .qkopen>b,#ov .qkwhat>span{display:block}
+#ov .qkwhen{font-size:15px;color:var(--muted)}
+#ov .qkname{font-size:19px}
+#ov .qkwhat{font-size:17px;line-height:1.35}
+#ov .qkwr{font-size:17px;margin-top:4px}#ov .qkwr q{font-weight:700}
+#ov .qkopen>.qkal{display:inline-block;background:#c4122f;color:#fff;font-weight:700;font-size:16px;border-radius:8px;padding:6px 10px;margin-top:6px}
+#ov .qkact{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+#ov .qksp{flex:1}
+#ov .qkact .btn{min-height:44px}
+#ov .qkpaid,#ov .qkdue{font-weight:800;font-size:16px;border-radius:8px;padding:5px 12px;color:#fff}
+#ov .qkpaid{background:#17703a}#ov .qkdue{background:#b3261e}
+#ov .qkact .btn.qkarmed{background:#8a5200;color:#fff;border-color:#8a5200}
+/* Phones: Save and Save & Copy Link share one row; Preview and More sit under it. Add Cake pop-up buttons take two rows, not three. */
+@media(max-width:820px){#ov #main .sticky:has(>.qksc){flex-wrap:wrap}#ov #main .sticky:has(>.qksc)>.btn:not(.qksc):not([data-a=saveOrder]){order:3;flex:1 1 40%}#ov #main .sticky:has(>.qksc)>.smore{order:4}#ov #main .sticky:has(>.qksc)>[data-a=saveOrder]{order:1;flex:1 1 38%!important}#ov #main .sticky:has(>.qksc)>.qksc{order:2;flex:1 1 56%!important}}
+#ov #dialog .dfoot.qkfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ov #dialog .dfoot.qkfoot>.btn{margin:0;width:100%}#ov #dialog .dfoot.qkfoot>[data-a=qkAnother],#ov #dialog .dfoot.qkfoot>:not(.btn){grid-column:1/-1}
