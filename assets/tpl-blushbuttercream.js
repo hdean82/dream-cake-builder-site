@@ -12,5 +12,5 @@ window.DCBBlushButtercream=async D=>{
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  await add('link',{rel:'stylesheet',href:'/assets/blushbuttercream/look.css?v=9'});
  document.body.removeAttribute('style');document.body.className='bb-body';document.body.innerHTML='';scrollTo(0,0);
- await add('script',{src:'/assets/blushbuttercream/look.js?v=9'});
+ await add('script',{src:'/assets/blushbuttercream/look.js?v=10'});
 };

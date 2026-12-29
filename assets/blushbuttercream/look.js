@@ -77,7 +77,7 @@
   var listOf = function (fill) { return groups.filter(function (g) { return /fill/i.test(g.t) === fill; }).reduce(function (a, g) { return a.concat(g.items); }, []); };
   var cakes = listOf(false), fills = listOf(true);
   /* Each flavor shows only a picture of that flavor. One we have no picture for shows the cake icon instead. */
-  var FLAVPIC = [[/red velvet|white choc/i, ''], [/lemon/i, 'blushbuttercream/stock/lemon'], [/chocolate|cocoa/i, 'atelier/stock/cake-03'], [/strawberr/i, 'sugarbow/stock/berry'], [/^vanilla/i, 'sugarbow/stock/ivory']];
+  var FLAVPIC = [[/red velvet/i, 'blushbuttercream/stock/red-velvet'], [/white choc/i, ''], [/lemon/i, 'blushbuttercream/stock/lemon'], [/chocolate|cocoa/i, 'atelier/stock/cake-03'], [/strawberr/i, 'sugarbow/stock/berry'], [/^vanilla/i, 'sugarbow/stock/ivory']];
   var picFor = function (c) { var hit = FLAVPIC.filter(function (x) { return x[0].test(c); })[0]; return hit ? hit[1] : ''; };
   var PAIRS = [['Vanilla Bean', 'Raspberry Preserve'], ['Strawberry', 'Vanilla Mascarpone'], ['Chocolate', 'Chocolate Ganache'], ['Lemon', 'Lemon Curd'], ['Red Velvet', 'Cream Cheese']];
   var tiles = (demo ? PAIRS : cakes.slice(0, 10).map(function (c) { return [c, '']; })).map(function (p) { return { cake: p[0], filling: p[1], img: picFor(p[0]) }; });
