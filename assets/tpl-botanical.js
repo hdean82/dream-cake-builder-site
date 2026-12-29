@@ -11,11 +11,11 @@ window.DCBBotanical=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@400;500;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/botanical/look.css?v=20'});
+ await add('link',{rel:'stylesheet',href:'/assets/botanical/look.css?v=21'});
  document.body.removeAttribute('style');document.body.className='bg-body';document.body.innerHTML='';scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/botanical/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
- await add('script',{src:'/assets/botanical/look.js?v=17'});
+ await add('script',{src:'/assets/botanical/look.js?v=18'});
  await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'bg',{start:['.bg-hero-words, .bg-rail-story','beforeend'],area:['.bg-foot-name'],delivery:['.bg-foot-name'],flavors:['#bg-flavors h2, .bg-flavors h2','afterend','.bg-foot-name','afterend'],reply:['.bg-foot-name']},'.bg-pic');
  await add('link',{rel:'stylesheet',href:'/assets/botanical/box.css?v=3'});
  await add('script',{src:'/assets/botanical/box.js?v=2'});

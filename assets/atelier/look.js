@@ -371,6 +371,7 @@ function byId(id) { return document.getElementById(id); }
     if (about.length) {
       $('#sa-story-section .sa-eyebrow').textContent = 'The Studio';
       $('#sa-story-heading').textContent = D.baker ? 'Meet ' + D.baker : 'About ' + name;
+      if (D.persona && D.portrait) $('#sa-story-section').insertAdjacentHTML('afterbegin', '<figure class="sa-portrait"><img src="' + esc(D.portrait) + '" alt="' + esc(D.baker) + '"><figcaption>Sample Photo</figcaption></figure>');
       $('.sa-story-body').textContent = about.join('\n\n'); $('.sa-story-body').style.whiteSpace = 'pre-line';
     } else gone('#sa-story-section');
     var revs = (D.reviews || []).slice(0, 3);

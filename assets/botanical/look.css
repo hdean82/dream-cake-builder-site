@@ -431,3 +431,7 @@ html.bg-locked{overflow:hidden}
 /* Tasting Room menu: photo, Sample Photo, then the name, stacked. */
 .bg-body .bg-course .bg-cake-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0 0 12px}
 .bg-body .bg-course .bg-cap{padding:6px 0 0}
+
+/* Kinds of Cake wrap onto a second line, so no word is ever cut off or hidden */
+.bg-body .bg-strip .bg-filters.bg-filter-row{flex-wrap:wrap;justify-content:center;column-gap:24px;row-gap:0;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.bg-body .bg-starters.bg-filter-row{flex-wrap:wrap;justify-content:center;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}

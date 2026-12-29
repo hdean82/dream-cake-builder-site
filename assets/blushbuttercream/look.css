@@ -21,7 +21,7 @@
 .bb-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
 .bb-top::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--soft);border-radius:0;transition:inset .25s,border-radius .25s,box-shadow .25s}
 .bb-top::after{content:'';position:absolute;left:0;right:0;top:100%;height:11px;background:radial-gradient(circle at 11px 0,var(--soft) 11px,transparent 11.5px) 50% 0/22px 11px repeat-x;transition:opacity .2s;pointer-events:none}
-.bb-top.bb-float::before{inset:5px 8px;border-radius:999px;background:rgba(255,255,255,.97);box-shadow:0 0 0 2px var(--rose),0 8px 22px rgba(74,29,52,.16)}
+.bb-top.bb-float::before{background:var(--soft);box-shadow:0 2px 0 var(--rose),0 8px 20px rgba(74,29,52,.14)}
 .bb-top.bb-float::after{opacity:0}
 .bb-float .bb-burger{background:var(--soft)}
 .bb-body .bb-brand{display:flex;align-items:center;gap:10px;min-width:0;min-height:46px;text-decoration:none;color:var(--berry);font:600 20px/1.2 var(--head)}
@@ -292,3 +292,6 @@ html.bb-look.bb-look .req-card :is(.rvw .rvrow,.rvw .rvrow span,.rvw .linkish,.r
 @media (min-width:800px){.bb-body .bb-burger,.bb-quick{display:none}}
 /* Phones: the button on the top photo is the only one on the first screen. */
 @media (max-width:799px){.bb-body .bb-quick+.bb-hero-block .bb-btn{display:none}}
+
+/* The Made by Hand circle sits in its own space under the pink band, centered, clear of every word */
+.bb-body .bb-stamp{position:relative;left:auto;top:auto;width:112px;height:112px;margin:6px auto 10px;border-color:var(--rose)}

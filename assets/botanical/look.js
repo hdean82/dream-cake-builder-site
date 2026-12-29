@@ -127,7 +127,7 @@
   var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
   var story = function () {
     if (!about.length) return '';
-    var img = D.persona ? { url: ST + 'table.webp', sample: true, title: 'A botanical baking table' } : D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : null;
+    var img = D.persona ? { url: D.portrait, sample: true, title: D.baker } : D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : null;
     return '<section id="bg-story" class="bg-sec bg-story">' + (img ? pic(img, '', true) : '') + '<div><h2>' + (first ? 'Meet ' + esc(first) : 'About Us') + '</h2>' + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="bg-sign">' + esc(D.baker) + '</p>' : '') + '</div></section>';
   };
   var reviews = function () {

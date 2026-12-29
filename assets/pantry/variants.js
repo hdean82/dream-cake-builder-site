@@ -88,7 +88,7 @@ window.WPLayout = function (A) {
     box.hidden = !chosen.length;
     box.innerHTML = chosen.map(function (s) { return '<div><dt>' + labels[s[0]] + '</dt><dd>' + esc(p[s[0]]) + '</dd>' + go(s[0], 'Change') + '</div>'; }).join('');
   };
-  var bakerBody = function () { return (D.persona || D.aboutImg ? img(D.persona ? A.sample('honey', '', '') : { url: D.aboutImg }, 'ed-bakerpic') : '') + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="ed-sign">' + esc(D.baker) + '</p>' : ''); };
+  var bakerBody = function () { return (D.persona || D.aboutImg ? img(D.persona ? { url: D.portrait, sample: true, title: D.baker } : { url: D.aboutImg }, 'ed-bakerpic') : '') + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="ed-sign">' + esc(D.baker) + '</p>' : ''); };
   var faqBody = function () { return faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join(''); };
   var closedNote = D.accepting ? '' : '<p class="ed-empty">' + esc(shortName) + ' is not taking new requests right now.</p>';
 

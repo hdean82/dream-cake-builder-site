@@ -12,7 +12,7 @@
       intro: 'Soft buttercream, fresh flowers and ribbon details for birthdays, weddings and every happy reason in between.',
       about: 'Hi, I’m Camille. I bake from my home studio, and I still tie every ribbon by hand.\n\nEach cake is made for one date and one family.',
       ann: 'Now Booking Spring Celebrations', area: '', hours: 'Pickup Thursday to Saturday, 10:00 AM to 4:00 PM',
-      logo: '', phone: '', email: '', social: [['Instagram', ''], ['TikTok', '']], diet: {}, minDays: 0, full: [], brand: true, accepting: true, delivery: true, policies: '',
+      logo: '', phone: '', email: '', aboutImg: '/assets/blushbuttercream/stock/baker.webp', social: [['Instagram', ''], ['TikTok', '']], diet: {}, minDays: 0, full: [], brand: true, accepting: true, delivery: true, policies: '',
       flav: [{ t: 'Cake', items: ['Vanilla Bean', 'Strawberry', 'Lemon', 'Chocolate', 'Red Velvet'] }, { t: 'Filling', items: ['Raspberry Preserve', 'Vanilla Mascarpone', 'Lemon Curd', 'Chocolate Ganache', 'Cream Cheese'] }],
       reviews: [
         { name: 'Alana P.', cake: 'First Birthday', body: 'The prettiest cake at the party, and not a crumb was left.', rating: 5 },
@@ -144,8 +144,9 @@
 
   var words = ['Custom Cakes', 'Made to Order', 'Birthdays', 'Weddings', 'Celebrations'];
   var run = words.map(function (w) { return '<span>' + w + '</span><span aria-hidden="true">✿</span>'; }).join('');
-  var ticker = '<div class="bb-ticker"><div class="bb-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="bb-ring" d="M50 12a38 38 0 1 1-.1 0"/></defs><text><textPath href="#bb-ring" textLength="236">BAKED TO ORDER · MADE BY HAND ·</textPath></text></svg><b>' + esc(initials) + '</b></div>' +
-    '<p class="bb-sr">' + words.join(', ') + '</p><div class="bb-run" aria-hidden="true"><div>' + run + run + '</div><div>' + run + run + '</div></div></div>';
+  var ticker = '<div class="bb-ticker">' +
+    '<p class="bb-sr">' + words.join(', ') + '</p><div class="bb-run" aria-hidden="true"><div>' + run + run + '</div><div>' + run + run + '</div></div></div>' +
+    '<div class="bb-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="bb-ring" d="M50 12a38 38 0 1 1-.1 0"/></defs><text><textPath href="#bb-ring" textLength="236">BAKED TO ORDER · MADE BY HAND ·</textPath></text></svg><b>' + esc(initials) + '</b></div>';
 
   function card(l) { return '<li class="bb-card' + (l.blur ? ' bb-veil' : '') + '" tabindex="0" role="button" aria-haspopup="dialog">' + photo(l, true) + '<h3>' + esc(l.title) + '</h3>' + (l.cat ? '<p class="bb-cat">' + esc(l.cat) + '</p>' : '') + '</li>'; }
   var filterBar = pills.length > 1 ? '<div class="bb-drop"><button type="button" class="bb-drop-btn" data-bb-dd aria-expanded="false" aria-controls="bb-drop-list"><span>All Cakes</span><i aria-hidden="true">▾</i></button><ul id="bb-drop-list" hidden>' + [''].concat(pills).map(function (c) { return '<li><button type="button" data-bb-filter="' + esc(c) + '" aria-pressed="' + (c === '') + '">' + esc(c || 'All Cakes') + '</button></li>'; }).join('') + '</ul></div>' : '';
@@ -166,7 +167,7 @@
 
   var stars = function (n) { n = Math.round(+n); return n > 0 && n <= 5 ? '<p class="bb-stars" role="img" aria-label="' + n + ' out of 5 stars">' + '★★★★★'.slice(0, n) + '</p>' : ''; };
   var quotes = reviews.length ? '<div class="bb-quotes">' + reviews.map(function (r) { return '<blockquote><span class="bb-mark" aria-hidden="true">“</span>' + stars(r.rating) + '<p>' + esc(r.body) + '</p><footer><span class="bb-initial" aria-hidden="true">' + esc(String(r.name || '?').charAt(0).toUpperCase()) + '</span><cite>' + esc(r.name) + (r.cake ? '<small>' + esc(r.cake) + '</small>' : '') + '</cite></footer></blockquote>'; }).join('') + '</div>' : '';
-  var about = has.about ? '<section class="bb-sec bb-about" id="bb-about">' + head('Hello there', D.baker ? 'Meet ' + esc(String(D.baker).split(' ')[0]) : 'About Our Bakery') + (D.aboutImg ? photo({ url: D.aboutImg, title: D.baker || name }, true, 'bb-round') : '') +
+  var about = has.about ? '<section class="bb-sec bb-about" id="bb-about">' + head('Hello there', D.baker ? 'Meet ' + esc(String(D.baker).split(' ')[0]) : 'About Our Bakery') + (D.aboutImg ? photo({ url: D.aboutImg, title: D.baker || name, sample: demo }, true, 'bb-round') : '') +
     String(D.about || '').split(/\n+/).filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (reviews.length ? '<h3 class="bb-sub">Kind Words</h3>' + quotes : '') +
     (faq.length ? '<div class="bb-faq">' + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</div>' : '') + '</section>' : '';
 

@@ -3,6 +3,7 @@
 (function () {
   var P = {
     atelier: {
+      portrait: '/assets/atelier/stock/baker.webp',
       name: 'Maison Vellum', baker: 'Claire Beaumont', ini: 'MV', kicker: 'Cake Atelier',
       tagline: 'Quietly Exquisite Cakes for Meaningful Days',
       intro: 'Maison Vellum is a small cake atelier for weddings, anniversaries and long-table dinners. Each cake is drawn first, then built by hand, one celebration at a time.',
@@ -45,6 +46,7 @@
     }
     ,
     botanical: {
+      portrait: '/assets/botanical/stock/baker.webp',
       name: 'Thyme & Tier', baker: 'Nadia Patel', ini: 'T&T', kicker: 'Garden Cake Studio',
       tagline: 'Cakes That Grow Out of the Season',
       intro: 'Thyme & Tier makes garden-inspired cakes for weddings, long lunches and milestone days, with edible flowers, fresh herbs and fruit at its best.',
@@ -64,6 +66,7 @@
         ['When Is My Date Held?', 'Once you accept the quote and pay any deposit.']]
     },
     pantry: {
+      portrait: '/assets/pantry/stock/baker.webp',
       name: 'Oat & Crumb', baker: 'Hannah Miller', ini: 'O&C', kicker: 'Small Batch Bakery',
       tagline: 'Honest Cakes, Baked From the Pantry Shelf',
       intro: 'Oat & Crumb bakes seasonal cakes with brown butter, good fruit and whole spices, in small batches for people who like to taste what is in them.',
@@ -90,7 +93,7 @@
   /* The website: swaps the Test Client's own words for the sample bakery's. Settings such as delivery and accepting stay. */
   window.DCBPersona = function (look, D) {
     var p = P[look]; if (!p) return D;
-    var keys = ['name', 'baker', 'ini', 'kicker', 'tagline', 'intro', 'about', 'ann', 'area', 'place', 'hours', 'titles'];
+    var keys = ['name', 'baker', 'ini', 'kicker', 'tagline', 'intro', 'about', 'ann', 'area', 'place', 'hours', 'titles', 'portrait'];
     keys.forEach(function (k) { D[k] = p[k]; });
     D.pairs = p.pairs || []; if (p.serv) D.serv = p.serv; D.kicker = p.kicker; D.ini = p.ini; D.flav = p.flav.map(function (g) { return { t: g[0], u: 'tier', items: g[1], p: {} }; });
     D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });

@@ -69,6 +69,11 @@
     else if (e.key === 'ArrowRight' && list.length > 1) turn(1);
     else if (e.key === 'Tab') { var f = box.querySelectorAll('button'), first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
   }, true);
+  /* Close is also caught before anything else on the page can swallow the click, and on the mouse button coming up. */
+  var pressed = false, onClose = function (e) { return box && e.target.closest && e.target.closest('.__P__-box-close'); };
+  addEventListener('pointerdown', function (e) { pressed = !!onClose(e); }, true);
+  addEventListener('pointerup', function (e) { if (pressed && e.pointerType === 'mouse' && e.button === 0 && onClose(e)) shut(true); pressed = false; }, true);
+  addEventListener('click', function (e) { if (onClose(e)) { e.preventDefault(); e.stopImmediatePropagation(); shut(true); } }, true);
   addEventListener('popstate', function () { shut(false); });
   new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
   mark();
