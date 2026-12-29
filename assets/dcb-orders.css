@@ -185,7 +185,7 @@
 #ov .oform>.readycard .rc-dot{display:none!important}#ov .oform>.readycard{padding:13px 0!important}#ov .oform>.readycard .rc-h{align-items:center}#ov .oform>.readycard .rc-h>div{padding:0}#ov .oform>.readycard .rc-chev{margin:0 4px 0 0}
 #ov #side .pay.pyl{border-top-color:var(--lv);margin-top:62px}#ov #side .pay .field{margin:8px 0 4px}#ov #side .pay .note{color:var(--muted)}#ov #side:has(.pyl){border-left:0!important;padding-left:12px!important}
 #ov .fmpen{margin:34px 0 20px}#ov .fmpen .linkbtn{padding:0;border:0;background:none;cursor:pointer}
-@media(min-width:901px){#ov #fmBar .ovpv{display:none!important}#ov .newo #fmBar .sticky [data-a=saveOrder]{display:none!important}}
+@media(min-width:901px){#ov #fmBar .ovpv{display:none!important}#ov .newo #fmBar .sticky [data-a=saveOrder],#ov .newo #fmBar .sticky .qksc{display:none!important}}
 
 #ov .sm-only{display:none}
 /* ---------- calendar ---------- */
@@ -622,7 +622,12 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 @media(max-width:560px){#ov .bulkb{display:grid;grid-template-columns:1fr 1fr}#ov .bulkb .btn{white-space:normal}}
 @media(max-width:560px){#ov .ofind{flex-wrap:wrap}#ov .ofind>.ordselbtn{flex:1 0 100%}}
 /* Dec 28: calm heads-up when automatic deposits or emails are off, and the muted deposit box */
-#ov .autooff{margin:8px 0;padding:10px 12px;border:1px solid #e8d49a;background:#fff9e8;color:#5c4500;border-radius:10px;font-size:15px;font-weight:600;line-height:1.4;text-align:center}
+#ov .autooff{margin:8px 0;padding:10px 12px;border:1px solid #e8d49a;background:#fff9e8;color:#5c4500;border-radius:10px;font-size:15px;font-weight:600;line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;text-align:left}
+#ov .autooff .linkbtn{color:#5c4500!important;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:0;min-height:0;border:0;background:none;display:inline;font-size:inherit}
+#ov .autooff-x{flex:none;margin-left:auto;border:1px solid #dfca88;background:#fff;color:#5c4500;border-radius:999px;padding:4px 12px;min-height:32px;font:600 15px/1.2 var(--rd);cursor:pointer}
+#ov .kindseg{display:inline-flex;margin:0!important;border:1px solid var(--line);border-radius:999px;padding:3px;background:#f5f3f8;gap:2px;width:auto}
+#ov .kindseg button{flex:none;border:0!important;border-radius:999px!important;padding:6px 16px!important;min-height:36px;background:transparent!important;color:var(--muted)!important;font:600 15px/1.2 var(--rd)!important;cursor:pointer}
+#ov .kindseg button.on{background:#6d4bb5!important;color:#fff!important}
 #ov .depoff input{opacity:.5}
 #ov .depoffn{margin:4px 0 0;font-size:15px;color:#6b6475}
 .qkpaybox .qktap{margin:10px 0 6px;text-align:center;font-weight:700}
