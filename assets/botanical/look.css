@@ -428,3 +428,6 @@ html.bg-locked{overflow:hidden}
 .bg-body .bg-sizes.bg-serv{grid-template-columns:repeat(4,minmax(0,1fr))}
 .bg-direct .bg-request .bg-picks,.bg-direct .bg-request .bg-askserv,.bg-direct .bg-request .bg-change,.bg-direct .bg-view[data-view="request"] .bg-avail{display:none}
 .bg-direct [data-form]{scroll-margin-top:80px}
+/* Tasting Room menu: photo, Sample Photo, then the name, stacked. */
+.bg-body .bg-course .bg-cake-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0 0 12px}
+.bg-body .bg-course .bg-cap{padding:6px 0 0}
