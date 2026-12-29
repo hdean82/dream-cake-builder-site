@@ -2,6 +2,8 @@
 // POST with a signed-in site admin's token. Pulls new Piper calls from ElevenLabs into public.phone_log,
 // then returns the newest rows. Without the ELEVENLABS_API_KEY secret it returns the saved rows only.
 // Voicemails are added to the same table by the evening check.
+// Balances: ElevenLabs credits (the key needs User: Read) and Twilio money (TWILIO_ACCOUNT_SID and
+// TWILIO_AUTH_TOKEN secrets). Either one comes back null when its secret is missing or refused.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ORIGINS = ["https://www.dreamcakebuilder.com", "https://dreamcakebuilder.com"];
@@ -48,6 +50,27 @@ async function pull(key: string) {
   }
 }
 
+async function credits(key: string | undefined) {
+  if (!key) return null;
+  try {
+    const r = await fetch("https://api.elevenlabs.io/v1/user/subscription", { headers: { "xi-api-key": key }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error("ElevenLabs credits " + r.status);
+    const d = await r.json();
+    return { left: Math.max(0, d.character_limit - d.character_count), limit: d.character_limit, resets: d.next_character_count_reset_unix || null };
+  } catch (e) { console.error(String(e)); return null; }
+}
+
+async function twilio() {
+  const sid = (Deno.env.get("TWILIO_ACCOUNT_SID") || "").trim(), tok = (Deno.env.get("TWILIO_AUTH_TOKEN") || "").trim();
+  if (!/^AC[0-9a-f]{32}$/i.test(sid) || !tok) return null;
+  try {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Balance.json`, { headers: { Authorization: "Basic " + btoa(sid + ":" + tok) }, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error("Twilio balance " + r.status);
+    const d = await r.json();
+    return Number.isFinite(Number(d.balance)) ? { amount: Number(d.balance), currency: String(d.currency || "USD").slice(0, 3) } : null;
+  } catch (e) { console.error(String(e)); return null; }
+}
+
 Deno.serve(async req => {
   const o = req.headers.get("origin");
   const cors = { "Access-Control-Allow-Origin": o && ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Headers": "content-type, authorization, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
@@ -60,5 +83,6 @@ Deno.serve(async req => {
   if (key) { try { await pull(key); } catch (e) { console.error(String(e)); live = false; } }
   const { data, error } = await admin.from("phone_log").select("id,kind,at,seconds,caller,name,contact,message,summary,cost,done").order("at", { ascending: false }).limit(500);
   if (error) return out(500, { ok: false });
-  return out(200, { ok: true, live, keySet: !!key, rows: data });
+  const [el, tw] = await Promise.all([credits(key), twilio()]);
+  return out(200, { ok: true, live, keySet: !!key, rows: data, credits: el, twilio: tw });
 });
