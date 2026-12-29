@@ -10,11 +10,11 @@ window.DCBNocturne=async D=>{
  document.documentElement.removeAttribute('class');document.documentElement.removeAttribute('style');
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;700&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
- await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=6'});
+ await add('link',{rel:'stylesheet',href:'/assets/nocturne/look.css?v=7'});
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
- await add('script',{src:'/assets/nocturne/look.js?v=12'});
+ await add('script',{src:'/assets/nocturne/look.js?v=13'});
  await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'nb',{start:['.nb-hero-words','beforeend'],area:['#nb-request .nb-sheet','beforeend'],delivery:['#nb-request .nb-sheet','beforeend'],flavors:['#nb-menu .nb-lead','afterend','#nb-request .nb-sheet','beforeend'],reply:['.nb-foot-name']},'.nb-frame, figure.nb-photo');
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/box.css?v=3'});
  await add('script',{src:'/assets/nocturne/box.js?v=2'});

@@ -282,3 +282,13 @@ html.bb-look.bb-look .req-card :is(.rvw .rvrow,.rvw .rvrow span,.rvw .linkish,.r
 .bb-body .bb-arch-blank svg{width:52px;height:52px}
 .bb-body .bb-pair.bb-nophoto{display:block;text-align:center}
 .bb-body .bb-pair.bb-nophoto .bb-btn{margin-top:12px}
+
+/* Pass 3: the phone menu says Menu and Close; a request button sits on the top photo. */
+.bb-body .bb-burger{flex-direction:row;gap:8px;width:auto;min-width:46px;padding:0 14px;border-radius:999px;font:700 16px/1 var(--head);color:var(--berry)}
+.bb-bars{display:flex;flex-direction:column;gap:5px}
+.bb-burger-word{font-weight:700}
+.bb-body .bb-x,.bb-box .bb-box-close{width:auto;min-width:46px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px/1 system-ui,sans-serif}
+.bb-body .bb-x span,.bb-box .bb-box-close span{font-size:24px;font-weight:400}
+.bb-quick{position:relative;height:0;z-index:3}
+.bb-body .bb-quick .bb-btn{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);white-space:nowrap;min-height:46px;box-shadow:0 0 0 3px #fff,0 8px 20px rgba(74,29,52,.25)}
+@media (min-width:800px){.bb-body .bb-burger,.bb-quick{display:none}}

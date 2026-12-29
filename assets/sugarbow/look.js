@@ -421,6 +421,20 @@
     '<div class="sb-stage"><img class="sb-big" alt=""></div><p class="sb-boxsample">Sample Photo</p><h2 class="sb-boxtitle"></h2><p class="sb-boxcat"></p>' +
     (D.accepting ? '<button type="button" class="sb-btn sb-use" data-use>' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '') +
     '<div class="sb-turn"><button type="button" class="sb-pick" data-turn="-1">← Previous</button><button type="button" class="sb-pick" data-turn="1">Next →</button></div></div></div>';
+  /* Phone menu: the word Menu, and Close while it is open. */
+  (function () {
+    var head = $('#sb-top'); if (!head) return;
+    var links = suite ? VIEWS.map(function (v) { return go(v[0], v[1], 'sb-menulink'); }).join('') :
+      [['sb-top', 'Home'], ['sb-cakes', 'Cakes'], ['sb-story', 'About'], ['sb-questions', 'Questions'], ['sb-book', D.accepting ? 'Request a Cake' : 'Pickup Days']]
+        .filter(function (x) { var el = document.getElementById(x[0]); return el && (el.tagName !== 'SPAN' || looks.length); })
+        .map(function (x) { return '<button type="button" class="sb-menulink" data-scroll="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+    head.insertAdjacentHTML('beforeend', '<button type="button" class="sb-menubtn" aria-expanded="false" aria-controls="sb-menu">Menu</button><nav class="sb-menu-panel" id="sb-menu" aria-label="Menu" hidden>' + links + '</nav>');
+    var btn = head.querySelector('.sb-menubtn'), panel = head.querySelector('.sb-menu-panel');
+    function set(open) { panel.hidden = !open; btn.textContent = open ? 'Close' : 'Menu'; btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function () { set(panel.hidden); });
+    document.addEventListener('click', function (e) { if (!panel.hidden && e.target !== btn && (e.target.closest('.sb-menulink') || !e.target.closest('.sb-menu-panel'))) set(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus(); } });
+  })();
   document.title = name + ' · Custom Cakes';
   if (suite) { show(fromUrl()); addEventListener('popstate', function () { recall(); paint(); show(fromUrl()); scrollTo(0, 0); }); }
   paint();

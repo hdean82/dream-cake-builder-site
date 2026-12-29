@@ -308,4 +308,17 @@
   if (!D.sb) got({});
   else fetch(D.sb + '/rest/v1/rpc/shop_form_info2', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, D.headers), body: JSON.stringify({ p_slug: shop, p_form: '' }) })
     .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) got(j.form || {}); }).catch(function () {});
+  /* Name on three or more lines, or a phone too narrow for both buttons: tuck Request into the menu. */
+  (function () {
+    var top = document.querySelector('.nb-top'); if (!top) return;
+    var word = top.querySelector('.nb-word>span:last-child'), busy = false;
+    function fit() {
+      top.classList.remove('nb-tight');
+      if (word.scrollWidth > word.clientWidth + 1 || word.offsetHeight > parseFloat(getComputedStyle(word).fontSize) * 2.4) top.classList.add('nb-tight');
+    }
+    function later() { if (busy) return; busy = true; requestAnimationFrame(function () { fit(); busy = false; }); }
+    later(); addEventListener('resize', later);
+    if (window.ResizeObserver) new ResizeObserver(later).observe(word);
+    if (document.fonts) document.fonts.ready.then(later);
+  })();
 })();

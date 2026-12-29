@@ -756,3 +756,5 @@ body .cp-hero-btns .cp-btn-ribbon-secondary::before,body .cp-hero-btns .cp-btn-r
 .cp-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
 .cp-note-start{font-weight:700;font-size:17px;margin-bottom:16px}
 footer .cp-note-reply{text-align:center;margin:12px auto 0;padding:0 16px}
+/* Pass 3: at large phone text the name wraps, so the top bar grows with it. */
+@media (max-width:639px){body.cp-body header>div:first-child{height:auto;min-height:4rem;padding-top:6px;padding-bottom:6px;gap:8px}body.cp-body header>div:first-child>a{flex:1 1 0;min-width:0}body.cp-body header>div:first-child>a>div{min-width:0;overflow-wrap:anywhere}body.cp-body header #cp-ini{flex:none}}

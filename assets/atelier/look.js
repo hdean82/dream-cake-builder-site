@@ -401,6 +401,8 @@ function byId(id) { return document.getElementById(id); }
   el.themePresets = all('.sa-theme-preset'); el.themeColorInput = $('#sa-theme-custom'); el.themeHexText = $('#sa-theme-hex');
   applyTheme(DEFAULT_THEME_HEX, DEFAULT_THEME_KEY, false);
   if (!(window.DCB_ATELIER || {}).picker) $('.sa-theme-wrap').hidden = true;
+  /* Anything that sticks under the header follows its real height (large text wraps the name). */
+  (function () { var nav = $('#sa-nav'); if (!nav || !window.ResizeObserver) return; new ResizeObserver(function () { requestAnimationFrame(function () { if (innerWidth < 900) document.documentElement.style.setProperty('--sa-nav-h', nav.offsetHeight + 'px'); else document.documentElement.style.removeProperty('--sa-nav-h'); }); }).observe(nav); })();
   var pop = $('#sa-theme-popover'), menu = $('#sa-mobile-menu'), trig = $('#sa-theme-trigger'), burger = $('#sa-nav-toggle');
   document.addEventListener('click', function (e) {
     var c = function (s) { return e.target.closest(s); }, x;

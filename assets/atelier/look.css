@@ -595,3 +595,14 @@ html, body { margin: 0; padding: 0; background-color: var(--sa-bg); color: var(-
 .sa-note{margin:8px 0 0;font-size:16px;line-height:1.5;color:inherit;max-width:60ch;overflow-wrap:anywhere}
 .sa-note-start{font-weight:700;font-size:17px;margin-bottom:16px}
 #sa-site-footer .sa-note-reply{text-align:center;margin:12px auto 0}
+
+/* Pass 3: phone header grows with the bakery name; Menu always stays on screen. */
+@media (max-width: 899px) {
+  .sa-nav { height: auto; min-height: 60px; }
+  .sa-nav-inner { min-height: 60px; padding-top: 6px; padding-bottom: 6px; gap: 8px; }
+  .sa-body .sa-nav-brand { flex: 1 1 0; min-width: 0; grid-template-columns: auto minmax(0, 1fr); }
+  .sa-body .sa-brand { min-width: 0; }
+  .sa-body .sa-nav-brand .sa-brand-name, .sa-body .sa-brand-kicker { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; min-width: 0; }
+  .sa-nav-actions { flex: none; }
+}
+@media (max-width: 430px) { .sa-theme-trigger-label { display: none; } }

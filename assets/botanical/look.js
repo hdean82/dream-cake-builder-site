@@ -357,6 +357,13 @@
     var t = $('[data-showing]'); if (t) t.textContent = state.cat ? 'Showing ' + catName(state.cat) : '';
     if ($('.bg-showing .bg-link')) $('.bg-showing .bg-link').hidden = !state.cat;
   }
+  function fitTop() { var t = $('.bg-top'); if (!t || !window.ResizeObserver) return; var word = t.querySelector('.bg-word');
+    new ResizeObserver(function () { requestAnimationFrame(function () {
+      /* A name on three or more lines takes the whole right side; the bottom bar still has Review Request. */
+      t.classList.remove('bg-tight');
+      if (word.scrollWidth > word.clientWidth + 1 || word.offsetHeight > parseFloat(getComputedStyle(word).fontSize) * 2.6) t.classList.add('bg-tight');
+      document.documentElement.style.setProperty('--bg-top-h', (t.offsetHeight || 56) + 'px');
+    }); }).observe(t); }
   function chrome() {
     var routes = suite ? VIEWS.map(function (v) { return go_(v[0], v[1], 'bg-tab'); }).join('') :
       [['bg-top', 'Overview', true], ['bg-portfolio', 'Portfolio', looks.length], ['bg-flavors', 'Tasting', $('#bg-flavors')], ['bg-story', 'About', about.length]].filter(function (r) { return r[2]; }).map(function (r) { return '<a class="bg-tab" href="#' + r[0] + '">' + r[1] + '</a>'; }).join('') + (D.accepting ? '<button type="button" class="bg-tab" data-open>Request</button>' : '');
@@ -364,7 +371,7 @@
     document.body.insertAdjacentHTML('afterbegin', (D.ann ? '<p class="bg-ann bg-ann-m">' + esc(D.ann) + '</p>' : '') +
       '<div class="bg-top"><button type="button" class="bg-menu-btn" data-menu aria-expanded="false" aria-controls="bg-nav"><i aria-hidden="true"></i>Menu</button><a class="bg-word" href="#bg-top">' + esc(name) + '</a>' + (D.accepting ? '<button type="button" class="bg-count" data-review data-count>Request (0)</button>' : '<span></span>') + '</div>');
     document.body.insertAdjacentHTML('beforeend',
-      (D.accepting ? '<div class="bg-booking-bar"><p data-summary>Pick a Cake</p><button type="button" class="bg-btn bg-solid" data-review>Review</button></div>' : '') +
+      (D.accepting ? '<div class="bg-booking-bar"><p data-summary>Pick a Cake</p><button type="button" class="bg-btn bg-solid" data-review>Review Request</button></div>' : '') +
       (D.accepting ? '<div class="bg-review" role="dialog" aria-modal="true" aria-labelledby="bg-review-t" hidden><div class="bg-drawer-top"><h2 id="bg-review-t">Your Booking</h2><button type="button" class="bg-select" data-shut>Close</button></div><dl data-sheet-rows></dl><button type="button" class="bg-btn bg-solid" data-continue>Continue to Request</button></div>' : '') +
       '<div class="bg-veil" hidden></div><div class="bg-toast" role="status"></div>' +
       '<aside id="bg-nav" class="bg-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="bg-drawer-top"><p>' + esc(name) + '</p><button type="button" class="bg-select" data-shut>Close</button></div><nav aria-label="' + (suite ? 'Pages' : 'Sections') + '">' + routes + '</nav>' + (D.accepting ? availability() : '') + kinds + '</aside>');
@@ -425,12 +432,12 @@
   addEventListener('message', function (e) { var f = $('#bg-form'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'dcb-form-height' && e.data.h > 0) f.style.height = e.data.h + 'px'; });
   if (suite) {
     var start = fromUrl();
-    document.body.innerHTML = pages(); chrome();
+    document.body.innerHTML = pages(); chrome(); fitTop();
     show(start); paint();
     addEventListener('popstate', function () { var k = fromUrl(); paint(); show(k); scrollTo(0, 0); });
   } else {
     recall();
-    document.body.innerHTML = tasting ? tastingRoom() : conservatory(); chrome();
+    document.body.innerHTML = tasting ? tastingRoom() : conservatory(); chrome(); fitTop();
     paint();
     document.title = name + ' · Custom Cakes';
   }

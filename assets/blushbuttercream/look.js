@@ -119,8 +119,8 @@
   var navLinks = links.map(function (l) { return go(l[0], l[1], 'bb-link'); }).join('');
   var header = '<p class="bb-ann">' + esc(D.ann || 'Custom Cakes, Made to Order') + '</p>' +
     '<header class="bb-top">' + go('home', seal + '<span>' + esc(name) + '</span>', 'bb-brand') + '<nav class="bb-nav" aria-label="Sections">' + navLinks + '</nav>' +
-    '<button type="button" class="bb-burger" aria-expanded="false" aria-controls="bb-drawer" aria-label="Menu"><i></i><i></i><i></i></button></header>';
-  var drawer = '<div class="bb-shade" hidden></div><div class="bb-drawer" id="bb-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><button type="button" class="bb-x" aria-label="Close Menu">×</button><nav>' + navLinks + '</nav></div>';
+    '<button type="button" class="bb-burger" aria-expanded="false" aria-controls="bb-drawer" ><span class="bb-bars" aria-hidden="true"><i></i><i></i><i></i></span><b class="bb-burger-word">Menu</b></button></header>';
+  var drawer = '<div class="bb-shade" hidden></div><div class="bb-drawer" id="bb-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><button type="button" class="bb-x" aria-label="Close Menu"><span aria-hidden="true">×</span> Close</button><nav>' + navLinks + '</nav></div>';
 
   /* Tasting notes describe the flavor itself. A flavor with no matching word shows no note. */
   var NOTES = [[/red velvet/i, 'Mild cocoa with a soft, velvety crumb.'], [/vanilla/i, 'Warm, mellow vanilla that goes with almost anything.'], [/strawberr/i, 'Bright, fruity and sweet, like early summer.'], [/lemon/i, 'Zesty and fresh, with a little tang.'], [/chocolate|cocoa/i, 'Deep cocoa for the chocolate lovers at the table.'], [/carrot/i, 'Gently spiced and cozy.'], [/funfetti|confetti|sprinkle/i, 'Classic birthday sweetness with a pop of color.'], [/almond/i, 'Nutty and fragrant.'], [/coconut/i, 'Soft, tropical sweetness.'], [/marble/i, 'Vanilla and chocolate swirled together.']];
@@ -136,10 +136,10 @@
   var vibes = VIBES.map(function (v, i) { return { name: v[0], style: v[1], cake: match(cakes, v[2], i), filling: match(fills, v[3], i), img: v[4] }; });
 
   var spark = '<svg class="bb-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/></svg>';
-  var heroBit = '<section class="bb-hero' + (hero ? '' : ' bb-nophoto') + '" id="bb-home">' + (hero ? photo(hero, false, 'bb-hero-pic') : '') + '<div class="bb-hero-block">' + spark + spark + spark + spark + spark +
+  var heroBit = '<section class="bb-hero' + (hero ? '' : ' bb-nophoto') + '" id="bb-home">' + (hero ? photo(hero, false, 'bb-hero-pic') + (accepting ? '<div class="bb-quick">' + btn('request', 'Request a Cake', 'bb-solid bb-pill') + '</div>' : '') : '') + '<div class="bb-hero-block">' + spark + spark + spark + spark + spark +
     '<p class="bb-eyebrow">' + esc(D.baker ? 'Baked by ' + String(D.baker).split(' ')[0] : 'Made to order') + '</p><h1 tabindex="-1">' + esc(D.tagline || 'Cakes made for your sweetest days.') + '</h1>' +
     (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + note('start') + (D.area ? '<p class="bb-area">' + esc(D.area) + '</p>' : '') +
-    (accepting ? btn('request', 'Start Your Request', 'bb-solid bb-pill') : has.portfolio ? btn('portfolio', 'See Our Cakes', 'bb-solid bb-pill') : '') + '</div></section>';
+    (accepting ? btn('request', 'Request a Cake', 'bb-solid bb-pill') : has.portfolio ? btn('portfolio', 'See Our Cakes', 'bb-solid bb-pill') : '') + '</div></section>';
 
   var words = ['Custom Cakes', 'Made to Order', 'Birthdays', 'Weddings', 'Celebrations'];
   var run = words.map(function (w) { return '<span>' + w + '</span><span aria-hidden="true">✿</span>'; }).join('');
@@ -202,7 +202,7 @@
   var burger = $('.bb-burger'), panel = $('.bb-drawer'), shade = $('.bb-shade'), menuHeld = [];
   function menu(open, refocus) {
     if (open === !panel.hidden) return;
-    panel.hidden = shade.hidden = !open; burger.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('bb-locked', open);
+    panel.hidden = shade.hidden = !open; burger.setAttribute('aria-expanded', String(open)); burger.querySelector('.bb-burger-word').textContent = open ? 'Close' : 'Menu'; document.documentElement.classList.toggle('bb-locked', open);
     if (open) { menuHeld = Array.prototype.filter.call(document.body.children, function (e) { return e !== panel && e !== shade && !e.inert; }); menuHeld.forEach(function (e) { e.inert = true; }); $('.bb-x').focus(); }
     else { menuHeld.forEach(function (e) { e.inert = false; }); menuHeld = []; if (refocus) burger.focus(); }
   }
@@ -343,7 +343,7 @@
   function open(cardEl) {
     at = all('.bb-card').indexOf(cardEl); back = cardEl;
     box = document.createElement('div'); box.className = 'bb-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.innerHTML = '<div class="bb-box-in"><div class="bb-box-top"><p class="bb-box-count" role="status"></p><button type="button" class="bb-box-close" aria-label="Close">×</button></div>' +
+    box.innerHTML = '<div class="bb-box-in"><div class="bb-box-top"><p class="bb-box-count" role="status"></p><button type="button" class="bb-box-close"><span aria-hidden="true">×</span> Close</button></div>' +
       '<div class="bb-box-stage"><img class="bb-box-img" alt=""></div><p class="bb-box-sample">Sample Photo</p><h2 class="bb-box-title"></h2><p class="bb-box-cat"></p>' +
       (accepting ? '<button type="button" class="bb-box-use">' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '') +
       (shown.length > 1 ? '<div class="bb-box-turn"><button type="button" data-bb-turn="-1">← Previous</button><button type="button" data-bb-turn="1">Next →</button></div>' : '') + '</div>';

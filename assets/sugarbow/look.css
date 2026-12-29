@@ -183,3 +183,16 @@ html.sb-look.sb-look #rf .linkish{min-height:44px!important;min-width:44px}
 .sb-body .sb-hero-words .sb-note-start{margin:10px 0;text-align:inherit}
 .sb-body .sb-note-rush a{display:block;color:inherit;padding:4px 0}
 .sb-body .sb-foot .sb-note{color:#FFF8F2}
+
+/* Pass 3: phone menu button. */
+.sb-menubtn,.sb-menu-panel{display:none}
+@media (max-width:699px){
+.sb-body .sb-head{position:relative;justify-content:space-between;gap:10px;flex-direction:row;flex-wrap:wrap}
+.sb-head .sb-brand{flex:1 1 0;min-width:0}
+.sb-head .sb-brand-name{overflow-wrap:anywhere}
+.sb-head-pages .sb-nav{order:3;flex:1 0 100%}
+.sb-body .sb-menubtn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:46px;padding:0 18px;border:1px solid #D9B8C1;border-radius:999px;background:#fff;color:#2A1E22;font-size:16px;font-weight:700}
+.sb-menu-panel:not([hidden]){display:flex;flex-direction:column;position:absolute;z-index:20;top:100%;right:12px;width:min(260px,calc(100vw - 24px));padding:6px 16px 10px;background:#FFF8F2;border:1px solid #D9B8C1;border-radius:14px;box-shadow:0 12px 30px rgba(42,30,34,.18)}
+.sb-body .sb-menu-panel .sb-menulink{display:flex;align-items:center;min-height:48px;padding:0;border:0;border-bottom:1px solid #EFDCDF;background:none;color:#2A1E22;font-size:17px;font-weight:700;text-align:left;text-decoration:none}
+.sb-body .sb-menu-panel .sb-menulink:last-child{border-bottom:0}
+}
