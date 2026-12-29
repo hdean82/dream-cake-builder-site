@@ -133,7 +133,7 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
   <label class="check"><input type="checkbox" id="agree"><span>I agree to ${esc(name)}’s <a href="${siteUrl}#policies" target="_blank" rel="noopener">policies</a>, including the cancellation and refund policy.</span></label>
   <p class="err" id="err" role="alert" hidden></p>
   ${REQ?'<div id="cfReq"></div>':''}<button type="button" class="btn" id="go">${REQ?'Send My Order Request':'Continue to Secure Payment'}</button>
-  <p class="foot">${REQ?`No payment now. ${esc(name)} will confirm your order and send you an invoice.`:`Card payment is handled by Stripe and goes straight to ${esc(name)}.`}</p></div>`;
+  <p class="foot">${REQ?`No payment now. ${esc(name)} will confirm your order and send you an invoice.`:`Card payment is handled by Stripe and goes straight to ${esc(String(name).replace(/\.+$/,''))}.`}</p></div>`;
  const im=(M.img||[])[0];if(im)fetch(`${SB}/storage/v1/object/sign/shop-files`,{method:'POST',headers:H,body:JSON.stringify({expiresIn:3600,paths:[im]})}).then(r=>r.ok?r.json():[]).then(a=>{const u=a[0]&&a[0].signedURL;if(u)$('pic').innerHTML=`<img src="${esc(SB+'/storage/v1'+u)}" alt="">`}).catch(()=>{});
  function drawBasket(){const box=$('basket');if(!box)return;const have=new Set([menuId,...more.map(l=>String(l.menu))]),rest=orderable.filter(m=>!have.has(String(m.id)));
   box.hidden=!rest.length&&!more.length;

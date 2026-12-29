@@ -676,3 +676,5 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
  #ov body:has(#main :is(.back:not(.pback),.ovback,.prefs.psub .pback)) #appbar .abmascot{display:block!important}
 }
 @media (max-width:374px){#ov#ov body #appbar:has(#abMsg:not([hidden])) .abbrand{display:none!important}#ov#ov #appbar:has(#abMsg:not([hidden])) #abMsg{margin-left:auto!important}}
+/* Smallest phones: the month name never breaks in the middle. */
+@media (max-width:359px){#ov#ov main .calhead{flex-wrap:wrap!important}#ov#ov main .calhead h1{flex:1 0 100%}}

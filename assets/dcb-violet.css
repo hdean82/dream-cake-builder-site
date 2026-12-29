@@ -312,3 +312,4 @@ html.vio .pph-greet{border:1px solid var(--line)!important;border-radius:10px!im
 html.vio .gimg{background:#fff;border-radius:8px}html.vio .gimg .box{border:2px solid var(--vi,#6d4bb5);border-radius:8px;box-shadow:none}
 html.vio .gimg .box .pin,html.vio .gimg .box .pin.in,html.vio .gimg .box .pin.tin{left:auto;right:-9px;top:-11px;width:22px;height:22px;padding:0;border-radius:50%;background:#6d4bb5;color:#fff;font:600 14px/22px 'Source Sans 3',system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
 html.vio .gimg .box .pin.tin{top:2px}html.vio .pnw{white-space:nowrap}
+.hgh{flex-wrap:wrap;column-gap:12px;row-gap:4px}
