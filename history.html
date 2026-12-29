@@ -94,7 +94,7 @@ async function boot(){if(!await tok()){app.innerHTML=`<div class="gate"><h1>Hist
  let adm=false;try{adm=await req('/rest/v1/rpc/is_site_admin',{method:'POST',body:'{}'})===true}catch{}
  if(!adm){app.innerHTML=`<div class="gate"><h1>History Log</h1><p>This page is only for the Dream Cake Builder owner account.</p></div>`;return}
  if(!SITES.some(s=>s[0]===SITE))SITE='dcb';
- app.innerHTML=`<div class="qh"><div><h1>History Log</h1><p>Everything we found and fixed, in plain words. Newest first.</p></div><a class="btn" href="/queue.html">📋 Work Queue</a></div>
+ app.innerHTML=`<div class="qh"><div><h1>History Log</h1><p>Everything we found and fixed, in plain words. Newest first.</p></div><span><a class="btn" href="/phone.html">📞 Phone Calls</a> <a class="btn" href="/queue.html">📋 Work Queue</a></span></div>
  <div class="bar"><span class="lbl">Business</span><div class="seg" id="sites"></div></div>
  <div class="qs"><span class="lbl">🔍 Search</span><input type="search" id="q" placeholder="Type a word, like gallery or email" aria-label="Search the History Log"></div>
  <div id="list"></div><div class="foot2"><span class="note" id="count"></span><span id="more"></span></div>`;
