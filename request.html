@@ -25,6 +25,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dcb-theme.css?v=tab6">
+<!-- Opened from the Boutique design preview (assets/boutique/request.css). -->
+<script>(function(){if(new URLSearchParams(location.search).get('look')!=='boutique')return;document.documentElement.classList.add('bq-look');document.write('<meta name="color-scheme" content="only light"><link rel="stylesheet" href="assets/boutique/request.css?v=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap">')})()</script>
 <!-- Opened from a Confetti Pop website: the form wears that look (assets/confetti/request.css). -->
 <script>(function(){var q=new URLSearchParams(location.search);if(q.get('look')!=='confetti')return;var R=document.documentElement,p=q.get('pal');R.classList.add('cp-look');R.setAttribute('data-p',p==='berry'||p==='citrus'?p:'cherry');document.write('<meta name="color-scheme" content="only light"><link rel="stylesheet" href="assets/confetti/request.css?v=3"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap">')})()</script>
 <!-- Opened from a Botanical Garden website (assets/botanical/request.css). -->
@@ -452,8 +454,8 @@ let LINKS='';
 // LINKG: the same for &guests= (How Much Cake on the website).
 let LINKG='';let guests=/^\d{1,4}$/.test(params.get('guests')||'')&&+params.get('guests')>0?String(+params.get('guests')):'';
 // &occasion=birthday|wedding|because (from a website's occasion buttons): picks that Occasion only when the bakery's own list has it.
-let LINKO='';const OCCQ={birthday:/birthday/i,wedding:/^wedding/i,because:/just.?because/i}[params.get('occasion')]||null;
-function linkOccasion(){const el=$('f-event'),k=params.get('occasion');if(!OCCQ||!el||LINKO===k)return;const o=[...el.options].find(o=>o.value&&OCCQ.test(o.text.trim()));if(!o)return;el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));LINKO=k;draftSave()}
+let LINKO='';
+function linkOccasion(){const el=$('f-event'),k=params.get('occasion'),OCCQ={birthday:/birthday/i,wedding:/^wedding/i,because:/just.?because/i}[k];if(!OCCQ||!el||LINKO===k)return;const o=[...el.options].find(o=>o.value&&OCCQ.test(o.text.trim()));if(!o)return;el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));LINKO=k;draftSave()}
 function linkGuests(){const el=$('f-serv');if(!guests||!el)return;
  /* Nocturne: a new tap on a size button replaces a number saved from earlier. */
  const nbt=document.documentElement.classList.contains('nb-look')||document.documentElement.classList.contains('bb-look')?params.get('gt'):'';if(nbt){let seen='';try{seen=localStorage.getItem('dcb-nb-size-tap')||''}catch{}if(seen!==nbt){try{localStorage.setItem('dcb-nb-size-tap',nbt)}catch{}el.value=guests;LINKG=guests;servHelp();draftSave();return}}
@@ -487,12 +489,13 @@ function draftInit(){const f=$('rf');if(!f||PREVIEW||OPTIN)return;txKeep();let d
 // The bakery's own website calls this when another size, day or flavor is tapped above the form:
 // only that choice changes, and everything typed (and every photo) stays put.
 window.dcbPicks=u=>{if(!$('rf')||!info||busy)return false;const x=new URL(u,location.href),q=x.searchParams;if((q.get('shop')||'')!==(params.get('shop')||''))return false;
- const was={g:guests,t:SLTX,gt:params.get('gt')};['guests','slice','date','gt'].forEach(k=>{if(q.has(k))params.set(k,q.get(k))});
+ const was={g:guests,t:SLTX,gt:params.get('gt')};['guests','slice','date','gt','occasion'].forEach(k=>{if(q.has(k))params.set(k,q.get(k))});
  guests=/^\d{1,4}$/.test(q.get('guests')||'')&&+q.get('guests')>0?String(+q.get('guests')):'';
  slice=[...(q.get('slice')||'').replace(/\s+/g,' ').trim()].slice(0,400).join('').trim();const al=[...(new URLSearchParams(x.hash.slice(1)).get('allergy')||'').replace(/\s+/g,' ').trim()].slice(0,320).join('')||ALG;
  SLTX=sliceText(slice,al);SLOPEN=openWords(SLTX);if(SLTX!==was.t){const t=$('f-details');if(!SLTX&&LINKS&&t){t.value=t.value.replace(ASK?openWords(LINKS):LINKS,'').replace(/^\s+/,'');LINKS=''}else if(SLTX){linkSlice();linkPicks();if(ASK)askSet(ASK)}}
  const s=$('f-serv');if(s&&guests&&(guests!==was.g||params.get('gt')!==was.gt)){s.value=guests;LINKG=guests;servHelp()}
  const d=$('f-date');if(d&&q.has('date'))linkDate(d);
+ linkOccasion();
  draftSave();if(STEP===4)stepShow(4,true);sizeUp();return true};
 // What they picked on the website also fills the form's own tier, flavor and filling boxes, so nothing is picked twice.
 // Only an empty box is filled, and only when exactly one choice matches.
@@ -903,7 +906,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   // Design previews (Test Client with &stock=1 only): the form wears the sample bakery's name and words too.
   const STG=/(^|&)stock=1(&|$)/.test(location.search.slice(1))&&slug==='dcb-test-client'&&(/\b(sa-look|cp-look|wp-look|bg-look|nb-look|sb-look|bb-look)\b/.test(document.documentElement.className)||params.get('look')==='boutique');
   if(info&&STG){const look=params.get('look')==='boutique'?'boutique':document.documentElement.classList.contains('sa-look')?'atelier':document.documentElement.classList.contains('wp-look')?'pantry':document.documentElement.classList.contains('bg-look')?'botanical':document.documentElement.classList.contains('nb-look')?'nocturne':document.documentElement.classList.contains('sb-look')?'sugarbow':document.documentElement.classList.contains('bb-look')?'blushbuttercream':'confetti';
-    await new Promise(ok=>{const s=document.createElement('script');s.src='/assets/personas.js?v=8';s.onload=ok;s.onerror=ok;document.head.append(s)});
+    await new Promise(ok=>{const s=document.createElement('script');s.src='/assets/personas.js?v=9';s.onload=ok;s.onerror=ok;document.head.append(s)});
     const P=look==='boutique'?{name:'Honey & Lace Cakes',reviews:[{name:'Elena R.',cake:'Birthday',body:'So pretty we took photos before anyone cut it, and every slice was gone by the end.'},{name:'Marcus W.',cake:'Anniversary',body:'It looked just like we hoped and tasted even better.'}]}:look==='sugarbow'?{name:'Sugarbow Bakery',reviews:[{name:'Dana R.',cake:'First Birthday',body:'The bow was so pretty nobody wanted to cut it. Then we did, and there were no leftovers.'},{name:'Keisha and Tom',cake:'Small Wedding',body:'Margot listened to every detail. It matched our flowers and tasted even better.'}]}:look==='nocturne'?{name:'Nocturne Bakehouse',reviews:[{name:'Helena M.',cake:'Black-Tie Wedding',body:'It looked like part of the room. Guests photographed it before they found their seats.'},{name:'Andre and Joy',cake:'25th Anniversary',body:'The dark chocolate and black cherry was the best thing on the table.'}]}:look==='blushbuttercream'?{name:'Blush & Buttercream',reviews:[{name:'Alana P.',cake:'First Birthday',body:'The prettiest cake at the party, and not a crumb was left.'}]}:(window.DCB_PERSONAS||{})[look];
     if(P){const o=info.form||{};info.business=P.name;info.showcase=[];info.gallery_url='https://www.dreamcakebuilder.com/site?shop=dcb-test-client&look='+look+'&stock=1#'+(look==='atelier'?'sa-gallery':look==='pantry'?'wp-shelf':look==='botanical'?'bg-portfolio':look==='nocturne'?'nb-gallery':look==='sugarbow'?'sb-cakes':look==='blushbuttercream'?'bb-portfolio':'gallery');
       info.form={v:o.v,f:o.f,steps:o.steps,servHelp:o.servHelp,minDays:7,estimate:false,tierPrices:false,header:o.header,align:'left'};
@@ -915,7 +918,7 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
       if(look==='nocturne'){const d={from:'10:00',to:'16:00'};info.form.slots={days:[null,null,null,null,d,d,d]};info.questions=(info.questions||[]).filter(q=>q.id!=='f_time'&&q.id!=='f_ptime').concat({id:'f_ptime',q:'Pickup time',type:'choice',options:[],required:false,sec:'_event'})}
       if(look==='blushbuttercream'){const d={from:'10:00',to:'16:00'};info.form.slots={days:[null,null,null,null,d,d,d]};info.questions=(info.questions||[]).filter(q=>q.id!=='f_time'&&q.id!=='f_ptime').concat({id:'f_ptime',q:'Pickup time',type:'choice',options:[],required:false,sec:'_event'})}
       if(look==='sugarbow'){const d={from:'10:00',to:'16:00'};info.form.slots={days:[null,null,null,null,d,d,d]};info.questions=(info.questions||[]).filter(q=>q.id!=='f_time'&&q.id!=='f_ptime').concat({id:'f_ptime',q:'Pickup time',type:'choice',options:[],required:false,sec:'_event'})}
-      STAGED=P}}
+      STAGED=P;if(look==='boutique'&&!document.getElementById('bqHome')){const h=document.createElement('a');h.id='bqHome';h.href='/site?shop=dcb-test-client&look=boutique&stock=1';h.textContent='\u2190 Back to '+P.name;document.body.prepend(h)}}}
   if(info&&OPTIN){info.texts=true;info.accepting=true}if(info&&info.texts)info.questions=(info.questions||[]).filter(q=>q.id!=='f_textok');
   if(!info)return closed('Order form not found','Check the link you were given, or contact the cake artist directly.');
   // Dec 22 (card e09f2972): 30 days after the artist's trial or plan ends, the server closes the form (closed true) and refuses sends.

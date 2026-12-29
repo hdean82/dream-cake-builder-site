@@ -766,3 +766,12 @@ footer .cp-note-reply{text-align:center;margin:12px auto 0;padding:0 16px}
 @media (max-width:340px){body.cp-body header a:has(.cp-font-display){min-width:0;flex:1 1 0}body.cp-body header .cp-font-display+span{white-space:normal!important;font-size:11px!important;letter-spacing:0!important;line-height:1.25!important}body.cp-body header #mobileMenuToggle{flex:none}}
 /* The baker's starting line sits centered under the words above it. */
 body.cp-body #top .cp-note-start{margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+
+/* Pass 2 (Dec 29): soft rounded pastel links and menus, no preview badge, one "Your Cake So Far". */
+body.cp-body [title^="Preview Only"],body.cp-body .cp-ticket{display:none!important}
+body.cp-body .cp-hero-btns .cp-btn-ribbon-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:220px;padding:8px 22px;border:2px solid var(--cp-tint);border-radius:999px;background:var(--cp-surface);color:var(--cp-ink);text-decoration:none!important;box-shadow:0 8px 18px -14px rgba(0,0,0,.35);clip-path:none}
+body.cp-body .cp-hero-btns .cp-btn-ribbon-secondary:before,body.cp-body .cp-hero-btns .cp-btn-ribbon-secondary:after{content:none}
+body.cp-body .cp-hero-btns .cp-btn-ribbon-secondary:hover{border-color:var(--cp-primary)}
+body.cp-body .cp-pick,body.cp-body .cp-wide{border:2px solid var(--cp-tint)!important;border-radius:999px!important;background-color:var(--cp-surface);box-shadow:0 8px 18px -14px rgba(0,0,0,.35);text-decoration:none}
+body.cp-body .cp-pick:focus-visible,body.cp-body .cp-wide:hover,body.cp-body .cp-wide:focus-visible{border-color:var(--cp-primary)!important}
+body.cp-body img#cp-face{object-position:50% 12%}

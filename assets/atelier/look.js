@@ -269,6 +269,14 @@ function byId(id) { return document.getElementById(id); }
     state.idea = e.detail.title || 'a cake in your gallery'; renderUI();
     $('#sa-idea').scrollIntoView({ block: 'center' });
   });
+  /* Pass 2: the chosen flavors sit on the preview card, and on phones the preview is a pop-up with its own close button. */
+  (function () {
+    var card = $('#sa-preview-card'); if (!card) return;
+    card.insertAdjacentHTML('beforeend', '<p class="sa-card-flavors" id="sa-card-flavors" aria-live="polite"></p>');
+    card.insertAdjacentHTML('afterbegin', '<button type="button" class="sa-pop-close" id="sa-pop-close">Close</button>');
+    var st = $('#sa-story-section'), root = $('#sa-root'); if (st && root) root.after(st);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.open) { state.open = false; renderUI(); } });
+  })();
   function renderUI() {
     showIdea();
     var t = TIERS[state.tiers], build = t.label + ' · ' + t.dimsText, sv = serves(state.tiers), fl = picks();
@@ -289,6 +297,8 @@ function byId(id) { return document.getElementById(id); }
     $('#sa-live-allergy-pill').hidden = !note; $('#sa-live-allergy-pill').textContent = 'Allergy Note Added';
     $('#sa-allergy-toggle').setAttribute('aria-checked', String(state.allergyOn));
     $('#sa-allergy-panel').hidden = !state.allergyOn;
+    var cf = $('#sa-card-flavors'); if (cf) cf.textContent = fl.length ? fl.join(' · ') : 'Your flavors show here as you pick them.';
+    document.documentElement.classList.toggle('sa-pop', !!state.open);
     $('#sa-root').setAttribute('data-sa-expanded', String(state.open));
     $('#sa-mobile-toggle-btn').textContent = state.open ? 'Hide' : 'Preview';
     renderCakeSVG(el.cakeSvg, 'sa-main', true, state.tiers, state.finish);
@@ -416,6 +426,7 @@ function byId(id) { return document.getElementById(id); }
     if ((x = c('[data-fl]'))) { var g = x.getAttribute('data-fl'), v = x.getAttribute('data-v'); state.flavors[g] = state.flavors[g] === v ? '' : v; renderUI(); }
     if (c('#sa-allergy-toggle')) { state.allergyOn = !state.allergyOn; renderUI(); if (state.allergyOn) $('#sa-allergy-note').focus(); }
     if (c('#sa-mobile-toggle-btn') || c('#sa-mobile-thumb-btn')) { state.open = !state.open; renderUI(); }
+    else if (state.open && (c('#sa-pop-close') || e.target.id === 'sa-preview-pane' || e.target.classList.contains('sa-stage-wrap'))) { state.open = false; renderUI(); }
     if ((x = c('.sa-faq-btn'))) { var on = x.getAttribute('aria-expanded') === 'true'; x.setAttribute('aria-expanded', String(!on)); document.getElementById(x.getAttribute('aria-controls')).hidden = on; }
   });
   el.themeColorInput.addEventListener('input', function () { applyTheme(el.themeColorInput.value, 'custom', false); });

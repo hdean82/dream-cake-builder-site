@@ -20,13 +20,14 @@
         ['Do You Deliver?', 'Yes, within the area. Delivery is quoted separately once we know the venue.'],
         ['What About Allergies?', 'Note every allergy on your request, including for guests, so we can talk it through before you book.'],
         ['How Is My Date Held?', 'Your date is yours once you accept the quote and pay any deposit.']],
-      titles: ['Pressed Violet Tiers', 'Ivory Garden Cake', 'Linen and Fig', 'The Long Table', 'Spring Vows', 'Quiet Anniversary']
+      titles: ['The Long Table', 'Blush Rose Garden', 'Chocolate Pearl Drip', 'Ivory Garden Cake', 'Pressed Violet Tiers', 'Linen and Roses']
     },
     confetti: {
       name: 'Sprinkle & Co.', baker: 'Maya Lin', ini: 'S&C', kicker: 'Party Cake Studio',
       tagline: 'Big Happy Cakes for Loud Little Moments',
       intro: 'Sprinkle & Co. makes bright, joyful cakes for birthdays, graduations and every excuse to celebrate. Pick your size, your flavors and your date.',
       about: 'Hi, I’m Maya. I started Sprinkle & Co. after my nephew asked for a cake “with all the colors,” and I have been saying yes ever since.\n\nIf it can be piped, dripped or showered in sprinkles, I am in.',
+      serv: [{ n: '4"', s: 8 }, { n: '6"', s: 12 }, { n: '8"', s: 24 }],
       ann: '🎓 Graduation Season Is Filling Up. Save Your Date!',
       area: 'Fresh From Marigold Market', place: 'Marigold Market Kitchen', hours: 'Pickup Thursday to Saturday, 11:00 AM to 6:00 PM',
       flav: [['Cake', ['Funfetti', 'Birthday Vanilla', 'Chocolate Fudge', 'Strawberry Shortcake', 'Cookies and Cream', 'Orange Creamsicle']], ['Filling', ['Strawberry Jam', 'Cookie Crumble', 'Fudge Ripple', 'Lemon Curd', 'Marshmallow']]],
@@ -91,7 +92,7 @@
     var p = P[look]; if (!p) return D;
     var keys = ['name', 'baker', 'ini', 'kicker', 'tagline', 'intro', 'about', 'ann', 'area', 'place', 'hours', 'titles'];
     keys.forEach(function (k) { D[k] = p[k]; });
-    D.pairs = p.pairs || []; D.kicker = p.kicker; D.ini = p.ini; D.flav = p.flav.map(function (g) { return { t: g[0], u: 'tier', items: g[1], p: {} }; });
+    D.pairs = p.pairs || []; if (p.serv) D.serv = p.serv; D.kicker = p.kicker; D.ini = p.ini; D.flav = p.flav.map(function (g) { return { t: g[0], u: 'tier', items: g[1], p: {} }; });
     D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });
     D.faq = p.faq.map(function (f) { return { q: f[0], a: f[1] }; });
     D.logo = ''; D.phone = ''; D.email = ''; D.social = []; D.diet = {}; D.minDays = 0; D.full = []; D.brand = true; D.policies = ''; D.persona = true; D.accepting = true; D.delivery = true;

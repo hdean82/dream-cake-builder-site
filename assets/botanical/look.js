@@ -44,9 +44,9 @@
 
   /* ---------- Pickup days ---------- */
   var state = { look: -1, date: '', cat: '', cake: '', filling: '', faq: '', servings: 0 };
-  var SIZES = [12, 24, 36, 50, 75];
+  var SIZES = [12, 24, 36, 50, 75, 100, 125, 150];
   /* 12 stands for a small gathering of 10 to 15: one 6" or 8" cake. */
-  var sizeLabel = function (n) { return n === 12 ? '10 to 15' : n + (n === 75 ? '+' : ''); };
+  var sizeLabel = function (n) { return n === 12 ? '10 to 15' : n + (n === 150 ? '+' : ''); };
   /* Cake sizes must read the same here as on the order form: same chart, same rule and the baker's own size list.
      SVC and fits() copy SVC and szPlans in request.html; change both together. */
   var SVC={r:{p:{4:6,5:8,6:12,7:14,8:20,9:24,10:28,11:34,12:40,13:48,14:63,16:77,18:100},w:{4:8,5:10,6:12,7:16,8:24,9:32,10:38,11:42,12:56,13:64,14:78,16:100,18:127}},s:{p:{4:6,5:9,6:12,7:16,8:20,9:24,10:30,11:36,12:48,13:56,14:63,16:80,18:108},w:{4:8,5:12,6:18,7:24,8:32,9:40,10:50,11:60,12:72,13:84,14:98,16:128,18:162}}};
@@ -165,8 +165,8 @@
   /* ---------- B: The Tasting Room ---------- */
   function tastingRoom() {
     return (D.ann ? '<p class="bg-ann">' + esc(D.ann) + '</p>' : '') +
-      '<div class="bg-split"><aside class="bg-rail" id="bg-top"><button type="button" class="bg-fold" data-fold aria-expanded="true">Hide Panel</button>' + brand() + '<div class="bg-rail-story">' + intro() + '</div>' + availability() +
-      (D.accepting ? '<div class="bg-booking"><h2>Your Booking</h2><dl data-booking></dl><button type="button" class="bg-btn bg-solid" data-open>Review and Send</button></div>' : '') + '</aside>' +
+      '<div class="bg-split"><aside class="bg-rail" id="bg-top"><button type="button" class="bg-fold" data-fold aria-expanded="true">Hide Panel</button>' + brand() + '<div class="bg-rail-story">' + intro() + '</div>' + (hero ? pic(D.hero ? hero : { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' }, 'bg-banner bg-phonehero') : '') + availability() +
+      (D.accepting ? '<div class="bg-booking"><h2>Your Request</h2><dl data-booking></dl><button type="button" class="bg-btn bg-solid" data-open>Review and Send</button></div>' : '') + '</aside>' +
       '<main class="bg-room">' + (hero ? '<div class="bg-frame">' + pic(D.hero ? hero : { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' }, 'bg-banner') + '</div>' : '') +
       (looks.length ? '<section id="bg-portfolio" class="bg-menu"><h2>Tap to Start</h2><p class="bg-lede">Choose a cake from the menu and it goes into your request.</p>' + filterStrip() + sampleNote + cats.map(function (c) { return '<section id="bg-c-' + c[0] + '" class="bg-course"><h3>' + c[1] + '</h3><ul>' + looks.filter(function (l) { return l.cat === c[0]; }).map(card).join('') + '</ul></section>'; }).join('') + '</section>' : '') +
       flavors() +
@@ -203,7 +203,7 @@
   var current = '';
   function show(k, push, focus) {
     if (!has(k)) k = 'overview';
-    current = k;
+    current = k; if (k !== 'request') document.body.classList.remove('bg-direct');
     if (push) history.pushState({ bg: k }, '', viewUrl(k));
     document.body.classList.toggle('bg-reviewing', k === 'request');
     all('.bg-view').forEach(function (v) { v.hidden = v.dataset.view !== k; });
@@ -230,6 +230,7 @@
     if (state.faq) want += (want ? '. ' : '') + 'I have a question: ' + state.faq;
     if (want) u.searchParams.set('slice', want.slice(0, 400));
     if (state.date) u.searchParams.set('date', state.date);
+    if (l && l.cat === 'weddings') u.searchParams.set('occasion', 'wedding');
     return u.href;
   }
   function sizeName(n) { return (n === 12 ? '' : 'About ') + sizeLabel(n) + ' Servings'; }
@@ -252,7 +253,7 @@
   }
   function jump(k) {
     var from = $('[data-review]'), l = looks[state.look];
-    shut();
+    shut(); document.body.classList.remove('bg-direct');
     if (k === 'servings') { if (suite) show('request', true, true); else open(from); var row = all('.bg-serv').filter(function (r) { return r.offsetParent; })[0]; if (row) row.scrollIntoView({ block: 'center' }); return; }
     var page = k === 'cake' || k === 'servings' ? 'portfolio' : k === 'date' ? 'overview' : k === 'question' ? 'about' : 'tasting';
     if (suite) show(page, true, true);
@@ -372,7 +373,7 @@
       '<div class="bg-top"><button type="button" class="bg-menu-btn" data-menu aria-expanded="false" aria-controls="bg-nav"><i aria-hidden="true"></i>Menu</button><a class="bg-word" href="#bg-top">' + esc(name) + '</a>' + (D.accepting ? '<button type="button" class="bg-count" data-review data-count>Request (0)</button>' : '<span></span>') + '</div>');
     document.body.insertAdjacentHTML('beforeend',
       (D.accepting ? '<div class="bg-booking-bar"><p data-summary>Pick a Cake</p><button type="button" class="bg-btn bg-solid" data-review>Review Request</button></div>' : '') +
-      (D.accepting ? '<div class="bg-review" role="dialog" aria-modal="true" aria-labelledby="bg-review-t" hidden><div class="bg-drawer-top"><h2 id="bg-review-t">Your Booking</h2><button type="button" class="bg-select" data-shut>Close</button></div><dl data-sheet-rows></dl><button type="button" class="bg-btn bg-solid" data-continue>Continue to Request</button></div>' : '') +
+      (D.accepting ? '<div class="bg-review" role="dialog" aria-modal="true" aria-labelledby="bg-review-t" hidden><div class="bg-drawer-top"><h2 id="bg-review-t">Your Request</h2><button type="button" class="bg-select" data-shut>Close</button></div><dl data-sheet-rows></dl><button type="button" class="bg-btn bg-solid" data-continue>Continue to Request</button></div>' : '') +
       '<div class="bg-veil" hidden></div><div class="bg-toast" role="status"></div>' +
       '<aside id="bg-nav" class="bg-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="bg-drawer-top"><p>' + esc(name) + '</p><button type="button" class="bg-select" data-shut>Close</button></div><nav aria-label="' + (suite ? 'Pages' : 'Sections') + '">' + routes + '</nav>' + (D.accepting ? availability() : '') + kinds + '</aside>');
     /* iPhone Safari only reports a tap on a plain block that has its own click handler */
@@ -401,7 +402,7 @@
     if ((x = e.target.closest('[data-review]'))) { panel('.bg-review', true, x); return; }
     if ((x = e.target.closest('[data-jump]'))) { jump(x.dataset.jump); return; }
     if (e.target.closest('[data-shut],.bg-veil')) { shut(true); return; }
-    if (e.target.closest('[data-continue]')) { shut(); open(null); return; }
+    if (e.target.closest('[data-continue]')) { shut(); document.body.classList.add('bg-direct'); open(null); requestAnimationFrame(function () { var f = all('[data-form]').filter(function (b) { return b.offsetParent; })[0]; if (f) f.scrollIntoView({ block: 'start' }); }); return; }
     if (e.target.closest('.bg-drawer [data-open],.bg-drawer a')) shut();
     if ((x = e.target.closest('[data-jumpcat]'))) {
       shut(); if (suite) show('portfolio', true, true);

@@ -309,3 +309,20 @@ html.st-boutique .cals button.cd.soon{font-family:inherit;font-size:14.5px;borde
 /* Dec 29 micro-polish: enlarged text on small phones */
 @media (max-width:480px){html body .top .brand span:not(#_):not(#_){overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;font-size:min(19px,4.4vw)!important;-webkit-line-clamp:3!important}}
 @media (max-width:340px){html body .top{column-gap:6px!important;gap:6px!important}html body .top .brand span:not(#_):not(#_){font-size:11.5px!important}}
+
+/* Pass 2 (Dec 29): one card shape everywhere, even centered rows, a solid main button. */
+html.bq .bq-hero .bq-btns .btn:not(.ghost){background:var(--actx)!important;border-color:var(--actx)!important;color:#fff!important}
+html.bq .bq-grid[class],html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid,html.bq .menu{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:18px 12px;padding-bottom:0}
+html.bq .bq-grid[class]>.bq-cell,html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake,html.bq .menu>.mi{flex:0 0 calc(50% - 6px);max-width:calc(50% - 6px);min-width:0;margin:0;top:0!important}
+html.bq .menu>.mi{display:flex;flex-direction:column}
+html.bq .menu>.mi .miimg{width:100%;height:auto!important;aspect-ratio:4/5;overflow:hidden;position:relative;flex:none}
+html.bq .menu>.mi .miimg img{width:100%;height:100%!important;max-height:none;object-fit:cover}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake button{display:block;width:100%;aspect-ratio:4/5;height:auto}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake button img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake figcaption{position:static;background:none;padding:8px 2px 0;border-radius:0;color:var(--ink);text-align:center}
+html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake figcaption *{color:var(--ink)}
+@media(min-width:900px){
+ html.bq .bq-grid[class],html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid,html.bq .menu{gap:24px 18px}
+ html.bq .bq-grid[class]>.bq-cell,html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake,html.bq .menu>.mi{flex-basis:300px;max-width:300px}
+ html.bq .bq-grid[class]:is(:has(>:nth-child(4):last-child),:has(>:nth-child(8):last-child))>.bq-cell,html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid:is(:has(>:nth-child(4):last-child),:has(>:nth-child(8):last-child))>.cake{flex-basis:calc(25% - 14px);max-width:calc(25% - 14px)}
+}

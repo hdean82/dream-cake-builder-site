@@ -230,3 +230,18 @@
 
 /* Dec 29 micro-polish: enlarged text on small phones */
 @media (max-width:480px){.ed-head{gap:14px}.ed-head .ed-id{padding-right:4px}.ed-head .ed-id p{font-size:min(20px,5.2vw);overflow-wrap:normal;word-break:normal}.ed-head .ed-menu{flex:none}}
+
+/* Pass 2 (Dec 29): the whole cake shows, computers get photo and steps side by side, and nothing covers the cake names. */
+.ed-side{display:none}
+.ed-a .eda-hero{height:auto;aspect-ratio:4/3}
+.ed-c [data-v=cakes] .edc-foot{position:static}
+@media(min-width:960px){
+.ed-stage{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:32px;align-items:start;max-width:1140px;margin:0 auto;padding:18px 24px 34px}
+.ed-stage>main{max-width:none!important;width:100%;margin:0!important;padding:0!important}
+.ed-side{display:block;position:sticky;top:18px}
+.ed-side .ed-pic{aspect-ratio:4/3;border-radius:18px}
+.ed-stage [data-v=home] .edc-body>.ed-pic,.ed-stage .eda-hero{display:none}
+.ed-stage .edc-card{min-height:440px}
+.ed-stage [data-v=home] .edc-body{justify-content:center;text-align:center;font-size:19px}
+.ed-stage .edc-card:has(.ed-welcome){min-height:0}
+}

@@ -63,7 +63,7 @@ async function shopPreview(slug, kind) {
   } catch { return null; }
 }
 // Design previews (Test Client with &stock=1) get the sample bakery's link card too, so a shared preview never shows the test account.
-const STAGED = { atelier: ['Maison Vellum', 'atelier/stock/hero-cake.webp'], pantry: ['Oat & Crumb', 'pantry/stock/figs.webp'], confetti: ['Sprinkle & Co.', ''], botanical: ['Thyme & Tier', 'botanical/stock/sage.webp'], sugarbow: ['Sugarbow Bakery', 'sugarbow/stock/cherry.webp'], blushbuttercream: ['Blush & Buttercream', 'sugarbow/stock/ribbon.webp'] };
+const STAGED = { boutique: ['Honey & Lace Cakes', 'boutique/stock/hero.webp'], nocturne: ['Nocturne Bakehouse', ''], atelier: ['Maison Vellum', 'atelier/stock/hero-cake.webp'], pantry: ['Oat & Crumb', 'pantry/stock/figs.webp'], confetti: ['Sprinkle & Co.', ''], botanical: ['Thyme & Tier', 'botanical/stock/sage.webp'], sugarbow: ['Sugarbow Bakery', 'sugarbow/stock/cherry.webp'], blushbuttercream: ['Blush & Buttercream', 'sugarbow/stock/ribbon.webp'] };
 function stagedCard(slug, url) {
   const look = url.searchParams.get('look');
   if (slug !== 'dcb-test-client' || url.searchParams.get('stock') !== '1' || !Object.hasOwn(STAGED, String(look))) return null;

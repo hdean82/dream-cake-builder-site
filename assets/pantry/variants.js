@@ -1,4 +1,4 @@
-/* Warm Pantry editions: deck (C, the flagship and default), ledger (A, "Step Tiles"), and scroll (B, held: Test Client preview only).
+/* Warm Pantry editions: deck (C, the flagship and default), ledger (A, "Cake Steps"), and scroll (B, held: Test Client preview only).
    Each draws its own page from the shared data, picks and request address that look.js hands over. */
 window.WPLayout = function (A) {
   'use strict';
@@ -162,7 +162,7 @@ window.WPLayout = function (A) {
   }
 
   document.body.className = 'wp-body ed ed-' + ed;
-  document.body.innerHTML = (D.ann && ed !== 'c' ? '<p class="ed-ann">' + esc(D.ann) + '</p>' : '') + header() + '<main>' + { a: pageA, b: pageB, c: pageC }[ed]() + '</main>' + sizeGuide + footer();
+  document.body.innerHTML = (D.ann && ed !== 'c' ? '<p class="ed-ann">' + esc(D.ann) + '</p>' : '') + header() + (A.hero && ed !== 'b' ? '<div class="ed-stage"><aside class="ed-side">' + img(A.hero) + '</aside><main>' + { a: pageA, c: pageC }[ed]() + '</main></div>' : '<main>' + { a: pageA, b: pageB, c: pageC }[ed]() + '</main>') + sizeGuide + footer();
 
   function paint() {
     all('[data-mine]').forEach(function (e) { e.innerHTML = chosenList(); });

@@ -421,3 +421,10 @@ html.bg-locked{overflow:hidden}
 .bg-body .bg-menu .bg-strip{top:var(--bg-top-h,56px)}
 }
 @media(max-width:899px){.bg-body .bg-top.bg-tight{grid-template-columns:auto minmax(0,1fr)}.bg-body .bg-top.bg-tight .bg-count{display:none}}
+
+/* Pass 2 (Dec 29): the cake comes before the pickup days on phones; eight serving sizes; Continue goes straight to the form. */
+.bg-phonehero{display:none}
+@media(max-width:899px){.bg-tasting .bg-rail .bg-phonehero{display:block;margin:0 16px 4px}.bg-tasting .bg-room>.bg-frame{display:none}}
+.bg-body .bg-sizes.bg-serv{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bg-direct .bg-request .bg-picks,.bg-direct .bg-request .bg-askserv,.bg-direct .bg-request .bg-change,.bg-direct .bg-view[data-view="request"] .bg-avail{display:none}
+.bg-direct [data-form]{scroll-margin-top:80px}

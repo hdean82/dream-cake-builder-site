@@ -1,0 +1,10 @@
+/* Boutique's blush and gold for the order form (opened from a Boutique preview). Every rule starts with html.bq-look. */
+html.bq-look.bq-look{--serif:'Cormorant Garamond',Georgia,serif!important;--sans:'Jost',system-ui,sans-serif!important;--i:#36232f!important;--ink:#36232f!important;--m:#6d5a66!important;--muted:#6d5a66!important;--l:#eadcd6!important;--line:#eadcd6!important;--sf:#f7ecea!important;--rose:#7a5c22!important;--rose-ink:#36232f!important;--rose-soft:#f7ecea!important;--lk-accent:#7a5c22!important;--lk-on:#fff!important;--lk-ink:#36232f!important;--lk-bg:#fffaf9!important;--lk-font:var(--sans)!important;--lk-hfont:var(--serif)!important;--acct:#7a5c22!important;--mu:#6d5a66!important;--brand:#7a5c22!important;--accent:#7a5c22!important}
+html.bq-look.bq-look body{background:#fffaf9!important;color:#36232f;font-family:var(--sans)!important}
+html.bq-look.bq-look body::before,html.bq-look.bq-look body::after{display:none!important}
+html.bq-look.bq-look .req-card{background:#fffaf9!important;background-image:none!important;font-family:var(--sans)!important;color:#36232f}
+html.bq-look.bq-look .req-card :is(h1,h2,h3,.sh){font-family:var(--serif)!important;color:#36232f!important;background:none}
+html.bq-look.bq-look .req-card :is(input,select,textarea,button,label,p){font-family:var(--sans)!important}
+html.bq-look.bq-look .req-card :is(input,select,textarea):focus{outline:2px solid #b08d45!important;outline-offset:1px}
+html.bq-look.bq-look .req-card .btn.primary{background:#7a5c22!important;border-color:#7a5c22!important;color:#fff!important;box-shadow:none!important}
+html.bq-look.bq-look #bqHome{display:flex;justify-content:center;align-items:center;min-height:48px;padding:6px 16px;background:#f7ecea;border-bottom:1px solid #eadcd6;font:600 16px/1.3 var(--sans);color:#6b4f1b;text-decoration:none;width:100%;box-sizing:border-box}

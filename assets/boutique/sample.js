@@ -10,7 +10,7 @@
       intro: 'Welcome to Honey & Lace Cakes, a sample bakery. Tiered cakes, cupcakes and sweets, each made to suit your celebration.',
       about: 'Hi, I’m the baker behind Honey & Lace Cakes.\n\nI love a tender crumb, a bright filling and a finish that looks as sweet as it tastes. Every order is made with care, and I’m happy to help you choose.',
       ann: { t: 'Now Booking Spring Celebrations', go: 'order' },
-      heroImg: pic('hero'), aboutImg: pic('honey'), social: {}, pages: [], shots: [], pre: null, area: '', town: '',
+      heroImg: pic('hero'), aboutImg: pic('baker'), social: {}, pages: [], shots: [], pre: null, area: '', town: '',
       faq: [
         { g: 'Ordering', q: 'How Far Ahead Should I Order?', a: 'Please ask at least 7 days ahead. Busy weekends go first.' },
         { g: 'Ordering', q: 'How Do I Place an Order?', a: 'Send your date, your guest count and anything that inspires you. You will get a quote back.' },
@@ -30,7 +30,7 @@
     return {
       S: Object.assign({}, S, { business: 'Honey & Lace Cakes', site: C }),
       F: Object.assign({}, F, { business: 'Honey & Lace Cakes', form: form }),
-      PF: { items: [shot('cake-01', 'Blush Garden Tiers', 'Weddings'), shot('cake-02', 'Ivory Celebration', 'Birthdays'), shot('cake-03', 'Soft Spring Cake', 'Celebrations'), shot('cake-04', 'Pearl Finish', 'Weddings'), shot('cupcakes', 'Party Cupcakes', 'Little Treats')] },
+      PF: { items: [shot('cake-02', 'Blush Garden Tiers', 'Weddings'), shot('cake-01', 'Ivory Celebration', 'Weddings'), shot('cake-04', 'Soft Spring Cake', 'Celebrations'), shot('cake-03', 'Chocolate Pearl Drip', 'Birthdays'), shot('honey', 'Honey Chamomile Cake', 'Celebrations'), shot('cupcakes', 'Party Cupcakes', 'Little Treats')] },
       RV: { active: true, reviews: [
         { name: 'Elena R.', cake: 'Birthday', rating: 5, at: '2026-12', body: 'So pretty we took photos before anyone cut it, and every slice was gone by the end.' },
         { name: 'Marcus W.', cake: 'Anniversary', rating: 5, at: '2026-12', body: 'It looked just like we hoped and tasted even better.' }] },

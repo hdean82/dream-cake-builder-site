@@ -246,3 +246,30 @@ html.nb-locked,html.nb-locked .nb-body{overflow:hidden}
 
 /* Pass 3: on a crowded phone header the Request button moves out; it stays in the Menu and on the page. */
 .nb-body .nb-top.nb-tight .nb-top-req{display:none}
+
+/* Pass 2 (Dec 29): whole cards with arrows, a gold frame that hugs the photo, top links and a gallery grid on computers. */
+.nb-body.nb-spotlight .nb-cards{margin:0;padding:0 0 2px}
+.nb-spotlight .nb-card{scroll-snap-align:start}
+.nb-turn{display:flex;align-items:center;justify-content:center;gap:18px;padding-top:10px}
+.nb-turn .nb-dots{padding:0}
+.nb-body .nb-turn button{width:48px;height:48px;border:1px solid var(--nb-gold);border-radius:50%;background:#fff;color:var(--nb-ink);font:600 26px/1 var(--nb-serif);cursor:pointer}
+.nb-body .nb-turn button:disabled{opacity:.35;cursor:default}
+.nb-spotlight .nb-frame{width:100%;max-width:362px;margin:0 auto;box-sizing:border-box}
+.nb-spotlight .nb-hero .nb-frame .nb-photo{max-width:none;padding:0}
+.nb-links{display:none}
+@media (min-width:760px){
+  .nb-body.nb-spotlight .nb-cards{padding:0 0 6px}
+  .nb-spotlight .nb-card{flex:0 0 calc((100% - 20px) / 3)}
+  .nb-spotlight .nb-card img{height:auto;aspect-ratio:4/5}
+}
+@media (min-width:900px){
+  .nb-ledger .nb-top .nb-burger,.nb-ledger .nb-top .nb-top-req{display:none}
+  .nb-ledger .nb-links{display:flex;gap:26px;margin-left:auto}
+  .nb-ledger .nb-links a{min-height:46px;font:600 19px/1 var(--nb-serif);border-bottom:2px solid transparent}
+  .nb-ledger .nb-links a[aria-current=page]{border-bottom-color:var(--nb-gold)}
+  .nb-body.nb-ledger .nb-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:1040px}
+  .nb-ledger .nb-card{display:flex;flex-direction:column;gap:8px;padding:0 0 14px}
+  .nb-ledger .nb-num{order:2}
+  .nb-ledger .nb-card .nb-cap{order:3}
+  .nb-ledger .nb-card h3{font-size:26px}
+}

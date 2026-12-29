@@ -13,7 +13,9 @@
   var minIso = min.getFullYear() + '-' + String(min.getMonth() + 1).padStart(2, '0') + '-' + String(min.getDate()).padStart(2, '0');
   var TIERS = { '1 Tier': [6], '2 Tiers': [4, 6], '3 Tiers': [4, 6, 8] };
   var groups = (D.flav || []).filter(function (g) { return g.u !== 'dozen' && !/frost|cover/i.test(g.t); }).slice(0, 4);
-  var state = { tier: '', picks: groups.map(function () { return []; }), allergy: false, note: '', date: '' };
+  var state = { tier: '', picks: groups.map(function () { return []; }), allergy: false, note: '', date: '' }, cal = null, ready = false;
+  /* The picks stay through the full gallery, the back button and a reload. */
+  var KEEP = 'cp-pick:' + String(D.reqUrl || '').replace(/^.*[?&]shop=([^&]*).*$/, '$1');
 
   function burst(x, y, count) {
     return; /* Dec 28: no flying confetti on taps, it was too much for wedding requests */
@@ -70,6 +72,7 @@
     $('#ticketServings').textContent = sv || 'Ask Us';
     $('#ticketFlavors').textContent = n ? picks.join(' · ') : 'Open to Decide';
     all('.cp-drop').forEach(function (d) { var c = d.querySelectorAll('.cp-flavor-tile.is-selected').length; d.querySelector('.cp-drop-count').textContent = c ? c + ' picked' : 'None yet'; });
+    if (ready) try { sessionStorage.setItem(KEEP, JSON.stringify({ tier: state.tier, picks: state.picks, date: state.date })); } catch (e) {}
     var href = D.accepting ? formUrl() : '';
     all('.cp-go').forEach(function (a) { if (href) a.href = href; else a.removeAttribute('href'); });
   }
@@ -106,7 +109,7 @@
     /* Our own calendar in place of the phone's: closed days can't be picked, and a date never gets wiped. */
     var dateBox = $('#eventDate'), host = document.createElement('div');
     dateBox.type = 'hidden'; dateBox.insertAdjacentElement('afterend', host); $('#dateError').hidden = true;
-    DCBDayCal({ prefix: 'cp', el: host, lead: lead, closed: D.closed, full: D.full, onPick: function (v) { state.date = v; dateBox.value = v; render(); } });
+    cal = DCBDayCal({ prefix: 'cp', el: host, lead: lead, closed: D.closed, full: D.full, onPick: function (v) { state.date = v; dateBox.value = v; render(); } });
     if (!D.delivery) { $('#cp-dtitle').textContent = 'Pickup'; $('#cp-dsub').textContent = 'Details come with your order.'; all('.cp-dlv').forEach(function (e) { e.remove(); }); }
 
     all('#tierGroup .cp-tier-swatch').forEach(function (c) { var sv = serves(c.dataset.tier), p = c.querySelectorAll('p')[1]; if (sv) p.textContent = sv; else p.remove(); });
@@ -142,8 +145,8 @@
     if (about.length) {
       $('#cp-hi').textContent = 'Meet ' + (D.baker || name);
       $('#cp-story').innerHTML = about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
-      if (D.persona) D.aboutImg = '/assets/confetti/stock/cherry.webp';
-      if (D.aboutImg) $('#cp-face').outerHTML = '<img id="cp-face" class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl object-cover" src="' + esc(D.aboutImg) + '" alt="' + esc(D.persona ? 'Sample cake photo' : name) + '">';
+      if (D.persona) D.aboutImg = '/assets/confetti/stock/baker.webp';
+      if (D.aboutImg) $('#cp-face').outerHTML = '<img id="cp-face" class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl object-cover" src="' + esc(D.aboutImg) + '" alt="' + esc(D.persona ? 'Sample baker photo' : name) + '">';
     } else { $('#cp-baker').remove(); all('a[href="#about"]').forEach(function (a) { a.remove(); }); }
 
     var revs = (D.reviews || []).filter(function (r) { return r.body; }).slice(0, 4);
@@ -291,5 +294,14 @@
     state.date = late ? '' : v; render();
   });
 
-  fill(); palette(idx); $('#paletteSwitcher').hidden = !D.picker; render(); view();
+  fill(); palette(idx); $('#paletteSwitcher').hidden = true; render(); view();
+  try {
+    var was = JSON.parse(sessionStorage.getItem(KEEP) || 'null');
+    if (was) {
+      all('#tierGroup .cp-tier-swatch').forEach(function (t) { if (t.dataset.tier === was.tier) t.click(); });
+      all('.cp-flavor-tile').forEach(function (t) { if ((was.picks[t.dataset.g] || []).indexOf(t.dataset.v) > -1) t.click(); });
+      if (cal && was.date) { cal.set(was.date); if (cal.ok(was.date)) { state.date = was.date; $('#eventDate').value = was.date; } }
+    }
+  } catch (e) {}
+  ready = true; render();
 })();
