@@ -13,6 +13,15 @@
     b.onclick = function () { close(); setTimeout(function () { var t = d.querySelector(target); if (t) t.click(); }, 60); };
     panel.appendChild(b);
   }
+  // Sign Out sits in this list too once someone is signed in (dcb-site.js handles the tap on [data-signout]).
+  function signout(panel) {
+    var on = false; try { on = !!JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')).access_token; } catch (e) {}
+    var have = panel.querySelector('[data-signout]');
+    if (!on) { if (have) have.remove(); return; }
+    if (have) return;
+    var x = d.createElement('a'); x.href = '/account'; x.textContent = 'Sign Out'; x.setAttribute('data-signout', '');
+    panel.insertBefore(x, panel.querySelector('.dcbf-row'));
+  }
   function paint() {
     var open = isOpen(); root.classList.toggle('dcbf-open', open);
     d.querySelectorAll('.bar header summary').forEach(function (s) {
@@ -24,6 +33,7 @@
     if (!open) return;
     size();
     d.querySelectorAll('.bar header details>div').forEach(function (p) {
+      signout(p);
       row(p, 'dcbf-piper', 'Ask Piper, Our AI Helper', '.pph-btn');
     });
   }

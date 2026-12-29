@@ -856,7 +856,8 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
 ;(function(){const s=document.createElement('script');s.src='/assets/dcb-mascot.js?v=2';s.defer=true;document.head.appendChild(s)})();
 
 // Phone top bar on the public and account pages (owner, Dec 28): only the cake, the name and one Menu / Close button.
-// Notifications, Ask Piper and Dream Cake Orders live inside the menu, which drops down under the bar. Computers are unchanged.
+// The menu is the home page's plain list (owner, Dec 28), with Notifications, Sign Out and Ask Piper inside. Computers are unchanged.
+// The list here and the one in index.html must stay the same.
 // Only header.site-head[data-mkt]: bakers' websites and customer pages never have it.
 (() => {
   const head = document.querySelector('header.site-head[data-mkt]'), menu = head && head.querySelector('details.menu');
@@ -865,7 +866,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if (!sum || !panel) return;
   const H = 'html:not(#_):not(#_) .site-head[data-mkt]', st = document.createElement('style');
   st.id = 'dcb-phonebar';
-  st.textContent = `.dcb-mw,.dcb-barx{display:none}
+  st.textContent = `.dcb-mw,.dcb-plain{display:none}
 @media (max-width:860px){
 ${H}{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 ${H}:has(details.menu[open]){z-index:10000!important}
@@ -882,12 +883,13 @@ ${H} .dcb-mw{display:inline}
 ${H} details.menu>summary.dcb-new::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#c12c7e;box-shadow:0 0 0 2px #fff}
 ${H} details.menu[open]::before{z-index:-2!important}
 ${H} details.menu .menu-panel{position:absolute!important;z-index:3!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;bottom:auto!important;width:auto!important;min-width:0!important;height:auto!important;max-height:calc(100vh - 96px)!important;max-height:calc(100dvh - 96px)!important;overflow-y:auto!important;box-sizing:border-box;padding:12px 10px 16px!important;border:1px solid #e9e5ee!important;border-radius:18px!important;background:#fff!important;animation:none!important;transform:none!important}
-${H} .menu-panel>*{flex:none}
-${H} .menu-panel a{overflow-wrap:anywhere}
-${H} .menu-panel a.dcb-barx{display:flex!important;align-items:center;gap:12px;min-height:44px}
-${H} .menu-panel a.dcb-barx svg{width:19px;height:19px;flex:none}
-${H} .menu-panel a.dcb-barx[data-barx=orders]{justify-content:center;background:#6d4bb5!important;color:#fff!important;font-weight:600!important}
-${H} .menu-panel a.dcb-barx[data-barx=orders] svg{color:#fff!important}
+${H} details.menu[open]::before{display:none!important}
+${H} .menu-panel{padding:8px 14px 14px!important}
+${H} .menu-panel>:not(.dcb-plain):not(.dcb-privm){display:none!important}
+${H} .menu-panel .dcb-plain{display:flex!important;flex-direction:column;flex:none}
+${H} .menu-panel .dcb-plain a{display:flex!important;align-items:center;justify-content:flex-start!important;flex:none;min-height:46px!important;margin:0!important;padding:4px 0!important;border:0!important;border-bottom:1px solid #f0edf4!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#221d29!important;font:400 17px/1.3 "Source Sans 3",Inter,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;overflow-wrap:anywhere}
+${H} .menu-panel .dcb-plain a:last-child{border-bottom:0!important}
+${H} .menu-panel .dcb-plain a[data-row=piper]{color:#5f3fa6!important;font-weight:600!important}
 }`;
   document.head.appendChild(st);
 
@@ -895,25 +897,26 @@ ${H} .menu-panel a.dcb-barx[data-barx=orders] svg{color:#fff!important}
   const bellCount = () => head.querySelector('.dcb-bell .n:not([hidden])');
   const dot = () => sum.classList.toggle('dcb-new', !!bellCount() && !menu.open);
   const signedIn = () => { try { return !!JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')).access_token; } catch (e) { return false; } };
-  const row = (key, text, href, run) => {
-    let a = panel.querySelector(`[data-barx="${key}"]`);
-    if (!a) {
-      a = document.createElement('a'); a.className = 'dcb-barx' + (panel.querySelector('.navbtn') ? ' navbtn' : ''); a.dataset.barx = key; a.href = href;
-      if (run) a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.open = false; setTimeout(run, 0); });
-      const after = panel.querySelector('.dcb-msearch');
-      const last = [...panel.querySelectorAll('[data-barx]')].pop() || panel.querySelector('.dcb-mnone') || after;
-      if (last) last.after(a); else panel.prepend(a);
-    }
-    const icon = { orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0', piper: 'M4 5h16v11H10l-5 4v-4H4zM8 9.5h8M8 12.5h5' }[key];
-    a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg><span></span>`;
-    a.lastChild.textContent = text;
+  const LIST = [['/', 'Home'], ['/#how-it-works', 'How It Works'], ['/pricing', 'Pricing'], ['/cake-pricing-calculator', 'Calculator'], ['/demo', 'Demo Website'], ['/help', 'Help'], ['/contact', 'Contact'], ['/community', 'Community']];
+  const row = (box, key, text, href, run) => {
+    const a = document.createElement('a'); a.href = href; a.dataset.row = key; a.textContent = text;
+    if (run) a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.open = false; setTimeout(run, 0); });
+    box.appendChild(a); return a;
   };
   const fill = () => {
     if (!matchMedia('(max-width:860px)').matches) return;
-    if (signedIn() && ![...panel.querySelectorAll('a:not([data-barx])')].some(a => /Dream Cake Orders/.test(a.textContent))) row('orders', 'Dream Cake Orders', '/shop#today');
-    const bell = head.querySelector('.dcb-bell>button');
-    if (bell) { const n = bellCount(); row('bell', n ? `Notifications (${n.textContent})` : 'Notifications', '#', () => bell.click()); }
-    if (window.PiperHelp) row('piper', 'Ask Piper, Our AI Helper', '#', () => window.PiperHelp.open());
+    let box = panel.querySelector('.dcb-plain');
+    if (!box) { box = document.createElement('div'); box.className = 'dcb-plain'; panel.prepend(box); }
+    const on = signedIn(), bell = on && head.querySelector('.dcb-bell>button'), n = bell ? bellCount() : null, piper = !!window.PiperHelp;
+    const state = [on, !!bell, n && n.textContent, piper].join();
+    if (box.dataset.state === state) return;
+    box.dataset.state = state; box.textContent = '';
+    LIST.forEach(([h, t]) => row(box, t, t, h));
+    row(box, 'account', on ? 'My Account' : 'Sign In', '/account');
+    row(box, 'trial', on ? 'Dream Cake Orders' : 'Start Free Trial', on ? '/shop#today' : '/beta#apply');
+    if (bell) row(box, 'bell', n ? `Notifications (${n.textContent})` : 'Notifications', '#', () => bell.click());
+    if (on) row(box, 'signout', 'Sign Out', '/account').setAttribute('data-signout', '');
+    if (piper) row(box, 'piper', 'Ask Piper, Our AI Helper', '#', () => window.PiperHelp.open());
   };
   menu.addEventListener('toggle', () => {
     word.textContent = menu.open ? 'Close' : 'Menu';
