@@ -373,7 +373,14 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
     if (care) extra.push({ filename: "Care Card.pdf", content: await careCardPdf(care, brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
     // The order itself as a quote or invoice PDF.
     if (order && (tpl.pdf ?? PDF_TPL.includes(tplId))) {
-      const doc = cleanDoc(orderDoc(order, d, tplId, v));
+      const raw: any = orderDoc(order, d, tplId, v);
+      // An attached contract replaces the short terms. The customer's link holds the filled-in copy.
+      if (order.contract?.h && !["Completed", "Cancelled"].includes(order.status)) {
+        const link = (await admin.from("shop_quote_links").select("doc").eq("business_id", businessId).eq("order_ref", String(order.id)).neq("status", "revoked").order("created_at", { ascending: false }).limit(1).maybeSingle()).data as any;
+        const c = link?.doc?.contract;
+        raw.terms = [{ t: "Full Terms & Conditions: " + String(c?.n || order.contract.n || "Contract"), b: c?.h ? plain(c.h) : "Your baker will send you the full contract to read and sign." }, ...raw.terms.filter((x: any) => x.t !== "Terms & Conditions")];
+      }
+      const doc = cleanDoc(raw);
       if (doc) doc.layout = await exportLayoutForShop(admin, businessId, st.doc?.pdfLayout); // the plan decides the style
       if (doc) extra.push({ filename: `${doc.title}${doc.no ? " #" + doc.no : ""}.pdf`, content: await docPdf(doc, accent !== "#c12c7e" ? accent : brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });
     }
