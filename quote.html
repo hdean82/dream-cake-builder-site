@@ -95,6 +95,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 .srow.paid .sl b,.srow.paid .sa{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=3">
+<style id="findcss">.findbtn{display:inline-flex!important;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:56px;margin:20px auto 0!important;font-size:18px!important;font-weight:700;text-decoration:none}.empty{text-align:center}.findbtn{background:#6d4bb5!important;border-color:#6d4bb5!important;color:#fff!important}.trust{margin:8px 0 10px}.trust p{margin:0;font-size:15px;line-height:1.45}</style>
 </head>
 <body class="custpage">
 <header class="site-head">
@@ -172,7 +173,7 @@ function accSet(c){const a=safeColor(c);let t=a;while(onC(t,'#ffffff')<4.6)t='#'
  const w=onC(a,'#ffffff')>=4.5,k=onC(a,'#221d29')>=4.5,s=document.documentElement.style;s.setProperty('--acc',a);s.setProperty('--acct',t);s.setProperty('--accb',w||k?a:t);s.setProperty('--acco',w||!k?'#ffffff':'#221d29')}
 const safeLink=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 
-function msg(t,x,again){app.innerHTML=`<div class="empty"><div class="big">${esc(t)}</div><p>${esc(x)}</p>${again?'<button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':''}</div>`}
+function msg(t,x,again){app.innerHTML=`<div class="empty"><div class="big">${esc(t)}</div><p>${esc(x)}</p>${again?'<button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':'<a class="btn primary findbtn" href="/find-orders">Find My Cake Orders</a>'}</div>`}
 // What they typed stays on this phone until it's sent, so switching apps or a reload never loses it.
 const MK='dcb-qmsg:'+token;
 function msgKeep(v){if(SAMPLE)return;try{v&&v.trim()?localStorage.setItem(MK,JSON.stringify({t:Date.now(),m:v.slice(0,2000)})):localStorage.removeItem(MK)}catch{}}
@@ -276,6 +277,11 @@ function payNext(){const box=$('payBox'),go=box&&box.querySelector('[data-pay],.
  if(!at){if(st)st.scrollIntoView({behavior:'smooth',block:'center'});return}
  const old=$('payNext');if(old)old.remove();const dep=!$('depRow').hidden;at.insertAdjacentHTML('beforebegin',`<div class="paydone noprint" id="payNext" role="status"><b>${Q.doc.kind==='quote'?'Quote Approved!':'Signed!'}</b> ${dep?'Last step: pay your deposit to book your date.':'You can pay here when you\u2019re ready.'}</div>`);
  $('payNext').scrollIntoView({behavior:'smooth',block:'start'});if(go)go.focus({preventScroll:true})}
+// Two plain lines above the approve button (Dec 29): deposit and reply time, then how changes work. Only what this shop really set.
+let REPLY='';
+const trustHtml=()=>{const d=Q.doc,pol=(Array.isArray(d.policies)&&d.policies.some(p=>p&&p.h))||d.cancelPolicy||d.terms,dep=d.kind==='quote'&&centsOf(d.dep)?`Your deposit of ${d.dep} books your date. `:'';
+ return `<div class="trust note"><p>${esc(dep)}<span id="trustReply">${esc(REPLY)}</span></p><p>${pol?'Changes and cancellations follow the policies above.':esc(`Need a change? Send ${d.biz} a question before you approve.`)}</p></div>`};
+async function replyLoad(){const slug=Q&&Q.doc&&Q.doc.slug;if(!/^[a-z0-9-]{2,60}$/.test(slug||''))return;try{const r=await fetch(`${SB}/rest/v1/rpc/shop_form_info2`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({p_slug:slug,p_form:''})});const j=r.ok&&await r.json();const t=String(j&&j.notes&&j.notes.replyTime||'').replace(/^(we\s+)?(usually\s+)?(reply\s+)?within\s+/i,'').replace(/[.!]+$/,'').trim();if(t){REPLY=`${Q.doc.biz} usually replies within ${t}.`;const el=$('trustReply');if(el)el.textContent=REPLY}}catch{}}
 function answerBox(msgOnly){const isQ=Q.doc.kind==='quote',NP=!msgOnly&&newPrice(),DS=!msgOnly&&!isQ&&!!Q.new_design&&!!Q.doc.design,ND=DS||NP,CT=!msgOnly&&needSign(),SG=!msgOnly&&(isQ||CT),OK1=isQ&&Q.status!=='approved',cn=CT&&Q.doc.contract&&Q.doc.contract.n||'contract';
  return `<form class="answer noprint" id="ans" novalidate><h2>${msgOnly?'Send A Message':CT&&!OK1?Q.signed?'Your Contract Was Updated':'Your Contract Is Ready to Sign':DS?NP?'Your Design and Price Were Updated':'Your Cake Design Was Updated':NP?'Your Price Was Updated':isQ?'Ready To Book?':'Questions?'}</h2>
   <p class="note" style="margin:0">${msgOnly?`Your message goes straight to ${esc(Q.doc.biz)}.`:CT&&!OK1?`${Q.signed?'Something changed since you signed, so it needs your signature again. ':''}Please read the ${esc(cn)} above, then sign below.${ND?` Signing also approves the updated ${DS?NP?'design and price':'design':'price'}.`:''} You can send a question first.`:CT?`Read the ${esc(cn)} above, then sign below to approve, or send a question first.`:DS?`${esc(Q.doc.biz)} changed the design after you approved it. The new one is above, under Your Cake Design. Approve it, or say what you'd like different.${NP?` The new total is <b>${esc(Q.doc.total)}</b> (it was ${esc(changes().total[0])}).`:''}`:NP?`The new total is <b>${esc(Q.doc.total)}</b> (it was ${esc(changes().total[0])}). Approve it, or send a question first.`:isQ?`Approve to let ${esc(Q.doc.biz)} know you'd like to go ahead, or send a question first.`:`Let ${esc(Q.doc.biz)} know if anything needs changing.`}</p>${Q.last_msg&&Q.last_msg.msg?`<p class="lastmsg">✓ <b>You wrote${Q.last_msg.at?' on '+esc(new Date(Q.last_msg.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})):''}:</b> “${esc(String(Q.last_msg.msg).replace(/^Design changes:\s*/,''))}${Q.last_msg.msg.length>=300?'…':''}”</p>`:''}${isQ&&!msgOnly&&/^[a-z0-9-]{2,60}$/.test(Q.doc.slug||'')?'<div id="rvq" class="rvq" hidden></div>':''}
@@ -286,6 +292,7 @@ function answerBox(msgOnly){const isQ=Q.doc.kind==='quote',NP=!msgOnly&&newPrice
   ${!msgOnly&&isQ&&Q.doc.design?`<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px"><input type="checkbox" id="a-design" style="margin-top:3px"> I've checked my cake design and I'm happy with it.</label><p class="note vdisc">${esc(Q.doc.designNote||'Custom Design Concept Sketch')}</p>`:''}
   ${SG&&(Q.doc.terms||CT)?`<label class="note" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 8px"><input type="checkbox" id="a-terms" style="margin-top:3px"> I've read the ${CT?Q.doc.terms?'contract, terms and policies':'contract':'terms and policies'} above.</label>`:''}
   ${CT?'<p class="note" id="codeNote" hidden style="margin:0 0 8px"><b>Next step:</b> we\u2019ll email a 6-digit code to verify your signature.</p>':''}
+  ${!msgOnly&&(SG||ND)?trustHtml():''}
   <div class="acts">${msgOnly?`<button class="btn primary" type="button" data-act="message">Send Message</button>`:`${SG||ND?`<button class="btn primary" type="button" data-act="approve">${CT?OK1?'Approve and Sign':'Sign Contract':DS?NP?'Approve the Changes':'Approve New Design':NP?'Approve New Price':'Approve Quote'}</button>`:''}<button class="btn" type="button" data-act="message">Send A Question</button>${(isQ||DS)&&Q.doc.design?`<button class="btn" type="button" data-act="design">Ask for Design Changes</button>`:''}${OK1?`<button class="btn" type="button" data-act="decline">Decline</button>`:''}`}</div>
   <div id="codeBox" class="codebox" hidden></div>
   <p class="msg" id="a-out" role="status"></p></form>`}
@@ -482,10 +489,10 @@ if(SAMPLE)document.addEventListener('click',e=>{if(!e.target.closest('[data-act]
 async function sampleOpen(){try{await new Promise((f,no)=>{const s=document.createElement('script');s.src='/assets/dcb-sample.js?v=3';s.onload=f;s.onerror=no;document.head.append(s)});if(document.readyState==='loading')await new Promise(f=>addEventListener('DOMContentLoaded',f));const x=await DCBSample.quote();Q=x.q;urls=x.urls;PAY={enabled:true,deposit:12000,balance:24000};draw();payDraw();DCBSample.note(app)}catch{msg('We couldn’t load this page','Please check your connection and try again.',1)}}
 (async()=>{
  if(SAMPLE)return sampleOpen();
- if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link not found','Please check the link you were sent.');
+ if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Let’s Find Your Order','This page needs the private link from your email. Tap below and we’ll send your links to you.');
  try{Q=await viewQ();
   if(!Q)return msg('This link is no longer active','Please contact your cake artist for a new link.');
-  freshCheck();draw();msgBack();sigBack();payInit();
+  freshCheck();draw();msgBack();sigBack();payInit();replyLoad();
   const paths=(Q.doc.images||[]).slice(0,8);
   // Photos that don't load never take the quote away.
   // Tried twice, since a slow phone connection can miss the first one (card 9d55a977).

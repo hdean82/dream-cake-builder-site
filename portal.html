@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dcb-theme.css?v=tab6">
+<style id="findcss">.findbtn{display:inline-flex!important;align-items:center;justify-content:center;width:100%;max-width:340px;min-height:56px;margin:20px auto 0!important;font-size:18px!important;font-weight:700;text-decoration:none}.empty{text-align:center}</style>
 </head>
 <body class="custpage">
 <main class="band"><div class="p-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
@@ -38,7 +39,7 @@ function accSet(c){const a=/^#[0-9a-f]{6}$/i.test(c||'')&&c.toLowerCase()!=='#c1
 const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={call:ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 2.8a2 2 0 0 1-.5 2L8 9.900a16 16 0 0 0 6 6l1.400-1.300a2 2 0 0 1 2-.5l2.800.7a2 2 0 0 1 1.800 2.100z"/>'),text:ic('<path d="M21 12a8 8 0 0 1-11.500 7.200L4 21l1.800-5A8 8 0 1 1 21 12z"/>'),mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),cake:ic('<path d="M4 21v-8h16v8zM2.500 21h19M12 13V9M12 6.500v-1M4 17c2 1.500 3 1.500 5.300 0 2.300 1.500 3 1.500 5.300 0 2.300 1.500 3.400 1.500 5.400 0"/>'),edit:ic('<path d="M4 20l1-4L16.500 4.500a2 2 0 0 1 3 3L8 19z"/>')};
 const token=new URLSearchParams(location.search).get('t')||'';
-const msg=(h,p,again)=>{$('app').innerHTML=`<div class="empty solo"><b>${esc(h)}</b>${esc(p)}${again?'<br><button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':''}</div>`};
+const msg=(h,p,again)=>{$('app').innerHTML=`<div class="empty solo"><b>${esc(h)}</b>${esc(p)}${again?'<br><button type="button" class="btn primary" onclick="location.reload()">Try Again</button>':'<br><a class="btn primary findbtn" href="/find-orders">Find My Cake Orders</a>'}</div>`};
 const fmt=iso=>/^\d{4}-\d\d-\d\d$/.test(iso||'')?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
 const gone=d=>d.kind!=='invoice'&&d.status==='sent'&&d.date&&d.date<new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10); // never answered and the date has passed
 function chip(d){
@@ -91,7 +92,7 @@ function infoForm(){const box=$('pinfo'),f=(id,l,ty,ac,cls)=>`<label${cls?` clas
 // Back after a while: show the latest.
 let AWAY=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)AWAY=Date.now();else if(AWAY&&Date.now()-AWAY>6e5)location.reload()});
 (async()=>{
- if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Link Not Found','Open the link in the newest email from your cake artist. If that one doesn’t work, ask them to send you a new link.');
+ if(!/^[0-9a-f-]{36}$/i.test(token))return msg('Let’s Find Your Order','This page needs the private link from your email. Tap below and we’ll send your links to you.');
  try{const r=await fetch(`${SB}/rest/v1/rpc/shop_portal_view`,{method:'POST',headers:H,body:JSON.stringify({p_token:token}),signal:AbortSignal.timeout(15000)});
   const P=await r.json().catch(()=>null);
   if(!r.ok)throw 0;
