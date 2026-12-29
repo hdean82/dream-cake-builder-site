@@ -624,7 +624,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     ['Orders', [['shop.html#orders', 'Orders & Quotes'], ['shop.html#calendar', 'Calendar'], ['shop.html#tastings', 'Tastings'], ['shop.html#customers', 'Customers'], ['shop.html#reqform', 'Order Form']]],
     ['Grow', [['shop.html#website', 'Your Website'], ['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
     ['Business', [['shop.html#money', 'Bakery Books']]],
-    ['Menu & Recipes', [['shop.html#items', 'Menu Box'], ['shop.html#recipes', 'Recipe Box']]],
+    ['Menu & Recipes', [['shop.html#items', 'Menu & Flavors'], ['shop.html#recipes', 'Recipe Box']]],
     ['Settings', [['shop.html#preferences', 'Business Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
     ['Help', [['shop.html#help', 'Help'], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];

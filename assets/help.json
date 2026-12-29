@@ -56,7 +56,7 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Orders is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Basic is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",
@@ -406,9 +406,9 @@
   {
    "id": "menu-prices",
    "q": "How Do I Change My Menu Prices?",
-   "a": "In Orders, open Menu Box from the menu. For a set cake or treat, tap it under Menu Items and change the price for each size under Sizes and Prices. For made-to-order cakes, the size, flavor and filling prices are under Build Your Own, and prices for stacked tier sizes are under Tier Combos.",
+   "a": "In Orders, open Menu & Flavors from the menu. For a set cake or treat, tap it under Menu Items and change the price for each size under Sizes and Prices. For made-to-order cakes, the size, flavor and filling prices are under Build Your Own, and prices for stacked tier sizes are under Tier Combos.",
    "go": {
-    "label": "Open the Menu Box",
+    "label": "Open Menu & Flavors",
     "href": "/shop#items"
    },
    "cat": "money"
@@ -416,9 +416,9 @@
   {
    "id": "flavor-prices",
    "q": "How Do I Change Flavor or Filling Prices?",
-   "a": "In Orders, open Menu Box and go to Build Your Own. The prices for sizes, flavors and fillings on made-to-order cakes are set there. A set cake or treat under Menu Items has its own price for each size under Sizes and Prices.",
+   "a": "In Orders, open Menu & Flavors and go to Build Your Own. The prices for sizes, flavors and fillings on made-to-order cakes are set there. A set cake or treat under Menu Items has its own price for each size under Sizes and Prices.",
    "go": {
-    "label": "Open the Menu Box",
+    "label": "Open Menu & Flavors",
     "href": "/shop#items"
    },
    "cat": "money"
@@ -426,9 +426,9 @@
   {
    "id": "flavor-look",
    "q": "How Do I Change How a Flavor Looks Inside the Cake?",
-   "a": "Quotes and invoices with 2 or more tiers show a little cut-open cake with each flavor and filling. When you add a new flavor while building a cake, that little cake shows right there with our best guess. If it isn't right, tap Change the Look, pick a color and an inside, like Swirl or Sprinkles, then tap Save This Look.\n\nTo change one already on your list, open Menu Box, then Build Your Own, tap Cakes, and tap the little picture beside the flavor or filling. Tap Use This Look, then Save. Quotes you already sent keep the look they had.",
+   "a": "Quotes and invoices with 2 or more tiers show a little cut-open cake with each flavor and filling. When you add a new flavor while building a cake, that little cake shows right there with our best guess. If it isn't right, tap Change the Look, pick a color and an inside, like Swirl or Sprinkles, then tap Save This Look.\n\nTo change one already on your list, open Menu & Flavors, then Build Your Own, tap Cakes, and tap the little picture beside the flavor or filling. Tap Use This Look, then Save. Quotes you already sent keep the look they had.",
    "go": {
-    "label": "Open the Menu Box",
+    "label": "Open Menu & Flavors",
     "href": "/shop#items"
    },
    "cat": "money",
@@ -585,7 +585,7 @@
   {
    "id": "your-website",
    "q": "Can I Make a Website for My Cake Business Here?",
-   "a": "Yes. Both plans include a website made from what you already have, so your flavors, Menu Items, order form and policies show on it (and star reviews on Pro) and update within a couple of minutes.\n\nOpen Your Website in Orders (under Grow). At the top, turn on Show Publicly and copy your link.\n\nEverything else is in plain groups, and each one shows what it is set to now: Look (Colors, Fonts, Logo, Layout and Shapes, Browser Tab Icon), Home Page (Welcome and Main Photo, Sections and Their Order, Let Piper Write It), Your Cakes (Gallery, Flavors and Menu, Reviews), About You (What Do You Make?, Your Story, Questions, Social Links), Pages (Show, Hide or Rename Pages, Your Own Pages, Plan Your Cake, Announcement Bar) and Sell and Share (Pre-Orders and Gift Vouchers, Web Address, Visitors and Email List). Tap one to change it, then tap Your Website at the top to go back.\n\nVisitors and Email List shows how many people came, what they looked at, and your Email Sign-Ups, which you can copy or download.\n\nNot sure where something is? Type it in Find a Setting, like logo or prices. Each setting has a How This Works box at the top that explains that part in a few plain steps. New to it? Open Let Piper Write It: Piper, our AI helper, drafts your tagline, welcome, story and questions from what's already in Dream, and nothing changes until you tap Use.\n\nTap Save at the top of the page when you're ready; until then customers keep seeing the last saved version. Paid Menu Item orders and pre-orders land in Order Requests, where Make Order turns them into an order.\n\nThe Orders plan has 30 photos and your Dream Cake Builder link. Pro adds your own web address, all 31 templates, 1,000 photos, star reviews, menu checkout and holiday pre-orders, and takes off the Dream Cake Builder line.",
+   "a": "Yes. Both plans include a website made from what you already have, so your flavors, Menu Items, order form and policies show on it (and star reviews on Pro) and update within a couple of minutes.\n\nOpen Your Website in Orders (under Grow). At the top, turn on Show Publicly and copy your link.\n\nEverything else is in plain groups, and each one shows what it is set to now: Look (Colors, Fonts, Logo, Layout and Shapes, Browser Tab Icon), Home Page (Welcome and Main Photo, Sections and Their Order, Let Piper Write It), Your Cakes (Gallery, Flavors and Menu, Reviews), About You (What Do You Make?, Your Story, Questions, Social Links), Pages (Show, Hide or Rename Pages, Your Own Pages, Plan Your Cake, Announcement Bar) and Sell and Share (Pre-Orders and Gift Vouchers, Web Address, Visitors and Email List). Tap one to change it, then tap Your Website at the top to go back.\n\nVisitors and Email List shows how many people came, what they looked at, and your Email Sign-Ups, which you can copy or download.\n\nNot sure where something is? Type it in Find a Setting, like logo or prices. Each setting has a How This Works box at the top that explains that part in a few plain steps. New to it? Open Let Piper Write It: Piper, our AI helper, drafts your tagline, welcome, story and questions from what's already in Dream, and nothing changes until you tap Use.\n\nTap Save at the top of the page when you're ready; until then customers keep seeing the last saved version. Paid Menu Item orders and pre-orders land in Order Requests, where Make Order turns them into an order.\n\nThe Basic plan has 30 photos and your Dream Cake Builder link. Pro adds your own web address, all 31 templates, 1,000 photos, star reviews, menu checkout and holiday pre-orders, and takes off the Dream Cake Builder line.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -954,7 +954,7 @@
   {
    "id": "packages",
    "q": "How Do Packages Work?",
-   "a": "In the Menu Box, open Packages. Pick what goes in the package and set one price. Adding a package to an order brings in every item, so your bake sheet still lists each one.",
+   "a": "In Menu & Flavors, open Packages. Pick what goes in the package and set one price. Adding a package to an order brings in every item, so your bake sheet still lists each one.",
    "go": {
     "label": "Open Packages",
     "href": "/shop#packages"
@@ -964,9 +964,9 @@
   {
    "id": "menu-which",
    "q": "What Is the Difference Between Menu Items and Build Your Own?",
-   "a": "Menu Items are set cakes and treats with a photo and a price for each size, and customers pick them as they are. Build Your Own holds the size, flavor and filling lists you use when a customer wants something made just for them. Both are in the Menu Box.",
+   "a": "Menu Items are set cakes and treats with a photo and a price for each size, and customers pick them as they are. Build Your Own holds the size, flavor and filling lists you use when a customer wants something made just for them. Both are in Menu & Flavors.",
    "go": {
-    "label": "Open the Menu Box",
+    "label": "Open Menu & Flavors",
     "href": "/shop#items"
    },
    "cat": "setup"
@@ -1024,7 +1024,7 @@
   {
    "id": "add-choice",
    "q": "How Do I Add a New Size, Flavor or Filling While Making an Order?",
-   "a": "Every list in the Add an Item window ends with a box like Add a New Size. Type the new choice and tap Add. It is picked for this item and saved to that list for next time, so you never need to open the Menu Box just to add one. For a cake, open the tier, tap the row (for example Filling) and the box is at the bottom.",
+   "a": "Every list in the Add an Item window ends with a box like Add a New Size. Type the new choice and tap Add. It is picked for this item and saved to that list for next time, so you never need to open Menu & Flavors just to add one. For a cake, open the tier, tap the row (for example Filling) and the box is at the bottom.",
    "go": {
     "label": "Start a New Order",
     "href": "/shop#new-order"
@@ -1335,7 +1335,7 @@
   {
    "id": "price-how",
    "q": "How Do My Cake Prices Work?",
-   "a": "Your prices are base prices, set in Build Your Own (Menu Box). 1) Sizes: the price for a simple cake in each size, like a 6\" for $105. 2) Extras: give a price to anything that costs more, like a Square shape, a premium flavor or filling; it is added on top for each tier that uses it. 3) Tier Combos: a set price for stacked sizes, like 4\"+6\" for $185, used instead of adding up each size so you can charge for boards, dowels and stacking. When you add a cake to an order, the app suggests a price from all of this. Tap Use It, then raise it for the design and techniques, or add toppers and decorations as their own items. Each of those pages has a How Your Prices Work guide at the top. Each list with prices has a Show Extras as Their Own Lines switch: shapes are off by default (kept inside the cake price), flavors and fillings are on.",
+   "a": "Your prices are base prices, set in Build Your Own (Menu & Flavors). 1) Sizes: the price for a simple cake in each size, like a 6\" for $105. 2) Extras: give a price to anything that costs more, like a Square shape, a premium flavor or filling; it is added on top for each tier that uses it. 3) Tier Combos: a set price for stacked sizes, like 4\"+6\" for $185, used instead of adding up each size so you can charge for boards, dowels and stacking. When you add a cake to an order, the app suggests a price from all of this. Tap Use It, then raise it for the design and techniques, or add toppers and decorations as their own items. Each of those pages has a How Your Prices Work guide at the top. Each list with prices has a Show Extras as Their Own Lines switch: shapes are off by default (kept inside the cake price), flavors and fillings are on.",
    "go": {
     "label": "Open Build Your Own",
     "href": "/shop#products"
@@ -1355,7 +1355,7 @@
   {
    "id": "tier-combos",
    "q": "How Do Tier Combo Prices Work?",
-   "a": "Open Tier Combos (under Menu Box). Tap + Add Combo, pick the sizes, top tier first like 4\"+6\", and type its base price. When an order's tiers match a combo, its price fills in as the suggested price instead of adding up each size. Flavor, filling and shape extras are still added on top, and you can add toppers or decorations as their own items. A combo is usually a little more than its sizes sold one by one, to cover boards, dowels and stacking.",
+   "a": "Open Tier Combos (under Menu & Flavors). Tap + Add Combo, pick the sizes, top tier first like 4\"+6\", and type its base price. When an order's tiers match a combo, its price fills in as the suggested price instead of adding up each size. Flavor, filling and shape extras are still added on top, and you can add toppers or decorations as their own items. A combo is usually a little more than its sizes sold one by one, to cover boards, dowels and stacking.",
    "go": {
     "label": "Open Tier Combos",
     "href": "/shop#combos"
@@ -1601,7 +1601,7 @@
   {
    "id": "own-domain",
    "q": "Can I Use My Own Web Address for My Website?",
-   "a": "Yes, on the Pro plan. In Orders, open Your Website, then Your Own Web Address, type your address (like www.yourbakery.com) and add the one record we show you at your domain company. Orders plan websites use our /s/ link. Both plans include a website.",
+   "a": "Yes, on the Pro plan. In Orders, open Your Website, then Your Own Web Address, type your address (like www.yourbakery.com) and add the one record we show you at your domain company. Basic plan websites use our /s/ link. Both plans include a website.",
    "go": {
     "label": "See the Plans",
     "href": "/pricing"
@@ -1710,7 +1710,7 @@
   {
    "id": "site-gallery",
    "q": "How Many Photos Can My Website Gallery Hold?",
-   "a": "Your gallery holds up to 30 photos on Orders and 1,000 in categories on the Pro plan, and on Pro Get More Space adds 1,000 for $5 a month. Reviews takes up to 40 screenshots of sweet messages from customers.",
+   "a": "Your gallery holds up to 30 photos on Basic and 1,000 in categories on the Pro plan, and on Pro Get More Space adds 1,000 for $5 a month. Reviews takes up to 40 screenshots of sweet messages from customers.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -1860,7 +1860,7 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Orders is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 15 photo builds and 200 Studio questions on Orders, and 20, 30 and 300 on Pro (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Basic is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 15 photo builds and 200 Studio questions on Basic, and 20, 30 and 300 on Pro (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",
@@ -1900,7 +1900,7 @@
   {
    "id": "piper-photo",
    "q": "How Do I Start a Cake From a Photo?",
-   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 15 photo builds a month with Orders, 30 with Pro, and 5 in your free trial.",
+   "a": "In the Studio, open the Tiers tab and tap Upload Cake Photo in the Start From a Photo card. I read the picture tier by tier and show Piper's Cake Notes with what I saw. Tap Build This Cake and the Studio builds an editable 3D head start from its own parts. Then you finish the details. You get 15 photo builds a month with Basic, 30 with Pro, and 5 in your free trial.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
