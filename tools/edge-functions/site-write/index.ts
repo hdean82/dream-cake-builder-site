@@ -119,7 +119,9 @@ Deno.serve(async (req) => {
     const out: any = (j.content || []).find((c: any) => c.type === "tool_use")?.input || {};
     const faq = (Array.isArray(out.faq) ? out.faq : []).slice(0, 8).map((f: any) => ({ g: clean(f?.g, 40), q: clean(f?.q, 200), a: clean(f?.a, 600) })).filter((f: any) => f.q && f.a);
     const about = String(out.about || "").replace(/\r/g, "").split(/\n{2,}/).map((p) => clean(p, 900)).filter(Boolean).join("\n\n").slice(0, 2000);
-    const res = { tagline: clean(out.tagline, 120), intro: clean(out.intro, 400), about, faq, style: STYLES.includes(out.style) ? out.style : "boutique", why: clean(out.why, 160), remaining: limit - used - 1 };
+    // A business name ending in a period ("Sprinkle & Co.") must not end a sentence with two.
+    const onePeriod = (t: string) => t.replace(/(?<!\.)\.\.(?!\.)/g, ".");
+    const res = { tagline: onePeriod(clean(out.tagline, 120)), intro: onePeriod(clean(out.intro, 400)), about: onePeriod(about), faq, style: STYLES.includes(out.style) ? out.style : "boutique", why: clean(out.why, 160), remaining: limit - used - 1 };
     if (!res.tagline || !res.intro || !res.about) return reply(502, { error: "Piper couldn't write that one. Try again." });
     return reply(200, res);
   } catch (e) {
