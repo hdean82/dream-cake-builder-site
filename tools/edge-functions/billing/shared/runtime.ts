@@ -131,7 +131,7 @@ const notPrintable=(subscription:any)=>!(printablePriceId&&subscription.items?.d
 if(input.action==='gallery-status'){const priceId=galPid;const c=await store.customerFor(user.id,live);const qty=c?await syncGallery({stripe,store,admin,customer:c,live}):0;
  const sec=galleryPrice(live);let amount=null,why=priceId?'':(sec?`the saved ID (${sec.slice(0,5)}…${sec.slice(-4)}) is not in this Stripe account, and no product named Extra Gallery Space was found here`:'no price id set and no product named Extra Gallery Space was found');if(priceId){try{const p=await stripe.prices.retrieve(priceId);if(!p.active)why='price is archived';else if(p.livemode!==live)why='price is in the other Stripe mode';else if(p.type!=='recurring'||p.recurring?.interval!=='month')why='price is not monthly';else amount=p.unit_amount;}catch(e:any){why=e?.code==='resource_missing'?'price not found in this Stripe account':'Stripe could not be reached';}}return reply({ready:!!priceId&&amount!=null,qty,amount,max:GALLERY_MAX,why,mode:live?'live':'test',look:GLOOK},200,origin);}
 if(input.action==='gallery-checkout'||input.action==='gallery-set'){const priceId=galPid;if(!priceId)throw new BillingError('Extra Gallery Space is not available yet.',503);
- if(((await rpc('dcb_tier_for',{p_user:user.id}))||0)<3)throw new BillingError('Extra Gallery Space is for the Business plan and up.',403);
+ if(((await rpc('dcb_tier_for',{p_user:user.id}))||0)<3)throw new BillingError('Extra Gallery Space is for the Pro plan and up.',403);
  const price=await stripe.prices.retrieve(priceId);if(!price.active||price.livemode!==live||price.type!=='recurring'||price.recurring?.interval!=='month'||price.recurring.usage_type!=='licensed'||!(price.unit_amount>0))throw new BillingError('Extra Gallery Space is not available yet.',503);
  const want=Math.max(input.action==='gallery-set'?0:1,Math.min(GALLERY_MAX,Math.floor(Number(input.qty)||0)||(input.action==='gallery-set'?0:1)));
  let c=await store.customerFor(user.id,live);if(!c){const made=await stripe.customers.create({email:user.email||undefined,metadata:{dcb_user:user.id}},{idempotencyKey:'dcb-customer-'+live+'-'+user.id});c=await store.saveCustomer(user.id,live,made.id);}
@@ -163,12 +163,12 @@ if(input.action==='templates'||input.action==='template-checkout'){let c=await s
  const owned=((await checked(await admin.from('site_template_purchases').select('template').eq('user_id',user.id).eq('refunded',false)))||[]).map((r:any)=>r.template);
  const all=await canTest(),tier=(await rpc('dcb_tier_for',{p_user:user.id}))||0;
  if(input.action==='templates')return reply({live,open:live||all,all,business:tier>=3,owned:[...new Set(owned)],catalog:cat},200,origin);
- if(tier<3)throw new BillingError('Premium templates are for the Business plan.',403);
+ if(tier<3)throw new BillingError('Premium templates are for the Pro plan.',403);
  const t=cat.find((x:any)=>x.key===input.template);if(!t)throw new BillingError('Choose an available template.');
  if(all||owned.includes(t.key))throw new BillingError('You already have this template.',409);
  if(!c){const made=await stripe.customers.create({email:user.email||undefined,metadata:{dcb_user:user.id}},{idempotencyKey:'dcb-customer-'+live+'-'+user.id});c=await store.saveCustomer(user.id,live,made.id);}
  const slot=Math.floor(Date.now()/600000);
- const session=await stripe.checkout.sessions.create({mode:'payment',customer:c,line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:t.cents,product_data:{name:'Premium Website Template: '+t.name,description:'Yours to use on your Dream Cake Builder website while you are on the Business plan. One-time purchase.'}}}],
+ const session=await stripe.checkout.sessions.create({mode:'payment',customer:c,line_items:[{quantity:1,price_data:{currency:'usd',unit_amount:t.cents,product_data:{name:'Premium Website Template: '+t.name,description:'Yours to use on your Dream Cake Builder website while you are on the Pro plan. One-time purchase.'}}}],
   metadata:{dcb_template:t.key},payment_intent_data:{description:'Dream Cake Builder Premium Template '+t.name,metadata:{dcb_template:t.key}},success_url:origin+'/shop.html?template=added#website',cancel_url:origin+'/shop.html#website',expires_at:slot*600+4200},
   {idempotencyKey:'dcb-template-'+live+'-'+user.id+'-'+t.key+'-'+slot});
  return reply({url:safeStripeURL(session.url,'checkout')},200,origin);}
