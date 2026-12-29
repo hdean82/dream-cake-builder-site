@@ -128,7 +128,7 @@
     const b = e.target.closest && e.target.closest('[data-mydata]'); if (!b || b.disabled) return; e.preventDefault();
     let out = b.parentElement.querySelector('.mydata-say'); if (!out) { out = document.createElement('p'); out.className = 'mydata-say'; out.setAttribute('role', 'status'); out.style.cssText = 'flex:1 0 100%;margin:8px 0 0;font-size:15px'; b.after(out); }
     b.disabled = true;
-    try { await download(t => out.textContent = t); } catch (err) { out.textContent = err && err.message || 'That didn’t work. Please try again.'; }
+    try { await download(t => out.textContent = t); } catch (err) { const m = String(err && err.message || ''); out.textContent = /^(Please sign in first|Your records didn’t load|There are no saved records)/.test(m) ? m : 'That didn’t work. Check your internet connection and try again.'; }
     b.disabled = false;
   });
   window.DCBMyData = { download, load, sheets, zip };

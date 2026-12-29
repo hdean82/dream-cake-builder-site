@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>Find My Cake Orders · Dream Cake Builder</title>
-<meta name="theme-color" content="#c12c7e">
+<meta name="theme-color" content="#6d4bb5">
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button[disabled]{opacity:.6;cursor:default}
 <script src="/assets/pearl-glass.js?v=1" defer></script>
 </head>
 <body>
-<header class="top"><a class="home" id="hm" href="/">Dream <span>Cake</span> Builder</a><a class="back" id="bk" href="/">← Home</a></header>
+<header class="top"><a class="home" id="hm" href="/"><img src="lilac/assets/favicon.svg" alt="">Dream Cake Builder</a><a class="back" id="bk" href="/">← Home</a></header>
 <main class="fw">
  <div class="fc">
   <h1>Find My Cake Orders</h1>
@@ -61,7 +61,7 @@ const show=(c,t)=>{msg.className=c;msg.textContent=t};
 if(!slug)document.getElementById('lead').textContent='Enter the email you used when you ordered. If you’ve ordered from a cake artist on Dream Cake Builder, we’ll email you a private link to your quotes, invoices and payments.';
 // With a bakery in the link, the top line is the bakery's name and goes back to its website.
 else{const hm=document.getElementById('hm'),bk=document.getElementById('bk');hm.href=bk.href='/s/'+slug;hm.textContent='';bk.textContent='← Back to the Website';
- fetch(SB+'/rest/v1/rpc/shop_form_info2',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_slug:slug,p_form:''}),signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).then(j=>{const b=j&&typeof j.business==='string'?j.business.trim().slice(0,80):'';if(b){hm.textContent=b;document.title='Find My Cake Orders · '+b}else{hm.href=bk.href='/';hm.innerHTML='Dream <span>Cake</span> Builder';bk.textContent='← Home'}}).catch(()=>{})}
+ fetch(SB+'/rest/v1/rpc/shop_form_info2',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_slug:slug,p_form:''}),signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).then(j=>{const b=j&&typeof j.business==='string'?j.business.trim().slice(0,80):'';if(b){hm.textContent=b;document.title='Find My Cake Orders · '+b}else{hm.href=bk.href='/';hm.innerHTML='<img src="lilac/assets/favicon.svg" alt="">Dream Cake Builder';bk.textContent='← Home'}}).catch(()=>{})}
 f.addEventListener('submit',async e=>{
  e.preventDefault();const v=em.value.trim();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){show('err','Enter a valid email address.');em.focus();return}
@@ -76,5 +76,21 @@ f.addEventListener('submit',async e=>{
 })();
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
+<style>
+/* The same calm violet header as the rest of Dream Cake Builder (Dec 28). */
+html body{background:#fff!important;color:#241a33}
+html body .top{max-width:none;margin:0;padding:10px 16px;border-bottom:1px solid #e6e0ef;background:#fff;min-height:62px;box-sizing:border-box}
+html body .top .home{display:flex;align-items:center;gap:10px;font:500 20px/1.2 "Playfair Display",Georgia,serif;color:#241a33;min-width:0}
+html body .top .home span{color:inherit}
+html body .top .home img{width:40px;height:40px;flex:none}
+html body .top .back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #cfc3e6;border-radius:99px;font:600 16px "Source Sans 3",system-ui,sans-serif;color:#4d2f91}
+html body .fc{border:1px solid #e6e0ef;border-top:4px solid #6d4bb5;box-shadow:none;background:#fff}
+html body .fc input{border:1px solid #cfc3e6!important;border-radius:12px;min-height:48px}
+html body .fc h1{font:500 28px/1.2 "Playfair Display",Georgia,serif;color:#241a33}
+html body .fc :is(p,label,input){font-family:"Source Sans 3",system-ui,sans-serif}
+html body .fc p{color:#6b6178;font-size:17px}
+html body .fc p.fine{font-size:15px}
+html.pearl.pearl body:not(#_) .fc #go{background:#6d4bb5!important;border:1px solid #6d4bb5!important;color:#fff!important;border-radius:99px!important;min-height:50px;font:700 17px "Source Sans 3",system-ui,sans-serif!important}
+</style>
 </body>
 </html>

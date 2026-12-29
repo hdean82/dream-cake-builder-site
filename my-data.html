@@ -14,6 +14,10 @@ main{max-width:900px;margin:0 auto;padding:16px 16px 80px}
 h1{font:500 30px "Playfair Display",Georgia,serif;margin:8px 0 6px}
 p{margin:6px 0}.mut{color:#6b6178;font-size:16px}
 a{color:#4d2f91}
+a.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #cfc3e6;border-radius:99px;font-weight:600;font-size:16px;text-decoration:none}
+.oops{border:1px solid #e6e0ef;border-top:4px solid #6d4bb5;border-radius:14px;padding:18px;margin:14px 0;max-width:520px}
+.oops h2{font:500 22px "Playfair Display",Georgia,serif;margin:0 0 6px}
+.btn.ghost{background:#fff;color:#4d2f91;border-color:#cfc3e6}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:99px;border:1px solid #6d4bb5;background:#6d4bb5;color:#fff;font:700 17px "Source Sans 3",system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .btn:disabled{opacity:.6}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
@@ -27,19 +31,22 @@ th{font-size:15px;color:#6b6178}
 </head>
 <body>
 <main>
-<p><a href="account.html">← My Account</a></p>
+<p><a class="back" href="account.html">← My Account</a></p>
 <h1>Your Records</h1>
 <p class="mut">Always yours to see and download, with or without a plan. Nothing can be changed on this page.</p>
 <div id="app"><p>Loading…</p></div>
 </main>
 <script src="assets/dcb-auth.js?v=c1"></script>
-<script src="assets/dcb-mydata.js?v=2"></script>
+<script src="assets/dcb-mydata.js?v=3"></script>
 <script>
 (async()=>{
  const app=document.getElementById('app'),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const s=await DCBAuth.session();
+ // Plain words only: the browser's own error text ("Failed to fetch") is never shown.
+ const oops=e=>{const m=String(e&&e.message||''),ours=/^(Please sign in first|Your records didn’t load|There are no saved records)/.test(m),none=/^There are no saved/.test(m),out=/^Please sign in/.test(m);
+  app.innerHTML=`<div class="oops" role="alert"><h2>${none?'No Records Yet':'We Couldn’t Load Your Records'}</h2><p>${none?esc(m):'Your records are safe. Check your internet connection, then try again.'}</p><div class="acts">${out?'<a class="btn" href="account.html?next=%2Fmy-data">Sign In Again</a>':'<button type="button" class="btn" onclick="location.reload()">Try Again</button>'}<a class="btn ghost" href="contact.html">Contact Us</a></div></div>`};
+ let s;try{s=await DCBAuth.session()}catch(e){return oops(e)}
  if(!s){app.innerHTML='<div class="acts"><a class="btn" href="account.html?next=%2Fmy-data">Sign In to See Your Records</a></div>';return}
- let j;try{j=await DCBMyData.load()}catch(e){app.innerHTML=`<p>${esc(e.message)}</p>`;return}
+ let j;try{j=await DCBMyData.load()}catch(e){return oops(e)}
  const S=DCBMyData.sheets(j.data),names=Object.keys(S).filter(n=>S[n].length>1);
  app.innerHTML=`<div class="acts"><button type="button" class="btn" data-mydata>Download Everything</button></div>
   <p class="mut">One download with spreadsheets, signed contracts and photos.</p>

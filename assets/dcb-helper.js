@@ -23,7 +23,7 @@ async function start(){
  if(drive){await load();return}
  const s=await A.session();
  if(!s){if(code){const c=await fn({action:'check',code});if(c.ok&&c.needs_password)return setup(c);return signIn(c.email||'',c.ok?'':c.error)}return signIn('')}
- $('outBtn').hidden=false;
+ $('outBtn').hidden=!!drive;
  try{ME=await A.rpc('shop_staff_me')}catch{ME=[]}
  if(!ME.length)return card('No Bakery Yet',`<p>This account isn’t set up as a helper. Ask the bakery owner to invite <b>${esc((s.user||{}).email||'this email')}</b>.</p><p class="mut">Bakery owner? Open <a href="/shop">Orders</a> instead.</p>`);
  let pick='';try{pick=localStorage.getItem('dcb-helper-biz')||''}catch{}
