@@ -167,7 +167,9 @@ Deno.serve(async (req) => {
       const res = await fetch("https://api.resend.com/emails?limit=100", { headers: { Authorization: "Bearer " + key }, signal: AbortSignal.timeout(10000) });
       const j: any = res.ok ? await res.json() : null;
       const since = Date.now() - 24 * 3600e3;
-      const bad = (j?.data || []).filter((e: any) => Date.parse(e.created_at) > since && /bounced|complained|failed/.test(String(e.last_event || e.status || "")));
+      const bad = (j?.data || []).filter((e: any) => Date.parse(e.created_at) > since && /bounced|complained|failed/.test(String(e.last_event || e.status || ""))
+        // Our own robot test accounts have no mailbox, so their bounces mean nothing.
+        && ![e.to].flat().every((t: any) => /^robot-[ab]@dreamcakebuilder\.com$/i.test(String(t))));
       if (bad.length) { issues.push(`<li><b>${bad.length} email${bad.length === 1 ? "" : "s"} bounced or were marked as spam:</b> ${esc(bad.slice(0, 5).map((e: any) => `"${e.subject}"`).join(", "))}</li>`); text.push(`${bad.length} emails bounced/spam`); }
     }
   } catch (_e) { /* skip */ }
