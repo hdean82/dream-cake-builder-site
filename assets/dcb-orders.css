@@ -726,3 +726,15 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
  #ov#ov body:has(#main .sticky) .toast,#ov#ov body:has(.sticky) #toast{bottom:calc(132px + env(safe-area-inset-bottom))!important}
  #ov#ov body:has(#savebar.dirty) #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 }
+
+/* Pass 4B */
+#ov .need-miss,#ov .need-miss select{outline:3px solid var(--due,#b3261e);outline-offset:2px;border-radius:6px}
+#ov .need-miss select{outline:0;border-color:var(--due,#b3261e)!important}
+#ov .price .wtax{display:block;font-size:15px;font-weight:400;color:var(--muted);text-align:right}
+#ov .bkshare{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+#ov .tplpage .tpllist.emoff .sw2{opacity:.4;filter:grayscale(1)}
+#ov .bqnote{border-color:var(--rose)}
+#ov .smpnote{margin:0 0 12px;padding:10px 14px;border:1px dashed var(--line);border-radius:6px;font-size:16px}
+@media (min-width:821px){#ov .navfoot [data-r="help"]{display:none}}
+/* a window is open: the pop-up sits at the top only, or it stretches the height of the screen */
+#ov#ov body:has(#modal.on) #toast{bottom:auto!important}

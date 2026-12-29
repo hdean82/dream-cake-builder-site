@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
     const name = st.book?.kinds?.[x.kind]?.name || (x.kind === "c" ? "Consultation" : "Tasting");
     lines.push("BEGIN:VEVENT", `UID:bk-${x.id}@dreamcakebuilder.com`, `DTSTAMP:${stamp}`, `DTSTART:${ymd(x.day)}T${p2(h)}${p2(m)}00`, `DTEND:${ymd(x.day)}T${p2(Math.floor(end / 60))}${p2(end % 60)}00`,
       fold(`SUMMARY:${esc(`${name}: ${x.first_name} ${x.last_name}`)}`),
-      fold(`DESCRIPTION:${esc([x.how === "pickup" && "Take-home box pickup", x.status === "new" && "Needs confirming", full && x.phone && `Phone: ${x.phone}`, full && x.note].filter(Boolean).join("\n"))}`),
+      fold(`DESCRIPTION:${esc([x.how === "pickup" && "Take-home box pickup", x.how === "call" && "Phone or video call", x.status === "new" && "Needs confirming", full && x.phone && `Phone: ${x.phone}`, full && x.note].filter(Boolean).join("\n"))}`),
       x.status === "new" ? "STATUS:TENTATIVE" : "STATUS:CONFIRMED", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");

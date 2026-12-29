@@ -9,7 +9,7 @@
  var G=[['pk',[['today','Today'],['kitchen','Kitchen'],['delivery','Delivery Day'],['new-order','New Order'],['messages','Messages']]],
   ['lv',[['orders','Orders & Quotes'],['calendar','Calendar'],['tastings','Tastings'],['customers','Customers'],['reqform','Order Form']]],
   ['mt',[['website','Your Website'],['portfolio','Portfolio & Reviews'],['community','Community','/community']]],
-  ['yl',[['reports','Reports'],['money','Bakery Books'],['items','Menu Box'],['recipes','Recipe Box'],['preferences','Business Settings'],['branding','Branding']]]];
+  ['yl',[['money','Bakery Books'],['items','Menu & Flavors'],['recipes','Recipe Box'],['preferences','Business Settings'],['branding','Branding']]]];
  var PRIV=[['/beta-admin','Beta Admin'],['/beta-board','See All Feedback'],['/queue','Work Queue'],['/social','Social Queue'],['/pricing','Pricing (Draft)'],['/studio?edit-themes','Edit Themes and Starter Cakes']];
  function team(){return document.documentElement.classList.contains('team')||/(?:^|; )dcb_team_ui=/.test(document.cookie)}
  // The Studio is held back: only our team and the Canva reviewer (a dreamcakebuilder.com email) keep the way in. Same rule as studioOk() in shop.html.
@@ -22,7 +22,7 @@
     return '<a class="navbtn'+(o?' on':'')+'" href="'+(r[2]||'/shop#'+r[0])+'"'+(o?' aria-current="page"':'')+'><i class="nvi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[r[0]]+'"/></svg></i>'+esc(r[1])+'</a>'}).join('')+'</div>'}).join('')
    +'<div class="navg navsoon">'+(studioOk()?'<a href="/studio">Open the Studio</a>':'Cake Design Studio, Coming Soon')+'</div>'
    +(team()?'<div class="navg navprivg"><details class="navowner"><summary class="navgroup">Owner Tools</summary>'+PRIV.map(function(r){return '<a class="navbtn navpriv" href="'+r[0]+'"'+cur(r[0])+'>'+r[1]+'</a>'}).join('')+'</details></div>':'')
-   +'<div class="navg navfoot"><a href="/account"'+cur('/account')+'>Account Settings</a><a href="/shop#help">Help</a><a href="/">Home</a><a href="/contact"'+cur('/contact')+'>Contact</a><a href="/account" class="dcb-out" data-signout>Sign Out</a></div>'}
+   +'<div class="navg navfoot"><a href="/account"'+cur('/account')+'>Account Settings</a><a href="/">Home</a><a href="/contact"'+cur('/contact')+'>Contact</a><a href="/account" class="dcb-out" data-signout>Sign Out</a></div>'}
  var css='.dcbm.dcbm.dcbm{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--rose:#6d4bb5;--rose-ink:#5f3fa6;--rose-soft:#f2effa;--rd:"Source Sans 3",system-ui,sans-serif;background:#fff!important;font-family:var(--rd);-webkit-overflow-scrolling:touch}'+
  '.dcbm .pk{--c:#fbd3e0;--cd:#a23c62}.dcbm .lv{--c:#e2d6fa;--cd:#6345a6}.dcbm .mt{--c:#c8eedf;--cd:#1f6e55}.dcbm .yl{--c:#fce9ab;--cd:#7c5700}'+
  '.dcbm .navg{display:block}.dcbm .navg+.navg{margin-top:8px;padding-top:9px;background:linear-gradient(var(--line),var(--line)) 50% 0/calc(100% - 16px) 1px no-repeat}'+

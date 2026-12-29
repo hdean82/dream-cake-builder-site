@@ -79,29 +79,29 @@ function look(L){if(!L||!L.accent||/^#(c12c7e|6d4bb5)$/i.test(L.accent))return;d
  if(L.corner==='square')r.setProperty('--r','2px')}
 
 function draw(){
- if(S.done){const x=S.done,k=I.kinds[S.kind]||{};app.innerHTML=`<h1>You're Booked!</h1><p class="lead">${esc(I.business)} has your ${esc(x.name||'appointment')}${x.how==='pickup'?' (take-home box)':''} ${x.how==='pickup'?'ready for pickup':'on'} <b>${esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(x.at)))}</b>.</p>
+ if(S.done){const x=S.done,k=I.kinds[S.kind]||{};app.innerHTML=`<h1>You're Booked!</h1><p class="lead">${esc(I.business)} has your ${esc(x.name||'appointment')}${x.how==='pickup'?' (take-home box)':x.how==='call'?' (phone or video call)':''} ${x.how==='pickup'?'ready for pickup':'on'} <b>${esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(x.at)))}</b>.</p>
   <div class="box" style="margin-top:14px">${+x.fee?`<p style="margin:0 0 8px">${x.paid?'Fee Paid':'Fee'}: <b>${money(x.fee)}</b></p>`:''}${I.credit&&+x.fee?`<p style="margin:0 0 8px">${esc(I.credit)}</p>`:''}${k.note?`<p style="margin:0 0 8px;white-space:pre-wrap">${esc(k.note)}</p>`:''}<p style="margin:0">They'll be in touch at your email if anything needs to change.</p></div>
   <p style="margin:14px 0 0"><button class="btn out" id="ics">Add to My Calendar</button></p>${brand()}`;
   $('ics').onclick=()=>{const st=x.day.replace(/-/g,'')+'T'+x.at.replace(':','')+'00',en=x.day.replace(/-/g,'')+'T'+hm(mn(x.at)+(+x.mins||30)).replace(':','')+'00';
    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dream Cake Builder//Booking//EN','BEGIN:VEVENT','UID:'+x.id+'@dreamcakebuilder.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+(x.name||'Appointment').replace(/[,;\n]/g,' ')+' with '+String(I.business).replace(/[,;\n]/g,' '),'END:VEVENT','END:VCALENDAR'].join('\r\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='appointment.ics';a.click()};return}
  const ks=Object.entries(I.kinds).sort((a,b)=>a[0]===b[0]?0:a[0]==='t'?-1:1);if(!S.kind&&ks.length===1)S.kind=ks[0][0];
- const k=I.kinds[S.kind],days=S.kind?openDays():[],ts=S.day?slots(S.day):[];const hw=!k?'visit':k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit',pk=hw==='pickup';
+ const k=I.kinds[S.kind],days=S.kind?openDays():[],ts=S.day?slots(S.day):[];const hw=hw0(),pk=hw==='pickup';
  if(S.day&&!days.includes(S.day)){S.day='';S.at=''}
  if(S.at&&!ts.includes(mn(S.at)))S.at='';
  let h=`<h1>Book With ${esc(I.business)}</h1><p class="lead">Pick a time that works for you. It takes about a minute.</p>`;
  h+=`<h2>What Would You Like?</h2><div class="kinds">${ks.map(([id,x])=>`<button type="button" class="kind${S.kind===id?' on':''}" data-k="${id}"><b>${esc(x.name||(id==='c'?'Consultation':'Tasting'))}</b><span>${x.mins} minutes${+x.fee?' · '+money(x.fee):' · Free'}</span>${x.note?`<span style="margin-top:4px;white-space:pre-wrap">${esc(x.note)}</span>`:''}</button>`).join('')}</div>`;
- if(k&&k.how==='both'){h+=`<h2>How Would You Like It?</h2><div class="kinds"><button type="button" class="kind${S.how==='visit'?' on':''}" data-h="visit"><b>Visit the Shop</b><span>Taste it in person</span></button><button type="button" class="kind${S.how==='pickup'?' on':''}" data-h="pickup"><b>Take-Home Box</b><span>Pick it up and taste at home</span></button></div>`}
+ if(k&&k.how==='both'){h+=`<h2>How Would You Like It?</h2><div class="kinds"><button type="button" class="kind${hw==='visit'?' on':''}" data-h="visit"><b>Visit the Shop</b><span>${S.kind==='c'?'Meet in person':'Taste it in person'}</span></button>${S.kind==='c'?`<button type="button" class="kind${hw==='call'?' on':''}" data-h="call"><b>Phone / Video Call</b><span>Talk from wherever you are</span></button>`:`<button type="button" class="kind${hw==='pickup'?' on':''}" data-h="pickup"><b>Take-Home Box</b><span>Pick it up and taste at home</span></button>`}</div>`}
  if(k){h+=`<h2>${pk?'Pick a Pickup Day':'Pick a Day'}</h2>`;h+=days.length?`<div class="grid">${days.slice(0,S.show).map(d=>`<button type="button" class="pick${S.day===d?' on':''}" data-d="${d}">${esc(dFmt(d,{weekday:'short'}))}<small>${esc(dFmt(d,{month:'short',day:'numeric'}))}</small></button>`).join('')}</div>${days.length>S.show?`<button type="button" class="more" id="more">Show More Days</button>`:''}`:`<p class="empty">No open times right now. Please check back soon.</p>`}
  if(S.day){h+=`<h2>${pk?'Pick a Pickup Time':'Pick a Time'}</h2><div class="grid">${ts.map(t=>`<button type="button" class="pick${S.at===hm(t)?' on':''}" data-t="${hm(t)}">${esc(t12(t))}</button>`).join('')}</div>`}
  if(!S.at&&S.err)h+=`<p class="err" role="alert">${esc(S.err)}</p>`;
  const T=S.kind==='t',max=k&&k.picks||4;
  if(S.at){h+=picksHtml('Pick Your Flavors',I.flavors,S.fl,max,'fl')+picksHtml('Pick Your Fillings',I.fillings,S.fi,max,'fi');
   if(I.credit&&+k.fee)h+=`<p class="sum" style="margin-top:16px">${esc(I.credit)}</p>`;
-  h+=`<h2>Your Details</h2><form class="box" id="f" novalidate><p class="sum">${esc(k.name||'Appointment')}${pk?' (Take-Home Box Pickup)':''} · ${esc(dFmt(S.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(S.at)))}</p>
+  h+=`<h2>Your Details</h2><form class="box" id="f" novalidate><p class="sum">${esc(k.name||'Appointment')}${pk?' (Take-Home Box Pickup)':hw==='call'?' (Phone / Video Call)':''} · ${esc(dFmt(S.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(S.at)))}</p>
   <div class="two"><label class="field">First Name<input id="fn" autocomplete="given-name" maxlength="60" required></label><label class="field">Last Name<input id="ln" autocomplete="family-name" maxlength="60" required></label></div>
   <label class="field">Email<input id="em" type="email" autocomplete="email" maxlength="120" required></label>
-  <label class="field">${T?'Phone':'Phone (Optional)'}<input id="ph" type="tel" autocomplete="tel" maxlength="30"${T?' required':''}></label>
+  <label class="field">${T||hw==='call'?'Phone':'Phone (Optional)'}<input id="ph" type="tel" autocomplete="tel" maxlength="30"${T||hw==='call'?' required':''}></label>
   <label class="field">${T?'Wedding Date':'Event Date (Optional)'}<input id="ev" type="date" min="${esc(I.today)}"${T?' required':''}></label>
   ${T?'<label class="field">Venue<input id="vn" maxlength="120" placeholder="Type Not Sure Yet if you are still looking" required></label><label class="field">Guest Count<input id="gs" type="number" inputmode="numeric" min="1" max="9999" required></label>':''}
   <label class="field">Anything We Should Know? (Optional)<textarea id="nt" maxlength="1000" placeholder="Allergies or anything else"></textarea></label>
@@ -137,7 +137,7 @@ async function backFromPay(){const u=new URLSearchParams(location.search),id=u.g
  if(j&&j.ok){if(saved){S.kind=saved.kind;S.done={...saved.x,paid:true};draw()}else app.innerHTML=`<h1>You're Booked!</h1><p class="lead">Your payment went to ${esc(I.business)} and your time is confirmed.</p>`+brand();try{history.replaceState(null,'','book.html?shop='+encodeURIComponent(slug))}catch{}}
  else payScreen(saved&&saved.x,'We could not confirm that payment yet. If you were charged, contact '+I.business+' before paying again.');return true}
 const proClean=()=>document.querySelectorAll('.site-head,.site-foot').forEach(e=>e.style.display='none');
-const hw0=()=>{const k=I.kinds[S.kind]||{};return k.how==='pickup'?'pickup':k.how==='both'?S.how:'visit'};
+const hw0=()=>{const k=I.kinds[S.kind]||{};if(k.how==='pickup'||k.how==='call')return k.how;return k.how==='both'&&S.how===(S.kind==='c'?'call':'pickup')?S.how:'visit'};
 const brand=()=>I&&I.pro?'':`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
 // Tastings off (Dec 29): the bakery's own name and colors, with a way onward.
 async function closedPage(){let F=null;try{F=await rpc('shop_form_info2',{p_slug:slug,p_form:''})}catch{}
