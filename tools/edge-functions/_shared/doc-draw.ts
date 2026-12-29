@@ -48,7 +48,7 @@ export function cleanDoc(d: any): Doc | null {
     sub: num(d.sub), tax: num(d.tax), fee: num(d.fee), total: num(d.total), paid: num(d.paid), balance: Math.max(0, num(d.balance)), deposit: Math.max(0, num(d.deposit)), depDue: d.depDue === true, approved: d.approved === true, depPaid: d.depPaid === true,
     biz: s(d.biz, 80), contact: s(d.contact, 200), payNote: s(d.payNote, 600), venmo: /^[A-Za-z0-9_-]{5,30}$/.test(d.venmo) ? d.venmo : "", cashapp: /^[A-Za-z0-9_-]{1,20}$/.test(d.cashapp) ? d.cashapp : "", footer: s(d.footer, 600),
     layout: PDF_STYLES.includes(d.layout) ? d.layout : "drip", notes: s(d.notes, 2000), billTo: s(d.billTo, 300), po: s(d.po, 60),
-    terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 4000) })).filter((x: any) => x.b) : [],
+    terms: Array.isArray(d.terms) ? d.terms.slice(0, 12).map((x: any) => ({ t: s(x?.t, 80), b: s(x?.b, 20000) })).filter((x: any) => x.b) : [],
     photos: Array.isArray(d.photos) ? d.photos.filter((p: unknown) => typeof p === "string" && /^[A-Za-z0-9+/=]+$/.test(p) && p.length < 160000).slice(0, 4) : [], ai: d.ai === true, alAsk: d.alAsk === true, ink: d.ink === true, valid: s(d.valid, 10),
   };
 }
