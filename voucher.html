@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="vt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Buy a Gift Voucher</title>
-<meta name="theme-color" content="#c12c7e">
+<meta name="theme-color" content="#6d4bb5">
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,7 @@ const call=async body=>{const r=await fetch(SB+'/functions/v1/shop-voucher',{met
 let INFO=null,AMT=50;
 const unavailable=()=>{app.innerHTML=`<h1>Gift Vouchers</h1><p class="lead">This shop isn't selling gift vouchers online right now. Please contact them directly.</p>`};
 function draw(){
- document.title='Gift Voucher · '+INFO.name;document.documentElement.style.setProperty('--gv',INFO.accent||'#c12c7e');
+ document.title='Gift Voucher · '+INFO.name;document.documentElement.style.setProperty('--gv',(document.documentElement.classList.toggle('vt',!INFO.accent||/^#(c12c7e|6d4bb5)$/i.test(INFO.accent)),INFO.accent&&!/^#c12c7e$/i.test(INFO.accent)?INFO.accent:'#6d4bb5'));
  const presets=[25,50,75,100,150].filter(x=>x>=INFO.min&&x<=INFO.max);
  app.innerHTML=`<h1>Give a Gift Voucher</h1><p class="lead">A gift voucher for <b>${esc(INFO.name)}</b>. It's emailed right away with a code that comes off a cake order.</p>
  <form id="gvf" novalidate>
@@ -79,7 +79,7 @@ async function init(){
  try{INFO=await call({action:'info',slug})}catch(e){return unavailable()}
  if(!INFO.enabled)return unavailable();
  if(/^cs_(test|live)_/.test(done)){
-  document.documentElement.style.setProperty('--gv',INFO.accent||'#c12c7e');
+  document.documentElement.style.setProperty('--gv',(document.documentElement.classList.toggle('vt',!INFO.accent||/^#(c12c7e|6d4bb5)$/i.test(INFO.accent)),INFO.accent&&!/^#c12c7e$/i.test(INFO.accent)?INFO.accent:'#6d4bb5'));
   app.innerHTML=`<div class="done"><div class="big">Thank You!</div><p class="note">Finishing up your voucher…</p></div>`;
   try{const r=await call({action:'confirm',slug,session:done});
    app.innerHTML=r.ok?`<div class="done"><div class="big">Your Voucher Is on Its Way 🎁</div><p>${r.email?`We emailed it to <b>${esc(r.email)}</b>.`:'Check your email for the voucher code.'} A receipt is in your inbox too.</p><p class="note">Paid $${((+r.amount||0)/100).toFixed(2)} to ${esc(INFO.name)}.</p></div>`:`<div class="done"><div class="big">Almost There</div><p>We haven't seen your payment finish yet. If you were charged, ${esc(INFO.name)} will send your voucher shortly.</p></div>`}
@@ -91,5 +91,6 @@ init();
 }
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=80">
+<link rel="stylesheet" href="assets/dcb-cust-violet.css?v=1">
 </body>
 </html>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="vt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book a Tasting</title>
 <meta name="description" content="Book a cake tasting or consultation.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#c12c7e">
+<meta name="theme-color" content="#6d4bb5">
 <link rel="icon" href="lilac/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -71,7 +71,7 @@ function slots(day){const k=I.kinds[S.kind];if(!k)return[];const dc=(I.days||{})
  for(let s=f;s+k.mins<=t;s+=k.mins){if(s<=now)continue;if(taken.some(([a,b])=>s<b&&a<s+k.mins))continue;out.push(s)}return out}
 function openDays(){const out=[];for(let i=I.lead;i<=I.ahead;i++){const d=dAdd(I.today,i);if(slots(d).length)out.push(d)}return out}
 
-function look(L){if(!L)return;const r=document.documentElement.style,ok=c=>/^#[0-9a-f]{3,8}$/i.test(c||'');
+function look(L){if(!L||!L.accent||/^#(c12c7e|6d4bb5)$/i.test(L.accent))return;document.documentElement.classList.remove('vt');const r=document.documentElement.style,ok=c=>/^#[0-9a-f]{3,8}$/i.test(c||'');
  if(ok(L.accent))r.setProperty('--accent',L.accent);if(ok(L.ink))r.setProperty('--ink',L.ink);if(ok(L.bg))r.setProperty('--bg',L.bg);
  const fam=[L.font,L.hfont].filter(x=>/^[A-Za-z0-9 ]{2,40}$/.test(x||''));if(fam.length){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+encodeURIComponent(f)+':wght@400;600').join('&')+'&display=swap';document.head.appendChild(l)}
  if(/^[A-Za-z0-9 ]{2,40}$/.test(L.font||''))r.setProperty('--font',`"${L.font}",system-ui,sans-serif`);if(/^[A-Za-z0-9 ]{2,40}$/.test(L.hfont||''))r.setProperty('--hfont',`"${L.hfont}",Georgia,serif`);
@@ -145,5 +145,6 @@ const brand=()=>I&&I.pro?'':`<p class="brand"><a href="https://www.dreamcakebuil
 })();
 </script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>
+<link rel="stylesheet" href="assets/dcb-cust-violet.css?v=1">
 </body>
 </html>

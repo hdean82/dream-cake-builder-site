@@ -1,0 +1,21 @@
+/* Customer pages (links, review, booking, gift voucher) for a shop with no picked color: violet, like the order form and quote. A picked color takes class vt off and keeps the artist's look. */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+html.vt.vt{--rose:#6d4bb5;--rose-ink:#5f3fa6;--acc:#6d4bb5;--gv:#6d4bb5;--accent:#6d4bb5;--ink:#221d29;--muted:#655e70;--line:#e4e1ea;--panel:#fff;--bg:#fff;--font:'Source Sans 3',system-ui,sans-serif;--hfont:'Playfair Display',Georgia,serif;background:#fff!important}
+html.vt.vt body{background:#fff!important;background-image:none!important;color:#221d29!important;font-family:'Source Sans 3',system-ui,sans-serif!important}
+html.vt.vt body::before,html.vt.vt body::after{display:none!important}
+html.vt.vt body :is(h1,h2,.big){font-family:'Playfair Display',Georgia,serif!important;color:#221d29!important;font-weight:500!important}
+html.vt.vt body :is(input,textarea,select,button,label,p,small,a,div,span,b){font-family:'Source Sans 3',system-ui,sans-serif}
+html.vt.vt body :is(.lk-card,.rv-card,.gv-card,.box,.empty,.also){background:#fff!important;border-color:#e4e1ea!important;box-shadow:none!important}
+html.vt.vt body :is(input:not([type=checkbox]):not([type=radio]),textarea){border-color:#cfcad8!important;color:#221d29!important;font-size:17px!important}
+html.vt.vt body :is(.lead,.lbl,.note,.foot,.lk-sub,.field>label){color:#655e70}
+html.vt.vt body :is(.lk-btn.pri,.gv-go,.amts button.on,.pick.on,.btn:not(.out),.btn.primary){background:#6d4bb5!important;border-color:#6d4bb5!important;color:#fff!important;box-shadow:none!important}
+html.vt.vt body .btn.out{color:#5f3fa6!important;border-color:#6d4bb5!important}
+html.vt.vt body :is(.lk-btn:not(.pri),.amts button:not(.on)){color:#221d29!important;border-color:#cfcad8!important;background:#fff!important}
+html.vt.vt body .kind.on{border-color:#6d4bb5!important}
+html.vt.vt body :is(.site-head,.site-foot){background:#fff!important}
+html.vt.vt body .site-head .bn,html.vt.vt body .site-head .bn *{color:#221d29!important;background:none!important;-webkit-text-fill-color:#221d29!important}
+html.vt.vt body a:not(.btn):not(.lk-btn){color:#5f3fa6}
+html.vt.vt body .stars button.on{color:#f2a900!important}html.vt.vt body .stars button:not(.on){color:#d9d4e2!important;background:none!important}
+html.vt.vt body .stars button{background:none!important;border:0!important}
+html.vt.vt body :is(h1,h2,.big) *{font-family:inherit!important;color:inherit!important}
+html.vt.vt body ::placeholder{color:#8a8394!important}
