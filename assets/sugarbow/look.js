@@ -24,15 +24,17 @@
   var CATS = [['birthdays', 'Birthdays', /birthday|anniversar|milestone|graduat|retire/i], ['weddings', 'Weddings', /wedding|bridal|engage|vow/i], ['showers', 'Showers', /shower|baby|brunch|tea/i], ['treats', 'Little Treats', /cupcake|cake ?pop|cookie|treat|mini|slice|tasting/i]];
   var ST = '/assets/sugarbow/stock/';
   var s = function (f, cat, title, serv, guests) { return { url: ST + f + '.webp', cat: cat, title: title, serv: serv, guests: guests, sample: true }; };
+  /* Soft patisserie and wedding pictures only (no bright sprinkles). */
+  var BG = '/assets/botanical/stock/';
   var SAMPLES = [
     s('cherry', 'birthdays', 'Cherry Bow Cake', 'About 24 Servings', 24),
     s('rosettes', 'weddings', 'Blush Rosette Tiers', 'About 75 Servings', 75),
-    s('cupcakes', 'treats', 'Party Cupcakes', 'By the Dozen', 0),
-    s('berry', 'showers', 'Berry Ribbon Tiers', 'About 36 Servings', 36),
-    s('drip', 'birthdays', 'Sprinkle Drip Cake', 'About 36 Servings', 36),
+    Object.assign(s('cupcakes', 'treats', 'Pressed Flower Cupcakes', 'By the Dozen', 0), { url: BG + 'cupcakes.webp' }),
+    s('ribbon', 'showers', 'Blush Ribbon Cake', 'About 24 Servings', 24),
+    s('cherry-tiers', 'birthdays', 'Cherry Vintage Tiers', 'About 36 Servings', 36),
     s('ivory', 'weddings', 'Ivory Garden Tiers', 'About 50 Servings', 50),
     s('pansy', 'showers', 'Pressed Pansy Cake', 'About 24 Servings', 24),
-    s('pops', 'treats', 'Sprinkle Cake Pops', 'By the Dozen', 0)
+    Object.assign(s('pansy', 'treats', 'Little Garden Cakes', 'Small Cakes', 0), { url: BG + 'minis.webp' })
   ];
   var real = (D.gallery || []).map(function (g) {
     var hit = CATS.filter(function (c) { return c[2].test((g.tag || '') + ' ' + (g.title || '')); })[0];
@@ -192,7 +194,7 @@
   var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
   var story = function () {
     if (!about.length) return '';
-    var img = D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : D.persona ? { url: ST + 'drip.webp', sample: true, title: 'A sprinkle cake on a stand' } : null;
+    var img = D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : D.persona ? { url: ST + 'margot.webp', title: 'Margot Ellis, sample baker' } : null;
     return sec('sb-story', first ? 'Meet ' + esc(first) : 'About Us', '<div class="sb-story-row">' + (img ? photo(img, 'sb-story-photo', true) : '') + '<div class="sb-story-words">' + about.map(function (p) { return '<p class="sb-p">' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="sb-sign">' + esc(D.baker) + '</p>' : '') + '</div></div>');
   };
   var quotes = function () {

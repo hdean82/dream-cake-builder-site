@@ -76,10 +76,11 @@
   var groups = (D.flav || []).filter(function (g) { return g && (g.items || []).length && !/frost|icing|finish|cover|butter ?cream|fondant/i.test(g.t || ''); });
   var listOf = function (fill) { return groups.filter(function (g) { return /fill/i.test(g.t) === fill; }).reduce(function (a, g) { return a.concat(g.items); }, []); };
   var cakes = listOf(false), fills = listOf(true);
-  var TILE = ['sugarbow/stock/ivory', 'sugarbow/stock/berry', 'sugarbow/stock/drip', 'sugarbow/stock/cupcakes', 'sugarbow/stock/cherry', 'sugarbow/stock/pops'];
-  var PAIRS = [['Vanilla Bean', 'Raspberry Preserve', 0], ['Strawberry', 'Vanilla Mascarpone', 1], ['Chocolate', 'Chocolate Ganache', 2], ['Lemon', 'Lemon Curd', 3], ['Red Velvet', 'Cream Cheese', 4]];
-  var tiles = demo ? PAIRS.map(function (p) { return { cake: p[0], filling: p[1], img: TILE[p[2]] }; })
-    : cakes.slice(0, 10).map(function (c, i) { return { cake: c, filling: '', img: TILE[i % TILE.length] }; });
+  /* Each flavor shows only a picture of that flavor. One we have no picture for shows the cake icon instead. */
+  var FLAVPIC = [[/red velvet|white choc/i, ''], [/lemon/i, 'blushbuttercream/stock/lemon'], [/chocolate|cocoa/i, 'atelier/stock/cake-03'], [/strawberr/i, 'sugarbow/stock/berry'], [/^vanilla/i, 'sugarbow/stock/ivory']];
+  var picFor = function (c) { var hit = FLAVPIC.filter(function (x) { return x[0].test(c); })[0]; return hit ? hit[1] : ''; };
+  var PAIRS = [['Vanilla Bean', 'Raspberry Preserve'], ['Strawberry', 'Vanilla Mascarpone'], ['Chocolate', 'Chocolate Ganache'], ['Lemon', 'Lemon Curd'], ['Red Velvet', 'Cream Cheese']];
+  var tiles = (demo ? PAIRS : cakes.slice(0, 10).map(function (c) { return [c, '']; })).map(function (p) { return { cake: p[0], filling: p[1], img: picFor(p[0]) }; });
 
   /* ---------- Choices that survive a refresh ---------- */
   var SIZES = [24, 36, 50, 75];
@@ -151,7 +152,7 @@
   var portfolio = has.portfolio ? '<section class="bb-sec" id="bb-portfolio">' + head('From the studio', 'Our Cakes', 'Tap a photo to see it bigger.') + filterBar + '<ul class="bb-cards" aria-live="polite">' + looks.map(card).join('') + '</ul>' + (looks[0].sample ? '<p class="bb-note">Sample photos to spark ideas, not cakes made by ' + esc(name) + '.</p>' : '') + '</section>' : '';
 
   var flavors = has.flavors ? '<div class="bb-band bb-dots"><section class="bb-sec" id="bb-flavors">' + head('Pick your favorite', 'Signature Flavors', accepting ? 'Tap a card to add it to your request.' : '') + note('flavors') +
-    '<ul class="bb-strip">' + tiles.map(function (t, i) { return '<li><button type="button" class="bb-arch" data-bb-tile="' + i + '" aria-pressed="false">' + (bare ? '<span class="bb-arch-pic bb-arch-blank">' + ICON.cake + '</span>' : '<span class="bb-arch-pic"><img src="/assets/' + t.img + '.webp" alt="" loading="lazy"></span><span class="bb-capbar">Sample Photo</span>') + '<em class="bb-badge" aria-hidden="true">✓ Selected</em><b>' + esc(t.cake) + '</b>' + (t.filling ? '<small>with ' + esc(t.filling) + '</small>' : '') + '</button></li>'; }).join('') + '</ul>' +
+    '<ul class="bb-strip">' + tiles.map(function (t, i) { return '<li><button type="button" class="bb-arch" data-bb-tile="' + i + '" aria-pressed="false">' + (bare || !t.img ? '<span class="bb-arch-pic bb-arch-blank">' + ICON.cake + '</span>' : '<span class="bb-arch-pic"><img src="/assets/' + t.img + '.webp" alt="" loading="lazy"></span><span class="bb-capbar">Sample Photo</span>') + '<em class="bb-badge" aria-hidden="true">✓ Selected</em><b>' + esc(t.cake) + '</b>' + (t.filling ? '<small>with ' + esc(t.filling) + '</small>' : '') + '</button></li>'; }).join('') + '</ul>' +
     '<div class="bb-taste" aria-live="polite" hidden></div></section></div>' : '';
 
   var party = '<div class="bb-band bb-party"><section class="bb-sec" id="bb-vibe">' + head('Just for fun', 'Pick Your Party Vibe', 'Tap a mood for a cake idea.') +
@@ -169,12 +170,11 @@
     String(D.about || '').split(/\n+/).filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + (reviews.length ? '<h3 class="bb-sub">Kind Words</h3>' + quotes : '') +
     (faq.length ? '<div class="bb-faq">' + faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join('') + '</div>' : '') + '</section>' : '';
 
-  var PLAY = '<span class="bb-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span>';
   var reels = posts.length ? [0, 1, 2].map(function (i) {
-    var p = posts[i % posts.length], l = bare ? null : pick(i + 1), inner = '<span class="bb-reel-pic">' + (bare ? '' : '<img src="' + esc(l.url) + '" alt="" loading="lazy">') + PLAY + '</span>' + (!bare && l.sample ? '<span class="bb-capbar">Sample Photo</span>' : '') + '<b>' + esc(p[0]) + '</b>';
-    return /^https?:/i.test(p[1]) ? '<a class="bb-reel" href="' + esc(p[1]) + '" target="_blank" rel="noopener" aria-label="Watch on ' + esc(p[0]) + '">' + inner + '</a>' : '<button type="button" class="bb-reel" data-bb-reel="' + esc(p[0]) + '">' + inner + '</button>';
+    var p = posts[i % posts.length], l = bare ? null : pick(i + 1), inner = '<span class="bb-reel-pic">' + (bare ? '' : '<img src="' + esc(l.url) + '" alt="" loading="lazy">') + '</span>' + (!bare && l.sample ? '<span class="bb-capbar">Sample Photo</span>' : '') + '<b>' + esc(p[0]) + '</b>';
+    return /^https?:/i.test(p[1]) ? '<a class="bb-reel" href="' + esc(p[1]) + '" target="_blank" rel="noopener" aria-label="Visit us on ' + esc(p[0]) + '">' + inner + '</a>' : '<button type="button" class="bb-reel" data-bb-reel="' + esc(p[0]) + '">' + inner + '</button>';
   }).join('') : '';
-  var socialBit = has.social ? '<section class="bb-sec" id="bb-social">' + head('Behind the scenes', 'Watch Us Work') + '<div class="bb-reels">' + reels + '</div><p class="bb-reel-note" role="status"></p></section>' : '';
+  var socialBit = has.social ? '<section class="bb-sec" id="bb-social">' + head('Behind the scenes', 'Follow Along') + '<div class="bb-reels">' + reels + '</div><p class="bb-reel-note" role="status"></p></section>' : '';
 
   var row = function (label, key, to) { return '<div><dt>' + label + '</dt><dd><button type="button" data-bb-go="' + to + '" data-bb-row="' + key + '"></button></dd></div>'; };
   var request = accepting
@@ -429,6 +429,6 @@
         setTimeout(function () { x.target.classList.remove('bb-rv', 'bb-in'); }, 800);
       });
     }, { rootMargin: '0px 0px -6% 0px' });
-    all('.bb-card,.bb-craft li,.bb-body blockquote,.bb-strip,.bb-reel,.bb-pairing').forEach(function (e) { e.classList.add('bb-rv'); io.observe(e); });
+    all('.bb-card,.bb-craft li,.bb-body blockquote,.bb-reel,.bb-pairing').forEach(function (e) { e.classList.add('bb-rv'); io.observe(e); });
   }
 })();
