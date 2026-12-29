@@ -227,3 +227,6 @@
 .ed .eda-top:has(.ed-welcome){text-align:center}
 .ed .ed-welcome .wp-note-start,.ed .eda-top:has(.ed-welcome) .wp-note-start{width:100%;margin-left:auto;margin-right:auto;text-align:center}
 @media(max-width:480px){.ed-grid{gap:2px}}
+
+/* Dec 29 micro-polish: enlarged text on small phones */
+@media (max-width:480px){.ed-head{gap:14px}.ed-head .ed-id{padding-right:4px}.ed-head .ed-id p{font-size:min(20px,5.2vw);overflow-wrap:normal;word-break:normal}.ed-head .ed-menu{flex:none}}

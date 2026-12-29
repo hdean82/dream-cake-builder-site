@@ -25,7 +25,7 @@
 /* organized help page (Dec 11): topics first, one tidy list, one answer open at a time */
 .hh{display:flex;gap:12px;align-items:center}.hh img{border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0,#fde3ee 70%,#f9cfe0 100%);border:1.5px solid #f0a8c8;flex:none}.hh h1{margin:2px 0 0;font-size:clamp(26px,6vw,34px);line-height:1.1}
 .hsub{margin:8px 0 0}
-.hbar{display:flex;gap:8px;margin:12px 0 0}.hbar .hs{margin:0;flex:1;min-width:0}.hbar .btn{flex:none;white-space:nowrap}
+.hbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.hbar .hs{margin:0;flex:1 1 11em;min-width:0}.hbar .btn{flex:none;white-space:nowrap}
 .htop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
 @media(min-width:760px){.htop{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ht{display:flex;gap:9px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
@@ -85,7 +85,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/pearl-glass.css?v=4">
 <script src="/assets/pearl-glass.js?v=1" defer></script>
-<link rel="stylesheet" href="/assets/dcb-front.css?v=1">
+<link rel="stylesheet" href="/assets/dcb-front.css?v=2">
 </head>
 <body>
 <header class="site-head" data-mkt>
@@ -131,7 +131,7 @@
   <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@<wbr>dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
  </div>
 </footer>
-<script src="assets/dcb-site.js?v=m206" defer></script>
+<script src="assets/dcb-site.js?v=m207" defer></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

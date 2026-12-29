@@ -678,3 +678,10 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 @media (max-width:374px){#ov#ov body #appbar:has(#abMsg:not([hidden])) .abbrand{display:none!important}#ov#ov #appbar:has(#abMsg:not([hidden])) #abMsg{margin-left:auto!important}}
 /* Smallest phones: the month name never breaks in the middle. */
 @media (max-width:359px){#ov#ov main .calhead{flex-wrap:wrap!important}#ov#ov main .calhead h1{flex:1 0 100%}}
+
+/* Dec 29 micro-polish: enlarged text on small phones. Tabs wrap, filters and save buttons keep their own width, month names never split. */
+@media (max-width:480px){#ov#ov#ov #main .otop{display:flex!important;flex-wrap:wrap!important;column-gap:4px}#ov#ov#ov #main .otop button{flex:1 0 auto!important;min-width:max-content!important;padding-left:6px!important;padding-right:6px!important}}
+@media (max-width:560px){#ov#ov #main .ofind{flex-wrap:wrap!important}#ov#ov #main .ofind select{flex:1 1 10em!important;min-width:10em!important;max-width:100%}}
+@media (max-width:900px){#ov#ov#ov body #main .sticky{flex-wrap:wrap!important}#ov#ov#ov body #main .sticky>.btn{min-width:max-content!important}#ov#ov#ov body #main .sticky>.btn:not([data-a=saveOrder]):not(.smore):not(.qksc){flex:1 1 auto!important}}
+#ov#ov main .calhead{flex-wrap:wrap!important}#ov#ov main .calhead h1{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;min-width:max-content}
+@media (max-width:820px){#ov#ov#ov body:has(#qfab:not([hidden])) #main{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}}

@@ -196,3 +196,6 @@ html.sb-look.sb-look #rf .linkish{min-height:44px!important;min-width:44px}
 .sb-body .sb-menu-panel .sb-menulink{display:flex;align-items:center;min-height:48px;padding:0;border:0;border-bottom:1px solid #EFDCDF;background:none;color:#2A1E22;font-size:17px;font-weight:700;text-align:left;text-decoration:none}
 .sb-body .sb-menu-panel .sb-menulink:last-child{border-bottom:0}
 }
+
+/* Dec 29 micro-polish: enlarged text on small phones */
+@media (max-width:480px){.sb-head .sb-brand-words{min-width:0;overflow-wrap:normal;word-break:normal}.sb-head .sb-brand-name:not(#_){overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;font-size:min(21px,5.2vw)!important}}

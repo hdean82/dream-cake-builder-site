@@ -98,3 +98,6 @@ html:root{color-scheme:only light!important;scroll-padding-top:0!important}
 .custpage .dpics:has(img:only-child){grid-template-columns:minmax(0,170px)}.custpage .dpicw,.custpage .proof,.custpage .dtot{break-inside:avoid}.custpage .proof img{max-height:230px}
 .custpage .dsecs{margin-top:16px}.custpage .state .btn{display:none!important}.custpage .dfold>summary{min-height:0;font-size:11pt!important}.custpage .dfold>summary:after{content:none!important}.custpage .state{margin-top:12px;font-size:10.5pt!important;padding:8px 12px!important}.custpage .dsec{padding:9px 0!important}.custpage .dtot .kv:is(.due,.tot:last-child) span:last-child{font-size:16pt!important}}
 .codebox .calt summary{padding:11px 0;cursor:pointer}
+
+/* Dec 29 micro-polish: enlarged text on small phones */
+.custpage .acts .btn:not(#_){min-width:max-content;max-width:100%}@media(max-width:600px){.custpage .acts .btn:not(.primary):not(#_){flex:1 1 auto;padding-left:16px;padding-right:16px}}

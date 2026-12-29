@@ -356,7 +356,7 @@ body:has(.modal.on) .pph-greet{display:none}
       if (phone && host && host.parentNode) { if (b.nextSibling !== host) host.parentNode.insertBefore(b, host); b.classList.add('dock'); }
       else if (b.classList.contains('dock')) { b.classList.remove('dock'); document.body.appendChild(b); }
       // Computers (owner, Dec 15: the floating button covered the side menu): Piper sits in the top bar, next to the bell.
-      const top = !phone && !b.classList.contains('st') && document.querySelector('.site-head .site-nav');
+      const top = !phone && !b.classList.contains('st') && (document.querySelector('.site-head .site-nav') || (matchMedia('(min-width:901px)').matches && document.querySelector('.bar>header.in'))); // Dec 29: the home page's bar docks her too
       if (top) { const bell = top.parentNode.querySelector('.dcb-bell') || top.querySelector('.dcb-bell'); if (bell && bell.parentNode) { if (b.nextSibling !== bell) bell.parentNode.insertBefore(b, bell); } else if (b.parentNode !== top) top.appendChild(b); b.classList.add('dockd'); document.body.classList.add('pph-top'); }
       else if (b.classList.contains('dockd')) { b.classList.remove('dockd'); document.body.classList.remove('pph-top'); if (!b.classList.contains('dock')) document.body.appendChild(b); } };
     dock(); window.addEventListener('resize', dock); setTimeout(dock, 1500);

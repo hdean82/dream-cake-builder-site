@@ -11,7 +11,7 @@ window.DCBPantry=async D=>{
  document.head.insertAdjacentHTML('beforeend','<meta name="color-scheme" content="only light"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:wght@400;600&display=swap">');
  const add=(tag,a)=>new Promise(ok=>{const e=Object.assign(document.createElement(tag),a);e.onload=ok;e.onerror=ok;document.head.append(e)});
  /* Card Deck (flagship) or Step Tiles, as the baker picked; Editorial Scroll is held. */window.WPLayout=null;
- {document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=Gloock&family=Young+Serif&display=swap">');await add('link',{rel:'stylesheet',href:'/assets/pantry/variants.css?v=11'})}
+ {document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600&family=Gloock&family=Young+Serif&display=swap">');await add('link',{rel:'stylesheet',href:'/assets/pantry/variants.css?v=12'})}
  document.body.removeAttribute('style');document.body.className='wp-body';document.body.innerHTML='';scrollTo(0,0);
  await add('script',{src:'/assets/pantry/variants.js?v=12'});
  await add('script',{src:'/assets/pantry/look.js?v=11'});

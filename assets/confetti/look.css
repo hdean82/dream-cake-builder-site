@@ -758,3 +758,11 @@ body .cp-hero-btns .cp-btn-ribbon-secondary::before,body .cp-hero-btns .cp-btn-r
 footer .cp-note-reply{text-align:center;margin:12px auto 0;padding:0 16px}
 /* Pass 3: at large phone text the name wraps, so the top bar grows with it. */
 @media (max-width:639px){body.cp-body header>div:first-child{height:auto;min-height:4rem;padding-top:6px;padding-bottom:6px;gap:8px}body.cp-body header>div:first-child>a{flex:1 1 0;min-width:0}body.cp-body header>div:first-child>a>div{min-width:0;overflow-wrap:anywhere}body.cp-body header #cp-ini{flex:none}}
+
+/* Dec 29 micro-polish: enlarged text on small phones */
+@media (max-width:480px){body.cp-body header .cp-font-display:not(#_),body.cp-body header .leading-tight .cp-font-display{line-height:1.2!important;overflow-wrap:normal!important;word-break:normal!important;font-size:min(16px,4.4vw)!important}}
+/* Computer hero: the colored dots stay out at the sides, never on the words. */
+@media (min-width:768px){body.cp-body #top.cp-confetti-bg{background-image:radial-gradient(circle,var(--cp-primary) 0 4px,transparent 5px),radial-gradient(circle,var(--cp-pop) 0 5px,transparent 6px),radial-gradient(circle,var(--cp-accent) 0 6px,transparent 7px),radial-gradient(circle,var(--cp-accent) 0 5px,transparent 6px),radial-gradient(circle,var(--cp-primary) 0 4px,transparent 5px),radial-gradient(circle,var(--cp-pop) 0 4px,transparent 5px),radial-gradient(rgba(24,24,27,.16) 1.75px,transparent 1.75px);background-size:14px 14px,14px 14px,14px 14px,14px 14px,14px 14px,14px 14px,24px 24px;background-position:4% 16%,96% 12%,92% 46%,6% 74%,95% 76%,11% 42%,0 0;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat}}
+@media (max-width:340px){body.cp-body header a:has(.cp-font-display){min-width:0;flex:1 1 0}body.cp-body header .cp-font-display+span{white-space:normal!important;font-size:11px!important;letter-spacing:0!important;line-height:1.25!important}body.cp-body header #mobileMenuToggle{flex:none}}
+/* The baker's starting line sits centered under the words above it. */
+body.cp-body #top .cp-note-start{margin-left:auto!important;margin-right:auto!important;text-align:center!important}
