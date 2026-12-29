@@ -1,6 +1,6 @@
-// Emails the customer their confirmation and call link after booking a phone or video call.
+// Emails the customer a confirmation after booking a tasting or consultation, with the call link when there is one.
 //  POST {id}  from the database trigger shop_bookings_call_mail (x-cron-secret).
-// Only when shop_book_link returns a link (a call, not cancelled, and paid if there is a fee). Once per booking.
+// Not while an online fee is still unpaid, and not for cancelled bookings. Once per booking (call_mail_at).
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
 import { kit, lookOf } from "../_shared/look.ts";
 
@@ -19,10 +19,11 @@ Deno.serve(async (req) => {
     if (chk.data !== true) return out(401, { ok: false });
     const p = await req.json().catch(() => null);
     if (!p || !UUID.test(p.id || "")) return out(400, { ok: false });
-    const link = (await admin.rpc("shop_book_link", { p_booking: p.id })).data as string | null;
-    if (!link) return out(200, { ok: true, sent: false });
-    const x: any = (await admin.from("shop_bookings").select("id,business_id,day,at,first_name,last_name,email").eq("id", p.id).maybeSingle()).data;
+    const x: any = (await admin.from("shop_bookings").select("id,business_id,kind,how,day,at,fee,paid_cents,hold_until,status,first_name,email").eq("id", p.id).maybeSingle()).data;
     if (!x || !EMAIL.test(x.email || "")) return out(200, { ok: true, sent: false });
+    const paid = +x.paid_cents > 0;
+    if (!["new", "confirmed"].includes(x.status) || (x.hold_until && !paid)) return out(200, { ok: true, sent: false });
+    const link = x.how === "call" ? (await admin.rpc("shop_book_link", { p_booking: x.id })).data as string | null : null;
     const to = String(x.email).toLowerCase();
     const recent = await admin.from("shop_bookings").select("id", { count: "exact", head: true }).ilike("email", to.replace(/[\\%_]/g, "\\$&")).gte("call_mail_at", new Date(Date.now() - 864e5).toISOString());
     if ((recent.count || 0) >= 3) return out(200, { ok: true, sent: false });
@@ -37,20 +38,26 @@ Deno.serve(async (req) => {
     if (!claim.data?.length) return out(200, { ok: true, sent: false });
 
     const biz = String(st.biz || b.name || "Your cake artist").replace(/[<>"\\,;:\r\n]/g, "").trim().slice(0, 60) || "Your cake artist";
-    const what = String(st.book?.kinds?.c?.name || "Design Consultation").slice(0, 60);
+    const kc: any = st.book?.kinds?.[x.kind] || {};
+    const what = String(kc.name || (x.kind === "c" ? "Design Consultation" : "Cake Tasting")).slice(0, 60);
+    const note = String(kc.note || "").trim().slice(0, 1000);
     const [h, m] = String(x.at).split(":").map(Number);
     const when = new Date(x.day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }) + ` at ${(h % 12) || 12}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
     const first = String(x.first_name || "").trim(), hi = `Hi ${NAME.test(first) ? first : "there"},`;
-    const intro = `You're booked! ${biz} has your ${what} (phone or video call) on ${when}.`;
+    const intro = x.how === "pickup" ? `You're booked! Pick up your ${what} box from ${biz} on ${when}.`
+      : `You're booked! ${biz} has your ${what}${x.how === "call" ? " (phone or video call)" : ""} on ${when}.`;
+    const fee = +x.fee > 0 ? `Fee: $${(+x.fee).toFixed(2)}${+x.paid_cents >= Math.round(+x.fee * 100) ? " (paid)" : ""}` : "";
+    const how = x.how === "call" && !link ? `${biz} will be in touch about how to connect.` : "";
     const look = await lookOf(admin, x.business_id, st), k = kit(look);
     const pro = (await admin.rpc("shop_has_business", { p_business: b.id })).data === true;
     const end = "Reply to this email if you need to change anything."; // with no reply address set, replies reach hello@
-    const text = `${hi}\n\n${intro}\n\nYour call link: ${link}\n\n${end}`;
-    const html = k.page(biz, k.h("Your Call Is Booked") + k.p(esc(hi)) + k.p(esc(intro)) + k.button(link, "Join Your Call") +
-      `<p style="margin:0 0 14px;overflow-wrap:anywhere;word-break:break-all">${esc(link)}</p>` + k.p(esc(end)),
+    const text = [hi, intro, link ? `Your call link: ${link}` : how, note, fee, end].filter(Boolean).join("\n\n");
+    const html = k.page(biz, k.h("You're Booked") + k.p(esc(hi)) + k.p(esc(intro)) +
+      (link ? k.button(link, "Join Your Call") + `<p style="margin:0 0 14px;overflow-wrap:anywhere;word-break:break-all">${esc(link)}</p>` : how ? k.p(esc(how)) : "") +
+      (note ? `<p style="margin:0 0 14px;white-space:pre-wrap">${esc(note)}</p>` : "") + (fee ? k.p(esc(fee)) : "") + k.p(esc(end)),
       pro ? "" : 'Sent with 🎂 <a class="e-ft" href="https://www.dreamcakebuilder.com" style="color:inherit">Dream Cake Builder</a>', intro);
     const replyTo = EMAIL.test(st.email || "") ? st.email : (EMAIL.test(b.email || "") ? b.email : "");
-    const subject = `Your call with ${biz} is booked`;
+    const subject = `Your ${what} with ${biz} is booked`.replace(/[\r\n]+/g, " ");
     const mail: Record<string, unknown> = { from: `${biz} <hello@dreamcakebuilder.com>`, to: [x.email], subject, text, html, tags: [{ name: "kind", value: "booking" }] };
     if (replyTo) mail.reply_to = replyTo;
     if (look.logo) mail.attachments = [look.logo];
