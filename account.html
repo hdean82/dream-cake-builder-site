@@ -78,7 +78,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=21" defer></script>
 <script src="assets/dcb-mydata.js?v=2" defer></script>
-<script src="assets/dcb-site.js?v=m204" defer></script>
+<script src="assets/dcb-site.js?v=m205" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -138,7 +138,7 @@ async function signedIn(s,st){
   <div class="rowbtn"><button class="btn" type="submit" style="color:#b3261e;border-color:#e3b4b0">Delete Everything</button></div><p class="msg" data-msg hidden></p></form></details>`;
  document.getElementById('accMore')?.remove();app.after(more);
  try{if(await helperOnly()){const g=document.querySelector('#app .go');if(g)g.innerHTML='<a class="btn primary" href="/helper">Open Helper Screen</a>'}else{const sm=await A.rpc('shop_staff_me');if(Array.isArray(sm)&&sm.length){const g=document.querySelector('#app .go');if(g)g.insertAdjacentHTML('afterbegin',`<a class="btn primary" href="/staff">Open Staff App · ${esc(sm[0].business)}</a>`)}}}catch{}
- try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Orders</span><b>${a&&a.orders?'Included':'Comes With the Orders Plan'}</b></div><div><span>Cake Design Studio</span><b>Coming Soon</b></div>`}
+ try{const a=await A.rpc('dcb_studio_access');$('acc').innerHTML=`<div><span>Orders</span><b>${a&&a.orders?'Included':'Comes With the Orders Plan'}</b></div><div><span>Cake Design Studio</span><b>${/(?:^|; )dcb_team_ui=/.test(document.cookie)||/@dreamcakebuilder\.com$/i.test(email)?'Team Access':'Coming Soon'}</b></div>`}
  catch{$('acc').innerHTML='<div><span>Couldn’t check your access right now.</span></div>'}
 }
 const fsay=(f,t,ok)=>{const m=f.querySelector('[data-msg]');m.className='msg'+(ok?' ok':'');m.textContent=t;m.hidden=!t};

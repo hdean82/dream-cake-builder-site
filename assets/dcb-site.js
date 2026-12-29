@@ -854,3 +854,73 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
 ;(function(){const s=document.createElement('script');s.src='/assets/dcb-mascot.js?v=2';s.defer=true;document.head.appendChild(s)})();
+
+// Phone top bar on the public and account pages (owner, Dec 28): only the cake, the name and one Menu / Close button.
+// Notifications, Ask Piper and Dream Cake Orders live inside the menu, which drops down under the bar. Computers are unchanged.
+// Only header.site-head[data-mkt]: bakers' websites and customer pages never have it.
+(() => {
+  const head = document.querySelector('header.site-head[data-mkt]'), menu = head && head.querySelector('details.menu');
+  if (!menu) return;
+  const sum = menu.querySelector('summary'), panel = menu.querySelector('.menu-panel');
+  if (!sum || !panel) return;
+  const H = 'html:not(#_):not(#_) .site-head[data-mkt]', st = document.createElement('style');
+  st.id = 'dcb-phonebar';
+  st.textContent = `.dcb-mw,.dcb-barx{display:none}
+@media (max-width:860px){
+${H}{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+${H}:has(details.menu[open]){z-index:10000!important}
+${H} .head-in{box-sizing:border-box!important;height:auto!important;min-height:62px!important;width:calc(100% - 16px)!important;padding:8px 10px 8px 12px!important;gap:10px!important}
+${H} :is(.site-nav,.dcb-bell,.pph-btn,.dcbnav-btn,.brand .tag){display:none!important}
+${H} .brand{position:relative;z-index:2;flex:1 1 0!important;min-width:0!important;overflow:visible!important;white-space:normal!important;gap:8px!important;font-size:18px!important}
+${H} .brand img{flex:none;width:40px!important;height:40px!important}
+${H} .brand .bt{min-width:0;overflow:visible!important}
+${H} .brand .bn{display:block;white-space:normal!important;font-size:18px!important;line-height:1.15!important}
+${H} details.menu{display:block!important;flex:none;margin:0 0 0 auto!important;position:static!important}
+${H} details.menu>summary{position:relative;z-index:2;display:flex!important;align-items:center;justify-content:center;width:auto!important;min-width:76px!important;height:auto!important;min-height:44px!important;padding:6px 14px!important;box-sizing:border-box;border:1px solid #d5cee0!important;border-radius:10px!important;background:#fff!important;color:#221d29!important;font:600 16px/1.2 "Source Sans 3",Inter,system-ui,sans-serif!important;cursor:pointer}
+${H} details.menu>summary svg{display:none!important}
+${H} .dcb-mw{display:inline}
+${H} details.menu>summary.dcb-new::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#c12c7e;box-shadow:0 0 0 2px #fff}
+${H} details.menu[open]::before{z-index:-2!important}
+${H} details.menu .menu-panel{position:absolute!important;z-index:3!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;bottom:auto!important;width:auto!important;min-width:0!important;height:auto!important;max-height:calc(100vh - 96px)!important;max-height:calc(100dvh - 96px)!important;overflow-y:auto!important;box-sizing:border-box;padding:12px 10px 16px!important;border:1px solid #e9e5ee!important;border-radius:18px!important;background:#fff!important;animation:none!important;transform:none!important}
+${H} .menu-panel>*{flex:none}
+${H} .menu-panel a{overflow-wrap:anywhere}
+${H} .menu-panel a.dcb-barx{display:flex!important;align-items:center;gap:12px;min-height:44px}
+${H} .menu-panel a.dcb-barx svg{width:19px;height:19px;flex:none}
+${H} .menu-panel a.dcb-barx[data-barx=orders]{justify-content:center;background:#6d4bb5!important;color:#fff!important;font-weight:600!important}
+${H} .menu-panel a.dcb-barx[data-barx=orders] svg{color:#fff!important}
+}`;
+  document.head.appendChild(st);
+
+  const word = document.createElement('span'); word.className = 'dcb-mw'; word.textContent = 'Menu'; sum.appendChild(word);
+  const bellCount = () => head.querySelector('.dcb-bell .n:not([hidden])');
+  const dot = () => sum.classList.toggle('dcb-new', !!bellCount() && !menu.open);
+  const signedIn = () => { try { return !!JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')).access_token; } catch (e) { return false; } };
+  const row = (key, text, href, run) => {
+    let a = panel.querySelector(`[data-barx="${key}"]`);
+    if (!a) {
+      a = document.createElement('a'); a.className = 'dcb-barx' + (panel.querySelector('.navbtn') ? ' navbtn' : ''); a.dataset.barx = key; a.href = href;
+      if (run) a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.open = false; setTimeout(run, 0); });
+      const after = panel.querySelector('.dcb-msearch');
+      const last = [...panel.querySelectorAll('[data-barx]')].pop() || panel.querySelector('.dcb-mnone') || after;
+      if (last) last.after(a); else panel.prepend(a);
+    }
+    const icon = { orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0', piper: 'M4 5h16v11H10l-5 4v-4H4zM8 9.5h8M8 12.5h5' }[key];
+    a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icon}"/></svg><span></span>`;
+    a.lastChild.textContent = text;
+  };
+  const fill = () => {
+    if (!matchMedia('(max-width:860px)').matches) return;
+    if (signedIn() && ![...panel.querySelectorAll('a:not([data-barx])')].some(a => /Dream Cake Orders/.test(a.textContent))) row('orders', 'Dream Cake Orders', '/shop#today');
+    const bell = head.querySelector('.dcb-bell>button');
+    if (bell) { const n = bellCount(); row('bell', n ? `Notifications (${n.textContent})` : 'Notifications', '#', () => bell.click()); }
+    if (window.PiperHelp) row('piper', 'Ask Piper, Our AI Helper', '#', () => window.PiperHelp.open());
+  };
+  menu.addEventListener('toggle', () => {
+    word.textContent = menu.open ? 'Close' : 'Menu';
+    sum.setAttribute('aria-label', menu.open ? 'Close' : 'Menu');
+    panel.style.removeProperty('max-height');
+    if (menu.open) { fill(); setTimeout(fill, 60); if (matchMedia('(max-width:860px)').matches) panel.style.setProperty('max-height', Math.max(220, innerHeight - panel.getBoundingClientRect().top - 10) + 'px', 'important'); }
+    dot();
+  });
+  new MutationObserver(dot).observe(head, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+})();
