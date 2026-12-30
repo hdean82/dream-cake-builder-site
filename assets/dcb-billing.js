@@ -76,7 +76,7 @@
         btn.dataset.go = cur ? 'account' : has ? 'change' : 'checkout';
         // Signed in but never had the free days: the button still starts them.
         const fresh = !has && mine && mine.tier === 0 && !mine.grant && !mine.free_trial_ended && !mine.plan;
-        if (!open && fresh) { btn.textContent = 'Start Free Trial'; btn.href = 'beta#apply'; btn.removeAttribute('role'); delete btn.dataset.go; }
+        if (!open && fresh) { btn.textContent = 'Start Free Trial'; btn.href = '/free-trial'; btn.removeAttribute('role'); delete btn.dataset.go; }
         else if (!open && !cur) { // never a dead button: free days running go to My Plan on the account page, ended ones to a message (owner, Dec 17)
           const [tx, to] = has || mine && mine.grant || P.days > 0 ? ['See My Plan', 'account.html#billingPanel'] : ['Message Us to Keep Going', 'contact.html'];
           btn.textContent = tx; btn.href = to; btn.removeAttribute('role'); delete btn.dataset.go;
@@ -121,7 +121,7 @@
       line = `Everything is on until ${day(p.grant_ends)}. Pick a plan before then so nothing pauses. You keep the rest of your free days.`;
       chips.push('<span class="ok">Free Trial</span>');
     } else if (p.grant) {
-      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Every Business feature is on, free.';
+      line = p.grant === 'owner' ? 'Owner access: everything is on.' : 'Every Pro feature is on, free.';
       chips.push('<span class="ok">' + (p.grant === 'owner' ? 'Owner' : 'Free Access') + '</span>');
     } else line = p.free_trial_ended ? 'Your 14 days free have ended. Your records stay saved and you can download them any time. Picking a plan brings everything back.' : 'No plan yet. Pick one on the Pricing page.';
     if (p.test) chips.push('<span class="warn">Test Mode</span>');

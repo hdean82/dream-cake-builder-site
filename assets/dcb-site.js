@@ -533,7 +533,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     const head = document.querySelector('.site-head .head-in'), menu = head && head.querySelector('.menu');
     if (!head || !menu || document.querySelector('.mbeta,.mpbeta')) return;
     const panel = menu.querySelector('.menu-panel');
-    if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/beta#apply'; b.textContent = '★ Start Free Trial'; panel.prepend(b); }
+    if (panel && !panel.querySelector('.mpbeta')) { const b = document.createElement('a'); b.className = 'mpbeta'; b.href = '/free-trial'; b.textContent = '★ Start Free Trial'; panel.prepend(b); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 })();
@@ -554,7 +554,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     const on = signedIn();
     document.querySelectorAll('[data-trial]').forEach(a => swap(a, on, a.matches('.cta, .mpbeta') ? '🧁 Baker Workspace' : 'Baker Workspace'));
     // Big Start Free Trial buttons in a page (the home page has five) become one way into the app. Pricing and the trial page keep their own buttons.
-    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="beta#apply"], main a.btn[data-was], #mbar a.btn[href$="beta#apply"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to Baker Workspace'));
+    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="/free-trial"], main a.btn[data-was], #mbar a.btn[href$="/free-trial"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to Baker Workspace'));
     document.querySelectorAll('[data-hide-in]').forEach(a => { a.hidden = on && artist(); });
   };
   apply(); window.addEventListener('dcb-auth', apply); window.addEventListener('storage', apply);
@@ -644,7 +644,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const build = () => {
     // On our own pages every signed-in account gets the clean app bar, team device or not (Dec 25). Customer pages keep the old rule.
     if (!signedIn() || (!artist() && !document.querySelector('header.site-head[data-mkt]'))) return;
-    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=12'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
+    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=13'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
     if (vio && window.DCBAppMenu) document.querySelectorAll('.menu-panel').forEach(appMenu);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1' || waiting) return;
@@ -713,7 +713,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     [/#website/, 'globe'], [/portfolio/i, 'pic'], [/#bake|#kitchen/, 'whisk'], [/#items|menu box/i, 'cake'], [/#recipes/, 'book'], [/#counter|storefront/i, 'shop'],
     [/#money/, 'coin'], [/#lists/, 'list'], [/#preferences|#events/, 'gear'], [/#events/, 'tag'], [/#emails/, 'mail'],
     [/^account\b|account\.html|my account|sign in/i, 'signin'], [/community/i, 'people'], [/#help/, 'help'], [/#tools/, 'whisk'],
-    [/how-it-works/, 'help'], [/launch-list|waitlist|beta/i, 'star'], [/contact/i, 'mail'], [/privacy/i, 'shield'], [/terms/i, 'doc'],
+    [/how-it-works/, 'help'], [/launch-list|waitlist|beta|free-trial/i, 'star'], [/contact/i, 'mail'], [/privacy/i, 'shield'], [/terms/i, 'doc'],
     [/pricing/i, 'tag'], [/queue|board|admin/i, 'list'], [/index\.html$|^index$|^\/?$|home/i, 'home'],
   ];
   const pick = a => {
@@ -723,20 +723,20 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     return a.closest('.dcb-privm') ? IC.lock : IC.doc;
   };
   // Signed-out menus get the same sections as the app.
-  const GROUPS = [['Explore', /^(index(\.html)?)?$|everything|how-it-works|#piper|studio|pricing|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
+  const GROUPS = [['Explore', /^(index(\.html)?)?$|everything|how-it-works|#piper|studio|pricing|portfolio/], ['Free Tools', /calculator|how-to-price|deposit-policy/], ['Community', /community|story/], ['Your Account', /#orders|#calendar|account|launch-list|beta|free-trial|find-orders/], ['Help', /contact|privacy|terms|help|guides|status/]];
   // Every public page, so the menu is the same on every page (owner, Dec 14: the menu didn't list all the pages). Pages a page already lists keep its own wording.
   const PUBLIC = [['index.html', 'Home'], ['index.html#everything', 'Everything It Does'], ['index.html#how-it-works', 'How It Works'], ['studio.html', 'Studio'], ['pricing.html', 'Pricing'], ['site-templates.html', 'Website Templates'],
     ['cake-pricing-calculator.html', 'Cake Pricing Calculator'], ['cake-deposit-policy.html', 'Cake Deposit Policies'],
     ['community.html', 'Community'], ['story.html', 'Share Your Story'],
     ['account.html', 'Sign In'], ['beta', 'Start Free Trial'], ['beta-board.html', 'Give Feedback'], ['find-orders.html', 'Find My Cake Orders'], ['index.html#launch-list', 'Get Email News'],
     ['help.html', 'Help'], ['contact.html', 'Contact'], ['status.html', 'Status'], ['privacy.html', 'Privacy'], ['terms.html', 'Terms']];
-  const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^beta\.html/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; if (h === '' ) return 'index.html'; if (/^#/.test(h)) return 'index.html' + h; if (!/\.html(?=#|$)/.test(h) && !/^beta(#|$)/.test(h) && /^[a-z0-9-]+(#|$)/.test(h)) h = h.replace(/^([a-z0-9-]+)/, '$1.html'); return h; };
+  const norm = h => { h = String(h || '').replace(/^https?:\/\/[^/]+/, '').replace(/^\//, '').replace(/^(beta\.html|free-trial(\.html)?)/, 'beta').replace(/\?.*?(#|$)/, '$1'); if (/^#/.test(h)) h = 'index.html' + h; if (h === '' ) return 'index.html'; if (/^#/.test(h)) return 'index.html' + h; if (!/\.html(?=#|$)/.test(h) && !/^beta(#|$)/.test(h) && /^[a-z0-9-]+(#|$)/.test(h)) h = h.replace(/^([a-z0-9-]+)/, '$1.html'); return h; };
   const group = p => {
     if (p.dataset.app === '1' || p.dataset.grp === '1' || p.querySelector('.mp-sec')) return;
     const links = [...p.children].filter(a => a.tagName === 'A' && !a.matches('.mpbeta,.dcb-out,.dcb-fbk'));
     if (links.length < 3) return;
     const have = new Set(links.map(a => norm(a.getAttribute('href')))), onHome = /^\/(index\.html)?$/.test(location.pathname);
-    const extra = PUBLIC.filter(([h]) => !have.has(h) && !(h === 'beta' && p.querySelector('.mpbeta'))).map(([h, t]) => { const a = document.createElement('a'); a.href = onHome && h.startsWith('index.html#') ? h.slice(10) : dcbClean(h); a.textContent = t; return a; });
+    const extra = PUBLIC.filter(([h]) => !have.has(h) && !(h === 'beta' && p.querySelector('.mpbeta'))).map(([h, t]) => { const a = document.createElement('a'); a.href = onHome && h.startsWith('index.html#') ? h.slice(10) : h === 'beta' ? '/free-trial' : dcbClean(h); a.textContent = t; return a; });
     const all = links.concat(extra), used = new Set(), frag = document.createDocumentFragment();
     GROUPS.forEach(([name, re]) => {
       const rank = a => { const i = PUBLIC.findIndex(([h]) => h === norm(a.getAttribute('href'))); return i < 0 ? 99 : i; };
@@ -831,7 +831,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if ((!OURS.includes(p) && !document.querySelector('header.site-head[data-mkt]')) || window.PiperHelp) return;
   if (/[?&](embed|kiosk)=/.test(location.search)) return;
   if (window.DCS_GUEST) return; // the Studio, opened by an artist's customer: a review link, a quote, an order form
-  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=189'; s.defer = true; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/piper-help.js?v=190'; s.defer = true; document.head.appendChild(s);
   if (p !== '/shop' && p !== '/studio') { const i = document.createElement('script'); i.src = '/assets/dcb-ideas.js?v=5'; i.defer = true; document.head.appendChild(i); }
 })();
 ;(function(){if(document.querySelector('script[src*="dcb-scrollhint"]'))return;const s=document.createElement('script');s.src='/assets/dcb-scrollhint.js?v=3';s.defer=true;document.head.appendChild(s)})();
@@ -895,5 +895,5 @@ ${H} details.menu>summary.dcb-new::after{content:"";position:absolute;top:-4px;r
 (() => {
   if (window.DCBAppMenu || document.querySelector('script[src*="dcb-appnav.js"]')) return;
   if (!document.querySelector('header.site-head[data-mkt], .bar>header') && !/^\/(beta-admin|history|phone|queue|social|requests)(\.html)?$/.test(location.pathname)) return;
-  const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=12'; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=13'; document.head.appendChild(s);
 })();

@@ -128,7 +128,7 @@ body:has(.modal.on) .pph-greet{display:none}
   const gDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const gVid = () => { try { let v = localStorage.getItem('pph-vid'); if (!/^[A-Za-z0-9-]{16,64}$/.test(v || '')) { v = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('pph-vid', v); } return v; } catch (e) { return ''; } };
   const gHit = () => { try { const [d, w] = String(localStorage.getItem('pph-glim') || '').split(':'); return d === gDay() ? (w === 'site' ? 'site' : 'visitor') : ''; } catch (e) { return ''; } };
-  const JOIN = '<br><a class="pph-do" href="/beta#apply">Start Free Trial</a><a class="pph-go" href="/account">Sign In</a>';
+  const JOIN = '<br><a class="pph-do" href="/free-trial">Start Free Trial</a><a class="pph-go" href="/account">Sign In</a>';
   const inStudio = /^\/studio/.test(location.pathname);
   const booksNow = () => { try { return typeof window.__dcbPiperBooks === 'function' ? String(window.__dcbPiperBooks() || '').slice(0, 4900) : ''; } catch (e) { return ''; } };
   const orderNow = () => { try { return typeof window.__dcbPiperOrder === 'function' ? String(window.__dcbPiperOrder() || '').slice(0, 2400) : ''; } catch (e) { return ''; } };
@@ -225,7 +225,7 @@ body:has(.modal.on) .pph-greet{display:none}
       else try {
         const r = await fetch(URL_ + '/functions/v1/ask-piper', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', 'x-piper-guest': '1' }, body: JSON.stringify({ q, vid: gVid(), page: (document.title.split(' · ')[0] || '') + ' ' + location.pathname, history: hist.slice(-4), hint: match(q).map(x => x.id) }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; const left = Number(j.left); if (left >= 0 && left <= 2) html += '<span class="pph-left">' + (left ? 'I can answer ' + left + ' more ' + (left === 1 ? 'question' : 'questions') + ' today before you sign in.' : 'That was my last free answer for today.') + ' <a href="/beta#apply">Start Free Trial</a> for more.</span>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); lastAnswer = j.answer; }
+        if (r.ok && j.answer) { html = esc(j.answer); const m = more(j.ids); if (m) html += '<br><br>' + m; html += goBtn(j.ids); if (j.handoff) html += '<br><br><a href="/contact">Send Us a Message</a>'; const left = Number(j.left); if (left >= 0 && left <= 2) html += '<span class="pph-left">' + (left ? 'I can answer ' + left + ' more ' + (left === 1 ? 'question' : 'questions') + ' today before you sign in.' : 'That was my last free answer for today.') + ' <a href="/free-trial">Start Free Trial</a> for more.</span>'; hist.push({ role: 'user', text: q }, { role: 'piper', text: j.answer }); lastAnswer = j.answer; }
         else if (r.status === 429 && j.limit) { limit = j.why === 'site' ? 'site' : 'visitor'; try { localStorage.setItem('pph-glim', gDay() + ':' + limit); } catch (e) {} }
       } catch (e) {}
     }

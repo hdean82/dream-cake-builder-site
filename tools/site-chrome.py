@@ -32,7 +32,7 @@ GROUPS = [
 
 FOOT_LINKS = [('/demo', 'Demo Website', ''), ('/pricing', 'Pricing', ' data-hide-in'),
               ('/cake-pricing-calculator', 'Calculator', ''), ('/help', 'Help', ''), ('/help#guides', 'Guides', ''), ('/contact', 'Contact', ''),
-              ('/beta#apply', 'Start Free Trial', ' data-trial'), ('/status', 'Status', ''), ('/privacy', 'Privacy', ''), ('/terms', 'Terms', '')]
+              ('/free-trial', 'Start Free Trial', ' data-trial'), ('/status', 'Status', ''), ('/privacy', 'Privacy', ''), ('/terms', 'Terms', '')]
 SOCIAL = [('https://www.instagram.com/dreamcakebuilder/', 'Instagram'), ('https://www.facebook.com/Dreamcakebuilder', 'Facebook'),
           ('https://www.tiktok.com/@dreamcakebuilder', 'TikTok')]
 
@@ -68,7 +68,7 @@ def kw(k):
 
 def head(page):
     nav = '\n'.join(f'   <a href="{h}"{here(page, h)}>{t}</a>' for h, t in NAV)
-    panel = '<a class="mpbeta" href="/beta#apply" data-trial>★ Start Free Trial</a>' + ''.join(
+    panel = '<a class="mpbeta" href="/free-trial" data-trial>★ Start Free Trial</a>' + ''.join(
         f'<div class="mp-sec dcb-ms">{g.replace("&", "&amp;")}</div>' + ''.join(
             f'<a href="{h}"{here(page, h)}{acct(h)}{kw(k)}>{t}</a>' for h, t, k in links)
         for g, links in GROUPS)
@@ -78,7 +78,7 @@ def head(page):
   <nav class="site-nav" aria-label="Main">
 {nav}
    <a href="/account" data-acct{here(page, '/account')}>Sign In</a>
-   <a class="btn primary sm cta" href="/beta#apply" data-trial>★ Start Free Trial</a>
+   <a class="btn primary sm cta" href="/free-trial" data-trial>★ Start Free Trial</a>
   </nav>
   <details class="menu">
    <summary aria-label="Menu">{MENU_ICON}</summary>

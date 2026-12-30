@@ -15,7 +15,7 @@
  var PUB=[['pk',[['home','Home','/'],['how','How It Works','/#how-it-works']]],
   ['lv',[['tag','Pricing','/pricing'],['calc','Calculator','/cake-pricing-calculator'],['website','Demo Website','/demo']]],
   ['mt',[['help','Help','/help'],['mail','Contact','/contact'],['piper','Ask Piper','#ask-piper']]],
-  ['yl',[['signin','Sign In','/account'],['star','Start Free Trial','/beta#apply']]]];
+  ['yl',[['signin','Sign In','/account'],['star','Start Free Trial','/free-trial']]]];
  function user(){try{var s=JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token'));return s&&s.access_token?s.user||{}:null}catch(e){return null}}
  function saved(){try{var s=JSON.parse(localStorage.getItem('dcb-nav')),u=user();return s&&u&&s.u===u.id&&Array.isArray(s.g)&&s.g.length?s:null}catch(e){return null}}
  var PRIV=[['/beta-admin','Beta Admin'],['/beta-board','See All Feedback'],['/queue','Work Queue'],['/social','Social Queue'],['/pricing','Pricing (Draft)'],['/studio?edit-themes','Edit Themes and Starter Cakes']];

@@ -19,7 +19,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 // Same look as every email of ours: _shared/dcb.ts (The First Day). No Studio words or pictures while it is held back.
 const welcomeHtml = (unsub: string) => dcbShell(dcbTitle("You're on the List") +
   dcbLead("Thank you for joining our email news. Dream Cake Builder is made by a cake artist, for cake artists. It keeps your whole order in one place, from the first message to pickup.") +
-  dcbBtn(`${SITE}/beta#apply`, "Start Free Trial") + dcbGap(12) + dcbP("Free for 14 days, no card needed.", "mut", "margin-bottom:34px") +
+  dcbBtn(`${SITE}/free-trial`, "Start Free Trial") + dcbGap(12) + dcbP("Free for 14 days, no card needed.", "mut", "margin-bottom:34px") +
   dcbBeside(dcbH2("What It Does for You", "padding-bottom:20px") + dcbLines([
     { main: "<b>Take requests</b>", sub: "Your order form asks the date, size, flavors and allergies." },
     { main: "<b>Send quotes</b>", sub: "They sign and pay from their phone, with no account." },
@@ -34,7 +34,7 @@ Thank you for joining our email news. Dream Cake Builder is made by a cake artis
 - Send quotes: they sign and pay from their phone, with no account.
 - Know your profit: every order keeps its own costs.
 
-Start your free trial (14 days, no card needed): ${SITE}/beta#apply
+Start your free trial (14 days, no card needed): ${SITE}/free-trial
 
 Leave the list any time: ${unsub}
 
