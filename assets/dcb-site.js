@@ -644,7 +644,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const build = () => {
     // On our own pages every signed-in account gets the clean app bar, team device or not (Dec 25). Customer pages keep the old rule.
     if (!signedIn() || (!artist() && !document.querySelector('header.site-head[data-mkt]'))) return;
-    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=10'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
+    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=11'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
     if (vio && window.DCBAppMenu) document.querySelectorAll('.menu-panel').forEach(appMenu);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1' || waiting) return;
@@ -856,8 +856,7 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
 ;(function(){const s=document.createElement('script');s.src='/assets/dcb-mascot.js?v=2';s.defer=true;document.head.appendChild(s)})();
 
 // Phone top bar on the public and account pages (owner, Dec 28): only the cake, the name and one Menu / Close button.
-// The menu is the home page's plain list (owner, Dec 28), with Notifications, Sign Out and Ask Piper inside. Computers are unchanged.
-// The list here and the one in index.html must stay the same.
+// The menu itself is the shared slide-in menu in dcb-appnav.js (owner, Dec 29), the same on every page. Computers are unchanged.
 // Only header.site-head[data-mkt]: bakers' websites and customer pages never have it.
 (() => {
   const head = document.querySelector('header.site-head[data-mkt]'), menu = head && head.querySelector('details.menu');
@@ -866,10 +865,9 @@ details.menu .menu-panel.dcb-mx a{min-height:44px;font-size:15px}
   if (!sum || !panel) return;
   const H = 'html:not(#_):not(#_) .site-head[data-mkt]', st = document.createElement('style');
   st.id = 'dcb-phonebar';
-  st.textContent = `.dcb-mw,.dcb-plain{display:none}
+  st.textContent = `.dcb-mw{display:none}
 @media (max-width:860px){
 ${H}{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-${H}:has(details.menu[open]){z-index:10000!important}
 ${H} .head-in{box-sizing:border-box!important;height:auto!important;min-height:62px!important;width:calc(100% - 16px)!important;padding:8px 10px 8px 12px!important;gap:10px!important}
 ${H} :is(.site-nav,.dcb-bell,.pph-btn,.dcbnav-btn,.brand .tag){display:none!important}
 ${H} .brand{position:relative;z-index:2;flex:1 1 0!important;min-width:0!important;overflow:visible!important;white-space:normal!important;gap:8px!important;font-size:18px!important}
@@ -880,66 +878,22 @@ ${H} details.menu{display:block!important;flex:none;margin:0 0 0 auto!important;
 ${H} details.menu>summary{position:relative;z-index:2;display:flex!important;align-items:center;justify-content:center;width:auto!important;min-width:76px!important;height:auto!important;min-height:44px!important;padding:6px 14px!important;box-sizing:border-box;border:1px solid #d5cee0!important;border-radius:10px!important;background:#fff!important;color:#221d29!important;font:600 16px/1.2 "Source Sans 3",Inter,system-ui,sans-serif!important;cursor:pointer}
 ${H} details.menu>summary svg{display:none!important}
 ${H} .dcb-mw{display:inline}
+${H} details.menu .menu-panel{display:none!important}
 ${H} details.menu>summary.dcb-new::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#c12c7e;box-shadow:0 0 0 2px #fff}
-${H} details.menu[open]::before{z-index:-2!important}
-${H} details.menu .menu-panel{position:absolute!important;z-index:3!important;top:calc(100% + 8px)!important;left:0!important;right:0!important;bottom:auto!important;width:auto!important;min-width:0!important;height:auto!important;max-height:calc(100vh - 96px)!important;max-height:calc(100dvh - 96px)!important;overflow-y:auto!important;box-sizing:border-box;padding:12px 10px 16px!important;border:1px solid #e9e5ee!important;border-radius:18px!important;background:#fff!important;animation:none!important;transform:none!important}
-${H} details.menu[open]::before{display:none!important}
-${H} .menu-panel{padding:8px 14px 14px!important}
-${H} .menu-panel>:not(.dcb-plain):not(.dcb-privm){display:none!important}
-${H} .menu-panel .dcb-plain{display:flex!important;flex-direction:column;flex:none}
-${H} .menu-panel .dcb-plain a{display:flex!important;align-items:center;justify-content:flex-start!important;flex:none;min-height:46px!important;margin:0!important;padding:4px 0!important;border:0!important;border-bottom:1px solid #f0edf4!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#221d29!important;font:400 17px/1.3 "Source Sans 3",Inter,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;overflow-wrap:anywhere}
-${H} .menu-panel .dcb-plain a:last-child{border-bottom:0!important}
-${H} .menu-panel .dcb-plain a[data-row=piper]{color:#5f3fa6!important;font-weight:600!important}
 }`;
   document.head.appendChild(st);
 
   const word = document.createElement('span'); word.className = 'dcb-mw'; word.textContent = 'Menu'; sum.appendChild(word);
   const bellCount = () => head.querySelector('.dcb-bell .n:not([hidden])');
-  const dot = () => sum.classList.toggle('dcb-new', !!bellCount() && !menu.open);
-  const signedIn = () => { try { return !!JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token')).access_token; } catch (e) { return false; } };
-  const LIST = [['/', 'Home'], ['/#how-it-works', 'How It Works'], ['/pricing', 'Pricing'], ['/cake-pricing-calculator', 'Calculator'], ['/demo', 'Demo Website'], ['/help', 'Help'], ['/contact', 'Contact'], ['/community', 'Community']];
-  const row = (box, key, text, href, run) => {
-    const a = document.createElement('a'); a.href = href; a.dataset.row = key; a.textContent = text;
-    if (run) a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); menu.open = false; setTimeout(run, 0); });
-    box.appendChild(a); return a;
-  };
-  const fill = () => {
-    if (!matchMedia('(max-width:860px)').matches) return;
-    let box = panel.querySelector('.dcb-plain');
-    if (!box) { box = document.createElement('div'); box.className = 'dcb-plain'; panel.prepend(box); }
-    const on = signedIn(), bell = on && head.querySelector('.dcb-bell>button'), n = bell ? bellCount() : null, piper = !!window.PiperHelp;
-    const state = [on, !!bell, n && n.textContent, piper].join();
-    if (box.dataset.state === state) return;
-    box.dataset.state = state; box.textContent = '';
-    LIST.forEach(([h, t]) => row(box, t, t, h));
-    row(box, 'account', on ? 'My Account' : 'Sign In', '/account');
-    row(box, 'trial', on ? 'Baker Workspace' : 'Start Free Trial', on ? '/shop#today' : '/beta#apply');
-    if (bell) row(box, 'bell', n ? `Notifications (${n.textContent})` : 'Notifications', '#', () => bell.click());
-    if (on) row(box, 'signout', 'Sign Out', '/account').setAttribute('data-signout', '');
-    if (piper) row(box, 'piper', 'Ask Piper, Our AI Helper', '#', () => window.PiperHelp.open());
-  };
-  menu.addEventListener('toggle', () => {
-    word.textContent = menu.open ? 'Close' : 'Menu';
-    sum.setAttribute('aria-label', menu.open ? 'Close' : 'Menu');
-    panel.style.removeProperty('max-height');
-    if (menu.open) { fill(); setTimeout(fill, 60); if (matchMedia('(max-width:860px)').matches) panel.style.setProperty('max-height', Math.max(220, innerHeight - panel.getBoundingClientRect().top - 10) + 'px', 'important'); }
-    dot();
-  });
+  const dot = () => sum.classList.toggle('dcb-new', !!bellCount());
+  dot();
   new MutationObserver(dot).observe(head, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
 })();
 
-// Phone menu on our own pages: one dim layer over the whole page, so no words show around or under the open menu (owner, Dec 29).
-// It lives in <body>, not in the header: a header with a blur or glass effect traps anything pinned inside it.
+
+// The slide-in phone menu loads on every page of ours, never on pages an artist's customers see.
 (() => {
-  if (!document.querySelector('header.site-head[data-mkt], .bar>header')) return;
-  const st = document.createElement('style');
-  st.textContent = `.dcb-dim{display:none}
-@media(max-width:860px){.dcb-dim.on{display:block;position:fixed;inset:0;z-index:99;background:rgba(34,29,41,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}`;
-  document.head.appendChild(st);
-  const dim = document.createElement('div'); dim.className = 'dcb-dim'; dim.setAttribute('aria-hidden', 'true');
-  const menu = () => document.querySelector('header.site-head[data-mkt] details.menu, .bar>header details');
-  dim.addEventListener('click', () => { const m = menu(); if (m) m.open = false; });
-  const add = () => { document.body.appendChild(dim); paint(); }, paint = () => { const m = menu(); dim.classList.toggle('on', !!(m && m.open)); };
-  document.addEventListener('toggle', e => { if (e.target === menu()) paint(); }, true);
-  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+  if (window.DCBAppMenu || document.querySelector('script[src*="dcb-appnav.js"]')) return;
+  if (!document.querySelector('header.site-head[data-mkt], .bar>header') && !/^\/(beta-admin|history|phone|queue|social|requests)(\.html)?$/.test(location.pathname)) return;
+  const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=11'; document.head.appendChild(s);
 })();

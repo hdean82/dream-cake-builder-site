@@ -1,6 +1,6 @@
 /* Front-door fixes (Pass 1, Dec 28): public and account pages only. Never link this from Orders, the Studio or a baker's website.
    :not(#_) only raises specificity so these beat the glass rules in pearl-glass.css. */
-.dcbf-t,.dcbf-row{display:none}
+.dcbf-t{display:none}
 .pph-hi{display:none!important}
 
 /* solid violet main buttons, plain white second buttons */
@@ -50,13 +50,7 @@ html body .seg2 button.on:not(#_):not(#_){background:#6d4bb5!important;color:#ff
  html body .bar header summary:not(#_):not(#_){display:flex!important;align-items:center;justify-content:center;width:auto!important;height:auto!important;min-width:76px;min-height:44px!important;margin:0!important;padding:6px 14px!important;box-sizing:border-box;border:1px solid #d5cee0!important;border-radius:10px!important;background:#fff!important;color:#221d29!important;font:600 16px/1.2 "Source Sans 3",system-ui,sans-serif!important;list-style:none;cursor:pointer}
  html body .bar header summary>:not(.dcbf-t):not(#_):not(#_){display:none!important}
  html body .bar header summary .dcbf-t:not(#_):not(#_){display:inline!important}
- html.dcbf-open{overflow:hidden}
- html.dcbf-open body .bar:not(#_){z-index:100}
- html body .bar header details>div:not(#_):not(#_){display:flex;flex-direction:column;position:fixed!important;top:calc(var(--dcbf-h,66px) + 6px)!important;left:8px!important;right:8px!important;bottom:auto!important;width:auto!important;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);margin:0!important;padding:8px 14px 14px!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box;background:#fff!important;border:1px solid #e9e5ee!important;border-radius:18px!important;box-shadow:0 14px 36px #221d2926!important;z-index:94}
- html body .bar header details:not([open])>div:not(#_):not(#_){display:none!important}
- html body .bar :is(details>div>a,.dcbf-row):not(#_):not(#_){display:flex!important;align-items:center;flex:none;min-height:46px!important;font-size:17px!important}
- html body .bar details>div>a:not(#_){border-bottom:1px solid #f0edf4}
- html body .bar .dcbf-row:not(#_){width:100%;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important;font:600 17px/1.2 "Source Sans 3",system-ui,sans-serif!important;color:#5f3fa6!important;text-align:left;justify-content:flex-start}
+ html body .bar header details>div:not(#_):not(#_){display:none!important}
 }
 .access div{flex-wrap:wrap;column-gap:14px}
 @media (max-width:640px){

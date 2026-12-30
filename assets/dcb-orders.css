@@ -757,3 +757,14 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 }
 /* The page now runs edge to edge: keep it clear of the camera notch when the phone is sideways. */
 @media (orientation:landscape) and (max-height:500px){#ov body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
+/* Menu open on a phone: the page goes dark and faint, the same as every other page (dcb-appnav.js), so no words show under the menu. */
+@media (max-width:900px){
+ html#ov#ov:has(body.navopen),html#ov#ov body.navopen:not(#_){background:#4d4857!important}
+ html#ov#ov body.navopen:not(#_) .app{background:transparent!important}
+ html#ov#ov body.navopen:not(#_)>:not(.app):not(.navscrim),html#ov#ov body.navopen:not(#_) .app>:not(#nav){opacity:.1!important}
+ #ov#ov .navscrim{background:transparent}
+}
+/* the menu keeps its true pastel icons, the same as on every other page */
+@media (max-width:900px){#ov#ov#ov #nav{border-right:0!important}}
+#ov#ov #nav .lv{--c:#e2d6fa;--cd:#6345a6}
+html#ov#ov body:not(#_) #nav .navbtn.on{background:#f2effa!important;color:#6d4bb5!important}
