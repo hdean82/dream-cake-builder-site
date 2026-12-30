@@ -345,6 +345,9 @@ function bfoHtml(b,where){if(!b)return '';const below=b.pos!=='top',note=String(
  return `<section class="bfo${where==='end'?' bfoend':''}" aria-label="${esc(head)}"><h2>${AWh(head,where==='end'?'Policies':'Before You Order')}</h2>${showNote?`<p class="bfon">${esc(note)}</p>`:''}${(showPols?pols:[]).map(p=>`<details${b.open?' open':''}><summary data-artist>${esc(p.t)}</summary><div class="bfob">${bfoTx(p.h)}</div></details>`).join('')}</section>`}
 const req=on=>on?' <span class="req">*</span>':'';
 let picked=new Set();
+// An older form nobody has touched (owner, Dec 30): 7 days' notice, Thursday to Saturday, prices and phone off. Every form saved since then carries prices as yes or no,
+// so a form without it was never moved. Notice or hours the baker did set always stay. The same rule is in site.html.
+const safeForm=f=>{f=f&&typeof f==='object'?f:{};if(typeof f.prices==='boolean')return f;const d={from:'10:00',to:'16:00'};if(!(+f.minDays>0))f.minDays=7;if(!f.slots||!Array.isArray(f.slots.days)||!f.slots.days.some(Boolean))f.slots={step:60,days:[null,null,null,null,d,d,d]};f.prices=f.estimate=f.tierPrices=false;if(typeof f.showPhone!=='boolean')f.showPhone=false;return f};
 // The baker's phone number shows only when they turned on Show My Phone Number (owner, Dec 30).
 const noPhone=()=>{if(info&&info.form&&info.form.showPhone!==true)delete info.form.phone};
 const WEB=()=>EMBED||!!(info&&info.pvEmbed);
@@ -415,6 +418,8 @@ function chipify(){(info.questions||[]).forEach(q=>{if(!/flavou?r|filling/i.test
  const paint=()=>box.querySelectorAll('button').forEach(b=>{const on=b.dataset.fc===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});sel.addEventListener('change',paint);paint()})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fc]');if(!b)return;e.preventDefault();const sel=b.closest('.fchips').previousElementSibling;sel.value=sel.value===b.dataset.fc?'':b.dataset.fc;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))});
 function form(){
+ // Drawn fresh: the old answers must not be read while the new form is being made (Start Over after Delivery lost the delivery days line).
+ {const old=$('rf');if(old)old.remove()}calWhy=false;
  if(info.pro)document.querySelectorAll('.site-head,.site-foot').forEach(e=>e.style.display='none');
  builtIns();labelQs();seasonApply();applyLook();brandFont();const LK=BRANDED()&&info.form&&info.form.look||{};
  const today=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date()),c=F(),f=c.f,qs=info.questions||[],byId=id=>qs.find(q=>q.id===id);
@@ -931,13 +936,13 @@ if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('messa
   const keep={};document.querySelectorAll('#rf input:not([type=file]):not([type=radio]):not([type=checkbox]),#rf select,#rf textarea').forEach(x=>{const k=x.id||x.dataset.q;if(k&&x.value)keep[k]=x.value});document.querySelectorAll('#rf input[type=radio]:checked').forEach(x=>keep['r:'+x.name]=x.value);
   const y=scrollY;info=e.data.info;noPhone();picked=new Set([...picked].filter(id=>(info.form&&info.form.secs||[]).some(s=>s.id===id)));form();
   Object.entries(keep).forEach(([k,v])=>{if(k.startsWith('r:')){const r=document.querySelector(`#rf input[name="${CSS.escape(k.slice(2))}"][value="${CSS.escape(v)}"]`);if(r)r.checked=true;return}const el=document.getElementById(k)||document.querySelector(`[data-q="${CSS.escape(k)}"]`);if(el)el.value=v});
-  const ho=document.querySelector('[data-q="f_handoff"]');if(ho){document.querySelectorAll('.rsec[data-mode="delivery"]').forEach(x=>x.hidden=ho.value!=='Delivery');const pk=$('pkNote');if(pk)pk.hidden=ho.value!=='Pickup';ptUpdate()}tierSync();scrollTo(0,y)});if(parent!==window)parent.postMessage({type:'dcb-form-ready'},location.origin)}
+  const ho=document.querySelector('[data-q="f_handoff"]');if(ho){document.querySelectorAll('.rsec[data-mode="delivery"]').forEach(x=>x.hidden=ho.value!=='Delivery');const pk=$('pkNote');if(pk)pk.hidden=ho.value!=='Pickup';ptUpdate();tSync();calDraw()}tierSync();scrollTo(0,y)});if(parent!==window)parent.postMessage({type:'dcb-form-ready'},location.origin)}
 (async()=>{
  if(PREVIEW)return;
  if(!slug){info={shop_id:'preview',business:'your cake artist',accepting:true,event_types:[{id:'',name:'Birthday'},{id:'',name:'Wedding'}],questions:[{id:'p1',q:'Cake flavor',type:'choice',options:['Vanilla','Chocolate','Not sure yet']},{id:'p2',q:'Pickup or delivery?',type:'choice',options:['Pickup','Delivery'],required:true}],full_dates:[]};form();const n=document.createElement('p');n.className='msg';n.textContent='Preview: add ?shop=your-shop-link to the address to use a real order form.';app.prepend(n);const f=$('rf');f.addEventListener('submit',ev=>{ev.stopImmediatePropagation();ev.preventDefault();$('rmsg').className='msg';$('rmsg').textContent='Preview only. Nothing was sent.'},true);return}
  try{const fk=(params.get('form')||'').replace(/[^a-z0-9-]/g,'').slice(0,30),ask=()=>rpc('shop_form_info2',{p_slug:slug,p_form:fk}),pre=window.DCBFI&&window.DCBFI.k===slug+'|'+fk?window.DCBFI.p:null;window.DCBFI=null;
   // The early ask from the top of the page is used once; if it failed or is slow, ask again the usual way.
-  const r=pre?await Promise.race([pre,new Promise((_,no)=>setTimeout(no,15000))]).catch(ask):await ask();if(!r.ok)throw 0;info=await r.json();noPhone();
+  const r=pre?await Promise.race([pre,new Promise((_,no)=>setTimeout(no,15000))]).catch(ask):await ask();if(!r.ok)throw 0;info=await r.json();if(info&&!info.closed)info.form=safeForm(info.form);noPhone();
   // Template websites (Split Atelier, Confetti Pop): 7 days' notice unless the baker set more, no automatic prices and no phone number (owner, Dec 26).
   if(info&&/\b(sa-look|cp-look|wp-look|bg-look|nb-look|sb-look|bb-look)\b/.test(document.documentElement.className)){const fm=info.form=info.form||{};if(!(+fm.minDays>0))fm.minDays=7;fm.estimate=false;fm.tierPrices=false;delete fm.phone}
   // Design previews (Test Client with &stock=1 only): the form wears the sample bakery's name and words too.

@@ -3047,7 +3047,6 @@ const RF_LIB=[
  {k:"colors",t:"Colors",qs:[{q:"Colors you'd like",type:"text"}]},
  {k:"guests",t:"Number of Guests",qs:[{q:"How many guests?",type:"text"}]},
  {k:"size",t:"Cake Size",qs:[{q:"Cake size",type:"choice",opts:"6 inch (serves 8 to 12), 8 inch (serves 20 to 24), 10 inch (serves 30 to 38), Not sure yet"}]},
- {k:"style",t:"Cake Style",qs:[{q:"Cake style",type:"choice",opts:"Buttercream, Fondant, Semi-naked, Drip, Not sure yet"}]},
  {k:"inspo",t:"Inspiration Link",qs:[{q:"Pinterest or inspiration link",type:"text"}]},
  {k:"name",t:"Name and Age",qs:[{q:"Name and age of the birthday person",type:"text"}]},
  {k:"venue",t:"Venue",qs:[{q:"Venue name and address",type:"long"}]}];
@@ -3055,7 +3054,7 @@ const rfSecFrom=x=>({id:"s"+uid(),title:x.title,mode:x.mode||"always",price:x.pr
 function rfQsFrom(list){const out=[];list.forEach(q=>{const n={id:"q"+uid(),q:q.q,type:q.type,opts:q.opts||"",required:!!q.required,...(q.link?{link:q.link}:{}),...(q.tiers?{tiers:true}:{})};if(q.cond&&out.length){n.showQ=out[out.length-1].id;n.showA=q.cond}out.push(n)});return out}
 const RF_TPL=[
  {k:"birthday",t:"Birthday Cakes",d:"Flavors, writing, matching cupcakes, allergies",ready:["flavors","writing","cupcakes","allergy","source"]},
- {k:"wedding",t:"Weddings",d:"Guests, venue, style, tasting box, flowers",ready:["flavors","tasting","flowers","allergy"],first:{title:"Wedding Details",qs:[{q:"How many guests?",type:"text",required:true},{q:"Venue name and address",type:"long"},{q:"Cake style",type:"choice",opts:"Buttercream, Fondant, Semi-naked, Not sure yet"},{q:"Colors you'd like",type:"text"}]}},
+ {k:"wedding",t:"Weddings",d:"Guests, venue, colors, tasting box, flowers",ready:["flavors","tasting","flowers","allergy"],first:{title:"Wedding Details",qs:[{q:"How many guests?",type:"text",required:true},{q:"Venue name and address",type:"long"},{q:"Colors you'd like",type:"text"}]}},
  {k:"treats",t:"Cupcakes and Treats",d:"Treat types, how many, flavors, allergies",ready:["allergy","source"],first:{title:"Your Treats",qs:[{q:"What would you like?",type:"multi",opts:"Cupcakes, Cake pops, Cookies, Chocolate-covered strawberries, Mini cakes",required:true},{q:"How many?",type:"text",required:true},{q:"Cupcake flavor",type:"choice",link:"cup:flavor"},{q:"Colors you'd like",type:"text"}]}},
  {k:"sculpted",t:"Custom Sculpted",d:"Design details, size, flavors, writing",ready:["flavors","writing","allergy"],first:{title:"Your Design",qs:[{q:"What should the cake look like?",type:"long",required:true},{q:"Cake size",type:"choice",opts:"Small (serves 10 to 15), Medium (serves 20 to 30), Large (serves 40 or more), Not sure yet"},{q:"Pinterest or inspiration link",type:"text"}]}}];
 function rfTplCard(F){const has=F.secs.some(s=>s.qs.some(q=>(q.q||"").trim()));

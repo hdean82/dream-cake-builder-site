@@ -76,7 +76,8 @@ Deno.serve(async (req) => {
     }
     const menu = (Array.isArray(form.menu) ? form.menu : []).slice(0, 10).map((m: any) => clean(m?.name, 60)).filter(Boolean);
     if (menu.length) lines.push(`Menu items with set prices: ${menu.join(", ")}`);
-    const minDays = parseInt(form.minDays, 10) || 0;
+    // A shop that never saved its order form follows the safe starting rule, 7 days (owner, Dec 30). A saved form carries prices as yes or no, and its own notice wins.
+    const minDays = parseInt(form.minDays, 10) || (typeof form.prices === "boolean" ? 0 : 7);
     if (minDays) lines.push(`Orders need at least ${minDays} days' notice.`);
     if (st.payFull) lines.push("Payment in full is needed to book."); else if (+st.depositPct > 0) lines.push(`A ${Math.round(+st.depositPct)}% deposit books the date; the balance is paid before pickup.`);
     { const ho = form.f && form.f.handoff; // what their own order form asks customers

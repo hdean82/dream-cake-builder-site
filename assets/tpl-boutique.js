@@ -84,7 +84,7 @@ function build(x){
    <ol class="bq-steps n${its.length}">${its.map((s,i)=>`<li class="bq-card">${s.r||s.img?`<button type="button" class="bq-step" aria-expanded="${!i}" aria-controls="bqS${b.id}${i}"><i>${i+1}</i><b>${esc(s.n||'Step '+(i+1))}</b><u aria-hidden="true"></u></button><div class="bq-body" id="bqS${b.id}${i}"${i?' hidden':''}>${s.r?`<p>${esc(s.r)}</p>`:''}${s.img?`<img data-cover="${esc(s.img)}" alt="" style="visibility:hidden">`:''}</div>`:`<div class="bq-step"><i>${i+1}</i><b>${esc(s.n)}</b></div>`}</li>`).join('')}</ol>${mine?date:''}${go?`<div class="bq-mid">${go}</div>`:''}</div></section>`});
  if(!dated&&date&&out.plan)out.plan=out.plan.replace('<div id="bqDateSlot"></div>',()=>date);
 
- if(!page&&x.S.accepting)out.brief=`<section class="sec bq-s bq-brief" data-ek="brief"><div class="bq-in"><div class="bq-card bq-bc"><h2>${WD('Ready for Your Dream Cake?')}</h2><p id="bqBn">Pick a flavor, size, date or photo above and it shows up here.</p><dl id="bqBl" hidden></dl><a class="btn" id="bqBgo" href="${esc(x.orderHref)}">${WD('Request a Cake')}</a></div></div></section>`;
+ if(!page&&x.S.accepting)out.brief=`<section class="sec bq-s bq-brief" data-ek="brief"><div class="bq-in"><div class="bq-card bq-bc"><h2>${WD('Ready for Your Dream Cake?')}</h2><p id="bqBn">Pick a flavor, size, date or photo above and it shows up here.</p><dl id="bqBl" hidden></dl>${x.dlvOn?'<p class="bq-dlv">Delivery is quoted separately.</p>':''}<a class="btn" id="bqBgo" href="${esc(x.orderHref)}">${WD('Request a Cake')}</a></div></div></section>`;
 
  // Meet the Artist: a tab only for words the artist wrote.
  if(x.about){
