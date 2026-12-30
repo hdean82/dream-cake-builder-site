@@ -305,4 +305,11 @@
     }
   } catch (e) {}
   ready = true; render();
+  /* The real heights of the top bar's name row and of "Your Cake So Far", so neither covers the other or a heading (Pass 6G). */
+  (function () {
+    var row = $('header>div'), bar = $('#stickySummaryText').closest('.sticky'), root = document.documentElement;
+    var size = function () { root.style.setProperty('--cp-hd', Math.ceil(row.offsetHeight) + 'px'); root.style.setProperty('--cp-bar', Math.ceil(bar.offsetHeight) + 'px'); };
+    size(); addEventListener('resize', size);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(size); ro.observe(row); ro.observe(bar); }
+  })();
 })();

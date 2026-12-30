@@ -145,6 +145,9 @@ html.lkpage body{background:var(--lk-bg,#fff)!important;background-image:none!im
 .estbar{margin:10px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;font-size:13.5px}.estbar:has(.est:empty){display:none}.estbar small{display:block;color:var(--muted);font-size:12px}
 .rvw .rvrow{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
 .rvw .rvrow span{color:var(--muted);font-size:13px}.rvw .rvrow .rvpics{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;white-space:normal}.rvpics img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}.rvw .rvrow b{font-weight:500;white-space:pre-wrap;word-break:break-word}.rvw .rvrow .linkish{font-size:13px}
+/* Pass 6G: thumb-size Edit buttons on phones; they take the form's own color and font. */
+@media(max-width:700px){html .rvw.rvw .rvrow{align-items:center;padding:8px 0!important}html .rvw.rvw .rvrow .linkish[data-go]{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px!important;margin:0!important;padding:0 14px;font-size:16px!important;font-weight:600;text-decoration:none;border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:8px}}
+.bfoagree+.ferr{margin:4px 0 10px;line-height:1.4}
 .rvest{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--lk-accent,var(--rose)) 10%,#fff);font-size:14.5px}.rvest small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}#rf.stp .estbar{display:none}
 .pvflash{animation:pvflash 1.6s ease}@keyframes pvflash{0%,40%{box-shadow:0 0 0 3px var(--lk-accent,var(--rose));border-radius:10px;background:color-mix(in srgb,var(--lk-accent,var(--rose)) 8%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .sbanner{margin:0 0 12px;padding:9px 14px;border-radius:12px;background:var(--lk-accent,var(--rose));color:#fff;font-weight:600;text-align:center;font-size:14.5px}
@@ -784,7 +787,7 @@ function stepShow(n,quiet){const f=$('rf');if(!f)return;STEP=n;f.dataset.cur=n;i
 // The message goes right by the box that needs fixing, so it is always on screen on a phone (Dec 14). It goes away once that box changes.
 let errL=[];
 function clearErr(){errL.forEach(x=>{x.p.remove();x.w.classList.remove('fbad');x.w.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'))});errL=[];document.querySelectorAll('.stepmsg').forEach(x=>{x.textContent=''})}
-function markErr(t,el){const w=el.closest('.field')||el.closest('label')||el.parentElement||el,p=document.createElement('p');p.className='ferr';p.setAttribute('role','alert');p.textContent=t;w.classList.add('fbad');if(el.id==='cal')el.after(p);else w.appendChild(p);
+function markErr(t,el){const w=el.closest('.field')||el.closest('label')||el.parentElement||el,p=document.createElement('p');p.className='ferr';p.setAttribute('role','alert');p.textContent=t;w.classList.add('fbad');if(el.id==='cal')el.after(p);/* a tick box's message goes on its own line under it, never squeezed beside the words */else if(w.matches('.bfoagree'))w.after(p);else w.appendChild(p);
  const inp=el.matches('input,select,textarea,[tabindex]')?el:el.querySelector('input,select,textarea,button');if(inp&&inp.matches('input,select,textarea'))inp.setAttribute('aria-invalid','true');errL.push({p,w});return inp}
 function goErr(inp,p){if(inp)try{inp.focus({preventScroll:true})}catch(e){}setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'center'}),30)}
 function fieldErr(t,el){clearErr();const inp=markErr(t,el);goErr(inp,errL[0].p)}

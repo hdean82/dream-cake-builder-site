@@ -10,7 +10,7 @@
       intro: 'Welcome to Honey & Lace Cakes, a sample bakery. Tiered cakes, cupcakes and sweets, each made to suit your celebration.',
       about: 'Hi, I’m the baker behind Honey & Lace Cakes.\n\nI love a tender crumb, a bright filling and a finish that looks as sweet as it tastes. Every order is made with care, and I’m happy to help you choose.',
       ann: { t: 'Now Booking Spring Celebrations', go: 'order' },
-      heroImg: pic('hero'), aboutImg: pic('baker'), social: {}, pages: [], shots: [], pre: null, area: '', town: '',
+      heroImg: pic('hero'), aboutImg: pic('baker-2'), social: {}, pages: [], shots: [], pre: null, area: '', town: '',
       faq: [
         { g: 'Ordering', q: 'How Far Ahead Should I Order?', a: 'Please ask at least 7 days ahead. Busy weekends go first.' },
         { g: 'Ordering', q: 'How Do I Place an Order?', a: 'Send your date, your guest count and anything that inspires you. You will get a quote back.' },
