@@ -617,7 +617,7 @@
    "steps": [
     {
      "t": "Open Your Website",
-     "x": "In Dream Cake Orders, open Your Website (under Grow). Settings are in plain groups, and each one shows what it is set to now. Can't find something? Type it in Find a Setting, like logo or prices."
+     "x": "In Baker Workspace, open Your Website (under Grow). Settings are in plain groups, and each one shows what it is set to now. Can't find something? Type it in Find a Setting, like logo or prices."
     },
     {
      "t": "Pick a Look",
@@ -857,7 +857,7 @@
    "steps": [
     {
      "t": "Open Tastings",
-     "x": "In Dream Cake Orders, open Tastings in the menu."
+     "x": "In Baker Workspace, open Tastings in the menu."
     },
     {
      "t": "Choose What They Can Book",

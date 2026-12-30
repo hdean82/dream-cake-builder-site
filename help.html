@@ -153,7 +153,7 @@ function gdraw(){const g=G.find(x=>x.id===gcur)||G[0];if(!g)return;gcur=g.id;gpi
  const i=G.indexOf(g),nx=G[i+1];
  gbox.innerHTML=`<div class="gtop"><div><h2 id="gt">${esc(g.title)}</h2><p>${esc(g.short)}</p></div>${g.go?`<a class="btn primary sm" href="${esc(g.go.href)}">${esc(g.go.label)}</a>`:''}</div><div class="gsteps">${g.steps.map(step).join('')}</div><div class="gfoot"><a class="btn sm" href="#guides">All Guides</a>${nx?`<a class="btn sm" href="#g-${nx.id}">Next Guide: ${esc(nx.title)} →</a>`:''}</div>`;
  document.title=g.title+' · Dream Cake Builder Help'}
-let GP=null;const loadG=()=>GP||(GP=fetch('assets/guides.json?v=24').then(r=>r.json()).then(j=>{G=(j.guides||[]).filter(x=>!hid(x));GL=true;if(gallA&&G.length)gallA.textContent=`See All ${G.length} Guides`;return G}).catch(e=>{GP=null;throw e}));
+let GP=null;const loadG=()=>GP||(GP=fetch('assets/guides.json?v=25').then(r=>r.json()).then(j=>{G=(j.guides||[]).filter(x=>!hid(x));GL=true;if(gallA&&G.length)gallA.textContent=`See All ${G.length} Guides`;return G}).catch(e=>{GP=null;throw e}));
 function gshow(){const m=/^#g-(.+)$/.exec(location.hash),all=location.hash==='#guides';const on=!!m||all;avw.hidden=on;gvw.hidden=!on;
  document.querySelector('.hbar').hidden=on;if(!on){document.title="Help · Dream Cake Builder";return false}
  const go=()=>{if(m&&G.some(x=>x.id===m[1])){gcur=m[1];gdraw()}else gdrawAll();const t=document.getElementById('gt');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};

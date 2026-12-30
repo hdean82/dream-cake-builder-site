@@ -1,7 +1,7 @@
 {
   "id": "/shop.html",
-  "name": "Dream Cake Orders",
-  "short_name": "Cake Orders",
+  "name": "Baker Workspace",
+  "short_name": "Workspace",
   "description": "Your cake orders, quotes, calendar and customers.",
   "start_url": "/shop.html#today",
   "scope": "/",
