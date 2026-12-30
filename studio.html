@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* CUSTOMERS NEVER MEET PIPER (owner's rule). One flag, DCS_GUEST, for every way a customer gets here: a review link, a cake on a quote, or designing from an order form. Anything of hers asks this flag. It sits first in the head, so she never flashes up while the page loads. Test: tools/sim/studio/customer.js */(function(){var q=new URLSearchParams(location.search);if(q.has('review')||q.get('view')==='1'||q.get('attach')==='1'){window.DCS_GUEST=1;document.documentElement.classList.add('guest')}})()</script><style>html.guest :is(#designsBtn,#topGalBtn,#saveBtn,[data-dcb-install],#shopLink,#sendShopBtn,#sendQuoteAct,#reviewBtn,#proofBtn,.betaf,.betacard,#wlCard){display:none!important}html.guest :is(.aiload,.piperbz,.aicard,.aixbox:not(.pcbox),#aiBtn,.msai,.ppsave,.ppman,.pph-btn,.pph-panel,.pph-hi,.pph-greet,.pph-back){display:none!important}</style>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dream Cake Studio · Dream Cake Builder</title>
 <link rel="canonical" href="https://www.dreamcakebuilder.com/studio">
 <meta name="description" content="Design a cake in 3D, choose tiers, frosting, piping and toppers, and send your client a link to approve it before you bake.">
@@ -6435,7 +6435,9 @@ const PIPE_PIC={b:new Set(["shells", "rshells", "pearls", "dpearls", "kisses", "
 function recentSeg(kind,opts,cur,on,icons){const w=el('<div class="recent stylegrid"></div>'),g=seg(opts,cur,v=>{RECENT.push(kind,v);on(v)},icons);g.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px';w.appendChild(g);return w}
 function seg(opts,cur,on,icons){const w=el('<div class="seg"></div>');for(const[k,l]of Object.entries(opts)){const b=el('<button type="button"></button>');if(icons?.[k]){b.classList.add('ico');b.innerHTML=icons[k]+'<span></span>';b.querySelector('span').textContent=l;b.setAttribute('aria-label',l);b.title=l}else b.textContent=l;if(k===cur)b.classList.add('on');b.onclick=()=>on(k);w.appendChild(b)}return w}
 function swatches(list,cur,on){const pc=(design.photoColors||[]).filter(c=>!list.includes(c));if(pc.length&&!swatches.inner){swatches.inner=true;const wrap=el('<div></div>');wrap.appendChild(swatches(list,cur,on));wrap.appendChild(el('<p class="hint" style="margin:4px 0 2px">From your photo</p>'));wrap.appendChild(swatches(pc,cur,on));swatches.inner=false;return wrap}const w=el('<div class="sw"></div>');for(const c of list){const b=el('<button type="button"></button>');b.style.background=c;b.title=c;b.setAttribute('aria-label','Color '+c);if(c.toLowerCase()===String(cur).toLowerCase())b.classList.add('on');b.onclick=()=>on(c);w.appendChild(b)}const cl=el('<label class="swcustom" title="Pick any color you like"><span class="wheel"></span><span>Custom Color</span><input type="color" aria-label="Custom Color"></label>'),p=cl.querySelector('input');p.value=/^#[0-9a-f]{6}$/i.test(String(cur))?cur:'#ffffff';if(!list.some(c=>c.toLowerCase()===String(cur).toLowerCase())&&/^#/.test(String(cur))){cl.classList.add('on');cl.querySelector('.wheel').style.boxShadow='inset 0 0 0 5px '+cur}p.oninput=p.onchange=()=>on(p.value);w.appendChild(cl);return w}
-function slider(label,val,min,max,step,fmt,on,live){const row=el('<div class="row"><label></label><input type="range"><output></output></div>');row.querySelector('label').textContent=label;const i=row.querySelector('input'),o=row.querySelector('output');i.setAttribute('aria-label',label);Object.assign(i,{min,max,step,value:val});o.textContent=fmt(val);i.oninput=()=>{o.textContent=fmt(+i.value);live&&live(+i.value)};i.onchange=()=>on(+i.value);return row}
+function slider(label,val,min,max,step,fmt,on,live){const row=el('<div class="row"><label></label><input type="range"><output></output></div>');row.querySelector('label').textContent=label;const i=row.querySelector('input'),o=row.querySelector('output');i.setAttribute('aria-label',label);Object.assign(i,{min,max,step,value:val});o.textContent=fmt(val);let shut=false;const put=()=>{i.value=val;o.textContent=fmt(val)};/* signed out with no free changes left: the slider goes back and the sign-up card opens (Pass 7A) */i.oninput=()=>{if(live&&!lookOk()){shut=true;return put()}shut=false;o.textContent=fmt(+i.value);live&&live(+i.value)};i.onchange=()=>{if(shut){shut=false;return put()}on(+i.value)};return row}
+/* Light, shadow and watermark sliders change the picture while you drag. Letting go puts the old value back first, so commit() sees one real change: it counts as a free try and Undo goes back to it (Pass 7A). */
+function liveSet(of,k){let was=null;return[v=>{if(was){of(design)[k]=was[0];was=null}commit(d=>{of(d)[k]=v},{rebuild:false})},v=>{if(!was)was=[of(design)[k]];of(design)[k]=v;applyScene()}]}
 function toggle(label,val,on){const w=el('<label class="toggle"><span></span><input type="checkbox"></label>');w.querySelector('span').textContent=label;const c=w.querySelector('input');c.checked=!!val;c.onchange=()=>on(c.checked);return w}
 function posSlider(parent,text,val,min,max,step,fmt,setLive){const w=parent.appendChild(el('<div class="pos"><p class="plabel"></p></div>'));w.querySelector('.plabel').textContent=text;let orig=null;const row=slider(text,val,min,max,step,fmt,v=>{if(orig!==null){setLive(orig);orig=null}commit(()=>setLive(v))},v=>{if(orig===null)orig=val;setLive(v);scheduleBuild()});w.appendChild(row);return w}
 const H3=(t,hint,focus)=>{const f=document.createDocumentFragment(),h=f.appendChild(el('<h3></h3>'));h.textContent=t;if(focus)h.dataset.focus=focus;if(hint)f.appendChild(el('<p class="hint"></p>')).textContent=hint;return f};
@@ -6925,8 +6927,8 @@ function renderPanels(){if(PHOLD){PHOLD=2;tapSync();return}tapSync();const t=T_(
  p=$('#p-scene');p.innerHTML='';const sc=design.scene;p.append(H3('Lighting'));p.appendChild(seg(Object.fromEntries(Object.entries(PRESETS).map(([k,v])=>[k,v.label])),sc.preset,v=>commit(d=>{d.scene.preset=v},{rebuild:false})));
  p.append(H3('Setting'));p.appendChild(toggle('Table under the cake',sc.table2===true,v=>commit(d=>{d.scene.table2=v})));if(sc.table2===true){p.appendChild(el('<p class="plabel">Table surface</p>'));p.appendChild(seg(TABLES,sc.tableStyle||'white',v=>commit(d=>{d.scene.tableStyle=v})));if(sc.tableStyle==='color')colorGroup(p,'Table color','table',['#f3d6dc','#f6dcc8','#cbbfe0','#c9dbef','#c9d8c5','#fbf3e4','#d4ae5a','#3a3638'],sc.tableColor||'#f3d6dc',v=>commit(d=>{d.scene.tableColor=v}))}
  p.append(H3('More Options'));p.appendChild(el('<p class="fxgrp">Realism</p>'));p.appendChild(el('<p class="hint">Shine, shadows and brightness. The cake changes as you slide.</p>'));
- const live=(k)=>v=>{design.scene[k]=v;applyScene()},fin=(k)=>v=>commit(d=>{d.scene[k]=v},{rebuild:false}),pct=v=>v;
- [['Shine','shine'],['Shadow softness','softness'],['Shadow strength','strength'],['Crevice depth','crevice'],['Brightness','bright']].forEach(([l,k])=>p.appendChild(slider(l,sc[k],0,100,1,pct,fin(k),live(k))));
+ const pct=v=>v;
+ [['Shine','shine'],['Shadow softness','softness'],['Shadow strength','strength'],['Crevice depth','crevice'],['Brightness','bright']].forEach(([l,k])=>p.appendChild(slider(l,sc[k],0,100,1,pct,...liveSet(d=>d.scene,k))));
  const rs=el('<button class="btn" style="margin-top:10px">Reset to Our Look</button>');rs.onclick=()=>commit(d=>{Object.assign(d.scene,{shine:85,softness:100,strength:100,crevice:53,bright:81})},{rebuild:false});p.appendChild(rs);
  {const SK=['preset','shine','softness','strength','crevice','bright','table','tableStyle','tableColor'],pick=o=>Object.fromEntries(SK.filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));
   p.append(H3('Saved scenes','Keep your favorite lighting and table so every new cake starts the same way.'));
@@ -6939,8 +6941,8 @@ function renderPanels(){if(PHOLD){PHOLD=2;tapSync();return}tapSync();const t=T_(
  p.append(H3('Inspiration photo','Pin your client\'s photo over the 3D view so you can match it. It stays in this browser only.'));const ru=el('<label class="btn" style="cursor:pointer">Pin a photo<input type="file" accept="image/*" hidden></label>');ru.querySelector('input').onchange=e=>{const f=e.target.files[0];if(f)setRef(f)};p.appendChild(ru);
  const wm=design.watermark;p.append(H3('Logo watermark','Your logo, faintly repeated behind the cake. It also appears in Photo exports.'));
  p.appendChild(toggle('Show watermark',!!(wm.on||!wm.userOff),v=>commit(d=>{d.watermark.on=v;d.watermark.userOff=!v},{rebuild:false})));
- const wLive=k=>v=>{design.watermark[k]=v;applyScene()},wFin=k=>v=>commit(d=>{d.watermark[k]=v},{rebuild:false});
- if(wm.on||!wm.userOff){p.appendChild(slider('Visibility',wm.opacity,3,40,1,v=>v+'%',wFin('opacity'),wLive('opacity')));p.appendChild(slider('Logo size',wm.size,60,260,10,v=>v+'px',wFin('size'),wLive('size')))}
+ const wSet=k=>liveSet(d=>d.watermark,k);
+ if(wm.on||!wm.userOff){p.appendChild(slider('Visibility',wm.opacity,3,40,1,v=>v+'%',...wSet('opacity')));p.appendChild(slider('Logo size',wm.size,60,260,10,v=>v+'px',...wSet('size')))}
  if(logoOK()){const up=el('<label class="btn" style="margin-top:8px;cursor:pointer">🖼 Upload Your Logo<input type="file" accept="image/*" hidden></label>');up.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>setLogo(rd.result);rd.readAsDataURL(f)};p.appendChild(up);
  if(customLogo){const ob=el('<button class="btn" style="margin:8px 0 0 6px">↺ Use Original Logo</button>');ob.onclick=()=>setLogo(null);p.appendChild(ob)}}
  else if(LOGO_TIER!=null&&!window.DCS_GUEST){const lk=el('<div class="hint" style="background:#fdf1f6;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0 0">🔒 <b>Your own logo</b> comes with the Basic plan and up. On other plans the watermark shows the Dream Cake Builder mascot. <a href="https://dreamcakebuilder.com/account.html" target="_blank" rel="noopener">See Plans</a></div>');p.appendChild(lk)}
@@ -8553,6 +8555,23 @@ html.tray:not(.client,.viewer,.no3d) body aside.left #p-start .strow.strow{grid-
 </script>
 <script src="assets/friend-fx.js?v=fx4" defer></script><script src="/assets/dcb-phone.js?v=1" defer></script>
 <script>(()=>{const t=document.querySelector('.tabs');if(!t)return;const set=()=>document.documentElement.style.setProperty('--tabh',Math.round(t.getBoundingClientRect().height)+'px');set();try{new ResizeObserver(set).observe(t)}catch(e){addEventListener('resize',set)}})();</script>
+<style id="edges">
+/* EDGE TO EDGE (Pass 7A): the page runs behind the iPhone's status bar, camera notch and bottom line. The new phone screens (html.nx) keep clear by themselves; these are the older screens: a phone held sideways, and designing from an order form. */
+html:not(.nx){--et:env(safe-area-inset-top,0px);--er:env(safe-area-inset-right,0px);--eb:env(safe-area-inset-bottom,0px);--el:env(safe-area-inset-left,0px)}
+html:not(.nx,.viewer) body .app{box-sizing:border-box;padding:var(--et) var(--er) 0 var(--el)}
+@media (max-width:820px),(orientation:landscape) and (max-height:560px){
+ html:not(.nx) body .modal.modal{padding:calc(8px + var(--et)) calc(8px + var(--er)) calc(8px + var(--eb)) calc(8px + var(--el))!important}
+ html:not(.nx) body .modal.modal>.dialog{max-height:calc(100vh - 16px - var(--et) - var(--eb))!important;max-height:calc(100svh - 16px - var(--et) - var(--eb))!important}
+ html:not(.nx) body :is(#themesModal,#designsModal,#sumModal,#cutModal,#cmpModal).modal>.dialog{height:calc(100vh - 16px - var(--et) - var(--eb))!important;height:calc(100svh - 16px - var(--et) - var(--eb))!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+ html:not(.nx,.viewer) body .app{padding-bottom:var(--eb)}
+ html:not(.nx) body aside.left>.tabs.tabs{padding-bottom:6px!important}
+ html:not(.nx) body .attachbar.attachbar{margin-right:var(--er)}
+ html:not(.nx) body .mspanel{margin:0 var(--er) var(--eb) 0}
+ html:not(.nx) body>.dcb-menu-panel{margin-left:var(--el)}html:not(.nx) body>.dcb-menu-panel.dcb-right{margin-left:0;padding-right:calc(8px + var(--er))}
+}
+</style>
 <link rel="stylesheet" href="/assets/pearl-glass.css?v=3">
 <style id="nxcss">
 /* Luminous Alabaster and Liquid Glass (Dec 24; before it, Porcelain and Brass). Only acts under html.nx, which skin.js puts on for artists on phones held upright and on computers. */

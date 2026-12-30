@@ -356,6 +356,8 @@
   /* A tap beside the photo closes it: the page around the column on computers, the empty space around the picture on phones. */
   function outside(e) {
     var t = e.target; if (t.classList.contains('sb-box') || t.classList.contains('sb-stage')) return true;
+    /* the empty page around the words and buttons closes it too, but not a near miss on a button */
+    if (t.classList.contains('sb-boxin') || t.classList.contains('sb-boxhead')) return !all('.sb-box button').some(function (b) { var q = b.getBoundingClientRect(); return q.width && e.clientX > q.left - 14 && e.clientX < q.right + 14 && e.clientY > q.top - 14 && e.clientY < q.bottom + 14; });
     if (!t.classList.contains('sb-big') || !t.naturalWidth) return false;
     var r = t.getBoundingClientRect(), k = Math.min(r.width / t.naturalWidth, r.height / t.naturalHeight);
     return Math.abs(e.clientX - r.left - r.width / 2) > t.naturalWidth * k / 2 + 12 || Math.abs(e.clientY - r.top - r.height / 2) > t.naturalHeight * k / 2 + 12;
@@ -430,6 +432,8 @@
     '<div class="sb-stage"><img class="sb-big" alt=""></div><p class="sb-boxsample">Sample Photo</p><h2 class="sb-boxtitle"></h2><p class="sb-boxcat"></p>' +
     (D.accepting ? '<button type="button" class="sb-btn sb-use" data-use>' + (D.inspo ? 'Use as Inspiration' : 'Request a Cake Like This') + '</button>' : '') +
     '<div class="sb-turn"><button type="button" class="sb-pick" data-turn="-1">← Previous</button><button type="button" class="sb-pick" data-turn="1">Next →</button></div></div></div>';
+  /* iPhone Safari only reports a tap on a plain area that has its own click handler, so the bigger view listens for itself (Pass 7A). */
+  $('.sb-box').addEventListener('click', function (e) { if (outside(e)) { e.stopPropagation(); closeBox(); } });
   /* Phone menu: the word Menu, and Close while it is open. */
   (function () {
     var head = $('#sb-top'); if (!head) return;

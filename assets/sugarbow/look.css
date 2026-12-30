@@ -130,6 +130,8 @@
 .sb-close{height:46px;padding:0 16px;flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid #D9B8C1;border-radius:999px;background:transparent;font-size:17px;line-height:1}
 .sb-close span{font-size:28px}
 .sb-stage{flex:1;min-height:180px;margin:8px 0;position:relative}
+.sb-box,.sb-stage{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sb-boxtitle,.sb-boxcat,.sb-boxsample,.sb-count{cursor:auto}
 .sb-big{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sb-boxsample{margin:0 0 4px;font-size:13px;color:#5C4A50}
 .sb-boxtitle{margin:0;font:700 23px/1.25 'Playfair Display',Georgia,serif}
