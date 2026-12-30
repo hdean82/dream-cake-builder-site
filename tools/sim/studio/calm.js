@@ -4,7 +4,7 @@ const L=require('./lib'),[W,H]=process.argv.slice(2).map(Number),ph=W<=820;let b
 L.mock=async(c,p)=>{const a=p.addInitScript.bind(p);p.addInitScript=async f=>{p.addInitScript=a}};/* the usual run hides the welcomes: here they show */
 (async()=>{const{b,p}=await L.open(W,H,{look:true}),w=t=>p.waitForTimeout(t),ev=(f,a)=>p.evaluate(f,a),tap=s=>ph?p.tap(s):p.click(s);
 const hit=()=>ev(()=>{const r=document.querySelector('.dcb-lookbar').getBoundingClientRect(),t=document.querySelector('#nxLines text'),q=t&&t.getBoundingClientRect(),x=new __t.T.Box3().setFromObject(__t.cake),v=document.querySelector('#view').getBoundingClientRect(),y=new __t.T.Vector3(0,x.max.y,0).project(__t.cam);return{label:!!q&&q.bottom>r.top&&q.top<r.bottom,cake:v.top+(1-y.y)/2*v.height>r.top-60}});
-await w(7000);const f=await ev(()=>({big:!!document.getElementById('nxHi'),n:document.querySelectorAll('.tour').length,hello:!!document.querySelector('.hello')}));ok('one short welcome',!f.big&&(ph?!f.n:f.n===1&&f.hello),JSON.stringify(f));
+await w(7000);const f=await ev(()=>({big:!!document.getElementById('nxHi'),n:document.querySelectorAll('.tour').length,hello:!!document.querySelector('.hello')}));ok('one short welcome',!f.big&&f.n===1&&f.hello,JSON.stringify(f));
 if(!ph){await tap('.hello [data-t=go]');await w(5000);ok('nothing follows it',await ev(()=>!document.querySelector('.tour,#nxHi')))}
 else{await tap('#nxMenuBtn');await w(1500);await tap('#nxPanel [data-a="new"]');await w(4000)}
 ok('What Are We Making is open',await ev(()=>/Making/.test(document.querySelector('#nxPanel h1').textContent)));let h=await hit();ok('the bar clears the label and the cake',!h.label&&!h.cake,JSON.stringify(h));

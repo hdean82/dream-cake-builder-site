@@ -585,3 +585,52 @@ html.nx.nx.nx.nxph #nx #nxPanel .cap9,html.nx.nx.nx.nxph #nx #nxPanel .fx .grp b
 html.nx.nx.nx.nxph #nx #nxPanel .stick .fd input{font-size:16px!important}
 html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13.5px;min-width:0}
 @media (max-width:340px){html.nx.nx.nx.nxph #nx #nxPanel .sh{gap:2px!important}html.nx.nx.nx.nxph #nx #nxPanel .sh button{font-size:13px;letter-spacing:-.02em}}
+/* ==========================================================================
+   PASS 6F, PHONES (owner, Dec 30): room for the iPhone's bottom line, taller cards, bigger buttons for thumbs
+   ========================================================================== */
+/* the view, notices, Just Looking and the tool pages all start above the dock, which sits above the iPhone's bottom line */
+html.nx.nxph{--sab:env(safe-area-inset-bottom,0px);--bleed:calc(72px + env(safe-area-inset-top))}
+html.nx.nxph.nx.nx:not(.sk) body main{bottom:calc(var(--foot,60px) + var(--pan,300px) + 26px + var(--sab) - var(--bleed))!important}
+html.nx.nxph.nx.nx:not(.sk) body .dcb-lookbar{bottom:calc(var(--bleed) + 2px)!important}
+html.nxph .dcb-lookbar a{min-height:40px!important}
+html.nx.nxph.nx.nx body .toast{bottom:calc(var(--foot) + var(--pan) + 30px + var(--sab))!important}
+html.nx.nxph.nx.nx:has(.dcb-lookbar) body .toast{bottom:calc(var(--foot) + var(--pan) + 88px + var(--sab))!important}
+html.nx.nxph.nxdeep.nx.nx body aside.left{bottom:calc(var(--foot,60px) + 20px + var(--sab))!important;height:calc(var(--pan) - 62px)!important}
+html.nxph #nx #nxPanel{max-height:50vh!important}
+/* the short welcome sits above the dock and the Just Looking bar */
+html.nx.nxph body .tour.hello{bottom:calc(var(--foot) + 20px + var(--sab))}
+html.nx.nxph:has(.dcb-lookbar) body .tour.hello{bottom:calc(var(--foot) + 80px + var(--sab))}
+html.nx.nxph body .tour.hello .tourbox{font-family:'Source Sans 3',system-ui,sans-serif;border-radius:22px;padding:18px 18px 16px;box-shadow:0 14px 40px rgba(30,42,68,.2);color:#221d29}
+html.nx.nxph body .tour.hello .tourbox b{font:500 22px/1.2 'Playfair Display',Georgia,serif;color:#221d29;margin:0 34px 6px}
+html.nx.nxph body .tour.hello .tourbox p{font-size:17px;color:#625a69;margin:0 0 14px}
+html.nx.nxph body .tour.hello .btn{min-height:46px;padding:0 16px;font:600 16px 'Source Sans 3',sans-serif;border-radius:999px}
+html.nx.nxph body .tour.hello .btn.primary{background:#6d4bb5!important;border-color:#6d4bb5!important;color:#fff!important}
+html.nx.nxph body .tour.hello .tourx{top:4px;right:4px;width:44px;height:44px;font-size:26px}
+/* the top bar: every button is 44 tall, the size of a thumb. Undo and Redo come with the first change, so the name has room until then */
+html.nxph #nxTop{height:52px;padding:0 5px 0 4px}
+html.nx.nx.nx.nxph #nx #nxTop .ib{width:44px;height:44px}
+html.nx.nx.nx.nxph #nx #nxTop :is(#nxShow,#nxPip2){position:relative;height:40px;font-size:14px!important}
+html.nx.nx.nx.nxph #nx #nxTop :is(#nxShow,#nxPip2)::after{content:'';position:absolute;inset:-4px 0}
+html.nxph #nx #nxUndo:disabled:has(+#nxRedo:disabled),html.nxph #nx #nxUndo:disabled+#nxRedo:disabled{display:none}
+html.nxph #nx #nxFullBtn{transform:none;top:calc(70px + env(safe-area-inset-top))}
+html.nx.nxph[data-nxc="5"] #nxTop>.r{padding-right:46px}
+html.nx.nxph[data-nxc="5"] #nx #nxFullBtn{top:calc(14px + env(safe-area-inset-top));right:18px}
+html.nxph #nx #nxStrip{top:calc(70px + env(safe-area-inset-top))!important}
+@media(max-width:379px){html.nx.nx.nx.nxph #nx #nxTop #nxRedo{display:none}/* small phones: Redo is in the menu */}
+/* the card's Close button */
+html.nxph #nx #nxShut{width:40px!important;height:40px!important;right:20px!important;bottom:calc(var(--foot) + var(--pan,238px) + var(--sab) - 38px)!important;background:rgba(255,255,255,.86)!important}
+html.nxph #nx #nxShut::after{content:'';position:absolute;inset:-4px}
+html.nxph #nx #nxPanel>.seg9:first-child{margin-right:48px}
+/* Copy This Tier and Remove This Tier: two full buttons with clear space between, and more before Close */
+html.nx.nxph #nx #nxPanel>.hd:first-child{padding-right:0}
+html.nx.nxph #nx #nxPanel>.hd:first-child>.r{gap:14px;padding-right:62px}
+html.nx.nxph #nx #nxPanel>.hd:first-child>.r .ib{margin:0;border-radius:14px;background:rgba(255,255,255,.62);border:1px solid rgba(120,134,170,.22)}
+/* the title that stays put while the cards scroll is solid, so no card shows through or under it, and what follows the cards has its own room */
+html.nx.nx.nxph:not(.nxdeep) #nx #nxPanel .row9{top:-20px;padding:20px 66px 8px 16px;margin-bottom:10px;background:#f1f3f8;border-bottom:1px solid rgba(120,134,170,.2);border-radius:26px 26px 0 0}
+html.nx.nxph #nx #nxPanel .stick{background:#f1f3f8!important}
+html.nx.nxph #nx #nxPanel .fx .ctl:not(.pop){margin-top:8px;padding-top:12px}
+/* a button pressed while the cake is still loading */
+html.nx #nx .wait9{color:var(--act9)!important;animation:nxwait .9s ease-in-out infinite alternate}
+@keyframes nxwait{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){html.nx #nx .wait9{animation:none}}
+html.nx.nxph #nx #nxPanel .stick{box-shadow:0 -12px 0 #f1f3f8}
