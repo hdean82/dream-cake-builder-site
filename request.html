@@ -883,7 +883,7 @@ const weekendTip=()=>{if(handoff()==='Delivery')return'';const d=pkDays();return
 let calWhy=false;
 function pkDayText(){const d=pkDays();if(!d)return'';const on=DAYN.filter((_,i)=>d[i]);return on.length?(on.length>1?on.slice(0,-1).join(', ')+' and '+on.at(-1):on[0]):''}
 function calInit(){const inp=$('f-date');if(!inp||$('cal'))return;inp.classList.add('calhid');inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');
- inp.insertAdjacentHTML('afterend','<div class="cal" id="cal" tabindex="-1"></div>');{const fd=inp.closest('.field');if(fd){fd.classList.add('calfield');/* the demo form: the time box sits right under the date (Pass 8B) */if(DEMO){const t=$('tWrap'),p=$('ptWrap');[p,t].forEach(x=>{if(x){x.style.gridColumn='1/-1';fd.after(x)}})}}}calM=(inp.value||leadMin()).slice(0,7);calDraw();
+ inp.insertAdjacentHTML('afterend','<div class="cal" id="cal" tabindex="-1"></div>');{const fd=inp.closest('.field');if(fd){fd.classList.add('calfield');/* every form: the time box sits right under the date (owner, Dec 30) */const t=$('tWrap'),p=$('ptWrap');[p,t].forEach(x=>{if(x){x.style.gridColumn='1/-1';fd.after(x)}})}}calM=(inp.value||leadMin()).slice(0,7);calDraw();
  inp.addEventListener('input',()=>{if(inp.value)calM=inp.value.slice(0,7);calDraw()});
  linkDate(inp)}
 // &date=YYYY-MM-DD (from a website's date box or Open Dates calendar) picks that date. It beats a date kept from last time, and says so.
