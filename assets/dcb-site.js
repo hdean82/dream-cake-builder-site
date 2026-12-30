@@ -552,9 +552,9 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   };
   const apply = () => {
     const on = signedIn();
-    document.querySelectorAll('[data-trial]').forEach(a => swap(a, on, a.matches('.cta, .mpbeta') ? '🧁 Dream Cake Orders' : 'Dream Cake Orders'));
+    document.querySelectorAll('[data-trial]').forEach(a => swap(a, on, a.matches('.cta, .mpbeta') ? '🧁 Baker Workspace' : 'Baker Workspace'));
     // Big Start Free Trial buttons in a page (the home page has five) become one way into the app. Pricing and the trial page keep their own buttons.
-    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="beta#apply"], main a.btn[data-was], #mbar a.btn[href$="beta#apply"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to Dream Cake Orders'));
+    if (!['pricing', 'beta', 'free-trial', 'coming-soon'].includes(page)) document.querySelectorAll('main a.btn[href$="beta#apply"], main a.btn[data-was], #mbar a.btn[href$="beta#apply"], #mbar a.btn[data-was]').forEach(a => swap(a, on, 'Go to Baker Workspace'));
     document.querySelectorAll('[data-hide-in]').forEach(a => { a.hidden = on && artist(); });
   };
   apply(); window.addEventListener('dcb-auth', apply); window.addEventListener('storage', apply);
@@ -644,7 +644,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const build = () => {
     // On our own pages every signed-in account gets the clean app bar, team device or not (Dec 25). Customer pages keep the old rule.
     if (!signedIn() || (!artist() && !document.querySelector('header.site-head[data-mkt]'))) return;
-    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=8'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
+    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=10'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
     if (vio && window.DCBAppMenu) document.querySelectorAll('.menu-panel').forEach(appMenu);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1' || waiting) return;
@@ -660,7 +660,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
       if (n.dataset.app === '1') return;
       // One way into the app: My Bake Shop. Everything else lives in its sidebar.
       const inApp = /shop(\.html)?$/.test(location.pathname);
-      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>${vio ? '' : '🧁 '}Dream Cake Orders</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+      n.innerHTML = `<a class="btn primary sm cta hqbtn" href="/shop#today"${inApp ? ' aria-current="page"' : ''}>${vio ? '' : '🧁 '}Baker Workspace</a>` + [['account.html', 'Account'], ['contact.html', 'Contact']].map(([h, l]) => `<a href="${dcbClean(h)}"${here(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('');
       n.dataset.app = '1';
     });
     const mb = document.getElementById('mbar');
@@ -913,7 +913,7 @@ ${H} .menu-panel .dcb-plain a[data-row=piper]{color:#5f3fa6!important;font-weigh
     box.dataset.state = state; box.textContent = '';
     LIST.forEach(([h, t]) => row(box, t, t, h));
     row(box, 'account', on ? 'My Account' : 'Sign In', '/account');
-    row(box, 'trial', on ? 'Dream Cake Orders' : 'Start Free Trial', on ? '/shop#today' : '/beta#apply');
+    row(box, 'trial', on ? 'Baker Workspace' : 'Start Free Trial', on ? '/shop#today' : '/beta#apply');
     if (bell) row(box, 'bell', n ? `Notifications (${n.textContent})` : 'Notifications', '#', () => bell.click());
     if (on) row(box, 'signout', 'Sign Out', '/account').setAttribute('data-signout', '');
     if (piper) row(box, 'piper', 'Ask Piper, Our AI Helper', '#', () => window.PiperHelp.open());
@@ -926,4 +926,20 @@ ${H} .menu-panel .dcb-plain a[data-row=piper]{color:#5f3fa6!important;font-weigh
     dot();
   });
   new MutationObserver(dot).observe(head, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+})();
+
+// Phone menu on our own pages: one dim layer over the whole page, so no words show around or under the open menu (owner, Dec 29).
+// It lives in <body>, not in the header: a header with a blur or glass effect traps anything pinned inside it.
+(() => {
+  if (!document.querySelector('header.site-head[data-mkt], .bar>header')) return;
+  const st = document.createElement('style');
+  st.textContent = `.dcb-dim{display:none}
+@media(max-width:860px){.dcb-dim.on{display:block;position:fixed;inset:0;z-index:99;background:rgba(34,29,41,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}`;
+  document.head.appendChild(st);
+  const dim = document.createElement('div'); dim.className = 'dcb-dim'; dim.setAttribute('aria-hidden', 'true');
+  const menu = () => document.querySelector('header.site-head[data-mkt] details.menu, .bar>header details');
+  dim.addEventListener('click', () => { const m = menu(); if (m) m.open = false; });
+  const add = () => { document.body.appendChild(dim); paint(); }, paint = () => { const m = menu(); dim.classList.toggle('on', !!(m && m.open)); };
+  document.addEventListener('toggle', e => { if (e.target === menu()) paint(); }, true);
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();

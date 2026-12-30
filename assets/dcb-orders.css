@@ -738,3 +738,22 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 @media (min-width:821px){#ov .navfoot [data-r="help"]{display:none}}
 /* a window is open: the pop-up sits at the top only, or it stretches the height of the screen */
 #ov#ov body:has(#modal.on) #toast{bottom:auto!important}
+
+/* Real iPhone fixes (Dec 29): form numbers in two even rows, Preview beside Add in the bottom bar, side menu to the very bottom. */
+@media (max-width:900px){
+ #ov#ov #main .rfnums{display:flex!important;flex-wrap:wrap;gap:0}
+ #ov#ov #main .rfnums .rfnum{flex:1 1 30%;box-sizing:border-box;border:0!important;box-shadow:0 0 0 .5px var(--line);padding:9px 4px}
+ #ov#ov #main .rfnums:has(.rfnum:nth-child(7)) .rfnum,#ov#ov #main .rfnums:not(:has(.rfnum:nth-child(5))) .rfnum{flex-basis:22%}
+ #ov#ov#ov #nav{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;padding-right:calc(14px + env(safe-area-inset-right))!important;border-radius:18px 0 0 0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:820px){
+ html#ov#ov#ov body:has(.rfpvfab:not(.hide)):not(#_):not(#__) #qfab:not([hidden]){justify-content:flex-end;padding-right:calc(50% + 5px)!important}
+ html#ov#ov#ov body:has(.rfpvfab:not(.hide)):not(#_):not(#__):not(#___) #qfab .qfbtn{min-width:124px;justify-content:center}
+ html#ov#ov#ov body:not(#_):not(#__):not(#___) .rfpvfab{left:calc(50% + 5px);right:auto;bottom:calc(6px + env(safe-area-inset-bottom));z-index:61;min-width:124px;height:48px;box-sizing:border-box;justify-content:center;border-radius:99px;box-shadow:none}
+ #ov#ov#ov body:has(#savebar.dirty:not([hidden])) #savebar{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ #ov#ov#ov body:has(#savebar.dirty:not([hidden])):has(.rfpvfab:not(.hide)) #main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
+ #ov#ov#ov body:not(:has(.rfpvfab:not(.hide))) #savebar{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ html#ov#ov#ov body:has(#savebar.dirty:not([hidden])):not(#_):not(#__):not(#___) .rfpvfab{left:50%;transform:translateX(-50%)}
+}
+/* The page now runs edge to edge: keep it clear of the camera notch when the phone is sideways. */
+@media (orientation:landscape) and (max-height:500px){#ov body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}

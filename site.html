@@ -1665,14 +1665,16 @@ html.nb .nb-hero{height:calc(100svh - 82px - var(--dbv))}@media (max-width:860px
 .demofr{position:fixed;left:0;top:0;width:100%;height:calc(100% - var(--dbv));border:0;z-index:50;background:#fff;transition:opacity .2s}.demofr.nx{opacity:0;pointer-events:none}
 html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar):not(.demopanel):not(.demofr){display:none!important}
 .demopanel{position:fixed;right:12px;bottom:calc(var(--dbh) + 8px);z-index:61;width:min(330px,calc(100% - 24px));max-height:calc(100vh - var(--dbh) - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;border-radius:8px;background:#fff;color:#2e1a26;border:1px solid #ead7df;box-shadow:0 8px 24px rgba(0,0,0,.18);font:14px system-ui,sans-serif}
-.demopanel[hidden]{display:none}.demopanel h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}.demopanel p{margin:0 0 8px;color:#7a5f6c;font-size:12.5px}.demopanel p.dno{color:#8a1d4f;font-weight:600}.demopanel p.dst{min-height:1.3em;margin:6px 0 0;color:#8a1d4f}
+.demopanel[hidden]{display:none}.demopanel .dtop{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-14px -14px 8px;padding:10px 14px;background:#fff;border-bottom:1px solid #ead7df}.demopanel .dtop h4{margin:0;font-size:17px}.demopanel .dtop button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid #e3cfd8;background:#fff;color:#2e1a26;font:600 15px system-ui,sans-serif;cursor:pointer}.demopanel h4{margin:0 0 4px;font:700 15px system-ui,sans-serif}.demopanel p{margin:0 0 8px;color:#7a5f6c;font-size:12.5px}.demopanel p.dno{color:#8a1d4f;font-weight:600}.demopanel p.dst{min-height:1.3em;margin:6px 0 0;color:#8a1d4f}
 .demopanel label{display:block;margin:10px 0 4px;font-weight:600;font-size:12.5px}.demopanel select,.demopanel input[type=text]{width:100%;padding:8px;border:1px solid #e3cfd8;border-radius:6px;font:14px system-ui,sans-serif;background:#fff;color:#2e1a26}
 .demopanel .cols{display:flex;gap:6px;flex-wrap:wrap}.demopanel .cols button{width:30px;height:30px;padding:0;border-radius:6px;cursor:pointer;border:2px solid #e3cfd8}.demopanel .cols button[aria-pressed=true]{border-color:#2e1a26;box-shadow:0 0 0 2px #fff inset}
 .demopanel .row{display:flex;gap:6px;margin-top:12px}.demopanel .row button{flex:1;padding:8px;border-radius:6px;border:1px solid #e3cfd8;background:#fff;color:#2e1a26;font:600 13px system-ui,sans-serif;cursor:pointer}
 .demoform{padding:28px 22px;border:1px dashed var(--line,#e3cfd8);border-radius:var(--rs,8px);text-align:center;background:var(--card,#fff)}.demoform h3{font-family:var(--hfont);font-size:26px;margin:4px 0 8px}.demoform p{max-width:520px;margin:0 auto 16px}
 @media(max-width:860px){.demopanel :is(select,input){font-size:16px!important}}
 @media(max-width:600px){.demobar{gap:6px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));font-size:12.5px}.demobar .t span{display:none}.demobar a,.demobar button{min-height:32px;padding:0 10px;font-size:12.5px}
- .demopanel{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100vh - var(--dbh) - 16px);max-height:calc(100dvh - var(--dbh) - 16px)}}
+ .demopanel{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100vh - var(--dbh) - 28px);max-height:calc(100dvh - var(--dbh) - 28px)}
+ .demopanel .cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.demopanel .cols button{width:100%;height:40px}
+ .demopanel .row{position:sticky;bottom:-14px;z-index:2;margin:16px -14px -14px;padding:10px 14px 14px;background:#fff;border-top:1px solid #ead7df}.demopanel .row button{min-height:44px;font-size:15px}.demopanel select{scroll-margin-bottom:80px}}
 @media(max-width:340px){.demobar .t i{display:none}.demobar a,.demobar button{padding:0 8px}}`;document.head.appendChild(st);
  const HM=[['','Default'],['mosaic','Photo Collage'],['right','Photo on the Right'],['left','Photo on the Left'],['full','Big Photo Behind'],['center','Words Centered'],['text','Words Only'],['fullscreen','Full-Screen Photo'],['slide','Photo Slideshow'],['split','Split Screen'],['arch','Arch Window'],['circle','Circle Photo'],['card','Photo with Card'],['strip','Photo Strip'],['boxed','Centered Box']];
  const HD=[['','Default'],['center','Name Centered'],['bold','Colored Bar'],['menu','Menu Button Only'],['logo','Big Logo'],['stack','Big Logo on Top'],['split','Logo in the Middle'],['banner','Logo Banner'],['float','Floating Bar'],['badge','Logo Badge']];
@@ -1688,13 +1690,14 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
  const bar=document.createElement('div');bar.className='demobar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Demo Website');
  bar.innerHTML='<span class="t"><i aria-hidden="true">✨ </i><b>Demo Website</b><span> · Made With Dream Cake Builder</span></span><span class="bt"><button type="button" id="demoTry" aria-expanded="false" aria-controls="demoPanel"><span aria-hidden="true">🎨&nbsp;</span>Try It</button><a class="go" href="https://www.dreamcakebuilder.com/beta#apply">Start Free Trial</a></span>';
  const pn=document.createElement('div');pn.className='demopanel';pn.id='demoPanel';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Make It Yours');
- pn.innerHTML=`<h4>Make It Yours</h4><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Pro extra, like star reviews, menu checkout and holiday pre-orders.</p>
+ pn.innerHTML=`<div class="dtop"><h4>Make It Yours</h4><button type="button" id="dX">✕ Close</button></div><p>Switch the look and see it change. On your own website, your photos, words and prices fill it in. This demo shows every Pro extra, like star reviews, menu checkout and holiday pre-orders.</p>
   <label for="dName">Your Bakery Name</label><input id="dName" type="text" maxlength="40" placeholder="Sugar & Bloom Cakery" autocomplete="off" value="${E(DS.name||'')}">
   <label id="dColL">Main Color</label><div class="cols" role="group" aria-labelledby="dColL">${COLS.map(c=>`<button type="button" data-dc="${c}" aria-pressed="${(DS.color||'')===c}" aria-label="${c?'Color '+c:'Template Color'}" style="background:${c||'linear-gradient(135deg,#fff 46%,#e3cfd8 46% 54%,#fff 54%)'}"></button>`).join('')}</div>
   ${SEL.map(([id,k,l,L])=>`<label for="${id}">${l}</label><select id="${id}">${opt(L,DS[k])}</select>`).join('')}
   <p class="dst" id="dSt" role="status" aria-live="polite"></p>
   <div class="row"><button type="button" id="dReset">Start Over</button><button type="button" id="dClose">Close</button></div>`;
  document.body.append(space,bar,pn);
+ /* the demo runs edge to edge on iPhones, so its bar and panel reach the bottom of the screen */{const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content='width=device-width, initial-scale=1, viewport-fit=cover'}
  const $d=id=>pn.querySelector('#'+id),tb=bar.querySelector('#demoTry');
  // Bar height kept as page space (--dbh); --dbv is 0 while the bar is tucked away, so the phone order bar drops back down.
  let hideS=false,lastY=scrollY,maxH=innerHeight,lastW=innerWidth;
@@ -1716,8 +1719,8 @@ html.dtry,html.dtry body{overflow:hidden!important}html.dtry body>:not(.demobar)
   save(o);pn.querySelectorAll('[data-dc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dc===(o.color||''))));view(here())};
  pn.addEventListener('change',e=>{if(e.target.closest('select,input'))go()});pn.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>go(b.dataset.dc));
  $d('dName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
- const openP=(on,f=true)=>{pn.hidden=!on;tb.setAttribute('aria-expanded',String(on));paint();if(f)(on?$d('dName'):tb).focus({preventScroll:true})};
- tb.onclick=()=>openP(pn.hidden);$d('dClose').onclick=()=>openP(false);
+ const openP=(on,f=true)=>{pn.hidden=!on;tb.setAttribute('aria-expanded',String(on));paint();if(on)pn.scrollTop=0;/* on a phone the name box would open the keyboard over the panel */if(f)(on?$d(coarse.matches?'dX':'dName'):tb).focus({preventScroll:true})};
+ tb.onclick=()=>openP(pn.hidden);$d('dClose').onclick=$d('dX').onclick=()=>openP(false);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pn.hidden)openP(false)});
  // Start Over: back to the demo exactly as it came (our name, colors and fonts).
  $d('dReset').onclick=()=>{try{sessionStorage.removeItem('dcb-demo')}catch{}save({});$d('dName').value='';SEL.forEach(([id,k])=>{const s=$d(id);s.value=''});pn.querySelectorAll('[data-dc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dc==='')));view(here())};
