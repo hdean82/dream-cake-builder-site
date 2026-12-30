@@ -22,5 +22,5 @@ window.DCBAtelier=async D=>{
  document.body.classList.remove('sa-loading');
  await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'sa',{start:['.sa-hero-lead'],area:['#sa-estimate-ledger','beforeend'],delivery:['#sa-estimate-ledger','beforeend'],flavors:['#sa-flavors-heading','afterend','#sa-estimate-ledger','beforeend'],reply:['.sa-foot-where','afterend','#sa-site-footer .sa-container','beforeend']},'.sa-hero-showcase');
  await add('link',{rel:'stylesheet',href:'/assets/atelier/box.css?v=3'});
- await add('script',{src:'/assets/atelier/box.js?v=2'});
+ await add('script',{src:'/assets/atelier/box.js?v=3'});
 };

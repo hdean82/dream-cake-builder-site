@@ -35,7 +35,7 @@ DESIGNS = {
      '.ed .ed-noidea[hidden]{display:none}'
      '.ed .eda-cakes{grid-template-columns:repeat(2,minmax(0,1fr))}'
      '.ed .eda-cakes button{display:flex;flex-direction:column;align-items:stretch;height:100%;padding:6px 6px 10px}'
-     '.ed .eda-cakes .ed-pic{width:auto;height:auto;aspect-ratio:1;margin-bottom:6px}'),
+     '.ed .eda-cakes .ed-pic{width:auto;height:auto;aspect-ratio:1;margin-bottom:6px}\n\n.ed .eda-cakes b{align-self:flex-start;text-align:left}'),
  'botanical': dict(SCOPE='#bg-portfolio, .bg-masonry, .bg-plates', P='bg', DATA='DCB_BOTANICAL', CARD='.bg-look', TITLE='h3', CAT='.bg-cap p',
    BG='#F8F6EC', INK='#1E3328', LINE='#CBD3BC', BTN='#1E3328', BTNINK='#F8F6EC', RADIUS='14px 2px 14px 2px', HEAD="'Marcellus',serif", BODY="'Karla',system-ui,sans-serif",
    EXTRA=cap('bg') + '.bg-askserv{margin:14px 0}.bg-askserv h3{margin:0 0 8px;font-size:18px}'

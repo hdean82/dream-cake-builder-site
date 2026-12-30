@@ -12,6 +12,7 @@ window.WPLayout = function (A) {
   var shortName = String(D.name).replace(/\.$/, ''), first = String(D.baker || '').split(' ')[0];
   var cakes = A.gal, flavors = A.cake ? A.cake.items : [], fills = A.fill ? A.fill.items : [];
   var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3), faq = D.faq || [];
+  var reviews = (D.reviews || []).filter(function (r) { return r.body; }).slice(0, 3);
   var review = (D.reviews || []).filter(function (r) { return r.body; })[0];
   var STEPS = [['cakes', 'Cake', 'Choose a Cake'], ['flight', 'Flavors', 'Choose Flavors'], ['dates', 'Pickup Day', 'Choose a Pickup Day']].filter(function (s) { return s[0] === 'cakes' ? cakes.length : s[0] === 'flight' ? flavors.length : true; });
   var MENU = [['home', 'Home']].concat(STEPS.map(function (s) { return [s[0], s[2]]; }), D.accepting ? [['request', 'Send Your Request']] : [], about.length ? [['baker', 'The Baker']] : [], faq.length ? [['questions', 'Questions']] : []);
@@ -92,6 +93,11 @@ window.WPLayout = function (A) {
   var faqBody = function () { return faq.map(function (f) { return '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>'; }).join(''); };
   var closedNote = D.accepting ? '' : '<p class="ed-empty">' + esc(shortName) + ' is not taking new requests right now.</p>';
 
+  /* Customer reviews sit on the first page of Card Deck and Cake Steps, each in its own dress. None yet, nothing shows. */
+  var reviewsBlock = function (cls) {
+    return reviews.length ? '<section data-v="home" class="ed-reviews ' + cls + '" aria-labelledby="ed-reviews-h"><h2 id="ed-reviews-h">Customer Reviews</h2>' + reviews.map(function (r) { return '<blockquote><p>' + esc(r.body) + '</p><footer>' + esc(r.name) + (r.cake ? ', ' + esc(r.cake) : '') + '</footer></blockquote>'; }).join('') + '</section>' : '';
+  };
+
   /* ---------- A: Ledger ---------- */
   function ledgerCards() {
     var p = picked();
@@ -120,7 +126,7 @@ window.WPLayout = function (A) {
       flight: function () { return '<div class="eda-box">' + radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '</div><div class="eda-box"><h3>My Flavor Picks</h3><div data-mine></div></div>'; },
       dates: function () { return '<div data-dates></div><div data-daynote></div>'; }
     };
-    return '<div data-v="home"><section class="eda-top">' + img(A.hero, 'eda-hero') + '<h1>' + esc(D.tagline) + '</h1>' + (!A.hero ? welcome() : D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</section><section class="eda-cards" data-ledger></section></div>' +
+    return '<div data-v="home"><section class="eda-top">' + img(A.hero, 'eda-hero') + '<h1>' + esc(D.tagline) + '</h1>' + (!A.hero ? welcome() : D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</section><section class="eda-cards" data-ledger></section></div>' + reviewsBlock('eda-reviews') +
       STEPS.map(function (s, i) { return '<section data-v="' + s[0] + '" class="eda-page">' + bar(i) + '<h2>' + s[2] + '</h2>' + body[s[0]]() + next(i) + '</section>'; }).join('') +
       (D.accepting ? '<section data-v="request" class="eda-page"><h2>Your Request</h2>' + requestBody() + '</section>' : '') +
       (about.length ? '<section data-v="baker" class="eda-page"><h2>The Baker</h2><div class="eda-box">' + bakerBody() + '</div></section>' : '') +
@@ -154,7 +160,7 @@ window.WPLayout = function (A) {
       flight: function () { return radios('c', flavors, 'Cake') + (fills.length ? radios('f', fills, 'Filling') : '') + addBtn + flavorStatus() + '<div data-mine></div>'; },
       dates: function () { return '<div data-dates></div><div data-daynote></div>'; }
     };
-    return card('home', esc(D.kicker || 'Welcome'), esc(D.tagline), (A.hero ? img(A.hero) + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') : welcome()) + closedNote, order[1] ? go(order[1], D.accepting ? 'Start My Order' : 'Look Through the Cards', 'ed-btn ed-main') : '') +
+    return card('home', esc(D.kicker || 'Welcome'), esc(D.tagline), (A.hero ? img(A.hero) + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') : welcome()) + closedNote, order[1] ? go(order[1], D.accepting ? 'Start My Order' : 'Look Through the Cards', 'ed-btn ed-main') : '') + reviewsBlock('edc-reviews') +
       STEPS.map(function (s) { return card(s[0], s[1], s[2], body[s[0]](), turns(s[0])); }).join('') +
       (D.accepting ? card('request', 'Send', 'Your Request', requestBody(), '') : '') +
       (about.length ? card('baker', 'The Baker', 'From ' + esc(first || D.name) + '’s Kitchen', bakerBody(), go('home', 'Back to the First Card', 'edc-back')) : '') +
@@ -162,7 +168,7 @@ window.WPLayout = function (A) {
   }
 
   document.body.className = 'wp-body ed ed-' + ed;
-  document.body.innerHTML = (D.ann && ed !== 'c' ? '<p class="ed-ann">' + esc(D.ann) + '</p>' : '') + header() + (A.hero && ed !== 'b' ? '<div class="ed-stage"><aside class="ed-side">' + img(A.hero) + '</aside><main>' + { a: pageA, c: pageC }[ed]() + '</main></div>' : '<main>' + { a: pageA, b: pageB, c: pageC }[ed]() + '</main>') + sizeGuide + footer();
+  document.body.innerHTML = (D.ann ? '<p class="ed-ann">' + esc(D.ann) + '</p>' : '') + header() + (A.hero && ed !== 'b' ? '<div class="ed-stage"><aside class="ed-side">' + img(A.hero) + '</aside><main>' + { a: pageA, c: pageC }[ed]() + '</main></div>' : '<main>' + { a: pageA, b: pageB, c: pageC }[ed]() + '</main>') + sizeGuide + footer();
 
   function paint() {
     all('[data-mine]').forEach(function (e) { e.innerHTML = chosenList(); });

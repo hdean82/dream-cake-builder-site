@@ -147,6 +147,7 @@
       $('#cp-story').innerHTML = about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       if (D.persona) D.aboutImg = '/assets/confetti/stock/baker.webp';
       if (D.aboutImg) $('#cp-face').outerHTML = '<img id="cp-face" class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl object-cover" src="' + esc(D.aboutImg) + '" alt="' + esc(D.persona ? 'Sample baker photo' : name) + '">';
+      if (D.persona) $('#cp-face').outerHTML = '<div class="cp-facebox">' + $('#cp-face').outerHTML + '<p class="cp-capbar">Sample Photo</p></div>';
     } else { $('#cp-baker').remove(); all('a[href="#about"]').forEach(function (a) { a.remove(); }); }
 
     var revs = (D.reviews || []).filter(function (r) { return r.body; }).slice(0, 4);

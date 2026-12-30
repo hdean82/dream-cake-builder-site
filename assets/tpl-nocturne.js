@@ -14,8 +14,8 @@ window.DCBNocturne=async D=>{
  document.body.removeAttribute('style');document.body.className='nb-body';document.body.innerHTML='';scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
- await add('script',{src:'/assets/nocturne/look.js?v=16'});
+ await add('script',{src:'/assets/nocturne/look.js?v=17'});
  await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'nb',{start:['.nb-hero-words','beforeend'],area:['#nb-request .nb-sheet','beforeend'],delivery:['#nb-request .nb-sheet','beforeend'],flavors:['#nb-menu .nb-lead','afterend','#nb-request .nb-sheet','beforeend'],reply:['.nb-foot-name']},'.nb-frame, figure.nb-photo');
  await add('link',{rel:'stylesheet',href:'/assets/nocturne/box.css?v=3'});
- await add('script',{src:'/assets/nocturne/box.js?v=2'});
+ await add('script',{src:'/assets/nocturne/box.js?v=3'});
 };

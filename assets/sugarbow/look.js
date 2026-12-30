@@ -194,8 +194,8 @@
   var about = String(D.about || '').split(/\n\s*\n/).filter(Boolean).slice(0, 3);
   var story = function () {
     if (!about.length) return '';
-    var img = D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : D.persona ? { url: ST + 'margot.webp', title: 'Margot Ellis, sample baker' } : null;
-    return sec('sb-story', first ? 'Meet ' + esc(first) : 'About Us', '<div class="sb-story-row">' + (img ? photo(img, 'sb-story-photo', true) : '') + '<div class="sb-story-words">' + about.map(function (p) { return '<p class="sb-p">' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="sb-sign">' + esc(D.baker) + '</p>' : '') + '</div></div>');
+    var img = D.aboutImg ? { url: D.aboutImg, title: D.baker || name } : D.persona ? { url: ST + 'margot.webp', title: 'Margot Ellis, sample baker', sample: true } : null;
+    return sec('sb-story', first ? 'Meet ' + esc(first) : 'About Us', '<div class="sb-story-row">' + (img ? photo(img, 'sb-story-photo', true, true) : '') + '<div class="sb-story-words">' + about.map(function (p) { return '<p class="sb-p">' + esc(p) + '</p>'; }).join('') + (D.baker ? '<p class="sb-sign">' + esc(D.baker) + '</p>' : '') + '</div></div>');
   };
   var quotes = function () {
     var r = (D.reviews || []).filter(function (x) { return x.body; }).slice(0, 3);
@@ -353,6 +353,13 @@
     at = Math.max(0, list.indexOf(i)); boxFrom = from;
     fill(); $('.sb-box').hidden = false; document.body.classList.add('sb-locked'); $('.sb-close').focus();
   }
+  /* A tap beside the photo closes it: the page around the column on computers, the empty space around the picture on phones. */
+  function outside(e) {
+    var t = e.target; if (t.classList.contains('sb-box') || t.classList.contains('sb-stage')) return true;
+    if (!t.classList.contains('sb-big') || !t.naturalWidth) return false;
+    var r = t.getBoundingClientRect(), k = Math.min(r.width / t.naturalWidth, r.height / t.naturalHeight);
+    return Math.abs(e.clientX - r.left - r.width / 2) > t.naturalWidth * k / 2 + 12 || Math.abs(e.clientY - r.top - r.height / 2) > t.naturalHeight * k / 2 + 12;
+  }
   function closeBox() {
     var d = $('.sb-box'); if (!d || d.hidden) return;
     d.hidden = true; document.body.classList.remove('sb-locked');
@@ -389,7 +396,7 @@
     if ((x = e.target.closest('[data-open]'))) { openBox(+x.dataset.open, x); return; }
     if ((x = e.target.closest('[data-turn]'))) { turn(+x.dataset.turn); return; }
     if (e.target.closest('[data-use]')) { state.look = list[at]; boxFrom = null; closeBox(); paint(); if (suite) book(); else land(); return; }
-    if (e.target.closest('.sb-close')) { closeBox(); return; }
+    if (e.target.closest('.sb-close') || outside(e)) { closeBox(); return; }
     if ((x = e.target.closest('[data-mood]'))) { var mm = (state.mood || 'ribbon-single').split('-'); mm[+x.dataset.mood] = x.dataset.val; state.mood = mm.join('-'); paint(); return; }
     if (e.target.closest('[data-unmood]')) { state.mood = ''; paint(); return; }
     if ((x = e.target.closest('[data-vibe]'))) { state.vibe = state.vibe === x.dataset.vibe ? '' : x.dataset.vibe; paint(); return; }

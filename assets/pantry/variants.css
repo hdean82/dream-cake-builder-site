@@ -245,3 +245,14 @@
 .ed-stage [data-v=home] .edc-body{justify-content:center;text-align:center;font-size:19px}
 .ed-stage .edc-card:has(.ed-welcome){min-height:0}
 }
+
+/* Customer reviews on Card Deck and Cake Steps, and Card Deck's announcement bar (Dec 30). */
+.ed-reviews{text-align:center}
+.ed-reviews blockquote{padding:16px 0}
+.ed-reviews blockquote+blockquote{border-top:1px solid var(--line)}
+.ed-reviews blockquote p{font-size:18px;line-height:1.45}
+.ed-reviews footer{margin-top:6px;font-size:15px;color:var(--soft)}
+.ed-reviews h2{font-size:clamp(25px,4vw,32px)}
+.eda-reviews{background:#FFFDF9;border-radius:18px;padding:18px 18px 4px;margin-top:10px}
+.edc-reviews{background:var(--paper);border-radius:16px;padding:18px 18px 4px;margin-top:40px}
+.ed-c .ed-ann{color:#FBF3E6}

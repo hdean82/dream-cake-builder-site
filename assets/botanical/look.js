@@ -33,13 +33,13 @@
   ];
   var real = (D.gallery || []).map(function (g) {
     var hit = CATS.filter(function (c) { return c[2].test(g.tag || '') || c[2].test(g.title || ''); })[0];
-    return { url: g.url, cat: hit ? hit[0] : 'more', title: g.title || 'A Cake by ' + shortName, serv: '', guests: 0 };
+    return { url: g.url, cat: hit ? hit[0] : 'more', title: g.title || 'A Cake by ' + shortName, serv: '', guests: 0, blur: g.blur };
   });
   var looks = real.length ? real : D.noGallery ? [] : SAMPLES;
   var sampled = looks.length && looks[0].sample;
   var cats = CATS.concat([['more', 'More Cakes']]).filter(function (c) { return looks.some(function (l) { return l.cat === c[0]; }); });
   var catName = function (k) { return (cats.filter(function (c) { return c[0] === k; })[0] || ['', ''])[1]; };
-  var hero = D.hero ? { url: D.hero } : looks.filter(function (l) { return l.sample; })[0] || looks[0];
+  var hero = D.hero ? { url: D.hero } : looks.filter(function (l) { return l.sample; })[0] || looks.filter(function (l) { return !l.blur; })[0] || looks[0];
   if (!D.hero && D.stock) hero = s('sage', '', '', '', 0);
 
   /* ---------- Pickup days ---------- */
@@ -164,10 +164,12 @@
 
   /* ---------- B: The Tasting Room ---------- */
   function tastingRoom() {
+    /* The baker's own photo leads: the banner, or else a cake from the gallery. The fern photo is only for a page of samples. */
+    var lead_ = hero && hero.sample ? { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' } : hero;
     return (D.ann ? '<p class="bg-ann">' + esc(D.ann) + '</p>' : '') +
-      '<div class="bg-split"><aside class="bg-rail" id="bg-top"><button type="button" class="bg-fold" data-fold aria-expanded="true">Hide Panel</button>' + brand() + '<div class="bg-rail-story">' + intro() + '</div>' + (hero ? pic(D.hero ? hero : { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' }, 'bg-banner bg-phonehero') : '') + availability() +
+      '<div class="bg-split"><aside class="bg-rail" id="bg-top"><button type="button" class="bg-fold" data-fold aria-expanded="true">Hide Panel</button>' + brand() + '<div class="bg-rail-story">' + intro() + '</div>' + (hero ? pic(lead_, 'bg-banner bg-phonehero') : '') + availability() +
       (D.accepting ? '<div class="bg-booking"><h2>Your Request</h2><dl data-booking></dl><button type="button" class="bg-btn bg-solid" data-open>Review and Send</button></div>' : '') + '</aside>' +
-      '<main class="bg-room">' + (hero ? '<div class="bg-frame">' + pic(D.hero ? hero : { url: ST + 'fern-wide.webp', sample: true, title: 'A two-tier cake with pressed flowers in a conservatory' }, 'bg-banner') + '</div>' : '') +
+      '<main class="bg-room">' + (hero ? '<div class="bg-frame">' + pic(lead_, 'bg-banner') + '</div>' : '') +
       (looks.length ? '<section id="bg-portfolio" class="bg-menu"><h2>Tap to Start</h2><p class="bg-lede">Choose a cake from the menu and it goes into your request.</p>' + filterStrip() + sampleNote + cats.map(function (c) { return '<section id="bg-c-' + c[0] + '" class="bg-course"><h3>' + c[1] + '</h3><ul>' + looks.filter(function (l) { return l.cat === c[0]; }).map(card).join('') + '</ul></section>'; }).join('') + '</section>' : '') +
       flavors() +
       (D.accepting ? '<section id="bg-request" class="bg-sec bg-request" hidden><h2 tabindex="-1">Finish Your Request</h2>' + picks + '<div data-form></div></section>' : '') +
