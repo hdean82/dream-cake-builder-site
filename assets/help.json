@@ -1195,7 +1195,7 @@
   {
    "id": "order-profit",
    "q": "How Do I See How Much I Made on Each Order?",
-   "a": "Bakery Books > Reports > Profit by Order shows each order's sale minus its item costs, any expense you linked to that order (tap + Link an Order when you add an expense) and its delivery mileage, with the percent kept. The accountant download includes Profit by Order too.",
+   "a": "Bakery Books > Reports > Profit by Order shows each order's sale minus its item costs, any expense you linked to that order (tap + Link an Order when you add an expense) and its delivery mileage, with the percent kept. Until a trip is logged, the mileage is estimated from the order's Round-Trip Miles, even if you turned off automatic trips. The accountant download includes Profit by Order too.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1285,7 +1285,7 @@
   {
    "id": "accountant-link",
    "q": "How Do I Share My Books With My Accountant?",
-   "a": "Bakery Books > Reports > Share With My Accountant > Make a View Link. It makes a private, read-only page of your books for the period you picked (Profit & Loss, months, sales tax, expenses, mileage and sales by order number, with no customer names) and copies the link. It stops working after 30 days, or tap Turn Off any time. You can also send the Download for My Accountant package instead. Bakery Books comes with both plans; this part is in Full Books, on the Pro plan and in the free trial.",
+   "a": "Bakery Books > Reports > Share With My Accountant > Make a View Link. It makes a private, read-only page of your books for the period you picked (Profit & Loss, months, sales tax, Sales Tax Paid, Paid Myself, expenses, mileage and sales by order number, with no customer names) and copies the link. It stops working after 30 days, or tap Turn Off any time. You can also send the Download for My Accountant package instead. Bakery Books comes with both plans; this part is in Full Books, on the Pro plan and in the free trial.",
    "cat": "books",
    "go": {
     "label": "Open Bakery Books",
@@ -1620,7 +1620,7 @@
   {
    "id": "pre-orders",
    "q": "Can I Take Pre-Orders for Holidays?",
-   "a": "Yes, on Pro plan websites. Open Your Website in Orders, then Pre-Orders and Gift Vouchers. Open a holiday pre-order with a name, an order-by date, up to 6 pickup dates, the Menu Items in it and an optional limit. Customers pay in full by card, and the orders land in Order Requests, where Make Order turns them into an order. Gift vouchers come with both plans: they show on your website when gift voucher sales are on in Business Settings.",
+   "a": "Yes, on Pro plan websites. Open Your Website in Orders, then Pre-Orders and Gift Vouchers. Open a holiday pre-order with a name, an order-by date, up to 6 pickup dates, the Menu Items in it and an optional limit. Customers pay in full by card, and the orders land in Order Requests, where Make Order turns them into an order. Gift vouchers come with both plans: they show on your website when gift voucher sales are on. Turn them on in Gift Vouchers, under Sell Vouchers Online.",
    "cat": "website",
    "kw": [
     "pre-order",
