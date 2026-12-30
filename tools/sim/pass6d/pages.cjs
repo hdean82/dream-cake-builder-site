@@ -4,6 +4,8 @@ const {shop}=require('../../guides/shop.js'),fs=require('fs'),D=process.argv[2]|
 let pass=0,fail=0;const ok=(n,c,x)=>{c?pass++:fail++;console.log((c?'ok   ':'FAIL ')+n+(c?'':' :: '+JSON.stringify(x)))};
 (async()=>{let share;for(const[N,w,h]of[['phone',390,844],['computer',1280,900]]){const x=await shop({w,h}),{p,E,go}=x,J=c=>E(`JSON.stringify(${c})`).then(s=>s===undefined?s:JSON.parse(s)),pic=n=>p.screenshot({path:`${D}/${N}-${n}.png`}),W=t=>p.waitForTimeout(t),clk=s=>p.evaluate(s=>document.querySelector(s).click(),s),on=()=>p.evaluate(()=>document.querySelector('#modal').classList.contains('on'));
  const ck=(n,c,v)=>ok(`${N}: ${n}`,c,v);
+ // Signing in redraws the page once, a few seconds after it opens. Wait for that, or it lands in the middle of a check.
+ for(let i=0;i<40&&!await E('CLOUD.state==="on"');i++)await W(250);await W(500);
  await E(`draft=clone(S.orders[4]);ORD_EDIT_ID=draft.id;go("new-order");0`);await W(500);const n0=await J('draft.items.length');
  const add=()=>E('openItem();0');await add();await W(150);
  const pos=await p.evaluate(()=>{const b=document.querySelector('#dialog .dbody'),k=document.querySelector('#qkKeep').closest('label');return{first:b.firstElementChild===k,bottom:k.getBoundingClientRect().bottom,h:innerHeight}});ck('Keep This Open is in view on phones',N!=='phone'||pos.first&&pos.bottom<pos.h/2,pos);await pic('add-item');
