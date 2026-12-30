@@ -326,3 +326,5 @@ html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) 
  html.bq .bq-grid[class]>.bq-cell,html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid>.cake,html.bq .menu>.mi{flex-basis:300px;max-width:300px}
  html.bq .bq-grid[class]:is(:has(>:nth-child(4):last-child),:has(>:nth-child(8):last-child))>.bq-cell,html.bq:not(.ga-carousel,.ga-film,.ga-featured,.ga-large,.ga-tight,.ga-natural) #grid:is(:has(>:nth-child(4):last-child),:has(>:nth-child(8):last-child))>.cake{flex-basis:calc(25% - 14px);max-width:calc(25% - 14px)}
 }
+/* A two-line cake name never moves its photo: every photo in a row starts at the same height (owner, Dec 29) */
+html.bq .bq-grid[class]>.bq-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}

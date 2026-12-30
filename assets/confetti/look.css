@@ -775,3 +775,6 @@ body.cp-body .cp-hero-btns .cp-btn-ribbon-secondary:hover{border-color:var(--cp-
 body.cp-body .cp-pick,body.cp-body .cp-wide{border:2px solid var(--cp-tint)!important;border-radius:999px!important;background-color:var(--cp-surface);box-shadow:0 8px 18px -14px rgba(0,0,0,.35);text-decoration:none}
 body.cp-body .cp-pick:focus-visible,body.cp-body .cp-wide:hover,body.cp-body .cp-wide:focus-visible{border-color:var(--cp-primary)!important}
 body.cp-body img#cp-face{object-position:50% 12%}
+
+/* the heart on the Meet the Baker ribbon: a yellow heart vanished on the yellow (owner, Dec 29) */
+.cp-body .cp-heart{flex:none;fill:#E0245E;stroke:#fff;stroke-width:2.200;stroke-linejoin:round;paint-order:stroke;overflow:visible}

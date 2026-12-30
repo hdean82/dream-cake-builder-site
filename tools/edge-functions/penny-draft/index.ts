@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
     const ownerOf = (await admin.from("shop_businesses").select("owner_id").eq("id", bizId).maybeSingle()).data as any;
     const tr = await admin.rpc("dcb_tier_for", { p_user: ownerOf?.owner_id || uid });
     const tier = tr.error ? 2 : Number(tr.data) || 0;
-    if (!isAdmin && tier < 2) return reply(403, { error: "Piper comes with a plan that includes Orders." });
+    if (!isAdmin && tier < 2) return reply(403, { error: "Piper comes with the Basic plan." });
     const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 500 : live.some((s: any) => /business/i.test(s.plan_key)) ? 250 : 100;
     const limit = isAdmin ? 500 : Math.max(planCap, tester ? 150 : 0);
     const mk = monthKey(), pd = (user.app_metadata as any)?.penny_draft, used = pd && pd.m === mk ? Number(pd.n) || 0 : 0;

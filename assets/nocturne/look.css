@@ -273,3 +273,6 @@ html.nb-locked,html.nb-locked .nb-body{overflow:hidden}
   .nb-ledger .nb-card .nb-cap{order:3}
   .nb-ledger .nb-card h3{font-size:26px}
 }
+/* the baker's portrait in From Our Kitchen */
+.nb-baker{margin:0 0 20px}.nb-baker .nb-photo{width:100%;max-width:320px;margin:0 auto;border:1px solid var(--nb-gold)}
+@media(min-width:760px){.nb-about:has(.nb-baker){display:flow-root}.nb-about .nb-baker~details{clear:left}.nb-baker{float:left;width:280px;margin:4px 32px 20px 0}}

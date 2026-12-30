@@ -32,7 +32,7 @@ GROUPS = [
 
 FOOT_LINKS = [('/demo', 'Demo Website', ''), ('/pricing', 'Pricing', ' data-hide-in'),
               ('/cake-pricing-calculator', 'Calculator', ''), ('/help', 'Help', ''), ('/help#guides', 'Guides', ''), ('/contact', 'Contact', ''),
-              ('/free-trial', 'Start Free Trial', ' data-trial'), ('/status', 'Status', ''), ('/privacy', 'Privacy', ''), ('/terms', 'Terms', '')]
+              ('/beta#apply', 'Start Free Trial', ' data-trial'), ('/status', 'Status', ''), ('/privacy', 'Privacy', ''), ('/terms', 'Terms', '')]
 SOCIAL = [('https://www.instagram.com/dreamcakebuilder/', 'Instagram'), ('https://www.facebook.com/Dreamcakebuilder', 'Facebook'),
           ('https://www.tiktok.com/@dreamcakebuilder', 'TikTok')]
 

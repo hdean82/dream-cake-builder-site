@@ -36,7 +36,7 @@ textarea{min-height:80px;resize:vertical}
 .btn[disabled]{opacity:.6;cursor:default}
 .err{color:#b3261e;font-size:14px;margin:8px 0 0}
 .sum{font-size:14px;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,#fff)}
-.empty{background:#fff;border:1px dashed var(--line,#ead7df);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink,#4b103d);font-size:17px;margin-bottom:4px}
+.empty{background:#fff;border:1px dashed var(--line,#ead7df);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}.onward{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}.onward .btn{width:auto;text-decoration:none;font-size:16px}.empty b{display:block;color:var(--ink,#4b103d);font-size:17px;margin-bottom:4px}
 .brand{margin:26px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}.brand a{color:inherit}
 </style>
 <style id="closedcss">.closedbk{text-align:center;max-width:420px;margin:24px auto}.closedbk img{max-height:72px;max-width:200px;margin:0 auto 8px;display:block}.closedbk .cbname{font:600 30px/1.2 var(--hfont);margin:0 0 14px;color:var(--accent)}.closedbk h1{font-size:22px}.closedbk .lead{font-size:17px}.closedbk .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;font-size:17px;text-decoration:none}</style>
@@ -140,13 +140,15 @@ async function backFromPay(){const u=new URLSearchParams(location.search),id=u.g
 const proClean=()=>document.querySelectorAll('.site-head,.site-foot').forEach(e=>e.style.display='none');
 const hw0=()=>{const k=I.kinds[S.kind]||{};if(k.how==='pickup'||k.how==='call')return k.how;return k.how==='both'&&S.how===(S.kind==='c'?'call':'pickup')?S.how:'visit'};
 const brand=()=>I&&I.pro?'':`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
+// A missing or broken link still gives a way onward (owner, Dec 29).
+const lost=h=>`<div class="empty">${h}<div class="onward"><a class="btn" href="/find-orders">Find My Orders</a><a class="btn out" href="/">Home</a></div></div>`;
 // Tastings off (Dec 29): the bakery's own name and colors, with a way onward.
 async function closedPage(){let F=null;try{F=await rpc('shop_form_info2',{p_slug:slug,p_form:''})}catch{}
- if(!F||!F.business){app.innerHTML='<p class="empty"><b>Link Not Found</b>Please check the link your cake artist sent you.</p>';return}
+ if(!F||!F.business){app.innerHTML=lost('<b>Link Not Found</b>Please check the link your cake artist sent you.');return}
  const L=F.form&&F.form.look;look(L);document.title='Tastings at '+F.business;const q=encodeURIComponent(slug),logo=L&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(L.logo||'')?L.logo:'';
  app.innerHTML=`<div class="closedbk">${logo?`<img src="${logo}" alt="">`:''}<p class="cbname">${esc(F.business)}</p><h1>Tasting Bookings Are Closed</h1><p class="lead">We aren't booking tastings online right now. You can still request a cake and ask about a tasting there.</p><a class="btn primary" href="/request?shop=${q}">Request a Cake</a><a class="btn out" href="/site?shop=${q}" onclick="if(history.length>1&&document.referrer){history.back();return false}">Go Back</a></div>`+brand()}
-(async()=>{if(!slug){app.innerHTML='<p class="empty"><b>Link Not Found</b>Please check the link your cake artist sent you.</p>';return}
- try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+(async()=>{if(!slug){app.innerHTML=lost('<b>Link Not Found</b>Please check the link your cake artist sent you.');return}
+ try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=lost(esc(e.message));return}
  if(!I){await closedPage();return}
  document.title='Book With '+I.business;if(I.pro)proClean();look(I.look);if(!(await backFromPay()))draw()})();
 })();

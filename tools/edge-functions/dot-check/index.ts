@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
     const ownerOf = (await admin.from("shop_businesses").select("owner_id").eq("id", bizId).maybeSingle()).data as any;
     const tr = await admin.rpc("dcb_tier_for", { p_user: ownerOf?.owner_id || uid });
     const tier = tr.error ? 2 : Number(tr.data) || 0;
-    if (!isAdmin && tier < 2) return reply(403, { error: "Dot's closer look comes with a plan that includes Orders." });
+    if (!isAdmin && tier < 2) return reply(403, { error: "Dot's closer look comes with the Basic plan." });
     const planCap = live.some((s: any) => /bakery/i.test(s.plan_key)) ? 300 : live.some((s: any) => /business/i.test(s.plan_key)) ? 150 : 60;
     const limit = isAdmin ? 500 : Math.max(planCap, tester ? 100 : 0);
     const mk = monthKey(), dc = (user.app_metadata as any)?.dot_check, used = dc && dc.m === mk ? Number(dc.n) || 0 : 0;
