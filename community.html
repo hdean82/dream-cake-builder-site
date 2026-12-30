@@ -148,7 +148,7 @@
 </footer>
 <script src="assets/dcb-auth.js"></script>
 <script src="assets/dcb-appnav.js?v=14" data-active="community"></script>
-<script src="assets/dcb-site.js?v=m215" defer></script>
+<script src="assets/dcb-site.js?v=m216" defer></script>
 <script src="assets/dcb-canva.js?v=6" defer></script>
 <script>
 (()=>{
@@ -193,7 +193,7 @@ const VOICES=[['','Me'],['team','Dream Cake Builder Team'],['piper','Piper'],['d
 const voiceSel=(id,cur)=>ST.admin?`<label class="vsel">Post As <select id="${id}">${VOICES.map(([k,l])=>`<option value="${k}"${(cur||'')===k?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
 const face=v=>v==='team'?'<img class="vface" src="lilac/assets/favicon.svg" alt="">':v?`<img class="vface" src="assets/friends/${v}.svg?v=4" alt="">`:'';
 const who=x=>x.sim?String(x.author).replace(/ \(Simulated\)$/,''):x.author;
-const SIMB='<span class="badge simb" title="Written by the Dream Cake Builder test panel, not a real artist">Simulated</span>';
+const SIMB='<span class="badge simb" title="Written by the Dream Cake Builder team as a sample, not by a real artist">Sample</span>';
 const badges=p=>FB(p.founding)+(p.sim?' '+SIMB:'')+(p.status==='pending'?' <span class="badge">Waiting for Approval</span>':p.status==='hidden'?' <span class="badge hid">Hidden</span>':'')+(STUDIO&&p.has_design?' <span class="badge sd">Studio Design</span>':'');
 function home(){ST.view='home';
  app.innerHTML=`<div class="cmgrid"><div class="cmmain"><div class="cmhead"><div><h1>Community</h1><p>Show off your cakes, swap tips and get help from other cake artists.</p><p class="squad" style="margin-top:6px">Sprinkle Squad = starter chats from the Dream Cake Builder team, to get conversations going.</p></div>${NEWB}</div>
@@ -280,7 +280,7 @@ function drawPost(){const p=CUR,im=(p.images||[]).filter(x=>URLS[x]);
  <article class="post"><h1><span class="notc">${esc(ptitle(p))}</span></h1><p class="vmeta">${face(p.team?p.voice||'team':'')}<span class="notc">${esc(who(p))}</span> · ${esc(ago(p.created_at))}${p.edited?' · Edited':''}${badges(p)}</p>
  ${im.length?`<div class="vthumbs">${im.map((x,i)=>`<button type="button" class="zoom" data-zoom="${i}" aria-label="Enlarge photo ${i+1}"><img src="${esc(URLS[x])}" alt="${esc(p.title||'Cake photo')}" loading="lazy"></button>`).join('')}</div>`:''}
  ${p.body?`<p class="vbody notc">${esc(p.body)}</p>`:''}
- ${p.sim?'<p class="simn">This post is from our simulated test panel: made-up bakers we use to try out the site. They aren\'t real artists.</p>':''}
+ ${p.sim?'<p class="simn">This is a sample post from the Dream Cake Builder team. The bakers in it are made up. They aren\'t real artists.</p>':''}
  ${STUDIO&&p.design?`<div class="dz"><div><b class="notc">${esc(p.design_name||'Studio design')}</b><span>Open a copy in your Studio and make it your own.</span></div><button type="button" class="btn primary" data-a="remix">Remix in Studio</button></div>`:''}
  <div class="acts" style="margin:12px 0 0"><button type="button" class="btn${p.liked?' on':''}" data-a="like"${p.status!=='live'?' disabled':''}>${p.liked?'♥ Liked':'♡ Like'} · ${p.likes}</button>${p.mine&&!p.sim?`<button type="button" class="btn" data-a="editpost">Edit</button>`:''}${p.mine||p.admin?`<button type="button" class="btn" data-a="delpost">Delete</button>`:`<button type="button" class="btn" data-a="report">Report</button>`}${p.admin&&p.status!=='live'?`<button type="button" class="btn primary" data-a="approve">Approve</button>`:''}${p.admin&&p.status==='live'&&!p.mine?`<button type="button" class="btn" data-a="hide">Hide Post</button>`:''}</div></article>
  <div class="box replies"><div class="boxh">${p.comments.length?p.comments.length+(p.comments.length===1?' Reply':' Replies'):'Replies'}</div>

@@ -27,7 +27,7 @@ const QL: Record<string, string> = { place: "Where", tech: "With apps", orders: 
 // The welcome email's five steps (the owner approved these words with the look, Dec 23).
 const TESTS: [string, string][] = [
   ["Bring What You Already Have", "Import your customers, past orders, menu and recipes from a spreadsheet. You can undo it."],
-  ["Take a Cake Request", "Share your order form link, then send a test request."],
+  ["Take a Cake Request", "Share your order form link, then send a practice request."],
   ["Turn It Into a Quote and an Order", "Add the cake, flavors and price, then save it as an order."],
   ["Send the Quote Link", "See what your client sees."],
   ["Run a Busy Week", "Use the Calendar and the Bake Sheet to plan baking and pickups."],

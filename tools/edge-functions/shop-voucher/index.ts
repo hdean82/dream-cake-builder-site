@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
       return reply({ connected: !!acct, ready: !!(acct && acct.charges_enabled && acct.livemode === live), vouchers: !!(acct && acct.vouchers), live });
     }
     if (p.action === "set") {
-      if (!acct) throw new VErr("Connect Stripe first (Preferences > Online Payments).", 409);
+      if (!acct) throw new VErr("Connect Stripe first in Settings > Quotes & Payments > How Do People Pay You.", 409);
       if (typeof p.vouchers === "boolean") await admin.from("shop_payment_accounts").update({ vouchers: p.vouchers, updated_at: new Date().toISOString() }).eq("business_id", biz.id);
       return reply({ ok: true });
     }

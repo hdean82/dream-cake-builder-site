@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
     };
     if (p.action === "test") {
       const ok = await send([one(clean(u.user.email, 200), "", "")], "site-news-test/" + crypto.randomUUID());
-      return ok ? reply(200, { ok: true, to: u.user.email }) : reply(502, { error: "Couldn't send the test. Try again." });
+      return ok ? reply(200, { ok: true, to: u.user.email }) : reply(502, { error: "Couldn't send the sample. Try again." });
     }
     if (p.action !== "send") return reply(400, { error: "Unknown action." });
     const since = new Date(Date.now() - 864e5).toISOString(), month = new Date(Date.now() - 30 * 864e5).toISOString();

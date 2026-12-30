@@ -239,7 +239,7 @@ html.dk :is(.ferr,.stepmsg,.req){color:#ff9d94}html.dk .tqn,html.dk .adsug small
 <script src="/assets/dcb-texts.js?v=2"></script>
 <script src="assets/dcb-guard.js?v=3" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfReq');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'request')});</script>
-<script src="assets/dcb-site.js?v=m215" defer></script>
+<script src="assets/dcb-site.js?v=m216" defer></script>
 <script>
 {
 const SUPABASE_URL='https://gcorvodfcxhumesttwvj.supabase.co';
@@ -920,17 +920,17 @@ if(PREVIEW)addEventListener('message',e=>{if(e.origin!==location.origin||!e.data
  if(el&&!step)step=stepOf(el);const f=$('rf');if(f&&f.classList.contains('stp')&&step&&step!==STEP)stepShow(step,true);
  if(el&&!el.closest('[hidden]')){const r=el.getBoundingClientRect();scrollTo({top:Math.max(0,r.top+scrollY-(innerHeight-r.height)/2),behavior:'smooth'});el.classList.remove('pvflash');void el.offsetWidth;el.classList.add('pvflash')}
  else if(step===1)scrollTo({top:0,behavior:'smooth'})});
-// Test mode (?test=1 from Send Me a Test Request): fills in sample answers so the artist can try the whole flow.
+// Test mode (?test=1 from Send Me a Practice Request): fills in sample answers so the artist can try the whole flow.
 function optinView(){const f=$('rf');if(!f)return;const h=document.createElement('meta');h.name='robots';h.content='noindex';document.head.append(h);
  f.insertAdjacentHTML('beforebegin','<p id="optinNote" style="font-size:17px;line-height:1.45;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:14px 0"><b>For Reviewers:</b> this is the bakery\'s real order form. The text message box is under the phone number. Nothing is sent from this page. <button type="button" class="linkish" id="optinGo" style="display:block;min-height:44px">Show the Text Message Box</button></p>');
  $('optinGo').onclick=()=>{try{stepShow(3)}catch(e){}const b=$('f-txt');if(b){b.closest('.txtbox').scrollIntoView({block:'center'});b.focus({preventScroll:true})}};
  f.addEventListener('submit',ev=>{ev.stopImmediatePropagation();ev.preventDefault();$('rmsg').className='msg';$('rmsg').textContent='This page is for reviewers. Nothing was sent.'},true);sizeUp()}
 function testFill(){if(PREVIEW||OPTIN||params.get('test')!=='1'||!$('rf')||$('testNote'))return;const set=(id,v)=>{const el=$(id);if(el&&!el.value){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}};
- set('f-first','Test');set('f-last','Customer');set('f-email',(params.get('te')||'').slice(0,254));set('f-phone','555-555-0100');set('f-serv','20');
+ set('f-first','Sample');set('f-last','Customer');set('f-email',(params.get('te')||'').slice(0,254));set('f-phone','555-555-0100');set('f-serv','20');
  const ev=$('f-event');if(ev&&ev.options.length>1&&!ev.value){ev.selectedIndex=1;ev.dispatchEvent(new Event('change',{bubbles:true}))}
  const open=[...document.querySelectorAll('#cal .cd:not(.past):not(.full)')][0];if(open)open.click();
- set('f-details','This is a test request from Send Me a Test Request. You can delete it from Order Requests.');
- $('rf').insertAdjacentHTML('beforebegin','<p class="fine" id="testNote" style="background:#fff6d6;border:1px solid #f1d98a;border-radius:10px;padding:8px 10px;margin:0 0 10px"><b>Test Mode.</b> Sample answers are filled in. Sending creates a real request you can delete afterwards.</p>');sizeUp()}
+ set('f-details','This is a practice request from Send Me a Practice Request. You can delete it from Order Requests.');
+ $('rf').insertAdjacentHTML('beforebegin','<p class="fine" id="testNote" style="background:#fff6d6;border:1px solid #f1d98a;border-radius:10px;padding:8px 10px;margin:0 0 10px"><b>Practice Mode.</b> Sample answers are filled in. Sending creates a real request you can delete afterwards.</p>');sizeUp()}
 if(PREVIEW){document.documentElement.classList.add('pv');addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='dcb-form-preview')return;const im=e.data.imgs||{},hasIm=Object.keys(im).length;Object.assign(PVIMG,im);const nx=JSON.stringify(e.data.info);if(nx===lastPv&&!hasIm)return;lastPv=nx;
    {const L=e.data.info.form&&e.data.info.form.look;if(L){let miss=false;['cover','logo','bgImg'].forEach(k=>{if(L[k]==='@img'){if(PVIMG[k])L[k]=PVIMG[k];else{L[k]='';miss=true}}});if(miss)try{parent.postMessage({type:'dcb-form-need-imgs'},location.origin)}catch(_){}}}
   const keep={};document.querySelectorAll('#rf input:not([type=file]):not([type=radio]):not([type=checkbox]),#rf select,#rf textarea').forEach(x=>{const k=x.id||x.dataset.q;if(k&&x.value)keep[k]=x.value});document.querySelectorAll('#rf input[type=radio]:checked').forEach(x=>keep['r:'+x.name]=x.value);

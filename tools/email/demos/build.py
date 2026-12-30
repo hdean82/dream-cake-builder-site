@@ -15,7 +15,7 @@ W=dict(hi='Welcome, Ruby',free='Your 14 days free start now.',card='No card need
  studio='Cake Design Studio, Coming Soon.',
  you='This link is just for you, so please don&rsquo;t share it. Questions? Reply to this email.')
 T=[('Bring What You Already Have','Import your customers, past orders, menu and recipes from a spreadsheet. You can undo it.'),
- ('Take a Cake Request','Share your order form link, then send a test request.'),
+ ('Take a Cake Request','Share your order form link, then send a practice request.'),
  ('Turn It Into a Quote and an Order','Add the cake, flavors and price, then save it as an order.'),
  ('Send the Quote Link','See what your client sees.'),
  ('Run a Busy Week','Use the Calendar and the Bake Sheet to plan baking and pickups.')]

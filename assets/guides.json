@@ -479,7 +479,7 @@
     },
     {
      "t": "Ask for a Deposit",
-     "x": "No deposit is asked for unless you add one. Tap Edit Order, open Payments and tap Edit [1] beside Payment Schedule. Add each payment and its due date there. To take cards online, connect Stripe or Square in Business Settings. Customers then pay from their link, and it shows on the order by itself.",
+     "x": "No deposit is asked for unless you add one. Tap Edit Order, open Payments and tap Edit [1] beside Payment Schedule. Add each payment and its due date there. To take cards online, connect Stripe or Square in Settings. Customers then pay from their link, and it shows on the order by itself.",
      "img": "assets/guides/quote-11.webp?v=7",
      "r": 0.831,
      "m": [
@@ -621,7 +621,7 @@
     },
     {
      "t": "Pick a Look",
-     "x": "Under Look, choose your Template, Colors, Fonts and Logo. The Basic plan includes Classic, Editorial and Soft, and Pro includes all 30 templates. Each setting has a How This Works box at the top."
+     "x": "Under Look, choose your Template, Colors, Fonts and Logo. The Basic plan includes Boutique, Atelier and Confetti Pop, and Pro includes all 8 templates. Each setting has a How This Works box at the top."
     },
     {
      "t": "Write Your Words",

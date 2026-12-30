@@ -306,7 +306,7 @@ Deno.serve(async (req) => {
           if (e instanceof webpush.PushMessageError && e.isGone()) await admin.from("push_subscriptions").delete().eq("id", s.id);
         }
       }
-      return out(sent ? 200 : 502, sent ? { ok: true, sent } : { ok: false, error: "The test didn't go through. Turn notifications off and on again." });
+      return out(sent ? 200 : 502, sent ? { ok: true, sent } : { ok: false, error: "The practice alert didn't go through. Turn notifications off and on again." });
     }
     return out(400, { ok: false });
   } catch (e) {

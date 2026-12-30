@@ -1,0 +1,17 @@
+// Pass 7C: week heading with its year, Hide Unbooked Quotes and Clean Calendar in the month list and the picked day, the gift voucher note, friendly words.
+// node tools/sim/server.js, then: NODE_PATH=$(npm root -g) node tools/sim/pass7c/calendar.cjs OUT   (made-up orders, sends nothing)
+const{shop}=require('../../guides/shop.js'),O=(process.argv[2]||'/tmp/pass7c')+'/';require('fs').mkdirSync(O,{recursive:true});let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log((c?'ok   ':'BAD  ')+n+(c?'':' :: '+JSON.stringify(x)))};
+(async()=>{for(const w of[375,1280]){const{p,E,go,errs}=await shop({w}),T=s=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.trim()).join(' | '),s),shot=n=>p.screenshot({path:O+n+'-'+w+'.png',fullPage:true});
+ // a booked cake and a quote on Christmas Day
+ await E('S.orders.forEach((o,i)=>{o.date="2027-12-25"});S.orders[0].kind="Order";calCur=new Date(2027,11,1);calSel="2027-12-25";calPick=true;calWk=false;0');
+ const set=(q,c)=>E(`S.settings.calHideQ=${q};S.settings.cleanCal=${c};render();0`);
+ await go('calendar');await set(false,false);
+ let day=await T('#calDayCard'),list=await T('.cmonth'),side=await T('#calSide');ok(w+' off: day shows quotes and the holiday',/Quote/.test(day)&&/Christmas/.test(day),day);ok(w+' off: list shows quotes',/Quote/.test(list),list);ok(w+' off: side counts open quotes',/open quote/.test(side));await shot('both-off');
+ await set(true,true);day=await T('#calDayCard');list=await T('.cmonth');side=await T('#calSide');
+ ok(w+' on: day hides quotes and the holiday, keeps orders',!/Quote|Christmas/.test(day)&&/Maya/.test(day),day);ok(w+' on: list hides quotes, keeps orders',!/Quote/.test(list)&&/Maya/.test(list),list);ok(w+' on: side hides open quotes',!/open quote/.test(side),side);await shot('both-on');
+ for(const[d,t]of[['2027-12-22','Dec 19 – Dec 25, 2027'],['2026-12-30','Dec 27, 2026 – Jan 2, 2027']]){await E(`calWk=true;calSel="${d}";calPick=false;render();0`);const h=await T('.calhead h1');ok(w+' week heading '+t,h===t,h);ok(w+' no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await shot('week-'+d)}
+ for(const[n,d]of[['none','null'],['not ready','{connected:true,ready:false}'],['off','{connected:true,ready:true,vouchers:false}']]){await E(`GIFT.state="ok";GIFT.data=${d};PRE.loaded=true;WS_TAB="sell";0`);await go('website');await E('typeof wsOpen==="function"&&wsOpen("sell");0').catch(()=>{});await p.waitForTimeout(300);const t=await p.evaluate(()=>([...document.querySelectorAll('#main .card')].find(c=>/^Gift Vouchers/.test(c.textContent.trim()))||{}).textContent||'');ok(w+' voucher note, '+n,/Bakery Books → Gift Vouchers/.test(t)&&!/Settings/.test(t),t)}
+ await shot('voucher-note');await p.click('#main .card [data-a=go][data-r=vouchers]');await p.waitForTimeout(400);ok(w+' the button opens Gift Vouchers',/Gift Vouchers/.test(await T('#main h1')));
+ await go('reqform');await p.evaluate(()=>[...document.querySelectorAll('#main button')].find(b=>b.textContent.trim()==='Share').click());await p.waitForTimeout(300);const r=await p.textContent('#main');ok(w+' Send Me a Practice Request',/Send Me a Practice Request/.test(r)&&!/Test Request/.test(r),r.slice(0,200));await shot('share');
+ ok(w+' no errors',!errs.length,errs);await p.context().browser().close()}
+console.log(bad?bad+' BAD':'ALL OK');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.stack);process.exit(1)});
