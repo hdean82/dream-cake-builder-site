@@ -20,15 +20,15 @@
   {
    "id": "home-screen",
    "q": "How Do I Put Orders on My Phone's Home Screen?",
-   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Business Settings under Business, in Add to Your Phone's Home Screen.",
+   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Settings, then Account, then Account & Phone App, in Add to Your Phone's Home Screen.",
    "cat": "start"
   },
   {
    "id": "notifications",
    "q": "How Do I Turn on Notifications?",
-   "a": "Open Business Settings, go to Emails, and open Phone & Computer Notifications. Tap Turn On Notifications on the device you want alerts on, then choose which ones you want. On iPhone and iPad, add the app to your Home Screen first and turn notifications on from the cake icon, because iPhone only allows notifications for apps on the Home Screen. Everyone on your team picks their own.",
+   "a": "Open Settings, go to Alerts to You, and open Phone & Computer Notifications. Tap Turn On Notifications on the device you want alerts on, then choose which ones you want. On iPhone and iPad, add the app to your Home Screen first and turn notifications on from the cake icon, because iPhone only allows notifications for apps on the Home Screen. Everyone on your team picks their own.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "start"
@@ -94,13 +94,13 @@
   {
    "id": "data",
    "q": "Where Is My Data Saved, and Can I Back It Up?",
-   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Business Settings under Your Data and keep it somewhere safe.",
+   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Settings, then Advanced, under Your Records and keep it somewhere safe.",
    "cat": "start"
   },
   {
    "id": "delete-account",
    "q": "How Do I Delete My Account?",
-   "a": "Go to your Account page, scroll to Delete My Account, type your email and tap Delete Everything. It removes your login, orders, customers, designs, photos and website for good, and your customers' quote and invoice links stop working. If you pay for a plan, cancel it first under Manage Billing. Deleting can't be undone, so first save anything you want to keep: copy a backup in Business Settings under Your Data, and download your books from Bakery Books, then Reports.",
+   "a": "Go to your Account page, scroll to Delete My Account, type your email and tap Delete Everything. It removes your login, orders, customers, designs, photos and website for good, and your customers' quote and invoice links stop working. If you pay for a plan, cancel it first under Manage Billing. Deleting can't be undone, so first save anything you want to keep: copy a backup in Settings, then Advanced, under Your Records, and download your books from Bakery Books, then Reports.",
    "cat": "start"
   },
   {
@@ -146,9 +146,9 @@
   {
    "id": "contracts",
    "q": "How Do I Add a Contract to an Order?",
-   "a": "Open the order, tap Edit, go to Payments and pick one under Contract for This Order: Standard Order, Wedding Cake, or Delivery and Setup. The names, dates, total, deposit and balance due date fill in by themselves, and you can add extra terms for that order. Save, then send the customer link. Your customer reads it, signs on their phone and gets a signed copy to download, and online payment opens after they sign. Your own signed copies are on the order under Customer Link, then Signed Copy. Each one is locked when it is signed. Change the wording in Business Settings under Policies, then Contract Templates. If you change the total, deposit, date, delivery address or wording after they sign, they are asked to sign again. The templates are starter wording, not legal advice, so have a local attorney look them over.",
+   "a": "Open the order, tap Edit, go to Payments and pick one under Contract for This Order: Standard Order, Wedding Cake, or Delivery and Setup. The names, dates, total, deposit and balance due date fill in by themselves, and you can add extra terms for that order. Save, then send the customer link. Your customer reads it, signs on their phone and gets a signed copy to download, and online payment opens after they sign. Your own signed copies are on the order under Customer Link, then Signed Copy. Each one is locked when it is signed. Change the wording in Settings, then Quotes & Payments, then Contract Templates. If you change the total, deposit, date, delivery address or wording after they sign, they are asked to sign again. The templates are starter wording, not legal advice, so have a local attorney look them over.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "orders"
@@ -167,7 +167,7 @@
   {
    "id": "quote-invoice",
    "q": "How Do I Send a Quote or an Invoice?",
-   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Business Settings under Quotes & invoices.",
+   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Settings, then Quotes & Payments.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -232,9 +232,9 @@
   {
    "id": "order-terms",
    "q": "Can I Add My Terms and Policies to Quotes?",
-   "a": "Yes. In Business Settings, add your policies and terms and turn on Show Order Terms. They show at the end of each quote and invoice as a tap-to-open section, and customers tick a box saying they read them before approving.",
+   "a": "Yes. In Settings, open Quotes & Payments and add your policies and terms. Then open Branding, then Quote & Invoice Look, and turn on Show Order Terms. They show at the end of each quote and invoice as a tap-to-open section, and customers tick a box saying they read them before approving.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "orders"
@@ -273,15 +273,15 @@
   {
    "id": "remind-next-year",
    "q": "What Is Remind Me Next Year?",
-   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Business Settings under Emails, or for one customer on their profile.",
+   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Settings, then Alerts to You, under Emails to Me, or for one customer on their profile.",
    "cat": "orders"
   },
   {
    "id": "payments",
    "q": "How Do My Customers Pay Online?",
-   "a": "Connect Stripe or Square in Business Settings under Payments. You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open. You can also add a Pay with PayPal button there; PayPal payments are recorded by you on the order.",
+   "a": "Connect Stripe or Square in Settings, then Quotes & Payments, under How Do People Pay You? You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open. You can also add a Pay with PayPal button there; PayPal payments are recorded by you on the order.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "money",
@@ -321,13 +321,13 @@
   {
    "id": "deposit-full",
    "q": "Can a Customer Pay in Full Instead of a Deposit?",
-   "a": "Yes. Orders ask for the whole amount at once unless you add a deposit or a schedule. To split it up, tap Edit Order, open Payments and tap Edit beside Payment Schedule. To ask every customer for full payment, open Business Settings, then Deposit, and pick Full Payment Only.",
+   "a": "Yes. Orders ask for the whole amount at once unless you add a deposit or a schedule. To split it up, tap Edit Order, open Payments and tap Edit beside Payment Schedule. To ask every customer for full payment, open Settings, then Quotes & Payments, then Deposit & Balance Due, and pick Full Payment Only.",
    "cat": "money"
   },
   {
    "id": "payment-schedule",
    "q": "How Do I Split an Order Into Several Payments?",
-   "a": "Open the order and go to Payments. The bar shows how much is paid, and Payment Schedule below it lists each payment and when it is due: a Deposit and a Final Payment from your Business Settings to start. Tap + Add, type how much (or tap Half, A Quarter, $50, $100 or Everything Left) and pick the Due By date. A note tells you when the schedule covers the order total. The Final Payment is Everything Left, so it shrinks by itself when you add a payment. Tap ✎ Edit to change every amount and due date in one window (Take Out removes one, + Add a Payment adds one, then Save Schedule), or tap any single payment to change just that one. Record ticks a payment off, and the envelope emails the customer a reminder. The schedule shows on the invoice and the customer's page.",
+   "a": "Open the order and go to Payments. The bar shows how much is paid, and Payment Schedule below it lists each payment and when it is due: a Deposit and a Final Payment from your Settings to start. Tap + Add, type how much (or tap Half, A Quarter, $50, $100 or Everything Left) and pick the Due By date. A note tells you when the schedule covers the order total. The Final Payment is Everything Left, so it shrinks by itself when you add a payment. Tap ✎ Edit to change every amount and due date in one window (Take Out removes one, + Add a Payment adds one, then Save Schedule), or tap any single payment to change just that one. Record ticks a payment off, and the envelope emails the customer a reminder. The schedule shows on the invoice and the customer's page.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -355,9 +355,9 @@
   {
    "id": "sales-tax",
    "q": "How Do I Charge Sales Tax?",
-   "a": "Open Business Settings, then Quotes & Payments, then Tax Rates. Add a rate for each place you sell, like a state, county or city: give it a name, like Texas, and type the percent (any rate from 0 to 30). Pick your usual one as the Default Rate for New Items; you can change the rate on any item. Each quote and invoice then shows the tax. New rates are for new orders, and booked orders keep the rate they were booked with; Use Today's Rates on Upcoming Unpaid Orders updates the ones not paid yet. The same list is in Bakery Books > Settings. I can't tell you which rate applies to you, so check with your state or local tax office.",
+   "a": "Open Settings, then Quotes & Payments, then Tax Rates. Add a rate for each place you sell, like a state, county or city: give it a name, like Texas, and type the percent (any rate from 0 to 30). Pick your usual one as the Default Rate for New Items; you can change the rate on any item. Each quote and invoice then shows the tax. New rates are for new orders, and booked orders keep the rate they were booked with; Use Today's Rates on Upcoming Unpaid Orders updates the ones not paid yet. The same list is in Bakery Books > Settings. I can't tell you which rate applies to you, so check with your state or local tax office.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "money"
@@ -471,9 +471,9 @@
   {
    "id": "auto-emails",
    "q": "Does It Send Reminder Emails for Me?",
-   "a": "It can. They stay off until you turn them on. On your Today page, open Get Set Up and tap Turn On Automatic Emails, or open Email Templates and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
+   "a": "It can. They stay off until you turn them on. On your Today page, open Get Set Up and tap Turn On Automatic Emails, or open Settings, then Customer Emails, and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
    "go": {
-    "label": "Open Email Templates",
+    "label": "Open Customer Emails",
     "href": "/shop#emails"
    },
    "cat": "customers"
@@ -481,7 +481,7 @@
   {
    "id": "confirm-details",
    "q": "How Do I Confirm Pickup or Delivery Details With My Customer?",
-   "a": "A week before the event, your customer can get a Confirm Your Details email. They check the date, time and address, say who to call that day, and add notes like which door to use. They tap Looks Right, or tell you what needs to change. Nothing changes on the order until you change it. You see the answer on the order under Day-Of Details, and Today lists anyone who asked for a change or hasn't answered with 4 days or less to go. It sends by itself when automatic emails are on. To pick how many days before, or turn it off, open Email Templates > Confirm Your Details. You can also send it yourself: on the order, tap Ask to Confirm or Copy Link, or pick it in Text Customer.",
+   "a": "A week before the event, your customer can get a Confirm Your Details email. They check the date, time and address, say who to call that day, and add notes like which door to use. They tap Looks Right, or tell you what needs to change. Nothing changes on the order until you change it. You see the answer on the order under Day-Of Details, and Today lists anyone who asked for a change or hasn't answered with 4 days or less to go. It sends by itself when automatic emails are on. To pick how many days before, or turn it off, open Customer Emails > Confirm Your Details. You can also send it yourself: on the order, tap Ask to Confirm or Copy Link, or pick it in Text Customer.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -492,9 +492,9 @@
   {
    "id": "emails",
    "q": "Can Emails Come From My Own Email Address?",
-   "a": "Yes, on the Pro plan and in the free trial. In Business Settings, open Emails, then Send From Your Own Email, and follow the setup guide. Until that's set up, customer emails send from Dream Cake Builder with your business name, and replies come to your own email.",
+   "a": "Yes, on the Pro plan and in the free trial. In Settings, open Branding, then Advanced under Your Own Address, then Send From Your Own Email, and follow the setup guide. Until that's set up, customer emails send from Dream Cake Builder with your business name, and replies come to your own email.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "customers"
@@ -502,9 +502,9 @@
   {
    "id": "email-templates",
    "q": "How Do I Change the Wording of My Emails?",
-   "a": "In Orders, open Email Templates. You can switch automatic emails on or off there, and tap any email to change its wording.",
+   "a": "In Settings, open Customer Emails. You can switch automatic emails on or off there, and tap any email to change its wording.",
    "go": {
-    "label": "Open Email Templates",
+    "label": "Open Customer Emails",
     "href": "/shop#emails"
    },
    "cat": "customers"
@@ -542,7 +542,7 @@
   {
    "id": "sign-proof",
    "q": "How Do I Know It Was Really My Customer Who Signed?",
-   "a": "Before a customer signs a contract, we email a 6-digit code to the address on their order, and they type it in to finish. The signed copy keeps that email, the time the code was entered, their name, their signature and the exact wording, and it's locked. They can draw their signature or type it in a cursive style. Orders with no email skip the code. You can turn it off in Business Settings under Contract Templates.",
+   "a": "Before a customer signs a contract, we email a 6-digit code to the address on their order, and they type it in to finish. The signed copy keeps that email, the time the code was entered, their name, their signature and the exact wording, and it's locked. They can draw their signature or type it in a cursive style. Orders with no email skip the code. You can turn it off in Settings, then Quotes & Payments, under Contract Templates.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -646,7 +646,7 @@
   {
    "id": "bake-sheet",
    "q": "What Is the Bake Sheet?",
-   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print, then Bake Sheet. To tick things off on screen, tap Kitchen, then Prep & Bake: each cake has its own tick and a checklist of your steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Business Settings.",
+   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print, then Bake Sheet. To tick things off on screen, tap Kitchen, then Prep & Bake: each cake has its own tick and a checklist of your steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Settings, then Orders, then Prep Countdown.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
@@ -750,9 +750,9 @@
   {
    "id": "calendar",
    "q": "Can I See My Orders on My Phone's Calendar?",
-   "a": "Yes. In Business Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there.",
+   "a": "Yes. In Settings, open Orders and look for Sync Calendar to Your Phone. It gives you a calendar link you can add to Apple Calendar, Google Calendar or Outlook, and your orders show up there.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "kitchen"
@@ -934,9 +934,9 @@
   {
    "id": "address-private",
    "q": "Can I Hide My Pickup Address Until They Pay?",
-   "a": "Yes, and it is already on for you. In Business Settings, Only Show It Once the Invoice Is Paid keeps your pickup address private. Until an order is paid in full, your order form, quotes, invoices, contracts and emails say it is shared once the invoice is paid in full. A deposit does not show it. Turn it off if you have a shop people can walk into.",
+   "a": "Yes, and it is already on for you. In Settings, open Business, then Business Profile. Only Show It Once the Invoice Is Paid keeps your pickup address private. Until an order is paid in full, your order form, quotes, invoices, contracts and emails say it is shared once the invoice is paid in full. A deposit does not show it. Turn it off if you have a shop people can walk into.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "delivery"
@@ -1044,9 +1044,9 @@
   {
    "id": "canva",
    "q": "How Do I Use Canva With Dream Cake Builder?",
-   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery and email attachments. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
+   "a": "Connect Canva once: in Orders, open Settings, go to Business and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery and email attachments. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "orders"
@@ -1428,19 +1428,19 @@
   {
    "id": "own-contacts",
    "q": "Why Did It Ask About My Own Phone Number or a Customer's Contact Details?",
-   "a": "Orders checks contact details before saving so the wrong number never sticks to a customer. It asks first when a phone or email is one of your own (your phone's autofill can drop it in), when it already belongs to a different customer, or when an order's phone or email differs from that customer's page. Then you pick Update Both or Only This Order. Add your personal cell and email under Business Settings > Business Profile > My Own Phones and Emails (customers never see them). Each contact change shows in the order's History with the old and new value and an Undo button.",
+   "a": "Orders checks contact details before saving so the wrong number never sticks to a customer. It asks first when a phone or email is one of your own (your phone's autofill can drop it in), when it already belongs to a different customer, or when an order's phone or email differs from that customer's page. Then you pick Update Both or Only This Order. Add your personal cell and email under Settings > Business > Business Profile > My Own Phones and Emails (customers never see them). Each contact change shows in the order's History with the old and new value and an Undo button.",
    "cat": "customers",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    }
   },
   {
    "id": "auto-cancel",
    "q": "Why Was My Quote Cancelled Automatically? Can I Turn That Off?",
-   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Business Settings, then Email Templates, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. This happens on its own within about an hour after the deadline, even when the Orders app is closed. A card payment that came in online always counts, so a paid order is never cancelled.",
+   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Settings, then Customer Emails, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. This happens on its own within about an hour after the deadline, even when the Orders app is closed. A card payment that came in online always counts, so a paid order is never cancelled.",
    "go": {
-    "label": "Open Email Templates",
+    "label": "Open Customer Emails",
     "href": "/shop#emails"
    },
    "cat": "orders"
@@ -1448,9 +1448,9 @@
   {
    "id": "win-back",
    "q": "What Is the Win-Back Email?",
-   "a": "Win-Back is an automatic email that goes out a week after you cancel an order, inviting the customer to book again. It is off until you turn it on in Business Settings, then Email Templates, Win-Back. It is skipped when the reason was something outside the customer's control.",
+   "a": "Win-Back is an automatic email that goes out a week after you cancel an order, inviting the customer to book again. It is off until you turn it on in Settings, then Customer Emails, then Win-Back. It is skipped when the reason was something outside the customer's control.",
    "go": {
-    "label": "Open Email Templates",
+    "label": "Open Customer Emails",
     "href": "/shop#emails"
    },
    "cat": "customers"
@@ -2151,9 +2151,9 @@
   {
    "id": "canva",
    "q": "How Do I Use Canva With Dream Cake Builder?",
-   "a": "Connect Canva once: in Orders, open Business Settings, go to the Business tab and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
+   "a": "Connect Canva once: in Orders, open Settings, go to Business and open Canva under Connected Apps. After that, look for the small Canva button beside picture uploads: your logo, your website, the order form, menu items, packages, the gallery, email attachments and pictures in the Studio. Start a new design at the right size, or pick one you already have. When your design is done, come back and tap Use This Design. For edible images, open an order, then open Artist Toolbox and find Canva. Only the shop owner can look through the Canva account.",
    "go": {
-    "label": "Open Business Settings",
+    "label": "Open Settings",
     "href": "/shop#preferences"
    },
    "cat": "orders"
@@ -2207,7 +2207,7 @@
   {
    "id": "studio-backup",
    "q": "What Does a Studio Backup Save?",
-   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Business Settings under Your Data.",
+   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Settings, then Advanced, under Your Records.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
