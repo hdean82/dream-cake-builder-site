@@ -139,7 +139,7 @@ async function onEvent(ev: string, id: string) {
     if (!x) return 0;
     return notifyBusiness(x.business_id, "message", { title: "No Answer Yet", body: short(x.kind === "deliver" ? `${x.who || "Your customer"} hasn't confirmed tomorrow's delivery` : `${x.who || "Your customer"} hasn't checked their delivery details`), url: "/shop#order=" + x.order_ref, tag: "textwait-" + id }, `ev:textwait:${id}`);
   }
-  if (ev === "textlimit") return notifyBusiness(id, "message", { title: "Text Limit Reached", body: "Your customer texts are paused until next month. You can raise the limit on the Email Templates page.", url: "/shop#emails", tag: "textlimit" }, `ev:textlimit:${id}:${new Date().toISOString().slice(0, 7)}`);
+  if (ev === "textlimit") return notifyBusiness(id, "message", { title: "Text Limit Reached", body: "Your customer texts are paused until next month. You can raise the limit on the Customer Emails page.", url: "/shop#emails", tag: "textlimit" }, `ev:textlimit:${id}:${new Date().toISOString().slice(0, 7)}`);
   if (ev === "paid") {
     const r = await admin.from("shop_online_payments").select("business_id,what,amount_cents,tip_cents,created_at,livemode,token").eq("id", id).maybeSingle();
     const x = r.data;
