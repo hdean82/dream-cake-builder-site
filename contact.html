@@ -61,6 +61,8 @@
 #copied{font-size:13px;color:var(--teal);min-height:1em;margin-top:6px}
 @media (max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}}
 .way.beta{background:#fff3f8;border-color:#f3c4da}.way.beta .wi{background:#fff}.way.beta .wi img{width:26px;height:26px}
+/* Phones (Pass 6H): Piper beside the words, the words get the full width, one wide button under them. */
+@media(max-width:560px){html.vio.vio .askfirst.askfirst{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:14px!important}html.vio.vio .askfirst.askfirst>div{display:contents!important}html.vio.vio .askfirst.askfirst>div>span{grid-column:1/-1;font-size:17px!important}html.vio.vio .askfirst.askfirst .btn{grid-column:1/-1!important;justify-self:stretch!important;justify-content:center;min-height:48px;margin:0!important}}
 </style>
 <script src="/assets/dcb-look.js?v=12"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
@@ -94,7 +96,7 @@
    <div class="askfirst" style="display:flex;gap:12px;align-items:center;border:1px solid var(--line,#f1d5e1);border-radius:14px;background:#fff6fa;padding:12px 14px;margin:0 0 16px"><img class="pal piperslim" src="assets/friends/piper.svg?v=4" alt="Piper, a pink piping bag" width="267" height="390"><div style="flex:1;min-width:0"><b style="display:block;font-family:Fraunces,Georgia,serif;font-size:17px;color:#4b103d">Need an Answer Right Now?</b><span style="display:block;font-size:14px;line-height:1.45;color:var(--muted,#7a5a70)">Piper, our AI helper, answers how-to questions on the spot. For billing or account help, use the form below.</span></div><button type="button" class="btn primary sm" id="askPiper">Ask Piper</button></div>
    <form id="cForm" class="cform" novalidate>
     <h2>Help us help you faster</h2>
-    <div class="row2" style="grid-template-columns:1fr 1fr"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div>
+    <div class="row2"><label>First Name<input name="first" autocomplete="given-name" maxlength="50" required></label><label>Last Name<input name="last" autocomplete="family-name" maxlength="50" required></label></div>
     <label>Your Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
     <label>What's This About?<select name="topic" required><option value="">Choose One</option><option value="A problem with my account">A Problem With My Account</option><option value="Something isn't working">Something Isn't Working</option><option value="An idea or request">An Idea or Request</option><option value="Business or press">Business or Press</option><option value="Something else">Something Else</option></select></label>
     <div class="row2">
@@ -152,7 +154,7 @@
 </script>
 <script src="assets/dcb-guard.js?v=3" defer></script>
 <script>document.addEventListener('focusin',function g(e){var f=e.target.closest&&e.target.closest('form');var box=document.getElementById('cfContact');if(!f||!box||!window.DCBGuard)return;document.removeEventListener('focusin',g);DCBGuard.mount(box,'contact')});</script>
-<script src="assets/dcb-site.js?v=m214" defer></script>
+<script src="assets/dcb-site.js?v=m215" defer></script>
 <script>
 {
  document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const out=document.getElementById('copied');

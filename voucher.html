@@ -20,7 +20,9 @@ body{margin:0;background:#fff4ed;color:#4b103d;font-family:Inter,system-ui,sans-
 .gv-card h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(26px,5vw,32px);margin:0 0 4px;color:var(--gv,#c12c7e)}
 .gv-card .lead{color:#79536e;margin:0 0 14px}
 .field{margin:10px 0}.field>label,.lbl{display:block;color:#79536e;font-size:13px;margin-bottom:4px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.grid2>.field{min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.grid2>.field{min-width:0}@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* 16px or more, or an iPhone zooms in when the box is tapped */
+html body .gv-card :is(input,textarea){font-size:17px!important}
 input[type=text],input[type=email],input[type=number],textarea{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #e3c3d2;border-radius:10px;padding:9px 12px;font:inherit;background:#fff;color:inherit}
 textarea{min-height:84px;resize:vertical}
 .amts{display:flex;flex-wrap:wrap;gap:8px}

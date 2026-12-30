@@ -25,5 +25,5 @@ h1.hi{font:500 32px/1.15 var(--d)!important;margin:26px 0 6px;color:var(--ink)}.
 .pibtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pierr{color:#b3261e;font-size:16px;margin:10px 0 0}.piok{color:#22703c;font-weight:600}
 .site-foot{background:none!important;border-top:1px solid var(--line)!important}.site-foot :is(a,span){font-size:15px!important;color:var(--muted)}
 @media(max-width:600px){.phead b,h1.hi{font-size:28px!important}.pdoc{grid-template-columns:1fr}.pacts{grid-column:1;margin-top:10px}.pacts a{width:100%}.pfoot{display:grid;grid-template-columns:repeat(3,1fr)}.pfoot a{padding:11px 6px}.pfoot .w,.pfoot button{grid-column:1/-1}.pibtns button{flex:1 1 auto}}
-@media(max-width:420px){.pigrid.three{grid-template-columns:1fr 1fr}.pigrid.three .c{grid-column:1/-1}}
+@media(max-width:560px){.pigrid:not(.three){grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.pigrid.three{grid-template-columns:1fr 1fr}.pigrid.three .c{grid-column:1/-1}}
 @media(max-width:340px){.pfoot{grid-template-columns:1fr}.pdtop{flex-direction:column;gap:4px}.chip{max-width:none;text-align:left}}

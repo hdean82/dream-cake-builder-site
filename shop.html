@@ -1475,7 +1475,7 @@ html body .otabs button,html body .otabs a,html body #main .tabseg button,html b
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-trial.js?v=13" defer></script>
 <script src="assets/dcb-mydata.js?v=3" defer></script>
-<script src="assets/dcb-site.js?v=m214" defer></script>
+<script src="assets/dcb-site.js?v=m215" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
 <script src="assets/dcb-texts.js?v=2" defer></script>
 <script src="assets/dcb-signed.js?v=14" defer></script>
@@ -5469,7 +5469,7 @@ function catBox(k,title,desc){return `<div class="card"><h3>${title}</h3><p clas
 // Simple View (Dec 17, panel ask): just money in, money out, sales tax and who owes you. Anyone already using bills, accounts or budgets starts in the full view.
 const booksSimple=()=>S.settings.booksSimple!=null?!!S.settings.booksSimple:!((S.bills||[]).length||(S.accounts||[]).length||Object.values(S.settings.budgets||{}).some(v=>+v>0)||(S.transfers||[]).length);
 function vMoney(){if(CLOUD.state==="on"&&PLAN.tier==null&&!PLAN.failed)planLoad();const lite=LITE();if(lite&&["bills","accounts"].includes(monTab))monTab="overview";monMark();S.otherIncome=S.otherIncome||[];S.bills=S.bills||[];S.accounts=S.accounts||[];S.transfers=S.transfers||[];recurRun();const key=monthKey(monCur),m=moneyFor(key),unit=(S.settings.unit||"Miles").toLowerCase(),today=todayISO();
- const tabs=`<div class="seg tabseg" style="margin:10px 0 12px">${[["overview","Overview"],["income","Income"],["expenses","Expenses"],["bills","Bills"],["accounts","Accounts"],["mileage","Mileage"],["reports","Reports"],["settings","Settings"]].filter(x=>!lite||!["bills","accounts"].includes(x[0])).filter(x=>!booksSimple()||["overview","income","expenses","accounts","mileage","reports"].includes(x[0])||monTab===x[0]).map(([v,l])=>`<button type="button" class="${monTab===v?"on":""}" data-a="monTab" data-v="${v}">${l}</button>`).join("")}<button type="button" class="booksview" data-a="booksView"><span class="bvw">${booksSimple()?"Show Everything":"Simple View"}</span><span class="bvn" aria-hidden="true">${booksSimple()?"More":"Less"}</span></button></div>`;
+ const tabs=`<div class="seg tabseg" style="margin:10px 0 12px">${[["overview","Overview"],["income","Income"],["expenses","Expenses"],["bills","Bills"],["accounts","Accounts"],["mileage","Mileage"],["reports","Reports"],["settings","Settings"]].filter(x=>!lite||!["bills","accounts"].includes(x[0])).filter(x=>!booksSimple()||["overview","income","expenses","accounts","mileage","reports"].includes(x[0])||monTab===x[0]).map(([v,l])=>`<button type="button" class="${monTab===v?"on":""}" data-a="monTab" data-v="${v}">${l}</button>`).join("")}<button type="button" class="booksview" data-a="booksView">${booksSimple()?"Show Everything":"Use Simple View"}</button></div>`;
  const ph=ordNextPhone(),head=ph?phHead(esc(monCur.toLocaleDateString(undefined,{month:"long",year:"numeric"})),`<span class="phm"><button class="btn sm" data-a="monPrev" aria-label="Previous month">‹</button><button class="btn sm" data-a="monNext" aria-label="Next month">›</button></span>`):`<div class="calhead"><h1>${esc(monCur.toLocaleDateString(undefined,{month:"long",year:"numeric"}))}</h1><div class="calnav"><button class="btn sm" data-a="monPrev" aria-label="Previous month">‹</button><button class="btn sm" data-a="monNow">This month</button><button class="btn sm" data-a="monNext" aria-label="Next month">›</button></div></div>`;
  const phTop=(t,l)=>{const p=`<p class="lead" style="margin:0">${l}</p>`;return ph?phHead(t,"",tabs)+p:`<h1>${t}</h1>${p}${tabs}`};
  let body="";
@@ -8576,7 +8576,7 @@ function vPrefs(){
   +row("footer",IC.foot,"Order footer",set(s.footer),`<p class="hint" style="margin-top:0">A thank-you note under the prices on quotes and invoices.</p>${richEd("footer","Order footer","Thank you for choosing us for your celebration!",90)}`)
   +row("emailFooter",IC.foot,"Email Footer",set(s.emailFooter),`<p class="hint" style="margin-top:0">Your sign-off now lives with your customer emails.</p><button type="button" class="btn sm" data-a="go" data-r="emails">✍️ Edit in Customer Emails</button>`)
   +row("tax",IC.tax,"Tax Rates",`${esc(dtax.name)} (${esc(dtax.rate)}%)`,taxBox(),"Add any state, county or city rate")
-  +row("look",IC.palette,"Quote & invoice look",`<i class="pdot" style="background:${esc(s.doc.accent)}"></i>`,`<span class="lbl">Logo</span><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${s.doc.logo?`<img src="${esc(s.doc.logo)}" alt="Your logo" style="height:56px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;padding:4px">`:`<span class="hint">No logo yet. It shows at the top of quotes, invoices and job sheets.</span>`}<label class="btn sm" style="cursor:pointer">${s.doc.logo?"Change logo":"Upload logo"}<input type="file" accept="image/*" id="logoIn" hidden></label>${s.doc.logo?`<button class="btn sm" data-a="logoDel">Remove</button>`:""}</div>
+  +row("look",IC.palette,"Quote & invoice look",`<i class="pdot" style="background:${esc(s.doc.accent)}"></i>`,`<span class="lbl">Logo</span><div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${s.doc.logo?`<img src="${esc(s.doc.logo)}" alt="Your logo" style="height:56px;max-width:160px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid #eee;padding:4px">`:`<span class="hint">No logo yet. It shows at the top of quotes, invoices and job sheets.</span>`}<label class="btn sm" style="cursor:pointer;flex:none;white-space:nowrap">${s.doc.logo?"Change logo":"Upload logo"}<input type="file" accept="image/*" id="logoIn" hidden></label>${s.doc.logo?`<button class="btn sm" data-a="logoDel">Remove</button>`:""}</div>
  <span class="lbl">Accent color</span><div class="colors">${["#6d4bb5","#c22c7e","#9a1b5f","#177d79","#e98a3c","#4b103d","#1f2f5c","#2f7d4f","#f7c6d9","#a9dcc6","#bcd7f5","#ffe08a"].map(c=>`<button type="button" class="${s.doc.accent===c?"on":""}" style="background:${c}" data-a="docAccent" data-c="${c}" aria-label="Accent ${c}"></button>`).join("")}<input type="color" data-docc="accent" value="${esc(s.doc.accent)}" aria-label="Custom accent color"></div>
  <span class="lbl" style="margin-top:10px">PDF Style</span>${InvoiceStyles.html()}
  <label class="rfchk pdfink"><input type="checkbox" data-a="docInkSet"${s.doc.pdfInk?" checked":""}> Save Ink</label><p class="hint">Outlines instead of solid color, on every PDF. For the kitchen, print the Job Sheet from the order. It leaves the prices off.</p>
@@ -10895,9 +10895,9 @@ if(!place()){var hd=document.querySelector(".site-head");if(hd){var ob=new Mutat
 .ppi{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:600}
 /* Dot's whole moving picture fits inside the check card (it hung over the top) */#main .readycard.rcslim .rc-dot{width:30px!important;height:46px!important;margin:6px 0 0!important}
 </style>
-<link rel="stylesheet" href="assets/dcb-orders.css?v=46" media="screen">
+<link rel="stylesheet" href="assets/dcb-orders.css?v=47" media="screen">
 <link rel="stylesheet" href="assets/dcb-docs.css?v=2">
-<link rel="stylesheet" href="assets/invoice-style-picker.css?v=1">
+<link rel="stylesheet" href="assets/invoice-style-picker.css?v=2">
 <link rel="stylesheet" href="assets/invoice-print.css?v=1">
 <script src="assets/friend-fx.js?v=fx6" defer></script>
 <script src="/assets/dcb-phone.js?v=1" defer></script>

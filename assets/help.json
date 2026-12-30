@@ -1759,7 +1759,7 @@
   {
    "id": "log-mileage",
    "q": "How Do I Log My Mileage?",
-   "a": "Open Bakery Books, then Mileage. Under Log a Trip, type the distance, date and purpose, tick Round Trip to double it, and link an order if you like. Your trips for the month and their cost are listed below.\n\nSet your rate in the box on the Mileage tab, in Bakery Books > Settings > Mileage (miles or kilometers), or turn on Use the IRS Business Rate. Delivery orders log themselves: type the Round-Trip Miles on the order, and a trip is added when it's completed. To stop that, turn off Log delivery trips automatically in Settings (tap Show Everything first if you only see four tabs).\n\nMileage is in Bakery Books on both plans. Use mileage or your real car costs, not both. I can't give tax advice, so check with your tax professional about what to claim.",
+   "a": "Open Bakery Books, then Mileage. Under Log a Trip, type the distance, date and purpose, tick Round Trip to double it, and link an order if you like. Your trips for the month and their cost are listed below.\n\nSet your rate in the box on the Mileage tab, in Bakery Books > Settings > Mileage (miles or kilometers), or turn on Use the IRS Business Rate. Delivery orders log themselves: type the Round-Trip Miles on the order, and a trip is added when it's completed. To stop that, turn off Log delivery trips automatically in Settings (tap Show Everything first if you don't see Settings).\n\nMileage is in Bakery Books on both plans. Use mileage or your real car costs, not both. I can't give tax advice, so check with your tax professional about what to claim.",
    "go": {
     "label": "Open Mileage",
     "href": "/shop#money/mileage"

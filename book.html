@@ -23,13 +23,14 @@ h1{font:600 26px/1.2 var(--hfont);margin:0 0 4px}h2{font:600 17px/1.3 var(--hfon
 .kind b{display:block;font-size:16px}.kind span{display:block;font-size:13.5px;color:var(--muted)}
 .kind.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.pick{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 6px;cursor:pointer;text-align:center;line-height:1.25}
+.pick{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 6px;min-height:50px;cursor:pointer;text-align:center;line-height:1.25}
 .pick small{display:block;font-size:12px;color:var(--muted)}
 .pick.on{background:var(--accent);border-color:var(--accent);color:#fff}.pick.on small{color:#fff}
-.more{margin-top:8px;background:none;border:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:4px 0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.more{display:block;width:100%;min-height:50px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer;padding:10px 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
 .field{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:13.5px;font-weight:500}
-input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;width:100%}
+/* 16px or more, or an iPhone zooms in when the box is tapped */
+input,textarea{font:inherit;font-size:17px;color:inherit;min-height:48px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;width:100%}
 textarea{min-height:80px;resize:vertical}
 .btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 18px;background:var(--accent);color:#fff;cursor:pointer;width:100%}
 .btn.out{background:#fff;color:var(--accent);border:1px solid var(--accent);width:auto}
