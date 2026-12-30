@@ -878,3 +878,17 @@ html#ov#ov body:not(#_) #nav .navbtn.on{background:#f2effa!important;color:#6d4b
 @media print{#ov .knames{display:none}}
 /* Piper's hello waits while the phone menu is open */
 @media(max-width:900px){#ov body.navopen .pph-greet{display:none!important}}
+
+/* PASS 8D (Dec 30): the last small phone buttons are thumb size */
+@media (max-width:900px){
+ #ov#ov#ov#ov #main .seg.khub>button,#ov#ov#ov#ov #main .seg.kindseg>button{min-height:44px!important}
+ #ov#ov#ov#ov #main .billadd>summary,#ov#ov#ov#ov #main .stadd .linkbtn{display:inline-flex!important;align-items:center;min-height:44px!important}
+ #ov#ov#ov#ov #main .stmore>summary{min-height:44px!important}
+ #ov#ov#ov#ov #main .prodopt>summary{padding:10px 0!important}
+ #ov#ov#ov#ov #main .prodnav .btn{min-height:44px!important}
+ #ov#ov#ov#ov #main .prodt a[data-a=openOrder]{display:inline-block;padding:11px 0;margin:-11px 0}
+ #ov#ov#ov#ov #main .pbcard input[type=checkbox]{width:26px!important;height:26px!important;min-width:26px;flex:none}
+ #ov#ov#ov#ov #main:has(#o-customer) .foldable.folded{padding-top:1px!important;padding-bottom:1px!important}
+ #ov#ov#ov#ov #main:has(#o-customer) .foldable.folded .cardhead{margin:0!important;padding:0!important}
+ #ov#ov#ov#ov #main:has(#o-customer) .foldable.folded h3[role=button]{display:flex!important;align-items:center;min-height:44px!important;margin:0!important}
+}

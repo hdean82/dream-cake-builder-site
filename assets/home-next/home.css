@@ -153,3 +153,5 @@ html body .menu .also details{border:0}html body .menu .also summary{display:blo
  html body .ask summary{padding:13px 0}html body .end>div:first-child{padding-bottom:34px}html body .end form{padding-bottom:34px}
  html body .also{margin:0}html body .also details{border-top:0}
 }
+
+/* footer links are thumb size on phones (Pass 8D) */@media(max-width:900px){footer nav{gap:0 26px}footer nav a{display:inline-flex;align-items:center;min-height:44px}}
