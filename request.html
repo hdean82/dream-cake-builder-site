@@ -408,7 +408,7 @@ function pkRule(){if(handoff()==='Delivery')return'';const sl=F().slots;if(!sl||
  const nm=on.map(i=>DAYN[i].slice(0,-1)),run=nm.length>2&&on.every((d,i)=>!i||d===on[i-1]+1),days=run?`${nm[0]} to ${nm.at(-1)}`:nm.length>1?`${nm.slice(0,-1).join(', ')} and ${nm.at(-1)}`:nm[0],n=+F().minDays||0;
  return `Pickup is ${days}${n?`, order ${n} day${n===1?'':'s'} ahead`:''}`}
 // Built in on every order form (Dec 29): the baker's saved flavors and fillings, and allergies. Skipped where the baker already asks.
-const ALGQ=['Nut-Free','Dairy-Free','Gluten-Free','Egg-Free','Soy','Other'];
+const ALGQ=['Nut-Free','Dairy-Free','Gluten-Free','Egg-Free','Soy-Free','Other'];
 function builtIns(){const qs=info.questions=Array.isArray(info.questions)?info.questions:[],has=rx=>qs.some(q=>rx.test(q.q||'')),fl=Array.isArray(info.flavors)?info.flavors:[];
  [['f_flavor','Cake Flavor',/flavou?r/i],['f_filling','Filling',/filling/i]].forEach(([id,name,rx])=>{if(has(rx))return;const o=[...new Set(fl.filter(g=>g&&rx.test(g.t||'')&&!/frosting|icing/i.test(g.t||'')).flatMap(g=>Array.isArray(g.items)?g.items:[]).filter(x=>typeof x==='string'&&x.trim()))];if(o.length)qs.push({id,q:name,type:'choice',sec:'_cake',options:o,tiers:true,required:false})});
  if(!has(/allerg/i))qs.push({id:'f_allergy',q:'Allergies',type:'multi',sec:'_allergy',options:ALGQ,required:false},{id:'f_allergyx',q:'Other Allergy',type:'text',sec:'_allergy',required:true,showIf:{q:'f_allergy',a:'Other'}})}
