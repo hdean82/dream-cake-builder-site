@@ -186,7 +186,7 @@ sw("{action:'build',request:SKT+req,","{action:'build',pieces:6,...(()=>{const k
 sw("alternatives:alt&&alt.length?alt:undefined}})}))).slice(0,9000)","alternatives:alt&&alt.length?alt:undefined}})})))")
 sw("const draft=JSON.stringify(design.tiers.map(","const draft=aiDraftFit(design.tiers.map(")
 # the first-time tour waits for the welcome and the idea window (html.ni)
-sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}startTour()","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}startTour()")
+sw("if(document.querySelector('.modal.on,.rotcard,.tour')){setTimeout(go,1500);return}","if(document.querySelector('.modal.on,.rotcard,.tour,html.ni')){setTimeout(go,1500);return}")
 sw("const maybeTour=()=>{if(!tourOff()","const maybeTour=()=>{if(document.documentElement.matches('.ni')){setTimeout(maybeTour,1500);return}if(!tourOff()")
 # Dec 23: figures keep their count and their place, the count is of what is really drawn, and the owner's note is on every preview and printout (figures.js)
 sw("if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';","if(isFig(D)&&(x.iv!=null||x.put!=null))figKeep(x);else if(D&&D.model){const k=ms.indexOf(x);x.layout='cluster';")

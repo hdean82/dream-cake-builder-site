@@ -181,8 +181,9 @@ html.nx.nx.nx body aside.left .pane :is(.textile,.libtile,.stcake){background:no
 html.nx.nx.nx body aside.left .pane .textile.on .tth{outline:2.5px solid #6d4bb5!important;outline-offset:2px}
 html.nx.nx.nx body aside.left .pane :is(.textiles,.libgrid,.lib){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 html.nx.nx.nx body .toast{background:#6d4bb5!important;color:#fff!important;border-radius:6px!important;font:500 16px/1.35 'Source Sans 3',sans-serif!important}
-html.nx.nx.nx body .dcb-lookbar{bottom:auto!important;top:4px!important;z-index:2;border-color:rgba(255,255,255,.72)!important;border-radius:14px!important;background:rgba(255,255,255,.72)!important;font:600 15px/1.25 'Source Sans 3',sans-serif!important;box-shadow:none!important}
-html.nx.nxpc.nx.nx body .dcb-lookbar{top:76px!important}
+/* the signed-out Just Looking bar sits low, under the cake: never on its top or its width label (owner, Dec 29). skin.js leaves the room (look) */
+html.nx.nx.nx body .dcb-lookbar{top:auto!important;bottom:4px!important;z-index:2;border-color:rgba(255,255,255,.72)!important;border-radius:14px!important;background:rgba(255,255,255,.72)!important;font:600 15px/1.25 'Source Sans 3',sans-serif!important;box-shadow:none!important}
+html.nx.nxpc.nx.nx body .dcb-lookbar{bottom:96px!important}
 html.nx.nx.nx body .dcb-lookbar a{background:#6d4bb5!important;border-radius:6px!important}
 html.nx.nx.nx body .tourring{border-color:#6d4bb5!important}
 /* full screen: only the cake and a way back */
@@ -214,8 +215,10 @@ html.nx.nxph.nxdeep.nx.nx body aside.left{left:22px!important;right:22px!importa
 /* the card is only the title behind the full controls: one layer under them, or it covers them */
 html.nxph.nxdeep #nx #nxPanel{overflow:hidden;z-index:3}
 html.nx.nxph.nx.nx body .toast{top:auto!important;bottom:calc(var(--foot) + var(--pan) + 28px)!important;max-width:calc(100vw - 40px)!important}
-/* the signed-out Just Looking bar stays under the top bar */
-html.nx.nxph.nx.nx:not(.sk) body .dcb-lookbar{top:calc(var(--bleed) + 4px)!important}
+html.nx.nxph.nx.nx:not(.sk) body .dcb-lookbar{bottom:calc(var(--bleed) + 6px)!important;max-width:calc(100% - 24px)!important}
+html.nx.nxph.nx.nx:has(.dcb-lookbar) body .toast{bottom:calc(var(--foot) + var(--pan) + 76px)!important}
+/* the short hello on a computer: under the cake, clear of the panel on the right */
+html.nx.nxpc body .tour.hello{right:calc(var(--rw,340px) + 20px);bottom:100px}html.nx.nxpc:has(.dcb-lookbar) body .tour.hello{bottom:152px}
 /* computer */
 html.nxpc[data-nxc="5"] #nx #nxShow{display:none}
 html.nx.nxpc.nx.nx body main{inset:0!important}
@@ -360,7 +363,6 @@ html.nxph:not(.nxdeep) #nx #nxPanel::before{content:'';display:block;border-radi
 #nx #nxFoot{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));height:62px !important;padding:0 8px !important;border-radius:26px !important;background:linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 247, 242, 0.84) 100%) !important;border:1px solid rgba(255, 255, 255, 0.95) !important;box-shadow:0 10px 28px rgba(36, 28, 44, 0.09) !important}
 #nx #nxFoot .tb svg{width:20px;height:20px}
 /* signed-out look: keep the price strip under the Just Looking bar, as before */
-html.nx:has(.dcb-lookbar) #nx #nxStrip{top:calc(118px + env(safe-area-inset-top))!important}
 /* a computer's top bar is taller: the strip sits under it */
 html.nxpc #nx #nxStrip{top:76px!important}
 /* ==========================================================================
