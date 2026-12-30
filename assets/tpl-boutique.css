@@ -293,6 +293,8 @@ html.bq .drawer .mbtn{min-height:44px}
 /* The sample baker keeps her whole head in every photo shape, with a little wall above it (Pass 6G). */
 html.bqsample .bq-ap img{object-position:50% 0}
 /* The design preview's pictures are samples, and say so (owner, Dec 26). Only the preview has bqsample. */
+/* wide sample photos with the cake off center: keep the whole cake in the picture (Pass 8B) */
+html.bqsample img[src*="stock/hero."]{object-position:75% 50%!important}html.bqsample img[src*="stock/cake-02."]{object-position:68% 50%!important}
 html.bqsample .bq-ph,html.bqsample .bq-ap,html.bqsample .bq-shot,html.bqsample .miimg,html.bqsample figure.cake>button{position:relative;display:block}
 html.bqsample .bq-ph::after,html.bqsample .bq-ap::after,html.bqsample .bq-shot::after,html.bqsample .miimg::after,html.bqsample figure.cake>button::after{content:'Sample Photo';position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);color:#36232f;font:400 13px/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:center;padding:3px 0;pointer-events:none;z-index:2}
 html.bqsample .bq-big-ph::after{content:'Sample Photo';width:100%;padding:3px 0;background:#fff;color:#36232f;font:400 13px/1.4 system-ui,sans-serif;text-align:center}
