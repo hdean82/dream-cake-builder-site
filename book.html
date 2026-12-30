@@ -63,7 +63,8 @@ let I=null,S={kind:'',how:'visit',day:'',at:'',show:12,busy:false,err:'',done:nu
 const FN=SB+'/functions/v1/';
 const payCall=async(fn,body)=>{const r=await fetch(FN+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Payments are unavailable right now.');return j};
 const PAYURL=/^https:\/\/(checkout\.stripe\.com|([a-z0-9-]+\.)*(square\.link|squareup\.com|squareupsandbox\.com|square\.site))\//;
-async function payGo(id){let err;for(const fn of['shop-pay','square-connect']){try{const j=await payCall(fn,{action:'book-checkout',booking:id});if(PAYURL.test(j.url||'')){location.href=j.url;return}}catch(e){err=e}}throw err||new Error('Payments are unavailable right now.')}
+async function payGo(id){// The booking's id stays in the address, so the phone's Back button or a reload finds it again.
+ try{history.replaceState(null,'','book.html?shop='+encodeURIComponent(slug)+'&b='+id)}catch{}let err;for(const fn of['shop-pay','square-connect']){try{const j=await payCall(fn,{action:'book-checkout',booking:id});if(PAYURL.test(j.url||'')){location.href=j.url;return}}catch(e){err=e}}throw err||new Error('Payments are unavailable right now.')}
 const picksHtml=(title,list,sel,max,kind)=>list&&list.length?`<h2>${title} <span style="font-size:13px;font-weight:400;color:var(--muted)">Up to ${max}</span></h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${list.map(n=>`<button type="button" class="pick${sel.includes(n)?' on':''}" aria-pressed="${sel.includes(n)}" data-${kind}="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:'';
 
 function slots(day){const k=I.kinds[S.kind];if(!k)return[];const dc=(I.days||{})[String(dow(day))];if(!dc||!dc.on||!dc.f||!dc.t)return[];
@@ -80,7 +81,7 @@ function look(L){if(!L||!L.accent||/^#(c12c7e|6d4bb5)$/i.test(L.accent))return;d
 
 function draw(){
  if(S.done){const x=S.done,k=I.kinds[S.kind]||{};app.innerHTML=`<h1>You're Booked!</h1><p class="lead">${esc(I.business)} has your ${esc(x.name||'appointment')}${x.how==='pickup'?' (take-home box)':x.how==='call'?' (phone or video call)':''} ${x.how==='pickup'?'ready for pickup':'on'} <b>${esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'}))} at ${esc(t12(mn(x.at)))}</b>.</p>
-  <div class="box" style="margin-top:14px">${+x.fee?`<p style="margin:0 0 8px">${x.paid?'Fee Paid':'Fee'}: <b>${money(x.fee)}</b></p>`:''}${I.credit&&+x.fee?`<p style="margin:0 0 8px">${esc(I.credit)}</p>`:''}${k.note?`<p style="margin:0 0 8px;white-space:pre-wrap">${esc(k.note)}</p>`:''}${x.link?`<p style="margin:0 0 8px;overflow-wrap:anywhere"><b>Your Call Link:</b> <a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.link)}</a><br>Save it, or add this to your calendar.</p>`:''}<p style="margin:0">They'll be in touch at your email if anything needs to change.</p></div>
+  <div class="box" style="margin-top:14px">${+x.fee?`<p style="margin:0 0 8px">${x.paid?'Fee Paid':'Fee'}: <b>${money(x.fee)}</b></p>`:''}${I.credit&&+x.fee?`<p style="margin:0 0 8px">${esc(I.credit)}</p>`:''}${k.note?`<p style="margin:0 0 8px;white-space:pre-wrap">${esc(k.note)}</p>`:''}${/^https:\/\//i.test(x.link||'')?`<p style="margin:0 0 8px;overflow-wrap:anywhere"><b>Your Call Link:</b> <a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">${esc(x.link)}</a><br>Save it, or add this to your calendar.</p>`:''}<p style="margin:0">They'll be in touch at your email if anything needs to change.</p></div>
   <p style="margin:14px 0 0"><button class="btn out" id="ics">Add to My Calendar</button></p>${brand()}`;
   $('ics').onclick=()=>{const st=x.day.replace(/-/g,'')+'T'+x.at.replace(':','')+'00',en=x.day.replace(/-/g,'')+'T'+hm(mn(x.at)+(+x.mins||30)).replace(':','')+'00';
    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dream Cake Builder//Booking//EN','BEGIN:VEVENT','UID:'+x.id+'@dreamcakebuilder.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+st,'DTEND:'+en,'SUMMARY:'+(x.name||'Appointment').replace(/[,;\n]/g,' ')+' with '+String(I.business).replace(/[,;\n]/g,' '),...(x.link?['DESCRIPTION:Call link: '+x.link.replace(/[\\,;]/g,'\\$&')]:[]),'END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -120,23 +121,46 @@ function draw(){
  if($('f'))$('f').onsubmit=async e=>{e.preventDefault();if(S.busy)return;const v=i=>$(i).value.trim();
   if(!v('fn')||!v('ln')){S.err='Please add your first and last name.';return draw()}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('em'))){S.err='Please check your email address.';return draw()}
+  if(hw0()==='call'&&v('ph').replace(/\D/g,'').length<7){S.err='Please add a phone number for your call.';draw();const p=$('ph');if(p){p.focus();p.scrollIntoView({block:'center'})}return}
   if(T){if(v('ph').replace(/\D/g,'').length<7){S.err='Please add your phone number.';return draw()}if(!v('ev')){S.err='Please add your wedding date.';return draw()}if(!v('vn')){S.err='Please add your venue.';return draw()}if(!(+v('gs')>0)){S.err='Please add your guest count.';return draw()}}
   const extra=T?{wed:v('ev'),venue:v('vn'),guests:String(Math.round(+v('gs')))}:{},picks=[...S.fl,...(S.fi.length?['Fillings: '+S.fi.join(', ')]:[])].join(', ');
   S.busy=true;S.err='';draw();
   try{S.done=await rpc('shop_book',{p_slug:slug,p:{v:'2',...extra,flavors:picks,kind:S.kind,how:hw0(),day:S.day,at:S.at,first:v('fn'),last:v('ln'),email:v('em'),phone:v('ph'),note:[!T&&v('ev')&&'Event date: '+new Date(v('ev')+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),v('nt')].filter(Boolean).join('\n')}});
-   if(S.done.pay){const x=S.done;S.done=null;try{sessionStorage.setItem('dcb-book:'+x.id,JSON.stringify({x,kind:S.kind}))}catch{}try{await payGo(x.id);return}catch(e){S.busy=false;S.done=null;draw();payScreen(x,e.message);return}}
+   if(S.done.pay){const x=S.done;S.done=null;keep(x);try{await payGo(x.id);return}catch(e){S.busy=false;S.done=null;draw();payScreen(x,e.message);return}}
+   keep(S.done);try{history.replaceState(null,'','book.html?shop='+encodeURIComponent(slug)+'&b='+S.done.id)}catch{}
    S.busy=false;draw();scrollTo(0,0)}
   catch(err){S.busy=false;S.err=err.message;try{I=await rpc('shop_book_info',{p_slug:slug})||I}catch{}draw();const er=app.querySelector('.err');if(er)er.scrollIntoView({block:'center'})}};
 }
-function payScreen(x,msg){app.innerHTML=`<h1>One Step Left: Pay the Fee</h1><p class="lead">${x?esc(dFmt(x.day,{weekday:'long',month:'long',day:'numeric'})+' at '+t12(mn(x.at)))+' is':'Your time is'} held for a little while. It is confirmed once the ${x?money(x.fee)+' ':''}fee is paid.</p>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<p style="margin:14px 0 0"><button class="btn" id="payNow">Pay Now</button></p><p style="margin:10px 0 0"><a href="book.html?shop=${encodeURIComponent(slug)}">Start Over</a></p>`+brand();
+// Kept on this phone too (no names or contact details), in case the signal drops on the way back.
+const keep=x=>{try{localStorage.setItem('dcb-book:'+x.id,JSON.stringify({x,kind:S.kind}))}catch{}};
+const kept=id=>{try{return JSON.parse(localStorage.getItem('dcb-book:'+id)||'null')}catch{return null}};
+const whenTx=x=>dFmt(x.day,{weekday:'long',month:'long',day:'numeric'})+' at '+t12(mn(x.at));
+function payScreen(x,msg,again){const link=t=>`<p style="margin:10px 0 0"><a href="book.html?shop=${encodeURIComponent(slug)}">${t}</a></p>`;
+ if(x&&x.over){app.innerHTML=`<h1>That Time Is No Longer Held</h1><p class="lead">${esc(whenTx(x))} was held for 35 minutes and the fee wasn't paid. If you were charged, contact ${esc(I.business)} before booking again.</p>${link('Pick a New Time')}`+brand();return}
+ app.innerHTML=`<h1>One Step Left: Pay the Fee</h1><p class="lead">${x?esc(whenTx(x))+' is':'Your time is'} held for a little while. It is confirmed once the ${x?money(x.fee)+' ':''}fee is paid.</p>${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}${again?'<p style="margin:14px 0 0"><button class="btn" id="payAgain">Check My Payment Again</button></p>':''}<p style="margin:14px 0 0"><button class="btn${again?' out':''}" id="payNow">Pay Now</button></p>${link('Start Over')}`+brand();
+ if(again)$('payAgain').onclick=()=>again();
  $('payNow').onclick=async e=>{e.target.disabled=true;e.target.textContent='Opening secure checkout…';try{await payGo((x&&x.id)||new URLSearchParams(location.search).get('b'))}catch(err){payScreen(x,err.message)}}}
-// Back from checkout.
-async function backFromPay(){const u=new URLSearchParams(location.search),id=u.get('b')||'';if(!/^[0-9a-f-]{36}$/i.test(id))return false;let saved=null;try{saved=JSON.parse(sessionStorage.getItem('dcb-book:'+id)||'null')}catch{}
- const sid=u.get('paid')||'';if(!sid&&!u.get('sq')){payScreen(saved&&saved.x,'Payment was not finished.');return true}
- app.innerHTML='<p class="empty">Checking your payment…</p>';
- const j=await payCall(sid?'shop-pay':'square-connect',{action:'book-confirm',booking:id,...(sid?{session:sid}:{})}).catch(()=>null);
- if(j&&j.ok){if(saved){S.kind=saved.kind;S.done={...saved.x,paid:true};draw()}else app.innerHTML=`<h1>You're Booked!</h1><p class="lead">Your payment went to ${esc(I.business)} and your time is confirmed.</p>`+brand();try{history.replaceState(null,'','book.html?shop='+encodeURIComponent(slug))}catch{}}
- else payScreen(saved&&saved.x,'We could not confirm that payment yet. If you were charged, contact '+I.business+' before paying again.');return true}
+// Back from checkout, or a reload. The booking is read from the server, because a phone often comes back in a new tab that remembers nothing.
+const ask=id=>rpc('shop_book_done',{p_booking:id});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function backFromPay(){const u=new URLSearchParams(location.search),id=u.get('b')||'';if(!/^[0-9a-f-]{36}$/i.test(id))return false;
+ const sid=u.get('paid')||'',sq=!!u.get('sq'),came=!!sid||sq;app.innerHTML=`<p class="empty">${came?'Checking your payment…':'Loading your booking…'}</p>`;
+ const sv=kept(id);let x=null,gone=false,ok=false;
+ for(let i=0;i<4&&!ok;i++){if(i)await wait(1500);
+  if(came){const j=await payCall(sid?'shop-pay':'square-connect',{action:'book-confirm',booking:id,...(sid?{session:sid}:{})}).catch(()=>null);ok=!!(j&&j.ok)}
+  try{const r=await ask(id);gone=!r;if(r)x=r;if(r&&r.booked)ok=true}catch{}
+  if(!came&&(x||gone))break}
+ // Paid, but the details didn't load that time: ask a little longer before using the copy kept on this phone.
+ for(let i=0;ok&&!(x&&x.booked)&&!gone&&i<3;i++){await wait(1200);try{x=await ask(id)||x}catch{}}
+ const d=x||sv&&sv.x;
+ if(gone&&!ok&&!came){try{history.replaceState(null,'','book.html?shop='+encodeURIComponent(slug))}catch{}return false}
+ if(ok){if(d){S.kind=d.kind||sv&&sv.kind||'';S.done={...d,paid:came||!!d.paid};delete S.done.over;if(!x)delete S.done.link;draw()}
+  else app.innerHTML=`<h1>You're Booked!</h1><p class="lead">Your payment went to ${esc(I.business)} and your time is confirmed. Your date and time are in your confirmation email.</p><p style="margin:14px 0 0"><button class="btn" onclick="location.reload()">Show My Booking</button></p>`+brand();
+  // The address keeps the booking, so a reload still shows the date, time, call link and calendar button.
+  try{history.replaceState(null,'','book.html?shop='+encodeURIComponent(slug)+'&b='+id)}catch{}return true}
+ payScreen(came&&d?{...d,over:false}:d,came?'We could not confirm that payment yet. If you were charged, contact '+I.business+' before paying again.':u.get('stopped')?'Payment was not finished.':'',came?()=>backFromPay():null);return true}
+// The phone's Back button can bring this page back frozen on "Booking…". Load it again from the booking instead.
+addEventListener('pageshow',e=>{if(e.persisted&&(S.busy||new URLSearchParams(location.search).get('b')))location.reload()});
 const proClean=()=>document.querySelectorAll('.site-head,.site-foot').forEach(e=>e.style.display='none');
 const hw0=()=>{const k=I.kinds[S.kind]||{};if(k.how==='pickup'||k.how==='call')return k.how;return k.how==='both'&&S.how===(S.kind==='c'?'call':'pickup')?S.how:'visit'};
 const brand=()=>I&&I.pro?'':`<p class="brand"><a href="https://www.dreamcakebuilder.com" target="_blank" rel="noopener">Sprinkled With Love by Dream Cake Builder</a></p>`;
@@ -149,7 +173,8 @@ async function closedPage(){let F=null;try{F=await rpc('shop_form_info2',{p_slug
  app.innerHTML=`<div class="closedbk">${logo?`<img src="${logo}" alt="">`:''}<p class="cbname">${esc(F.business)}</p><h1>Tasting Bookings Are Closed</h1><p class="lead">We aren't booking tastings online right now. You can still request a cake and ask about a tasting there.</p><a class="btn primary" href="/request?shop=${q}">Request a Cake</a><a class="btn out" href="/site?shop=${q}" onclick="if(history.length>1&&document.referrer){history.back();return false}">Go Back</a></div>`+brand()}
 (async()=>{if(!slug){app.innerHTML=lost('<b>Link Not Found</b>Please check the link your cake artist sent you.');return}
  try{I=await rpc('shop_book_info',{p_slug:slug})}catch(e){app.innerHTML=lost(esc(e.message));return}
- if(!I){await closedPage();return}
+ // Booking was switched off after they booked: their own booking still opens.
+ if(!I){const id=new URLSearchParams(location.search).get('b')||'',r=/^[0-9a-f-]{36}$/i.test(id)?await ask(id).catch(()=>null):null;if(!r){await closedPage();return}I={business:r.business,kinds:{[r.kind]:{note:r.note}},credit:'',pro:r.pro,look:r.look||{}}}
  document.title='Book With '+I.business;if(I.pro)proClean();look(I.look);if(!(await backFromPay()))draw()})();
 })();
 </script>

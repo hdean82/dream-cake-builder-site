@@ -800,7 +800,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  // Boutique's design preview (Test Client with &stock=1 only): a made-up sample bakery, so no test wording shows. A failed load shows nothing rather than test data.
  if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&!(S.site||{}).design&&['','boutique'].includes(QP.get('look')||'')){
   reqUrl+='&look=boutique&stock=1';document.documentElement.classList.add('bqsample');if(/^(order|request)$/i.test(QP.get('v')||'')){location.replace(reqUrl);return}
-  await new Promise((ok,no)=>{const x=document.createElement('script');x.src='/assets/boutique/sample.js?v=3';x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+  await new Promise((ok,no)=>{const x=document.createElement('script');x.src='/assets/boutique/sample.js?v=4';x.onload=ok;x.onerror=no;document.head.appendChild(x)});
   ({S,F,PF,RV,PO}=window.DCBBoutiqueSample(S,F,PO));GL=null;GIFTON=false;PRELEFT=null;BQS=true}
  // What the artist makes (site.make: cookies, cupcakes or treats; blank = cakes). WD turns our own built-in cake words into theirs. Never pass it an artist's own text.
  const MK={cookies:['Cookie','Cookies'],cupcakes:['Cupcake','Cupcakes'],treats:['Treat','Treats']}[(S.site||{}).make]||null;
@@ -877,7 +877,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const about=!hide('about')?String(C.about||'').trim():'',flav=!hide('flavors')&&Array.isArray(C.flavors)?C.flavors.filter(g=>g&&g.t&&Array.isArray(g.items)&&g.items.length):[];
  const faq=!hide('faq')&&Array.isArray(C.faq)?C.faq.filter(f=>f&&f.q&&f.a):[],faqG=[...new Set(faq.map(f=>f.g||''))];
  const menu=!hide('menu')&&Array.isArray(form.menu)?form.menu.filter(m=>m&&m.name).slice(0,24):[],money=v=>'$'+(+v).toFixed(2).replace(/\.00$/,'');
- const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=(p=>{const d=p.replace(/\D/g,'');return /^[\d\s().+-]+$/.test(p)&&(d.length===10||d.length===11&&d[0]==='1')?`(${d.slice(-10,-7)}) ${d.slice(-7,-4)}-${d.slice(-4)}`:p})(String(form.phone||'').trim()),showContact=!hide('contact')&&(email||phone);
+ const showForm=!hide('form')&&S.accepting,email=String(form.email||'').trim(),phone=(p=>{const d=p.replace(/\D/g,'');return /^[\d\s().+-]+$/.test(p)&&(d.length===10||d.length===11&&d[0]==='1')?`(${d.slice(-10,-7)}) ${d.slice(-7,-4)}-${d.slice(-4)}`:p})(C.atlPhone===true?String(form.phone||'').trim():''),showContact=!hide('contact')&&(email||phone);
  const mailOk=email&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(email);
  // Where they are (Dec 22, blind beta: nowhere said where pickup is): the town from Your Website and the pickup address from the order form, unless it is shared only after payment.
  const AREA=String(C.area||'').trim(),pickAt=!hide('contact')&&!form.pickupLater?String(form.pickup||'').replace(/\s*\n+\s*/g,', ').trim().slice(0,200):'',areaX=AREA&&!pickAt.toLowerCase().includes(AREA.toLowerCase());
@@ -1017,7 +1017,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
    phone:C.atlPhone===true&&!hide('contact')?phone:'',email:mailOk&&!hide('contact')?email:'',social:SOC.map(([k,l])=>[l,C.social[k]]),ann:ann?ann.t:'',brand:!(F&&F.brand===false),policies:pols.length?href({v:'info'}):'',diet:C.atlDiet===true&&C.diet&&typeof C.diet==='object'?C.diet:{},minDays:+form.minDays||0,full:[...fullDates],hero:heroImg,tagline:C.tagline,intro:C.intro,about,area:C.area,startLine:C.startLine||'',pickArea:C.pickArea||'',dlvBall:C.dlvBall||'',replyTime:C.replyTime||'',allergyNote:C.allergyNote||'',froNote:C.froNote||'',serv,flav,reviews:revs,faq:hide('faq')?[]:C.faq||[],
    gallery:await everyPic(),delivery:((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery'))});
   // Design previews show a made-up sample bakery (assets/personas.js): the Test Client with &stock=1 only, never a real baker's page.
-  const staged=async(look,D)=>{if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&await load('script','/assets/personas.js?v=10')&&window.DCBPersona)window.DCBPersona(look,D);return D};
+  const staged=async(look,D)=>{if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&await load('script','/assets/personas.js?v=11')&&window.DCBPersona)window.DCBPersona(look,D);return D};
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(plain&&(mine&&QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
@@ -1038,13 +1038,13 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Nocturne Bakehouse (Template 5), open to Pro since Dec 26: the server only sends design 'nocturne' to a Pro shop. The Test Client can also preview it by ?look=nocturne.
   const nbTry=mine&&QP.get('look')==='nocturne';
   if(plain&&(nbTry||C.design==='nocturne'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-nocturne.js?v=20')&&window.DCBNocturne){hit();
+   if(await load('script','/assets/tpl-nocturne.js?v=21')&&window.DCBNocturne){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBNocturne(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Sugarbow Bakery (Template 6), Pro: the server only sends design 'sugarbow' to a Pro shop. The Test Client can also preview it by ?look=sugarbow&sv=home|menu|pages.
   const sbTry=mine&&QP.get('look')==='sugarbow';
   if(plain&&(sbTry||C.design==='sugarbow'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-sugarbow.js?v=16')&&window.DCBSugarbow){hit();
+   if(await load('script','/assets/tpl-sugarbow.js?v=17')&&window.DCBSugarbow){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=sbTry&&QP.get('stock')==='1';
     await window.DCBSugarbow(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=sugarbow'+(stock?'&stock=1':''),stock,edition:C.sbEdition||'',preview:sbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Blush & Buttercream (Template 7), Pro: the server only sends design 'blushbuttercream' to a Pro shop. The Test Client can also preview it by ?look=blushbuttercream&bv=showcase|gallery|pages.

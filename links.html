@@ -76,7 +76,7 @@ const okImg=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v||''
  // See My Cakes opens the Website Gallery; the server sends gallery_url only while that gallery is on and has photos.
  const galUrl=/^https:\/\/[a-z0-9.-]{4,253}\/(\?v=gallery|site\?shop=[a-z0-9-]{2,60}&v=gallery)$/.test(info.gallery_url||'')?info.gallery_url:'';
  if(galUrl)btns.push(`<a class="lk-btn" href="${esc(galUrl)}">🖼️ See My Cakes</a>`);
- if(f.phone)btns.push(`<a class="lk-btn" href="tel:${esc(String(f.phone).replace(/[^\d+]/g,''))}">📞 Call or Text</a>`);
+ if(f.phone&&f.showPhone===true)btns.push(`<a class="lk-btn" href="tel:${esc(String(f.phone).replace(/[^\d+]/g,''))}">📞 Call or Text</a>`);
  if(f.email)btns.push(`<a class="lk-btn" href="mailto:${esc(f.email)}">✉️ Email Me</a>`);
  (f.bioLinks||[]).forEach(x=>{if(x&&x.t&&/^(https:\/\/|mailto:|tel:)/.test(x.u||''))btns.push(`<a class="lk-btn" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`)});
  app.innerHTML=`${logo?`<img class="lk-logo" src="${logo}" alt="">`:''}<h1 data-notc>${esc(info.business)}</h1><p class="lk-sub">Custom cakes made to order</p><p class="lk-stars" id="lkStars"></p><div class="lk-btns">${btns.join('')}</div><div id="lkRev"></div>`;

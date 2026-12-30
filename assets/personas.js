@@ -99,8 +99,8 @@
     D.reviews = p.reviews.map(function (r) { return Object.assign({ rating: 5 }, r); });
     D.faq = p.faq.map(function (f) { return { q: f[0], a: f[1] }; });
     D.logo = ''; D.phone = ''; D.email = ''; D.social = []; D.diet = {}; D.minDays = 0; D.full = []; D.brand = true; D.policies = ''; D.persona = true; D.accepting = true; D.delivery = true;
-    /* Oat & Crumb and Thyme & Tier hand cakes over Thursday to Saturday only, so the other days are closed. */
-    if (look === 'pantry' || look === 'botanical') { D.closed = []; for (var i = 0; i < 180; i++) { var d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() < 4) D.closed.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); } }
+    /* Every sample bakery hands cakes over Thursday to Saturday only, so the other days are closed. */
+    { D.closed = []; for (var i = 0; i < 180; i++) { var d = new Date(); d.setDate(d.getDate() + i); if (d.getDay() < 4) D.closed.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); } }
     D.links = [['Ordering', '#faq'], ['Allergies', '#faq'], ['Delivery', '#faq']];
     D.reqUrl += '&stock=1';
     document.title = p.name + ' · Custom Cakes';

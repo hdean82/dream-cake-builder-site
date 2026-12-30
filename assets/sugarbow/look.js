@@ -217,7 +217,7 @@
   var ann = D.ann ? '<p class="sb-ann">' + esc(D.ann) + '</p>' : '';
   var ribbon = '<div class="sb-ribbon" aria-hidden="true"></div>';
   var words = function (btn) { return '<div class="sb-hero-words">' + (D.kicker ? '<p class="sb-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1 class="sb-h1" tabindex="-1">' + esc(D.tagline) + '</h1>' + (D.intro ? '<p class="sb-p">' + esc(D.intro) + '</p>' : '') + note('start') + btn + '</div>'; };
-  var replyNote = '<p class="sb-reply">Delivery is quoted separately. ' + esc(first || shortName) + ' replies to the email you put on your request.</p>' + (window.DCBNote ? window.DCBNote(D, 'sb', 'reply') : '');
+  var replyNote = '<p class="sb-reply">' + (D.delivery ? 'Delivery is quoted separately. ' : '') + esc(first || shortName) + ' replies to the email you put on your request.</p>' + (window.DCBNote ? window.DCBNote(D, 'sb', 'reply') : '');
   var summary = '<div class="sb-summary" data-summary-card></div>';
   var formBox = '<div class="sb-formwrap" data-form></div>';
 
