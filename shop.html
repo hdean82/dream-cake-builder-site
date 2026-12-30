@@ -4750,7 +4750,7 @@ function chkList(all,sel,act,attrs,top,key,moreLbl){sel=sel||[];const main=all.f
 function alChk(d){const sel=d.allergens||[],all=allergyList(sel),top=ALLERGENS.slice(0,7),main=all.filter(a=>top.includes(a)||sel.includes(a)),more=all.filter(a=>!main.includes(a)),b=a=>`<button type="button" role="checkbox" aria-checked="${sel.includes(a)}" class="${sel.includes(a)?"on":""}" data-a="allergen" data-v="${esc(a)}"><i aria-hidden="true"></i>${esc(alLbl(a))}</button>`;
  return `<div class="alchk">${main.map(b).join("")}</div><details class="almore" data-keep="almore"><summary>More Allergies & Intolerances <span class="note">${more.length} more, or add your own</span></summary>${more.length?`<div class="alchk">${more.map(b).join("")}</div>`:""}<div class="alcustom"><input type="text" id="al-custom" placeholder="Add Your Own (e.g. Citrus)" aria-label="Add another allergy or intolerance" maxlength="40"><button type="button" class="btn sm" data-a="allergenAdd">Add</button></div></details>`}
 function taskRow(t,showOrder=true){const today=isoD(new Date()),late=!t.done&&t.due<today&&t.o.status!=="Ready";
- return `<label class="trow${t.done?" done":""}${late?" late":""}"><input type="checkbox" data-task="${esc(t.o.id)}|${esc(t.st.id)}"${t.done?" checked":""}><span class="tb"><b>${esc(t.st.name)}</b>${showOrder?`<span class="note">${esc(t.o.customer)} · #${esc(t.o.no)} · event ${esc(new Date(t.o.date+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</span><span class="tdue">${late?"Overdue · ":""}${esc(t.due===today?"Today":new Date(t.due+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}</span></label>`}
+ return `<label class="trow${t.done?" done":""}${late?" late":""}"><input type="checkbox" data-task="${esc(t.o.id)}|${esc(t.st.id)}"${t.done?" checked":""}><span class="tb"><b>${esc(t.st.name)}</b>${showOrder?`<span class="note">${esc(t.o.customer)} · #${esc(t.o.no)} · event ${esc(new Date(t.o.date+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</span><span class="tdue">${late?"Late · ":""}${esc(t.due===today?"Today":new Date(t.due+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}))}</span></label>`}
 
 // A quote saves with just a name and a date. Phone, email, event type and time are asked for when it is sent or booked.
 // What a quote needs before it can go to the customer. Dot's Ready Check reads the same list, so she never says ready when sending would stop.
@@ -4990,7 +4990,7 @@ function vToday(){infoLoad();const today=isoD(new Date()),tom=addDays(today,1),w
  $("main").innerHTML=`<div class="wrap tdn"><div class="hd"><div><h1>${hello}</h1><p class="lead">${esc(fd(today))}. ${outSay}</p></div><button type="button" class="btn primary dk" data-a="newOrder">New Quote / Order</button></div>
  <div class="tdg"><div class="fig">${kpi(wkOrders.length,"Orders This Week",'data-a="weekList"')}${kpi(m0(toCollect),late?`Due by Saturday, ${late} Overdue`:"Due by Saturday",'data-a="tdyJump" data-v="tdy-pay"',toCollect>0?"due":"")}${kpi(openQ.length,"Open Quotes",'data-a="needGo" data-r="quotes"')}${kpi(m0(monSales),`Booked for ${new Date().toLocaleDateString(undefined,{month:"long"})}`,'data-a="go" data-r="money"')}</div>
  <div class="tda">${(()=>{const t=modeCard()+starterBox()+infoCard();return t.trim()?`<div class="tdl tdf">${t}</div>`:""})()}${miniCal()}${bigCal()}
- <div class="tdl tdp">${(()=>{const od=tasks.filter(t=>t.due<today).length;return `<section class="tdpr"><div class="hd2"><h2>Order Prep Due</h2>${od&&S.settings.prepNag?`<span class="due">${od} Overdue</span>`:""}</div>${tasks.length?`<div class="tlist">${tasks.slice(0,4).map(t=>taskRow(t)).join("")}</div>${tasks.length>4?`<details class="cdmore" data-keep="todayprep"><summary>Show All Prep Steps <span class="note">${tasks.length-4} more</span></summary><div class="tlist">${tasks.slice(4).map(t=>taskRow(t)).join("")}</div></details>`:""}${od>2&&S.settings.prepNag?`<button type="button" class="btn sm" data-a="prepAll" style="margin-top:12px">Tick Off All ${od} Overdue</button>`:""}`:`<p class="nonel">Nothing due today. Nice work!</p>`}</section>`})()}
+ <div class="tdl tdp">${(()=>{const od=tasks.filter(t=>t.due<today).length;return `<section class="tdpr"><div class="hd2"><h2>Order Prep Due</h2>${od&&S.settings.prepNag?`<span class="due">${od} Late</span>`:""}</div>${tasks.length?`<div class="tlist">${tasks.slice(0,4).map(t=>taskRow(t)).join("")}</div>${tasks.length>4?`<details class="cdmore" data-keep="todayprep"><summary>Show All Prep Steps <span class="note">${tasks.length-4} more</span></summary><div class="tlist">${tasks.slice(4).map(t=>taskRow(t)).join("")}</div></details>`:""}${od>2&&S.settings.prepNag?`<button type="button" class="btn sm" data-a="prepAll" style="margin-top:12px">Tick Off All ${od} Late</button>`:""}`:`<p class="nonel">Nothing due today. Nice work!</p>`}</section>`})()}
  </div><div class="tdm">
  ${monthCard()}
  ${waitCard(today,orow,card)}
@@ -5056,8 +5056,8 @@ function tdyPhone({today,tom,handoffs,tasks,soon,dues,late,toCollect,from,quotes
  const needs=all(".needs2 .dol>li").filter(li=>!li.querySelector('[data-a="openOrder"]')&&!(hasAns&&li.querySelector('[data-r="orders"]')));
  if(needs.length||urgent.length){const s=el(`<section class="tdny">${head("Needs You")}</section>`);if(needs.length){const u=el('<ul class="dol"></ul>');u.append(...needs);s.append(u)}s.append(...urgent);put(s)}
  // Prep: three steps, the rest one tap away.
- const od=tasks.filter(t=>t.due<today).length,prow=t=>`<label class="trow${t.due<today?" late":""}"><input type="checkbox" data-task="${esc(t.o.id)}|${esc(t.st.id)}"><span class="tb"><b>${esc(t.st.name)}</b><span class="note">${esc(t.o.customer)}, ${esc(sd(t.o.date))}</span></span><span class="tdue">${t.due===today?"Today":esc(sd(t.due))}</span></label>`,pa=od>2&&S.settings.prepNag?`<button type="button" class="linkbtn tdall" data-a="prepAll">Tick Off All ${od} Overdue</button>`:"";
- const pr=el(`<section class="tdpr">${head("Prep Due",od&&S.settings.prepNag?`<span class="due">${od} Overdue</span>`:"")}${tasks.length?`<div class="tlist">${tasks.slice(0,3).map(prow).join("")}</div>`:'<p class="nonel">Nothing due today. Nice work!</p>'}</section>`);
+ const od=tasks.filter(t=>t.due<today).length,prow=t=>`<label class="trow${t.due<today?" late":""}"><input type="checkbox" data-task="${esc(t.o.id)}|${esc(t.st.id)}"><span class="tb"><b>${esc(t.st.name)}</b><span class="note">${esc(t.o.customer)}, ${esc(sd(t.o.date))}</span></span><span class="tdue">${t.due===today?"Today":esc(sd(t.due))}</span></label>`,pa=od>2&&S.settings.prepNag?`<button type="button" class="linkbtn tdall" data-a="prepAll">Tick Off All ${od} Late</button>`:"";
+ const pr=el(`<section class="tdpr">${head("Prep Due",od&&S.settings.prepNag?`<span class="due">${od} Late</span>`:"")}${tasks.length?`<div class="tlist">${tasks.slice(0,3).map(prow).join("")}</div>`:'<p class="nonel">Nothing due today. Nice work!</p>'}</section>`);
  if(tasks.length>3)pr.append(fold("todayprep","All Prep Steps",`${tasks.length-3} More`,0,el(`<div><div class="tlist">${tasks.slice(3).map(prow).join("")}</div>${pa}</div>`)));else if(pa)pr.append(el(pa));put(pr);
  // The four numbers in one row, short names on screen, full names for screen readers.
  const fig=q(".fig");all("button",fig).forEach((b,i)=>{const s=b.querySelector("small");b.setAttribute("aria-label",s.textContent+", "+b.querySelector("b").textContent);s.textContent=["This Week","Due by Sat","Quotes","Booked "+new Date().toLocaleDateString(undefined,{month:"short"})][i]});
@@ -6033,7 +6033,7 @@ function vPrepBake(){const today=isoD(new Date()),list=bakeOrders(),open=list.fi
  // Each order folds to three lines, so a busy week stays short. The soonest one starts open.
  if(!PB_OPEN)PB_OPEN=new Set(open.slice(0,1).map(o=>o.id));
  const card=o=>{const done=steps.filter(st=>o.tasks&&o.tasks[st.id]).length,items=o.items.filter(toMake),al=Array.isArray(o.allergens)?o.allergens:[];
-  const dueOf=st=>taskDue(o,addDays(o.date,-(+st.days||0))),when=d=>d===today?"Today":d<today?"Overdue":day(d),next=steps.find(st=>!(o.tasks&&o.tasks[st.id]));
+  const dueOf=st=>taskDue(o,addDays(o.date,-(+st.days||0))),when=d=>d===today?"Today":d<today?"Late":day(d),next=steps.find(st=>!(o.tasks&&o.tasks[st.id]));
   const time=o.time?kT(o.time):"";
   const note=[o.prodNotes,o.notes&&tidyNotes(o.notes)].filter(Boolean).join("\n").replace(/^Event: [^\n]*$/gm,"").trim();
   return `<details class="card white pbcard" data-pbo="${esc(o.id)}"${PB_OPEN.has(o.id)?" open":""}><summary><span class="pbtop"><b>${esc(day(o.date))}${time?" · "+esc(time):""}</b><span class="note">${steps.length?`${done} of ${steps.length}`:""}</span></span>
@@ -8616,7 +8616,7 @@ function vPrefs(){
    ""
   +tog("calm",IC.steps,"Fewer Sprinkles","Turn off the sprinkles under the header for an even calmer look.",!!s.calm)
   +row("cfields",IC.steps,"Custom Fields on Orders",(Array.isArray(s.customFields)&&s.customFields.length)?s.customFields.length+" Fields":"None Yet",cfSettings(),"Your own extra questions on every order")
-  +tog("prepNag",IC.steps,"Overdue Prep Counter","Show an overdue count and Tick Off All on Today.",!!s.prepNag)
+  +tog("prepNag",IC.steps,"Late Prep Counter","Show a late count and Tick Off All on Today.",!!s.prepNag)
   +tog("lowCard",IC.steps,"Running Low Card","Show supplies that are running low on Today.",!!s.lowCard)
   +tog("countdown",IC.steps,"Prep Countdown","Show your prep steps on each order and on your Today page.",s.countdown!==false)
   +tog("dsCheck",IC.steps,"Delivery & Structure Check","A safety list on each order: supports, delivery packing, heat, flowers and allergens.",s.dsCheck!==false)
@@ -9778,7 +9778,7 @@ document.addEventListener("click",e=>{
   case"runDay":RUNDAY=b.dataset.v;runOpen();break;
   case"prepAll":{const day=isoD(new Date()),L=allTasks().filter(t=>!t.done&&t.due<day).map(t=>[t.o.id,t.st.id]);if(!L.length)break;
    const put=v=>{L.forEach(([oid,sid])=>{const o=S.orders.find(x=>x.id===oid);if(!o)return;o.tasks=o.tasks||{};if(v)o.tasks[sid]=true;else delete o.tasks[sid];if(draft&&draft.id===oid)draft.tasks=clone(o.tasks)});save();render()};
-   put(true);toastUndo(`${L.length} overdue step${L.length===1?"":"s"} ticked off`,()=>{put(false);return"Steps are back on your list"});break}
+   put(true);toastUndo(`${L.length} late step${L.length===1?"":"s"} ticked off`,()=>{put(false);return"Steps are back on your list"});break}
   case"missOpen":openMissed(S.orders.find(x=>x.id===b.dataset.id),b.dataset.from);break;
   case"msSave":{const o=S.orders.find(x=>x.id===b.dataset.id),d=($("msDate")||{}).value||"",tm=($("msTime")||{}).value||"";if(!o)break;if(!d||d<todayISO()){toast("Pick today or a later date");break}if(!tm){toast("Pick the new time");$("msTime").focus();break}
    snap();const pick=$("msPick")&&$("msPick").checked,was=`${fdShort(o.date)}${o.time?" at "+t12(o.time):""}`;o.date=d;o.time=tm;if(pick)o.handoff="Collected";logEv(o,`${pick?"Changed to pickup. ":""}Moved from ${was} to ${fdShort(d)} at ${t12(tm)}`);
