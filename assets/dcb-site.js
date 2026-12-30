@@ -625,7 +625,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
     ['Grow', [['shop.html#website', 'Your Website'], ['shop.html#portfolio', 'Portfolio & Reviews'], ['community.html', 'Community']]],
     ['Business', [['shop.html#money', 'Bakery Books']]],
     ['Menu & Recipes', [['shop.html#items', 'Menu & Flavors'], ['shop.html#recipes', 'Recipe Box']]],
-    ['Settings', [['shop.html#preferences', 'Business Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
+    ['Settings', [['shop.html#preferences', 'Settings'], ['shop.html#branding', 'Branding'], ['account.html', 'Account Settings']]],
     ['Help', [['shop.html#help', 'Help'], ['index.html', 'Home'], ['contact.html', 'Contact']]],
   ];
   const artist = () => document.documentElement.classList.contains('team') || /(?:^|; )dcb_beta_ui=/.test(document.cookie);

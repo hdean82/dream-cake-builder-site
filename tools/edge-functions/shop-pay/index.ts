@@ -162,7 +162,7 @@ async function notifyPaid(businessId: string, token: string, what: string, amoun
     const subject = `${who} paid ${usd(amount)} (${label})${no ? " on" + no : ""}${tip ? ` + ${usd(tip)} tip` : ""}`;
     const site = "https://www.dreamcakebuilder.com";
     const html = dcbMail({ pre: subject, title: "You Got Paid", body: dcbLead(`<b>${esc(who)}</b> paid <b>${usd(amount)}</b> by card${forWhat}${no ? ` on ${esc(no.trim())}` : ""}${tip ? `, plus a <b>${usd(tip)}</b> tip` : ""}.`) +
-      dcbP("It goes to your Stripe account, and it's added to the order the next time you open Orders.", "mut", "margin-bottom:22px"), button: ["Open Orders", site + "/shop.html#orders"], help: false, foot: "Turn these emails off in Orders, under Business Settings, Notifications." });
+      dcbP("It goes to your Stripe account, and it's added to the order the next time you open Orders.", "mut", "margin-bottom:22px"), button: ["Open Orders", site + "/shop.html#orders"], help: false, foot: "Turn these emails off in Baker Workspace: Settings, then Alerts to You, then Emails to Me." });
     const text = `${who} paid ${usd(amount)} by card${forWhat}${no ? " on" + no : ""}${tip ? `, plus a ${usd(tip)} tip` : ""}.\n\nOpen Orders: ${site}/shop.html#orders`;
     await fetch("https://api.resend.com/emails", { method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": `paid/${ref}` },

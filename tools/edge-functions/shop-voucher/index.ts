@@ -116,7 +116,7 @@ async function record(s: any, biz: any, live: boolean) {
     const to = EMAIL.test(st.email || "") ? st.email : EMAIL.test(biz.email || "") ? biz.email : "";
     if (to && st.alerts !== false) {
       const html = dcbMail({ pre: `${row.buyer_name || "A customer"} bought a ${amt} gift voucher.`, title: "A Gift Voucher Was Bought", body: dcbLead(`<b>${esc(row.buyer_name || "A customer")}</b> bought a <b>${amt}</b> voucher (${esc(row.code)})${who ? ` for <b>${esc(who)}</b>` : ""}.`) +
-        dcbP("It's paid to your Stripe account and will show in Orders under Money &gt; Gift Vouchers the next time you open it.", "mut"), help: false, foot: "Turn these emails off in Orders, under Business Settings, Notifications." });
+        dcbP("It's paid to your Stripe account and will show in Baker Workspace under Gift Vouchers the next time you open it.", "mut"), help: false, foot: "Turn these emails off in Baker Workspace: Settings, then Alerts to You, then Emails to Me." });
       await sendMail(to, `${row.buyer_name || "A customer"} bought a ${amt} gift voucher`, html, `${row.buyer_name || "A customer"} bought a ${amt} gift voucher (${row.code}).`, "", "Dream Cake Builder <hello@dreamcakebuilder.com>", `voucher-alert/${s.id}`);
     }
     if (emailed) await admin.from("shop_voucher_sales").update({ emailed_at: new Date().toISOString() }).eq("id", row.id);

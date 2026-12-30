@@ -79,7 +79,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=21" defer></script>
 <script src="assets/dcb-mydata.js?v=3" defer></script>
-<script src="assets/dcb-site.js?v=m211" defer></script>
+<script src="assets/dcb-site.js?v=m212" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -123,7 +123,7 @@ async function signedIn(s,st){
  const more=document.createElement('div');more.id='accMore';more.innerHTML=`
  <div class="card" id="billingPanel" hidden></div>
  <div class="card"><h2>Your Records</h2><p class="sub">Customers, orders, payments, expenses, menu, recipes, supplies, signed contracts and photos. Yours to take any time, even after you cancel.</p><div class="rowbtn" style="flex-wrap:wrap;gap:8px"><a class="btn" href="/my-data">View My Records</a><button class="btn primary" type="button" data-mydata>Download Everything</button></div></div>
- <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Orders under Business Settings.</p>
+ <div class="card"><h2>Your Details</h2><p class="sub">Your own name and phone. Your business name, logo and pickup address are in Baker Workspace, under Settings, then Business.</p>
   <form id="pfDetails" novalidate><div class="g2 gname"><div class="field"><label for="d-first">First Name</label><input type="text" id="d-first" autocomplete="given-name" maxlength="60" value="${esc(nFirst)}"></div><div class="field"><label for="d-last">Last Name</label><input type="text" id="d-last" autocomplete="family-name" maxlength="60" value="${esc(nLast)}"></div><div class="field"><label for="d-phone">Phone</label><input type="tel" id="d-phone" autocomplete="tel" maxlength="40" value="${esc(md.phone_number||'')}"></div></div>
   <div class="rowbtn"><button class="btn primary" type="submit">Save Details</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card"><h2>Email</h2><p class="sub">You sign in with <b style="overflow-wrap:anywhere">${esc(email).replace('@','@<wbr>')}</b>. ${u.new_email?`Waiting for you to confirm <b>${esc(u.new_email)}</b>. Check that inbox.`:'To change it, we email a link to the new address and the change happens when you click it.'}</p>
@@ -133,7 +133,7 @@ async function signedIn(s,st){
   <form id="pfPass" novalidate><div class="g2"><div class="field"><label for="p-new">New Password</label><input type="password" id="p-new" autocomplete="new-password" minlength="8"></div><div class="field"><label for="p-new2">Type It Again</label><input type="password" id="p-new2" autocomplete="new-password" minlength="8"></div></div>
   <div class="rowbtn"><button class="btn" type="submit">Change Password</button></div><p class="msg" data-msg hidden></p></form></div>
  <div class="card" id="aiPacks" hidden></div>${mfaCard(st)}${idleCard()}<details class="card" id="delCard"><summary style="cursor:pointer;font-weight:600">Delete My Account</summary>
-  <p class="sub" style="margin-top:10px">This permanently deletes your login, orders, customers, designs, photos and website. Your customers' quote and invoice links stop working. It can't be undone. First save anything you want to keep: a backup in Business Settings under Your Data, and your books from Bakery Books, then Reports.</p>
+  <p class="sub" style="margin-top:10px">This permanently deletes your login, orders, customers, designs, photos and website. Your customers' quote and invoice links stop working. It can't be undone. First save anything you want to keep: a backup in Settings, then Advanced, under Your Records, and your books from Bakery Books, then Reports.</p>
   <p class="sub">If you pay for a plan, cancel it first under Manage Billing above.</p>
   <form id="pfDelete" novalidate><div class="field"><label for="del-email">Type Your Email to Confirm</label><input type="email" id="del-email" autocomplete="off" placeholder="${esc(email)}"></div>
   <div class="rowbtn"><button class="btn" type="submit" style="color:#b3261e;border-color:#e3b4b0">Delete Everything</button></div><p class="msg" data-msg hidden></p></form></details>`;

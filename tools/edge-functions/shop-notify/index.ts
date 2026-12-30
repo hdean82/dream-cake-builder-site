@@ -36,7 +36,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 });
 
 // Alerts to artists use Dream Cake Builder's own email look.
-const ALERT_FOOT = "Turn these emails off in Orders, under Business Settings, Notifications.";
+const ALERT_FOOT = "Turn these emails off in Baker Workspace: Settings, then Alerts to You, then Emails to Me.";
 function shell(title: string, inner: string, button?: [string, string], foot = ALERT_FOOT) {
   return dcbMail({ pre: title, title, body: (inner.startsWith("<h2") ? dcbGap(12) : "") + inner, button, help: false,
     foot });
@@ -205,7 +205,7 @@ function customerHtml(text: string, biz: string, accent: string, logo: boolean, 
 }
 // Emails that carry the order as a PDF (quote or invoice) unless the artist turned it off on the template.
 const PDF_TPL = ["quote", "invoice", "autoinv", "receipt", "paythanks", "payrem", "remind", "remindDel"];
-// The artist's own policies, in the same order as Business Settings (POLICIES in shop.html).
+// The artist's own policies, in the same order as Settings (POLICIES in shop.html).
 const POLICIES: [string, string][] = [["payPolicy", "Payment Policy"], ["cancelPolicy", "Cancellation Policy"], ["changePolicy", "Design Changes Policy"], ["respPolicy", "Client Responsibility Policy"], ["pickupPolicy", "Pickup & Delivery Policy"], ["allergyPolicy", "Allergy Policy"]];
 // The cake's name, the same as itemTitle in shop.html: 8" Round Cake, 3-Tier Round Cake.
 const SIZE_RX=/^\s*\d+(\.\d+)?\s*([x×]\s*\d+(\.\d+)?\s*)?(["”″]|in\b|inch)|^\s*(quarter|half|full)\s+sheet\b/i,SHAPE_RX=/^(round|square|heart|hexagon|sheet|rectangle|oval|petal|number|letter)\b/i;
