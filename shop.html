@@ -1821,12 +1821,12 @@ function iconize(root){(root||document).querySelectorAll("button,a,summary,.chip
 const quotePaid=o=>{const q=o.kind==="Quote";if(q){o.kind="Order";if(["Inquiry","Quote sent","Quote"].includes(o.status)||!o.status)o.status="Confirmed";o.issued=o.issued||todayISO();logEv(o,"Payment recorded, so the quote became an order")}lockTax(o);return q};
 let LAST_R="";
 function ordReopen(){const was=LAST_R;LAST_R=route;if(route!=="new-order"||was==="new-order"||!draft||!draft.id)return;const so=S.orders.find(x=>x.id===draft.id);if(!so||JSON.stringify(so)===JSON.stringify(draft))return;draft=clone(so);OD_BASE=null}
-function render(){try{if(WSP.el)wspTick()}catch(e){}printDone();schedFixAll();ordReopen();if(LINK_OPEN)linkOpenTry();if(route==="reqform")rfKeep();document.documentElement.classList.toggle("calm",!!(S&&S.settings&&S.settings.calm));nav();siteCurrent();renderView();orderLock();fab();if(route!=="counter"){const m=$("sfMini");if(m)m.remove()}if(route==="emails"||route==="branding")setTimeout(ebDraw,0);foldInit();cloudChip();side();appbar();saveBar();tabHints();odMark();sgnMark()}
+function render(){TYPED=false;try{if(WSP.el)wspTick()}catch(e){}printDone();schedFixAll();ordReopen();if(LINK_OPEN)linkOpenTry();if(route==="reqform")rfKeep();document.documentElement.classList.toggle("calm",!!(S&&S.settings&&S.settings.calm));nav();siteCurrent();renderView();orderLock();fab();if(route!=="counter"){const m=$("sfMini");if(m)m.remove()}if(route==="emails"||route==="branding")setTimeout(ebDraw,0);foldInit();cloudChip();side();appbar();saveBar();tabHints();odMark();sgnMark()}
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("#main .lead");if(l&&!e.target.closest("a,button"))l.classList.toggle("open")});
 function tabHints(){return;document.querySelectorAll("#main .tabseg").forEach(t=>{let w=t.parentElement;if(!w.classList.contains("tabwrap")){w=document.createElement("div");w.className="tabwrap";t.parentNode.insertBefore(w,t);w.appendChild(t);const cur=t.querySelector(".on");if(cur&&cur.offsetLeft+cur.offsetWidth>t.clientWidth)t.scrollLeft=cur.offsetLeft-16;t.addEventListener("scroll",()=>w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4),{passive:true})}w.classList.toggle("more",t.scrollLeft+t.clientWidth<t.scrollWidth-4)})}
 window.addEventListener("resize",()=>{try{tabHints()}catch(e){}});
 // Signed in with nothing on this device yet (a new phone, or an order book too big to keep here): say it is loading instead of flashing an empty shop.
-let BOOT_WAIT=false;
+let BOOT_WAIT=false,TYPED=false;
 const BOOT_WAIT_JOB=()=>(CLOUD.state==="connecting"||CLOUD.state==="error"&&!CLOUD.linked)&&!S.orders.length;
 function renderView(){if(JOBWIN&&!BOOT_WAIT_JOB()){const o=S.orders.find(x=>x.id===JOBWIN);document.documentElement.classList.add("jobwin");document.title=o?`Job Sheet · ${o.customer||""}`:"Job Sheet";
   $("main").innerHTML=o?`<div class="jobbar noprint"><b>Job Sheet</b><span class="note">Ticks save to the order</span><button class="btn sm" data-a="jobWinPrint">Print</button><button class="btn sm" data-a="jobWinClose">Close</button></div><div class="jobpage">${jobHtml(o)}</div>`:`<div class="wrap"><div class="card"><h3>Order Not Found</h3><p class="hint">This order may have been removed.</p><button class="btn" data-a="jobWinClose">Close</button></div></div>`;return}BOOT_WAIT=(CLOUD.state==="connecting"||CLOUD.state==="error"&&!CLOUD.linked)&&!S.orders.length&&!S.customers.length&&!["new-order","help"].includes(route);if(BOOT_WAIT&&CLOUD.state==="error"){$("main").innerHTML=`<div class="wrap"><div class="card"><h3>We Can't Reach Your Account</h3><p class="hint">Your orders are safe in your account, but there is no copy of them on this device. They show up as soon as you have signal.</p><button class="btn primary sm" data-a="cloudRetry">Try Again</button></div></div>`;return}if(BOOT_WAIT){$("main").innerHTML=`<div class="wrap"><div class="card"><h3>Loading Your Orders…</h3><p class="hint" style="margin:0">Getting your orders and customers from your account.</p></div></div>`;return}
@@ -5323,6 +5323,10 @@ function mgNorm(data){const keep=S;try{S=clone(data);mgFill();stepFix();return m
 let baseT=0;function baseKeep(now){clearTimeout(baseT);const go=()=>{try{if(!BASE)return;const me=readMeta();if(!me.dirty){localStorage.removeItem(BASE_KEY);return}localStorage.setItem(BASE_KEY,JSON.stringify({rev:me.rev==null?null:me.rev,d:mgDiff(BASE,mgClean(S))}))}catch{try{localStorage.removeItem(BASE_KEY)}catch{}}};if(now)go();else baseT=setTimeout(go,700)}
 function baseInit(){const me=readMeta();BASE=null;try{if(!me.dirty){if(me.rev!=null||(!S.orders.length&&!S.customers.length))BASE=mgClean(S);return}const b=JSON.parse(localStorage.getItem(BASE_KEY)||"null");if(b&&b.d&&b.rev===(me.rev==null?null:me.rev))BASE=mgUndo(mgClean(S),b.d)}catch{BASE=null}}
 window.addEventListener("pagehide",()=>{if(baseT)baseKeep(true)});
+// Something was typed or picked on this page since it was last drawn (render clears it).
+for(const t of["input","change"])document.addEventListener(t,e=>{const m=$("main");if(m&&e.target&&m.contains(e.target))TYPED=true},true);
+/* A redraw that only freshens words after signing in. If she has started typing or has a box open, only the menu is redrawn, so nothing she typed is lost; the page itself catches up the next time it is drawn. */
+function softRender(){if(TYPED||cloudTyping()){nav();side()}else render()}
 const cloudTyping=()=>{const a=document.activeElement;return DIRTY||$("modal").classList.contains("on")||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
 // An order open on this screen keeps what was typed and picks up what changed elsewhere.
 function draftAfter(old){const h=STUDIO_IN;if(h&&route==="new-order"&&draft&&draft.studio&&draft.studio.at===h.at&&Date.now()-STUDIO_AT<20000){draftFresh();return}
@@ -5390,7 +5394,7 @@ async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();i
    CLOUD.uid=uid}
   CLOUD.rev=cloudRev;CLOUD.linked=true;const went=()=>{if(CLOUD.dirty){CLOUD.lastTry=0;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,200)}};CLOUD.dirty=!!meta.dirty;
   if(!hasCloud){if(!S.settings.mode&&!S.customers.length&&!S.orders.some(o=>!o.sample)){S.settings.mode="home"; /* brand-new accounts start as Home Baker, with the plain Business invoice */S.settings.doc=Object.assign({pdfLayout:"biz"},S.settings.doc)}
-   CLOUD.state="on";await cloudPush();render();toast("Your orders are now saved to your account");}
+   CLOUD.state="on";await cloudPush();softRender();toast("Your orders are now saved to your account");}
   // This device says it is up to date but holds no orders while the account has some: the account is right.
   else if(!(S.orders||[]).length&&(snap.data.orders||[]).length>=5){mergeCloud(snap.data);CLOUD.dirty=false;CLOUD.state="on";writeMeta({rev:cloudRev,dirty:false});baseKeep(true);draftAfter({});render()}
   else if(meta.rev===cloudRev){BASE=mgNorm(snap.data);CLOUD.state="on";if(meta.dirty)went();}
@@ -5400,7 +5404,7 @@ async function cloudConnect(){const se=window.DCBAuth&&await DCBAuth.session();i
   else{CLOUD.latest=snap;CLOUD.state="conflict";chooseCopy(snap)}
   setTimeout(planLoad,0);
  }catch(e){if(typeof e.code!=="string"&&!e.status&&!CLOUD.linked){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(()=>{if(CLOUD.state==="error")cloudConnect()},20e3)}CLOUD.state=e.code==="42501"||/artist access/i.test(e.message)?"noaccess":e.code==="signin"?"off":"error"}
- if(CLOUD.state==="on"&&CLOUD.bizName&&(!S.settings.biz||S.settings.biz==="My cake shop")&&CLOUD.bizName!=="My cake shop"){S.settings.biz=CLOUD.bizName;persist();try{render()}catch{}}
+ if(CLOUD.state==="on"&&CLOUD.bizName&&(!S.settings.biz||S.settings.biz==="My cake shop")&&CLOUD.bizName!=="My cake shop"){S.settings.biz=CLOUD.bizName;persist();try{softRender()}catch{}}
  if(CLOUD.linked)NEW_SIG="";{const w=WS_WAIT&&route==="website";WS_WAIT=false;if(BOOT_WAIT||w)try{render()}catch{}}
  cloudChip();if(CLOUD.state==="on"){try{side()}catch{}setTimeout(()=>syncApprovals(true),500)}}
 function chooseCopy(snap){const d=snap.data||{},when=snap.updated_at?new Date(snap.updated_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"earlier";
