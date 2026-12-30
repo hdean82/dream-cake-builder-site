@@ -65,6 +65,12 @@ async function refresh(stripe: Stripe, live: boolean, businessId: string, accoun
   return { ...row, requirements: (acct.requirements?.currently_due || []).length, disabled_reason: acct.requirements?.disabled_reason || null };
 }
 
+// A rental deposit is taken only on an open quote or order: not declined, not past its deadline. Signing is checked by mustBeSigned.
+function rentShut(q: any, d: any) {
+  if (q.status === "declined") return `This ${d.kind === "quote" ? "quote" : "order"} was declined, so the rental deposit can't be paid. Please message your cake artist.`;
+  if (d.kind === "quote" && q.expires_at && new Date(q.expires_at).getTime() < Date.now() && (q.status !== "approved" || !+d.holdOff)) return "This quote has expired, so the rental deposit can't be paid. Please message your cake artist to reopen it.";
+  return "";
+}
 // What is still owed on a link, counting card payments made since the artist last shared it (tips not included).
 async function linkState(token: string) {
   const l = await admin.from("shop_quote_links").select("token,business_id,order_ref,doc,status,updated_at,expires_at,messages").eq("token", token).maybeSingle();
@@ -83,7 +89,7 @@ async function linkState(token: string) {
   const isQuote = d.kind === "quote";
   const ok = !!(acct && acct.enabled && acct.charges_enabled);
   const part = ok && (acct.deposits || !isQuote) && !dep ? nextPart(d, since, bal) : null;
-  return { q, d, acct, since, rent: ok ? Math.max(0, cents(d.rentDue) - rentPaid) : 0, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, part, waiting: addonWait(q, d), ok, isQuote };
+  return { q, d, acct, since, rent: ok && !rentShut(q, d) ? Math.max(0, cents(d.rentDue) - rentPaid) : 0, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, part, waiting: addonWait(q, d), ok, isQuote };
 }
 // Add-ons asked for and not yet answered: the total is about to change, so no checkout opens.
 function addonWait(q: any, d: any) {
@@ -255,6 +261,7 @@ Deno.serve(async (req) => {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
       const what = p.what === "deposit" ? "deposit" : p.what === "installment" ? "installment" : p.what === "rental" ? "rental" : "balance";
       const s = await linkState(p.token);
+      const no = what === "rental" ? rentShut(s.q, s.d) : ""; if (no) throw new PayError(no, 409);
       await mustBeSigned(p.token);
       if (s.waiting) throw new PayError("Waiting for your updated total before you pay. Your cake artist will send it.", 409);
       const amount = what === "deposit" ? s.dep : what === "installment" ? s.part?.amt || 0 : what === "rental" ? s.rent : s.bal;
@@ -278,7 +285,7 @@ Deno.serve(async (req) => {
         mode: "payment",
         line_items,
         success_url: `${site}/quote.html?t=${p.token}&paid={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${site}/quote.html?t=${p.token}`,
+        cancel_url: `${site}/quote.html?t=${p.token}&stopped=${what}`,
         metadata: meta, payment_intent_data: { metadata: meta, description: label + (tip > 0 ? " + tip" : "") },
         expires_at: (bucket + 1) * 600 + 3600, // 60-70 min out, fixed per window
       }, { stripeAccount: s.acct.account_id, idempotencyKey: `dcb-pay-${p.token}-${what}-${amount}-${tip}-${s.since}-${bucket}` });

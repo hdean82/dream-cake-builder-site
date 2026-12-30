@@ -934,7 +934,7 @@
   {
    "id": "address-private",
    "q": "Can I Hide My Pickup Address Until They Pay?",
-   "a": "Yes. In Business Settings, turn on Only Show It Once the Invoice Is Paid for your pickup address. Until an order is paid in full, quotes, invoices and emails say the address is shared once the invoice is paid.",
+   "a": "Yes, and it is already on for you. In Business Settings, Only Show It Once the Invoice Is Paid keeps your pickup address private. Until an order is paid in full, your order form, quotes, invoices, contracts and emails say it is shared once the invoice is paid in full. A deposit does not show it. Turn it off if you have a shop people can walk into.",
    "go": {
     "label": "Open Business Settings",
     "href": "/shop#preferences"

@@ -67,15 +67,15 @@ async function send(to: string, subject: string, html: string, text: string, key
 const money = (n: number) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); // $1,362.50, the same as Orders
 const cents = (n: number) => Math.round(+((+n || 0) * 100).toFixed(6)) / 100; // whole cents, the same as the Orders app
 function withTax(o: any, taxes: any[]) {
-  let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
+  let ss = 0, tt = 0; // subtotal and tax are each whole cents before they are added (totals in shop.html), so an email never differs by a cent
   for (const it of o.items || []) {
     const sub = (+it.price || 0) * (+it.qty || 1);
     const rate = it.taxRate != null ? +it.taxRate || 0 : +(taxes.find((x) => x.id === it.tax)?.rate || 0); // booked orders keep their own rate
-    total += sub + sub * rate / 100;
+    ss += sub; tt += sub * rate / 100;
   }
   const paid = (o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0);
-  total = cents(total);
-  return { total, paid: cents(paid), bal: cents(total - paid) };
+  const sub = cents(ss), tax = cents(tt), fee = o.handoff === "Delivered" ? cents(+o.fee || 0) : 0, total = cents(sub + tax + fee);
+  return { sub, tax, fee, total, paid: cents(paid), bal: cents(total - paid) };
 }
 
 const customSched = (o: any) => o && o.plan === "c" && Array.isArray(o.sched) && o.sched.length > 0;
@@ -100,7 +100,7 @@ function schedRows(o: any, total: number, paid = 0) {
     let amt = amts[i] == null ? (++rn === restN ? cents(rest - each * (restN - 1)) : each) : cents(amts[i] as number);
     amt = cents(Math.min(amt, Math.max(0, room))); room = cents(room - amt);
     const got = cents(Math.max(0, Math.min(amt, cash))); cash = cents(cash - got);
-    return { id: String(x.id || i), amt, due: String(x.due || ""), remind: x.remind !== false, left: cents(amt - got) };
+    return { id: String(x.id || i), label: String(x.label || x.type || (L.length === 1 ? "Payment" : i === 0 ? "Deposit" : i === L.length - 1 ? "Final Payment" : "Payment " + (i + 1))), got, amt, due: String(x.due || ""), remind: x.remind !== false, left: cents(amt - got) };
   });
 }
 
@@ -120,13 +120,21 @@ function firstName(o: any, d: any) {
   const f = String(c?.first || "").trim();
   return f && full.toLowerCase().startsWith(f.toLowerCase()) ? f : full.split(/\s+/)[0];
 }
+// Pickup address privacy, the same rule as pickupShown in shop.html: private unless the baker turned it off, and shown only when paid in full.
+const PK_HID = "Address shared once your invoice is paid in full", PK_LATER = "The address is shared once your invoice is paid in full";
+// The filled-in contract comes from the customer's link, which may be older than the last payment: hide the address, or put it in once it is paid.
+function pkWords(text: string, o: any, st: any, shown: string) {
+  const own = [o.handoff === "Collected" && o.pickupAlt ? String(o.pickupAddr || "").trim() : "", String(st.address || "").trim()].filter((a) => a.length > 5);
+  if (shown === PK_HID) return own.reduce((s, a) => s.split(a).join(PK_LATER), text);
+  return shown ? text.split(PK_LATER).join(shown) : text;
+}
 function vars(o: any, d: any, link: string) {
   const st = d.settings || {}, t = withTax(o, d.taxes || []);
   const dep = depOf(o, st, t.total);
   const issued = o.issued || new Date().toISOString().slice(0, 10);
   const paidUp = t.total > 0 && t.bal <= 0.005;
   const addr = (o.handoff === "Collected" && o.pickupAlt && String(o.pickupAddr || "").trim()) || st.address || "";
-  const pickup = !addr ? "" : (!st.pickupPaidOnly || paidUp || t.paid > 0.005 ? String(addr) : "Address shared once your invoice is paid");
+  const pickup = !addr ? "" : (st.pickupPaidOnly === false || paidUp ? String(addr) : PK_HID);
   return {
     CUSTOMER_FIRST_NAME: firstName(o, d) || "there", CUSTOMER_NAME: o.customer || "",
     ORDER_NUMBER: String(o.no || ""), EVENT_DATE: longDate(o.date), PICKUP_TIME: t12(o.time), ORDER_TOTAL: money(t.total),
@@ -217,12 +225,31 @@ function cakeTitle(it: any) {
 // How one choice reads: "Frosting: Vanilla Buttercream", but just "Fondant" (fondant isn't frosting). The same rule as optSays in shop.html; "Coverings" is the list's old name.
 const optSays = (g: string, v: unknown, lab: string, by = ": ") => /^(coverings?|frostings? ?(&|and) ?fondant)$/i.test(String(g || "").trim()) ? (/fondant/i.test(String(v)) ? String(v) : "Frosting" + by + v) : lab + by + v;
 const noteLines = (x: unknown) => String(x || "").split(/\. (?=(?:Flavor|Filling|Shape|Studio size): )/).filter(Boolean).map((l) => /^(Flavor|Filling|Shape|Studio size): /.test(l) ? l : `Note: ${l}`);
+// The payment schedule and rentals, the same lines as docExtras in shop.html (keep the two the same).
+const TC_SMALL = new Set("a an the and but for nor or so yet at by in of on to up".split(" "));
+function tcase(s: string) { const w = String(s).split(" "); let last = w.length - 1; while (last > 0 && !/[A-Za-z]/.test(w[last])) last--; return w.map((x, i) => { const m = x.match(/^([^A-Za-z]*)([a-z])(.*)$/); if (!m) return x; const bare = x.replace(/[^A-Za-z]/g, "").toLowerCase(); if (i && i < last && TC_SMALL.has(bare) && !/[:]$/.test(w[i - 1])) return x; return m[1] + m[2].toUpperCase() + m[3].replace(/-([a-z])/g, (_: string, c: string) => "-" + c.toUpperCase()); }).join(" "); }
+function docExtras(o: any, st: any, t: any, dep: number, isQ: boolean) {
+  const out: { t: string; b: string }[] = [], day = (d: string) => new Date(d + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  if (o.status === "Cancelled") return out;
+  if (t.total > 0 && !(t.bal <= 0.004 && !isQ)) {
+    if (customSched(o)) {
+      const full = t.bal <= 0.004, R = schedRows(o, t.total, t.paid).map((x) => full ? { ...x, got: x.amt, left: 0 } : x);
+      // Paid a little more than a line asked for: that line shows what was really paid and the next one what is left.
+      if (!full) { const j = R.findIndex((x) => !(x.left < 0.005)); if (j > 0 && R[j].got > 0.004) { const g = R[j].got; R[j - 1].amt = cents(R[j - 1].amt + g); R[j].amt = cents(R[j].amt - g); R[j].got = 0; } }
+      out.push({ t: "Payment Schedule", b: R.map((x, i) => `${tcase(x.label)}: ${money(x.amt)}, ${x.left < 0.005 && x.amt > 0 ? "paid" : i === 0 && isQ ? "to book your date" : x.due ? "by " + day(x.due) : "before the event"}`).join("\n") });
+    } else if (dep > 0.004 && dep < t.total - 0.005 && o.date && t.bal > 0.004) {
+      const from = o.issued || new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }), fd = st.finalDays != null && st.finalDays !== "" ? +st.finalDays : 7, by = addDaysIso(o.date, -fd);
+      out.push({ t: "Balance Due By", b: day(by < from ? from : by) });
+    }
+  }
+  const L: any[] = Array.isArray(o.rentals) ? o.rentals : [], rd = (d: string) => new Date(d + "T12:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  if (L.length) out.push({ t: "Rental Items to Return", b: L.map((r) => [r.t, r.back ? "returned" : r.due ? "by " + rd(r.due) : "", !r.back && +r.dep > 0 ? money(+r.dep) + " refundable deposit" + (r.paid ? " (paid)" : "") : ""].filter(Boolean).join(", ")).join("\n") +
+    (L.some((r) => !r.back && +r.dep > 0) ? "\nThe rental deposit is separate from the total and is refundable. You get it back when the rental is returned." : "") });
+  return out;
+}
 function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   const st = d.settings || {}, dc = st.doc || {}, taxes = d.taxes || [], t = withTax(o, taxes);
-  const rate = (id: string) => +(taxes.find((x: any) => x.id === id)?.rate || 0);
-  const line = (it: any) => (+it.price || 0) * (+it.qty || 1);
-  const sub = (o.items || []).reduce((a: number, it: any) => a + line(it), 0);
-  const tax = (o.items || []).reduce((a: number, it: any) => a + line(it) * (it.taxRate != null ? +it.taxRate || 0 : rate(it.tax)) / 100, 0);
+    const sub = t.sub, tax = t.tax;
   const isQ = tplId === "quote" || tplId === "nudge" || (o.kind === "Quote" && !["invoice", "autoinv", "receipt", "paythanks"].includes(tplId));
   const dep = depOf(o, st, t.total);
   // An invoice before the event asks for what is left of the deposit, the same as the email around it.
@@ -283,12 +310,12 @@ function orderDoc(o: any, d: any, tplId: string, v: Record<string, string>) {
   return {
     title: isQ ? (dc.quoteTitle || "Quote") : (dc.invoiceTitle || "Invoice"), no: String(o.no || ""), issued: o.issued || new Date().toISOString().slice(0, 10),
     date: o.date || "", time: o.time ? t12(o.time) : "", customer: o.customer || "", email: o.email || "", phone: o.phone || "", handoff: o.handoff || "",
-    address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: o.handoff === "Delivered" ? (+o.fee || 0) : 0,
+    address: o.handoff === "Delivered" || o.handoff === "Shipped" ? String(o.address || "") : (v.PICKUP_ADDRESS || ""), items, sub, tax, fee: t.fee,
     total: t.total, paid: t.paid, balance: Math.max(0, t.bal), deposit: isQ ? (o.payFull ? 0 : dep) : depNow, depDue: !isQ && depNow > 0, approved: tplId === "autoinv" || o.approval?.status === "approved", depPaid: t.paid > 0.004 && dep > 0.004 && left <= 0.004 && t.bal > 0.004, // autoinv goes out right after a yes, before the saved order says so
     biz: st.biz || "", contact: [st.phone, st.email].filter(Boolean).join(" \u00b7 "),
     payNote: plain(dc.payNote || ""), venmo: String(st.venmo || ""), cashapp: String(st.cashtag || ""), footer: plain(st.footer || ""), layout: dc.pdfLayout || "drip", billTo: String(o.billTo || ""), po: String(o.po || ""), ink: dc.pdfInk === true, valid: isQ && +o.expiryDays > 0 ? quoteEnd(o, o.issued || new Date().toISOString().slice(0, 10)) : "",
     notes: [Array.isArray(o.allergens) && o.allergens.length ? (allergySure(o) ? "ALLERGY & INTOLERANCE ALERT: " : "ALLERGY NOTE: ") + o.allergens.join(", ") : "", cfText(o, st), o.notes && !(o.notesOffInv && !isQ) ? String(o.notes) : "", ai.length ? "AI Design created using customer inspiration and theme." : "", (o.images || []).length > ai.length && !o.studio ? "INSPIRED BY, NOT COPIED: Your cake is handmade, so it will be styled after your photos but won't be an exact twin. Colors, piping and tiny details can differ a little." : ""].filter(Boolean).join("\n\n"),
-    terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
+    extras: docExtras(o, st, t, dep, isQ), terms: [...POLICIES.filter(([k]) => st[k] && (k === "cancelPolicy" ? st.showCancel !== false : (st.showPol || {})[k] !== false)).map(([k, l]) => ({ t: l, b: plain(st[k]) })), ...(dc.showTerms && st.terms ? [{ t: "Terms & Conditions", b: plain(st.terms) }] : [])],
     photos: (o.images || []).map((x: unknown) => String(x)).filter((x: string) => /^data:image\/jpeg;base64,/.test(x) && x.length < 200000).slice(0, 4).map((x: string) => x.split(",")[1]), ai: ai.length > 0,
   };
 }
@@ -378,8 +405,9 @@ async function autoSend(businessId: string, d: any, ref: string, tplId: string, 
       if (order.contract?.h && !["Completed", "Cancelled"].includes(order.status)) {
         const link = (await admin.from("shop_quote_links").select("doc").eq("business_id", businessId).eq("order_ref", String(order.id)).neq("status", "revoked").order("created_at", { ascending: false }).limit(1).maybeSingle()).data as any;
         const c = link?.doc?.contract;
-        raw.terms = [{ t: "Full Terms & Conditions: " + String(c?.n || order.contract.n || "Contract"), b: c?.h ? plain(c.h) : "Your baker will send you the full contract to read and sign." }, ...raw.terms.filter((x: any) => x.t !== "Terms & Conditions")];
+        raw.terms = [{ t: "Full Terms & Conditions: " + String(c?.n || order.contract.n || "Contract"), b: c?.h ? pkWords(plain(c.h), order, st, v.PICKUP_ADDRESS) : "Your baker will send you the full contract to read and sign." }, ...raw.terms.filter((x: any) => x.t !== "Terms & Conditions")];
       }
+      raw.terms = [...raw.extras, ...raw.terms]; // the schedule and rentals first, the same order as the preview
       const doc = cleanDoc(raw);
       if (doc) doc.layout = await exportLayoutForShop(admin, businessId, st.doc?.pdfLayout); // the plan decides the style
       if (doc) extra.push({ filename: `${doc.title}${doc.no ? " #" + doc.no : ""}.pdf`, content: await docPdf(doc, accent !== "#c12c7e" ? accent : brand?.btn || accent, lm ? { type: lm[1] === "png" ? "png" : "jpg", b64: lm[2] } : null), content_type: "application/pdf" });

@@ -61,12 +61,20 @@ async function artist(req: Request) {
   if (!b.data) throw new PayError("Set up your shop in Orders first.", 409);
   return { user, biz: b.data };
 }
+// A rental deposit is taken only on an open quote or order: not declined, not past its deadline. Signing is checked by mustBeSigned.
+function rentShut(q: any, d: any) {
+  if (q.status === "declined") return `This ${d.kind === "quote" ? "quote" : "order"} was declined, so the rental deposit can't be paid. Please message your cake artist.`;
+  if (d.kind === "quote" && q.expires_at && new Date(q.expires_at).getTime() < Date.now() && (q.status !== "approved" || !+d.holdOff)) return "This quote has expired, so the rental deposit can't be paid. Please message your cake artist to reopen it.";
+  return "";
+}
 async function linkState(token: string) {
-  const l = await admin.from("shop_quote_links").select("token,business_id,order_ref,doc,status,updated_at").eq("token", token).maybeSingle();
+  const l = await admin.from("shop_quote_links").select("token,business_id,order_ref,doc,status,updated_at,expires_at").eq("token", token).maybeSingle();
   const q: any = l.data;
   if (!q || q.status === "revoked") throw new PayError("This link isn't available.", 404);
   const d = q.doc || {};
   if (d.cancelled) throw new PayError("This order was cancelled.", 409);
+  // The same deadline rule as shop-pay: an accepted quote past its deadline takes no payment until the artist reopens it.
+  if (d.kind === "quote" && q.status === "approved" && !d.holdOff && q.expires_at && new Date(q.expires_at).getTime() < Date.now()) throw new PayError("The deadline to pay for this date has passed. Please message your cake artist to reopen it.", 409);
   const acct = await row(q.business_id);
   const paid = await admin.from("shop_online_payments").select("amount_cents,what").eq("token", token).gt("created_at", q.updated_at);
   // A rental deposit is held money, not money toward the cake: it never lowers the balance.
@@ -75,7 +83,7 @@ async function linkState(token: string) {
   const bal = Math.max(0, cents(d.bal) - since), dep = Math.min(bal, Math.max(0, cents(d.dep) - since));
   const isQuote = d.kind === "quote";
   const ok = !!(acct && acct.enabled && acct.location_id && acct.livemode === LIVE);
-  return { q, d, acct, since, rent: ok ? Math.max(0, cents(d.rentDue) - rentPaid) : 0, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, ok, isQuote };
+  return { q, d, acct, since, rent: ok && !rentShut(q, d) ? Math.max(0, cents(d.rentDue) - rentPaid) : 0, dep: ok && (acct.deposits || !isQuote) ? dep : 0, bal: ok ? bal : 0, ok, isQuote };
 }
 // Online payment opens after the customer signs (owner, Dec 16): quotes are approved by signing, and so is any contract.
 // If the check itself fails, no checkout is opened.
@@ -186,6 +194,7 @@ Deno.serve(async (req) => {
       if (!UUID.test(p.token || "")) throw new PayError("This link isn't available.", 404);
       const what = p.what === "deposit" ? "deposit" : p.what === "rental" ? "rental" : "balance";
       const s = await linkState(p.token);
+      const no = what === "rental" ? rentShut(s.q, s.d) : ""; if (no) throw new PayError(no, 409);
       await mustBeSigned(p.token);
       const amount = what === "deposit" ? s.dep : what === "rental" ? s.rent : s.bal;
       if (!s.ok || amount < MIN) throw new PayError("There's nothing to pay online on this link right now.", 409);

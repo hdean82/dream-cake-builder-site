@@ -21,7 +21,7 @@ async function shopLL(slug: string): Promise<string> {
     if (a && row.id && /^[0-9a-f-]{36}$/.test(String(row.id))) {
       const sr = await fetch(SB_URL + "/rest/v1/shop_snapshots?select=ppo:data->settings->>pickupPaidOnly,pl:data->public->form->>pickupLater&business_id=eq." + row.id, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
       const sn = sr.ok ? ((await sr.json())[0] || {}) : { ppo: "true" };
-      if (sn.ppo === "true" || sn.pl === "true") a = "";
+      if (sn.ppo !== "false" || sn.pl === "true") a = "";
     }
     if (a.length > 4) {
       const g = await fetch("https://api.geoapify.com/v1/geocode/search?format=json&limit=1&filter=countrycode:us&text=" + encodeURIComponent(a) + "&apiKey=" + encodeURIComponent(KEY));

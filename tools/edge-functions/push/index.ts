@@ -174,14 +174,15 @@ async function onEvent(ev: string, id: string) {
 }
 
 // ---------- morning heads-up ----------
+const wc = (n: number) => Math.round(+((+n || 0) * 100).toFixed(6)) / 100; // whole cents: subtotal and tax are each rounded before they are added, the same as the Orders app
 function withTax(o: any, taxes: any[]) {
-  let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
+  let ss = 0, tt = 0;
   for (const it of o.items || []) {
     const sub = (+it.price || 0) * (+it.qty || 1);
     const rate = it.taxRate != null ? +it.taxRate || 0 : +(taxes.find((x) => x.id === it.tax)?.rate || 0); // booked orders keep their own rate
-    total += sub + sub * rate / 100;
+    ss += sub; tt += sub * rate / 100;
   }
-  const paid = (o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0);
+  const total = wc(wc(ss) + wc(tt) + (o.handoff === "Delivered" ? wc(+o.fee || 0) : 0)), paid = wc((o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0));
   return { total, paid, bal: Math.round((total - paid) * 100) / 100 };
 }
 async function reminders() {

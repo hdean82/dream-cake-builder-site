@@ -14,9 +14,9 @@ export function localNow(tz: string, at = new Date()) {
 export const OPEN = 9, CLOSE = 20, MORNING = 10; // texts go out 9 AM to 8 PM, reminders from 10 AM
 // Same sums as withTax and schedRows in shop-notify (totals and schedCustom in shop.html).
 export function owes(o: any, taxes: any[]) {
-  let total = o.handoff === "Delivered" ? (+o.fee || 0) : 0;
-  for (const it of o.items || []) { const sub = (+it.price || 0) * (+it.qty || 1), rate = it.taxRate != null ? +it.taxRate || 0 : +((taxes || []).find((x) => x.id === it.tax)?.rate || 0); total += sub + sub * rate / 100; }
-  const paid = cents((o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0)); total = cents(total);
+  let ss = 0, tt = 0; // subtotal and tax are each whole cents before they are added, the same as the Orders app
+  for (const it of o.items || []) { const sub = (+it.price || 0) * (+it.qty || 1), rate = it.taxRate != null ? +it.taxRate || 0 : +((taxes || []).find((x) => x.id === it.tax)?.rate || 0); ss += sub; tt += sub * rate / 100; }
+  const paid = cents((o.payments || []).reduce((a: number, p: any) => a + (+p.amount || 0), 0)); const total = cents(cents(ss) + cents(tt) + (o.handoff === "Delivered" ? cents(+o.fee || 0) : 0));
   return { total, paid, bal: cents(total - paid) };
 }
 function rows(o: any, total: number, paid: number) {
