@@ -644,7 +644,7 @@ header .dcb-bell{margin-left:6px}.head-in .dcb-bell{margin-left:8px}@media(max-w
   const build = () => {
     // On our own pages every signed-in account gets the clean app bar, team device or not (Dec 25). Customer pages keep the old rule.
     if (!signedIn() || (!artist() && !document.querySelector('header.site-head[data-mkt]'))) return;
-    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=14'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
+    if (vio && !window.DCBAppMenu && !asked) { asked = waiting = true; const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=15'; s.onload = s.onerror = () => { waiting = false; build(); }; document.head.appendChild(s); }
     if (vio && window.DCBAppMenu) document.querySelectorAll('.menu-panel').forEach(appMenu);
     document.querySelectorAll('.menu-panel, .dcb-menu-panel').forEach(p => {
       if (p.dataset.app === '1' || waiting) return;
@@ -895,5 +895,5 @@ ${H} details.menu>summary.dcb-new::after{content:"";position:absolute;top:-4px;r
 (() => {
   if (window.DCBAppMenu || document.querySelector('script[src*="dcb-appnav.js"]')) return;
   if (!document.querySelector('header.site-head[data-mkt], .bar>header') && !/^\/(beta-admin|history|phone|queue|social|requests)(\.html)?$/.test(location.pathname)) return;
-  const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=14'; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '/assets/dcb-appnav.js?v=15'; document.head.appendChild(s);
 })();

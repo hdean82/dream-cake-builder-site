@@ -56,7 +56,7 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Basic is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Basic is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Paying yearly saves about $30 on Basic and $78 on Pro. Your first 14 days are free, with no card needed, and you can use everything during the trial. See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",
@@ -625,10 +625,10 @@
   },
   {
    "id": "production",
-   "q": "What Is the Production Tab?",
-   "a": "Production (Kitchen > Print > Week View) shows one week at a time, with a row for each confirmed order: the cake, the time, pickup or delivery, prep steps you can tick off, payment and notes. Choose which columns show under More Options.",
+   "q": "What Is Production Week?",
+   "a": "Production Week (Kitchen > Print & Tools > Production Week) shows every order for one week on one page, with a row for each confirmed order: the cake, the time, pickup or delivery, prep steps you can tick off, payment and notes. Choose which columns show under More Options. The Kitchen Checklist is where you tick off each cake on screen, and the Bake Sheet is the paper copy.",
    "go": {
-    "label": "Open Production",
+    "label": "Open Production Week",
     "href": "/shop#production"
    },
    "cat": "kitchen"
@@ -636,7 +636,7 @@
   {
    "id": "kitchen",
    "q": "Where Is the Kitchen?",
-   "a": "Tap Kitchen in the menu, or scroll to Kitchen near the bottom of Today. Shop is your shopping list, Bake is a checklist for each cake, Recipes lets you follow one and check it off, and Print has job sheets, the Bake Sheet, the week view and delivery day.",
+   "a": "Tap Kitchen in the menu, or scroll to Kitchen near the bottom of Today. Checklist is where you tick off each cake on screen, Shopping is your shopping list, and Print & Tools has job sheets, the Bake Sheet (the paper copy), Production Week (every order this week in one list) and Delivery Day. Prep Steps are the to-do list on each cake, like Bake Layers. Not sure which one you need? Tap Which Page Do I Need? at the top. Your recipes are in Recipe Box.",
    "cat": "kitchen",
    "go": {
     "label": "Open the Kitchen",
@@ -646,7 +646,7 @@
   {
    "id": "bake-sheet",
    "q": "What Is the Bake Sheet?",
-   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print, then Bake Sheet. To tick things off on screen, tap Kitchen, then Prep & Bake: each cake has its own tick and a checklist of your steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Settings, then Orders, then Prep Countdown.",
+   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print & Tools, then Bake Sheet. To tick things off on screen, tap Kitchen: the Kitchen Checklist has a tick for each cake and its Prep Steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Settings, then Orders, then Prep Countdown.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
@@ -656,19 +656,19 @@
   {
    "id": "make-recipe",
    "q": "Can I Check Off a Recipe as I Make It?",
-   "a": "Yes. In Recipe Box, open a recipe, add its ingredients and type the steps under Method, one per line. Tap Make It to tick off each ingredient and step, and pick how many batches. In Prep & Bake, each cake also has buttons for its recipes. Ticks stay on that device until you tap Start Over.",
+   "a": "Yes. In Recipe Box, open a recipe, add its ingredients and type the steps under Method, one per line. Tap Make It to tick off each ingredient and step, and pick how many batches. In the Kitchen Checklist, each cake also has buttons for its recipes. Ticks stay on that device until you tap Start Over.",
    "cat": "kitchen"
   },
   {
    "id": "artist-toolbox",
    "q": "What Is the Artist Toolbox?",
-   "a": "It is the private side folder on an order: notes, photos, files and links your customer never sees (except a Canva picture you choose to show). Shortcuts at the top open this cake's Job Sheet, Shopping, Prep & Bake and the Kitchen, with buttons for this cake's recipes.",
+   "a": "It is the private side folder on an order: notes, photos, files and links your customer never sees (except a Canva picture you choose to show). Shortcuts at the top open this cake's Job Sheet, Shopping and the Kitchen Checklist, with buttons for this cake's recipes.",
    "cat": "kitchen"
   },
   {
    "id": "stock",
    "q": "How Do I Add or Check My Stock?",
-   "a": "Open the menu, tap Kitchen, then Recipe Box, and pick the Ingredients tab. Each ingredient is one row with its On Hand box (how much is on your shelf, in the same unit as its price). Tap an ingredient to open its window, the one place for everything about it: Name, Price & Stores, Stock (On Hand and Low At), Allergens & Label (the Store-Bought Mix switch and label wording) and Nutrition Facts. The Show box above the list picks Running Low or Missing Nutrition Info. The same ingredient added twice (like Eggs and Eggs, Large) shows a Same Ingredient Twice? box: tap Merge and pick the one to keep (recipes switch to it, and its blanks fill in from the other), or Keep Both. Anything at or under Low At gets a Low tag, the line under the tabs shows how many are running low, your bell shows Running Low, and Today lists them in a Running Low card (open More near the bottom of Today). Your shopping list checks this first, so you only buy what's missing: a row you have some of says so (1 lb in Stock), and things you already have enough of sit folded under Already in Stock. Stock keeps itself up to date: Shopping Complete adds only what you checked off (whole packs; unchecked items stay on the list as Left From Last Trip), Undo takes it back off, and a cake marked Ready or Picked Up uses up what its recipes need. Used some for a test bake or a spill? Tap the small − button beside its On Hand box, type how much you used, tap Subtract, then Save. You can turn the automatic updates off in Recipe Box, Settings, Keep Track of My Stock; the list then counts only the On Hand amounts you type.",
+   "a": "Open the menu, tap More Tools, then Recipe Box, and pick the Ingredients tab. Each ingredient is one row with its On Hand box (how much is on your shelf, in the same unit as its price). Tap an ingredient to open its window, the one place for everything about it: Name, Price & Stores, Stock (On Hand and Low At), Allergens & Label (the Store-Bought Mix switch and label wording) and Nutrition Facts. The Show box above the list picks Running Low or Missing Nutrition Info. The same ingredient added twice (like Eggs and Eggs, Large) shows a Same Ingredient Twice? box: tap Merge and pick the one to keep (recipes switch to it, and its blanks fill in from the other), or Keep Both. Anything at or under Low At gets a Low tag, the line under the tabs shows how many are running low, your bell shows Running Low, and Today lists them in a Running Low card (open More near the bottom of Today). Your shopping list checks this first, so you only buy what's missing: a row you have some of says so (1 lb in Stock), and things you already have enough of sit folded under Already in Stock. Stock keeps itself up to date: Shopping Complete adds only what you checked off (whole packs; unchecked items stay on the list as Left From Last Trip), Undo takes it back off, and a cake marked Ready or Picked Up uses up what its recipes need. Used some for a test bake or a spill? Tap the small − button beside its On Hand box, type how much you used, tap Subtract, then Save. You can turn the automatic updates off in Recipe Box, Settings, Keep Track of My Stock; the list then counts only the On Hand amounts you type.",
    "go": {
     "label": "Open Ingredients",
     "href": "/shop#stock"
@@ -700,7 +700,7 @@
   {
    "id": "shopping-list",
    "q": "How Do I Make a Shopping List?",
-   "a": "Open the menu, tap Kitchen, then Shopping. It opens on its own screen: tap each item as you put it in the cart, then tap Shopping Complete and go on to Prep & Bake, a checklist of your prep steps for each cake with a Cake Is Ready button. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. A recipe named for a menu item, like Cake Pops, counts the same way for that item (Makes says how many one batch makes). Cake mix and pudding show how many of each cake flavor, and By Recipe lists each flavor and filling on its own, on screen and printed. A filling is added by itself when a recipe in a Fillings category is named for it, such as Raspberry Filling, with the amount for one 8\" cake; other sizes are scaled from that. Frosting: in your frosting recipe (in a Frostings category, with the amount for one 8\" cake) turn on Add to Every Cake and it counts for every booked cake with a size (tiers and sheets), sized like fillings. Or pick a frosting recipe on the order item under Recipes Used; that one wins for that cake. If no frosting is counted, Shopping says Frosting Isn't on This List, with a Count button for your frosting recipe. Quotes and cakes marked Ready are left off. To shop online, pick your store under Shop Online At (Kroger to start, or Walmart, Target, Instacart or Amazon Fresh): every item gets a button that opens that store already searching for it, so you can add it to your cart there. Need something that is not in a recipe, like candles or cake boards? Type it in Add Something Else (or paste a whole list, one per line) and it lands in the right section. Ticked ones come off at Shopping Complete.",
+   "a": "Open the menu, tap Kitchen, then Shopping. It opens on its own screen: tap each item as you put it in the cart, then tap Shopping Complete and go on to the Kitchen Checklist, with your prep steps for each cake with a Cake Is Ready button. It adds up the ingredients for booked orders in the next 7 days (the Bake Sheet can show 3, 7 or 14). Recipes named by size, like 8\" Cake or Half Sheet Cake, are used by themselves for each tier or cake that size, so there is nothing to link. A recipe named for a menu item, like Cake Pops, counts the same way for that item (Makes says how many one batch makes). Cake mix and pudding show how many of each cake flavor, and By Recipe lists each flavor and filling on its own, on screen and printed. A filling is added by itself when a recipe in a Fillings category is named for it, such as Raspberry Filling, with the amount for one 8\" cake; other sizes are scaled from that. Frosting: in your frosting recipe (in a Frostings category, with the amount for one 8\" cake) turn on Add to Every Cake and it counts for every booked cake with a size (tiers and sheets), sized like fillings. Or pick a frosting recipe on the order item under Recipes Used; that one wins for that cake. If no frosting is counted, Shopping says Frosting Isn't on This List, with a Count button for your frosting recipe. Quotes and cakes marked Ready are left off. To shop online, pick your store under Shop Online At (Kroger to start, or Walmart, Target, Instacart or Amazon Fresh): every item gets a button that opens that store already searching for it, so you can add it to your cart there. Need something that is not in a recipe, like candles or cake boards? Type it in Add Something Else (or paste a whole list, one per line) and it lands in the right section. Ticked ones come off at Shopping Complete.",
    "go": {
     "label": "Open the Kitchen",
     "href": "/shop#kitchen"
@@ -721,7 +721,7 @@
   {
    "id": "weekly-bake-list",
    "q": "How Do I Get My Weekly Bake List?",
-   "a": "Open the menu, tap Kitchen, then Print, then Bake Sheet. It shows the booked orders for the next 7 days, day by day, and you can print it. Quotes are not on it until they are booked.",
+   "a": "Open the menu, tap Kitchen, then Print & Tools, then Bake Sheet. It shows the booked orders for the next 7 days, day by day, and you can print it. Quotes are not on it until they are booked.",
    "go": {
     "label": "Open the Kitchen",
     "href": "/shop#kitchen"
@@ -822,7 +822,7 @@
   {
    "id": "branded-labels",
    "q": "Can I Print Branded Labels and Box Seals With My Logo?",
-   "a": "Yes, with the Pro plan. Open Kitchen, Print, Branded Labels (or the Branded Label tab in any food label). Pick Matches My Website, which uses your website's look, colors and fonts, or one of 10 hand-painted designs like Watercolor Bloom, Gold Foil Badge, Vintage Stamp or Holiday Wreath. Each starts with its painted look; under Colors you can switch to a drawn version in other color sets, and picking your own main color uses the drawn version too. Change the main color, your name, a little line and small print, and show or hide your logo, website, Instagram and phone. Under Arrange, drag any line or your logo on the preview (or use the arrows), and change its font, size and color; Reset puts it back. Round and long labels keep their own layout. Add a Logo puts a logo on your labels only, and Remove White Background clears a white box around it. Save up to 10 designs. Labels print on real label sheets: Avery 5163, 5164, 5168, round 5294, 5293, 5295, 5160 stickers, or plain paper with cut lines. Use Start At Label for a part-used sheet, Sample Page to check the fit, and Line It Up to move the print in 1/32 inch steps. In the print window choose Actual Size or 100%, not Fit to Page. Food labels print on the same sheets, and can share a sheet with branded labels.",
+   "a": "Yes, with the Pro plan. Open Kitchen, Print & Tools, Branded Labels (or the Branded Label tab in any food label). Pick Matches My Website, which uses your website's look, colors and fonts, or one of 10 hand-painted designs like Watercolor Bloom, Gold Foil Badge, Vintage Stamp or Holiday Wreath. Each starts with its painted look; under Colors you can switch to a drawn version in other color sets, and picking your own main color uses the drawn version too. Change the main color, your name, a little line and small print, and show or hide your logo, website, Instagram and phone. Under Arrange, drag any line or your logo on the preview (or use the arrows), and change its font, size and color; Reset puts it back. Round and long labels keep their own layout. Add a Logo puts a logo on your labels only, and Remove White Background clears a white box around it. Save up to 10 designs. Labels print on real label sheets: Avery 5163, 5164, 5168, round 5294, 5293, 5295, 5160 stickers, or plain paper with cut lines. Use Start At Label for a part-used sheet, Sample Page to check the fit, and Line It Up to move the print in 1/32 inch steps. In the print window choose Actual Size or 100%, not Fit to Page. Food labels print on the same sheets, and can share a sheet with branded labels.",
    "kw": [
     "branded label",
     "box seal",
@@ -842,7 +842,7 @@
   {
    "id": "food-labels",
    "q": "Can I Print Food Labels With Allergens?",
-   "a": "Yes. In Recipe Box > Ingredients, tap an ingredient and open Allergens & Label to mark which allergens it has, its Name On Labels and its Sub-Ingredients. They print on your food labels with Print Food Label. To add the order to a label, pick it under Made For: a small line in your brand color reads like Made for Alam · Thursday, Dec 24 · Order #2063. To label a whole order, open it and tap Food Labels in its Artist Toolbox: one label lists every item on the order with its own ingredients, and one Contains line covers them all. If it is too long for your label size, tap the bigger size it suggests. For a separate label, open Or a Label for Just One Item at the bottom. To add a Nutrition Facts panel, turn on Add Nutrition Facts in the label window and type the servings. It is worked out from the nutrition saved on each ingredient (scanning its barcode fills it in, or copy it from the package in Recipe Box > Ingredients: tap the ingredient, then Nutrition Facts). The panel stays off until every ingredient has nutrition. It is an estimate, so check your local rules before selling with it. Always check a printed label yourself before it goes on a box. Food labels come with the Pro plan and the free trial.",
+   "a": "Yes. In Recipe Box > Ingredients, tap an ingredient and open Allergens & Label to mark which allergens it has, its Name On Labels and its Sub-Ingredients. They print on your food labels with Print Food Label. To add the order to a label, pick it under Made For: a small line in your brand color reads like Made for Alam · Thursday, Dec 24 · Order #2063. To label a whole order, open it and tap Food Labels in its Artist Toolbox: one label lists every item on the order with its own ingredients, and one Contains line covers them all. If it is too long for your label size, tap the bigger size it suggests. For a separate label, open Or a Label for Just One Item at the bottom. On the Pro plan you can also add your logo and a Nutrition Facts panel: turn on Add Nutrition Facts in the label window and type the servings. It is worked out from the nutrition saved on each ingredient (scanning its barcode fills it in, or copy it from the package in Recipe Box > Ingredients: tap the ingredient, then Nutrition Facts). The panel stays off until every ingredient has nutrition. It is an estimate, so check your local rules before selling with it. Always check a printed label yourself before it goes on a box. Simple food labels come with both plans. Your logo, Nutrition Facts and branded labels come with Pro and the free trial.",
    "go": {
     "label": "Open Recipe Box",
     "href": "/shop#recipes"
@@ -1860,7 +1860,7 @@
   {
    "id": "cost",
    "q": "What Does Dream Cake Builder Cost?",
-   "a": "Basic is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 15 photo builds and 200 Studio questions on Basic, and 20, 30 and 300 on Pro (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
+   "a": "Basic is $14.99 a month ($149.90 a year) and Pro is $39 a month ($390 a year). Paying yearly saves about $30 on Basic and $78 on Pro. Your first 14 days are free, with no card needed, and you can use everything during the trial. Piper's monthly allowance is 12 toppers, 15 photo builds and 200 Studio questions on Basic, and 20, 30 and 300 on Pro (the trial has 3, 5 and 50 in all). See the Pricing page for what each plan includes. For billing questions, please send us a message on the Contact page.",
    "cat": "start",
    "go": {
     "label": "See the Plans",

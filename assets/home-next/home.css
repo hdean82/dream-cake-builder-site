@@ -130,3 +130,26 @@ html body .pph,html body .pph-greet{left:auto;right:18px}html body .pph-back{jus
 @media(max-width:760px){.how>h2{margin-bottom:22px}.wipe{margin:0 0 44px}.wb{aspect-ratio:4/3}.wb span{top:12px;padding:8px 10px}.w1{left:12px}.w2{right:12px}}
 /* Shorter desktop screens: the phone starts beside the headline, so the price and button are not cut at the bottom. */
 @media(min-width:901px) and (max-height:980px){.hero .ph{align-self:start}}
+
+/* PASS 8C (Dec 30): where she is from sits above the headline. */
+html body .say .from{font:600 16.5px/1.4 var(--r)!important;color:#5f3fa6!important;margin:0 0 12px;max-width:none}
+/* Also in Every Plan folds on phones; on computers it is the plain list it always was. */
+html body .menu .also details{border:0}html body .menu .also summary{display:block;padding:0}html body .menu .also summary::after{content:none}@media(min-width:761px){html body .menu .also summary{cursor:default;pointer-events:none}}
+@media(max-width:760px){html body .menu .also summary{display:grid;grid-template-columns:1fr 30px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}html body .menu .also summary::after{content:"+";grid-row:1;grid-column:2}html body .menu .also details[open]>summary::after{content:"\2013"}html body .menu .also summary .h{margin:0;font-size:24px}html body .menu .also ul{padding-top:12px}}
+/* PASS 8C: a shorter front page on phones, about a third less to scroll. The words all stay; second pictures of the same thing step aside. */
+@media(max-width:760px){
+ html body .hero>.app,html body .steps .scr,html body .does .shoe,html body .move .pan{display:none!important}
+ html body :is(.how,.sec,.made,.does,.move,.crew,.story,.cost,.ask){padding-bottom:44px!important}
+ html body .how{padding-top:44px!important}
+ html body .steps [role=tablist]{margin-bottom:0}html body .steps [role=tab]{padding-top:14px;padding-bottom:14px;cursor:default}html body .steps [role=tab] i,html body .steps [aria-selected=true] i{top:12px}
+ html body .steps [role=tab]{color:var(--ink)}html body .steps [role=tab] span{display:block;color:var(--mut)}
+ html body .hero .ph img{height:210px}
+ html body .made{gap:22px}html body .made img{height:180px;object-position:50% 48%}html body .made dl{margin-top:20px}html body .made dl div{padding:10px 0}
+ html body .does{gap:14px}html body .menu summary{padding:13px 0}html body .menu>.soon{padding:13px 0}
+ html body .crew ul{grid-template-columns:1fr;row-gap:0}html body .crew li{display:grid;grid-template-columns:62px 1fr;column-gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+ html body .crew li span{grid-row:1/3;height:84px;margin:0;border:0;justify-content:center}html body .crew li .pal{--k:.2;margin:0}html body .crew li b{align-self:end;font-size:22px}html body .crew li p{align-self:start;margin:0;max-width:none}
+ html body .story{gap:20px}html body .story figure img{aspect-ratio:4/3;object-fit:cover;object-position:50% 30%}html body .story blockquote{font-size:23px}
+ html body .plans>div,html body .plans>div+div{padding:18px 0}
+ html body .ask summary{padding:13px 0}html body .end>div:first-child{padding-bottom:34px}html body .end form{padding-bottom:34px}
+ html body .also{margin:0}html body .also details{border-top:0}
+}

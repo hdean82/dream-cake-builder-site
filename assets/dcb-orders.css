@@ -863,3 +863,18 @@ html#ov#ov body:not(#_) #nav .navbtn.on{background:#f2effa!important;color:#6d4b
  #ov#ov .pstep.done>span{opacity:.8}#ov#ov .pstep.done>span span{opacity:1}
  #ov#ov :is(#main,#side,#dialog) ::placeholder{color:#645d70!important;opacity:1}
 }
+/* PASS 8C (Dec 30): Reports in headings, plain money notes, and which kitchen page is which */
+#ov#ov #main .mstats.rep3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ov .repgrp{border-bottom:1px solid var(--line)}#ov .mstats.rep3+.repgrp{border-top:1px solid var(--line)}
+#ov .repgrp>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 2px;cursor:pointer;list-style:none}#ov .repgrp>summary::-webkit-details-marker{display:none}
+#ov .repgrp>summary>b{font:500 21px/1.25 var(--dsp);color:var(--ink)}#ov .repgrp>summary>em{margin-left:auto;font-style:normal;font-size:16px;color:var(--muted);text-align:right}
+#ov .repgrp>summary::after{content:"";flex:none;width:8px;height:8px;border:solid var(--rose);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 6px 0 0}#ov .repgrp[open]>summary::after{transform:rotate(45deg);margin-top:-5px}
+#ov .repin{padding:2px 0 16px}#ov .repin>.card:last-child{margin-bottom:0!important}
+#ov :is(.rephow,.knames){margin:10px 0}#ov :is(.rephow,.knames)>summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--rose-ink);font-weight:600;font-size:16px;list-style:none;gap:8px}#ov :is(.rephow,.knames)>summary::-webkit-details-marker{display:none}#ov :is(.rephow,.knames)>summary::after{content:"+";font-size:20px;line-height:1}#ov :is(.rephow,.knames)[open]>summary::after{content:"\2013"}
+#ov .rephow p{margin:0 0 6px}#ov .knames .rowi.on .t{color:var(--rose)}
+#ov#ov #main .pl .kv>span:first-child :is(.note,span){white-space:normal!important}#ov#ov #main .pl .kv{gap:14px}
+#ov .bkvnote{margin:8px 0 14px!important;font-size:15px}#ov .acwhat{margin:0 0 12px;font-size:16px}#ov .schw{display:block;margin:4px 0 0;font-size:15px;font-weight:400}
+@media(max-width:480px){#ov#ov #main .mstats.rep3{grid-template-columns:1fr 1fr}#ov#ov #main .mstats.rep3>.mstat:first-child{grid-column:1/-1}}
+@media print{#ov .knames{display:none}}
+/* Piper's hello waits while the phone menu is open */
+@media(max-width:900px){#ov body.navopen .pph-greet{display:none!important}}
