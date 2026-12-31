@@ -9319,6 +9319,25 @@ html.nx.nx.nxls body .tour.tour:not(.hello) .tourbox .btn{padding:0 8px;min-widt
 /* sketching sideways: its buttons stay clear of the camera notch */
 html.nx.nxls.sk.nx.nx.nx body main{left:env(safe-area-inset-left,0px)!important;right:env(safe-area-inset-right,0px)!important;bottom:env(safe-area-inset-bottom,0px)!important}
 @media(max-width:700px){html.nx.nx.nxls #nx #nxPanel .bt{font-size:16px!important;padding:0 8px;gap:7px;letter-spacing:-.01em}}
+/* ==========================================================================
+   PASS 9C (owner, Dec 31): the cake's name beside Undo and Redo, room on the sideways cards
+   ========================================================================== */
+/* upright phones: the top bar lines up with the card and the tabs below it, and Piper and Share are a little slimmer (still 44 tall), so the name keeps its room when Undo and Redo come */
+@media(min-width:380px){
+html.nx.nxph:not(.nxls) #nx #nxTop{left:12px;right:12px;padding:0 4px 0 2px}
+html.nx.nxph:not(.nxls)[data-nxc="5"] #nx #nxFullBtn{right:16px}
+}
+@media(min-width:380px) and (max-width:420px){html.nx.nx.nx.nxph:not(.nxls) #nx #nxTop :is(#nxShow,#nxPip2){padding-left:8px;padding-right:8px}}
+@media(max-width:479px){html.nx.nx.nx.nxph:not(.nxls) #nx #nxTop:has(:is(#nxUndo,#nxRedo):enabled) #nxPip2 .pipcake{display:none}}
+/* sideways Share card: the line under the title ends well before Close, and Send has air inside and below */
+html.nx.nx.nx.nxls[data-nxc="5"] #nx #nxPanel h1+p{padding-right:58px;margin-top:2px}
+html.nx.nx.nx.nxls[data-nxc="5"] #nx #nxPanel .bt.bt[data-a="click:reviewBtn"]{height:58px!important;font-size:17px!important;margin-bottom:4px}
+@media(max-width:700px){html.nx.nx.nx.nxls[data-nxc="5"] #nx #nxPanel .bt.bt[data-a="click:reviewBtn"]{font-size:16px!important}}
+/* the smallest sideways phones: the words get the whole button, the paper plane steps aside */
+@media(max-width:620px){html.nx.nx.nx.nxls[data-nxc="5"] #nx #nxPanel .bt.bt[data-a="click:reviewBtn"]{font-size:15px!important}html.nx.nx.nx.nxls[data-nxc="5"] #nx #nxPanel .bt.bt[data-a="click:reviewBtn"] svg{display:none}}
+/* sideways shape buttons: Hexagon is the longest word, so its button is a little wider, and every word sits higher off the edge */
+@media(min-width:701px){html.nx.nx.nx.nxls #nx #nxPanel .sh:has([data-a^="deep:tiers:shape"]){grid-template-columns:1fr 1fr 1fr 1.3fr 1fr!important}}
+html.nx.nx.nx.nxls #nx #nxPanel .sh button{padding:2px 0 5px!important}
 </style>
 <script id="nxjs">
 /* Porcelain and Brass (owner, Dec 24; before it The Labeled Cake with its step ruler): the screens around the Studio's own 3D cake. The engine, saving and every tool are the
