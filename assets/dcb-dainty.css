@@ -655,3 +655,10 @@ footer .end a,.end a{min-height:36px;line-height:36px;display:inline-block}
 }
 @media (max-width:340px){.site-foot .foot-in nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .site-foot .foot-in .brand{padding-left:0}
+
+/* PASS 9B (Dec 30): footer links are thumb size on phones, upright and sideways */
+@media (max-width:960px){
+ .site-foot .foot-in nav a,.site-foot .foot-in a:not(.brand){display:inline-block;min-height:44px;line-height:44px;padding-top:0;padding-bottom:0}
+ .site-foot .foot-in a.brand{display:inline-flex;align-items:center;min-height:44px}
+ .site-foot .foot-in .end a{display:inline-block;min-height:44px;line-height:44px}
+}

@@ -31,3 +31,4 @@ html:root{color-scheme:only light!important}
 .c-facts>div:last-child:has(.ckd){padding-bottom:28px}
 .c-facts .ckd{font-size:19px;padding:12px 0 8px;color:var(--ink)}.c-facts .ckd b{font-size:18px;line-height:1.25}.c-facts .ckd span{font-size:16px;color:var(--muted)}
 .c-facts div.c-allergy,.c-allergy{border:2px solid #a3324f;border-radius:8px;padding:10px 12px;margin:10px 0}.c-allergy small{color:#a3324f;font-weight:700}.c-allergy b{display:block}.c-call{margin:14px 0 0}.c-call a{font-weight:700}
+@media(max-width:960px){.site-foot a{display:inline-flex;align-items:center;min-height:44px}}

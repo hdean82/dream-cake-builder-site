@@ -20,11 +20,11 @@ html.vt .eyebrow{font:400 15.5px/1.4 var(--lk-font)!important;letter-spacing:0!i
 html.vt .req-card h1{font:500 32px/1.15 var(--lk-hfont)!important;margin:2px 0 8px;letter-spacing:0!important;color:var(--lk-ink)!important}
 html.vt .lead,html.vt .instr,html.vt .startp{font-size:var(--fz)!important;margin-bottom:0!important}html.vt .lead{color:var(--mu)!important}html.vt .instr{margin-top:8px}html.vt .startp b{color:var(--acct)}
 html.vt .stepbar{align-items:start;gap:8px;margin:24px 0 28px}
-html.vt .stepbar button{font:400 15px/1.25 var(--lk-font)!important;align-items:flex-start!important;text-align:left;color:var(--mu);gap:8px;min-height:44px;justify-content:flex-start}
+html.vt .stepbar button{font:400 16.5px/1.25 var(--lk-font)!important;align-items:flex-start!important;text-align:left;color:var(--mu);gap:8px;min-height:44px;justify-content:flex-start}
 html.vt .stepbar button::before{height:3px;border-radius:0}html.vt .stepbar li.on button{font-weight:600!important;color:var(--lk-ink)!important}
-html.vt .sh{font:500 24px/1.2 var(--lk-hfont)!important;color:var(--lk-ink)!important;border:0!important;padding:0!important;margin:0 0 6px!important}
+html.vt .sh{font:500 26px/1.2 var(--lk-hfont)!important;color:var(--lk-ink)!important;border:0!important;padding:0!important;margin:0 0 6px!important}
 html.vt .sh~.sh{margin-top:28px!important}html.vt .rsec:has(>.sh){margin-top:28px}html.vt #rf.stp .sh[data-sh]{margin-top:0!important}
-html.vt.sitehost .sh{font-family:var(--lk-font)!important;font-weight:600!important;font-size:21px!important}
+html.vt.sitehost .sh{font-family:var(--lk-font)!important;font-weight:600!important;font-size:23px!important}
 html.vt .field>label,html.vt .lbl{font-size:16px!important;font-weight:600;color:var(--lk-ink)}html.vt.s-l :is(.field>label,.lbl){font-size:18px!important}
 html.vt .req{color:var(--mu);font-weight:400}
 html.vt .req-card :is(input[type=text],input[type=email],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea){border:1px solid var(--lb)!important;border-radius:var(--fr)!important;font-size:max(16px,var(--fz))!important;min-height:48px!important;height:auto;background-color:#fff!important;padding:9px 12px;color:var(--lk-ink)}
@@ -70,4 +70,4 @@ html.vt .dminbox{border-color:var(--ln);border-radius:8px;box-shadow:none;margin
 html.vt .site-head{display:none!important}html.vt .site-foot{background:none!important;border-top:1px solid var(--ln)!important}html.vt .site-foot :is(a,span){font-size:15px!important;color:#625c6b}
 html.vt.al-c :is(.req-card h1,.lead,.rfhead,.eyebrow){text-align:center}html.vt.al-c .rfhead{justify-content:center}
 @media(max-width:600px){html.vt .rfhead b,html.vt .req-card h1,html.vt .done .big{font-size:28px!important}html.vt .stepnav .btn.primary{flex:1}html.vt .stepnav .grow:empty{display:none}}
-@media(max-width:340px){html.vt .stepbar button{font-size:15px!important}}
+@media(max-width:340px){html.vt .stepbar button{font-size:16px!important}}
