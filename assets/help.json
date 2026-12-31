@@ -2003,10 +2003,10 @@
   },
   {
    "id": "studio-frost",
-   "q": "How Do I Change the Frosting, Borders or Drip?",
-   "a": "Open the Frost tab (it reads Frost & Pipe on a computer). Frosting Color is first, then Drip, then Surface Texture Options, grouped by the tool a decorator would use. Borders, swags and bows can go on the whole tier or only part of it.",
+   "q": "How Do I Change the Cake Color, Borders or Drip?",
+   "a": "Tap Colors. Cake Colors has the colors, with more under More Colors and Palettes, and Effects has Drip, Ombre, Marble, Stencils, Gold Leaf and 3D Sketch. For borders, swags and bows tap Piping, then pick Top, Side or Bottom.",
    "go": {
-    "label": "Open the Frost Tab",
+    "label": "Open Colors",
     "tab": "frost"
    },
    "cat": "studio",
@@ -2015,7 +2015,7 @@
   {
    "id": "studio-effects",
    "q": "What Effects Can I Add to a Tier?",
-   "a": "The Effects tab has Fault Line (frosting cracked open and packed with sprinkles, pearls or a color), Geode (a cave lined with sugar crystals), Gold Leaf (hand-laid patches of edible gold) and Wafer Bar Wall (chocolate wafer bars around the tier, tied with a ribbon).",
+   "a": "Tap Colors, then Effects. Besides Drip, Ombre and Marble there is Fault Line (the cake cracked open and packed with sprinkles, pearls or a color), Geode (a cave lined with sugar crystals), Gold Leaf (hand-laid patches of edible gold) and Wafer Bar Wall (chocolate wafer bars around the tier, tied with a ribbon).",
    "go": {
     "label": "Open the Effects Tab",
     "tab": "fx"
@@ -2046,7 +2046,7 @@
   {
    "id": "studio-number",
    "q": "Can I Make a Number or Letter Cake?",
-   "a": "Yes. Choose the number or letter cake type and type up to 3 characters, like 1, 30, 18 or AB. Pick a frosting finish: smooth frosted, cream kisses piped between the layers, or naked with a thin layer of filling.",
+   "a": "Yes. Choose the number or letter cake type and type up to 3 characters, like 1, 30, 18 or AB. Then pick its color. For cream kisses or a naked look, start from one of the number cake themes.",
    "go": {
     "label": "Open the Tiers Tab",
     "tab": "tiers"
@@ -2082,9 +2082,9 @@
   {
    "id": "studio-fondant",
    "q": "Can the Studio Do Fondant Ruffles and Drapes?",
-   "a": "Yes. In the Frost tab, the Side Design choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
+   "a": "Yes. Tap Piping, then Side. The choices include Fondant Ruffle Layers, Wrapped Fondant Bands, Torn-Edge Fondant Wraps, Sweeping Fondant Drape and Freeform Fondant Ruffles. They use the tier color unless you pick another, and Size and Repeats change how full they look. A drape set on neighbouring tiers flows across them as one.",
    "go": {
-    "label": "Open the Frost Tab",
+    "label": "Open Colors",
     "tab": "frost"
    },
    "cat": "studio"
@@ -2227,7 +2227,7 @@
   {
    "id": "order-sheet",
    "q": "How Do I Print a Cake for My Kitchen?",
-   "a": "In the Studio tap Summary, then Order Sheet. The PDF lists each tier from the top down with size, frosting, colors, decorations, flavors and fillings, plus allergies in red, estimated batter and frosting, writing and notes. When a design is sent to an order, the same details are in that order's production notes.",
+   "a": "In the Studio tap Summary, then Order Sheet. The PDF lists each tier from the top down with size, colors, decorations, flavors and fillings, plus allergies in red, estimated batter and icing, writing and notes. When a design is sent to an order, the same details are in that order's production notes.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"

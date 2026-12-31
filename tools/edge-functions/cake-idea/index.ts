@@ -4,6 +4,7 @@
 // Piper (Claude, RULES below) first turns the words into a full design a cake artist could really make in buttercream or fondant, and refuses licensed characters, brands and unsafe ideas before anything is charged.
 // Actions: status; create {words, tiers 1-5 or empty, finish Buttercream|Fondant or empty, photo: an inspiration picture as jpeg base64, or empty}, answers with her plan for the artist; edit {change, photo: the finished picture, plan: her plan so far}, changes only what was asked and keeps the rest of the picture (tested Dec 23: about 5 cents, nothing else moved), answers with the updated plan; poll {id}. A change counts as one picture. The finished picture goes back in the reply (nothing is stored here). Deploy with verify_jwt off: the function checks the user itself.
 import { createClient } from "npm:@supabase/supabase-js@2.118.0";
+import { noFrostingIn } from "../_shared/words.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const ORIGINS = new Set(["https://dreamcakebuilder.com", "https://www.dreamcakebuilder.com"]);
@@ -64,7 +65,7 @@ THE REST OF THE ANSWER
 - level: Intermediate or Advanced, for the hardest part.
 - how: 2 to 4 short tips for the artist on making the trickier parts, each 14 words or fewer, with the technique and material.
 - guessed: up to 3 things you had to decide that the customer should confirm, each a short question such as "How many people will it feed?". If the artist did not pick the tiers and the words gave neither a number nor a guest count, the first one asks how many people it will feed. Empty when nothing important was missing.
-Write everything for people in short everyday words.
+Write everything for people in short everyday words. Never use the word frosting, frosted or frost in anything a person reads: say icing, buttercream or cake color.
 
 WHEN NOT TO DESIGN (ok false, why, and one short friendly sentence in ask; leave the other fields empty)
 - licensed: they want a famous character, movie, game, team, logo or brand. Offer an original idea with the same mood in ask.
@@ -85,7 +86,7 @@ THE INSTRUCTION (change)
 THE PLAN (title, tiers, sizes, finish, level, how, guessed)
 - Start from the plan so far. Keep everything the change does not touch, word for word. Take out tips for things that are gone and add a short tip (14 words or fewer) for anything new that is tricky. At most 4 tips and 3 questions.
 - If there is no plan so far, write a short one from the picture: title in 2 to 5 words, tiers, finish (Buttercream, Fondant, or Buttercream and Fondant), level (Intermediate or Advanced) and 2 to 4 tips. Leave sizes empty.
-Write for people in short everyday words.
+Write for people in short everyday words. Never use the word frosting, frosted or frost in anything a person reads: say icing, buttercream or cake color.
 
 WHEN NOT TO (ok false, why, and one short friendly sentence in ask; leave the other fields empty)
 - licensed: they want a famous character, movie, game, team, logo or brand added.
@@ -138,7 +139,7 @@ async function reword(change: string, photo: string, old: any) {
 const changed = (c: string) => `Edit this photograph of a cake. Make only this change: ${c} Keep everything else exactly as it is in the photograph: the same cake, tiers, sizes, colors, textures, decorations, writing, cake board, backdrop, lighting, camera angle and framing. Anything newly shown looks like real buttercream, fondant or sugar work made by hand. Add no other words, no logos and no people.`;
 // The backdrop is plain on purpose: the page draws the faint repeated mascot on it afterward (idea.js, paper), and Piper reads the cake more easily when she builds it in 3D.
 const TIERWORD = ["", "one tier", "two tiers", "three tiers", "four tiers", "five tiers"];
-const painted = (d: { cake: string; plan: { tiers: number } }) => `Photorealistic photograph of a real custom cake, handmade by a professional cake artist and ready for a customer. ${d.plan.tiers ? `The cake has exactly ${TIERWORD[d.plan.tiers]}. ` : ""}${d.cake} Every surface looks like real buttercream, fondant or sugar work with the slight softness of something made by hand. The whole cake is in the picture from the top decoration to the board, seen from the front and slightly above, standing straight and level on a plain round cake board, with a little space on every side. Behind and under it is one plain, smooth, seamless studio backdrop in very light warm gray, a touch darker than white frosting, evenly lit, with only a soft shadow under the board. The backdrop is completely empty. The cake is the only subject. The only words anywhere are the ones in quotes above, if any. No logos, no watermark, no people.`;
+const painted = (d: { cake: string; plan: { tiers: number } }) => `Photorealistic photograph of a real custom cake, handmade by a professional cake artist and ready for a customer. ${d.plan.tiers ? `The cake has exactly ${TIERWORD[d.plan.tiers]}. ` : ""}${d.cake} Every surface looks like real buttercream, fondant or sugar work with the slight softness of something made by hand. The whole cake is in the picture from the top decoration to the board, seen from the front and slightly above, standing straight and level on a plain round cake board, with a little space on every side. Behind and under it is one plain, smooth, seamless studio backdrop in very light warm gray, a touch darker than white icing, evenly lit, with only a soft shadow under the board. The backdrop is completely empty. The cake is the only subject. The only words anywhere are the ones in quotes above, if any. No logos, no watermark, no people.`;
 async function fal(url: string, body?: unknown) {
   const key = Deno.env.get("FAL_KEY"); if (!key) throw fail(503, "Pictures are not set up here yet.");
   const r = await fetch(url, { method: body === undefined ? "GET" : "POST", headers: { Authorization: "Key " + key, "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(20000) });
@@ -185,7 +186,7 @@ Deno.serve(async (req) => {
       } catch (e) { await mark(id, { status: "failed" }); throw e; }
       // from here on it is paid for, so it stays counted
       if (!await mark(id, { status: "working", s: t.status_url, r: t.response_url })) return reply(502, { error: "Something went wrong. Try again." });
-      return reply(200, { id, status: "working", plan, ...(await left().catch(() => ({}))) });
+      return reply(200, { id, status: "working", plan: noFrostingIn(plan), ...(await left().catch(() => ({}))) });
     }
     if (b.action === "poll") {
       const { data: job } = /^[0-9a-f-]{36}$/.test(String(b.id)) ? await admin.from("ai_idea_pictures").select("id,status,s,r").eq("id", b.id).eq("user_id", uid).in("status", ["working", "ready"]).maybeSingle() : { data: null };
