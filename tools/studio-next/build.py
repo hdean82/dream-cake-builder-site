@@ -15,6 +15,8 @@ sw('<!-- The Studio\'s engine and its old screens. /studio is BUILT','<!-- BUILT
 sw('<meta name="theme-color" content="#c12c7e">','<meta name="theme-color" content="#6d4bb5">\n<meta name="color-scheme" content="only light">')
 # the page's own cream behind the cake (saved pictures keep the scene and the logo)
 sw("x.fillStyle=p.bg;x.fillRect(0,0,w,h);\n if(!(SKETCH","x.fillStyle=p.bg;x.fillRect(0,0,w,h);\n if(!(window.__nxBg&&window.__nxBg(x,w,h))&&!(SKETCH")
+# a phone held sideways opens like an upright one: the cake and the buttons first (Pass 9A)
+sw("var PHOLD=(()=>{try{return matchMedia('(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:561px)')","var PHOLD=(()=>{try{return matchMedia('(max-width:820px) and (orientation:portrait),(max-width:820px) and (min-height:561px),(orientation:landscape) and (max-height:560px)')")
 # room for the words around the cake
 sw("if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}","const NXI=!window.__thumbFit&&window.__nxInsets;if(NXI){topPx=NXI.top;botPx=NXI.bottom;rightPx=NXI.right}if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}")
 sw("xL=-1+2*Math.min(rightPx,12)/wv","xL=-1+2*(NXI?NXI.left:Math.min(rightPx,12))/wv")
@@ -48,7 +50,7 @@ new="""  ['#nxPanel','Pick a Starting Point','Start with the blank cake, a finis
   ['#nxFoot','Four Tabs, Any Order','Tiers, Frosting and Effects, Piping, Decorations and Writing. Tap one to open its tools. Close them with the X to see just the cake.',()=>window.__nxGo(1)],
   ['#view|main','Tap the Cake','Tap a tier, a border or a decoration and its tool opens. Drag to turn the cake, pinch or scroll to zoom. Drag a picked piece to move it.',()=>window.__nxGo(3)],
   ['#nxMenuBtn','Everything Else','Save, Cake Box, photos, views, layers and help are in this menu. Type what you need to find any tool.'],
-  ['#nxShow','Show Your Customer','Send a link they can turn in 3D, make it an order, or print the preview. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
+  ['#nxShow','Share With Your Customer','Send a link they can turn in 3D, make it an order, or print the preview. To see this again, pick Take the Tour in the menu.',()=>window.__nxGo(5)]
 """
 s=s[:a]+"...(window.__nxOn&&window.__nxOn()?[\n"+new+"  ]:[\n"+old+"  ])\n"+s[b:]
 sw("<style>\n","<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600;700&display=swap\">\n<style>\n",1) if s.count("<style>\n")==1 else None
