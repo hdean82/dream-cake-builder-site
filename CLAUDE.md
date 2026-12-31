@@ -162,3 +162,5 @@ Check that an item is still open before raising it.
   - Open bugs: words on discs and toppers turned sideways; sprinkles too thin; figures come in one pose; many candies on top look rough.
   - When the Studio opens (STUDIO_HELD): picture limits (5, 15, 40) on pricing.html, beta.html and help.json; a line on privacy.html about what Piper learns; the picture packs card; look at real use of the 15 a month after a month.
   - Waiting on the owner: iPhone test (turns smoothly? shadows okay? white board too gray?). Not checked: a real iPhone, Safari, the new name rules on a real photo.
+
+- Dec 31 (mileage): IRS 2027 business rate is 76.5 cents (IR-2026-155, Notice 2027-2, announced Dec 28, 2026). `IRS_MILE` has `["2027-01-01",.765]` and `IRS_LAST="2027"`. Next year, add the 2028 rate the same way when the IRS announces it (usually mid to late December).
