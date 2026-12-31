@@ -756,3 +756,20 @@ html.nx.nx.nx.nxls[data-nxc="5"] #nx #nxPanel .bt.bt[data-a="click:reviewBtn"]{h
 /* sideways shape buttons: Hexagon is the longest word, so its button is a little wider, and every word sits higher off the edge */
 @media(min-width:701px){html.nx.nx.nx.nxls #nx #nxPanel .sh:has([data-a^="deep:tiers:shape"]){grid-template-columns:1fr 1fr 1fr 1.3fr 1fr!important}}
 html.nx.nx.nx.nxls #nx #nxPanel .sh button{padding:2px 0 5px!important}
+/* ==========================================================================
+   PASS 10S (owner, Dec 31): thumb-size rows on phones, whole cake names, nothing untrue for visitors who are not signed in
+   ========================================================================== */
+/* phones: Top, Side and Bottom, Cake Colors and Effects, the decoration groups and the search box are all 44 tall */
+html.nx.nx.nx.nxph #nx #nxPanel .seg9 button{min-height:44px!important;height:44px!important;font-size:14px!important}
+html.nx.nx.nx.nxph #nx #nxPanel .tabs9.kinds9 button{min-height:44px!important;height:44px!important;min-width:44px;font-size:14px!important}
+html.nx.nx.nx.nxph #nx #nxPanel .stick .fd{height:44px}
+html.nx.nx.nx.nxph #nx #nxPanel .stick .fd input{height:42px}
+html.nx.nx.nx.nxph #nx #nxPanel .find9 .lk{min-height:44px}
+/* the cake's name on two or three lines when one is not enough */
+#nxTop>.l{position:relative}
+#nxNm{display:none;position:absolute;align-items:center;overflow:hidden;pointer-events:none;color:var(--ink9)}
+#nxNm b{text-wrap:balance;font-weight:600;line-height:1.14;letter-spacing:-.01em;max-width:100%;overflow-wrap:break-word}
+#nxTop.nm2 #nxNm{display:flex}
+html.nx.nx.nx #nx #nxTop.nm2 #nxName:not(:focus){color:transparent!important}
+/* not signed in: a visitor's cake is not saved and has no price of its own */
+html.dcb-look #nx #nxSaved,html.dcb-look #nxStrip,html.dcb-look .modal details[data-optc=quote]{display:none!important}

@@ -1976,7 +1976,7 @@
   {
    "id": "studio-start",
    "q": "How Do I Start a Cake in the Studio?",
-   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Frost (Frost & Pipe on a computer) for finishes, borders and side designs, Effects, Decor for decorations and toppers, Writing for messages and name plaques, Images, and Scene. Not sure where something is? Type it in the Find box under the tabs, like drip or roses. Undo brings back your last step.",
+   "a": "Open the Studio and pick a Starter Cake or a theme, start from a blank cake, or upload a photo for Piper. Then use the tabs: Tiers for sizes and shapes, Colors for cake colors and effects like drip and ombre, Piping for borders and side designs, and Decor & Text for decorations, toppers and writing. Not sure where something is? Open the menu and type it in Find a Tool, like drip or roses. Undo brings back your last step.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"
