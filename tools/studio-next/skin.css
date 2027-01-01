@@ -1063,3 +1063,12 @@ html.nxsl.nx.nx:not(.nxls) #nx #nxPanel :is(.h9,.t9) button{font-size:14px}html.
 html.nxsl:not(.nxls) #nx .rw9.sp9{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:0 6px}html.nxsl.nx.nx:not(.nxls) #nx .sp9 .c9{font-size:12.5px;letter-spacing:-.035em}}
 /* opened from an iPhone's Home Screen: the backdrop runs to the top edge, with a soft shade so the white clock can be read */
 @media(display-mode:standalone){html.nxsl #nx::before{content:'';position:fixed;z-index:5;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:linear-gradient(rgba(74,60,122,.62),rgba(74,60,122,.34));pointer-events:none}html.nxls #nx::before{display:none}}
+/* PASS 11C (Jan 1, 2027): the letter count beside the words, a Full Screen with only the cake on phones, and cards nothing shows through */
+#nx .ct9{flex:none;align-self:center;font:600 14px/1 'Source Sans 3',sans-serif;color:#5b5566;white-space:nowrap;padding:0 2px 0 6px;font-variant-numeric:tabular-nums}#nx .ct9:empty{display:none}#nx .ct9.max9{color:#a3203f}
+#nx #nxName::placeholder{color:#6b6575;opacity:1}
+html.nxsl.nxfull.nx.nx.nx.nx body .dcb-lookbar,html.nxsl.nxfull.nx body #sizeLayer{display:none!important}
+html.nx.nx.nx.nx.nx body :is(#themesModal,#sumModal).modal>.dialog{background:#f6f7fb!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.nx.nx.nx.nx.nx body #sumModal .dialog>:first-child,html.nx.nx.nx.nx.nx body #sumModalBody>:first-child{background:#eceff7!important}
+html.nxsl.nx.nx #nx .fd9 .ct9{position:absolute;right:50px;top:0;height:44px;line-height:44px;padding:0 0 0 8px;pointer-events:none}
+html.nxsl.nx.nx #nx .fd9.has9 .ct9{right:88px}
+html.nxsl.nx.nx #nx #nxPanel .fd9.wc9:has(.ct9:not(:empty)) input{padding-right:112px}html.nxsl.nx.nx #nx #nxPanel .fd9.has9:has(.ct9:not(:empty)) input{padding-right:150px}
