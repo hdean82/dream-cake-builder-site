@@ -108,4 +108,4 @@ window.__nxPedestal=()=>{const m=new T.MeshPhysicalMaterial({color:'#9ea7b4',met
 {let on9=floor.visible;Object.defineProperty(floor,'visible',{get:()=>on9&&!(window.__nxStandShown&&window.__nxStandShown()),set(v){on9=v}})}
 // Fits the whole cake and its stand in the open view (between the top bar and the card), from the angle she is looking from. The engine's own fit measures the
 // real shape of both, so wide and tall cakes are never cut off. Used when tiers or the card change, even after she has turned or zoomed the cake.
-window.__nxFrameCake=()=>{const f=fitCake(cam.position.clone().sub(ctl.target),cake.rotation.y);if(!f)return;const d=cam.position.clone().sub(ctl.target).normalize();tween=null;autoFit=autoFit||'three';ctl.target.copy(f.tgt);cam.position.copy(f.tgt).add(d.multiplyScalar(f.dist));ctl.update();invalidate()};
+window.__nxFrameCake=()=>{const f=fitCake(cam.position.clone().sub(ctl.target),cake.rotation.y);if(!f)return;const d=cam.position.clone().sub(ctl.target).normalize();tween=null;autoFit=autoFit||'three';setLens(f.lens);ctl.target.copy(f.tgt);cam.position.copy(f.tgt).add(d.multiplyScalar(f.dist));ctl.update();invalidate()};
