@@ -1,0 +1,21 @@
+@font-face{font-family:'Playfair Display';font-weight:500 700;src:url(fonts/playfair-display-latin-500-normal.woff2)}
+@font-face{font-family:'Source Sans 3';font-weight:400 500;src:url(fonts/source-sans-3-latin-400-normal.woff2)}
+@font-face{font-family:'Source Sans 3';font-weight:600 700;src:url(fonts/source-sans-3-latin-600-normal.woff2)}
+/* Blush Rose glass over the Studio's own screens (the violet itself is changed by build.py) */
+html.dcsapp{--gloss:radial-gradient(75% 90% at 14% 0%,rgba(255,255,255,.85),transparent 70%),radial-gradient(60% 75% at 88% 108%,rgba(255,255,255,.8),transparent 72%),linear-gradient(180deg,rgba(255,240,243,.9) 0%,rgba(246,205,215,.88) 50%,rgba(236,180,194,.9) 100%)!important;--glossfx:inset 0 1.5px 1px #fff,inset 0 0 0 1px rgba(176,98,118,.5),0 6px 16px rgba(186,104,126,.22)!important;--link9:#6b2338!important;--act9:#8a3550!important;--dropink:#4a1526!important}
+html.dcsapp #nx .bt,html.dcsapp #nx .tabs9 button.on,html.dcsapp #nx .kind9.on,html.dcsapp #nx .tabs9.kinds9 button.on{color:#4a1526!important}
+html.dcsapp #nxLogo{display:none!important}
+html.dcsapp #nx button:active{transform:scale(.97);transition:transform .09s}
+html.dcsapp #loading img{display:none}
+@media (prefers-reduced-motion:reduce){html.dcsapp #nx button:active{transform:none}}
+/* phones, upright: the tabs and the trays float like in the approved pictures */
+html.dcsapp.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxFoot#nxFoot{left:12px;right:12px;bottom:calc(10px + var(--sab))!important;height:62px!important;padding:5px!important;border-radius:26px!important;background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(255,255,255,.86))!important;box-shadow:inset 0 0 0 1px #fff,0 12px 32px rgba(36,28,44,.1)!important}
+html.dcsapp.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxFoot#nxFoot .tb{border-radius:21px!important;height:52px!important;color:#221d29!important}
+html.dcsapp.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxFoot#nxFoot .tb.on{color:#4a1526!important;background:linear-gradient(180deg,rgba(252,226,232,.95),rgba(240,194,205,.9))!important;box-shadow:inset 0 1.5px 1px #fff,inset 0 0 0 1.5px #a8546c,0 4px 10px rgba(186,104,126,.24)!important}
+html.dcsapp.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxPanel#nxPanel{left:12px;right:12px;bottom:calc(80px + var(--sab))!important;border:0!important;border-radius:22px!important;background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(255,255,255,.92))!important;box-shadow:inset 0 0 0 1px #fff,0 12px 32px rgba(36,28,44,.1)!important}
+html.dcsapp.nxsl.nx.nx.nx.nx.nxph:not(.nxls).nxshut #nx #nxPanel#nxPanel{box-shadow:none!important}
+html.dcsapp.nxsl.nx.nx.nx.nxph:not(.nxls) #nx #nxMenuBtn{border-radius:50%!important;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.7))!important;box-shadow:inset 0 1.5px 1px #fff,inset 0 0 0 1px rgba(90,80,104,.22),0 6px 16px rgba(36,28,44,.08)!important}
+html.dcsapp.nxsl:not(.nxls) #nx #nxTap#nxTap:not([hidden]){bottom:calc(82px + var(--sab))!important}
+/* iPad: thumb-sized tabs in the side panel, and the same white glass as the phone tabs */
+html.dcsapp.nxpc #nx .tabs9 button{min-height:44px!important;font-size:15px!important}
+html.dcsapp.nxpc #nx #nxFoot#nxFoot{background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(255,255,255,.84))!important}

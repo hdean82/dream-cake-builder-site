@@ -1,0 +1,39 @@
+/* Dream Cake Studio app: everything that talks to our services. It uses the same accounts, plans and saved cakes as the website
+   (assets/dcb-auth.js does the signing in). No keys or secrets here: KEY is the public one every page of ours already carries. */
+(() => {
+  const SB = 'https://gcorvodfcxhumesttwvj.supabase.co', KEY = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+  const WEB = 'https://www.dreamcakebuilder.com';
+  const A = () => window.DCBAuth;
+  const offline = e => !navigator.onLine || (e && (e.name === 'TypeError' || e.name === 'TimeoutError' || e.name === 'AbortError'));
+  async function post(fn, body, signed) {
+    const h = { apikey: KEY, 'Content-Type': 'application/json' };
+    if (signed) { const s = await A().session(); if (!s) throw new Error('Please sign in again.'); h.Authorization = 'Bearer ' + s.access_token; }
+    const r = await fetch(SB + '/functions/v1/' + fn, { method: 'POST', headers: h, body: JSON.stringify(body), signal: AbortSignal.timeout(signed === 'long' ? 120000 : 25000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw Object.assign(new Error(j.error || 'Something went wrong. Please try again.'), { status: r.status, code: j.code });
+    return j;
+  }
+  window.API = {
+    WEB, offline,
+    session: () => A().session(),
+    signIn: (e, p) => A().signInWithPassword(e, p),
+    sendCode: e => A().sendCode(e),
+    checkCode: (e, c) => A().verifyCode(e, c),
+    twoStep: () => A().mfaStatus(),
+    checkTwoStep: (id, c) => A().mfaVerify(id, c),
+    forgot: e => A().sendReset(e, WEB + '/account'),
+    signOut: () => A().signOut(),
+    // the same free trial as the website: one per baker, 14 days, no card
+    startTrial: d => post('beta', { action: 'apply', first: d.first, last: d.last, name: d.first + ' ' + d.last, email: d.email, business: d.business }),
+    plan: () => A().rpc('dcb_my_plan'),
+    trial: () => A().rpc('my_trial'),
+    // confirm is the email they sign in with; the server checks it again and stops while a plan is renewing
+    deleteAccount: email => post('account-delete', { confirm: email }, 'long'),
+    help: d => post('contact-message', { name: d.name, email: d.email, topic: 'Something else', page: 'Studio', account: d.email, message: '[Dream Cake Studio app] ' + d.message }),
+    // ---- needs server-plan.sql, which has NOT been run (see README)
+    invite: () => A().rpc('app_my_invite'),
+    listing: () => A().rpc('app_listing_get'),
+    saveListing: d => A().rpc('app_listing_save', { p: d }),
+    open: path => window.open(WEB + path, '_blank', 'noopener')
+  };
+})();

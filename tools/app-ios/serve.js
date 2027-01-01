@@ -1,0 +1,4 @@
+// The app on this computer: node tools/app-ios/serve.js, then http://localhost:8790. www/ first, then the site's own assets/.
+const http=require('http'),fs=require('fs'),path=require('path'),W=path.join(__dirname,'www'),R=path.resolve(__dirname,'../..');
+const T={html:'text/html',js:'application/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',mp4:'video/mp4',glb:'model/gltf-binary'};
+module.exports=http.createServer((q,s)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=[path.join(W,p),/^\/assets\//.test(p)?path.join(R,p):''].find(x=>x&&(x.startsWith(W+path.sep)||x.startsWith(path.join(R,'assets')+path.sep))&&fs.existsSync(x)&&fs.statSync(x).isFile());if(!f){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':T[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(+process.env.PORT||8790);
