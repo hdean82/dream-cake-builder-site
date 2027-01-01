@@ -31,6 +31,9 @@ sw("try{updateStudioBar()}catch{}try{if(!thumbJob)evictMats()","try{if(!thumbJob
 sw("toast(th.name+' loaded. Make it yours!')}","toast(th.name+' loaded. Make it yours!');window.__nxPicked&&window.__nxPicked()}")
 # saved to an iPhone's Home Screen: the Studio opens with no Safari bars, and the cake's own backdrop runs up behind the clock. iPhones only, so an iPad keeps its bar
 sw('<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-capable" content="yes">\n<script>if(/iPhone|iPod/.test(navigator.userAgent))document.write(\'<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\')</script>')
+# the cake sits right on its board on the table now: a phone draws shadows darker than a computer does, so there they are lighter and softer (Pass 14)
+sw("(sc.preset==='moody'?1:.85);applyShine()}","(sc.preset==='moody'?1:groundK());softFloor();applyShine()}")
+sw("contact.material.opacity=D.scene.table2===true?1:(D.scene.preset==='moody'?1:.85)}","contact.material.opacity=D.scene.table2===true?1:(D.scene.preset==='moody'?1:groundK());softFloor()}")
 # tell the new screens when something changed or the cake moved
 sw("const moved=ctl.update();","const moved=ctl.update();window.__nxFrame&&window.__nxFrame();")
 sw("try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}}","try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}window.__nxDraw&&window.__nxDraw()}")
@@ -293,12 +296,6 @@ sw("((t.stencil.size||1.6)/(STEN_ACROSS[t.stencil.pattern]||1)).toFixed(1)+' inc
 sw("'wcB','wcC','wcSeed','tzA'","'wcB','wcC','wcTrue','wcSeed','tzA'")
 sw("bt.onclick=()=>{const bb=aiWithPicks(b,spec);","bt.onclick=()=>{const bb=aiWithPicks(b,spec),left=aiTicked(spec,um);")
 sw("'Built from a cake photo')+(um.length?'\\n\\nNot matched: '+um.join('; '):'')","'Built from a cake photo')+(left.length?'\\n\\nNot matched: '+left.join('; '):'')")
-# The stand's shadow sheet stays out of the depth shading, like the floor, or it draws a line across the backdrop
-sw("const flat=[floor,contact].filter(","const flat=[floor,contact,window.__nxStandObj&&window.__nxStandObj.parent.children[1]].filter(o=>o&&")
-sw("filter(o=>o&&o=>o.visible)","filter(o=>o&&o.visible)")
-
-# The titanium stand (shine.js) is part of the picture: the camera makes room for it
-sw(" walk(cake);const good="," walk(cake);if(window.__nxStandShown&&window.__nxStandShown())walk(window.__nxStandObj);const good=")
 
 # Dec 23, after the owner's gold and black cake (shine.js): sparkle, bright gold, bow tails, scalloped plaques, two-color numbers, forgotten pieces, swaps in both looks
 sw("m.userData.finish=f;return warm(m,f.metal?.5:1.15)})}","m.userData.finish=f;tierShine(m,t);return sugarGlints(warm(m,f.metal?.5:1.15))})}")

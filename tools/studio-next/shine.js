@@ -96,16 +96,10 @@ function sunLook(){const sc=design.scene,st=sc.strength/100,K=2.1;
  amb.intensity=0;sky.intensity=0;S.environmentIntensity=.42;WARM.value=0;
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05*lerp(.7,1.2,sc.bright/100)/lerp(.7,1.2,.81)}
 
-// ---- The titanium cake stand under the board on the new screens: beveled plate, fluted tapered column, weighted round foot. One unit is the plate's radius and the top of the plate is 0. It is only scenery: the board and every saved position stay where they were. Built once.
-window.__nxPedestal=()=>{const m=new T.MeshPhysicalMaterial({color:'#9ea7b4',metalness:.88,roughness:.22,envMap:ENV,envMapIntensity:1.25}),all=new T.Group(),solid=new T.Group();
- const put=g=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;solid.add(o)},turn=P=>put(new T.LatheGeometry(P.map(p=>new V2(p[0],p[1])),128));
- turn([[0,-.085],[.9,-.085],[.955,-.078],[.985,-.064],[1,-.046],[1,-.018],[.992,-.006],[.975,0],[0,0]]);
- turn([[0,-.125],[.19,-.125],[.25,-.11],[.34,-.092],[.36,-.085],[0,-.085]]);
- {const H=.46,g=new T.CylinderGeometry(.165,.27,H,240,10,true),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),k=1-.11*Math.sqrt(Math.abs(Math.sin(Math.atan2(z,x)*10)));a.setX(i,x*k);a.setZ(i,z*k)}g.computeVertexNormals();g.translate(0,-.125-H/2,0);put(g)}
- turn([[0,-.68],[.6,-.68],[.625,-.668],[.628,-.65],[.6,-.638],[.44,-.622],[.34,-.602],[.29,-.585],[0,-.585]]);
- const counter=new T.Mesh(new T.PlaneGeometry(6,6),new T.ShadowMaterial({color:'#1e2a44',opacity:.13,depthWrite:false}));counter.rotation.x=-PI/2;counter.position.y=-.682;counter.receiveShadow=true;all.add(solid,counter);all.userData.solid=solid;return all};
-// The plain floor shadow sits at board height, so it steps aside while the stand is showing.
-{let on9=floor.visible;Object.defineProperty(floor,'visible',{get:()=>on9&&!(window.__nxStandShown&&window.__nxStandShown()),set(v){on9=v}})}
+// The shadow under the board on phones and tablets: cool and faint, with no dark rim. Saved pictures on a phone get the same one.
+const softG=()=>!!(window.__nxOn&&window.__nxOn())&&document.documentElement.classList.contains('nxph')&&['soft','neutral'].includes(design.scene.preset)&&design.scene.table2!==true,groundK=()=>softG()&&!usesCloseBoardShadow(design)?.36:.85;
+function softFloor(){const s=softG();floor.material.color.set(s?'#1e2a44':'#3a2228');floor.material.opacity=s?.1:.3;contact.material.color.set(s?'#26314a':'#3a3133')}
+
 // Fits the whole cake and its stand in the open view (between the top bar and the card), from the angle she is looking from. The engine's own fit measures the
 // real shape of both, so wide and tall cakes are never cut off. Used when tiers or the card change, even after she has turned or zoomed the cake.
 window.__nxFrameCake=()=>{const f=fitCake(cam.position.clone().sub(ctl.target),cake.rotation.y);if(!f)return;const d=cam.position.clone().sub(ctl.target).normalize();tween=null;autoFit=autoFit||'three';setLens(f.lens);ctl.target.copy(f.tgt);cam.position.copy(f.tgt).add(d.multiplyScalar(f.dist));ctl.update();invalidate()};
