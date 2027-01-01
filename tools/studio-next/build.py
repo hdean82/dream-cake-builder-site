@@ -21,11 +21,9 @@ sw("var PHOLD=(()=>{try{return matchMedia('(max-width:820px) and (orientation:po
 sw("if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}","const NXI=!window.__thumbFit&&window.__nxInsets;if(NXI){topPx=NXI.top;botPx=NXI.bottom;rightPx=NXI.right}if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}")
 sw("xL=-1+2*Math.min(rightPx,12)/wv","xL=-1+2*(NXI?NXI.left:Math.min(rightPx,12))/wv")
 sw("hr=Math.max(.3,(yTop-yBot)/2)","hr=Math.max(NXI?.14:.3,(yTop-yBot)/2)")
-sw("wr=Math.max(.4,(xR-xL)/2)","wr=Math.max(.3,(xR-xL)/2)")
-# phones (Pass 12): the cake fills the free space. While a card is open the board may run past the edges and the stand is not measured
+sw("wr=Math.max(.4,(xR-xL)/2)","wr=Math.max(.2,(xR-xL)/2)")
+# phones (Pass 12 and 13): the whole cake, its board and its stand fill the free space and are never under a card
 sw("m=.93,LM=","m=NXI&&document.documentElement.classList.contains('nxsl')?.97:.93,LM=")
-sw("const d=dir.clone().normalize(),right=new V3(0,1,0).cross(d)","if(NXT)for(const q of pts)if(q.y<boardTopY+.06){const r=Math.hypot(q.x,q.z),k=Math.max(Math.min(1,tierShapes.length?Math.max(...tierShapes.map(s=>s.r))*1.06/(r||1):1),NXT);q.x*=k;q.z*=k}const d=dir.clone().normalize(),right=new V3(0,1,0).cross(d)")
-sw("function fitCake(dir,r1){","function fitCake(dir,r1){const NXT=!window.__thumbFit&&window.__nxInsets&&window.__nxInsets.tight||0;")
 # a tap beside the cake, a second finger that only zooms, and a word when the cake is rebuilt or a theme is picked
 sw("if(!hit||grouping)return;tapPart(hit.object.userData)","if(!hit&&!grouping&&e.pointerType!=='mouse'&&window.__nxMiss)window.__nxMiss();if(!hit||grouping)return;tapPart(hit.object.userData)")
 sw("const turnEnd=()=>{","R.domElement.addEventListener('pointerdown',e=>{if(!e.isPrimary&&document.documentElement.classList.contains('nxsl'))turnX=null});\nconst turnEnd=()=>{")
@@ -45,7 +43,7 @@ add="const newId=()=>Math.random().toString(36).slice(2,8);"+add.replace("setTim
 sw("const RATES0={pps:6,","const RATES0={cost:0,pps:6,")
 sw("""['dep','Deposit (%)']].map(([k,l])=>'<label>'+l+'<input type="number" min="0" step="any" data-rate="'+k+'" value="'+R[k]+'"></label>')""","""['dep','Deposit (%)'],...(window.__nxOn?[['cost','My cost per serving ($), only you see it']]:[])].map(([k,l])=>'<label>'+l+'<input type="number" min="0" step="any" data-rate="'+k+'" value="'+(k==='cost'&&!R[k]?'':R[k])+'"></label>')""")
 sw("store.set('dcs-rates',R);","store.set('dcs-rates',R);window.__nxDraw&&window.__nxDraw();")
-bridge="""window.__nx={BOARDS,/* glide to the best fit from the side you are looking at */glide:()=>{const off=cam.position.clone().sub(ctl.target),f=fitCake(off,cake.rotation.y);if(!f)return;autoFit=autoFit||'three';const r=cake.rotation.y;tween={t0:ctl.target.clone(),p0:cam.position.clone(),t1:f.tgt.clone(),p1:f.tgt.clone().add(off.normalize().multiplyScalar(f.dist)),r0:r,r1:r,l0:LENS,l1:f.lens,f:0};invalidate()},get design(){return design},get sel(){return sel},set sel(v){sel=v},get SELI(){return SELI},get SELM(){return SELM},get SELG(){return SELG},get GP(){return GROUP_PICK},get TAP(){return TAP},get ITEMS(){return ITEMS},get tierShapes(){return tierShapes},get boardR(){return boardR},get boardTopY(){return boardTopY},get totalH(){return totalH},
+bridge="""window.__nx={BOARDS,/* glide to the best fit from the side you are looking at */glide:mine=>{/* mine: only if she has not zoomed or turned it herself */if(mine&&!autoFit)return;const off=cam.position.clone().sub(ctl.target),f=fitCake(off,cake.rotation.y);if(!f)return;autoFit=autoFit||'three';const r=cake.rotation.y;tween={t0:ctl.target.clone(),p0:cam.position.clone(),t1:f.tgt.clone(),p1:f.tgt.clone().add(off.normalize().multiplyScalar(f.dist)),r0:r,r1:r,l0:LENS,l1:f.lens,f:0};invalidate()},get design(){return design},get sel(){return sel},set sel(v){sel=v},get SELI(){return SELI},get SELM(){return SELM},get SELG(){return SELG},get GP(){return GROUP_PICK},get TAP(){return TAP},get ITEMS(){return ITEMS},get tierShapes(){return tierShapes},get boardR(){return boardR},get boardTopY(){return boardTopY},get totalH(){return totalH},
 T,cam,ctl,cake,view,tierMeshes,FROSTING,PIPING,BORDERS,SIDES,TEXTURES,TEX_POP,FAM_OF,IMGTEX,TEX_THUMB,SHAPES,MSG_FONTS,DECOR,THEMES,DECOR_CATS,LAYOUTS,
 commit:(f,o)=>commit(f,o),undo:()=>$('#undo').click(),selectItem:i=>selectItem(i),nudge:a=>nudge(a),adjOf:(d,i)=>adjOf(d,i),tapSpot:t=>tapSpot(t),tapShow:t=>tapShow(t),tapName:t=>tapName(t),clearTap:()=>{TAP=null;tapSync()},
 renderPanels:()=>renderPanels(),updateUndo:()=>updateUndo(),panels:()=>freePanels(),showTab:n=>showTab(n),toolGo:k=>toolGo(k),goSection:(a,b)=>goSection(a,b),finFind:q=>{TEX_Q=q;renderPanels();goSection('Patterns')},texClear:()=>{if(TEX_Q){TEX_Q='';renderPanels()}},goView:(k,i)=>goView(k,i),/* fit the whole cake again from the side you are looking at */showAll:()=>{if(autoFit||!lastView)return goView(autoFit||'three',true);const f=fitCake(cam.position.clone().sub(ctl.target),cake.rotation.y);if(!f)return goView('three',true);tween=null;setLens(f.lens);const dr=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(f.tgt);cam.position.copy(f.tgt).add(dr.multiplyScalar(f.dist));ctl.update()},makeBackground:()=>makeBackground(),applyScene:()=>applyScene(),render:()=>render(),resize:()=>resize(),
@@ -300,7 +298,7 @@ sw("const flat=[floor,contact].filter(","const flat=[floor,contact,window.__nxSt
 sw("filter(o=>o&&o=>o.visible)","filter(o=>o&&o.visible)")
 
 # The titanium stand (shine.js) is part of the picture: the camera makes room for it
-sw(" walk(cake);const good="," walk(cake);if(!(window.__nxInsets&&window.__nxInsets.tight)&&window.__nxStandShown&&window.__nxStandShown())walk(window.__nxStandObj);const good=")
+sw(" walk(cake);const good="," walk(cake);if(window.__nxStandShown&&window.__nxStandShown())walk(window.__nxStandObj);const good=")
 
 # Dec 23, after the owner's gold and black cake (shine.js): sparkle, bright gold, bow tails, scalloped plaques, two-color numbers, forgotten pieces, swaps in both looks
 sw("m.userData.finish=f;return warm(m,f.metal?.5:1.15)})}","m.userData.finish=f;tierShine(m,t);return sugarGlints(warm(m,f.metal?.5:1.15))})}")

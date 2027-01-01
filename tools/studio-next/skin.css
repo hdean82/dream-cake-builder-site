@@ -902,72 +902,88 @@ html.nx.nx.nx.nx body .modal .servseg button:not(#_){border-radius:999px!importa
 html.nx.nx.nx.nx body aside.left .pane :is(.vbtn,.decmore):not(#_){border:1px solid rgba(118,104,160,.2)!important;border-radius:14px!important;background:rgba(255,255,255,.66)!important;color:#3b3546!important;box-shadow:none!important}
 html.nx.nx.nx.nx body aside.left .pane .vbtn.on:not(#_){background:#fff!important;color:#5a3d9e!important;border-color:#8a6ccb!important;box-shadow:0 0 0 1px #8a6ccb!important}
 /* ==========================================================================
-   PASS 12 (owner, Dec 31): PHONES ONLY (html.nxsl). A bigger cake, tap a tier, and one slim strip in place of the tall Tiers card. Same Pearl Glass.
+   PASS 12 AND 13 (owner, Dec 31): PHONES ONLY (html.nxsl). The tabs and the card are one flat piece at the bottom edge; Tiers is three tight rows; the whole cake and its stand stand clear above it.
    Nothing here may reach an iPad or a computer: every rule starts with html.nxsl, except Save This Cake First?
    ========================================================================== */
-#nx #nxFeed,#nx #nxTap{display:none}
+#nx #nxTap{display:none}
 /* the 3D view fills the screen; notices keep their places above the card */
 html.nxsl.nx.nxph.nx.nx.nx.nx:not(.sk,.nxfull) body main{top:0!important;bottom:0!important}
-html.nxsl.nx.nxph.nx.nx.nx:not(.sk,.nxls) body .dcb-lookbar{bottom:calc(var(--foot) + var(--pan) + 28px + var(--sab))!important}
+html.nxsl.nx.nxph.nx.nx.nx:not(.sk,.nxls) body .dcb-lookbar{bottom:calc(var(--foot) + var(--pan) + 10px + var(--sab))!important}
 html.nxsl #nx #nxCall{display:none}
-/* the glow */
-html.nxsl #nxLines .gw9{fill:none;stroke:#8e6cf0;stroke-linejoin:round}
-/* the strip */
-html.nxsl.nx.nx.nx.nx.nxph #nx #nxPanel#nxPanel[data-v="0"]{padding:7px 8px 8px!important;overflow:hidden!important;max-height:none!important}
+/* the picked tier: one thin line */
+html.nxsl #nxLines .gw9{fill:none;stroke:#6d4bb5;stroke-width:1.75;stroke-linejoin:round}
+/* the top bar sits close to the top edge */
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls){--foot:50px!important}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxTop#nxTop{top:calc(3px + env(safe-area-inset-top));height:50px}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxFullBtn#nxFullBtn{top:calc(58px + env(safe-area-inset-top))}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls)[data-nxc="5"] #nx #nxFullBtn#nxFullBtn{top:calc(6px + env(safe-area-inset-top))}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxStrip#nxStrip{top:calc(58px + env(safe-area-inset-top))!important}
+html.nx.nx.nx.nxls.nxsl{--lt:calc(3px + env(safe-area-inset-top,0px));--lin:calc(var(--lt) + 55px)}
+/* one piece: the tabs on the bottom edge, the card right on top of them, no gap and no white frame */
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxFoot#nxFoot{left:0;right:0;bottom:0!important;height:calc(var(--foot) + var(--sab))!important;padding:0 6px var(--sab)!important;border:0!important;border-radius:0!important;box-shadow:0 -1px 0 rgba(120,134,170,.24)!important;background:#f1f3f9!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxPanel#nxPanel{left:0;right:0;bottom:calc(var(--foot) + var(--sab))!important;border:0!important;border-radius:20px 20px 0 0!important;box-shadow:0 -6px 22px rgba(30,42,68,.1)!important;background:rgba(241,243,249,.94)!important}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls).nxshut #nx #nxPanel#nxPanel{box-shadow:none!important}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxShut#nxShut{right:8px!important;bottom:calc(var(--foot) + var(--pan,238px) + var(--sab) - 50px)!important}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls).nxdeep body aside.left{left:10px!important;right:10px!important;bottom:calc(var(--foot) + 6px + var(--sab))!important}
+html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) body .toast.toast.toast{bottom:calc(var(--foot) + var(--pan) + 12px + var(--sab))!important}
+/* the Tiers card */
+html.nxsl.nx.nx.nx.nx.nxph #nx #nxPanel#nxPanel[data-v="0"]{padding:3px 10px 5px!important;overflow:hidden!important;max-height:none!important}
 html.nxsl.nxph #nx #nxPanel#nxPanel[data-v="0"]::before{display:none}
 html.nxsl[data-nxc="0"] #nx #nxShut{display:none!important}
-html.nxsl #nx #nxPanel#nxPanel[data-v="0"]>.r9{display:flex;align-items:center;gap:6px;padding:0 0 0 6px;height:44px;margin-bottom:5px}
-html.nxsl #nx #nxPanel[data-v="0"] .r9 h1{flex:1 1 0;min-width:0;padding:0!important;font:700 16px/1.15 'Source Sans 3',system-ui,sans-serif!important;letter-spacing:-.015em!important}
-html.nxsl #nx .r9 h1 i{font-style:normal}
+/* row 1: the buttons look 34 tall and press 44 */
+html.nxsl #nx #nxPanel#nxPanel[data-v="0"]>.r9{display:flex;align-items:center;gap:6px;padding:0 0 0 4px;height:42px;margin:0}
+html.nxsl #nx #nxPanel[data-v="0"] .r9 h1{flex:1 1 0;min-width:0;padding:0!important;font:700 15px/1.15 'Source Sans 3',system-ui,sans-serif!important;letter-spacing:-.015em!important}
 html.nxsl #nx .r9 h1 span{white-space:nowrap}
-html.nxsl #nx .r9 .a9{display:flex;gap:4px;flex:none}
-html.nxsl.nx.nx #nx #nxPanel .b9{height:44px;min-width:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;font-size:15px;font-weight:600;white-space:nowrap;color:var(--act9);background:rgba(255,255,255,.66);border:1px solid rgba(120,134,170,.22);box-shadow:inset 0 1px 0 #fff}
+html.nxsl #nx .r9 h1 i{font-style:normal}
+html.nxsl #nx .r9 h1 .q9,html.nxsl #nx .r9 h1 small{font-weight:500;color:var(--mut9)}
+html.nxsl #nx .r9 h1 small{display:block;font-size:13px;line-height:1.15;white-space:nowrap}
+html.nxsl #nx .r9 .a9{display:flex;gap:8px;flex:none}
+html.nxsl.nx.nx #nx #nxPanel .b9{position:relative;height:34px;min-width:36px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:15px;font-weight:600;white-space:nowrap;color:var(--act9);background:rgba(255,255,255,.8);border:1px solid rgba(120,134,170,.24)}
+html.nxsl #nx .b9::after{content:'';position:absolute;inset:-5px}
 html.nxsl.nx.nx #nx #nxPanel .b9.i9{padding:0;color:var(--ink9)}
 html.nxsl #nx .b9:disabled,html.nxsl #nx .pm9:disabled{opacity:.38}
-html.nxsl.nx.nx.nx.nx.nxph #nx #nxPanel#nxPanel[data-v="0"]>.seg9.t9{margin:0 0 6px!important;padding:0!important;gap:0;border-radius:15px;height:46px}
-html.nxsl.nx.nx.nx.nx.nxph #nx #nxPanel#nxPanel .seg9.t9 button{font-size:15px!important;height:44px!important;padding:0;border-radius:14px;letter-spacing:-.01em}
-html.nxsl.nx.nx.nx.nx.nxph #nx #nxPanel#nxPanel .seg9.t9 button.on{color:#5a3d9e!important}
-html.nxsl #nx .st99{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;height:50px;align-items:center}
-html.nxsl.nx.nx #nx .pm9{width:44px;height:46px;display:grid;place-items:center;text-align:center;border-radius:14px;font-size:25px;font-weight:500;line-height:1;color:var(--act9);background:rgba(255,255,255,.8);border:1px solid rgba(109,75,181,.3);box-shadow:inset 0 1px 0 #fff}
-html.nxsl #nx .rw9{position:relative;display:flex;align-items:center;gap:6px;height:50px;padding:0 2px}
-html.nxsl #nx .rw9.go9{overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+/* row 2: plain words, a thin line under the picked one */
+html.nxsl #nx .t9{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:36px;margin:0 0 5px;border-bottom:1px solid rgba(120,134,170,.2)}
+html.nxsl.nx.nx #nx .t9 button{position:relative;height:36px;min-height:0;display:grid;place-items:center;text-align:center;background:none;border:0;border-radius:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--mut9)}
+html.nxsl #nx .t9 button::after{content:'';position:absolute;inset:0 0 -6px}
+html.nxsl.nx.nx #nx .t9 button.on{color:#5a3d9e}
+html.nxsl #nx .t9 span{position:relative;display:grid;align-items:center;height:36px}
+html.nxsl #nx .t9 .on span::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#6d4bb5}
+/* row 3 */
+html.nxsl #nx .st99{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;height:44px;align-items:center}
+html.nxsl.nx.nx #nx .pm9{width:44px;height:44px;display:grid;place-items:center;text-align:center;border-radius:12px;font-size:25px;font-weight:500;line-height:1;color:var(--act9);background:rgba(255,255,255,.8);border:1px solid rgba(109,75,181,.3)}
+html.nxsl #nx .rw9{position:relative;display:flex;align-items:center;gap:6px;height:44px;padding:0}
+html.nxsl #nx .rw9.go9{overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 html.nxsl #nx .rw9.go9::-webkit-scrollbar{display:none}
-html.nxsl.nx.nx #nx .rw9 .c9{flex:none;min-width:48px;height:46px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--ink9);background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.85)}
-html.nxsl.nx.nx #nx .rw9 .c9[aria-pressed=true]{background:rgba(255,255,255,.94);color:#5a3d9e;border-color:transparent;box-shadow:inset 0 0 0 1.5px rgba(142,118,255,.85),0 3px 10px rgba(118,96,220,.16)}
-html.nxsl.nx.nx #nx .rw9 .c9.two{flex-direction:column;gap:1px;padding:0 13px;line-height:1.15}
-html.nxsl #nx .c9.two b{font-size:15px;font-weight:700}html.nxsl #nx .c9.two span{font-size:14px;font-weight:500;color:var(--mut9)}
-html.nxsl #nx .c9.dot i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #221d2930;flex:none}
-html.nxsl #nx .rw9 em{flex:none;font-style:normal;font-size:14px;font-weight:600;color:var(--mut9);padding:0 2px 0 4px}
-html.nxsl #nx .rw9 em.ln9{border-left:1px solid rgba(120,134,170,.4);margin-left:4px;padding-left:11px}
-html.nxsl #nx .rw9.sp9{display:grid;grid-template-columns:.95fr 1.05fr .9fr 1.2fr .85fr .95fr;gap:3px;padding:0}
-html.nxsl.nx.nx #nx .sp9 .c9{min-width:0;padding:0;height:50px;flex-direction:column;gap:0;font-size:14px;line-height:1.15;letter-spacing:-.01em}
-html.nxsl #nx .sp9 svg{fill:none;stroke:currentColor;stroke-width:1.7}
-/* Feeds ~120 guests, just above the strip */
-html.nxsl #nx #nxFeed{display:block;position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + var(--sheet) + 19px + var(--sab));max-width:calc(100vw - 20px);height:28px;padding:0 13px;border-radius:999px;font:600 14px/27px 'Source Sans 3',system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3b3546;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(175%);backdrop-filter:blur(18px) saturate(175%);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(30,42,68,.1);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .2s}
-html.nxsl #nx #nxFeed.on{visibility:visible;opacity:1}
-html.nxsl #nx #nxFeed span{font-weight:500}
-html.nxsl.sk #nx #nxFeed,html.nxsl.nxfull #nx #nxFeed{display:none}
+/* Stacks and Board run on past both edges of the card */
+html.nxsl #nx .rw9.cut9{margin:0 -10px;padding:0 10px;scroll-padding:0 10px}
+html.nxsl.nx.nx #nx .rw9 .c9{flex:none;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font-size:16px;font-weight:600;white-space:nowrap;color:var(--ink9);background:rgba(255,255,255,.6);border:1px solid rgba(120,134,170,.18)}
+html.nxsl #nx .rw9.go9 .c9{width:var(--cw,50px);scroll-snap-align:start}
+html.nxsl.nx.nx #nx .rw9 .c9[aria-pressed=true]{background:#fff;color:#5a3d9e;border-color:transparent;box-shadow:inset 0 0 0 1.5px #8e76ff}
+html.nxsl.nx.nx #nx .rw9 .c9:is(.two,.dot){flex-direction:column;gap:1px;line-height:1.1}
+html.nxsl #nx .c9.two b{font-size:15px;font-weight:700}html.nxsl #nx .c9.two span{font-size:13px;font-weight:500;color:var(--mut9);letter-spacing:-.02em}
+html.nxsl.nx.nx #nx .rw9 .c9.dot{font-size:13px;gap:2px;letter-spacing:-.015em}
+html.nxsl #nx .c9.dot i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #221d2930;flex:none}
+html.nxsl #nx .rw9.sp9{display:grid;grid-template-columns:.95fr 1.05fr .9fr 1.2fr .85fr .95fr;gap:4px}
+html.nxsl.nx.nx #nx .sp9 .c9{min-width:0;flex-direction:column;gap:0;font-size:14px;line-height:1.1;letter-spacing:-.01em}
+html.nxsl #nx .sp9 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7}
 /* Save This Cake First? used to open behind Themes, where nothing could be tapped */
 html.nx body #keepModal{z-index:58!important}/* every size (owner, yes, Dec 31) */
-/* the first visit */
-html.nxsl #nx #nxTap:not([hidden]){display:block;position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + 20px + var(--sab));padding:0 16px;height:34px;border-radius:999px;font:600 15px/33px 'Source Sans 3',system-ui,sans-serif;white-space:nowrap;color:#5a3d9e;background:rgba(255,255,255,.86);border:1px solid #fff;box-shadow:0 4px 16px rgba(109,75,181,.18);pointer-events:none;animation:nxin .6s both}
-html.nxsl:has(.dcb-lookbar) #nx #nxTap:not([hidden]){bottom:calc(var(--foot) + 82px + var(--sab))}
-html.nxsl[data-nxc="0"] #nx #nxLeft:not([hidden]){padding:2px 9px 3px;margin-top:-5px;border-radius:999px;background:rgba(255,255,255,.86)}
-/* sideways: the same strip in the lower right, the pill above it, Full Screen in the free corner */
+/* the first visit: it has its own room under the stand */
+html.nxsl #nx #nxTap:not([hidden]){display:block;position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + 8px + var(--sab));padding:0 16px;height:34px;border-radius:999px;font:600 15px/33px 'Source Sans 3',system-ui,sans-serif;white-space:nowrap;color:#5a3d9e;background:rgba(255,255,255,.86);border:1px solid #fff;box-shadow:0 4px 16px rgba(109,75,181,.18);pointer-events:none;animation:nxin .6s both}
+html.nxsl:has(.dcb-lookbar) #nx #nxTap:not([hidden]){bottom:calc(var(--foot) + 66px + var(--sab))}
+/* sideways: the same three rows in the lower right, Full Screen in the free corner */
 html.nxsl.nx.nx.nx.nx.nxls[data-nxc="0"] #nx #nxFullBtn{right:calc(var(--sar) + 6px)}
-html.nxsl.nx.nx.nx.nx.nxls #nx #nxPanel#nxPanel[data-v="0"]{top:auto!important;bottom:var(--lb)!important;padding:7px 8px 8px!important}
-html.nxsl.nxls #nx #nxFeed{left:auto;right:calc(var(--sar) + var(--rw)/2);transform:translateX(50%);bottom:calc(var(--lb) + var(--sheet) + 7px);max-width:calc(var(--rw) + 30px)}
-html.nxsl.nxls #nx #nxTap#nxTap:not([hidden]){left:var(--lsx);bottom:calc(var(--lb) + 4px)}
+html.nxsl.nx.nx.nx.nx.nxph.nxls #nx #nxPanel#nxPanel[data-v="0"]{top:auto!important;bottom:var(--lb)!important;padding:3px 10px 6px!important;border-radius:18px!important}
+html.nxsl.nxls #nx #nxTap#nxTap:not([hidden]){left:var(--lsx);bottom:calc(var(--lb) + 2px)}
 html.nxsl.nxls:has(.dcb-lookbar) #nx #nxTap#nxTap:not([hidden]){bottom:calc(var(--lb) + 58px)}
-/* the little swipe arrow on Stacks and Board; on the sizes it would sit on a number, so there the cut-off button says there is more */
-html.nxsl #nx .rw9 .shx{color:#6d4bb5;--shbg:#eef1f8}
-/* the tier's name: one line when there is room, else its place goes under it */
-@media(max-width:429px){html.nxsl:not(.nxls) #nx #nxPanel[data-v="0"] .r9 h1{font-size:14.5px!important}}
-@media(max-width:385px){html.nxsl:not(.nxls) #nx #nxPanel[data-v="0"] .r9 h1 span{display:block}html.nxsl:not(.nxls) #nx .r9 h1 i{display:none}html.nxsl:not(.nxls) #nx #nxPanel[data-v="0"] .r9 h1 span+span{font-weight:500;color:var(--mut9)}}
-html.nxsl.nxls #nx .r9 h1 span{display:block}html.nxsl.nxls #nx .r9 h1 i{display:none}html.nxsl.nxls #nx .r9 h1 span+span{font-weight:500;color:var(--mut9)}
+/* when the name has no room on one line, what follows it goes under it */
+html.nxsl.nxls #nx .r9 h1 .q9{display:block}html.nxsl.nxls #nx .r9 h1 .q9 i{display:none}
+@media(max-width:374px){html.nxsl:not(.nxls) #nx .r9 h1 .q9{display:block}html.nxsl:not(.nxls) #nx .r9 h1 .q9 i,html.nxsl:not(.nxls) #nx .r9 h1 .p9{display:none}}
+html.nxsl.nxls #nx .r9 h1 .p9{display:none}
 /* small phones, and every phone sideways */
-@media(max-width:374px){html.nxsl:not(.nxls) #nx #nxPanel[data-v="0"] .r9 h1{font-size:13.5px!important}html.nxsl.nx.nx:not(.nxls) #nx #nxPanel .b9{padding:0 6px;font-size:14px}html.nxsl:not(.nxls) #nx .r9 .a9{gap:3px}html.nxsl.nx.nx.nx.nx.nxph:not(.nxls) #nx #nxPanel#nxPanel .seg9.t9 button{font-size:14px!important}html.nxsl:not(.nxls) #nx .rw9.sp9{grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}html.nxsl.nx.nx:not(.nxls) #nx .sp9 .c9{font-size:12.5px;letter-spacing:-.035em}html.nxsl:not(.nxls) #nx #nxFeed{font-size:13px;padding:0 9px}}
-html.nxsl.nx.nx.nx.nx.nxls #nx #nxPanel#nxPanel .seg9.t9 button{font-size:14px!important}html.nxsl.nx.nx.nxls #nx .sp9 .c9{font-size:13px;letter-spacing:-.03em}html.nxsl.nxls #nx #nxFeed{font-size:13px}
-@media(max-width:700px){html.nxsl.nxls #nx #nxPanel[data-v="0"] .r9 h1{font-size:13.5px!important}html.nxsl.nx.nx.nxls #nx #nxPanel .b9{padding:0 6px;font-size:14px}html.nxsl.nxls #nx .r9 .a9{gap:2px}html.nxsl.nxls #nx .rw9.sp9{grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}html.nxsl.nx.nx.nxls #nx .sp9 .c9{font-size:12.5px;letter-spacing:-.035em}}
+@media(max-width:374px){html.nxsl.nx.nx:not(.nxls) #nx #nxPanel .b9{padding:0 6px;font-size:14px}html.nxsl.nx.nx:not(.nxls) #nx .t9 button{font-size:14px}html.nxsl:not(.nxls) #nx .rw9.sp9{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}html.nxsl.nx.nx:not(.nxls) #nx .sp9 .c9{font-size:12.5px;letter-spacing:-.035em}}
+html.nxsl.nx.nx.nxls #nx .t9 button{font-size:14px}html.nxsl.nxls #nx .rw9.sp9{grid-template-columns:.95fr 1.02fr .92fr 1.15fr .92fr .95fr}html.nxsl.nx.nx.nxls #nx .sp9 .c9{font-size:13px;letter-spacing:-.03em}
+@media(max-width:700px){html.nxsl.nx.nx.nxls #nx #nxPanel .b9{padding:0 6px;font-size:14px}html.nxsl.nxls #nx .rw9.sp9{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}html.nxsl.nx.nx.nxls #nx .sp9 .c9{font-size:12.5px;letter-spacing:-.035em}}
 /* opened from an iPhone's Home Screen: the backdrop runs to the top edge, with a soft shade so the white clock can be read */
 @media(display-mode:standalone){html.nxsl #nx::before{content:'';position:fixed;z-index:5;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:linear-gradient(rgba(74,60,122,.62),rgba(74,60,122,.34));pointer-events:none}html.nxls #nx::before{display:none}}
