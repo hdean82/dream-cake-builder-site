@@ -34,6 +34,8 @@ sw('<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple
 # the cake sits right on its board on the table now: a phone draws shadows darker than a computer does, so there they are lighter and softer (Pass 14)
 sw("(sc.preset==='moody'?1:.85);applyShine()}","(sc.preset==='moody'?1:groundK());softFloor();applyShine()}")
 sw("contact.material.opacity=D.scene.table2===true?1:(D.scene.preset==='moody'?1:.85)}","contact.material.opacity=D.scene.table2===true?1:(D.scene.preset==='moody'?1:groundK());softFloor()}")
+# phones: with All Tiers on, a color, effect or piping change goes on every tier inside the same step, so one Undo takes it back (Pass 15)
+sw("JSON.stringify(design):'';mutator(design);if(look","JSON.stringify(design):'';const all9=window.__nxAll&&window.__nxAll();mutator(design);if(all9)all9(design);if(look")
 # tell the new screens when something changed or the cake moved
 sw("const moved=ctl.update();","const moved=ctl.update();window.__nxFrame&&window.__nxFrame();")
 sw("try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}}","try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}window.__nxDraw&&window.__nxDraw()}")
