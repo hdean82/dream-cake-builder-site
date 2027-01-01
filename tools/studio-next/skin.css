@@ -903,7 +903,7 @@ html.nx.nx.nx.nx body aside.left .pane :is(.vbtn,.decmore):not(#_){border:1px so
 html.nx.nx.nx.nx body aside.left .pane .vbtn.on:not(#_){background:#fff!important;color:#5a3d9e!important;border-color:#8a6ccb!important;box-shadow:0 0 0 1px #8a6ccb!important}
 /* ==========================================================================
    PASS 12 (owner, Dec 31): PHONES ONLY (html.nxsl). A bigger cake, tap a tier, and one slim strip in place of the tall Tiers card. Same Pearl Glass.
-   Nothing here may reach an iPad or a computer: every rule starts with html.nxsl
+   Nothing here may reach an iPad or a computer: every rule starts with html.nxsl, except Save This Cake First?
    ========================================================================== */
 #nx #nxFeed,#nx #nxTap{display:none}
 /* the 3D view fills the screen; notices keep their places above the card */
@@ -948,7 +948,7 @@ html.nxsl #nx #nxFeed.on{visibility:visible;opacity:1}
 html.nxsl #nx #nxFeed span{font-weight:500}
 html.nxsl.sk #nx #nxFeed,html.nxsl.nxfull #nx #nxFeed{display:none}
 /* Save This Cake First? used to open behind Themes, where nothing could be tapped */
-html.nxsl body #keepModal{z-index:58!important}
+html.nx body #keepModal{z-index:58!important}/* every size (owner, yes, Dec 31) */
 /* the first visit */
 html.nxsl #nx #nxTap:not([hidden]){display:block;position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + 20px + var(--sab));padding:0 16px;height:34px;border-radius:999px;font:600 15px/33px 'Source Sans 3',system-ui,sans-serif;white-space:nowrap;color:#5a3d9e;background:rgba(255,255,255,.86);border:1px solid #fff;box-shadow:0 4px 16px rgba(109,75,181,.18);pointer-events:none;animation:nxin .6s both}
 html.nxsl:has(.dcb-lookbar) #nx #nxTap:not([hidden]){bottom:calc(var(--foot) + 82px + var(--sab))}
