@@ -20,15 +20,16 @@ sw("var PHOLD=(()=>{try{return matchMedia('(max-width:820px) and (orientation:po
 # room for the words around the cake
 sw("if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}","const NXI=!window.__thumbFit&&window.__nxInsets;if(NXI){topPx=NXI.top;botPx=NXI.bottom;rightPx=NXI.right}if(window.__thumbFit){topPx=botPx=Math.round(h*.07)}")
 sw("xL=-1+2*Math.min(rightPx,12)/wv","xL=-1+2*(NXI?NXI.left:Math.min(rightPx,12))/wv")
+sw("hr=Math.max(.3,(yTop-yBot)/2)","hr=Math.max(NXI?.14:.3,(yTop-yBot)/2)")
 sw("wr=Math.max(.4,(xR-xL)/2)","wr=Math.max(.3,(xR-xL)/2)")
 # tell the new screens when something changed or the cake moved
 sw("const moved=ctl.update();","const moved=ctl.update();window.__nxFrame&&window.__nxFrame();")
 sw("try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}}","try{tierPopSync()}catch(e){console.error(e)}try{updateFrontBtn()}catch(e){}window.__nxDraw&&window.__nxDraw()}")
 sw("function tapSync(){const b=document.getElementById('tapEdit');if(!b)return;","function tapSync(){window.__nxDraw&&window.__nxDraw();const b=document.getElementById('tapEdit');if(!b)return;")
 # adding a decoration, taken word for word from its tile
-i=s.index("b.onclick=()=>{RECENT.push('decor',k)"); j=s.index("drag it to move it.')};",i)+len("drag it to move it.')};")
+i=s.index("b.onclick=()=>{RECENT.push('decor',k)"); j=s.index("Drag to move.',2100)};",i)+len("Drag to move.',2100)};")
 add=s[i:j].replace("b.onclick=()=>{","",1)[:-2]
-add="const newId=()=>Math.random().toString(36).slice(2,8);"+add.replace("setTimeout(()=>highlightParts","window.__nxNew=id;setTimeout(()=>highlightParts",1)
+add="const newId=()=>Math.random().toString(36).slice(2,8);"+add.replace("setTimeout(()=>highlightParts","window.__nxNew=id;(window.__nxNews||(window.__nxNews={}))[id]=performance.now();setTimeout(()=>highlightParts",1)
 # the price and margin strip (owner, Dec 24): her cost per serving is one more box in her own quote, never printed on it
 sw("const RATES0={pps:6,","const RATES0={cost:0,pps:6,")
 sw("""['dep','Deposit (%)']].map(([k,l])=>'<label>'+l+'<input type="number" min="0" step="any" data-rate="'+k+'" value="'+R[k]+'"></label>')""","""['dep','Deposit (%)'],...(window.__nxOn?[['cost','My cost per serving ($), only you see it']]:[])].map(([k,l])=>'<label>'+l+'<input type="number" min="0" step="any" data-rate="'+k+'" value="'+(k==='cost'&&!R[k]?'':R[k])+'"></label>')""")

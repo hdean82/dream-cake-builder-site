@@ -11,13 +11,19 @@
   const signedIn = () => { try { const s = JSON.parse(localStorage.getItem('sb-gcorvodfcxhumesttwvj-auth-token') || 'null'); return !!(s && (s.access_token || s.refresh_token)); } catch (e) { return false; } };
   const css = document.createElement('style');
   css.textContent = `.dcb-pvx h2,.dcb-pvx a{text-transform:none}
-.dcb-pvx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#2b1424b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.dcb-pvx .c{width:min(460px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -30px #000;font:15.5px/1.55 Inter,system-ui,sans-serif;color:#4b103d;text-align:center}
+.dcb-pvx{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#2b1424b3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dcb-pvx .c{position:relative;display:flex;flex-direction:column;max-height:100%;width:min(460px,100%);background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -30px #000;font:15.5px/1.55 Inter,system-ui,sans-serif;color:#4b103d;text-align:center}
+.dcb-pvx .sc{overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0}
+.dcb-pvx .pvclose{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;padding:0;border:1px solid #eed3e3;border-radius:50%;background:#fff;color:#4b103d;display:grid;place-items:center;cursor:pointer}
 .dcb-pvx .top{background:#fbe3ee url(assets/home/mascot-bg.png) center/210px auto repeat;padding:26px 20px 16px}.dcb-pvx .top img{width:92px;height:92px;display:block;margin:0 auto}
 .dcb-pvx .bd{padding:18px 24px 24px}.dcb-pvx h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0 0 8px}.dcb-pvx p{margin:0 0 6px;color:#79536e}
 .dcb-pvx .acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .dcb-pvx .acts a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;text-decoration:none;font-weight:600;border:1px solid #eed3e3;color:#4b103d}
-.dcb-pvx .acts a.p{background:#6d4bb5;border-color:#6d4bb5;color:#fff}.dcb-pvx .wait{margin:12px 0 0;padding:10px 12px;border:1px solid #f0c9da;border-radius:12px;background:#fff3f8;color:#4b103d;font-weight:600}.dcb-pvx .small{font-size:13.5px;margin-top:10px}.dcb-pvx .small a{color:#9a1b5f}`;
+.dcb-pvx .acts a.p{background:#6d4bb5;border-color:#6d4bb5;color:#fff}.dcb-pvx .wait{margin:12px 0 0;padding:10px 12px;border:1px solid #f0c9da;border-radius:12px;background:#fff3f8;color:#4b103d;font-weight:600}.dcb-pvx .small{font-size:13.5px;margin-top:10px}.dcb-pvx .small a{color:#9a1b5f}
+/* short phones: a smaller picture and less air, so every button shows */
+@media(max-height:680px){.dcb-pvx .top{padding:12px 20px 8px}.dcb-pvx .top img{width:60px;height:60px}.dcb-pvx .bd{padding:14px 20px 16px}.dcb-pvx h2{font-size:23px}.dcb-pvx p{line-height:1.4}.dcb-pvx .acts{margin-top:12px}}
+/* a phone held sideways: no picture, buttons side by side */
+@media(orientation:landscape) and (max-height:560px){.dcb-pvx .c{width:min(640px,100%)}.dcb-pvx .top{display:none}.dcb-pvx .bd{padding:16px 18px}.dcb-pvx h2{padding:0 44px}.dcb-pvx .acts{flex-direction:row}.dcb-pvx .acts a{flex:1 1 0;min-width:0;padding:4px 8px;line-height:1.2}}`;
   document.head.appendChild(css);
   const back = encodeURIComponent('/studio' + location.search);
   const SAY = {
@@ -35,13 +41,13 @@
     const x = document.createElement('div'); x.className = 'dcb-pvx';
     if (k === 'look') {
       // Look-around mode: a card that can be closed again, nothing stays frozen.
-      x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${(WHY[why] || SAY.look)[0]}</h2><p>${(WHY[why] || SAY.look)[1]}</p><div class="acts">${SAY.look[2]}</div></div></div>`;
+      x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><button type="button" class="pvclose" data-keep aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div class="sc"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${(WHY[why] || SAY.look)[0]}</h2><p>${(WHY[why] || SAY.look)[1]}</p><div class="acts">${SAY.look[2]}</div></div></div></div>`;
       const close = () => x.remove();
       x.addEventListener('click', e => { if (e.target === x || e.target.closest('[data-keep]')) { e.preventDefault(); close(); } });
       document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
-      document.body.appendChild(x); x.querySelector('a').focus(); return;
+      document.body.appendChild(x); x.querySelector('.acts a').focus({ preventScroll: true }); return;
     }
-    x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${SAY[k][0]}</h2><p>${SAY[k][1]}</p><div class="acts">${SAY[k][2]}</div><p class="small"><a href="index.html">Back to Home</a></p></div></div>`;
+    x.innerHTML = `<div class="c" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="sc"><div class="top"><img src="lilac/assets/favicon.svg" alt=""></div><div class="bd"><h2 id="pvT">${SAY[k][0]}</h2><p>${SAY[k][1]}</p><div class="acts">${SAY[k][2]}</div><p class="small"><a href="index.html">Back to Home</a></p></div></div></div>`;
     document.body.appendChild(x);
     const still = () => [...document.body.children].forEach(el => { if (el !== x) el.setAttribute('inert', ''); });
     still(); new MutationObserver(still).observe(document.body, { childList: true });
@@ -65,7 +71,7 @@
     window.DCB_LOOK = true; document.documentElement.classList.add('dcb-look');
     window.DCBTrial = { ask: () => lock('look') };
     const st = document.createElement('style');
-    st.textContent = `.dcb-lookbar{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:6px 6px 6px 12px;background:#fff;border:1px solid #eed3e3;border-radius:12px;box-shadow:0 6px 18px -12px #4b103d;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#4b103d}.dcb-lookbar a{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:9px;background:#6d4bb5;color:#fff;text-decoration:none}@media(max-width:820px){.dcb-lookbar{bottom:64px;width:max-content;max-width:calc(100% - 140px);padding:3px 3px 3px 10px;font-size:12px;white-space:nowrap}.dcb-lookbar .more{display:none}.dcb-lookbar a{min-height:32px;padding:0 10px}}`;
+    st.textContent = `.dcb-lookbar{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:6px 6px 6px 12px;background:#fff;border:1px solid #eed3e3;border-radius:12px;box-shadow:0 6px 18px -12px #4b103d;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:#4b103d}.dcb-lookbar a{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:9px;background:#6d4bb5;color:#fff;text-decoration:none}@media(max-width:820px){.dcb-lookbar{bottom:64px;width:max-content;max-width:calc(100% - 140px);padding:3px 3px 3px 10px;font-size:12px;white-space:nowrap}.dcb-lookbar .more{display:none}.dcb-lookbar a{min-height:44px;padding:0 10px}}`;
     document.head.appendChild(st);
     const put = () => { const v = document.getElementById('view'); if (!v) return false; if (v.querySelector('.dcb-lookbar')) return true; const b = document.createElement('div'); b.className = 'dcb-lookbar'; b.innerHTML = '<span>Just Looking?<span class="more"> Spin It and Browse Themes</span></span><a href="/free-trial">Start Free Trial</a>'; v.appendChild(b); return true; };
     if (!put()) document.addEventListener('DOMContentLoaded', put);
