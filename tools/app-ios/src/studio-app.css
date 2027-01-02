@@ -19,3 +19,9 @@ html.dcsapp.nxsl:not(.nxls) #nx #nxTap#nxTap:not([hidden]){bottom:calc(82px + va
 /* iPad: thumb-sized tabs in the side panel, and the same white glass as the phone tabs */
 html.dcsapp.nxpc #nx .tabs9 button{min-height:44px!important;font-size:15px!important}
 html.dcsapp.nxpc #nx #nxFoot#nxFoot{background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(255,255,255,.84))!important}
+/* iPad: everything at the top sits below the clock */
+html.dcsapp.nxpc #nxTop{top:calc(14px + var(--up,0px))}
+html.dcsapp.nxpc #nx #nxFullBtn,html.dcsapp.nxpc #nx #nxPanel{top:calc(80px + var(--up,0px))}
+html.dcsapp.nxpc #nx #nxShut{top:calc(89px + var(--up,0px))}
+html.dcsapp.nxpc #nx #nxStrip{top:calc(76px + var(--up,0px))!important}
+html.dcsapp.nx.nxpc.nxdeep.nx.nx body aside.left{top:calc(140px + var(--up,0px))!important}
