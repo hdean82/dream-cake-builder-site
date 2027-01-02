@@ -92,6 +92,15 @@ ship('dcb-auth.js')
 if '--demo' in sys.argv or '--demo-baker' in sys.argv:
     # a pretend account that walks itself through the screens, for pictures on the cloud Mac. Never in a real build
     i=rd(OUT/'index.html'); (OUT/'index.html').write_text(i.replace('<script src="api.js">',('<script>window.DCS_BAKER=1</script>\n' if '--demo-baker' in sys.argv else '')+'<script src="demo.js"></script>\n<script src="api.js">'),encoding='utf8'); shutil.copy(SRC/'demo.js',OUT); print('*** DEMO BUILD, NOT FOR THE APP STORE ***')
+if '--web' in sys.argv:
+    # the private try-out copy on our website (folder app-preview on main): python3 build.py --customers --web, then copy www/ without assets/
+    shutil.copy(SRC/'try.js',OUT); shutil.rmtree(OUT/'assets')
+    i=rd(OUT/'index.html').replace('<head>','<head>\n<script src="try.js"></script>',1).replace('<script src="api.js"></script>','<script src="api.js"></script>\n<script>DCS_TRY(API)</script>')
+    i=i.replace('<title>','<meta name="robots" content="noindex,nofollow">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Dream Cake Studio">\n<link rel="apple-touch-icon" href="icon.png">\n<title>',1)
+    (OUT/'index.html').write_text(i,encoding='utf8')
+    z=rd(OUT/'studio.html'); assert z.count("'/draco/")==1,z.count("'/draco/"); z=re.sub(r'((?:href|src)=")(?=(?:assets|lilac)/)',r'\1/',z); z=z.replace("'/draco/","'draco/").replace('<head>','<head>\n<script src="try.js"></script>',1); (OUT/'studio.html').write_text(z,encoding='utf8')
+    from PIL import Image
+    Image.open(HERE/'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png').convert('RGB').resize((180,180),Image.LANCZOS).save(OUT/'icon.png')
 print('In the app:',round(sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file())/1e6,1),'MB')
 left=sorted(set(re.findall(r'#6d4bb5|#6d4aff|109\s*,\s*75\s*,\s*181',re.search(r'<style id="nxcss">.*?</style>',s,re.S).group(0),re.I)))
 print('Built www/. Violet left in the Studio screens:',left or 'none')

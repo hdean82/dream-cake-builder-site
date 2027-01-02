@@ -6,6 +6,8 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 - Try it: `node tools/app-ios/serve.js`, then localhost:8790. Real sign-in does not work there, because the server only answers our own web address.
 - Check: `node tools/app-ios/test.js` (S, L or P for one size). It uses a pretend account; nothing real is touched.
 
+- The owner's private try-out: `python3 build.py --customers --web`, then on main empty app-preview/ and copy www/ into it. It opens at /try-app/CODE/ (appTry in functions/_middleware.js; the code is never written in the repo). src/try.js gives it its own memory, so the real site's sign-in and cakes are never touched. At opening: APP_TRY = null and delete app-preview/.
+
 ## Files
 - `src/app.js` screens and buttons, `src/app.css` their look (from the approved pictures), `src/api.js` everything that talks to the server.
 - `src/studio-app.js` and `src/studio-app.css` sit inside the Studio: the app menu, asking before a photo is sent, the rose look.
@@ -40,7 +42,6 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 - The invite page is live: with.html on main, at dreamcakebuilder.com/with/<artist address>. At opening put the App Store address in APP there; the page then shows Get the App and opens the app by dreamcakestudio://with/CODE (SceneDelegate, then DCSApp.invite).
 - The goodbye email for app customers is live in account-delete. Bakers open a customer's cake from Orders with Open Their 3D Cake (hidden while the Studio is held).
 - A free account can still save up to 60 designs in the website's own Cake Box table. Harmless, close it before opening.
-- Orders does not open the 3D design behind an app request yet (it is kept in app_sends).
 - Opening the app from a tapped invite link (needs the Apple account). Typing the code works.
 - The welcome cake is a picture, not one you can spin.
 - Never tried on a real iPhone or iPad: needs Apple's yearly program and the seller name.
