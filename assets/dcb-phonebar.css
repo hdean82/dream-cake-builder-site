@@ -68,6 +68,9 @@
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____):has(.ovbar .sticky) .pph-greet{bottom:calc(var(--bnav) + 84px)}
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____):has(#qfab.open) .pph-greet{display:none}
 
+ /* Ask Piper opens above the bar (or above the keyboard), never over it */
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .pph-back{bottom:max(var(--bnav),var(--nxkb,0px))!important}
+
  /* ONE SETUP STRIP on Today */
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .tdstrip{position:relative;margin:0 0 12px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(253,240,243,.8));box-shadow:inset 0 0 0 1px rgba(150,92,110,.26)}
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .tdstrip[hidden]{display:none}
@@ -91,6 +94,109 @@
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .smpnote .smps{flex:1;min-width:0}
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .smpnote>.linkbtn{margin:0;padding:0 10px;min-height:44px}
 }
+
+/* ---------- PART TWO (owner, Jan 2): order cards, Calendar, Edit Cake ---------- */
+@media (max-width:900px){
+ /* order cards: what it is on top, then the map, Call and Pay */
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocard{border-top:1px solid var(--line);padding:0 0 10px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocard .orw{border-top:0;padding-bottom:6px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocard .ow4 .hndb{margin-right:0}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocact{display:flex;align-items:center;gap:8px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .hndb{font-size:16px;padding:4px 12px 4px 9px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocmap{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;box-sizing:border-box;padding:4px 2px;color:#1d5c43;font:600 16px/1.3 var(--rd);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocmap svg{width:21px;height:21px;flex:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocmap.no{color:var(--muted);text-decoration:none;font-weight:400}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .occall{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px!important;text-decoration:none;white-space:nowrap}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .occall svg{width:18px;height:18px;flex:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .ocact .btn{min-height:44px!important;flex:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .qkwhen{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:3px;font-size:17px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .qkc>.ocmap{margin-top:4px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .qkact{justify-content:flex-start}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) .qkev{font-size:16px;color:var(--muted);margin-top:2px}
+
+ /* Calendar: search first, then the month or week, then the day you tapped */
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .clg{display:flex;flex-direction:column;gap:0;margin-top:0}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cll{display:contents}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar{order:-1;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 0 12px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-s{display:flex!important;grid-column:1;grid-row:1;width:100%;max-width:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-s input{min-height:46px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-l{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;box-sizing:border-box;padding:0 16px;border-radius:99px;background:var(--pw);box-shadow:var(--pw-fx);color:#221d29;font:600 16px/1.2 var(--rd)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-l:focus-visible{outline:3px solid #a8546c;outline-offset:2px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-l .fsum,html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-w{display:none!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar .cb-l:has(~select[aria-label="Event type"] option:checked:not([value=""])){background:var(--pg);color:var(--pg-ink)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar select{grid-column:auto;width:100%;min-height:46px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar select[aria-label="Event type"]{grid-column:1/-1}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calbar:not(.cbfold){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .clm{order:1}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calSide{order:2;margin-top:18px}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cmonth{order:3}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calhead{margin:0 0 10px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calview button{min-height:44px;padding:0 16px;font-size:17px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calnav .btn{min-width:46px;min-height:44px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calopts{grid-column:1/-1;justify-content:flex-start;gap:0 20px;margin:0}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calopts label{min-height:44px;font-size:16px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calopts input{width:22px;height:22px;margin:0}
+ /* the dots only show what is there: a tap anywhere on a day opens the day */
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cday>*{pointer-events:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cday{min-height:58px;touch-action:manipulation}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cday .n{font-size:18px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cday.sel{background:linear-gradient(180deg,#fff0f3,#f6cdd7)!important;box-shadow:inset 0 0 0 2px #a8546c!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calDayCard{padding:14px 14px 16px!important;margin:0 0 22px;border:0!important;border-radius:20px!important;background:#fffafb!important;box-shadow:inset 0 0 0 1.5px rgba(176,98,118,.42),0 6px 18px rgba(186,104,126,.12)!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calDayCard .cmhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calDayCard .cmhead h3{margin:0;font-size:22px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calDayCard .linkbtn{min-height:44px;padding:0 6px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calDayCard .tl{margin:4px 0 0}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main #calDayCard .tl>li.qkc.done .qkopen{opacity:.7}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main :is(.calfold>summary,.calln){min-height:46px;box-sizing:border-box}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cwday h4{font-size:18px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cwday.today{margin:0 -10px;padding:8px 10px;border-radius:16px;border-top-color:transparent;background:#fdeef2}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cwday.today h4::after{content:"Today";margin-left:8px;padding:2px 10px;border-radius:99px;background:#f6cdd7;color:#4a1526;font:600 15px var(--rd)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cmrow{min-height:52px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .cmrow :is(.cms,i){font-size:16px}
+
+ /* Edit Cake: one piece, one scroll. The name and the buttons at the end are part of it; Update stays in reach. */
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog:has([data-a=saveItem]){display:block!important;overflow:hidden auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:calc(100dvh - 20px)!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog:has([data-a=saveItem]) .dbody{overflow:visible!important;max-height:none!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog:has([data-a=saveItem]) .dfoot{position:sticky;bottom:0;z-index:4;background:#fff}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog:has([data-a=saveItem]) textarea{overflow:hidden;resize:none;max-height:none!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog:has([data-a=saveItem]) :is(input:not([type=checkbox],[type=radio]),.pkb){min-height:48px!important;box-sizing:border-box}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkd{display:none!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qkgrid{grid-auto-flow:dense;gap:10px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb{all:unset;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box;min-height:48px;padding:6px 14px;border-radius:16px!important;background:var(--pw);box-shadow:var(--pw-fx);font:400 17px/1.25 var(--rd);color:var(--muted);cursor:pointer;touch-action:manipulation}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb span{min-width:0;overflow-wrap:anywhere}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb.has{color:#221d29;font-weight:600}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb:disabled{opacity:.6}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb .tdchev{width:9px;height:9px;flex:none;border-right:2px solid #8a3f58;border-bottom:2px solid #8a3f58;transform:rotate(45deg) translate(-2px,-2px)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb[aria-expanded=true]{box-shadow:inset 0 0 0 2px #a8546c}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkb[aria-expanded=true] .tdchev{transform:rotate(225deg) translate(-2px,-2px)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkp{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px;scroll-margin:12px 0 120px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .field .pkp{margin-top:8px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkp .tffind{flex:1 0 100%;margin:0}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .ochip{flex:0 0 auto!important;width:auto!important;max-width:100%;min-height:46px!important;min-width:56px;box-sizing:border-box;justify-content:center;padding:8px 17px!important;border:0!important;border-radius:99px!important;background:var(--pw)!important;box-shadow:var(--pw-fx);font:600 16px/1.2 var(--rd);color:#221d29!important;cursor:pointer;touch-action:manipulation}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .ochip.on{background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:inset 0 1.5px 1px #fff,inset 0 0 0 2px #a8546c}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .ochip[hidden]{display:none!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .ochip.add{color:#8a3f58!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog :is(.pkb,.ochip,.pkn button):focus-visible{outline:3px solid #a8546c;outline-offset:2px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .need-miss .pkb{box-shadow:inset 0 0 0 2.5px #b3261e}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkn{display:flex;gap:8px;align-items:center}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkn input{flex:1;min-width:0;width:auto!important;text-align:center}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .pkn button{all:unset;flex:none;width:52px;height:48px;display:grid;place-items:center;border-radius:16px!important;background:var(--pw);box-shadow:var(--pw-fx);font:600 24px/1 var(--rd);color:#8a3f58;cursor:pointer;touch-action:manipulation}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qksame{min-height:46px;font-size:16px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qksame input{width:24px;height:24px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qkf>span{font-size:16px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qkth .linkbtn{min-height:44px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .tfadd{min-height:48px!important;padding:0 4px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog :is(.mmore,.qkmore,.taxnew)>summary{min-height:46px;display:flex;align-items:center;gap:8px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog :is(.mmore,.qkmore,.taxnew)>summary{list-style:none;flex-wrap:wrap}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog :is(.mmore,.qkmore,.taxnew)>summary::-webkit-details-marker{display:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog :is(.mmore,.qkmore,.taxnew)>summary::after{content:"";width:9px;height:9px;flex:none;margin:0 6px 0 auto;border-right:2px solid #8a3f58;border-bottom:2px solid #8a3f58;transform:rotate(45deg)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog :is(.mmore,.qkmore,.taxnew)[open]>summary::after{transform:rotate(225deg)}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .oadd{display:flex;gap:8px}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .oadd button{min-height:48px;min-width:80px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog [data-a=planOpen]{padding:0 18px!important;min-height:46px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .dzq button{min-height:46px;min-width:46px}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .mrec .li{flex-wrap:wrap;gap:8px}
+}
+@media (max-width:379px){html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calnav{flex:1 0 100%!important;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calview button{padding:0 10px}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calnav .btn{padding-left:12px;padding-right:12px;min-width:44px}}
+@media (max-width:359px){html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qkgrid{grid-template-columns:1fr}}
+
 @media (min-width:901px){html#ov :is(.smps,.navbot){display:none}}
 
 /* ORDERS ON PHONES: Filter, Sort and Select share one line. Each pill opens the phone's own picker. */

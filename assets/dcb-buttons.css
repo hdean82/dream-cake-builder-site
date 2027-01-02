@@ -72,3 +72,35 @@ html.pearl.pph-side .pph-greet{display:none}}
 @media screen{html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .app .mn .hd>.bt{background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;border:0!important;border-radius:999px!important}}
 /* the phone + Add button (its older rules carry many ids, so this one does too) */
 @media screen{html#ov#ov#ov#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body #qfab .qfbtn{background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;border:0!important}html#ov#ov#ov#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body #qfab .qfbtn *{color:inherit!important}}
+
+/* ASK PIPER ON PHONES AND TABLETS (owner, Jan 2, Focus Pass 3 part 2): only the chat scrolls, nothing is clipped, every choice is a full-width thumb button, and the words are 16px or more.
+   Dream's own pages only (html.pearl). The Studio does not load this file. */
+@media screen and (max-width:900px){
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-back{align-items:flex-end!important;justify-content:center!important;padding:8px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph{width:min(600px,100%)!important;max-width:100%;max-height:calc(100% - 4px)!important;overflow:hidden!important;background:#fffafb!important;font-size:17px!important;line-height:1.45!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-h{flex:none;padding:10px 12px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-h>div{min-width:0}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-h span{font-size:15px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-x{min-width:76px;font-size:16px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-log{min-height:0;overflow:hidden auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px!important;gap:10px!important;grid-template-columns:minmax(0,1fr)}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-m{max-width:100%!important;box-sizing:border-box;padding:11px 14px!important;font-size:17px!important;overflow-wrap:anywhere}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-m.p{background:#fff!important;border:1px solid #f1d5dd!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-sug{display:grid!important;grid-template-columns:minmax(0,1fr);gap:9px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-sug button{width:100%;box-sizing:border-box;min-height:50px!important;padding:10px 18px!important;font-size:17px!important;line-height:1.25!important;text-align:left;white-space:normal;overflow-wrap:anywhere}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.pph-tour,.pph-do,.pph-go){display:flex!important;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:50px!important;margin:10px 0 0!important;padding:8px 18px!important;font-family:inherit!important;font-size:17px!important;line-height:1.25!important;text-align:center;white-space:normal}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-m br:has(+:is(.pph-tour,.pph-do,.pph-go)){display:none}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.pph-rate button,.pph-say){min-height:44px;min-width:52px;padding:6px 14px!important;font-size:16px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-rate{font-size:15px!important;flex-wrap:wrap}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-f{flex:none;padding:8px 10px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-row{padding:4px!important;gap:4px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-row input[type=text]{min-height:44px;padding:8px!important;font-size:17px!important;text-overflow:ellipsis}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-row :is(.pph-cam,.pph-mic){min-width:44px;justify-content:center;padding:0!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-row button[type=submit]{min-width:62px;font-size:17px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-n{margin:4px 4px 0!important;font-size:15px!important;color:#625c6b!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-more{display:inline-flex!important;align-items:center;min-height:44px;margin:-8px 0;padding:0 10px!important;font-size:15px!important;color:#8a3f58!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-left{font-size:15px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-pvx{min-width:44px;min-height:44px}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-greet{padding:16px;border-radius:20px!important;background:#fffafb!important;font-size:17px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-greet .gb{display:grid;gap:9px}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-greet .gb button{min-height:50px;width:100%;border:0!important;border-radius:999px!important;font-size:17px!important;background:var(--pw)!important;box-shadow:var(--pw-fx)!important;color:#221d29!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-greet .gb button.pri{background:var(--pg)!important;box-shadow:var(--pg-fx)!important;color:var(--pg-ink)!important}}
