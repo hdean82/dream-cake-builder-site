@@ -11,8 +11,9 @@ permissions:
 concurrency: { group: app-ios, cancel-in-progress: true }
 jobs:
   app:
-    runs-on: macos-26
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { mac: [macos-15, macos-latest] } }
     defaults: { run: { working-directory: tools/app-ios } }
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +23,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p out; set -o pipefail
+          X=$(ls -d /Applications/Xcode_2[67]*.app 2>/dev/null | sort -V | grep -vi beta | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
           { sw_vers; xcodebuild -version; npm ci --no-audit --no-fund; python3 build.py --demo; npx cap sync ios; } 2>&1 | tee out/build.txt
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/x.log | grep -E "error:|warning: .*App/App|BUILD" | tail -40 | tee -a out/build.txt
           echo "APP=/tmp/dd/Build/Products/Debug-iphonesimulator/App.app" >> "$GITHUB_ENV"; du -sh /tmp/dd/Build/Products/Debug-iphonesimulator/App.app | tee -a out/build.txt
@@ -38,5 +40,5 @@ jobs:
           [ -f out/build.txt ] && grep -q "BUILD SUCCEEDED" out/build.txt || { mkdir -p out; tail -60 /tmp/x.log >> out/build.txt 2>/dev/null; }
           cd /tmp && rm -rf pics && mkdir -p pics/tools && cp -R "$GITHUB_WORKSPACE/tools/app-ios/out" pics/tools/app-shots && cd pics
           for f in $(find . -name "*.png"); do sips -Z 1400 "$f" >/dev/null; done
-          git init -q && git checkout -q -b app-shots && git config user.name "app shots" && git config user.email "app-shots@users.noreply.github.com" && git add . && git commit -q -m "App pictures ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-shots
+          git init -q && git checkout -q -b app-shots-${{ matrix.mac }} && git config user.name "app shots" && git config user.email "app-shots@users.noreply.github.com" && git add . && git commit -q -m "App pictures ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-shots-${{ matrix.mac }}
