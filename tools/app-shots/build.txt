@@ -1,0 +1,23 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+added 95 packages in 1s
+*** DEMO BUILD, NOT FOR THE APP STORE ***
+In the app: 4.5 MB
+Built www/. Violet left in the Studio screens: none
+✔ Copying web assets from www to ios/App/App/public in 11.94ms
+✔ Creating capacitor.config.json in ios/App/App in 1.04ms
+✔ copy ios in 23.45ms
+✔ Updating iOS plugins in 585.21μs
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 2 Capacitor plugins for ios:
+       @capacitor/filesystem@8.1.7
+       @capacitor/share@8.0.4
+✔ update ios in 31.26ms
+[info] Sync finished in 0.071s
+** BUILD SUCCEEDED **
+ 15M	/tmp/dd/Build/Products/Debug-iphonesimulator/App.app

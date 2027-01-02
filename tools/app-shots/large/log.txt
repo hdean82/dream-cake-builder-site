@@ -1,0 +1,24 @@
+2027-01-02 06:28:56.658 App[34703:99195] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/34827AEA-CEC2-40E1-BFCB-A46E32CEEE44/Library/Cookies/com.dreamcakebuilder.studio.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  To Native ->  CapacitorHttp request 106059867
+⚡️  WebView loaded
+2027-01-02 06:29:15.823 App[34703:99205] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"data":{"error_code":"invalid_credentials","code":400,"msg":"Invalid login credentials"},"headers":{"date":"Sat, 02 Jan 2027 06:29:16 GMT","set-cookie":"__cf_bm=lnOcvmoW.pOy3a__WhnzwIdg7Q1HXhHgOp8uflHcm94-1798871356.2342012-1.0.1.1-bNulK1NXNRIhS.6q5Bbuz_8
+⚡️  [log] - DCS-REACH sign in 400 {"error_code":"invalid_credentials","code":400,"msg":"Invalid login credentials"}
+⚡️  To Native ->  CapacitorHttp request 106059868
+2027-01-02 06:29:19.078 App[34703:99215] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"headers":{"strict-transport-security":"max-age=31536000; includeSubDomains; preload","cf-cache-status":"DYNAMIC","endpoint-load-metrics":"application_utilization:2,named_metrics.queue_depth:2","set-cookie":"__cf_bm=3FRASOn2_9Q0CjfVr_ffX3VuylKfakUcW12Lz7B
+⚡️  To Native ->  CapacitorHttp request 106059869
+⚡️  [log] - DCS-REACH email code 400 {"ok":false,"error":"Enter a valid email address."}
+2027-01-02 06:29:19.386 App[34703:99206] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/account-delete","status":401,"headers":{"strict-transport-security":"max-age=31536000; includeSubDomains; preload","endpoint-load-metrics":"application_utilization:3,named_metrics.queue_dep
+⚡️  To Native ->  CapacitorHttp request 106059870
+⚡️  [log] - DCS-REACH delete 401 {"error":"Sign in first."}
+2027-01-02 06:29:20.074 App[34703:99205] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/cake-from-photo","status":401,"headers":{"strict-transport-security":"max-age=31536000; includeSubDomains; preload","cf-cache-status":"DYNAMIC","endpoint-load-metrics":"application_utilizat
+⚡️  [log] - DCS-REACH photo 401 {"error":"Sign in required"}
+⚡️  [log] - DCS-STEP 01-welcome
+⚡️  [log] - DCS-ERROR walk: waited too long: () => $('#app').classList.contains('off')
+⚡️  [log] - DCS-STEP 99-stuck
+⚡️  [log] - DCS-DONE
+com.dreamcakebuilder.studio: 34703

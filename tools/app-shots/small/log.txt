@@ -1,0 +1,42 @@
+2027-01-02 06:19:40.406 App[17025:52411] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/B4120A3C-979B-4640-8261-B7D6547D5749/data/Containers/Data/Application/6E206679-8397-40C9-ADB3-7F2E41434A23/Library/Cookies/com.dreamcakebuilder.studio.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  To Native ->  CapacitorHttp request 13852686
+⚡️  WebView loaded
+2027-01-02 06:20:11.610 App[17025:52460] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"headers":{"sb-gateway-version":"1","sb-request-id":"01a2d50e-45d4-70bc-9eea-45e0741daf39","alt-svc":"h3=\":443\"; ma=86400","sb-envoy-config-version":"E:2026-11-13","vary":"Origin","sb-project-ref":"gcorvodfcxhumesttwvj","set-cookie":"__cf_bm=0GJXSTzRwEa
+⚡️  [log] - DCS-REACH sign in 400 {"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}
+⚡️  To Native ->  CapacitorHttp request 13852687
+2027-01-02 06:20:11.894 App[17025:52455] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/sign-in-code","status":400,"headers":{"endpoint-load-metrics":"application_utilization:42,named_metrics.queue_depth:42","sb-request-id":"01a2d50e-46c7-7b0e-9257-259a738cdb9f","access-contro
+⚡️  [log] - DCS-REACH email code 400 {"ok":false,"error":"Enter a valid email address."}
+⚡️  To Native ->  CapacitorHttp request 13852688
+2027-01-02 06:20:12.207 App[17025:52500] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/account-delete","status":401,"headers":{"endpoint-load-metrics":"application_utilization:18,named_metrics.queue_depth:18","sb-request-id":"01a2d50e-47e5-7b63-9fcc-75ed7666b172","access-cont
+⚡️  [log] - DCS-REACH delete 401 {"error":"Sign in first."}
+⚡️  To Native ->  CapacitorHttp request 13852689
+2027-01-02 06:20:12.494 App[17025:52455] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/cake-from-photo","headers":{"sb-project-ref":"gcorvodfcxhumesttwvj","strict-transport-security":"max-age=31536000; includeSubDomains; preload","access-control-allow-methods":"POST, OPTIONS"
+⚡️  [log] - DCS-REACH photo 401 {"error":"Sign in required"}
+⚡️  [log] - DCS-STEP 01-welcome
+⚡️  [log] - DCS-TIME studio opened in 16153 ms
+⚡️  [log] - DCS-STEP 02-your-cake
+⚡️  [log] - DCS-STEP 03-decor
+⚡️  [log] - DCS-STEP 04-save
+⚡️  [log] - DCS-STEP 05-big-button
+⚡️  [log] - DCS-STEP 06-get-it-made
+⚡️  [log] - DCS-STEP 07-bakers
+⚡️  [log] - DCS-STEP 08-their-cakes
+⚡️  [log] - DCS-STEP 09-check
+⚡️  [log] - DCS-STEP 10-code
+⚡️  [log] - DCS-STEP 11-sent
+⚡️  [log] - DCS-STEP 12-menu
+⚡️  [log] - DCS-STEP 13-my-cakes
+⚡️  [log] - DCS-STEP 14-save-photo
+⚡️  To Native ->  Filesystem writeFile 13852690
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/B4120A3C-979B-4640-8261-B7D6547D5749\/data\/Containers\/Data\/Application\/6E206679-8397-40C9-ADB3-7F2E41434A23\/Library\/Caches\/Avas-Birthday.jpg"}
+⚡️  To Native ->  Share share 13852691
+⚡️  [log] - DCS-STEP 15-share
+⚡️  [log] - DCS-STEP 16-invited
+⚡️  [log] - DCS-INFO safe {"top":72,"right":0,"bottom":0,"left":0} size 375x667
+⚡️  [log] - DCS-DONE
+com.dreamcakebuilder.studio: 17025
