@@ -1,0 +1,5 @@
+/* Focus Pass 3: on small phones the Orders tabs stay on one line and the first order shows above the bar. Needs tools/sim/server.js: node tools/sim/focus-pass3/small.js */
+const {shop}=require('../../guides/shop.js');(async()=>{let bad=0;for(const [w,h] of [[320,568],[360,640],[375,667],[390,664]]){const x=await shop({w,h}),P=x.p;await x.go('orders');await P.waitForTimeout(700);
+const o=await P.evaluate(()=>{const T=[...document.querySelectorAll('.otop button')].map(e=>e.getBoundingClientRect());return{lines:new Set(T.map(r=>Math.round(r.top))).size,w:Math.min(...T.map(r=>r.width)),seen:document.querySelector('.bnv').getBoundingClientRect().top-document.querySelector('.ocard').getBoundingClientRect().top}});
+await x.go('calendar');await P.waitForTimeout(700);const c=await P.evaluate(()=>new Set([...document.querySelectorAll('.calview button')].map(e=>Math.round(e.getBoundingClientRect().top))).size);
+const ok=o.lines===1&&o.w>=44&&o.seen>=80&&c===1&&!x.errs.length;if(!ok)bad++;console.log((ok?'ok   ':'FAIL ')+w+'x'+h,JSON.stringify(o),'month/week lines',c);await x.b.close()}console.log(bad?'FAILED':'ALL OK');process.exit(bad?1:0)})();

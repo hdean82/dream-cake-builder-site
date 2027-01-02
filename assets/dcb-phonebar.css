@@ -195,6 +195,17 @@
  html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .mrec .li{flex-wrap:wrap;gap:8px}
 }
 @media (max-width:379px){html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calnav{flex:1 0 100%!important;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calview button{padding:0 10px}html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calnav .btn{padding-left:12px;padding-right:12px;min-width:44px}}
+/* the smallest phones: the Orders tabs, Month and Week, and a card's buttons each keep to one line, so the first order shows */
+@media (max-width:379px){
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calview{flex-wrap:nowrap!important;flex:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calview button{padding:0 7px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .calnav .btn{flex:none}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .otop{flex-wrap:nowrap!important;justify-content:space-between}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .otop button{flex:1 1 auto!important;min-width:44px!important;padding-left:1px!important;padding-right:1px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .otop button span{font-size:15px!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .qkact{gap:6px!important;justify-content:flex-end!important}
+ html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #main .qkact .btn{padding-left:11px!important;padding-right:11px!important}
+}
 @media (max-width:359px){html#ov#ov#ov#ov body:not(#_):not(#__):not(#___):not(#____) #dialog .qkgrid{grid-template-columns:1fr}}
 
 @media (min-width:901px){html#ov :is(.smps,.navbot){display:none}}
