@@ -81,7 +81,7 @@
 #ov .cloudchip{font-size:15px;margin:0 0 10px}#ov .cloudchip :is(.chip,>span){border-radius:6px!important}
 #ov .modal .dialog{border-radius:8px!important;border:1px solid var(--line)!important;background:#fff!important;box-shadow:0 30px 70px -26px #221d2980!important;font-size:16px}
 #ov .modal.on{background:#221d2959!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#ov.nostudio :is([data-a=rqDesign]:not(.has),[data-hs]){display:none!important}
+#ov.nostudio :is([data-a=rqDesign]:not(.has),[data-a=rqApp3d],[data-hs]){display:none!important}
 
 
 /* ---------- shared pieces ---------- */

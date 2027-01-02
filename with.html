@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eceef2">
+<title>Design Your Cake in 3D</title>
+<meta name="description" content="Your baker invited you to design your cake in 3D.">
+<meta property="og:title" content="Design Your Cake in 3D">
+<meta property="og:description" content="Your baker invited you. Build your cake, and it goes straight to them.">
+<meta property="og:image" content="https://www.dreamcakebuilder.com/assets/app/invite-cake.webp">
+<link rel="icon" href="/lilac/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* A baker's invite to design in the Dream Cake Studio app (Blush Rose glass, the app's own look). Never another baker, a price, a phone number or Piper here. */
+*{box-sizing:border-box}html{background:#eceef2}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));font:400 18px/1.45 'Source Sans 3',system-ui,sans-serif;color:#221d29;text-align:center}
+/* one still backdrop: iPhones ignore a fixed background */body::before{content:'';position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 92% 58% at 50% 35%,#f8f9fb 0%,#eceef2 52%,#dce1e8 100%)}
+main{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:16px}[hidden]{display:none!important}
+.logo{font:500 25px/1.05 'Playfair Display',Georgia,serif}.logo span{display:flex;align-items:center;justify-content:center;gap:10px;font:600 13px/1.2 'Source Sans 3',sans-serif;letter-spacing:.34em;margin-top:4px}.logo i{width:30px;height:1px;background:#a8546c}
+img{height:clamp(150px,30vh,330px);width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(36,28,44,.12))}
+h1{font:500 32px/1.15 'Playfair Display',Georgia,serif;margin:0;text-wrap:balance;overflow-wrap:anywhere}p{margin:0;color:#57505f;text-wrap:balance}
+.card{width:100%;padding:16px 18px;border-radius:22px;border:1px solid #fff;background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(255,255,255,.8));box-shadow:0 12px 32px rgba(36,28,44,.09)}.code{font-weight:600;font-size:33px;letter-spacing:.16em;margin:2px 0 2px .16em;color:#221d29}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 22px;border:0;border-radius:27px;font:600 18px/1.2 'Source Sans 3',sans-serif;text-decoration:none;cursor:pointer;color:#4a1526;background:radial-gradient(75% 90% at 14% 0%,rgba(255,255,255,.85),transparent 70%),radial-gradient(60% 75% at 88% 108%,rgba(255,255,255,.8),transparent 72%),linear-gradient(180deg,rgba(255,240,243,.9),rgba(246,205,215,.88) 50%,rgba(236,180,194,.9));box-shadow:inset 0 1.5px 1px #fff,inset 0 0 0 1px rgba(176,98,118,.5),0 8px 20px rgba(186,104,126,.22)}.btn.two{color:#221d29;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.72));box-shadow:inset 0 0 0 1.5px rgba(150,92,110,.5),0 6px 16px rgba(36,28,44,.08)}
+.btn:active{transform:scale(.97)}a:focus-visible,button:focus-visible{outline:3px solid #a8546c;outline-offset:3px}.sm{font-size:16px}footer a{color:#57505f;font-size:16px;padding:10px;display:inline-block}
+.stack{width:100%;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+<main>
+<div class="logo" role="img" aria-label="Dream Cake Studio">Dream Cake<span><i></i>STUDIO<i></i></span></div>
+<img src="/assets/app/invite-cake.webp" width="700" height="700" alt="Two tier lavender cake with flowers and a butterfly">
+<div id="box" class="stack" style="align-items:center;gap:16px" aria-live="polite"><h1>Opening Your Invite</h1></div>
+<footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+</main>
+<script>
+// APP: the App Store address, once the app is there. Until then the page gives the code and no button that leads nowhere.
+const APP='',FN='https://gcorvodfcxhumesttwvj.supabase.co/functions/v1/app-customer',box=document.getElementById('box'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=(/^\/with\/([a-z0-9-]{3,60})\/?$/i.exec(location.pathname)||[])[1]||'';
+async function open9(){
+  let r=null;try{if(!slug)r={baker:null};else{const q=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb'},body:JSON.stringify({action:'invite',code:slug.toLowerCase()}),signal:AbortSignal.timeout(20000)});r=q.ok?await q.json():null}}catch(e){}
+  if(!r){box.innerHTML='<h1>We Could Not Open This</h1><p>Check your internet, then try again.</p><button class="btn" type="button" id="again">Try Again</button>';document.getElementById('again').onclick=()=>{box.innerHTML='<h1>Opening Your Invite</h1>';open9()};return}
+  const b=r.baker;if(!b){document.title='Invite Not Working';box.innerHTML='<h1>This Invite Isn’t Working</h1><p>Ask your baker for a new link.</p>';return}
+  const n=esc(b.name);document.title='Design Your Cake With '+b.name;
+  box.innerHTML=`<h1>Design Your Cake With ${n}</h1><p>Build your cake in 3D on your iPhone or iPad. It goes straight to ${n.replace(/\.$/,'')}.</p><div class="card"><p>Your Baker’s Code</p><p class="code">${esc(b.code)}</p><p class="sm">In the app, tap “Have a code from your baker?” and type it in.</p></div>${APP?`<div class="stack"><a class="btn" href="${APP}">Get the App</a><a class="btn two" href="dreamcakestudio://with/${esc(b.code)}">I Have the App</a></div>`:`<div class="stack"><button class="btn" type="button" id="copy">Copy My Code</button></div><p class="sm">The Dream Cake Studio app is opening soon. Save this page so your code is ready.</p>`}`;
+  const c=document.getElementById('copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(b.code);c.textContent='Code Copied'}catch(e){c.textContent='Press and Hold the Code to Copy It'}};
+}
+open9();
+</script>
+</body>
+</html>

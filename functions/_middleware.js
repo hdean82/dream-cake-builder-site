@@ -223,7 +223,7 @@ async function artistSite(host, url, request, env, next) {
 // which is what a bakery's customers use (order, quote, pay, their website), the sign-in page, the legal pages and
 // the owner's Phone Calls page (it shows nothing without the owner's sign-in; the server checks).
 const CLOSED = true;
-const STAY_OPEN = /^\/(account|site|request|order|quote|portal|review|links|voucher|portfolio|find-orders|confirm|book|chat|books|helper|my-data|unsubscribe|leave-list|privacy|terms|sms-consent|offline|closed|phone|canva-review-6d8ad9bc2b54)(\.html)?\/?$/i;
+const STAY_OPEN = /^\/(account|site|request|order|quote|portal|review|links|voucher|portfolio|find-orders|confirm|book|chat|books|helper|my-data|unsubscribe|leave-list|privacy|terms|sms-consent|offline|closed|phone|canva-review-6d8ad9bc2b54)(\.html)?\/?$|^\/with\/[a-z0-9-]{3,60}\/?$/i; // /with/<bakery>: a customer's invite to design in the app
 const isPage = p => !/\.[a-z0-9]{2,12}$/i.test(p) || /\.html$/i.test(p);
 async function closedTo(request, env, url) {
   if (!CLOSED || !['GET', 'HEAD'].includes(request.method)) return false;
@@ -405,6 +405,11 @@ export async function onRequest({ request, next, env }) {
       if (p && !staged) p.img = `${url.origin}/share-img?shop=${slug}`;
       return withPreview(res, p, url.href);
     }
+  }
+  // A baker's invite link for the Dream Cake Studio app: /with/<bakery> shows with.html, which reads the name from the address.
+  if (/^\/with\/[a-z0-9-]{3,60}\/?$/i.test(path) && ['GET', 'HEAD'].includes(request.method)) {
+    const res = await env.ASSETS.fetch(new Request(new URL('/with', url), { headers: { Accept: 'text/html' } })), out = new Response(request.method === 'HEAD' ? null : res.body, res);
+    out.headers.delete('ETag'); out.headers.set('Cache-Control', 'no-cache'); out.headers.set('X-Robots-Tag', 'noindex'); return out;
   }
   if (path === '/quote-pic.jpg' && request.method === 'GET') {
     const t = url.searchParams.get('t') || '';
