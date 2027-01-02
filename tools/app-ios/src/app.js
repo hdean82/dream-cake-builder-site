@@ -193,6 +193,8 @@ const endPhoto = v => { const w = photoWait; photoWait = null; go('studio', null
 /*CUSTOMER*/
 // ---- what the Studio calls
 window.DCSApp = {
+  // opened from a baker's invite page (SceneDelegate.swift). A signed-in baker keeps their own Studio.
+  invite(c) { if (!CUSTOMERS) return true; if (!now || now === 'load') return false; if (me && !cust()) { say('You are signed in as a baker. Sign out to open a customer invite.', 6000); return true; } useCode(c).catch(e => say(API.offline(e) ? 'We could not connect. Check your internet and try again.' : e.message, 5000)); return true; },
   menu: () => { if (cust()) take(); go(cust() ? 'custmenu' : 'menu'); },
   // customers only: how many free edits are left, the sheet after the last one, and the big button
   look: () => cust() && !me && !mem.get('notnow') && !back9, full: () => { if (cust() && !me && now === 'studio') { take(); go('save', null, { stay: true }); } }, made: () => { take(); calAt = null; go('made'); }, web: u => { const a = new URL(u, location.href); API.open(a.host === location.host || /dreamcakebuilder\.com$/.test(a.host) ? a.pathname + a.search + a.hash : ''); },

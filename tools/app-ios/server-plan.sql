@@ -61,7 +61,7 @@ create function public.app_baker(u uuid) returns jsonb language sql stable secur
   where b.owner_id = u order by b.created_at limit 1 $$;
 
 create function public.app_open_invite(p_code text) returns jsonb language sql stable security definer set search_path to '' as $$
-  select public.app_baker(i.user_id) from public.app_invites i where (i.code = upper(trim(p_code)) or i.slug = lower(trim(p_code))) and public.app_is_paying_pro(i.user_id) $$;
+  select public.app_baker(i.user_id) || jsonb_build_object('code', i.code) from public.app_invites i where (i.code = upper(trim(p_code)) or i.slug = lower(trim(p_code))) and public.app_is_paying_pro(i.user_id) $$;
 
 -- nearest first; the baker's own distance decides, and a bakery with no photo is not shown
 create function public.app_find_bakers(p_zip text) returns jsonb language sql stable security definer set search_path to '' as $$
@@ -176,3 +176,10 @@ revoke all on function public.app_is_paying_pro(uuid), public.app_baker(uuid), p
 grant execute on function public.app_is_paying_pro(uuid), public.app_baker(uuid), public.app_open_invite(text), public.app_find_bakers(text), public.app_baker_photos(uuid), public.app_hit(text, text, int, interval), public.app_take_request(uuid, text, jsonb, text) to service_role;
 revoke all on function public.app_cakes(), public.app_cake_save(jsonb), public.app_cake_delete(text), public.app_my_invite(), public.app_listing_get(), public.app_listing_save(jsonb) from public, anon;
 grant execute on function public.app_cakes(), public.app_cake_save(jsonb), public.app_cake_delete(text), public.app_my_invite(), public.app_listing_get(), public.app_listing_save(jsonb) to authenticated;
+
+-- The 3D cake behind a request sent from the app, for Orders (shop.html rqApp3d). Only the baker who owns the request.
+create function public.app_request_design(p_request uuid) returns jsonb language sql stable security definer set search_path to '' as $$
+  select s.design || jsonb_build_object('name', s.name) from public.app_sends s join public.shop_requests r on r.id = s.request_id join public.shop_businesses b on b.id = r.business_id
+  where s.request_id = p_request and b.owner_id = (select auth.uid()) $$;
+revoke all on function public.app_request_design(uuid) from public, anon;
+grant execute on function public.app_request_design(uuid) to authenticated;

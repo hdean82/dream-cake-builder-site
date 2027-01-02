@@ -18,6 +18,13 @@ class StudioViewController: CAPBridgeViewController {
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+
+    /// Hands a baker's code to the screens. On a cold start they may still be loading, so it asks again for up to 30 seconds.
+    func openInvite(_ code: String, tries: Int = 60) {
+        let again = { if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.openInvite(code, tries: tries - 1) } } }
+        guard let web = webView else { return again() }
+        web.evaluateJavaScript("!!(window.DCSApp && DCSApp.invite && DCSApp.invite('\(code)'))") { done, _ in if (done as? Bool) != true { again() } }
+    }
 }
 
 /// Puts the Pantry in front of Capacitor's own file server.

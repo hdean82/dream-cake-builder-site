@@ -102,9 +102,11 @@ async function sendIt() {
 }
 async function findBakers() { found = await API.findBakers(job.zip); go(found.length ? 'bakers' : 'nobakers'); }
 
+async function useCode(c) { const i = await API.openInvite(c); if (!i) return go('badinvite'); mem.set('role', 'customer'); mem.set('seen', 1); mem.set('invite', { ...i, code: i.code || c }); if (studio() && mode3 === 'c') return go('studio', null, { root: true }); return startCustomer(); }
+
 Object.assign(FORMS, {
   async custmail(v) { if (!okMail(v.email)) throw new Error('Check your email address.'); draft.email = v.email; await API.customerCode(v.email); go('code', { cust: now === 'save' ? 'save' : 'signin' }, { focus: '[name=code]' }); },
-  async invitecode(v) { const c = v.code.replace(/[^a-z0-9]/gi, '').toUpperCase(); if (c.length < 4) throw new Error('Type the whole code.'); const i = await API.openInvite(c); if (!i) return go('badinvite'); mem.set('role', 'customer'); mem.set('invite', { ...i, code: c }); if (studio() && mode3 === 'c') { go('studio', null, { root: true }); return; } return startCustomer(); },
+  async invitecode(v) { const c = v.code.replace(/[^a-z0-9]/gi, '').toUpperCase(); if (c.length < 4) throw new Error('Type the whole code.'); await useCode(c); },
   async made(v) { Object.assign(job, { guests: v.guests.replace(/\D/g, ''), zip: v.zip || job.zip || '' }); keepJob(); if (!job.date || day(job.date) < soonest()) throw new Error('Pick the day of your event.'); if (!(+job.guests > 0)) throw new Error('About how many guests? A guess is fine.'); if (inv()) { job.baker = inv(); keepJob(); return go('check'); } if (!/^\d{5}$/.test(job.zip)) throw new Error('Type your 5-digit ZIP code.'); await findBakers(); },
   async send(v) { Object.assign(draft, v); if (!v.first) throw new Error('Add your first name.'); if (!v.last) throw new Error('Add your last name.'); if (!me && !okMail(v.email)) throw new Error('Check your email address.'); job.first = v.first; job.last = v.last; keepJob(); if (me) return sendIt(); await API.customerCode(v.email); go('code', { cust: 'send' }, { focus: '[name=code]' }); }
 });

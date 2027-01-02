@@ -37,8 +37,8 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 ## Not Done Yet
 - The app's server side is ON (Jan 1): tables and rules in server-plan.sql, the function in tools/edge-functions/app-customer, both on this branch. The flag `app_customers_open` is OFF, so codes only go to @dreamcakebuilder.com addresses. At opening: turn it on, raise DAY_CAP (50 codes a day) after the bigger email plan, and build with `--customers`.
 - Sign-in codes are 8 numbers, not 6.
-- The page behind invite links (dreamcakebuilder.com/with/...) does not exist yet.
-- The goodbye email for app customers is written in account-delete but that function was not redeployed: needs the owner's yes.
+- The invite page is live: with.html on main, at dreamcakebuilder.com/with/<artist address>. At opening put the App Store address in APP there; the page then shows Get the App and opens the app by dreamcakestudio://with/CODE (SceneDelegate, then DCSApp.invite).
+- The goodbye email for app customers is live in account-delete. Bakers open a customer's cake from Orders with Open Their 3D Cake (hidden while the Studio is held).
 - A free account can still save up to 60 designs in the website's own Cake Box table. Harmless, close it before opening.
 - Orders does not open the 3D design behind an app request yet (it is kept in app_sends).
 - Opening the app from a tapped invite link (needs the Apple account). Typing the code works.
