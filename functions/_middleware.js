@@ -263,6 +263,22 @@ async function guestView(request, url) {
   if (!GUEST || !code || !['GET', 'HEAD'].includes(request.method) || !/^\/studio(\.html)?\/?$/i.test(url.pathname) || Date.now() > GUEST.until) return false;
   return same(await sha256('dcb-guest|' + code), GUEST.print);
 }
+// PRIVATE TRY-OUT OF THE DREAM CAKE STUDIO APP (owner, Jan 1): /try-app/CODE/ serves the app's own screens from app-preview/, so the owner can use it
+// on a real iPhone before Apple's program. The code is in the address, so a Home Screen icon keeps working. Only its fingerprint is here (public repo).
+// It opens nothing else of ours, and the server still decides who may sign in. To end it: const APP_TRY = null, and delete app-preview/.
+const APP_TRY = '5edbaee225d82b7801124840fab29cf1e165ec186cb5fddb925a4afc50b1707b';
+async function appTry(request, env, url) {
+  const m = /^\/try-app\/([a-z0-9]{12})(\/.*)?$/.exec(url.pathname);
+  if (!APP_TRY || !m || !['GET', 'HEAD'].includes(request.method) || !same(await sha256('dcb-app-try|' + m[1]), APP_TRY)) return null;
+  if (!m[2]) return Response.redirect(new URL(url.pathname + '/' + url.search, url), 302);
+  if (/^\/(assets|lilac)\//.test(m[2])) return Response.redirect(new URL(m[2] + url.search, url), 302); // the site's own pictures and pieces
+  const f = m[2] === '/studio.html' ? '/studio' : m[2];
+  if (!/^\/(?:[\w-]+\/)?[\w.-]*$/.test(f)) return new Response('Not found', { status: 404 });
+  const r = await env.ASSETS.fetch(new Request(new URL('/app-preview' + f, url), { method: request.method, headers: request.headers }));
+  const out = new Response(r.body, r);
+  for (const [k, v] of [['Cache-Control', 'private, no-cache'], ['X-Robots-Tag', 'noindex, nofollow'], ['Referrer-Policy', 'no-referrer']]) out.headers.set(k, v);
+  return out;
+}
 // On an artist's own web address only these paths are handled here; the rest are plain files, as before.
 const ARTIST_PATHS = new Set(["/", "/.gitignore", "/AGENTS.md", "/CLAUDE.md", "/README.md", "/about", "/about-heather", "/about-heather.html", "/about.html", "/app-version", "/apple-touch-icon.png", "/beta-admin", "/beta-admin.html", "/beta-admin/", "/cake-guides", "/cake-guides.html", "/cake-pops", "/cake-pops.html", "/calendar", "/calendar.html", "/contact", "/contact.html", "/cookies", "/cookies.html", "/cupcakes", "/cupcakes.html", "/faq", "/faq.html", "/favicon.ico", "/favicon.png", "/flavor-shop", "/flavor-shop.html", "/flavors", "/flavors.html", "/gallery", "/gallery.html", "/index", "/index.html", "/links", "/links.html", "/lollipops", "/lollipops.html", "/menu", "/menu.html", "/misc-designs", "/misc-designs.html", "/order", "/order.html", "/party-cakes", "/party-cakes.html", "/portfolio", "/portfolio.html", "/pretzels", "/pretzels.html", "/pricing", "/pricing.html", "/pricing/", "/privacy-policy", "/privacy-policy.html", "/quote", "/quote.html", "/request", "/request.html", "/reviews", "/reviews.html", "/rice-krispie-treats", "/rice-krispie-treats.html", "/robots.txt", "/sculpted-cakes", "/sculpted-cakes.html", "/share-img", "/share.jpg", "/shop", "/shop.html", "/shop/", "/site", "/site-icon", "/site.html", "/site.webmanifest", "/sitemap.xml", "/sweet-words", "/sweet-words.html", "/team", "/team/", "/team/auth", "/team/out", "/wedding-cakes", "/wedding-cakes.html"]);
 const artistPath = p => ARTIST_PATHS.has(p) || ["/tools/", "/scripts/", "/.github/", "/.claude/", "/s/"].some(x => p.startsWith(x));
@@ -286,6 +302,9 @@ export async function onRequest({ request, next, env }) {
 
   // Build files (scripts, tools, workflows) live in the repo but are not part of the website.
   if (/^\/(tools|scripts|\.github)(\/|$)/i.test(path) || /^\/(README\.md|CLAUDE\.md|AGENTS\.md|\.gitignore)$/i.test(path) || /^\/\.claude(\/|$)/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
+
+  const tryOut = await appTry(request, env, url); if (tryOut) return tryOut;
+  if (/^\/app-preview(\/|$)/i.test(path)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex' } });
 
   if (await guestView(request, url)) {
     const res = await next(), out = new Response(res.body, res);
