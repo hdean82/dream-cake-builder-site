@@ -70,3 +70,5 @@ html.pearl.pph-side .pph-greet{display:none}}
 @media(prefers-reduced-motion:reduce){html.pearl.pph-side body .pph{animation:none!important}}
 /* the sample workspace on the home page shows the same button */
 @media screen{html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .app .mn .hd>.bt{background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;border:0!important;border-radius:999px!important}}
+/* the phone + Add button (its older rules carry many ids, so this one does too) */
+@media screen{html#ov#ov#ov#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body #qfab .qfbtn{background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;border:0!important}html#ov#ov#ov#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body #qfab .qfbtn *{color:inherit!important}}
