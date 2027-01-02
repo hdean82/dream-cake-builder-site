@@ -20,7 +20,7 @@
   {
    "id": "home-screen",
    "q": "How Do I Put Orders on My Phone's Home Screen?",
-   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Settings, then Account, then Account & Phone App, in Add to Your Phone's Home Screen.",
+   "a": "Open dreamcakebuilder.com/shop in your phone's browser. On iPhone, use Safari, tap Share, then Add to Home Screen. On Android, use Chrome, open the menu, and tap Add to Home Screen or Install App. You can also find these steps in Settings, then Account & Plan, then Account & Phone App, in Add to Your Phone's Home Screen.",
    "cat": "start"
   },
   {
@@ -94,13 +94,13 @@
   {
    "id": "data",
    "q": "Where Is My Data Saved, and Can I Back It Up?",
-   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Settings, then Advanced, under Your Records and keep it somewhere safe.",
+   "a": "When you're signed in, your orders, customers and settings save to your account automatically, so you can use any device. You can also copy a backup in Settings, then Account & Plan, under Your Records and keep it somewhere safe.",
    "cat": "start"
   },
   {
    "id": "delete-account",
    "q": "How Do I Delete My Account?",
-   "a": "Go to your Account page, scroll to Delete My Account, type your email and tap Delete Everything. It removes your login, orders, customers, designs, photos and website for good, and your customers' quote and invoice links stop working. If you pay for a plan, cancel it first under Manage Billing. Deleting can't be undone, so first save anything you want to keep: copy a backup in Settings, then Advanced, under Your Records, and download your books from Bakery Books, then Reports.",
+   "a": "Go to your Account page, scroll to Delete My Account, type your email and tap Delete Everything. It removes your login, orders, customers, designs, photos and website for good, and your customers' quote and invoice links stop working. If you pay for a plan, cancel it first under Manage Billing. Deleting can't be undone, so first save anything you want to keep: copy a backup in Settings, then Account & Plan, under Your Records, and download your books from Bakery Books, then Reports.",
    "cat": "start"
   },
   {
@@ -146,7 +146,7 @@
   {
    "id": "contracts",
    "q": "How Do I Add a Contract to an Order?",
-   "a": "Open the order, tap Edit, go to Payments and pick one under Contract for This Order: Standard Order, Wedding Cake, or Delivery and Setup. The names, dates, total, deposit and balance due date fill in by themselves, and you can add extra terms for that order. Save, then send the customer link. Your customer reads it, signs on their phone and gets a signed copy to download, and online payment opens after they sign. Your own signed copies are on the order under Customer Link, then Signed Copy. Each one is locked when it is signed. Change the wording in Settings, then Quotes & Payments, then Contract Templates. If you change the total, deposit, date, delivery address or wording after they sign, they are asked to sign again. The templates are starter wording, not legal advice, so have a local attorney look them over.",
+   "a": "Open the order, tap Edit, go to Payments and pick one under Contract for This Order: Standard Order, Wedding Cake, or Delivery and Setup. The names, dates, total, deposit and balance due date fill in by themselves, and you can add extra terms for that order. Save, then send the customer link. Your customer reads it, signs on their phone and gets a signed copy to download, and online payment opens after they sign. Your own signed copies are on the order under Customer Link, then Signed Copy. Each one is locked when it is signed. Change the wording in Settings, then Quotes, Deposits & Contracts, then Contract Templates. If you change the total, deposit, date, delivery address or wording after they sign, they are asked to sign again. The templates are starter wording, not legal advice, so have a local attorney look them over.",
    "go": {
     "label": "Open Settings",
     "href": "/shop#preferences"
@@ -167,7 +167,7 @@
   {
    "id": "quote-invoice",
    "q": "How Do I Send a Quote or an Invoice?",
-   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Settings, then Quotes & Payments.",
+   "a": "Create the order, add the items and the date, then use the email button on the order to send it. Customers get a link where they can view it, and for quotes they can approve it. You can edit the email before it sends. Set your deposit, tax rates and terms in Settings, then Quotes, Deposits & Contracts.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -273,13 +273,13 @@
   {
    "id": "remind-next-year",
    "q": "What Is Remind Me Next Year?",
-   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Settings, then Alerts to You, under Emails to Me, or for one customer on their profile.",
+   "a": "When a customer orders a birthday or anniversary cake, the Today screen reminds you about four weeks before next year's date. Tap Send A Note to email them, or Skip to hide it. You can turn it off for everyone in Settings, then Account & Plan, under Emails To Me, or for one customer on their profile.",
    "cat": "orders"
   },
   {
    "id": "payments",
    "q": "How Do My Customers Pay Online?",
-   "a": "Connect Stripe or Square in Settings, then Quotes & Payments, under How Do People Pay You? You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open. You can also add a Pay with PayPal button there; PayPal payments are recorded by you on the order.",
+   "a": "Connect Stripe or Square in Settings, then Quotes, Deposits & Contracts, under How Do People Pay You? You only need one. Once it's connected, customers can pay deposits and balances by card from their quote or invoice link, and the payments show up on the order for you. On a quote, they sign to approve it first, then the payment buttons open. You can also add a Pay with PayPal button there; PayPal payments are recorded by you on the order.",
    "go": {
     "label": "Open Settings",
     "href": "/shop#preferences"
@@ -321,7 +321,7 @@
   {
    "id": "deposit-full",
    "q": "Can a Customer Pay in Full Instead of a Deposit?",
-   "a": "Yes. Orders ask for the whole amount at once unless you add a deposit or a schedule. To split it up, tap Edit Order, open Payments and tap Edit beside Payment Schedule. To ask every customer for full payment, open Settings, then Quotes & Payments, then Deposit & Balance Due, and pick Full Payment Only.",
+   "a": "Yes. Orders ask for the whole amount at once unless you add a deposit or a schedule. To split it up, tap Edit Order, open Payments and tap Edit beside Payment Schedule. To ask every customer for full payment, open Settings, then Quotes, Deposits & Contracts, then Deposit & Balance Due, and pick Full Payment Only.",
    "cat": "money"
   },
   {
@@ -355,7 +355,7 @@
   {
    "id": "sales-tax",
    "q": "How Do I Charge Sales Tax?",
-   "a": "Open Settings, then Quotes & Payments, then Tax Rates. Add a rate for each place you sell, like a state, county or city: give it a name, like Texas, and type the percent (any rate from 0 to 30). Pick your usual one as the Default Rate for New Items; you can change the rate on any item. Each quote and invoice then shows the tax. New rates are for new orders, and booked orders keep the rate they were booked with; Use Today's Rates on Upcoming Unpaid Orders updates the ones not paid yet. The same list is in Bakery Books > Settings. I can't tell you which rate applies to you, so check with your state or local tax office.",
+   "a": "Open Settings, then Quotes, Deposits & Contracts, then Tax Rates. Add a rate for each place you sell, like a state, county or city: give it a name, like Texas, and type the percent (any rate from 0 to 30). Pick your usual one as the Default Rate for New Items; you can change the rate on any item. Each quote and invoice then shows the tax. New rates are for new orders, and booked orders keep the rate they were booked with; Use Today's Rates on Upcoming Unpaid Orders updates the ones not paid yet. The same list is in Bakery Books > Settings. I can't tell you which rate applies to you, so check with your state or local tax office.",
    "go": {
     "label": "Open Settings",
     "href": "/shop#preferences"
@@ -471,7 +471,7 @@
   {
    "id": "auto-emails",
    "q": "Does It Send Reminder Emails for Me?",
-   "a": "It can. They stay off until you turn them on. On your Today page, open Finish Setting Up and tap Turn On Automatic Emails, or open Settings, then Customer Emails, and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
+   "a": "It can. They stay off until you turn them on. On your Today page, open Finish Setting Up and tap Turn On Automatic Emails, or open Settings, then Brand Kit & Emails, then Customer Emails, and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
    "go": {
     "label": "Open Customer Emails",
     "href": "/shop#emails"
@@ -542,7 +542,7 @@
   {
    "id": "sign-proof",
    "q": "How Do I Know It Was Really My Customer Who Signed?",
-   "a": "Before a customer signs a contract, we email a 6-digit code to the address on their order, and they type it in to finish. The signed copy keeps that email, the time the code was entered, their name, their signature and the exact wording, and it's locked. They can draw their signature or type it in a cursive style. Orders with no email skip the code. You can turn it off in Settings, then Quotes & Payments, under Contract Templates.",
+   "a": "Before a customer signs a contract, we email a 6-digit code to the address on their order, and they type it in to finish. The signed copy keeps that email, the time the code was entered, their name, their signature and the exact wording, and it's locked. They can draw their signature or type it in a cursive style. Orders with no email skip the code. You can turn it off in Settings, then Quotes, Deposits & Contracts, under Contract Templates.",
    "go": {
     "label": "Open Orders & Quotes",
     "href": "/shop#orders"
@@ -585,7 +585,7 @@
   {
    "id": "your-website",
    "q": "Can I Make a Website for My Cake Business Here?",
-   "a": "Yes. Both plans include a website made from what you already have, so your flavors, Menu Items, order form and policies show on it (and star reviews on Pro) and update within a couple of minutes.\n\nOpen Your Website in Orders (under Grow). At the top, turn on Show Publicly and copy your link.\n\nEverything else is in plain groups, and each one shows what it is set to now: Look (Colors, Fonts, Logo, Layout and Shapes, Browser Tab Icon), Home Page (Welcome and Main Photo, Sections and Their Order, Let Piper Write It), Your Cakes (Gallery, Flavors and Menu, Reviews), About You (What Do You Make?, Your Story, Questions, Social Links), Pages (Show, Hide or Rename Pages, Your Own Pages, Plan Your Cake, Announcement Bar) and Sell and Share (Pre-Orders and Gift Vouchers, Web Address, Visitors and Email List). Tap one to change it, then tap Your Website at the top to go back.\n\nVisitors and Email List shows how many people came, what they looked at, and your Email Sign-Ups, which you can copy or download.\n\nNot sure where something is? Type it in Find a Setting, like logo or prices. Each setting has a How This Works box at the top that explains that part in a few plain steps. New to it? Open Let Piper Write It: Piper, our AI helper, drafts your tagline, welcome, story and questions from what's already in Dream, and nothing changes until you tap Use.\n\nTap Save at the top of the page when you're ready; until then customers keep seeing the last saved version. Paid Menu Item orders and pre-orders land in Order Requests, where Make Order turns them into an order.\n\nThe Basic plan has 30 photos and your Dream Cake Builder link. Pro adds your own web address, all 8 templates, 1,000 photos, star reviews, menu checkout and holiday pre-orders, and takes off the Dream Cake Builder line.",
+   "a": "Yes. Both plans include a website made from what you already have, so your flavors, Menu Items, order form and policies show on it (and star reviews on Pro) and update within a couple of minutes.\n\nOpen Your Website in Orders (under Grow). At the top, turn on Show Publicly and copy your link.\n\nEverything else is in plain groups, and each one shows what it is set to now: Look (Colors, Fonts, Logo, Layout and Shapes, Browser Tab Icon), Home Page (Welcome and Main Photo, Sections and Their Order, Let Piper Write It), Your Cakes (Gallery, Flavors and Menu, Reviews), About You (What Do You Make?, Your Story, Questions, Social Links), Pages (Show, Hide or Rename Pages, Your Own Pages, Plan Your Cake, Announcement Bar) and Sell and Share (Pre-Orders and Gift Vouchers, Web Address, Visitors and Email List). Tap one to change it, then tap Your Website at the top to go back.\n\nVisitors and Email List shows how many people came, what they looked at, and your Email Sign-Ups, which you can copy or download.\n\nNot sure where something is? Type it in Find a Setting, like logo or prices. Each setting has a How This Works box at the top that explains that part in a few plain steps. New to it? Open Let Piper Write It: Piper, our AI helper, drafts your tagline, welcome, story and questions from what's already in Dream, and nothing changes until you tap Use.\n\nTap Publish at the top of the page when you're ready; until then customers keep seeing the last saved version. Paid Menu Item orders and pre-orders land in Order Requests, where Make Order turns them into an order.\n\nThe Basic plan has 30 photos and your Dream Cake Builder link. Pro adds your own web address, all 8 templates, 1,000 photos, star reviews, menu checkout and holiday pre-orders, and takes off the Dream Cake Builder line.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -616,7 +616,7 @@
   {
    "id": "social-carousel",
    "q": "How Do I Show My Instagram, TikTok or Facebook Posts on My Website?",
-   "a": "Open Your Website in Orders, tap Sections and Their Order, and under Add a Section pick Social Media Carousel. Type your Instagram, TikTok or Facebook username and tick Show My Newest Posts. Your newest posts then show on your home page by themselves, so there is nothing to update. You can also pick certain posts: in the app tap Share, then Copy Link, paste it in and tap Add Post (up to 12, and YouTube and Pinterest work too). Layout lets you show them as a Carousel, a Grid or One Big Post at a Time. Use the arrows to move the section up or down, then tap Save at the top of the page. Instagram and TikTok accounts need to be public, and Facebook needs to be a Page, not a personal profile.",
+   "a": "Open Your Website in Orders, tap Sections and Their Order, and under Add a Section pick Social Media Carousel. Type your Instagram, TikTok or Facebook username and tick Show My Newest Posts. Your newest posts then show on your home page by themselves, so there is nothing to update. You can also pick certain posts: in the app tap Share, then Copy Link, paste it in and tap Add Post (up to 12, and YouTube and Pinterest work too). Layout lets you show them as a Carousel, a Grid or One Big Post at a Time. Use the arrows to move the section up or down, then tap Publish at the top of the page. Instagram and TikTok accounts need to be public, and Facebook needs to be a Page, not a personal profile.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -646,7 +646,7 @@
   {
    "id": "bake-sheet",
    "q": "What Is the Bake Sheet?",
-   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print & Tools, then Bake Sheet. To tick things off on screen, tap Kitchen: the Kitchen Checklist has a tick for each cake and its Prep Steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Settings, then Orders, then Prep Countdown.",
+   "a": "The Bake Sheet is a printout of what to make, day by day. Every confirmed order coming up shows there by itself, and each item prints with a box to tick on paper. To find it, tap Kitchen in the menu, then Print & Tools, then Bake Sheet. To tick things off on screen, tap Kitchen: the Kitchen Checklist has a tick for each cake and its Prep Steps. A cake ticked there, or by your kitchen helpers, prints as Done on the Bake Sheet, and you can untick it if it was ticked by mistake. You can change the steps, and how many days before the event each one falls, in Settings, then Availability & Rules, then Prep Countdown.",
    "go": {
     "label": "Open the Bake Sheet",
     "href": "/shop#bake"
@@ -1381,7 +1381,7 @@
   {
    "id": "site-sections",
    "q": "How Do I Add a Video, Special Offer or Countdown to My Website?",
-   "a": "Open Your Website in Orders and tap Sections and Their Order. Scroll down to Add a Section and pick Video (YouTube or Vimeo plays on your page), Special Offer, Countdown, How Ordering Works, Meet the Team, Follow Along (gallery photos with your social buttons) or Text and Photo. Fill it in, use the arrows to move it up or down your home page, then tap Save at the top of the page. Offers and countdowns hide themselves after their end date. You can have up to 8 extra sections.",
+   "a": "Open Your Website in Orders and tap Sections and Their Order. Scroll down to Add a Section and pick Video (YouTube or Vimeo plays on your page), Special Offer, Countdown, How Ordering Works, Meet the Team, Follow Along (gallery photos with your social buttons) or Text and Photo. Fill it in, use the arrows to move it up or down your home page, then tap Publish at the top of the page. Offers and countdowns hide themselves after their end date. You can have up to 8 extra sections.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -1438,7 +1438,7 @@
   {
    "id": "auto-cancel",
    "q": "Why Was My Quote Cancelled Automatically? Can I Turn That Off?",
-   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Settings, then Customer Emails, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. This happens on its own within about an hour after the deadline, even when the Orders app is closed. A card payment that came in online always counts, so a paid order is never cancelled.",
+   "a": "When a customer approves a quote but no payment comes in by the quote's deadline, the order is cancelled for you and the date is freed up. The day before, your customer gets a Cancellation Reminder email. To change this, go to Settings, then Brand Kit & Emails, then Customer Emails, and open Cancellation Reminder. Remind Them picks when the reminder goes out, and you can untick Cancel Automatically When No Payment Comes In. An order that was cancelled this way shows a Cancelled Automatically banner with a Reactivate button: tap it, set a new deadline, and your customer can pay again. This happens on its own within about an hour after the deadline, even when the Orders app is closed. A card payment that came in online always counts, so a paid order is never cancelled.",
    "go": {
     "label": "Open Customer Emails",
     "href": "/shop#emails"
@@ -1448,7 +1448,7 @@
   {
    "id": "win-back",
    "q": "What Is the Win-Back Email?",
-   "a": "Win-Back is an automatic email that goes out a week after you cancel an order, inviting the customer to book again. It is off until you turn it on in Settings, then Customer Emails, then Win-Back. It is skipped when the reason was something outside the customer's control.",
+   "a": "Win-Back is an automatic email that goes out a week after you cancel an order, inviting the customer to book again. It is off until you turn it on in Settings, then Brand Kit & Emails, then Customer Emails, then Win-Back. It is skipped when the reason was something outside the customer's control.",
    "go": {
     "label": "Open Customer Emails",
     "href": "/shop#emails"
@@ -1678,7 +1678,7 @@
   {
    "id": "site-preview",
    "q": "Can I See My Website Before Customers Do?",
-   "a": "Yes. On a computer, a Live Preview of your website sits beside the settings in Your Website and shows every change as you make it, before you save. Switch it between Computer and Phone, and tap Edit on any part of it to open that setting.\n\nOn a phone or tablet, tap Preview at the bottom. Nothing reaches your real website until you tap Save at the top of the page.",
+   "a": "Yes. On a computer, a Live Preview of your website sits beside the settings in Your Website and shows every change as you make it, before you save. Switch it between Computer and Phone, and tap Edit on any part of it to open that setting.\n\nOn a phone or tablet, tap Preview at the bottom. Nothing reaches your real website until you tap Publish at the top of the page.",
    "go": {
     "label": "Open Your Website",
     "href": "/shop#website"
@@ -2207,7 +2207,7 @@
   {
    "id": "studio-backup",
    "q": "What Does a Studio Backup Save?",
-   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Settings, then Advanced, under Your Records.",
+   "a": "In the Cake Box, a backup file keeps your saved cakes, uploaded pictures and Studio settings. Restoring it only adds back what is missing. Cakes you changed since then stay as they are, and your orders are never touched. Orders and customers have their own backup in Settings, then Account & Plan, under Your Records.",
    "go": {
     "label": "Open the Studio",
     "href": "/studio"

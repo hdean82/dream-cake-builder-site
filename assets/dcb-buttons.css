@@ -1,0 +1,72 @@
+/* PINK GLASS BUTTONS (owner, Jan 2, 2027: Focus Pass 2). The one button style for Dream's own pages and Baker Workspace.
+   The recipe is the blush rose glass the owner approved on Jan 1 for the iPhone and iPad Studio (app-preview/app.css, .app.gA .btn).
+   Three kinds: primary (pink glass), plain (frosted white glass, rose line), danger (muted red glass: Cancel, Delete, Remove).
+   SAFETY: every rule starts with html.pearl, a class only Dream's own pages carry. Baker websites (site.html and its templates), order forms,
+   quotes, the portal and other customer pages never have it, and never load this file. .doc is the baker's own paper. Load this file last.
+   Inside :is() write ids as [id=x]; a real #id lifts the whole rule. The first rule uses :where() so primary, danger and quiet always win over it. */
+@media screen{
+html.pearl{
+ --pg-ink:#4a1526;--pg-ring:rgba(176,98,118,.42);
+ --pg:radial-gradient(75% 90% at 14% 0%,rgba(255,255,255,.85),transparent 70%),radial-gradient(60% 75% at 88% 108%,rgba(255,255,255,.8),transparent 72%),linear-gradient(180deg,rgba(255,240,243,.86) 0%,rgba(246,205,215,.82) 50%,rgba(236,180,194,.86) 100%);
+ --pg-hover:radial-gradient(75% 90% at 14% 0%,rgba(255,255,255,.95),transparent 70%),radial-gradient(60% 75% at 88% 108%,rgba(255,255,255,.9),transparent 72%),linear-gradient(180deg,rgba(255,232,238,.95) 0%,rgba(243,190,204,.92) 50%,rgba(230,163,181,.94) 100%);
+ --pg-fx:inset 0 1.5px 1px rgba(255,255,255,.98),inset 0 10px 14px -8px rgba(255,255,255,.8),inset 0 -8px 14px -8px rgba(255,255,255,.6),inset 0 0 0 1px var(--pg-ring),0 0 0 2px rgba(255,255,255,.6),0 6px 16px rgba(186,104,126,.22),0 2px 5px rgba(36,28,44,.06);
+ --pg-in:inset 0 4px 10px rgba(36,28,44,.2),inset 0 0 0 1px var(--pg-ring),0 2px 6px rgba(186,104,126,.24);
+ --pw:linear-gradient(180deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.68) 55%,rgba(255,255,255,.82) 100%);
+ --pw-fx:inset 0 1.5px 1px #fff,inset 0 -8px 14px -8px #fff,inset 0 0 0 1px rgba(150,92,110,.42),0 4px 12px rgba(36,28,44,.07);
+ --pd-ink:#8a1f2b;
+ --pd:radial-gradient(75% 90% at 14% 0%,rgba(255,255,255,.8),transparent 70%),linear-gradient(180deg,rgba(255,243,242,.92) 0%,rgba(248,215,213,.8) 55%,rgba(240,194,192,.8) 100%);
+ --pd-fx:inset 0 1.5px 1px #fff,inset 0 0 0 1px rgba(168,62,72,.45),0 4px 12px rgba(150,50,60,.10)}
+
+/* every button: shape, type and movement */
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :where(.btn,.pph-btn,.pph-x,.pph-sug button,.pph-do,.pph-go,.pph-tour,.pph-row button[type=submit],.pph-row [id=pphGo],a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],.rqpill,.tycard .gear,.rgo button,[id=qfab] .qfbtn,[id=wsFab],.rfpvfab,.site-head details.menu>summary,header.in>details>summary):not(.doc *){
+ border:0!important;border-radius:999px!important;text-shadow:none!important;text-decoration:none!important;
+ background:var(--pw)!important;color:#221d29!important;box-shadow:var(--pw-fx)!important;
+ transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .25s,filter .25s;-webkit-tap-highlight-color:transparent}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-btn,.pph-do,.pph-go,.pph-tour,a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],.rqpill,.tycard .gear,.rgo button,[id=qfab] .qfbtn,[id=wsFab],.rfpvfab):not(.doc *) :is(span,b,svg,svg *,i):not(.nbadge,.ncount,.pph-hi,.pph-hi *,[style*=color],.pdot){color:inherit!important}
+
+/* pink glass: the main thing to do */
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn.primary,.btn.pri,.btn.main,.btn.go,.pph-do,.pph-tour,.pph-row button[type=submit],.pph-row [id=pphGo],a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],[id=qfab] .qfbtn,[id=wsFab]):not(.doc *){
+ background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;font-weight:600!important;
+ -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+
+/* muted red glass: cancel an order, delete, remove for good */
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .btn.danger:not(.doc *){background:var(--pd)!important;color:var(--pd-ink)!important;box-shadow:var(--pd-fx)!important}
+/* the small step-by-step color on a button waiting for a second tap */
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .btn.qkarmed:not(.doc *){background:linear-gradient(180deg,#fff3d9,#f6d79a)!important;color:#5b3600!important;box-shadow:inset 0 1.5px 1px #fff,inset 0 0 0 1.5px #a86a10!important}
+
+/* the rows of an order's More menu are a plain list, not a stack of buttons */
+html#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .ssec>.btn:not(.doc *){background:none!important;box-shadow:none!important;border-radius:10px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .ssec>.btn:hover:not(.doc *){background:#fdf1f4!important}
+html#ov.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .ssec>.btn.danger:not(.doc *){color:var(--pd-ink)!important}
+/* quiet text buttons stay quiet */
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .btn.ghost:not(.primary,.danger,.doc *){background:rgba(255,255,255,.34)!important;box-shadow:inset 0 0 0 1px rgba(150,92,110,.26)!important}
+
+@media(hover:hover){
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-btn,.pph-go,.rqpill,.tycard .gear,.rgo button):hover:not(:disabled,.primary,.danger,.doc *){background:linear-gradient(180deg,#fff 0%,rgba(253,240,243,.92) 60%,rgba(255,250,251,.96) 100%)!important;box-shadow:inset 0 1.5px 1px #fff,inset 0 0 0 1.5px rgba(150,92,110,.6),0 6px 16px rgba(186,104,126,.16)!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn.primary,.btn.pri,.btn.main,.btn.go,.pph-do,.pph-tour,.pph-row button[type=submit],.pph-row [id=pphGo],a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],[id=qfab] .qfbtn,[id=wsFab]):hover:not(:disabled,.doc *){background:var(--pg-hover)!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .btn.danger:hover:not(:disabled,.doc *){background:linear-gradient(180deg,#ffeceb,#f0b9b8)!important}}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-btn,.pph-do,.pph-go,.pph-tour,a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],.rqpill,.tycard .gear,.rgo button,[id=qfab] .qfbtn,[id=wsFab]):active:not(:disabled,.doc *){transform:scale(.97) translateY(1px);transition-duration:.09s;box-shadow:var(--pg-in)!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-btn,.pph-do,.pph-go,.pph-tour,.pph-row button,a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],.rqpill,.tycard .gear,.rgo button,[id=qfab] .qfbtn,[id=wsFab]):focus-visible:not(.doc *){outline:3px solid #a8546c!important;outline-offset:2px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-do,.pph-row button,button.nb,[id=f]>[id=go]):disabled:not(.doc *){opacity:.55;cursor:default;filter:saturate(.6)}
+
+/* a two-way or three-way choice: the picked one is pink glass too (Monthly or Yearly, servings) */
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.bill,.seg2) button.on:not(.doc *){background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;border-color:transparent!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.bill,.seg2) button.on *{color:inherit!important}
+
+/* thumbs: 44px or taller on phones and tablets */
+@media(max-width:900px){
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .pph-btn.dock{min-width:44px!important;min-height:44px!important;height:44px!important;border-radius:50%!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-do,.pph-go,.pph-tour,.pph-row button,.pph-x,.pph-sug button,a.B,button.B,button.nb,.findbtn,[id=f]>[id=go],.rqpill,.tycard .gear,.rgo button,[id=qfab] .qfbtn,[id=wsFab],.site-head details.menu>summary):not(.doc *){min-height:44px!important}
+html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(a.btn,a.B,.rqpill,a.pph-go,a.pph-do):not(.doc *,.wide){display:inline-flex;align-items:center;justify-content:center}}
+@media(prefers-reduced-motion:reduce){html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn,.pph-btn,.pph-do,.pph-go,.pph-tour,a.B,button.B,button.nb,.findbtn,.rqpill,.gear):not(.doc *){transition:none!important;transform:none!important}}
+@media(prefers-reduced-transparency:reduce){html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body :is(.btn.primary,.pph-do,.pph-tour,a.B,button.nb,.findbtn,[id=f]>[id=go],[id=qfab] .qfbtn,[id=wsFab]):not(.doc *){background:#f6cdd7!important;-webkit-backdrop-filter:none;backdrop-filter:none}html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .btn:not(.primary,.danger,.doc *){background:#fff!important}}
+}
+/* ASK PIPER ON COMPUTERS: a side panel, not a window that dims the page (owner, Jan 2). piper-help.js puts pph-side on the page while she is open. */
+@media screen and (min-width:901px){
+html.pearl.pph-side:not(#_):not(#__):not(#___) body .pph-back{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;inset:88px 12px 12px auto!important;width:368px;padding:0!important;display:flex!important;align-items:stretch!important;justify-content:flex-end!important}
+html.pearl.pph-side:not(#_):not(#__):not(#___) body .pph{pointer-events:auto;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;right:auto!important;left:auto!important;margin:0!important;background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(247,246,251,.95))!important;animation:pphSlide .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes pphSlide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+html.pearl.pph-side .pph-greet{display:none}}
+@media(prefers-reduced-motion:reduce){html.pearl.pph-side body .pph{animation:none!important}}
+/* the sample workspace on the home page shows the same button */
+@media screen{html.pearl:not(#_):not(#__):not(#___):not(#____):not(#_____) body .app .mn .hd>.bt{background:var(--pg)!important;color:var(--pg-ink)!important;box-shadow:var(--pg-fx)!important;border:0!important;border-radius:999px!important}}
