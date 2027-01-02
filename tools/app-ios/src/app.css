@@ -65,3 +65,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eceef2;-webkit-text-s
 #app{height:auto;bottom:var(--kb,0px)}#app.kb .stage{display:none}
 /* kept at its full size while another screen is up, so the cake is ready the moment it comes back */
 #studio[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+/* iPad: a row that is not full stays in the middle */
+.row9{flex-wrap:wrap;justify-content:center}.row9>.card{width:calc((100% - (var(--n) - 1)*14px)/var(--n))}

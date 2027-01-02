@@ -25,7 +25,7 @@
   const tap = async s => { await until(() => $(s), 15000); $(s).click(); };
   addEventListener('load', async () => {
     try {
-      await reach(); await step('01-welcome', 2500);
+      await reach(); await wait(9000); await step('01-welcome', 2500);
       if (!window.DCS_BAKER) {
         user.email = 'ava.reed@email.com'; user.user_metadata = {}; const fill = (n, v) => { $('[name=' + n + ']').value = v; }, send = () => $('form').requestSubmit();
         const t0 = Date.now(); await tap('[data-go=design]'); await until(() => $('#app').classList.contains('off')); console.log('DCS-TIME studio opened in ' + (Date.now() - t0) + ' ms'); const w = $('#studio iframe').contentWindow, N = w.__nx; patch(w); w.addEventListener('error', e => console.log('DCS-ERROR studio: ' + e.message)); await step('02-your-cake', 2500);
@@ -33,7 +33,7 @@
         for (const c of ['#f3d6dc', '#fff1d6', '#f3d6dc']) N.commit(d => { d.tiers[0].color = c; }); await step('04-save', 3000); await tap('[data-go=notnow]');
         N.applyTheme(N.THEMES.find(x => x.key === 'butterfly') || N.THEMES[0]); N.commit(d => { d.name = 'Ava’s Birthday'; }); await wait(12000); await step('05-big-button'); w.document.querySelector('#nxMade').click(); await wait(600);
         const day = () => $('.cal button:not([disabled])'); if (!day()) $('[aria-label="Next month"]').click(); day().click(); fill('guests', '30'); fill('zip', '38138'); await step('06-get-it-made'); send(); await step('07-bakers'); await tap('[data-go="baker:0"]'); await step('08-their-cakes'); await tap('[data-go=choose]'); await wait(400); fill('first', 'Ava'); fill('last', 'Reed'); fill('email', 'ava.reed@email.com'); await step('09-check'); send(); await until(() => $('[name=code]')); fill('code', '135790'); await step('10-code'); send(); await until(() => /on Its Way/.test($('#app').textContent)); await step('11-sent'); await tap('[data-go=keep]'); await wait(900);
-        DCSApp.menu(); await step('12-menu'); await tap('[data-go=custsave]'); await wait(2500); DCSApp.menu(); await wait(300); await tap('[data-go=mycakes]'); await step('13-my-cakes'); DCSApp.menu(); await wait(300); await tap('[data-go=custphoto]'); await step('14-save-photo'); await tap('[data-go=savepic]'); await step('15-share', 4000); await wait(1000);
+        DCSApp.menu(); await step('12-menu'); await tap('[data-go=custsave]'); await wait(2500); DCSApp.menu(); await wait(300); await tap('[data-go=mycakes]'); await step('13-my-cakes'); DCSApp.menu(); await wait(300); await tap('[data-go=custphoto]'); await step('14-save-photo'); await tap('[data-go=savepic]'); await step('15-share', 4000);
         localStorage.setItem('dcsapp-invite', JSON.stringify({ id: 'b1', code: 'ROSE27', name: 'Marigold Lane Cakes', town: 'Germantown, TN' })); DCSApp.menu(); await wait(300); await tap('[data-go=studio]'); await step('16-invited', 2500);
         console.log('DCS-INFO safe ' + JSON.stringify(DCSApp.safe()) + ' size ' + innerWidth + 'x' + innerHeight); console.log('DCS-DONE'); return;
       }
