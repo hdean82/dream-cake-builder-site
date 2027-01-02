@@ -29,7 +29,7 @@ async function run(k){const[w,h]=SIZES[k],b=await chromium.launch({args:['--use-
  await tap('text=Have a code from your baker?');await see('Baker Code','Your Baker’s Code');await p.fill('[name=code]','nope12');await tap('button[type=submit]');await see('Invite Not Working','This Invite Isn’t Working');await tap('text=Try Again');await tap('[aria-label=Back]');await p.waitForTimeout(150);if(await title()!=='Design your dream cake in 3D.')await tap('[aria-label=Back]');
  if(await title()!=='Design your dream cake in 3D.'){await p.reload();await p.waitForTimeout(500)}
  await tap('text=Design a Cake');await up();let f=fr();await f.evaluate(()=>{window.__slow=200});await see('Your Cake','STUDIO');
- ok(k+' the big button is there',await f.locator('#nxMade').isVisible());ok(k+' nothing asked the server for an account',n(/auth\/v1|app-customer/)===0);
+ ok(k+' the big button is there',await f.locator('#nxMade').isVisible());ok(k+' nothing asked the server for an account',n(/auth\/v1/)===0&&!S.log.some(x=>/app-customer/.test(x[1])&&x[2].action!=='invite'));
  {const g=await f.evaluate(()=>{const N=window.__nx,q=new N.T.Box3().setFromObject(N.cake),p=new N.T.Vector3(0,q.min.y,0).project(N.cam),r=document.querySelector('#view canvas').getBoundingClientRect();return{bot:r.top+(1-p.y)/2*r.height,btn:document.querySelector('#nxMade').getBoundingClientRect().top}});ok(k+' the cake stands above the button',g.bot<g.btn-4,JSON.stringify(g))}
  const F=f.locator('#nxFoot .tb');for(const[i,t]of[[0,'Tiers'],[1,'Colors'],[2,'Piping'],[3,'Decorations']]){await F.nth(i).click();await p.waitForTimeout(2200);await see('Tab '+t,'STUDIO')}
  const dn=await f.evaluate(()=>[...document.querySelectorAll('#nxPanel [data-dec]')].length);ok(k+' decorations show',dn>3,String(dn));
