@@ -1,0 +1,44 @@
+2027-01-02 06:31:30.785 App[42556:119835] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/1C5B4F5D-57D2-4177-BBB6-6CFAAB8B9408/data/Containers/Data/Application/73AB1A77-819B-4951-AC3D-3EE531F6BD62/Library/Cookies/com.dreamcakebuilder.studio.binarycookies
+⚡️  Loading app at capacitor://localhost...
+⚡️  To Native ->  CapacitorHttp request 99911562
+⚡️  WebView loaded
+2027-01-02 06:31:44.576 App[42556:119855] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"status":400,"headers":{"x-sb-error-code":"invalid_credentials","strict-transport-security":"max-age=31536000; includeSubDomains; preload","date":"Sat, 02 Jan 2027 06:31:44 GMT","x-content-type-options":"nosniff","sb-gateway-version":"1","set-cookie":"__c
+⚡️  To Native ->  CapacitorHttp request 99911563
+⚡️  [log] - DCS-REACH sign in 400 {"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}
+2027-01-02 06:31:44.903 App[42556:119868] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"status":400,"headers":{"access-control-allow-origin":"https:\/\/www.dreamcakebuilder.com","cache-control":"no-store","date":"Sat, 02 Jan 2027 06:31:44 GMT","x-deno-execution-id":"9e1840ac-cb45-4bb4-90ea-12d6ca712ba2","vary":"Accept-Encoding, Origin","str
+⚡️  [log] - DCS-REACH email code 400 {"ok":false,"error":"Enter a valid email address."}
+⚡️  To Native ->  CapacitorHttp request 99911564
+2027-01-02 06:31:45.150 App[42556:119857] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"status":401,"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/account-delete","data":{"error":"Sign in first."},"headers":{"access-control-allow-origin":"https:\/\/www.dreamcakebuilder.com","cache-control":"no-store","date":"Sat, 02 Jan 2
+⚡️  To Native ->  CapacitorHttp request ⚡️  [log] - DCS-REACH delete 401 {"error":"Sign in first."}
+99911565
+2027-01-02 06:31:45.390 App[42556:119857] [NSURLSession sharedSession] may not be invalidated
+⚡️  TO JS {"status":401,"data":{"error":"Sign in required"},"url":"https:\/\/gcorvodfcxhumesttwvj.supabase.co\/functions\/v1\/cake-from-photo","headers":{"cf-cache-status":"DYNAMIC","sb-project-ref":"gcorvodfcxhumesttwvj","server":"cloudflare","x-deno-execution-id":
+⚡️  [log] - DCS-REACH photo 401 {"error":"Sign in required"}
+⚡️  [log] - DCS-STEP 01-welcome
+⚡️  [log] - DCS-TIME studio opened in 13511 ms
+⚡️  [log] - DCS-STEP 02-your-cake
+⚡️  [log] - DCS-STEP 03-decor
+⚡️  [log] - DCS-STEP 04-save
+⚡️  [log] - DCS-STEP 05-big-button
+⚡️  [log] - DCS-STEP 06-get-it-made
+⚡️  [log] - DCS-STEP 07-bakers
+⚡️  [log] - DCS-STEP 08-their-cakes
+⚡️  [log] - DCS-STEP 09-check
+2027-01-02 06:34:48.386 App[42556:119835] CoreText note: Client requested name ".SFCompact", it will get TimesNewRomanPSMT rather than the intended font. All system UI font access should be through proper APIs such as CTFontCreateUIFontForLanguage() or +[UIFont systemFontOfSize:].
+2027-01-02 06:34:48.388 App[42556:119835] CoreText note: Set a breakpoint on CTFontLogSystemFontNameRequest to debug.
+⚡️  [log] - DCS-STEP 10-code
+⚡️  [log] - DCS-STEP 11-sent
+⚡️  [log] - DCS-STEP 12-menu
+⚡️  [log] - DCS-STEP 13-my-cakes
+⚡️  [log] - DCS-STEP 14-save-photo
+⚡️  To Native ->  Filesystem writeFile 99911566
+⚡️  TO JS {"uri":"file:\/\/\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/1C5B4F5D-57D2-4177-BBB6-6CFAAB8B9408\/data\/Containers\/Data\/Application\/73AB1A77-819B-4951-AC3D-3EE531F6BD62\/Library\/Caches\/Avas-Birthday.jpg"}
+⚡️  To Native ->  Share share 99911567
+⚡️  [log] - DCS-STEP 15-share
+⚡️  [log] - DCS-STEP 16-invited
+⚡️  [log] - DCS-INFO safe {"top":84,"right":0,"bottom":20,"left":0} size 820x1180
+⚡️  [log] - DCS-DONE
+com.dreamcakebuilder.studio: 42556
