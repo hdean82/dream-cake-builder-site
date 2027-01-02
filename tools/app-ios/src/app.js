@@ -171,7 +171,7 @@ const ACT = {
   },
   async invite() { go('invite'); if (planName() === 'Basic' || invite) return; try { invite = await API.invite(); if (now === 'invite') paint(); } catch (e) { fail(API.offline(e) ? e : new Error('We could not get your link. Please try again later.')); } },
   async copylink() { try { await navigator.clipboard.writeText(invite.link); say('Link copied.'); } catch (e) { say('Press and hold the link to copy it.'); } },
-  async sharelink() { const t = { title: bakery(), text: `Design your cake with ${bakery()} in 3D.`, url: invite.link }; if (navigator.share) { try { await navigator.share(t); } catch (e) { } } else ACT.copylink(); },
+  async sharelink() { const t = { title: bakery(), text: `Design your cake with ${bakery()} in 3D.`, url: invite.link }; if (API.native()) { try { await API.shareLink(t); } catch (e) { } } else if (navigator.share) { try { await navigator.share(t); } catch (e) { } } else ACT.copylink(); },
   async listing() { go('listing'); if (!isPro() || listing) return; try { listing = await API.listing() || {}; if (now === 'listing') paint(); } catch (e) { fail(API.offline(e) ? e : new Error('We could not open your listing. Please try again later.')); } },
   toggle(x, b) { listing = { ...(listing || {}), on: b.getAttribute('aria-checked') !== 'true' }; b.setAttribute('aria-checked', listing.on); },
   miles(n, b) { listing = { ...(listing || {}), miles: +n }; app.querySelectorAll('.chips button').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); },
@@ -193,6 +193,10 @@ const endPhoto = v => { const w = photoWait; photoWait = null; go('studio', null
 window.DCSApp = {
   menu: () => go('menu'), web: u => { const a = new URL(u, location.href); API.open(a.host === location.host || /dreamcakebuilder\.com$/.test(a.host) ? a.pathname + a.search + a.hash : ''); },
   photoOk: () => mem.get('photook') ? Promise.resolve(true) : photoWait ? Promise.resolve(false) : new Promise(r => { photoWait = r; go('piper'); }),
+  // the notch and the home bar, for the Studio inside its frame
+  safe: () => { const c = getComputedStyle($('#safe')); return { top: parseFloat(c.paddingTop) || 0, right: parseFloat(c.paddingRight) || 0, bottom: parseFloat(c.paddingBottom) || 0, left: parseFloat(c.paddingLeft) || 0 }; },
+  native: () => API.native(), net: (u, o) => window.fetch(u, o),
+  async picture(src, name) { try { await API.sharePicture(src, name); } catch (e) { say('We could not save the picture. Please try again.', 5000); } },
   studioReady: () => { ready = true; if (now === 'load') go('studio', null, { root: true }); }
 };
 // coming back from the website (paid, or canceled): look at the plan again

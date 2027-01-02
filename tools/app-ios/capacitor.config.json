@@ -1,0 +1,8 @@
+{
+  "appId": "com.dreamcakebuilder.studio",
+  "appName": "Dream Cake Studio",
+  "webDir": "www",
+  "backgroundColor": "#eceef2",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#eceef2" },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

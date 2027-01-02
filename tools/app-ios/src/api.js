@@ -34,6 +34,13 @@
     invite: () => A().rpc('app_my_invite'),
     listing: () => A().rpc('app_listing_get'),
     saveListing: d => A().rpc('app_listing_save', { p: d }),
+    // the iPhone itself: its share window, where Save Image, Messages and Mail live
+    native: () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()),
+    async sharePicture(dataUrl, name) {
+      const f = await Capacitor.nativePromise('Filesystem', 'writeFile', { path: name, data: dataUrl.split(',')[1], directory: 'CACHE' });
+      try { await Capacitor.nativePromise('Share', 'share', { files: [f.uri] }); } catch (e) { if (!/cancel/i.test(e && e.message || '')) throw e; }
+    },
+    shareLink: d => Capacitor.nativePromise('Share', 'share', d),
     open: path => window.open(WEB + path, '_blank', 'noopener')
   };
 })();

@@ -1,0 +1,42 @@
+# The iPhone and iPad app (tools/app-ios), on its own branch only. Builds it on a cloud Mac, walks a demo copy through the screens
+# on a pretend iPhone and iPad, and leaves the pictures on the branch app-shots. It never touches main or the website.
+name: App on a cloud Mac
+on:
+  push:
+    branches: [app-baker-side]
+    paths: ['tools/app-ios/**', '.github/workflows/app-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: app-ios, cancel-in-progress: true }
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults: { run: { working-directory: tools/app-ios } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tools\nassets\n.github", fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build
+        run: |
+          mkdir -p out; set -o pipefail
+          { sw_vers; xcodebuild -version; npm ci --no-audit --no-fund; python3 build.py --demo; npx cap sync ios; } 2>&1 | tee out/build.txt
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/x.log | grep -E "error:|warning: .*App/App|BUILD" | tail -40 | tee -a out/build.txt
+          echo "APP=/tmp/dd/Build/Products/Debug-iphonesimulator/App.app" >> "$GITHUB_ENV"; du -sh /tmp/dd/Build/Products/Debug-iphonesimulator/App.app | tee -a out/build.txt
+      - name: Small iPhone
+        run: ./ios-walk.sh "iPhone SE (3rd generation)" small
+      - name: Large iPhone
+        run: ./ios-walk.sh "iPhone 17 Pro Max" large
+      - name: iPad
+        run: ./ios-walk.sh "iPad Air 11-inch (M3)" ipad
+      - name: Leave the pictures
+        if: always()
+        run: |
+          xcrun simctl list devicetypes | grep -E "iPhone|iPad" > out/devices.txt || true
+          [ -f out/build.txt ] && grep -q "BUILD SUCCEEDED" out/build.txt || { mkdir -p out; tail -60 /tmp/x.log >> out/build.txt 2>/dev/null; }
+          cd /tmp && rm -rf pics && mkdir -p pics/tools && cp -R "$GITHUB_WORKSPACE/tools/app-ios/out" pics/tools/app-shots && cd pics
+          for f in $(find . -name "*.png"); do sips -Z 1400 "$f" >/dev/null; done
+          git init -q && git checkout -q -b app-shots && git config user.name "app shots" && git config user.email "app-shots@users.noreply.github.com" && git add . && git commit -q -m "App pictures ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-shots

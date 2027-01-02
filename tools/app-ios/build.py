@@ -50,9 +50,30 @@ i=s.rindex('</body>')
 s=s[:i]+'<style id="appcss">\n'+rd(SRC/'studio-app.css')+'</style>\n<script>\n'+rd(SRC/'studio-app.js')+'</script>\n'+s[i:]
 s=s.replace('<head>','<head>\n<script>window.DCS_APP=1</script>',1)
 
+# nothing but our own code runs in the app: the 3D unpacker ships inside it instead of coming from another site
+k=len(re.findall(r'https://unpkg\.com/three@0\.163\.0/examples/jsm/libs/draco/gltf/',s)); assert k,'draco'
+s=s.replace('https://unpkg.com/three@0.163.0/examples/jsm/libs/draco/gltf/','/draco/')
+# the Studio sits in a frame, where a phone does not tell it about the notch: the app passes the numbers in
+s=re.sub(r'env\(\s*safe-area-inset-(top|right|bottom|left)\s*(?:,\s*[^()]*)?\)',r'var(--safe-\1,0px)',s)
+s=s.replace('<script>window.DCS_APP=1</script>',"<script>window.DCS_APP=1;window.__safe=()=>{try{const s=parent.DCSApp.safe();for(const k in s)document.documentElement.style.setProperty('--safe-'+k,s[k]+'px')}catch(e){}};__safe();addEventListener('resize',__safe)</script>",1)
+
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir(); (OUT/'studio.html').write_text(s,encoding='utf8')
 for n in('index.html','app.css','app.js','api.js'): shutil.copy(SRC/n,OUT)
 shutil.copytree(SRC/'fonts',OUT/'fonts'); shutil.copytree(SRC/'img',OUT/'img')
+shutil.copytree(SRC/'draco',OUT/'draco')
+# every script and style the app can ask for ships inside it; pictures and 3D pieces come from our site once and stay on the phone (StudioViewController.swift)
+def ship(rel):
+    f=ROOT/'assets'/rel
+    if f.is_file() and not(OUT/'assets'/rel).exists():
+        (OUT/'assets'/rel).parent.mkdir(parents=True,exist_ok=True); shutil.copy(f,OUT/'assets'/rel)
+        if f.suffix in('.js','.css'):
+            for m in re.findall(r"""['"(]/?(?:\./)?(?:assets/)?([\w./-]+\.(?:js|css|woff2))""",rd(f)): ship(m)
+for m in set(re.findall(r'/?assets/([\w./-]+\.(?:js|css|json|woff2))',s)): ship(m)
+ship('dcb-auth.js')
+if '--demo' in sys.argv:
+    # a pretend account that walks itself through the screens, for pictures on the cloud Mac. Never in a real build
+    i=rd(OUT/'index.html'); (OUT/'index.html').write_text(i.replace('<script src="api.js">','<script src="demo.js"></script>\n<script src="api.js">'),encoding='utf8'); shutil.copy(SRC/'demo.js',OUT); print('*** DEMO BUILD, NOT FOR THE APP STORE ***')
+print('In the app:',round(sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file())/1e6,1),'MB')
 left=sorted(set(re.findall(r'#6d4bb5|#6d4aff|109\s*,\s*75\s*,\s*181',re.search(r'<style id="nxcss">.*?</style>',s,re.S).group(0),re.I)))
 print('Built www/. Violet left in the Studio screens:',left or 'none')

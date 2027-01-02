@@ -19,8 +19,17 @@
     if (/\/functions\/v1\/(cake-from-photo|cake-idea)\b/.test(String(u && u.url || u)) && o && typeof o.body === 'string' && /"(image|image2|photo)":"[^"]/.test(o.body) && boss() && !(await boss().photoOk())) {
       return new Response(JSON.stringify({ error: 'Your photo was not sent.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
     }
+    // on the iPhone our server's own functions are asked by the app itself, not by the page
+    if (/\/functions\/v1\//.test(String(u && u.url || u)) && boss() && boss().native()) return boss().net(u, o);
     return real(u, o);
   };
+
+  // Save Picture opens the iPhone's own share window (Save Image, Messages, Mail)
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#photoSave'); if (!b || !boss() || !boss().native()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); const src = $('#photoImg').src; if (!/^data:image/.test(src)) return;
+    boss().picture(src, ((window.__nx.design.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'cake') + '.png');
+  }, true);
 
   const snap = () => {
     // a small picture of the cake for the Cake Box, kept on this phone

@@ -1,0 +1,15 @@
+{
+  "name": "dream-cake-studio-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dream Cake Studio for iPhone and iPad",
+  "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/share": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

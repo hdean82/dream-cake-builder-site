@@ -1,2 +1,4 @@
 www/
 shots/
+node_modules/
+ios/App/build/
