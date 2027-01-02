@@ -28,7 +28,7 @@
       tagline: 'Big Happy Cakes for Loud Little Moments',
       intro: 'Sprinkle & Co. makes bright, joyful cakes for birthdays, graduations and every excuse to celebrate. Pick your size, your flavors and your date.',
       about: 'Hi, I’m Maya. I started Sprinkle & Co. after my nephew asked for a cake “with all the colors,” and I have been saying yes ever since.\n\nIf it can be piped, dripped or showered in sprinkles, I am in.',
-      serv: [{ n: '4"', s: 8 }, { n: '6"', s: 12 }, { n: '8"', s: 24 }],
+      serv: [{ n: '4"', s: 6 }, { n: '6"', s: 12 }, { n: '8"', s: 20 }],
       ann: '🎓 Graduation Season Is Filling Up. Save Your Date!',
       area: 'Fresh From Marigold Market', place: 'Marigold Market Kitchen', hours: 'Pickup Thursday to Saturday, 11:00 AM to 6:00 PM',
       flav: [['Cake', ['Funfetti', 'Birthday Vanilla', 'Chocolate Fudge', 'Strawberry Shortcake', 'Cookies and Cream', 'Orange Creamsicle']], ['Filling', ['Strawberry Jam', 'Cookie Crumble', 'Fudge Ripple', 'Lemon Curd', 'Marshmallow']]],
@@ -51,7 +51,7 @@
       tagline: 'Cakes That Grow Out of the Season',
       intro: 'Thyme & Tier makes garden-inspired cakes for weddings, long lunches and milestone days, with edible flowers, fresh herbs and fruit at its best.',
       about: 'I’m Nadia. I grew up shelling peas and picking mint for my mother’s kitchen.\n\nI still start every cake with what is in season, then press, pipe and place it by hand.',
-      ann: 'Now Taking Spring Wedding Requests', area: 'Larkspur Lane Glasshouse', place: 'Larkspur Lane Glasshouse', hours: 'Pickup Thursday to Saturday, 10:00 AM to 4:00 PM',
+      ann: 'Now Taking {season} Wedding Requests', area: 'Larkspur Lane Glasshouse', place: 'Larkspur Lane Glasshouse', hours: 'Pickup Thursday to Saturday, 10:00 AM to 4:00 PM',
       flav: [['Cake', ['Lemon Thyme', 'Vanilla Bean', 'Pistachio Rose', 'Honey Lavender', 'Dark Chocolate']], ['Filling', ['Blackberry Jam', 'Lemon Curd', 'Vanilla Cream', 'Raspberry Preserve', 'Honey Mascarpone']]],
       reviews: [
         { name: 'Priya S.', cake: 'Garden Wedding', body: 'It looked like it had grown right out of the table. Guests asked if the flowers were real.' },
@@ -74,7 +74,7 @@
       ann: 'Fig and Pear Season Is Here', area: 'Clover Street Kitchen', place: 'Clover Street Kitchen', hours: 'Pickup Thursday to Saturday, 9:00 AM to 2:00 PM',
       flav: [['Cake', ['Brown Butter', 'Honey Oat', 'Spiced Carrot', 'Dark Chocolate', 'Lemon Buttermilk']], ['Filling', ['Fig Preserves', 'Salted Caramel', 'Raspberry Jam', 'Lemon Curd', 'Vanilla Cream']]],
       pairs: [
-        { name: 'Brown Butter and Fig', cake: 'Brown Butter', fill: 'Fig Preserves', pic: 'figs', fit: '4"+6", about 20 servings', note: 'Toasty and jammy, for a long dinner in early fall.' },
+        { name: 'Brown Butter and Fig', cake: 'Brown Butter', fill: 'Fig Preserves', pic: 'figs', fit: '4"+6", about 18 servings', note: 'Toasty and jammy, for a long dinner in early fall.' },
         { name: 'Spiced Pear Caramel', cake: 'Spiced Carrot', fill: 'Salted Caramel', pic: 'pears', fit: '8", about 20 servings', note: 'Warm spice and a little salt, with pears on top.' },
         { name: 'Honey Chamomile', cake: 'Honey Oat', fill: 'Vanilla Cream', pic: 'honey', fit: '6", about 12 servings', note: 'Soft and gently sweet, for a small table.' }],
       reviews: [

@@ -22,11 +22,11 @@
   var ST = '/assets/botanical/stock/';
   var s = function (f, cat, title, serv, guests) { return { url: ST + f + '.webp', cat: cat, title: title, serv: serv, guests: guests, sample: true }; };
   var SAMPLES = [
-    s('fern', 'weddings', 'Pressed Fern Tiers', 'About 36 Servings · 6"+8"', 36),
+    s('fern', 'weddings', 'Pressed Fern Tiers', 'About 32 Servings · 6"+8"', 32),
     s('figs', 'garden', 'Fig and Thyme', 'About 20 Servings · 8"', 20),
     s('pansy', 'milestones', 'Pansy Candle Cake', 'About 20 Servings · 6 Inches Tall, Extra-Tall Look', 20),
     s('flight', 'tastings', 'Tasting Box', 'Six Slices to Share', 0),
-    s('sage', 'weddings', 'Sage and Garden Roses', 'About 75 Servings · 6"+8"+10"', 75),
+    s('sage', 'weddings', 'Sage and Garden Roses', 'About 60 Servings · 6"+8"+10"', 60),
     s('leaf', 'milestones', 'Painted Leaf Cake', 'About 20 Servings · 6 Inches Tall, Extra-Tall Look', 20),
     s('cupcakes', 'garden', 'Violet Cupcakes', 'By the Dozen', 12),
     s('minis', 'tastings', 'Three Little Cakes', '3 Mini Cakes, About 6 Servings', 6)
@@ -95,6 +95,8 @@
   var rule = DCBDayCal({ prefix: 'bg', el: document.createElement('div'), lead: lead, closed: D.closed, onPick: function () {} });
   var dayOk = function (v) { return days.indexOf(v) > -1 || rule.ok(v); };
   var season = function () { var m = +(days[0] || iso(day(lead))).slice(5, 7); return m < 3 || m === 12 ? 'Winter' : m < 6 ? 'Spring' : m < 9 ? 'Summer' : 'Autumn'; };
+  /* The line on top and the pickup days below always name the same season (Jan 2). */
+  D.ann = String(D.ann || '').replace('{season}', season());
   var hours = String(D.hours || '').replace(/^pickup\s+/i, '');
   var times = (function () { var t = /(\d{1,2}(?::\d\d)?\s*[AP]M)\s*(?:to|-|–)\s*(\d{1,2}(?::\d\d)?\s*[AP]M)/i.exec(hours); return t ? t[1] + ' to ' + t[2] : ''; })();
   var pickupLine = function () { var names = []; openDays(14).forEach(function (v) { var n = part(v, { weekday: 'short' }); if (names.indexOf(n) < 0) names.push(n); }); var order = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; names.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }); return names.length && names.length < 7 ? names.join(', ') : ''; };

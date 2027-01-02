@@ -219,7 +219,7 @@
   var words = function (btn) { return '<div class="sb-hero-words">' + (D.kicker ? '<p class="sb-kicker">' + esc(D.kicker) + '</p>' : '') + '<h1 class="sb-h1" tabindex="-1">' + esc(D.tagline) + '</h1>' + (D.intro ? '<p class="sb-p">' + esc(D.intro) + '</p>' : '') + note('start') + btn + '</div>'; };
   var replyNote = '<p class="sb-reply">' + (D.delivery ? 'Delivery is quoted separately. ' : '') + esc(first || shortName) + ' replies to the email you put on your request.</p>' + (window.DCBNote ? window.DCBNote(D, 'sb', 'reply') : '');
   var summary = '<div class="sb-summary" data-summary-card></div>';
-  var formBox = '<div class="sb-formwrap" data-form></div>';
+  var formBox = '<div class="sb-formwrap" data-form><a class="sb-btn sb-wide" data-form-go href="' + esc(D.reqUrl) + '">Continue to Your Request</a></div>';
 
   var heroBlock = function (cta) { var at = looks.indexOf(hero), shot = hero ? photo(hero, 'sb-frame', false, true) : ''; return words(cta) + (at > -1 ? '<button type="button" class="sb-open sb-heroopen" data-open="' + at + '" aria-haspopup="dialog" aria-label="View ' + esc(hero.title) + '">' + shot + '</button>' : shot); };
   var startBtn = D.accepting ? '<button type="button" class="sb-btn" data-book>Start Your Request</button>' : '';
@@ -293,6 +293,8 @@
     var tall = f ? f.style.height : '';
     if (f) f.remove();
     f = document.createElement('iframe'); f.id = 'sb-form'; f.className = 'sb-form'; f.title = 'Cake request form for ' + name; if (tall) f.style.height = tall; f.src = u; box.appendChild(f);
+    /* The Continue button waits under the sheet until the form, with its own Next button, is on the page. */
+    var on = box.querySelector('[data-form-go]'); if (on) { on.href = u.replace(/([?&])embed=1&?/, '$1').replace(/[?&]$/, ''); f.addEventListener('load', function () { on.remove(); }, { once: true }); }
   }
   function paint() {
     var l = looks[state.look], n = state.servings || (l && l.guests) || 0;
@@ -455,6 +457,9 @@
   var sheet = $('#sb-book');
   if (!suite && sheet && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (es, o) { if (es[es.length - 1].isIntersecting) { seen = true; frame(); o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(sheet);
+    /* and it loads by itself once the page has settled, so no scroll or tap is needed first */
+    var early = function () { setTimeout(function () { if (!seen) { seen = true; frame(); } }, 1200); };
+    if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true });
     new IntersectionObserver(function (es) { sheetInView = es[es.length - 1].isIntersecting; dock(); }, { rootMargin: '0px 0px -20% 0px' }).observe(sheet);
   } else if (!suite) { seen = true; frame(); }
 

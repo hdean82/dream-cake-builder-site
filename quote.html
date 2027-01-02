@@ -119,7 +119,7 @@ tr.hasdl td{border-bottom:0;padding-bottom:2px}tr.dl td{padding-top:2px;padding-
 </header>
 <main class="band"><div class="q-wrap" id="app"><p class="note" style="padding:20px 0">Loading…</p></div></main>
 <footer class="site-foot"><div class="foot-in"><span>Sent with <a href="/">Dream Cake Builder</a></span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span class="end">© <span data-year>2026</span></span></div></footer>
-<script src="assets/dcb-site.js?v=m217" defer></script>
+<script src="assets/dcb-site.js?v=m218" defer></script>
 <script src="assets/dcb-cake-draw.js?v=7" defer></script>
 <script src="assets/dcb-qr.js" defer></script>
 <script src="assets/dcb-signed.js?v=14" defer></script>
@@ -514,7 +514,7 @@ async function sampleOpen(){try{await new Promise((f,no)=>{const s=document.crea
 }
 </script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=81">
-<link rel="stylesheet" href="assets/dcb-quote.css?v=9">
+<link rel="stylesheet" href="assets/dcb-quote.css?v=10">
 <script>/* Tap a photo on the invoice or quote to see it big (owner, Dec 21: "The ability to enlarge photos on the invoice"). Tap the big photo for full size, tap outside, ✕ or Escape to close. */(function(){let box=null;const close=()=>{if(box){box.remove();box=null;document.documentElement.style.overflow=''}};document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.doc .dpics img,.doc .proof>img');if(!im||box)return;const src=im.currentSrc||im.src;if(!src||!/^(https?:|data:image\/|blob:)/.test(src)||/^data:image\/svg/.test(src))return; /* an svg is the loading placeholder, not a photo */e.preventDefault();box=document.createElement('div');box.className='dzoom';box.setAttribute('role','dialog');box.setAttribute('aria-label','Photo');const big=document.createElement('img');big.src=src;big.alt=im.alt||'Photo';const x=document.createElement('button');x.type='button';x.className='dzx';x.textContent='✕ Close';box.append(x,big);box.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target===big){box.classList.toggle('big');return}close()});document.documentElement.style.overflow='hidden';document.body.appendChild(box);x.focus()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box){e.stopPropagation();close()}},true)})()</script>
 </body>
 </html>

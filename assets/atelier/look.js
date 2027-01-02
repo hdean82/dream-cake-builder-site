@@ -2,15 +2,16 @@
 (function () {
   'use strict';
   var SVG_NS = 'http://www.w3.org/2000/svg', SCALE = 22, TIER_H = 88, BASE_Y = 316, CENTER_X = 180;
-  /* the baker picks the color in settings (violet until they do); the Theme button is for previews only */
-  var PICKED = /^#[0-9a-f]{6}$/i.test((window.DCB_ATELIER || {}).color || '') ? window.DCB_ATELIER.color : '#6d4bb5';
-  var KEYS = { '#6d4bb5': 'violet', '#6b442a': 'espresso', '#ad4569': 'peony', '#3b6958': 'sage', '#38407d': 'berry' };
+  /* the baker picks the color in settings (plum until they do); the Theme button is for previews only */
+  var PICKED = /^#[0-9a-f]{6}$/i.test((window.DCB_ATELIER || {}).color || '') ? window.DCB_ATELIER.color : '#5d3350';
+  if (PICKED.toLowerCase() === '#6d4bb5') PICKED = '#5d3350'; /* the old violet was Dream's own purple; Atelier is ivory and plum (owner, Jan 2) */
+  var KEYS = { '#5d3350': 'plum', '#6b442a': 'espresso', '#ad4569': 'peony', '#3b6958': 'sage', '#38407d': 'berry' };
   var DEFAULT_THEME_KEY = KEYS[PICKED.toLowerCase()] || 'custom', DEFAULT_THEME_HEX = PICKED;
 
   var TIERS = {
-    1: { count: 1, label: '1 Tier', word: 'One-Tier', diameters: [6], dimsText: '6"', heightIn: 4, servings: '12–16 Guests', baseLow: 115, baseHigh: 140 },
-    2: { count: 2, label: '2 Tiers', word: 'Two-Tier', diameters: [4, 6], dimsText: '4"+6"', heightIn: 8, servings: '18–24 Guests', baseLow: 195, baseHigh: 235 },
-    3: { count: 3, label: '3 Tiers', word: 'Three-Tier', diameters: [4, 6, 8], dimsText: '4"+6"+8"', heightIn: 12, servings: '42–52 Guests', baseLow: 345, baseHigh: 410 }
+    1: { count: 1, label: '1 Tier', word: 'One-Tier', diameters: [6], dimsText: '6"', heightIn: 4, servings: '12 Guests', baseLow: 115, baseHigh: 140 },
+    2: { count: 2, label: '2 Tiers', word: 'Two-Tier', diameters: [4, 6], dimsText: '4"+6"', heightIn: 8, servings: '18 Guests', baseLow: 195, baseHigh: 235 },
+    3: { count: 3, label: '3 Tiers', word: 'Three-Tier', diameters: [4, 6, 8], dimsText: '4"+6"+8"', heightIn: 12, servings: '38 Guests', baseLow: 345, baseHigh: 410 }
   };
 
   var FINISHES = {

@@ -40,11 +40,11 @@
   var ST = '/assets/nocturne/stock/';
   var s = function (f, cat, title, serv) { return { url: ST + f + '.webp', cat: cat, title: title, serv: serv, sample: true }; };
   var SAMPLES = [
-    s('tiers', 'weddings', 'Gilded Three Tier', 'About 75 Servings · 6"+8"+10"'),
-    s('roses', 'weddings', 'Burgundy Rose Cascade', 'About 36 Servings · 6"+8"'),
-    s('pearls', 'anniversaries', 'Champagne Pearls', 'About 36 Servings · 6"+8"'),
-    s('figs', 'anniversaries', 'Fig and Dark Chocolate', 'About 24 Servings · 8"'),
-    s('espresso', 'celebration', 'Espresso and Gold', 'About 24 Servings · 8"'),
+    s('tiers', 'weddings', 'Gilded Three Tier', 'About 60 Servings · 6"+8"+10"'),
+    s('roses', 'weddings', 'Burgundy Rose Cascade', 'About 32 Servings · 6"+8"'),
+    s('pearls', 'anniversaries', 'Champagne Pearls', 'About 32 Servings · 6"+8"'),
+    s('figs', 'anniversaries', 'Fig and Dark Chocolate', 'About 20 Servings · 8"'),
+    s('espresso', 'celebration', 'Espresso and Gold', 'About 20 Servings · 8"'),
     s('cupcakes', 'celebration', 'Candlelight Cupcakes', 'By the Dozen')
   ];
   var real = (D.gallery || []).map(function (g) {

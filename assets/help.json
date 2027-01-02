@@ -471,7 +471,7 @@
   {
    "id": "auto-emails",
    "q": "Does It Send Reminder Emails for Me?",
-   "a": "It can. They stay off until you turn them on. On your Today page, open Get Set Up and tap Turn On Automatic Emails, or open Settings, then Customer Emails, and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
+   "a": "It can. They stay off until you turn them on. On your Today page, open Finish Setting Up and tap Turn On Automatic Emails, or open Settings, then Customer Emails, and switch on Send automatic emails. Then things like quote check-ins, payment reminders and pickup reminders go out for you, and each one is listed in the order's history.",
    "go": {
     "label": "Open Customer Emails",
     "href": "/shop#emails"
@@ -1660,7 +1660,7 @@
   {
    "id": "holidays",
    "q": "Does My Calendar Show Holidays?",
-   "a": "Yes. Months with a big holiday dress up in its colors, with an italic month name, fine colored grid lines and hand-painted watercolor garlands in the corners that fit the holiday: gold ribbons and ornaments for New Year's, red roses and hearts for Valentine's, shamrocks and gold coins for St. Patrick's, pastel eggs and tulips for Easter (when it falls in April), roses and peonies for Mother's Day, a bow tie, mustache and stars for Father's Day, flag bunting and fireworks for the Fourth of July, pumpkins and bats for Halloween, autumn leaves and wheat for Thanksgiving, and holly, pine and a red bow for Christmas. August, September, and April when Easter is in March keep the regular calendar. Each holiday date is outlined in its own color with a small icon; tap it to see the name. About three weeks before a big one, Today shows a Holiday Hours card if you haven't blocked any days around it: tap Set My Holiday Hours to block off days, or I'm Open as Usual to hide the reminder for that holiday.",
+   "a": "Yes. Each holiday date is outlined in its own color with its name on the day. To see a plain calendar, tick Clean Calendar above the month. About three weeks before a big holiday, Today reminds you to set your hours: block off the days you're closed, or tap Open as Usual to hide the reminder for that holiday.",
    "go": {
     "label": "Open the Calendar",
     "href": "/shop#calendar"

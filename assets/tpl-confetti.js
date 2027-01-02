@@ -4,7 +4,7 @@ window.DCBConfetti=async D=>{
  const every=D.stock?[]:D.gallery||[];let gal=every.slice(0,8);if(D.stock){D.hero='';D.aboutImg=''}const paths=[D.logo,D.hero,D.aboutImg,...every.map(g=>g.thumb||g.path)].filter(Boolean),urls={};
  if(paths.length){try{const r=await fetch(D.sb+'/storage/v1/object/sign/shop-files',{method:'POST',headers:D.headers,body:JSON.stringify({expiresIn:86400,paths})});(r.ok?await r.json():[]).forEach(x=>{if(x.signedURL&&x.path)urls[x.path]=D.sb+'/storage/v1'+x.signedURL})}catch(e){}}
  D.logo=urls[D.logo]||'';
- const html=await (await fetch('/assets/confetti/look.html?v=7')).text();
+ const html=await (await fetch('/assets/confetti/look.html?v=8')).text();
  const shape=g=>({title:g.title,blur:!!g.blur,url:urls[g.thumb||g.path],cats:[g.cat||g.event].filter(Boolean),line:g.cat||g.event||''});
  const allGal=every.map(shape).filter(g=>g.url);gal=gal.map(shape).filter(g=>g.url);
  /* Empty picture slots get our Eleven photos (owner, Dec 26), always marked as samples, never passed off as this baker's cakes. */

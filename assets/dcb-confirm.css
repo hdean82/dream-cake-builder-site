@@ -1,7 +1,9 @@
 /* Confirm Your Details (confirm.html) in Violet and Timeless, the same look as the quote page and My Cakes. Loaded last.
    --acc is the artist's own color, --acct that color dark enough to read as words, --accb and --acco the button and the words on it. */
+/* One clean dollar sign for prices; the one in Playfair Display ran into the first number (tools/fonts/dollar.py). */
+@font-face{font-family:"DCB Dollar";src:url(/assets/fonts/dcb-dollar.woff2) format("woff2");font-weight:400 700;font-display:block;unicode-range:U+24}
 html:root{color-scheme:only light!important}
-.custpage{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;background:#fff!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums}
+.custpage{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--d:"DCB Dollar","Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;background:#fff!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums}
 .custpage *{font-variant-numeric:lining-nums!important}
 .custpage::before,.custpage::after,.custpage main::before,.custpage main::after{display:none!important}.custpage main{background:none!important;padding-top:14px!important}
 .c-wrap{max-width:1000px;margin:0 auto;padding:10px 20px 48px;overflow-wrap:anywhere}

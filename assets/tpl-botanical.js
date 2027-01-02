@@ -15,7 +15,7 @@ window.DCBBotanical=async D=>{
  document.body.removeAttribute('style');document.body.className='bg-body';document.body.innerHTML='';scrollTo(0,0);
  await add('link',{rel:'stylesheet',href:'/assets/botanical/cal.css?v=2'});
  await add('script',{src:'/assets/dcb-daycal.js?v=2'});
- await add('script',{src:'/assets/botanical/look.js?v=19'});
+ await add('script',{src:'/assets/botanical/look.js?v=20'});
  await add('script',{src:'/assets/dcb-notes.js?v=3'});window.DCBNotes&&window.DCBNotes(D,'bg',{start:['.bg-hero-words, .bg-rail-story','beforeend'],area:['.bg-foot-name'],delivery:['.bg-foot-name'],flavors:['#bg-flavors h2, .bg-flavors h2','afterend','.bg-foot-name','afterend'],reply:['.bg-foot-name']},'.bg-pic');
  await add('link',{rel:'stylesheet',href:'/assets/botanical/box.css?v=3'});
  await add('script',{src:'/assets/botanical/box.js?v=3'});

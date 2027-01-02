@@ -117,9 +117,9 @@ details.helper[open] summary{margin-bottom:10px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Price a Tiered Cake", "description": "Free tiered cake pricing calculator for cake artists. Add tiers, pick wedding or party servings, set your price per serving and extras, and get a total you can quote.", "author": {"@type": "Organization", "name": "Dream Cake Builder"}, "publisher": {"@id": "https://www.dreamcakebuilder.com/#org"}, "datePublished": "2026-12-01", "mainEntityOfPage": "https://www.dreamcakebuilder.com/cake-pricing-calculator.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Free Cake Pricing Calculator","url":"https://www.dreamcakebuilder.com/cake-pricing-calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free tiered cake pricing calculator for cake artists. Add tiers, pick wedding or party servings, set your price per serving and extras, and get a total you can quote.","publisher":{"@id":"https://www.dreamcakebuilder.com/#org"}}</script>
-<script src="/assets/dcb-look.js?v=12"></script>
+<script src="/assets/dcb-look.js?v=13"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/pearl-glass.css?v=4">
+<link rel="stylesheet" href="/assets/pearl-glass.css?v=5">
 <script src="/assets/pearl-glass.js?v=1" defer></script>
 <link rel="stylesheet" href="/assets/dcb-front.css?v=3">
 </head>
@@ -194,7 +194,7 @@ details.helper[open] summary{margin-bottom:10px}
 <h2>Start With Servings, Not Inches</h2>
  <p>Clients think in guests, so price in servings. Most cake artists use the <a href="https://wilton.com/baking-inspiration/cake-baking-serving-guide/" target="_blank" rel="noopener">Wilton serving chart</a> as a starting point. It counts a wedding serving as a 1" × 2" slice and a party serving as a bigger 1.5" × 2" slice, both from a tier about 4" tall. This calculator uses Wilton's numbers for every size, the same chart Dream Cake Builder uses.</p>
  <div class="tblwrap"><table class="gtbl"><thead><tr><th>Round Tier</th><th>Wedding Servings</th><th>Party Servings</th></tr></thead><tbody>
-  <tr><td>6"</td><td>12</td><td>12</td></tr><tr><td>8"</td><td>24</td><td>20</td></tr><tr><td>10"</td><td>38</td><td>28</td></tr><tr><td>12"</td><td>56</td><td>40</td></tr><tr><td>14"</td><td>78</td><td>63</td></tr>
+  <tr><td>4"</td><td>8</td><td>6</td></tr><tr><td>6"</td><td>12</td><td>12</td></tr><tr><td>8"</td><td>24</td><td>20</td></tr><tr><td>10"</td><td>38</td><td>28</td></tr><tr><td>12"</td><td>56</td><td>40</td></tr><tr><td>14"</td><td>78</td><td>63</td></tr>
  </tbody></table></div>
  <p>Add up the tiers to get the cake's total. A 6"+8"+10" cake is 12 + 24 + 38 = 74 wedding servings. Square tiers give more servings than round tiers of the same size, so look those up separately. Whatever chart you use, use the same one every time and say on your quote which serving size you mean.</p>
 
@@ -244,7 +244,8 @@ details.helper[open] summary{margin-bottom:10px}
 
 <script>
 (()=>{
-const CH={4:{wedding:8,party:8},6:{wedding:12,party:12},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
+/* One chart for the whole site: SERV in shop.html, SVC in request.html, SERV_CHART in the Studio (tools/tests/servings.js checks them). */
+const CH={4:{wedding:8,party:6},6:{wedding:12,party:12},8:{wedding:24,party:20},10:{wedding:38,party:28},12:{wedding:56,party:40},14:{wedding:78,party:63}};
 const $=id=>document.getElementById(id),num=id=>Math.max(0,parseFloat($(id).value)||0),money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 let style="wedding",tiers=[10,8,6];// bottom first
 function drawTiers(){const n=tiers.length;$("tiers").innerHTML=tiers.map((sz,i)=>({sz,i})).reverse().map(({sz,i})=>{const nm=n===1?"Cake":i===n-1?"Top Tier":i===0?"Bottom Tier":n===3?"Middle Tier":["","Second","Third","Fourth"][n-1-i]+" Tier";return `<div class="tier"><b>${nm}</b><select data-i="${i}" aria-label="${nm} size">${Object.keys(CH).map(k=>`<option value="${k}"${+k===sz?" selected":""}>${k}" Round</option>`).join("")}</select><span class="sv">${CH[sz][style]} servings</span>${n>1?`<button type="button" data-rm="${i}" aria-label="Remove ${nm}">Remove</button>`:"<span></span>"}</div>`}).join("");$("addT").hidden=n>=5}
@@ -280,12 +281,12 @@ drawTiers();calc();
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made by a cake artist in Mississippi.</span>
   <nav aria-label="Footer"><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
-  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@<wbr>dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com"><span style="white-space:nowrap">support@dreamcakebuilder.com</span></a> · © <span data-year>2026</span></span>
  </div>
 </footer>
 <script>/* Links to this same page move to the calculator instead of loading it again, so the numbers someone typed stay. */
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;var u=new URL(a.href,location.href);if(u.origin!==location.origin||!/^\/cake-pricing-calculator(\.html)?\/?$/.test(u.pathname))return;e.preventDefault();var t=u.hash&&document.getElementById(u.hash.slice(1))||document.querySelector('.calc');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});</script>
-<script src="assets/dcb-site.js?v=m217" defer></script>
+<script src="assets/dcb-site.js?v=m218" defer></script>
 <link rel="stylesheet" href="assets/dcb-dainty.css?v=81">
 </body>
 </html>

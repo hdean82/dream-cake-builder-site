@@ -2,8 +2,10 @@
    Every rule starts with html.pearl (our pages) or html.client / html.viewer (the Studio a client looks at).
    Never add it to pages in an artist's own colors (order form, quote, portal, review, links, artist websites).
    Screen only, so printed papers keep their own look. */
+/* One clean dollar sign for prices; the one in Playfair Display ran into the first number (tools/fonts/dollar.py). */
+@font-face{font-family:"DCB Dollar";src:url(/assets/fonts/dcb-dollar.woff2) format("woff2");font-weight:400 700;font-display:block;unicode-range:U+24}
 @media screen{
-html.pearl.pearl{--ink9:#241c2c;--mut9:#625a69;--ink:#241c2c;--muted:#625a69;--serif9:'Playfair Display',Georgia,serif;--sans9:'Source Sans 3',system-ui,sans-serif;
+html.pearl.pearl{--ink9:#241c2c;--mut9:#625a69;--ink:#241c2c;--muted:#625a69;--serif9:'DCB Dollar','Playfair Display',Georgia,serif;--sans9:'Source Sans 3',system-ui,sans-serif;
  --stage:radial-gradient(ellipse 92% 58% at 50% 35%,#F8F9FB 0%,#ECEEF2 52%,#DCE1E8 100%);
  --glass:linear-gradient(155deg,rgba(255,255,255,.72) 0%,rgba(242,245,252,.52) 100%);
  --navglass:linear-gradient(145deg,rgba(255,255,255,.48) 0%,rgba(240,244,252,.24) 100%);

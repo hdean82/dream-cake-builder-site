@@ -224,6 +224,7 @@ async function artistSite(host, url, request, env, next) {
 // the owner's Phone Calls page (it shows nothing without the owner's sign-in; the server checks).
 const CLOSED = true;
 const STAY_OPEN = /^\/(account|site|request|order|quote|portal|review|links|voucher|portfolio|find-orders|confirm|book|chat|books|helper|my-data|unsubscribe|leave-list|privacy|terms|sms-consent|offline|closed|phone|canva-review-6d8ad9bc2b54)(\.html)?\/?$|^\/with\/[a-z0-9-]{3,60}\/?$/i; // /with/<bakery>: a customer's invite to design in the app
+const SAY_CLOSED = /^\/(account|privacy|terms|sms-consent|find-orders|my-data|leave-list|unsubscribe)(\.html)?\/?$/i;
 const isPage = p => !/\.[a-z0-9]{2,12}$/i.test(p) || /\.html$/i.test(p);
 async function closedTo(request, env, url) {
   if (!CLOSED || !['GET', 'HEAD'].includes(request.method)) return false;
@@ -453,5 +454,8 @@ export async function onRequest({ request, next, env }) {
       return withPreview(res, p, url.href);
     }
   }
-  return next();
+  const res = await next();
+  // While closed, our own open pages (Account, Terms, Privacy...) explain a tap on a page that isn't open yet, instead of dropping people on Opening Soon.
+  if (!CLOSED || !SAY_CLOSED.test(path) || !(res.headers.get('Content-Type') || '').includes('text/html')) return res;
+  return new HTMLRewriter().on('head', { element(e) { e.append(`<script src="/assets/dcb-closed.js?v=1" data-open="${STAY_OPEN.source.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></script>`, { html: true }); } }).transform(res);
 }

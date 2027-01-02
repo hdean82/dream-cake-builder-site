@@ -63,7 +63,7 @@ def _guards():
     if r.returncode: bad.append('studio.html: run python3 tools/studio-next/build.py (never edit studio.html by hand)')
     # Round 49 and the two-device merge: the math and merge tests.
     if shutil.which('node'):
-        for n in ('books.js', 'merge-random.js', 'allergy.js', 'social.js','studio-find.js','schedule.js'):
+        for n in ('books.js', 'merge-random.js', 'allergy.js', 'social.js','studio-find.js','schedule.js','servings.js'):
             try: r = subprocess.run(['node', str(root / 'tools/tests' / n)], capture_output=True, text=True, timeout=90)
             except subprocess.TimeoutExpired: bad.append(f'{n}: took too long'); continue
             if r.returncode: bad.append(f'{n}: ' + next((l.strip() for l in r.stderr.splitlines() if 'Error' in l), 'failed'))

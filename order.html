@@ -71,9 +71,9 @@ function look(L){const R=document.documentElement,hex=v=>/^#[0-9a-f]{6}$/i.test(
  R.style.setProperty('--r',L.corner==='square'?'0px':L.corner==='pill'?'16px':'10px')}
 
 (async()=>{
- if(!slug)return msg('Page Not Found','Check the link you were given.');
+ if(!slug)return msg('Page Not Found','Check the link you were given. It may be missing a letter.',`<a class="btn" href="/find-orders" style="max-width:320px">Find My Cake Orders</a>`);
  const F=await rpc('shop_form_info2',{p_slug:slug,p_form:''});
- if(!F)return msg('Page Not Found','Check the link you were given.');
+ if(!F)return msg('Page Not Found','Check the link you were given. It may be missing a letter.',`<a class="btn" href="/find-orders" style="max-width:320px">Find My Cake Orders</a>`);
  // Same words as WD in request.html: our own cake words follow What Do You Make?
  const MKS={cookies:'Cookies',cupcakes:'Cupcakes',treats:'Treats'},mk=Object.hasOwn(MKS,String(F.make||''))?MKS[F.make]:'',WD=t=>mk?String(t).replace(/\ba (c)akes?\b/gi,(x,c)=>c==='c'?mk.toLowerCase():mk).replace(/\b(c)akes?\b/gi,(x,c)=>c==='c'?mk.toLowerCase():mk):t;
  const form=F.form||{},name=F.business||'Your Cake Artist';look(form.look||{});document.title=`Order · ${name}`;

@@ -2,8 +2,10 @@
    White page, thin lines instead of boxes, titles on the left in Playfair Display, Source Sans 3 for reading, violet for the button and the open item,
    four soft colors in small spots. Loaded last in shop.html, screen only, so printed sheets keep their own look.
    Every rule starts with #ov (the id on <html>) so it wins over the older layers. Never style .doc, .cakecard or labels here: customers see those. */
+/* One clean dollar sign for prices; the one in Playfair Display ran into the first number (tools/fonts/dollar.py). */
+@font-face{font-family:"DCB Dollar";src:url(/assets/fonts/dcb-dollar.woff2) format("woff2");font-weight:400 700;font-display:block;unicode-range:U+24}
 #ov{--rose:#6d4bb5;--rose-ink:#5f3fa6;--rose-soft:#f2effa;--bg:#fff;--bg2:#faf8fc;--panel:#fff;--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--edge:#d9d2e4;--ok:#1f6e55;--due:#a23c62;
---pk:#fbd3e0;--pkd:#a23c62;--lv:#e2d6fa;--lvd:#6345a6;--mt:#c8eedf;--mtd:#1f6e55;--yl:#fce9ab;--yld:#7c5700;--dsp:"Playfair Display",Georgia,serif;--rd:"Source Sans 3",system-ui,sans-serif;--serif:var(--dsp)}
+--pk:#fbd3e0;--pkd:#a23c62;--lv:#e2d6fa;--lvd:#6345a6;--mt:#c8eedf;--mtd:#1f6e55;--yl:#fce9ab;--yld:#7c5700;--dsp:"DCB Dollar","Playfair Display",Georgia,serif;--rd:"Source Sans 3",system-ui,sans-serif;--serif:var(--dsp)}
 #ov .pk{--c:var(--pk);--cd:var(--pkd)}#ov .lv{--c:var(--lv);--cd:var(--lvd)}#ov .mt{--c:var(--mt);--cd:var(--mtd)}#ov .yl{--c:var(--yl);--cd:var(--yld)}
 #ov,#ov body{background:#fff!important;background-image:none!important;color:var(--ink)}
 #ov body{font:400 16px/1.45 var(--rd);font-variant-numeric:lining-nums tabular-nums;-webkit-font-smoothing:antialiased}
@@ -93,7 +95,6 @@
 #ov .st{display:inline-block;background:var(--c);color:var(--cd);font:600 15px/1.45 var(--rd);border-radius:6px;padding:2px 10px;white-space:nowrap}#ov .st.gy{--c:#eeebf2;--cd:#5a5464}
 #ov .oph{display:block;overflow:hidden;border-radius:4px;background:var(--bg2)}#ov .oph img{display:block;width:100%;height:100%;object-fit:cover}#ov .oph0{display:grid;place-items:center;font-size:24px}
 #ov .sqi{width:27px;height:27px;border-radius:6px;background:var(--c);color:var(--cd);display:grid;place-items:center;flex:none}#ov .sqi svg{width:17px;height:17px}
-#ov .gar{height:30px;margin:2px -6px 4px;background-repeat:repeat-x;background-size:auto 100%}
 #ov .pal{display:flex;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line)}#ov .pal>img{height:62px;width:auto}#ov .pal>div{flex:1;padding-bottom:11px}#ov .pal h3{margin:0;font-size:21px!important}#ov .pal span{color:var(--muted);font-size:16px}#ov .pal>:is(.btn,.linkbtn){margin-bottom:12px}
 #ov .cdmore{margin:0}#ov .cdmore>summary{color:var(--rose-ink);font:600 16px var(--rd);padding:11px 0;cursor:pointer}#ov .cdmore p{margin:0 0 10px;color:var(--muted)}#ov .cdmore>summary::marker{font-size:.8em}
 #ov .fig{display:flex;border-block:1px solid var(--line)}#ov .fig>button{flex:1;min-width:0;text-align:left;border:0;background:none;padding:12px 20px;cursor:pointer;font:inherit;color:inherit}#ov .fig>button:first-child{padding-left:0}#ov .fig>button+button{border-left:1px solid var(--line)}#ov .fig small{display:block;font-size:15px;color:var(--muted)}#ov .fig b{display:block;font:500 27px/1.2 var(--dsp)!important}#ov .fig>button:hover b{color:var(--rose)}
@@ -136,8 +137,8 @@
 #ov .ofind{display:flex;gap:10px;margin:0 0 4px}#ov .ofind .search{flex:1;margin:0}#ov .ofind select{width:auto}
 #ov .org{margin:26px 0 8px!important;font-size:19px!important}
 #ov .orl{border-bottom:1px solid var(--line)}
-#ov .orw{display:grid;grid-template-columns:124px 46px minmax(0,1fr) 84px 190px 100px;gap:20px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}#ov .orw:hover{background:var(--bg2)}#ov .orw:hover .ow2 b{color:var(--rose-ink)}
-#ov .orw b{font-weight:600;display:block}#ov .orw small{display:block;font-size:15px;color:var(--muted)}#ov .orw .oph{width:46px;height:54px}#ov .ow3{color:var(--muted)}#ov .ow5{text-align:right}#ov .ow4{display:flex;flex-wrap:wrap;gap:5px}
+#ov .orw{display:grid;grid-template-columns:124px 46px minmax(0,1fr) 72px 226px 100px;gap:16px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}#ov .orw:hover{background:var(--bg2)}#ov .orw:hover .ow2 b{color:var(--rose-ink)}
+#ov .orw b{font-weight:600;display:block}#ov .orw small{display:block;font-size:15px;color:var(--muted)}#ov .orw .oph{width:46px;height:54px}#ov .ow3{color:var(--muted)}#ov .ow5{text-align:right}#ov .ow4{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 #ov .qxchip{background:var(--yl)!important;color:var(--yld)!important;border:0!important;border-radius:6px!important;font:600 15px/1.45 var(--rd)!important;padding:2px 9px!important;margin:0!important}#ov .qxchip.off{background:#eeebf2!important;color:#5a5464!important}
 #ov .ordw{padding-bottom:20px}#ov .sum{display:flex;flex-wrap:wrap;gap:6px 30px;margin:0;padding-top:16px;color:var(--muted)}#ov .sum b{color:var(--ink);font-weight:600}#ov .sum .sumn{margin-left:auto}
 
@@ -193,7 +194,7 @@
 #ov .sm-only{display:none}
 /* ---------- calendar ---------- */
 #ov .clg{display:grid;grid-template-columns:minmax(0,1fr) 268px;grid-template-areas:"m s" "l s";grid-template-rows:auto 1fr;gap:0 36px;margin-top:14px}#ov .clm{grid-area:m}#ov .cls{grid-area:s}#ov .cll{grid-area:l;margin-top:26px}
-#ov .clp .calhead{margin:0}#ov .clp .calhead h1{margin:0!important}#ov .clm .gar{height:42px;margin:0 -6px 4px}
+#ov .clp .calhead{margin:0}#ov .clp .calhead h1{margin:0!important}
 #ov #main .cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0!important;border:0!important;border-left:1px solid var(--line)!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:0!important;box-shadow:none!important;overflow:visible}
 #ov #main .cgrid .dow{border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none!important;text-align:left;padding:8px!important;font:400 15px var(--rd)!important;color:var(--muted)!important;letter-spacing:0!important;text-transform:none!important}
 #ov #main .cday{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;position:relative;text-align:left;min-height:104px;padding:7px 8px!important;margin:0!important;border:0!important;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;outline-offset:-2px;opacity:1!important;font-size:15px;color:var(--ink);cursor:pointer;aspect-ratio:auto!important}#ov #main .cday:hover{background:#fcfbfe!important}
@@ -210,7 +211,8 @@
 #ov #main .cmonth{border:0!important;padding:0!important}#ov .cmonth .cmhead{border-bottom:1px solid var(--line);padding-bottom:8px}#ov #main .cmrow{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;padding:10px 0!important;margin:0!important;box-shadow:none!important}
 
 @media(min-width:1241px) and (max-width:1560px){#ov .tdg{column-gap:32px}#ov .tdo .tlo{grid-template-columns:62px 1fr;gap:2px 14px}#ov .tdo .tlo .oph{width:62px;height:76px;grid-row:1/3;grid-column:1}#ov .tdo .tlo time{grid-column:2;grid-row:1;align-self:end}#ov .tdo .tlt{grid-column:2;grid-row:2;align-self:start}#ov #main .mcb .cday{padding:6px 5px!important}#ov #main .mcb .cchip{padding:2px 5px!important}}
-@media(max-width:1240px){#ov .clg{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "s" "l"}#ov .cls{margin-top:28px}#ov .oo{grid-template-columns:minmax(0,1fr) 300px;gap:30px}#ov .oo figure{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start}#ov .oo figure .ovpic{flex:0 0 270px}#ov .oo figure .th{margin:0;flex:1}#ov .ovnop{height:110px}#ov .tdg{display:flex;flex-direction:column;align-items:stretch;gap:28px}#ov .tda,#ov .tdb{display:contents}#ov .tdo{order:1}#ov .tdh{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 36px;align-items:start}#ov .tdp{order:3}#ov .tdm{order:4}#ov .tlo{grid-template-columns:80px 56px 1fr;gap:12px}#ov .tlo .oph{width:56px;height:68px}#ov .orw{grid-template-columns:110px 46px minmax(0,1fr) 62px 160px 90px;gap:14px}}
+@media(max-width:1240px){#ov .clg{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "s" "l"}#ov .cls{margin-top:28px}#ov .oo{grid-template-columns:minmax(0,1fr) 300px;gap:30px}#ov .oo figure{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start}#ov .oo figure .ovpic{flex:0 0 270px}#ov .oo figure .th{margin:0;flex:1}#ov .ovnop{height:110px}#ov .tdg{display:flex;flex-direction:column;align-items:stretch;gap:28px}#ov .tda,#ov .tdb{display:contents}#ov .tdo{order:1}#ov .tdh{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 36px;align-items:start}#ov .tdp{order:3}#ov .tdm{order:4}#ov .tlo{grid-template-columns:80px 56px 1fr;gap:12px}#ov .tlo .oph{width:56px;height:68px}#ov .orw{grid-template-columns:110px 46px minmax(0,1fr) 62px 130px 90px;gap:14px}}
+@media(min-width:901px) and (max-width:1240px){#ov .ow4{flex-direction:column;align-items:flex-start}}
 @media(max-width:1150px){#ov .app{grid-template-columns:190px minmax(0,1fr) 262px}#ov body.noside .app{grid-template-columns:200px minmax(0,1fr)}#ov body:not(.noside) #main{padding-left:24px!important;padding-right:24px!important}}
 /* ---------- phones and small tablets ---------- */
 @media(max-width:900px){
@@ -283,7 +285,7 @@
  #ov #side .pay.pyl{margin-top:0}#ov #side:has(.pyl){padding-left:16px!important}#ov #side .pay .btn{display:none}
  #ov .sm-only{display:block;padding:12px 0;border:0;background:none}#ov #main .cday .n{text-align:center;justify-content:center}
  #ov .clp .calhead{display:flex!important;flex-wrap:nowrap!important;align-items:flex-end;gap:10px}#ov .clp .calhead .hdb{margin:0;flex:none}
- #ov .clm .gar{height:30px;margin-top:8px}#ov #main .cgrid .dow{text-align:center;padding:5px 0!important}#ov .cgrid .dow span{display:none}
+ #ov #main .cgrid .dow{text-align:center;padding:5px 0!important}#ov .cgrid .dow span{display:none}
  #ov #main .cday{min-height:56px;padding:4px 2px!important;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0}#ov #main .cday .n{flex:0 0 100%}#ov .cday .n::first-letter{font-weight:400!important}#ov #main .cday .n{display:block;font-size:16px!important}#ov .cday :is(.full,.chol,.more,.ctodo,.offmark){display:none!important}#ov #main .cchip{display:block!important;flex:none;width:9px;height:9px;padding:0!important;margin:3px 1px 0!important;border-radius:50%!important;background:color-mix(in srgb,var(--e) 80%,#1d1226)!important}#ov #main .cchip.qt{background:#fff!important}#ov .cchip>span{display:none!important}
  #ov #main .calbar{grid-template-columns:1fr 1fr}
  #ov #qfab:not([hidden]){display:flex;gap:10px;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:34}#ov body:is(.navopen,:has(#modal.on),:has(#savebar.dirty)) #qfab{display:none}
@@ -431,9 +433,6 @@
 #ov .tdn .oph{border-radius:12px!important;overflow:hidden}
 #ov .tdn .tl>li{align-items:center}
 #ov .tdn .tla{align-self:center}
-#ov .mc .clm .gar{height:28px;margin:0 0 8px}
-#ov .mcs .gar{height:24px;margin:0 0 8px}
-#ov .trimt{display:block;margin:6px 0 0 auto;font-size:15px}
 /* Order rows with no photo: a soft badge for how it leaves (Dec 24). */
 #ov .oph.obC{background:#efedf6;color:#46425a}#ov .oph.obD{background:#e9f2ea;color:#2f5540}#ov .oph.obS{background:#fbf3e4;color:#6e5526}#ov .oph0 svg{width:54%;max-width:34px;height:auto}
 /* Calendar in the site's pearl glass: one rounded panel, soft day tiles (owner, Dec 24). Today and the Calendar page. */
@@ -580,7 +579,6 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 #ov .qksame input{width:22px;height:22px;flex:none;margin:0}
 #ov .qkmore{margin-top:8px}#ov .qkmore>summary{font-size:15px;color:var(--rose-ink);min-height:32px;cursor:pointer}
 #ov .qkwrite{margin:12px 0 0}#ov .qkwrite input{font-size:16px}
-#ov .dfoot.qkfoot{flex-wrap:wrap}
 #ov .qkfavs{margin:0 0 12px;min-width:0}
 #ov .qkfh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #ov .qkrow{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px}
@@ -614,6 +612,8 @@ html#ov.pearl.pearl body #main .mxcomp #mxSendB:disabled{opacity:.6}
 #ov .qkact .btn.qkarmed{background:#8a5200;color:#fff;border-color:#8a5200}
 /* Phones: Save, Save & Copy Link and More share one row on a quote; Preview is inside More (Pass 8B). Add Cake pop-up buttons take two rows, not three. */
 #ov #dialog .dfoot.qkfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ov #dialog .dfoot.qkfoot>.btn{margin:0;width:100%}#ov #dialog .dfoot.qkfoot>[data-a=qkAnother],#ov #dialog .dfoot.qkfoot>:not(.btn){grid-column:1/-1}
+/* Computers: the total on its own line, then Cancel, Save & Add Another and Add share one row (owner, Jan 2). */
+@media(min-width:601px){#ov #dialog .dfoot.qkfoot{grid-template-columns:auto 1fr 1fr}#ov #dialog .dfoot.qkfoot>.btn{white-space:nowrap}#ov #dialog .dfoot.qkfoot>[data-a=qkAnother]{grid-column:auto;order:1}#ov #dialog .dfoot.qkfoot>.primary{order:2}}
 
 /* Bulk actions (Orders list) */
 #ov .ordsel{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}#ov .ordsel>.orw{flex:1;min-width:0;border-top:0}
@@ -730,7 +730,9 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 #ov .bkshare{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
 #ov .tplpage .tpllist.emoff .sw2{opacity:.4;filter:grayscale(1)}
 #ov .bqnote{border-color:var(--rose)}
-#ov .smpnote{margin:0 0 12px;padding:10px 14px;border:1px dashed var(--line);border-radius:6px;font-size:16px}
+#ov .smpnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:10px 14px;border:1px dashed var(--line);border-radius:6px;font-size:16px}#ov .smpnote>.linkbtn{margin-left:auto}
+#ov .smpb{display:inline-block;background:#fce9ab;color:#7c5700;font:600 15px/1.45 var(--rd);border-radius:6px;padding:2px 10px;white-space:nowrap;vertical-align:middle;letter-spacing:0}
+@media(max-width:700px){#ov .smpnote>.linkbtn{margin-left:0;min-height:44px}}
 @media (min-width:821px){#ov .navfoot [data-r="help"]{display:none}}
 /* a window is open: the pop-up sits at the top only, or it stretches the height of the screen */
 #ov#ov body:has(#modal.on) #toast{bottom:auto!important}

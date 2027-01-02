@@ -39,9 +39,9 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 #fbWho{display:block}#fbWho:empty{display:none}.fbadge{display:inline-block;margin:3px 0;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 9px;background:linear-gradient(135deg,#fff1c7,#ffd9ec);color:#8a3a00;border:1px solid #f1c27a;width:max-content}
 </style>
 <link rel="stylesheet" href="assets/dcb-candy.css?v=3">
-<script src="/assets/dcb-look.js?v=12"></script>
+<script src="/assets/dcb-look.js?v=13"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="/assets/pearl-glass.css?v=4">
+<link rel="stylesheet" href="/assets/pearl-glass.css?v=5">
 <script src="/assets/pearl-glass.js?v=1" defer></script>
 <link rel="stylesheet" href="/assets/dcb-front.css?v=3">
 </head>
@@ -71,7 +71,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made by a cake artist in Mississippi.</span>
   <nav aria-label="Footer"><a href="/demo">Demo Website</a><a href="/pricing" data-hide-in>Pricing</a><a href="/cake-pricing-calculator">Calculator</a><a href="/help">Help</a><a href="/help#guides">Guides</a><a href="/contact">Contact</a><a href="/free-trial" data-trial>Start Free Trial</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://www.instagram.com/dreamcakebuilder/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/Dreamcakebuilder" target="_blank" rel="noopener">Facebook</a><a href="https://www.tiktok.com/@dreamcakebuilder" target="_blank" rel="noopener">TikTok</a></nav>
-  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@<wbr>dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com"><span style="white-space:nowrap">support@dreamcakebuilder.com</span></a> · © <span data-year>2026</span></span>
  </div>
 </footer>
 
@@ -79,7 +79,7 @@ input[type=email],input[type=password],input[type=text],input[type=tel]{width:10
 <script src="assets/dcb-auth.js?v=c1"></script>
 <script src="assets/dcb-billing.js?v=23" defer></script>
 <script src="assets/dcb-mydata.js?v=3" defer></script>
-<script src="assets/dcb-site.js?v=m217" defer></script>
+<script src="assets/dcb-site.js?v=m218" defer></script>
 <script>
 {
 const A=window.DCBAuth,$=id=>document.getElementById(id),app=$('app');
@@ -112,7 +112,8 @@ function mfaCard(st){
  return `<div class="card" id="mfaCard"><h2>Two-Step Sign-In</h2>${on?`<p class="sub"><b style="color:#22703c">✓ On.</b> Each time you sign in, we ask for a 6-digit code ${sms?'we text to your phone':'from your authenticator app'}, so your password alone can't open your account.</p><div class="rowbtn"><button class="btn" type="button" data-mfa-off="${esc(st.verified[0].id)}">Turn Off</button></div>`:`<p class="sub">Adds a 6-digit code from an authenticator app (like Google Authenticator, Microsoft Authenticator or 1Password) after your password. Even if someone learns your password, they can't get in.</p><div class="rowbtn"><button class="btn primary" type="button" data-mfa-on>${ph?'Use an Authenticator App':'Turn On'}</button>${ph?`<button class="btn" type="button" data-mfa-phone>Use Text Messages</button>`:''}</div>${ph?`<p class="note" style="margin-top:8px;font-size:12.5px;color:var(--muted)">No app to download with text messages. Standard message rates may apply.</p>`:''}`}<div id="mfaSetup"></div><p class="msg" id="mfaMsg" hidden></p></div>`}
 const helperOnly=()=>A.rpc('shop_helper_only').then(x=>x===true,()=>false);
 async function signedIn(s,st){
- const n=next();if(n){location.replace(n);return}
+ /* While the site is closed, a page that isn't open for this account would only bounce back to Opening Soon: say so and stay here. */
+ const n=next(),CL=window.dcbClosed;if(n&&CL&&CL.is(n)){try{await fetch('/team/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s.access_token})})}catch{}if(CL.is(n)){try{history.replaceState(null,'','/account')}catch{}setTimeout(()=>CL.say(/^\/?shop/.test(n)?'Baker Workspace':''),400)}else{location.replace(n);return}}else if(n){location.replace(n);return}
  let u=s.user||{};try{u=await A.getUser()}catch{}
  const md=u.user_metadata||{},email=u.email||'your account',name=md.name||'',nm0=name.trim().replace(/\s+/g,' '),cut=nm0.lastIndexOf(' '),nFirst=md.first_name!=null?md.first_name:cut>0?nm0.slice(0,cut):nm0,nLast=md.last_name!=null?md.last_name:cut>0?nm0.slice(cut+1):'';
  $('accWrap').classList.add('wide2');

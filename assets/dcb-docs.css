@@ -2,8 +2,10 @@
    They wear the ARTIST'S look, not the Orders look, on screen and in print. Kept exactly as before the
    Dec 23 redesign. Loaded last in shop.html, for every medium. Change nothing here for the Orders look.
    The quote and invoice (.doc.vt) match the customer's own page, assets/dcb-quote.css: change both together. */
+/* One clean dollar sign for prices; the one in Playfair Display ran into the first number (tools/fonts/dollar.py). */
+@font-face{font-family:"DCB Dollar";src:url(/assets/fonts/dcb-dollar.woff2) format("woff2");font-weight:400 700;font-display:block;unicode-range:U+24}
 /* the two Orders fonts, named here too so kitchen lists and reports print in them */
-#ov{--dsp:"Playfair Display",Georgia,serif;--rd:"Source Sans 3",system-ui,sans-serif}
+#ov{--dsp:"DCB Dollar","Playfair Display",Georgia,serif;--rd:"Source Sans 3",system-ui,sans-serif}
 #ov#ov :is(.doc:where(:not(.vt)),.cakecard){--ink:#4b103d;--muted:#79536e;--line:#ece4e9;--rose:#c12c7e;--rose-soft:#fde3f0;--rose-ink:#9a1b5f;--ok:#2f7d5b;--ok-soft:#e5f2ec;font-family:Inter,system-ui,sans-serif;font-variant-numeric:normal!important;line-height:1.45}
 #ov#ov .doc:where(:not(.vt)) :is(.dbrand,.docfoot,.dno b){font-family:Fraunces,Georgia,serif!important;font-variant-numeric:normal}
 #ov#ov .doc:where(:not(.vt)) .dbrand{font-weight:600!important}
@@ -30,7 +32,7 @@
 @media print{#ov#ov .cakecard .note{font-size:11.5px!important}}
 
 /* Quote and invoice paper, Violet and Timeless (owner yes, Dec 23, 2026). --acc and --acct come from accVars() in shop.html. */
-#ov#ov .doc.vt{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;max-width:760px;margin:0 auto;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:6px 4px 20px!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums!important}
+#ov#ov .doc.vt{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--d:"DCB Dollar","Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif;max-width:760px;margin:0 auto;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;padding:6px 4px 20px!important;color:var(--ink);font:400 17px/1.5 var(--r)!important;font-variant-numeric:lining-nums!important}
 #ov#ov .doc.vt *{letter-spacing:normal!important}
 #ov#ov .doc.vt .dtop{border-bottom:1px solid var(--line)!important;padding-bottom:18px;margin-bottom:0;align-items:flex-end}
 #ov#ov .doc.vt .dbrand{font:500 32px/1.1 var(--d)!important;color:var(--ink)!important}

@@ -1,8 +1,10 @@
 /* Violet and Timeless: the look of /home-next on the public pages (owner, Dec 23, 2026). Loaded only by dcb-look.js; every rule starts with html.vio.
    White page, thin lines instead of boxes, titles on the left, violet for the button and the open item, four soft colors in small spots. One friend per page, small, beside the words about her (owner, Dec 23).
    data-p on <html> is the page name: each page has its own layout below. */
+/* One clean dollar sign for prices; the one in Playfair Display ran into the first number (tools/fonts/dollar.py). */
+@font-face{font-family:"DCB Dollar";src:url(/assets/fonts/dcb-dollar.woff2) format("woff2");font-weight:400 700;font-display:block;unicode-range:U+24}
 html.vio{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--panel:#fff;--card:#fff;--bg:#fff;--rose:#6d4bb5;--rose-ink:#5f3fa6;--rose-soft:#f2effa;--pink:#6d4bb5;--max:1240px;
---pk:#fbd3e0;--pkd:#a23c62;--lv:#e2d6fa;--lvd:#6345a6;--mt:#c8eedf;--mtd:#1f6e55;--yl:#fce9ab;--yld:#7c5700;--d:"Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif}
+--pk:#fbd3e0;--pkd:#a23c62;--lv:#e2d6fa;--lvd:#6345a6;--mt:#c8eedf;--mtd:#1f6e55;--yl:#fce9ab;--yld:#7c5700;--d:"DCB Dollar","Playfair Display",Georgia,serif;--r:"Source Sans 3",system-ui,sans-serif}
 html.vio body{background:#fff!important;color:var(--ink);font:400 18px/1.55 var(--r)!important;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
 html.vio body::before,html.vio body::after{content:none!important;display:none!important}
 html.vio :is(button,input,select,textarea){font-family:var(--r)!important}

@@ -31,13 +31,14 @@
    return '<a class="navbtn'+(o?' on':'')+'" href="'+esc(h)+'"'+(o?' aria-current="page"':'')+'><i class="nvi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(IC[r[3]||r[0]]||IC.items)+'"/></svg></i>'+esc(r[1])+'</a>'}).join('')}
  function groups(L,on){return L.map(function(g){return '<div class="navg '+esc(g[0])+'">'+rows(g[1],on)+'</div>'}).join('')}
  function html(on){
-  var here=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/',cur=function(h){return h===here?' aria-current="page"':''},s=saved(),t=s?s.t||[]:T,tx;
+  var here=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/',cur=function(h){return h===here?' aria-current="page"':''},s=saved(),t=(s?s.t||[]:T).filter(function(r){return r[0]!=='counter'}),tx; // the Storefront isn't open yet, and older saved lists still name it
+  
   on=on||(here==='/community'?'community':'');tx=rows(t,on);
   return groups(s?s.g:G,on)
    +(t.length?'<div class="navg yl"><details class="navmore"'+(/aria-current/.test(tx)?' open':'')+'><summary class="navgroup">More Tools</summary>'+tx+'</details></div>':'')
    +(studioOk()?'<div class="navg navsoon"><a href="/studio">Open the Studio</a></div>':'')
    +(team()?'<div class="navg navprivg"><details class="navowner"><summary class="navgroup">Owner Tools</summary>'+PRIV.map(function(r){return '<a class="navbtn navpriv" href="'+r[0]+'"'+cur(r[0])+'>'+r[1]+'</a>'}).join('')+'</details></div>':'')
-   +'<div class="navg navfoot"><a href="/shop#help">Help</a><a href="/account"'+cur('/account')+'>My Account</a><a href="/"'+cur('/')+'>Home</a><a href="/contact"'+cur('/contact')+'>Contact</a><a href="/account" class="dcb-out" data-signout>Sign Out</a></div>'}
+   +'<div class="navg navfoot"><a href="/shop#help">Help</a><a href="/account"'+cur('/account')+'>My Account</a><a href="/"'+cur('/')+'>Home</a><a href="/contact"'+cur('/contact')+'>Contact</a>'+(user()?'<a href="/account" class="dcb-out" data-signout>Sign Out</a>':'')+'</div>'}
  var css='.dcbm.dcbm.dcbm{--ink:#221d29;--muted:#625c6b;--line:#e9e5ee;--rose:#6d4bb5;--rose-ink:#5f3fa6;--rose-soft:#f2effa;--rd:"Source Sans 3",system-ui,sans-serif;background:#fff!important;font-family:var(--rd);-webkit-overflow-scrolling:touch}'+
  '.dcbm .pk{--c:#fbd3e0;--cd:#a23c62}.dcbm .lv{--c:#e2d6fa;--cd:#6345a6}.dcbm .mt{--c:#c8eedf;--cd:#1f6e55}.dcbm .yl{--c:#fce9ab;--cd:#7c5700}'+
  '.dcbm .navg{display:block}.dcbm .navg+.navg{margin-top:8px;padding-top:9px;background:linear-gradient(var(--line),var(--line)) 50% 0/calc(100% - 16px) 1px no-repeat}'+

@@ -2,7 +2,9 @@
    Only shows while <html> has the class vt: request.html applyLook() takes it off when the artist picked their own form style
    (filled or underlined boxes, other buttons or headings, a card, a pattern, their own CSS). Their colors, fonts, corners, text size and spacing still work here.
    --lk-accent is the button color, --lk-on the words on it, --acct the same color dark enough to read as words, --fr the corners. */
-html.vt{--lk-accent:#6d4bb5;--lk-on:#fff;--acct:#6d4bb5;--lk-ink:#221d29;--lk-bg:transparent;--lk-font:"Source Sans 3",system-ui,sans-serif;--lk-hfont:"Playfair Display",Georgia,serif;--fr:6px;--fz:17px;--ln:#e9e5ee;--lb:#cfc8da;--mu:#625c6b}
+/* One clean dollar sign for prices; the one in Playfair Display ran into the first number (tools/fonts/dollar.py). */
+@font-face{font-family:"DCB Dollar";src:url(/assets/fonts/dcb-dollar.woff2) format("woff2");font-weight:400 700;font-display:block;unicode-range:U+24}
+html.vt{--lk-accent:#6d4bb5;--lk-on:#fff;--acct:#6d4bb5;--lk-ink:#221d29;--lk-bg:transparent;--lk-font:"Source Sans 3",system-ui,sans-serif;--lk-hfont:"DCB Dollar","Playfair Display",Georgia,serif;--fr:6px;--fz:17px;--ln:#e9e5ee;--lb:#cfc8da;--mu:#625c6b}
 html.vt.own{--ln:color-mix(in srgb,var(--lk-ink) 13%,transparent);--lb:color-mix(in srgb,var(--lk-ink) 28%,transparent);--mu:color-mix(in srgb,var(--lk-ink) 78%,transparent)}
 html.vt.c-square{--fr:0px}html.vt.c-pill{--fr:22px}html.vt.s-s{--fz:16px}html.vt.s-l{--fz:19px}
 html.vt:not(.embed) body.custpage{background:var(--lk-bg,#fff)!important}html.vt:not(.embed) body.custpage[style*="url("]{background-size:cover!important}

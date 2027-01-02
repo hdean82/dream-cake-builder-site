@@ -23,6 +23,7 @@ try{all=JSON.parse(localStorage.getItem('dcb-sh')||'{}')||{}}catch(e){}
 var h=all[k]||{},col=/^(#[0-9a-f]{3,8}|(rgba?|color)\([a-z0-9 .,%\/-]{3,80}\))$/i,fam=/^[A-Za-z0-9 ]{1,40}$/,t=document.title,i=t.indexOf(' \u00b7 '),
  n=i>0?t.slice(0,i):typeof h.n==='string'?h.n.slice(0,80):'';
 if(!n&&slug==='demo'&&ours)n=String(q.get('name')||dm.name||'').replace(/[<>"]/g,'').slice(0,40)||'Sugar & Bloom Cakery';
+if(slug==='dcb-test-client'&&q.get('stock')==='1'){var sb={atelier:'Maison Vellum',confetti:'Sprinkle & Co.',pantry:'Oat & Crumb',botanical:'Thyme & Tier',nocturne:'Nocturne Bakehouse',sugarbow:'Sugarbow Bakery',blushbuttercream:'Blush & Buttercream'}[q.get('look')];if(sb){n=sb;t=document.title=sb+' \u00b7 Custom Cakes'}}
 if(n){window.dcbHintName=n;if(t==='Custom Cakes')document.title=n}
 if(col.test(h.bg||''))R.style.setProperty('--ph-bg',h.bg);if(col.test(h.ink||''))R.style.setProperty('--ph-ink',h.ink);if(col.test(h.ac||''))R.style.setProperty('--ph-ac',h.ac);
 if(fam.test(h.hf||''))R.style.setProperty('--ph-hf','"'+h.hf+'"');
@@ -1009,7 +1010,9 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
  const galTools=`${lib?`<div class="tools"><div class="gqw"><input type="search" id="gq" class="gq" placeholder="Search cakes" aria-label="Search the gallery" maxlength="60"><button type="button" class="gqx" data-gx="q" hidden><span aria-hidden="true">✕</span> Clear</button></div><div class="filters" id="filters" hidden></div></div>`:`<div class="tools"><div class="filters" id="filters" hidden></div></div>`}<div class="grid${v==='gallery'?' ld':''}" id="grid"></div><p class="count" id="count"></p><button type="button" class="btn ghost more" id="more" hidden>Show More</button>`;
 
  
- if(!pg&&!v)document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
+ // A design preview keeps its own sample bakery's name in the tab; the Test Client's name never flashes first (Jan 2).
+ const STAGEDT=slug==='dcb-test-client'&&QP.get('stock')==='1'&&/^(atelier|confetti|pantry|botanical|nocturne|sugarbow|blushbuttercream)$/.test(QP.get('look')||'');
+ if(!pg&&!v&&!STAGEDT)document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
   let bqBuild=null,bqBrief='';
  {
   const load=(t,u)=>new Promise(ok=>{const e=document.createElement(t);if(t==='link'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=()=>ok(true);e.onerror=()=>ok(false);document.head.append(e)});
@@ -1025,11 +1028,11 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
    phone:C.atlPhone===true&&!hide('contact')?phone:'',email:mailOk&&!hide('contact')?email:'',social:SOC.map(([k,l])=>[l,C.social[k]]),ann:ann?ann.t:'',brand:!(F&&F.brand===false),policies:pols.length?href({v:'info'}):'',diet:C.atlDiet===true&&C.diet&&typeof C.diet==='object'?C.diet:{},minDays:+form.minDays||0,full:[...fullDates],hero:heroImg,tagline:C.tagline,intro:C.intro,about,area:C.area,startLine:C.startLine||'',pickArea:C.pickArea||'',dlvBall:C.dlvBall||'',replyTime:C.replyTime||'',allergyNote:C.allergyNote||'',froNote:C.froNote||'',serv,flav,reviews:revs,faq:hide('faq')?[]:C.faq||[],
    gallery:await everyPic(),delivery:((F&&F.questions)||[]).some(x=>(x.options||[]).includes('Delivery'))});
   // Design previews show a made-up sample bakery (assets/personas.js): the Test Client with &stock=1 only, never a real baker's page.
-  const staged=async(look,D)=>{if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&await load('script','/assets/personas.js?v=11')&&window.DCBPersona)window.DCBPersona(look,D);return D};
+  const staged=async(look,D)=>{if(slug==='dcb-test-client'&&QP.get('stock')==='1'&&await load('script','/assets/personas.js?v=12')&&window.DCBPersona)window.DCBPersona(look,D);return D};
   const hit=()=>{if(DEMO||DRAFT)return;let me=false;try{me=localStorage.getItem('dcb-mine-'+slug)==='1'}catch{}if(!me){const k=['v:home'],vk='dcbv:'+slug+':'+todayS;try{if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');k.unshift('visit')}}catch{}fetch(`${SB}/rest/v1/rpc/shop_site_hit`,{method:'POST',headers:H,body:JSON.stringify({p_slug:slug,p_keys:k}),keepalive:true}).catch(()=>{})}};
   const plain=!NF&&!pg&&!v&&!QP.get('v')&&!QP.get('p'),mine=slug==='dcb-test-client';
   if(plain&&(mine&&QP.get('look')==='confetti'||C.design==='confetti'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-confetti.js?v=27')&&window.DCBConfetti){hit();
+   if(await load('script','/assets/tpl-confetti.js?v=28')&&window.DCBConfetti){hit();
     await window.DCBConfetti(await staged('confetti',Object.assign(await inter(),{reqUrl:reqUrl+'&look=confetti',closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:mine&&QP.get('look')==='confetti'&&QP.get('stock')==='1',picker:mine&&QP.get('look')==='confetti',palette:C.cfColor||'',gcats:Array.isArray(C.gcats)?C.gcats:[],aboutImg})));return}}
   // Warm Pantry (Template 3), open to Pro since Dec 26: the server only sends design 'pantry' to a Pro shop. The Test Client can also preview it by ?look=pantry.
   const wpTry=mine&&QP.get('look')==='pantry';
@@ -1040,19 +1043,19 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Botanical Garden (Template 4), open to Pro since Dec 26: the server only sends design 'botanical' to a Pro shop. The Test Client can also preview it by ?look=botanical.
   const bgTry=mine&&QP.get('look')==='botanical';
   if(plain&&(bgTry||C.design==='botanical'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-botanical.js?v=31')&&window.DCBBotanical){hit();
+   if(await load('script','/assets/tpl-botanical.js?v=32')&&window.DCBBotanical){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBBotanical(await staged('botanical',Object.assign(await inter(),{reqUrl:reqUrl+'&look=botanical',inspo:INSPO,stock:bgTry&&QP.get('stock')==='1',edition:C.bgEdition||'',preview:bgTry,closed,phone:'',diet:{},aboutImg})));return}}
   // Nocturne Bakehouse (Template 5), open to Pro since Dec 26: the server only sends design 'nocturne' to a Pro shop. The Test Client can also preview it by ?look=nocturne.
   const nbTry=mine&&QP.get('look')==='nocturne';
   if(plain&&(nbTry||C.design==='nocturne'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-nocturne.js?v=22')&&window.DCBNocturne){hit();
+   if(await load('script','/assets/tpl-nocturne.js?v=23')&&window.DCBNocturne){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed);
     await window.DCBNocturne(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=nocturne'+(nbTry&&QP.get('stock')==='1'?'&stock=1':''),stock:nbTry&&QP.get('stock')==='1',edition:C.nvEdition||'',preview:nbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Sugarbow Bakery (Template 6), Pro: the server only sends design 'sugarbow' to a Pro shop. The Test Client can also preview it by ?look=sugarbow&sv=home|menu|pages.
   const sbTry=mine&&QP.get('look')==='sugarbow';
   if(plain&&(sbTry||C.design==='sugarbow'&&!QP.get('look'))){
-   if(await load('script','/assets/tpl-sugarbow.js?v=19')&&window.DCBSugarbow){hit();
+   if(await load('script','/assets/tpl-sugarbow.js?v=20')&&window.DCBSugarbow){hit();
     const closed=[...Array(150)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock=sbTry&&QP.get('stock')==='1';
     await window.DCBSugarbow(Object.assign(await inter(),{inspo:INSPO,reqUrl:reqUrl+'&look=sugarbow'+(stock?'&stock=1':''),stock,edition:C.sbEdition||'',preview:sbTry,closed,phone:'',diet:{},aboutImg}));return}}
   // Blush & Buttercream (Template 7), Pro: the server only sends design 'blushbuttercream' to a Pro shop. The Test Client can also preview it by ?look=blushbuttercream&bv=showcase|gallery|pages.
@@ -1064,7 +1067,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   // Atelier look, PREVIEW ONLY (Dec 26, owner approves it first): the Test Client with ?look=atelier. No other shop can reach it.
   const atlTry=slug==='dcb-test-client'&&QP.get('look')==='atelier';
   if((C.design==='atelier'||atlTry)&&plain){
-   if(await load('script','/assets/tpl-atelier.js?v=23')&&window.DCBAtelier){hit();
+   if(await load('script','/assets/tpl-atelier.js?v=24')&&window.DCBAtelier){hit();
     await window.DCBAtelier(await staged('atelier',Object.assign(await inter(),{reqUrl:reqUrl+'&look=atelier',aboutImg,closed:[...Array(70)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)}).filter(dayClosed),stock:atlTry&&QP.get('stock')==='1',picker:atlTry,color:C.atlColor||''})));return}}
   const got=await Promise.all([load('link','/assets/tpl-boutique.css?v=21'),load('script','/assets/tpl-boutique.js?v=15'),window.DCBCake?true:load('script','/assets/dcb-cake-draw.js?v=5')]);
   if(got[0]&&got[1]&&window.DCBBoutique){document.documentElement.classList.add('bq');
@@ -1132,7 +1135,7 @@ const sl=t=>String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/
   const oSteps=`<ol class="osteps"><li><b>1</b><span><strong>Send Your Idea</strong>${'Tell me'} the date, guest count and the look you love.</span></li><li><b>2</b><span><strong>Get Your Quote</strong>${'I check the date and send a personal price.'}</span></li><li><b>3</b><span><strong>Book Your Date</strong>Your date is held once the deposit is paid.</span></li></ol>`;
   const oSide=OL==='info'?`<aside class="oside"><h3>How Ordering Works</h3>${oSteps}${VIEWS.faq?`<p class="muted"><a href="${href({v:'faq'})}">Read the Questions</a></p>`:''}${VIEWS.orders?`<p class="muted"><a href="${href({v:'orders'})}">See My Orders</a></p>`:''}</aside>`:OL==='photos'&&oPics.length?`<aside class="oside opics">${oPics.map(x=>`<img data-cover="${esc(x.thumb||x.path)}" alt="${esc(x.title||WD('Cake'))}" loading="lazy" style="visibility:hidden">`).join('')}<a class="link" href="${href({v:'gallery'})}">${WD('See More Cakes')}</a></aside>`:'';
   body=`${pageHead('Order Request',C.ordT||WD('Request a Cake'),C.ordI||'Share your celebration details, and you’ll get a personal quote once the date is checked.')}<section class="sec ordsec${OL==='card'?' band':''}"><div class="wrap ${OL==='wide'||oSide?'':'narrow'}${oSide?' owrap':''}"><div class="omain${OL==='card'?' ocard':''}">${C.ordSteps&&OL!=='info'?oSteps:''}<div id="formBox"${DEMO?'':' class="ld"'}><p class="muted" id="fbWait" style="font-size:15px;padding:30px 0;text-align:center">Loading the order form…</p></div>${DEMO?'':`<p class="muted" style="font-size:15px;margin-top:14px"><span id="fbAlt">Form not loading? <a href="${reqUrl}">Open the order form directly</a>.</span>${VIEWS.orders&&OL!=='info'?` Already ordered? <a href="${href({v:'orders'})}">See My Orders</a>.`:''}</p>`}</div>${oSide}</div></section>`}
- else{document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
+ else{if(!STAGEDT)document.title=`${name} ${WD('· Custom Cakes')}${AREA?' in '+AREA:''}`;
   const btns=`<div class="btns">${S.accepting?`<a class="btn" href="${orderHref}">${WD('Request a Cake')}</a>`:''}${hasGal?`<a class="btn ghost" href="${href({v:'gallery'})}">${WD('See the Cakes')}</a>`:''}</div>`;
   const teaseFlav=menu.length?menu.slice(0,3):null,aboutPl=plainTx(about);
   // Home About (Dec 22, blind beta: the whole story sat in the big heading font, cut off mid-sentence): the opening paragraphs in reading type, whole when they fit, else to the end of a sentence.

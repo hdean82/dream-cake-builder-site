@@ -160,6 +160,7 @@ body:has(.modal.on) .pph-greet{display:none}
   // Orders pages need a sign-in; signed out, /shop lands on Pricing (card c1a77cbe: Open Bakery Books went to the top of Pricing). Send them to sign in, then on to the page.
   const shopOut = g => !!(g && g.href && /^\/shop/.test(g.href) && !who());
   function go(id) { const x = (items || []).find(y => y.id === id), g = x && x.go; if (!g) return;
+    { const to = g.tab ? '/studio' : g.href, CL = window.dcbClosed; if (to && CL && CL.is(to)) { add('p', 'That page is not open yet. It opens when Dream Cake Builder does, and I will keep the oven warm.<br>Already ordered a cake? <a href="/find-orders">Find My Cake Orders</a>'); return; } }
     if (shopOut(g)) { location.href = '/account?next=' + encodeURIComponent(/^[a-z0-9/_.#-]*$/i.test(g.href) ? g.href : '/shop'); return; } const here = location.pathname.replace(/\.html$/, '');
     if (g.tab) { const t = /^\/studio/.test(here) && document.querySelector('.tab[data-tab="' + g.tab + '"]'); if (t) { t.click(); close(); } else location.href = '/studio#tab=' + g.tab; return; }
     if (g.href) { const [path, hash] = g.href.split('#'); if (hash && here === path) { if (hash === 'new-order' && location.hash === '#new-order' && window.dcbNewOrder) window.dcbNewOrder(); else location.hash = hash; close(); } else location.href = g.href; } }

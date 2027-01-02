@@ -96,7 +96,7 @@ def foot():
   <a class="brand" href="/"><span class="bn">Dream <span>Cake</span> Builder</span></a>
   <span>Made by a cake artist in Mississippi.</span>
   <nav aria-label="Footer">{links}</nav>
-  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com">support@<wbr>dreamcakebuilder.com</a> · © <span data-year>2026</span></span>
+  <span class="addr" style="display:block;font-size:.9em;opacity:.85">Dream Cake Builder · 2055 E Brooks Rd, Unit #5100, Memphis, TN 38116</span><span class="end"><a href="mailto:support@dreamcakebuilder.com"><span style="white-space:nowrap">support@dreamcakebuilder.com</span></a> · © <span data-year>2026</span></span>
  </div>
 </footer>'''
 

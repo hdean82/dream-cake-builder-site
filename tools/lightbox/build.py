@@ -14,8 +14,8 @@ def idea(p, line, ink, radius):
 
 DESIGNS = {
  'atelier': dict(SCOPE='#sa-gallery', P='sa', DATA='DCB_ATELIER', CARD='.sa-gal-card', TITLE='.sa-gal-title', CAT='.sa-gal-cat',
-   BG='#fff', INK='#1F1F24', LINE='#D0CADC', BTN='#6d4bb5', BTNINK='#fff', RADIUS='10px', HEAD="'Fraunces',serif", BODY="'DM Sans',system-ui,sans-serif",
-   EXTRA=cap('sa') + idea('sa', '#D0CADC', '#553796', '10px') +
+   BG='#fff', INK='#1F1F24', LINE='#D3C8BD', BTN='#5d3350', BTNINK='#fff', RADIUS='10px', HEAD="'Fraunces',serif", BODY="'DM Sans',system-ui,sans-serif",
+   EXTRA=cap('sa') + idea('sa', '#D3C8BD', '#4A2A41', '10px') +
      '.sa-body .sa-gal-cat{margin:0;width:100%;font-size:15px;line-height:1.4;color:#55535F}'
      '@media(max-width:700px){.sa-body #sa-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}'
      '.sa-body #sa-gallery-grid .sa-gal-card{grid-column:auto;padding:0;border:0;box-shadow:none;background:none}'
