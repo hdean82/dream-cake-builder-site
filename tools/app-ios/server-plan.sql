@@ -112,7 +112,7 @@ begin
   select string_agg(trim(to_char((t->>'d')::numeric, 'FM990.##'), '.') || '"', '+' order by i desc) into sz from jsonb_array_elements(p->'design'->'tiers') with ordinality x(t, i) where t->>'d' ~ '^\d+(\.\d+)?$';
   insert into public.shop_requests(first_name, last_name, business_id, name, email, event_date, servings, details, image_paths, answers)
   values (left(trim(p->>'first'), 60), left(trim(p->>'last'), 60), b.id, left(trim(p->>'first') || ' ' || trim(p->>'last'), 120), lower(trim(p_email)), d, n,
-    'This cake was designed in 3D in the Dream Cake Studio app. The picture shows the whole cake. The customer knows it is an inspiration design, and that you confirm the exact price and availability.',
+    'Designed in 3D in the Dream Cake Studio app. The picture shows the whole cake. It is an inspiration design, so the bakery confirms the exact price and availability.',
     array[p_path], jsonb_build_array(jsonb_build_object('q', 'Cake Name', 'a', nm)) || case when sz is null then '[]'::jsonb else jsonb_build_array(jsonb_build_object('q', 'Tier Sizes', 'a', sz)) end || jsonb_build_array(jsonb_build_object('q', 'Sent From', 'a', 'Dream Cake Studio App')))
   returning id into rid;
   insert into public.app_sends(request_id, user_id, name, design) values (rid, p_user, nm, p->'design');

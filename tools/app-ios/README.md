@@ -9,7 +9,7 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 ## Files
 - `src/app.js` screens and buttons, `src/app.css` their look (from the approved pictures), `src/api.js` everything that talks to the server.
 - `src/studio-app.js` and `src/studio-app.css` sit inside the Studio: the app menu, asking before a photo is sent, the rose look.
-- `server-plan.sql` a draft, NOT run.
+- `server-plan.sql` what runs on our server. `data/zips.txt` the US ZIP list (from the npm list zipcodes, BSD license).
 
 - `src/customer.js` the free customer side. build.py puts it inside app.js. `test-customer.js` presses through it (build with `--customers` first).
 
@@ -35,7 +35,12 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 - iPads (700 wide and up) get the panel beside the cake. Phones get the floating tray.
 
 ## Not Done Yet
-- The server step (server-plan.sql): needs the owner's yes, then testing with the Test Client.
+- The app's server side is ON (Jan 1): tables and rules in server-plan.sql, the function in tools/edge-functions/app-customer, both on this branch. The flag `app_customers_open` is OFF, so codes only go to @dreamcakebuilder.com addresses. At opening: turn it on, raise DAY_CAP (50 codes a day) after the bigger email plan, and build with `--customers`.
+- Sign-in codes are 8 numbers, not 6.
+- The page behind invite links (dreamcakebuilder.com/with/...) does not exist yet.
+- The goodbye email for app customers is written in account-delete but that function was not redeployed: needs the owner's yes.
+- A free account can still save up to 60 designs in the website's own Cake Box table. Harmless, close it before opening.
+- Orders does not open the 3D design behind an app request yet (it is kept in app_sends).
 - Opening the app from a tapped invite link (needs the Apple account). Typing the code works.
 - The welcome cake is a picture, not one you can spin.
 - Never tried on a real iPhone or iPad: needs Apple's yearly program and the seller name.
