@@ -11,6 +11,13 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 - `src/studio-app.js` and `src/studio-app.css` sit inside the Studio: the app menu, asking before a photo is sent, the rose look.
 - `server-plan.sql` a draft, NOT run.
 
+## The iPhone Wrapper (Capacitor 8, approved Jan 1)
+- `npm ci`, `python3 build.py`, `npx cap sync ios`, then open `ios/App` in Xcode. Capacitor 9 needs a newer Xcode, so stay on 8. Only extra pieces: share and filesystem; ask the owner before adding any other.
+- `ios/App/App/StudioViewController.swift` has the Pantry: pictures and 3D pieces not in the app come from our website once, then stay on the phone. Never scripts or pages.
+- The app itself talks to the server (CapacitorHttp), because the server only answers our own web address. The Studio sits in a frame, so its server calls go through the app (studio-app.js).
+- `python3 build.py --demo` adds demo.js, a pretend baker who walks every screen. NEVER send a demo build to Apple.
+- Cloud Mac: every push to this branch runs `.github/workflows/app-ios.yml`. Pictures and logs land on branches `app-shots-macos-15` and `app-shots-macos-latest`.
+
 ## Rules
 - Blush rose glass, deep wine words (#4a1526), never purple. Small words and rings that are picked: #8f3a54.
 - No button leads nowhere and no "coming soon" words. `CUSTOMERS` in app.js stays false until the customer side is built.
@@ -19,6 +26,6 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 
 ## Not Done Yet
 - Invite links and listings need the database step and the customer side.
-- The iPhone shell itself (needs a package, so ask the owner first, and a Mac or a cloud Mac to build), the app icon, saving photos to the phone, and the 3D pieces loading from our site with the app's address allowed.
 - The welcome cake is a picture; the one you can spin comes with the customer side.
-- Never tried on a real iPhone or iPad.
+- Never tried on a real iPhone or iPad: needs Apple's yearly program and the seller name.
+- The live Studio on a real iPad may have the same blank Save Photo bug (fixed in build.py for the app only). Studio channel: check it.

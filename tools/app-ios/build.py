@@ -52,7 +52,7 @@ s=s.replace('<head>','<head>\n<script>window.DCS_APP=1</script>',1)
 
 # Save Photo: the iPad gave back a blank picture when a very large one was reloaded, so the cake is copied straight from the 3D view
 sw("async function noteBar(src){const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const w=im.naturalWidth,h=im.naturalHeight,","async function noteBar(src,cv){const im=cv||new Image();if(!cv)await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const w=cv?cv.width:im.naturalWidth,h=cv?cv.height:im.naturalHeight,")
-sw("render();guides.forEach(o=>o.visible=true);{const u=R.domElement.toDataURL('image/png');$('#photoImg').src=u;$('#photoSave').disabled=true;noteBar(u)","render();const cp=document.createElement('canvas');cp.width=R.domElement.width;cp.height=R.domElement.height;cp.getContext('2d').drawImage(R.domElement,0,0);guides.forEach(o=>o.visible=true);{const u=cp.toDataURL('image/jpeg',.9);$('#photoImg').src=u;$('#photoSave').disabled=true;noteBar(u,cp)")
+sw("render();guides.forEach(o=>o.visible=true);{const u=R.domElement.toDataURL('image/png');$('#photoImg').src=u;$('#photoSave').disabled=true;noteBar(u)","render();let cp=document.createElement('canvas');cp.width=R.domElement.width;cp.height=R.domElement.height;cp.getContext('2d').drawImage(R.domElement,0,0);cp=window.__appCrop(cp);guides.forEach(o=>o.visible=true);{const u=cp.toDataURL('image/jpeg',.9);$('#photoImg').src=u;$('#photoSave').disabled=true;noteBar(u,cp)")
 # iPad: the side panel gives back the room the clock takes
 sw("innerHeight-180","innerHeight-180-(parseFloat(getComputedStyle(H).getPropertyValue('--up'))||0)")
 # nothing but our own code runs in the app: the 3D unpacker ships inside it instead of coming from another site

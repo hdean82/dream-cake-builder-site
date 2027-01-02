@@ -31,14 +31,30 @@
     boss().picture(src, ((window.__nx.design.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'cake') + '.png');
   }, true);
 
+  // where the cake and its board sit on the screen, from -1 to 1
+  const frame = () => {
+    const N = window.__nx;
+    const T = N.T, x = new T.Box3().setFromObject(N.cake), R = Math.max((x.max.x - x.min.x) / 2, N.boardR || 0) * 1.04, q = { l: 1, r: -1, b: 1, t: -1 }, cx = (x.max.x + x.min.x) / 2, cz = (x.max.z + x.min.z) / 2;
+    for (const X of [cx - R, cx + R]) for (const Y of [x.min.y, x.max.y]) for (const Z of [cz - R, cz + R]) { const v = new T.Vector3(X, Y, Z).project(N.cam); q.l = Math.min(q.l, v.x); q.r = Math.max(q.r, v.x); q.b = Math.min(q.b, v.y); q.t = Math.max(q.t, v.y); }
+    return q;
+  };
+  // iPad: the panel pushes the cake to one side, so a saved photo is trimmed until the cake is in the middle
+  window.__appCrop = c => {
+    try {
+      if (!document.documentElement.classList.contains('nxpc')) return c;
+      const q = frame(), W = c.width, H = c.height, mx = (q.l + q.r + 2) / 4 * W, my = (2 - q.t - q.b) / 4 * H, cw = (q.r - q.l) / 2 * W, ch = (q.t - q.b) / 2 * H;
+      const w = Math.min(Math.max(cw * 1.5, ch * 1.2), 2 * mx, 2 * (W - mx)), h = Math.min(Math.max(w * 1.1, ch * 1.3), 2 * my, 2 * (H - my)); if (!(w > 100 && h > 100)) return c;
+      const o = document.createElement('canvas'); o.width = Math.round(w); o.height = Math.round(h); o.getContext('2d').drawImage(c, Math.round(mx - w / 2), Math.round(my - h / 2), o.width, o.height, 0, 0, o.width, o.height); return o;
+    } catch (e) { return c; }
+  };
+
   const snap = () => {
     // a small picture of the cake for the Cake Box, kept on this phone
     try {
       const N = window.__nx, src = N.view.querySelector('canvas'); if (!src) return '';
       N.render();
       // a square right around the cake and its board, whatever shape the screen is
-      const T = N.T, x = new T.Box3().setFromObject(N.cake), R = Math.max((x.max.x - x.min.x) / 2, N.boardR || 0) * 1.04, q = { l: 1, r: -1, b: 1, t: -1 }, cx = (x.max.x + x.min.x) / 2, cz = (x.max.z + x.min.z) / 2;
-      for (const X of [cx - R, cx + R]) for (const Y of [x.min.y, x.max.y]) for (const Z of [cz - R, cz + R]) { const v = new T.Vector3(X, Y, Z).project(N.cam); q.l = Math.min(q.l, v.x); q.r = Math.max(q.r, v.x); q.b = Math.min(q.b, v.y); q.t = Math.max(q.t, v.y); }
+      const q = frame();
       const W = src.width, H = src.height, mx = (q.l + q.r + 2) / 4 * W, my = (2 - q.t - q.b) / 4 * H, z = Math.min(Math.max((q.r - q.l) / 2 * W, (q.t - q.b) / 2 * H) * 1.02, W, H), c = document.createElement('canvas'); c.width = c.height = 420;
       c.getContext('2d').drawImage(src, Math.max(0, Math.min(W - z, mx - z / 2)), Math.max(0, Math.min(H - z, my - z / 2)), z, z, 0, 0, 420, 420); return c.toDataURL('image/jpeg', .82);
     } catch (e) { return ''; }

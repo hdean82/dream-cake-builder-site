@@ -25,3 +25,4 @@ html.dcsapp.nxpc #nx #nxFullBtn,html.dcsapp.nxpc #nx #nxPanel{top:calc(80px + va
 html.dcsapp.nxpc #nx #nxShut{top:calc(89px + var(--up,0px))}
 html.dcsapp.nxpc #nx #nxStrip{top:calc(76px + var(--up,0px))!important}
 html.dcsapp.nx.nxpc.nxdeep.nx.nx body aside.left{top:calc(140px + var(--up,0px))!important}
+html.dcsapp.nxpc #photoImg{display:block;width:auto!important;max-width:100%!important;max-height:calc(100vh - 330px)!important;margin:0 auto}
