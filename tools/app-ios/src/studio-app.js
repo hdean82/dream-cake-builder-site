@@ -3,14 +3,16 @@
   const boss = () => { try { return window.parent !== window && window.parent.DCSApp; } catch (e) { return null; } };
   const $ = s => document.querySelector(s);
   document.documentElement.classList.add('dcsapp');
+  const C = !!window.DCS_CUST; // a customer, not a baker
 
   // The Menu button opens the app's menu. When it is an X (the Studio's own cards), it still closes them.
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('#nxMenuBtn');
+    if (b && C && boss()) { e.preventDefault(); e.stopImmediatePropagation(); boss().menu(); return; }
     if (b && b.dataset.a === 'menu' && boss()) { e.preventDefault(); e.stopImmediatePropagation(); boss().menu(); return; }
     // a link to a website page opens in the phone's browser, never on top of the cake
     const a = e.target.closest && e.target.closest('a[href]');
-    if (a && !a.download && !/^(#|blob:|data:|javascript:)/i.test(a.getAttribute('href') || '') && boss()) { e.preventDefault(); e.stopImmediatePropagation(); boss().web(a.href); }
+    if (a && !a.download && !/^(#|blob:|data:|javascript:)/i.test(a.getAttribute('href') || '') && boss()) { e.preventDefault(); e.stopImmediatePropagation(); if (!C) boss().web(a.href); }
   }, true);
 
   // Piper and photos: the first time, the app asks. Every request that carries a picture waits here for the answer.
@@ -72,7 +74,24 @@
       N.commit(d => { put(d, copy ? N.app.clean(JSON.parse(JSON.stringify(x.design))) : x.design); if (copy) { d.name = 'Copy of ' + x.name; d.sid = N.app.fresh(); d.notes = ''; } });
       N.sel = 0; show(); N.toast(copy ? 'Opened a copy of “' + x.name + '”' : 'Opened “' + x.name + '”');
     }),
-    del: n => window.__nx.app.del(n)
+    del: n => window.__nx.app.del(n),
+    // customers
+    cake: () => { const N = window.__nx; if (!N.design.sid) N.design.sid = N.app.fresh(); return { id: N.design.sid, name: (N.design.name || '').trim() || 'My Cake', design: N.app.clean(JSON.parse(JSON.stringify(N.design))) }; },
+    plain: () => { const D = window.__nx.design, t = D.tiers[0]; return D.tiers.length === 1 && !(t.decor || []).length && !(D.message && D.message.text) && !D.name && !t.color; },
+    look: n => { window.DCB_LOOK = n ? 1 : 0; if (n) window.__nx.app.free(n); }, safe: () => { window.__safe(); dispatchEvent(new Event('resize')); },
+    // the whole cake in the middle of an upright picture; tag: the words in the corner of every photo a customer saves
+    card: tag => { try {
+      const N = window.__nx, src = N.view.querySelector('canvas'), G = N.cake.children.filter(o => o.visible && o.material && o.material.userData && o.material.userData.guide); G.forEach(o => o.visible = false); N.render(); G.forEach(o => o.visible = true);
+      const q = frame(), W = src.width, H = src.height, mx = (q.l + q.r + 2) / 4 * W, my = (2 - q.t - q.b) / 4 * H, cw = (q.r - q.l) / 2 * W, ch = (q.t - q.b) / 2 * H;
+      const w = Math.min(Math.max(cw * 1.12, ch * .95), 2 * mx, 2 * (W - mx)), h = Math.min(Math.max(w * 1.16, ch * 1.22), 2 * my, 2 * (H - my)), k = Math.min(1, 1100 / h), o = document.createElement('canvas'); o.width = Math.round(w * k); o.height = Math.round(h * k);
+      const x = o.getContext('2d'); x.drawImage(src, mx - w / 2, my - h / 2, w, h, 0, 0, o.width, o.height);
+      if (tag) { const z = Math.max(15, Math.round(o.width * .036)), T = 'Designed on Dream Cake Studio'; x.font = `600 ${z}px 'Source Sans 3',sans-serif`; const tw = x.measureText(T).width + z * 1.5, th = z * 2.1, X = o.width - tw - z * .8, Y = o.height - th - z * .8; x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.roundRect(X, Y, tw, th, z * .95); x.fill(); x.fillStyle = '#6b2338'; x.textBaseline = 'middle'; x.fillText(T, X + z * .75, Y + th / 2 + 1); }
+      return o.toDataURL('image/jpeg', .86);
+    } catch (e) { return ''; } }
   };
+  if (C) {
+    const m = document.createElement('button'); m.type = 'button'; m.id = 'nxMade'; m.textContent = 'Get This Cake Made'; m.onclick = () => { const b = boss(); if (b) b.made(); }; document.body.appendChild(m);
+    addEventListener('dcb-look-left', () => { if (window.DCB_LOOK && window.__lookLeft < 1) setTimeout(() => { const b = boss(); if (b) b.full(); }, 1100); });
+  }
   (function tell() { if (window.DCSStudio.ready()) { const b = boss(); if (b) b.studioReady(); } else setTimeout(tell, 150); })();
 })();

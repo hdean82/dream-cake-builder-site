@@ -54,17 +54,30 @@ s=s.replace('<head>','<head>\n<script>window.DCS_APP=1</script>',1)
 sw("async function noteBar(src){const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const w=im.naturalWidth,h=im.naturalHeight,","async function noteBar(src,cv){const im=cv||new Image();if(!cv)await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=src});const w=cv?cv.width:im.naturalWidth,h=cv?cv.height:im.naturalHeight,")
 sw("render();guides.forEach(o=>o.visible=true);{const u=R.domElement.toDataURL('image/png');$('#photoImg').src=u;$('#photoSave').disabled=true;noteBar(u)","render();let cp=document.createElement('canvas');cp.width=R.domElement.width;cp.height=R.domElement.height;cp.getContext('2d').drawImage(R.domElement,0,0);cp=window.__appCrop(cp);guides.forEach(o=>o.visible=true);{const u=cp.toDataURL('image/jpeg',.9);$('#photoImg').src=u;$('#photoSave').disabled=true;noteBar(u,cp)")
 # iPad: the side panel gives back the room the clock takes
-sw("innerHeight-180","innerHeight-180-(parseFloat(getComputedStyle(H).getPropertyValue('--up'))||0)")
+sw("innerHeight-180","innerHeight-180-(window.DCS_CUST?66:0)-(parseFloat(getComputedStyle(H).getPropertyValue('--up'))||0)")
+# customers (studio.html?customer=1): the same Studio with no Piper, prices, baker tools or uploads, and a hand-picked set of decorations
+sw("const cats=()=>{const top=","const CUST9=!!window.DCS_CUST,CUS9=()=>{if(CUS9.s)return CUS9.s;const S=new Set(['candles','numcandle','nametop','bunting','butterflies','goldleaf','sprinkles','macarons']);['fruit','flowers','piped','sweets','sparkle','choc','m_bows'].forEach(k=>{const c=N.DECOR_CATS.find(x=>x.key===k);if(c)c.items.filter(i=>N.DECOR[i]&&!N.DECOR[i].hidden&&!N.dead(i)).slice(0,36).forEach(i=>S.add(i))});[...PICKS,'mx_white_garden_rose','mx_coral_garden_rose','mx_burgundy_dahlia','mx_white_anemone','mx_olive_branch','blackberries','roses','mx_peony_blush','strawberries'].map(dk).forEach(k=>k&&S.add(k));return CUS9.s=S};const cats=()=>{if(CUST9)return[['','Popular'],['_recent','Used Lately'],['flowers','Flowers'],['fruit','Fruit'],['sweets','Sweets'],['sparkle','Sprinkles'],['choc','Chocolate'],['m_bows','Ribbons'],['piped','Piped']];const top=")
+sw("const allDecs=()=>","const allDecs=()=>CUST9?CUS9().size:")
+sw("const decList=()=>{","const decList=()=>CUST9?decList9().filter(k=>CUS9().has(k)):decList9(),decList9=()=>{")
+sw("'Nothing by that name. Try one word, like rose or gold, or have Piper, our AI helper, make it.'","CUST9?'Nothing by that name. Try one word, like rose or gold.':'Nothing by that name. Try one word, like rose or gold, or have Piper, our AI helper, make it.'")
+sw("function keepFirst(go){if(window.DCB_LOOK||","function keepFirst(go){if(window.DCS_CUST||window.DCB_LOOK||")
+sw("window.__nx={app:{","window.__nx={app:{free:n=>{LOOK_FREE=n;window.__lookLeft=n},")
+sw("ins.bottom=low9(hide)+look","ins.bottom=low9(hide)+(CUST9&&hide?66:0)+look"); sw(":{top:88+(strip?30:0),bottom:104+look",":{top:88+(strip?30:0),bottom:104+(CUST9?66:0)+look")
+sw("const hide=shut&&c!=='deep';","const hide=shut&&c!=='deep'||CUST9&&c==='start';")
 # nothing but our own code runs in the app: the 3D unpacker ships inside it instead of coming from another site
 k=len(re.findall(r'https://unpkg\.com/three@0\.163\.0/examples/jsm/libs/draco/gltf/',s)); assert k,'draco'
 s=s.replace('https://unpkg.com/three@0.163.0/examples/jsm/libs/draco/gltf/','/draco/')
 # the Studio sits in a frame, where a phone does not tell it about the notch: the app passes the numbers in
 s=re.sub(r'env\(\s*safe-area-inset-(top|right|bottom|left)\s*(?:,\s*[^()]*)?\)',r'var(--safe-\1,0px)',s)
-s=s.replace('<script>window.DCS_APP=1</script>',"<script>window.DCS_APP=1;window.__safe=()=>{try{const s=parent.DCSApp.safe();for(const k in s)document.documentElement.style.setProperty('--safe-'+k,s[k]+'px');document.documentElement.style.setProperty('--up',Math.max(0,s.top-8)+'px')}catch(e){}};__safe();addEventListener('resize',__safe)</script>",1)
+s=s.replace('<script>window.DCS_APP=1</script>',"<script>window.DCS_APP=1;try{localStorage.setItem('dcs-tour','1')}catch(e){};if(/[?&]customer=1/.test(location.search)){window.DCS_CUST=window.DCS_GUEST=1;document.documentElement.classList.add('guest','dcscust');try{window.DCB_LOOK=parent.DCSApp.look()?1:0}catch(e){}window.DCBTrial={ask(){try{parent.DCSApp.full()}catch(e){}}}}window.__safe=()=>{try{const s=parent.DCSApp.safe();for(const k in s)document.documentElement.style.setProperty('--safe-'+k,s[k]+'px');document.documentElement.style.setProperty('--up',Math.max(0,s.top-8)+'px')}catch(e){}};__safe();addEventListener('resize',__safe)</script>",1)
 
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir(); (OUT/'studio.html').write_text(s,encoding='utf8')
-for n in('index.html','app.css','app.js','api.js'): shutil.copy(SRC/n,OUT)
+for n in('index.html','app.css','api.js'): shutil.copy(SRC/n,OUT)
+a=rd(SRC/'app.js'); assert a.count('/*CUSTOMER*/')==1; (OUT/'app.js').write_text(a.replace('/*CUSTOMER*/',rd(SRC/'customer.js')),encoding='utf8')
+if {'--customers','--demo','--demo-baker'}&set(sys.argv):
+    # the customer side is built but our server is not ready for it: only test and demo builds show it
+    i=rd(OUT/'index.html'); (OUT/'index.html').write_text(i.replace('<script src="api.js">','<script>window.DCS_CUSTOMERS=1</script>\n<script src="api.js">'),encoding='utf8')
 shutil.copytree(SRC/'fonts',OUT/'fonts'); shutil.copytree(SRC/'img',OUT/'img')
 shutil.copytree(SRC/'draco',OUT/'draco')
 # every script and style the app can ask for ships inside it; pictures and 3D pieces come from our site once and stay on the phone (StudioViewController.swift)
@@ -76,9 +89,9 @@ def ship(rel):
             for m in re.findall(r"""['"(]/?(?:\./)?(?:assets/)?([\w./-]+\.(?:js|css|woff2))""",rd(f)): ship(m)
 for m in set(re.findall(r'/?assets/([\w./-]+\.(?:js|css|json|woff2))',s)): ship(m)
 ship('dcb-auth.js')
-if '--demo' in sys.argv:
+if '--demo' in sys.argv or '--demo-baker' in sys.argv:
     # a pretend account that walks itself through the screens, for pictures on the cloud Mac. Never in a real build
-    i=rd(OUT/'index.html'); (OUT/'index.html').write_text(i.replace('<script src="api.js">','<script src="demo.js"></script>\n<script src="api.js">'),encoding='utf8'); shutil.copy(SRC/'demo.js',OUT); print('*** DEMO BUILD, NOT FOR THE APP STORE ***')
+    i=rd(OUT/'index.html'); (OUT/'index.html').write_text(i.replace('<script src="api.js">',('<script>window.DCS_BAKER=1</script>\n' if '--demo-baker' in sys.argv else '')+'<script src="demo.js"></script>\n<script src="api.js">'),encoding='utf8'); shutil.copy(SRC/'demo.js',OUT); print('*** DEMO BUILD, NOT FOR THE APP STORE ***')
 print('In the app:',round(sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file())/1e6,1),'MB')
 left=sorted(set(re.findall(r'#6d4bb5|#6d4aff|109\s*,\s*75\s*,\s*181',re.search(r'<style id="nxcss">.*?</style>',s,re.S).group(0),re.I)))
 print('Built www/. Violet left in the Studio screens:',left or 'none')

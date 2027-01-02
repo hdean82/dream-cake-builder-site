@@ -57,3 +57,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#eceef2;-webkit-text-s
 .load{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:30px}.load i{width:44px;height:44px;border-radius:50%;border:3px solid rgba(176,98,118,.25);border-top-color:#a8546c;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.load i{animation-duration:3s}#say,.sw1 i,.sw1 i::after{transition:none}}
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* ---- customers */
+#line{position:fixed;z-index:2;top:calc(max(env(safe-area-inset-top),20px) + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);padding:8px 18px;border-radius:18px;background:#f5e3e8;color:#5a2133;font:600 16.5px/1.25 'Source Sans 3',sans-serif;text-align:center;text-wrap:balance;pointer-events:none}
+.veil{position:absolute;inset:0;background:rgba(244,243,248,.62)}
+.sheet h1{font-size:30px}.cal button:disabled{pointer-events:none}
+/* the iPhone keyboard covers the bottom of the screen: the screen gets shorter, so the main button stays above it */
+#app{height:auto;bottom:var(--kb,0px)}#app.kb .stage{display:none}
+/* kept at its full size while another screen is up, so the cake is ready the moment it comes back */
+#studio[hidden]{display:block!important;visibility:hidden;pointer-events:none}

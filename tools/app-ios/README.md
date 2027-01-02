@@ -11,6 +11,16 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 - `src/studio-app.js` and `src/studio-app.css` sit inside the Studio: the app menu, asking before a photo is sent, the rose look.
 - `server-plan.sql` a draft, NOT run.
 
+- `src/customer.js` the free customer side. build.py puts it inside app.js. `test-customer.js` presses through it (build with `--customers` first).
+
+## The Customer Side (built Jan 1)
+- Shown ONLY in builds made with `--customers`, `--demo` or `--demo-baker`. The normal build hides it until our server is ready, so no button leads nowhere.
+- The Studio opens as `studio.html?customer=1`: no Piper, prices, baker tools or uploads, and about 215 hand-picked decorations (CUS9 in build.py). test-customer.js reads every screen for words that must not be there.
+- After 3 edits the Save Your Cake sheet opens once. Not Now lets them finish. New Cake gives 3 more.
+- An invited customer never sees another baker: no ZIP question, no list. The code is checked again at every opening.
+- Nothing goes to a baker before the emailed code is right.
+- The app icon is the owner's mascot (her yes, Jan 1). Inside the app, Welcome keeps clean lettering.
+
 ## The iPhone Wrapper (Capacitor 8, approved Jan 1)
 - `npm ci`, `python3 build.py`, `npx cap sync ios`, then open `ios/App` in Xcode. Capacitor 9 needs a newer Xcode, so stay on 8. Only extra pieces: share and filesystem; ask the owner before adding any other.
 - `ios/App/App/StudioViewController.swift` has the Pantry: pictures and 3D pieces not in the app come from our website once, then stay on the phone. Never scripts or pages.
@@ -25,7 +35,8 @@ Branch `app-baker-side` only. Not merged, not on the website. Plan and approved 
 - iPads (700 wide and up) get the panel beside the cake. Phones get the floating tray.
 
 ## Not Done Yet
-- Invite links and listings need the database step and the customer side.
-- The welcome cake is a picture; the one you can spin comes with the customer side.
+- The server step (server-plan.sql): needs the owner's yes, then testing with the Test Client.
+- Opening the app from a tapped invite link (needs the Apple account). Typing the code works.
+- The welcome cake is a picture, not one you can spin.
 - Never tried on a real iPhone or iPad: needs Apple's yearly program and the seller name.
 - The live Studio on a real iPad may have the same blank Save Photo bug (fixed in build.py for the app only). Studio channel: check it.

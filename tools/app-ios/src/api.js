@@ -34,6 +34,15 @@
     invite: () => A().rpc('app_my_invite'),
     listing: () => A().rpc('app_listing_get'),
     saveListing: d => A().rpc('app_listing_save', { p: d }),
+    // customers
+    customerCode: email => post('app-customer', { action: 'code', email }),
+    openInvite: code => A().rpc('app_open_invite', { p_code: code }),
+    cakes: async () => (await A().rpc('app_cakes')) || [],
+    saveCake: c => A().rpc('app_cake_save', { p: { id: c.id, name: c.name, design: c.design, pic: c.pic } }),
+    deleteCake: id => A().rpc('app_cake_delete', { p_id: id }),
+    findBakers: async zip => (await A().rpc('app_find_bakers', { p_zip: zip })) || [],
+    bakerCakes: async id => (await A().rpc('app_baker_cakes', { p_id: id })) || [],
+    sendCake: d => post('app-customer', { action: 'send', ...d }, 'long'),
     // the iPhone itself: its share window, where Save Image, Messages and Mail live
     native: () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()),
     async sharePicture(dataUrl, name) {

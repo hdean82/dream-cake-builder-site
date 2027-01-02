@@ -1,13 +1,16 @@
-/* ONLY in --demo builds (pictures from the cloud Mac). A pretend baker: every call to our server is answered here, so no real account is used. */
+/* ONLY in --demo builds (pictures from the cloud Mac). A pretend customer (or, with --demo-baker, a pretend baker): every call to our server is answered here, so no real account is used. */
 (() => {
   const J = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'Content-Type': 'application/json' } });
   const user = { id: 'u1', email: 'nora.ellis@email.com', user_metadata: { first_name: 'Nora', last_name: 'Ellis', business: 'Marigold Lane Cakes' }, factors: [] };
   const sess = { access_token: 'a.e30.c', refresh_token: 'r', expires_in: 360000, token_type: 'bearer', user };
-  let rows = [], plan = { tier: 3, trial_used: true };
+  let kept = [], rows = [], plan = { tier: 3, trial_used: true };
   const answer = (u, o = {}) => {
     const p = new URL(u, location.href).pathname; let B = {}; try { B = JSON.parse(o.body || '{}'); } catch (e) { }
     if (/auth\/v1\/(token|verify)/.test(p)) return J(sess); if (/auth\/v1\/user/.test(p)) return J(user); if (/auth\/v1/.test(p)) return J({});
     if (/dcb_my_plan/.test(p)) return J(plan); if (/my_trial/.test(p)) return J({ days: 12 });
+    const im = n => 'img/' + n + '.webp';
+    if (/app_open_invite/.test(p)) return J({ id: 'b1', name: 'Marigold Lane Cakes', town: 'Germantown, TN' }); if (/app_cakes/.test(p)) return J(kept); if (/app_cake_save/.test(p)) { kept = [{ ...B.p, at: Date.now() }, ...kept]; return J({}); }
+    if (/app_find_bakers/.test(p)) return J([['Marigold Lane Cakes', 'Germantown, TN', 3, 'sig_rosettower'], ['Tilly Rose Bakes', 'Memphis, TN', 6, 'butterfly'], ['Pearl and Petal Cakery', 'Collierville, TN', 11, 'sig_peony']].map(([name, town, miles, k], i) => ({ id: 'b' + (i + 1), name, town, miles, photo: im(k) }))); if (/app_baker_cakes/.test(p)) return J(['sig_rosettower', 'butterfly', 'sig_peony', 'butterfly', 'sig_peony', 'sig_rosettower'].map(im));
     if (/app_my_invite/.test(p)) return J({ link: 'https://www.dreamcakebuilder.com/with/marigold-lane', code: 'ROSE27' });
     if (/shop_designs$/.test(p)) { if (o.method === 'POST') { const x = [].concat(B)[0]; rows = [x, ...rows.filter(y => y.name !== x.name)]; return J([]); } return J(rows); }
     return J(/rpc\//.test(p) ? null : /functions/.test(p) ? { ok: true } : []);
@@ -22,7 +25,19 @@
   const tap = async s => { await until(() => $(s), 15000); $(s).click(); };
   addEventListener('load', async () => {
     try {
-      await reach(); await step('01-welcome', 2500); await tap('[data-go=signin]'); await step('02-sign-in'); await tap('[data-go=trial]'); await step('03-free-trial'); await tap('[data-go=signin]'); await wait(500);
+      await reach(); await step('01-welcome', 2500);
+      if (!window.DCS_BAKER) {
+        user.email = 'ava.reed@email.com'; user.user_metadata = {}; const fill = (n, v) => { $('[name=' + n + ']').value = v; }, send = () => $('form').requestSubmit();
+        const t0 = Date.now(); await tap('[data-go=design]'); await until(() => $('#app').classList.contains('off')); console.log('DCS-TIME studio opened in ' + (Date.now() - t0) + ' ms'); const w = $('#studio iframe').contentWindow, N = w.__nx; patch(w); w.addEventListener('error', e => console.log('DCS-ERROR studio: ' + e.message)); await step('02-your-cake', 2500);
+        [...w.document.querySelectorAll('#nxFoot .tb')][3].click(); await step('03-decor', 4000); [...w.document.querySelectorAll('#nxPanel .x9,#nxShut')].forEach(b => b.click()); await wait(800);
+        for (const c of ['#f3d6dc', '#fff1d6', '#f3d6dc']) N.commit(d => { d.tiers[0].color = c; }); await step('04-save', 3000); await tap('[data-go=notnow]');
+        N.applyTheme(N.THEMES.find(x => x.key === 'butterfly') || N.THEMES[0]); N.commit(d => { d.name = 'Ava’s Birthday'; }); await wait(12000); await step('05-big-button'); w.document.querySelector('#nxMade').click(); await wait(600);
+        const day = () => $('.cal button:not([disabled])'); if (!day()) $('[aria-label="Next month"]').click(); day().click(); fill('guests', '30'); fill('zip', '38138'); await step('06-get-it-made'); send(); await step('07-bakers'); await tap('[data-go="baker:0"]'); await step('08-their-cakes'); await tap('[data-go=choose]'); await wait(400); fill('first', 'Ava'); fill('last', 'Reed'); fill('email', 'ava.reed@email.com'); await step('09-check'); send(); await until(() => $('[name=code]')); fill('code', '135790'); await step('10-code'); send(); await until(() => /on Its Way/.test($('#app').textContent)); await step('11-sent'); await tap('[data-go=keep]'); await wait(900);
+        DCSApp.menu(); await step('12-menu'); await tap('[data-go=custsave]'); await wait(2500); DCSApp.menu(); await wait(300); await tap('[data-go=mycakes]'); await step('13-my-cakes'); DCSApp.menu(); await wait(300); await tap('[data-go=custphoto]'); await step('14-save-photo'); await tap('[data-go=savepic]'); await step('15-share', 4000); await wait(1000);
+        localStorage.setItem('dcsapp-invite', JSON.stringify({ id: 'b1', code: 'ROSE27', name: 'Marigold Lane Cakes', town: 'Germantown, TN' })); DCSApp.menu(); await wait(300); await tap('[data-go=studio]'); await step('16-invited', 2500);
+        console.log('DCS-INFO safe ' + JSON.stringify(DCSApp.safe()) + ' size ' + innerWidth + 'x' + innerHeight); console.log('DCS-DONE'); return;
+      }
+      await tap('[data-go=signin]'); await step('02-sign-in'); await tap('[data-go=trial]'); await step('03-free-trial'); await tap('[data-go=signin]'); await wait(500);
       $('[name=email]').value = user.email; $('[name=password]').value = 'pretend'; const t0 = Date.now(); $('form').requestSubmit();
       await until(() => $('#studio iframe') && $('#studio iframe').contentWindow); const w = $('#studio iframe').contentWindow; await until(() => w.document && w.document.documentElement && w.location.href !== 'about:blank'); patch(w); w.addEventListener('error', e => console.log('DCS-ERROR studio: ' + e.message));
       await until(() => $('#app').classList.contains('off')); console.log('DCS-TIME studio opened in ' + (Date.now() - t0) + ' ms'); await step('04-studio', 2500);

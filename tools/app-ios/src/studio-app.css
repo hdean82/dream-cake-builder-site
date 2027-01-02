@@ -26,3 +26,13 @@ html.dcsapp.nxpc #nx #nxShut{top:calc(89px + var(--up,0px))}
 html.dcsapp.nxpc #nx #nxStrip{top:calc(76px + var(--up,0px))!important}
 html.dcsapp.nx.nxpc.nxdeep.nx.nx body aside.left{top:calc(140px + var(--up,0px))!important}
 html.dcsapp.nxpc #photoImg{display:block;width:auto!important;max-width:100%!important;max-height:calc(100vh - 330px)!important;margin:0 auto}
+/* ---- customers: no Piper, no prices, no baker tools, no uploads */
+#nxMade{display:none}
+html.dcscust :is(#nxPipT,#nxPip2,#nxFoot .rule,#nxShow,#nxStrip,#nxLeft,#nxSaved,#nxPanel[data-v=start],[data-a=own],[data-a=topper],[data-a=piper],[data-a=sketch],[data-a=idea],[data-a="click:aiBtn"],[data-a="tool:pattern"],[data-a="tool:refs"],[data-a="tool:topper"],[data-a="click:topGalBtn"]){display:none!important}
+html.dcscust[data-nxc=start] #nx #nxShut{display:none!important}
+html.dcscust #nxMade{display:flex;align-items:center;justify-content:center;position:fixed;z-index:5;left:18px;right:18px;bottom:calc(82px + var(--sab));min-height:54px;padding:8px 22px;border:0;border-radius:27px;font:600 18px/1.2 'Source Sans 3',sans-serif;color:#4a1526;background:var(--gloss);box-shadow:var(--glossfx);cursor:pointer;transition:opacity .2s,transform .2s}
+html.dcscust #nxMade:active{transform:scale(.97)}
+html.dcscust.nxph:not(.nxshut):not([data-nxc=start]) #nxMade,html.dcscust:has(.modal.on) #nxMade{opacity:0;pointer-events:none;visibility:hidden}
+html.dcscust.nxpc #nxMade{z-index:60;left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:calc(104px + var(--safe-bottom,0px))}
+html.dcscust.nxls #nxMade{display:none}
+html.dcsapp.dcscust.nxsl:not(.nxls) #nx #nxTap#nxTap:not([hidden]){bottom:calc(146px + var(--sab))!important}
