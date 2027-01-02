@@ -1,5 +1,5 @@
 /* The one side menu (owner, Dec 29: the phone menu matches across the entire site).
-   Phones: a slide-in menu on the right on every page of ours outside Orders. Signed-in bakers get their Baker Workspace menu, visitors get the public links.
+   Phones: a menu that comes up from the bottom (owner, Jan 2, Focus Pass 3: easy to close with one hand) on every page of ours outside Orders; swipe it down, tap beside it, or tap Close at the bottom. Signed-in bakers get their Baker Workspace menu, visitors get the public links.
    Computers: the side menu on Community (script tag has data-active) and the signed-in list in the top bar (dcb-site.js calls DCBAppMenu.html()).
    Orders draws its own with nav() in shop.html and saves what it shows in localStorage dcb-nav, so this file shows the same list. Same icons and colors as NAV_IC there.
    Never on pages an artist's customers see. */
@@ -62,10 +62,12 @@
  '.dcbm .navmore>summary,.dcbm .navowner>summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:40px;padding:2px 8px}.dcbm summary::-webkit-details-marker{display:none}.dcbm summary::after{content:"\\25BE";margin-left:auto}.dcbm details[open]>summary::after{content:"\\25B4"}'+
  // the phone slide-in menu
  '.dcbdr,.dcbdr-dim{display:none}@media(max-width:900px){'+
- '.dcbdr{display:block;position:fixed;top:0;right:0;bottom:0;width:min(300px,84vw);box-sizing:border-box;overflow:hidden auto;overscroll-behavior:contain;padding:0 calc(14px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) 14px;border-radius:18px 0 0 0;transform:translateX(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,0,0,1),visibility 0s .26s;z-index:2147483001}'+
+ '.dcbdr{display:block;position:fixed;left:0;right:0;bottom:0;width:min(600px,100vw);margin:0 auto;max-height:min(88vh,780px);max-height:min(88svh,780px);box-sizing:border-box;overflow:hidden auto;overscroll-behavior:contain;padding:0 14px;border-radius:24px 24px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,0,0,1),visibility 0s .26s;z-index:2147483001}'+
  'html.dcbdr-on .dcbdr{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,0,0,1)}'+
- '.dcbdr .navtop{display:flex;justify-content:flex-end;position:sticky;top:0;z-index:3;background:#fff;margin:0 -14px 8px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid #e9e5ee}'+
- '.dcbdr .navclose{min-height:44px;padding:0 20px;border:1px solid #e9e5ee;border-radius:99px;background:#fff;color:#221d29;font:600 17px "Source Sans 3",system-ui,sans-serif;cursor:pointer}'+
+ '.dcbdr .navtop{display:grid;place-items:center;position:sticky;top:0;z-index:3;height:30px;background:#fff;margin:0 -14px;touch-action:none}.dcbdr .navtop i{display:block;width:44px;height:5px;border-radius:9px;background:#d3bcc5}'+
+ '.dcbdr .navg{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.dcbdr .navg>details,.dcbdr .navsoon{grid-column:1/-1}.dcbdr .navg.navsoon{display:block}.dcbdr .navg.navfoot{display:flex}html .dcbm.dcbdr a.navbtn{min-width:0;padding:5px 6px!important;gap:9px;font-size:16.5px!important;line-height:1.2!important}html .dcbm.dcbdr details a.navbtn{display:inline-flex!important;width:calc(50% - 4px);box-sizing:border-box;vertical-align:top}'+
+ '.dcbdr .navbot{position:sticky;bottom:0;z-index:3;margin:8px -14px 0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e9e5ee}'+
+ '.dcbdr .navclose{width:100%;min-height:48px;padding:0 20px;border:1px solid #e3cdd5;border-radius:99px;background:#fff;color:#221d29;font:600 17px "Source Sans 3",system-ui,sans-serif;cursor:pointer}'+
  'html .dcbm.dcbdr .drsearch{display:flex;gap:9px;align-items:center;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:400 16px var(--rd);cursor:pointer}.drsearch svg{width:17px;height:17px}'+
  '.dcbdr .navbtn:first-child{scroll-margin-top:70px}html .dcbm.dcbdr .navfoot button{border:0;background:none;min-height:44px;padding:10px 0;font:400 17px var(--rd);color:var(--muted);cursor:pointer}'+
  'html.dcbdr-on .dcbdr-dim{display:block;position:fixed;inset:0;z-index:2147483000}'+
@@ -89,7 +91,7 @@
  function ours(){return !!document.querySelector('header.site-head[data-mkt],.bar>header')||/^\/(beta-admin|history|phone|queue|social|requests)(\.html)?$/.test(location.pathname)}
  function fillDr(){
   var on=user(),bell=on&&document.querySelector('.dcb-bell>button'),n=bell&&document.querySelector('.dcb-bell .n:not([hidden])');
-  dr.innerHTML='<div class="navtop"><button type="button" class="navclose">Close</button></div>'+(on?'<button type="button" class="drsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4"/></svg>Search</button>'+html(active):groups(PUB,''));
+  dr.innerHTML='<div class="navtop" aria-hidden="true"><i></i></div>'+(on?'<button type="button" class="drsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4"/></svg>Search</button>'+html(active):groups(PUB,''))+'<div class="navbot"><button type="button" class="navclose">Close</button></div>';
   if(!on){var pi=dr.querySelector('a[href="#ask-piper"]');if(!window.PiperHelp)pi.remove();else pi.onclick=function(e){e.preventDefault();setTimeout(function(){window.PiperHelp.open()},0)};return}
   // Search lives in Orders: go there and it opens by itself (dcb-gs, read in shop.html)
   dr.querySelector('.drsearch').onclick=function(){try{sessionStorage.setItem('dcb-gs','1')}catch(e){}location.href='/shop#today'};
@@ -98,10 +100,16 @@
   if(bell)add(n?'Notifications ('+n.textContent+')':'Notifications',function(){bell.click()})}
  function drawer(v,by){
   if(!dr){dr=document.createElement('nav');dr.className='dcbdr dcbm';dr.setAttribute('aria-label','Menu');dim=document.createElement('div');dim.className='dcbdr-dim';dim.onclick=function(){drawer(false)};document.body.appendChild(dim);document.body.appendChild(dr);
-   dr.addEventListener('click',function(e){if(e.target.closest('.navclose,a[href]'))drawer(false)});dr.offsetWidth}
+   dr.addEventListener('click',function(e){if(e.target.closest('.navclose,a[href]'))drawer(false)});swipe(dr);dr.offsetWidth}
   if(v){fillDr();from=by||null;dr.scrollTop=0}
   root.classList.toggle('dcbdr-on',v);if(from)from.setAttribute('aria-expanded',String(v));
   if(v)dr.querySelector('.navclose').focus({preventScroll:true});else if(from)from.focus({preventScroll:true})}
+ // swipe it down to close: from the handle any time, from the list once it is at the top
+ function swipe(el){var on=false,live=false,x0,y0,t0,dy;
+  el.addEventListener('touchstart',function(e){on=e.touches.length===1&&(el.scrollTop<=0||!!e.target.closest('.navtop'));live=false;dy=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+  el.addEventListener('touchmove',function(e){if(!on)return;dy=e.touches[0].clientY-y0;var dx=Math.abs(e.touches[0].clientX-x0);if(!live){if(Math.abs(dy)<8&&dx<8)return;if(dy<=0||dx>dy){on=false;return}live=true;el.style.transition='none'}if(e.cancelable)e.preventDefault();el.style.transform='translateY('+Math.max(0,dy)+'px)'},{passive:false});
+  var end=function(ok){if(!on||!live){on=false;return}on=live=false;el.style.transition=el.style.transform='';if(ok&&(dy>90||dy>30&&dy/(Date.now()-t0)>.5))drawer(false)};
+  el.addEventListener('touchend',function(){end(true)});el.addEventListener('touchcancel',function(){end(false)})}
  window.DCBAppMenu.drawer=drawer;
  document.addEventListener('click',function(e){
   var s=e.target.closest&&e.target.closest('.site-head details.menu>summary,.bar>header>details>summary');

@@ -4,7 +4,7 @@ const OWN=['index','404','account','beta-board','beta','cake-deposit-policy','ca
 (async()=>{const b=await chromium.launch();let ref;
 for(const who of ['in','out'])for(const W of [390,320]){const H=W<350?568:760;
  const x=await shop({browser:b,w:W,h:H,cloud:who==='in'});const p0=x.p;
- if(who==='in'){await x.E('nav();0');await p0.click('#abMenu');await p0.waitForTimeout(500);await p0.screenshot({path:`/tmp/w/m-shop-${W}.png`});
+ if(who==='in'){await x.E('nav();0');await p0.click('[data-navtoggle]');await p0.waitForTimeout(500);await p0.screenshot({path:`/tmp/w/m-shop-${W}.png`});
   ref=await p0.evaluate(()=>[...document.querySelectorAll('#nav .navbtn')].map(a=>a.textContent.trim()).join('|'));console.log('SHOP',ref,'\n saved',await p0.evaluate(()=>(localStorage.getItem('dcb-nav')||'').length));}
  for(const f of W===390?OWN:['index','community','account','pricing']){const p=await x.ctx.newPage(),er=[];p.on('pageerror',e=>er.push(e.message.slice(0,100)));
   await p.goto(B+'/'+f+'.html');await p.waitForTimeout(who==='in'?1500:900);await p.evaluate(()=>scrollTo(0,400));

@@ -288,7 +288,6 @@
  #ov #main .cgrid .dow{text-align:center;padding:5px 0!important}#ov .cgrid .dow span{display:none}
  #ov #main .cday{min-height:56px;padding:4px 2px!important;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0}#ov #main .cday .n{flex:0 0 100%}#ov .cday .n::first-letter{font-weight:400!important}#ov #main .cday .n{display:block;font-size:16px!important}#ov .cday :is(.full,.chol,.more,.ctodo,.offmark){display:none!important}#ov #main .cchip{display:block!important;flex:none;width:9px;height:9px;padding:0!important;margin:3px 1px 0!important;border-radius:50%!important;background:color-mix(in srgb,var(--e) 80%,#1d1226)!important}#ov #main .cchip.qt{background:#fff!important}#ov .cchip>span{display:none!important}
  #ov #main .calbar{grid-template-columns:1fr 1fr}
- #ov #qfab:not([hidden]){display:flex;gap:10px;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:34}#ov body:is(.navopen,:has(#modal.on),:has(#savebar.dirty)) #qfab{display:none}
  #ov .qfnew{flex:1;min-height:48px;border:0;border-radius:6px;background:var(--rose);color:#fff;font:600 17px var(--rd)}#ov .qfbtn{height:48px!important;box-shadow:none!important;padding:0 18px;background:#fff;border:1px solid var(--edge);color:var(--ink);box-shadow:none;font:600 17px var(--rd)}#ov .qfbtn span{font-size:17px}#ov .qfmenu{right:16px;bottom:calc(100% + 8px);left:16px;border-radius:8px}#ov .qfmenu button{font-size:17px;padding:12px}
  #ov .ovbar .sticky{position:fixed!important;inset:auto 0 0 0!important;z-index:35;background:#fff!important;border-top:1px solid var(--line)!important;padding:10px 16px calc(12px + env(safe-area-inset-bottom))!important}#ov .ovbar .sticky>.btn{flex:1!important}#ov .ovbar .sticky>.smore{flex:0 0 auto!important;order:4}#ov .ovbar .sticky.open .ssec{left:16px;right:16px;width:auto;top:auto;bottom:calc(100% + 8px)}#ov .ovbar .ssec .btn{min-height:46px}
 }
@@ -661,12 +660,6 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 }
 @media (max-width:820px){
  /* A small Add button in the thumb corner, no bar behind it. */
- html#ov#ov body:not(#_) #qfab:not([hidden]){display:block;left:auto!important;right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:auto;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- html#ov#ov body:is(.navopen,:has(#modal.on),:has(#savebar.dirty)) #qfab{display:none!important}
- html#ov#ov body:not(#_):not(#__) #qfab .qfbtn{min-height:52px;height:52px;padding:0 20px 0 17px;border-radius:99px!important;background:#6d4bb5!important;border:1.5px solid #fff!important;color:#fff!important;box-shadow:0 8px 20px rgba(45,27,90,.35)!important}
- html#ov#ov body:not(#_) #qfab .qfbtn *{color:#fff!important}
- #ov#ov #qfab .qfmenu{left:auto;right:0;bottom:60px}
- #ov body:has(#qfab:not([hidden])) #main{padding-bottom:92px!important}
  #ov #main .ordw .hd .cvshort:has(.cvoff){display:none}
  /* Settings: the grouped list, then one section with a way back. */
  #ov .prefs .ptabs{display:none}
@@ -691,7 +684,6 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 @media (max-width:560px){#ov#ov #main .ofind{flex-wrap:wrap!important}#ov#ov #main .ofind select{flex:1 1 10em!important;min-width:10em!important;max-width:100%}}
 @media (max-width:900px){#ov#ov#ov body #main .sticky{flex-wrap:wrap!important}#ov#ov#ov body #main .sticky>.btn{min-width:max-content!important}#ov#ov#ov body #main .sticky>.btn:not([data-a=saveOrder]):not(.smore):not(.qksc){flex:1 1 auto!important}}
 #ov#ov main .calhead{flex-wrap:wrap!important}#ov#ov main .calhead h1{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;min-width:max-content}
-@media (max-width:820px){#ov#ov#ov body:has(#qfab:not([hidden])) #main{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}}
 /* Dec 29 phone test: with enlarged text these labels wrap to a second row instead of running together. */
 @media (max-width:480px){#ov#ov#ov #main .hfs{display:flex!important;flex-wrap:wrap!important;justify-content:center;row-gap:12px}#ov#ov#ov #main .hfs li{flex:1 1 0!important;min-width:min-content!important}#ov#ov#ov #main .hfs li+li::before{display:none}#ov#ov#ov #main .rftabs{display:flex!important;flex-wrap:wrap!important;justify-content:center}#ov#ov#ov #main .rftabs button{flex:1 0 auto!important;min-width:max-content!important}}
 
@@ -763,26 +755,6 @@ html#ov#ov body:not(#_) #dialog{background:#fff!important;-webkit-backdrop-filte
 #ov#ov #nav .lv{--c:#e2d6fa;--cd:#6345a6}
 html#ov#ov body:not(#_) #nav .navbtn.on{background:#f2effa!important;color:#6d4bb5!important}
 
-/* THE + ADD STRIP (owner, Dec 30, Pass 8B; replaces the floating button of Dec 29, which sat on top of words and buttons): on phones + Add (and Preview on the order form) has its own slim strip at the bottom, the color of the page.
-   Nothing shows through it and nothing is under the button. --addy is the gap under the button; #main keeps room so the last item scrolls clear of the strip. */
-@media (max-width:820px),(max-width:900px) and (max-height:500px) and (orientation:landscape){
- #ov{--addy:calc(7px + env(safe-area-inset-bottom))}
- html#ov#ov#ov body:not(#_):not(#__) #qfab:not([hidden]){display:flex!important;justify-content:center;left:0!important;right:0!important;bottom:0!important;width:auto;padding:7px 16px var(--addy)!important;background:#eef0f6!important;border:0!important;border-top:1px solid #d9dce8!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- html#ov#ov#ov body:not(#_):not(#__):not(#___):is(.navopen,:has(#modal.on),:has(#savebar.dirty:not([hidden]))) #qfab{display:none!important}
- html#ov#ov#ov body:not(#_):not(#__):not(#___) :is(#qfab .qfbtn,.rfpvfab){min-height:44px!important;height:44px!important;box-sizing:border-box;padding:0 26px 0 22px;justify-content:center;border-radius:99px!important;background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid #cfc4ea!important;color:#4d2f91!important;box-shadow:0 2px 6px rgba(77,47,145,.1)!important}
- html#ov#ov#ov body:not(#_):not(#__):not(#___) :is(#qfab .qfbtn,.rfpvfab) *{color:#4d2f91!important}
- html#ov#ov#ov body:not(#_):not(#__):not(#___) :is(#qfab .qfbtn,.rfpvfab):active{background:rgba(242,239,250,.85)!important}
- #ov#ov#ov #qfab .qfmenu{left:50%;right:auto;transform:translateX(-50%);bottom:calc(100% + 8px);max-height:calc(100vh - 80px);overflow:auto}
- #ov#ov#ov body:has(#qfab:not([hidden])) #main{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
- #ov#ov#ov body:has(#qfab:not([hidden])) #toast,#ov#ov#ov body:has(#qfab:not([hidden])) .updbar{bottom:calc(74px + env(safe-area-inset-bottom))!important}
- /* the order form: Add and Preview side by side */
- html#ov#ov#ov body:has(.rfpvfab:not(.hide)):not(#_):not(#__) #qfab:not([hidden]){justify-content:flex-end;padding-right:calc(50% + 5px)!important}
- html#ov#ov#ov body:has(.rfpvfab:not(.hide)):not(#_):not(#__):not(#___) #qfab .qfbtn{min-width:124px}
- html#ov#ov#ov body:not(#_):not(#__):not(#___) .rfpvfab{left:calc(50% + 5px);right:auto;bottom:var(--addy);z-index:61;min-width:124px}
- html#ov#ov#ov body:has(#savebar.dirty:not([hidden])):not(#_):not(#__):not(#___) .rfpvfab{left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom))}
-}
-@media (max-width:820px) and (prefers-reduced-transparency:reduce), (max-width:900px) and (max-height:500px) and (orientation:landscape) and (prefers-reduced-transparency:reduce){html#ov#ov#ov body:not(#_):not(#__):not(#___) :is(#qfab .qfbtn,.rfpvfab){background:#fff!important}}
-
 /* FLOATING SAVE BARS (owner, Dec 29): on phones the Save bar on an order and the unsaved-changes bar float as one frosted glass card, the same as the top bar and + Add. No strip to the screen edge.
    #main keeps room under the last item. Buttons inside stay solid so they are easy to read. */
 @media (max-width:820px),(max-width:960px) and (max-height:500px) and (orientation:landscape){
@@ -813,7 +785,6 @@ html#ov#ov body:not(#_) #nav .navbtn.on{background:#f2effa!important;color:#6d4b
  /* Preview stays inside the bar, clear of the notch */
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){html#ov#ov#ov body:has(#savebar.dirty:not([hidden])):not(#_):not(#__):not(#___) .rfpvfab{right:calc(20px + env(safe-area-inset-right))}}
 /* + Add floats here as well (it was left at the very end of the page) */
-@media (min-width:821px) and (max-width:900px) and (max-height:500px) and (orientation:landscape){html#ov#ov#ov body:not(#_):not(#__) #qfab:not([hidden]){position:fixed;z-index:60}}
 /* over 900 wide the menu stands on the left and the page is laid out like a computer's: the bar floats beside the menu, and the order's buttons move down into it, because they ran off the right edge */
 @media (min-width:901px) and (max-width:960px) and (max-height:500px) and (orientation:landscape){
  html#ov#ov#ov body:not(#_):not(#__) :is(.ovbar .sticky,#savebar.dirty:not([hidden])){left:calc(210px + env(safe-area-inset-left))!important}
