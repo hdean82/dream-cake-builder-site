@@ -9,8 +9,8 @@
     if (/auth\/v1\/(token|verify)/.test(p)) return J(sess); if (/auth\/v1\/user/.test(p)) return J(user); if (/auth\/v1/.test(p)) return J({});
     if (/dcb_my_plan/.test(p)) return J(plan); if (/my_trial/.test(p)) return J({ days: 12 });
     const im = n => 'img/' + n + '.webp';
-    if (/app_open_invite/.test(p)) return J({ id: 'b1', name: 'Marigold Lane Cakes', town: 'Germantown, TN' }); if (/app_cakes/.test(p)) return J(kept); if (/app_cake_save/.test(p)) { kept = [{ ...B.p, at: Date.now() }, ...kept]; return J({}); }
-    if (/app_find_bakers/.test(p)) return J([['Marigold Lane Cakes', 'Germantown, TN', 3, 'sig_rosettower'], ['Tilly Rose Bakes', 'Memphis, TN', 6, 'butterfly'], ['Pearl and Petal Cakery', 'Collierville, TN', 11, 'sig_peony']].map(([name, town, miles, k], i) => ({ id: 'b' + (i + 1), name, town, miles, photo: im(k) }))); if (/app_baker_cakes/.test(p)) return J(['sig_rosettower', 'butterfly', 'sig_peony', 'butterfly', 'sig_peony', 'sig_rosettower'].map(im));
+    if (B.action === 'invite') return J({ ok: true, baker: { id: 'b1', name: 'Marigold Lane Cakes', town: 'Germantown, TN' } }); if (/app_cakes/.test(p)) return J(kept); if (/app_cake_save/.test(p)) { kept = [{ ...B.p, at: Date.now() }, ...kept]; return J({}); }
+    if (B.action === 'bakers') return J({ ok: true, bakers: [['Marigold Lane Cakes', 'Germantown, TN', 3, 'sig_rosettower'], ['Tilly Rose Bakes', 'Memphis, TN', 6, 'butterfly'], ['Pearl and Petal Cakery', 'Collierville, TN', 11, 'sig_peony']].map(([name, town, miles, k], i) => ({ id: 'b' + (i + 1), name, town, miles, photo: im(k) })) }); if (B.action === 'photos') return J({ ok: true, photos: ['sig_rosettower', 'butterfly', 'sig_peony', 'butterfly', 'sig_peony', 'sig_rosettower'].map(im) });
     if (/app_my_invite/.test(p)) return J({ link: 'https://www.dreamcakebuilder.com/with/marigold-lane', code: 'ROSE27' });
     if (/shop_designs$/.test(p)) { if (o.method === 'POST') { const x = [].concat(B)[0]; rows = [x, ...rows.filter(y => y.name !== x.name)]; return J([]); } return J(rows); }
     return J(/rpc\//.test(p) ? null : /functions/.test(p) ? { ok: true } : []);

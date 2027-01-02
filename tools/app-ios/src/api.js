@@ -30,18 +30,22 @@
     // confirm is the email they sign in with; the server checks it again and stops while a plan is renewing
     deleteAccount: email => post('account-delete', { confirm: email }, 'long'),
     help: d => post('contact-message', { name: d.name, email: d.email, topic: 'Something else', page: 'Studio', account: d.email, message: '[Dream Cake Studio app] ' + d.message }),
-    // ---- needs server-plan.sql, which has NOT been run (see README)
+    // ---- server-plan.sql
     invite: () => A().rpc('app_my_invite'),
-    listing: () => A().rpc('app_listing_get'),
-    saveListing: d => A().rpc('app_listing_save', { p: d }),
+    async listing() {
+      const l = await A().rpc('app_listing_get'), s = l && l.path && await A().session(); if (!s) return l;
+      const r = await fetch(SB + '/storage/v1/object/sign/shop-files/' + l.path, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: '{"expiresIn":86400}' }).then(x => x.json()).catch(() => ({}));
+      if (r.signedURL) l.photo = SB + '/storage/v1' + r.signedURL; return l;
+    },
+    saveListing: d => A().rpc('app_listing_save', { p: { on: !!d.on, name: d.name, zip: d.zip, miles: d.miles } }).catch(e => { throw e.detail && e.status === 400 ? new Error(e.detail) : e; }),
     // customers
     customerCode: email => post('app-customer', { action: 'code', email }),
-    openInvite: code => A().rpc('app_open_invite', { p_code: code }),
+    openInvite: async code => (await post('app-customer', { action: 'invite', code })).baker,
     cakes: async () => (await A().rpc('app_cakes')) || [],
     saveCake: c => A().rpc('app_cake_save', { p: { id: c.id, name: c.name, design: c.design, pic: c.pic } }),
     deleteCake: id => A().rpc('app_cake_delete', { p_id: id }),
-    findBakers: async zip => (await A().rpc('app_find_bakers', { p_zip: zip })) || [],
-    bakerCakes: async id => (await A().rpc('app_baker_cakes', { p_id: id })) || [],
+    findBakers: async zip => (await post('app-customer', { action: 'bakers', zip })).bakers,
+    bakerCakes: async id => (await post('app-customer', { action: 'photos', id })).photos,
     sendCake: d => post('app-customer', { action: 'send', ...d }, 'long'),
     // the iPhone itself: its share window, where Save Image, Messages and Mail live
     native: () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()),

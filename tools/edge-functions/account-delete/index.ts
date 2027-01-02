@@ -96,17 +96,19 @@ Deno.serve(async (req) => {
   if (del.error) return out(500, { error: "We could not finish deleting your account. Please try again, or contact support." });
   console.log("account-delete done", JSON.stringify({ shops: bizIds.length, files }));
 
+  const cust = user.app_metadata?.app_customer === true && !bizIds.length, NAME = cust ? "Dream Cake Studio" : "Dream Cake Builder";
   // 5) One short goodbye email (never blocks the result).
   try {
     const html = dcbMail({
-      pre: "Your Dream Cake Builder account has been deleted.",
+      pre: `Your ${NAME} account has been deleted.`,
       title: "Your Account Is Deleted",
-      body: dcbLead("As you asked, we deleted your Dream Cake Builder account, your orders, customers, designs, photos and website. This can't be undone.") + dcbP("Thank you for baking with us. If this wasn't you, please reply to this email right away."),
+      // someone who only used the free customer side of the app has no orders or website to speak of
+      body: cust ? dcbLead("As you asked, we deleted your Dream Cake Studio account and your saved cakes. This can't be undone.") + dcbP("A cake you already sent stays with the baker you sent it to. If this wasn't you, please reply to this email right away.") : dcbLead("As you asked, we deleted your Dream Cake Builder account, your orders, customers, designs, photos and website. This can't be undone.") + dcbP("Thank you for baking with us. If this wasn't you, please reply to this email right away."),
     });
     await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(10000),
       headers: { Authorization: "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Dream Cake Builder <hello@dreamcakebuilder.com>", reply_to: "support@dreamcakebuilder.com", to: [email], subject: "Your Dream Cake Builder account is deleted", html, text: "As you asked, we deleted your Dream Cake Builder account, your orders, customers, designs, photos and website. This can't be undone. Thank you for baking with us. If this wasn't you, please reply to this email right away." }),
+      body: JSON.stringify({ from: NAME + " <hello@dreamcakebuilder.com>", reply_to: "support@dreamcakebuilder.com", to: [email], subject: `Your ${NAME} account is deleted`, html, text: cust ? "As you asked, we deleted your Dream Cake Studio account and your saved cakes. A cake you already sent stays with the baker you sent it to. This can't be undone. If this wasn't you, please reply to this email right away." : "As you asked, we deleted your Dream Cake Builder account, your orders, customers, designs, photos and website. This can't be undone. Thank you for baking with us. If this wasn't you, please reply to this email right away." }),
     });
   } catch { /* ignore */ }
   return out(200, { ok: true });
